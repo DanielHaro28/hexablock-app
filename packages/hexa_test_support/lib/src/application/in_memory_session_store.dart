@@ -8,14 +8,8 @@ final class InMemorySessionStore implements ISessionStore {
   /// The stored session, or `null`.
   Session? session;
 
-  /// How many times the session was read.
-  int reads = 0;
-
   @override
-  Future<Session?> read() async {
-    reads++;
-    return session;
-  }
+  Future<Session?> read() async => session;
 
   @override
   Future<void> write(Session session) async => this.session = session;

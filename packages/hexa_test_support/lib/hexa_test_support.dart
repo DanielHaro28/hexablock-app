@@ -2,7 +2,10 @@
 ///
 /// In-memory repositories (`FakeSavedGameRepository`,
 /// `FakeProgressRepository`, `FakeProfileRepository`) and unit of work
-/// (`FakeUnitOfWork`), a session store (`InMemorySessionStore`), `.right` to read a service that succeeded, a logger and metrics that keep what they get (`FakeLogger`, `FakeMetrics`), a fake clock, seeded randomness, a start use case on
+/// (`FakeUnitOfWork`), a session store (`InMemorySessionStore`), `.right`
+/// to read a service that succeeded, a logger and metrics that keep what
+/// they get (`FakeLogger`, `FakeMetrics`), a fake clock, seeded randomness,
+/// a start use case on
 /// a given state (`StubStartGame`), a piece
 /// source that hands out given pieces (`StubPieceSource`), a gateway that
 /// answers with the contract examples, the contract test every topology must

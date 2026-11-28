@@ -213,7 +213,8 @@ void main() {
       await aspect.execute(7);
 
       // Assert
-      expect('${logger.entries.single.data}', isNot(contains(token)));
+      final entry = logger.entries.single;
+      expect('${entry.message} ${entry.data}', isNot(contains(token)));
     });
   });
 }

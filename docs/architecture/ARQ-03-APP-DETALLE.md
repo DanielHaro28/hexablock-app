@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Decidido (19-11-2026)**: D-38 a D-43 (`docs/DECISIONES.md`); precisado el 26-11-2026 por D-160 a D-163 y el 27-11-2026 por D-170 a D-173 |
+| Estado | **Decidido (19-11-2026)**: D-38 a D-43 (`docs/DECISIONES.md`); precisado el 26-11-2026 por D-160 a D-163, el 27-11-2026 por D-170 a D-173 y el 28-11-2026 por D-174 y D-175 |
 | Fecha | 2026-11-19 |
 | Repositorio | `hexablock-app` (`docs/architecture/ARQ-03-APP-DETALLE.md`) |
 | Parte de | `ARQ-01-APP-GENERAL.md` (dónde vive cada pieza) y `ARQ-02-MOTOR.md` (cómo es el motor por dentro) |
@@ -240,10 +240,12 @@ ICommandService<TCommand, TResult> wrap<TCommand, TResult>(
   bool requiresSession = false, // SyncProgress, ImportGuestProgress (D-40)
   CommandDescriber<TCommand, TResult>? describe,
 }) {
+  final sessions = _sessions;
+  if (requiresSession && sessions == null) throw ArgumentError.value(requiresSession, 'requiresSession', 'the chain has no session store');
   ICommandService<TCommand, TResult> wrapped = ExceptionAspect(service, _logger, name: name);
   if (measured || budget != null) wrapped = MetricsAspect(wrapped, _metrics, _clock, _logger, name: name, budget: budget);
   if (logged) wrapped = LoggingAspect(wrapped, _logger, _clock, name: name, describe: describe, verbose: verbose);
-  if (requiresSession) wrapped = SessionAspect(wrapped, _sessions!, _clock, _logger, name: name); // ArgumentError without a store
+  if (sessions != null && requiresSession) wrapped = SessionAspect(wrapped, sessions, _clock, _logger, name: name);
   return wrapped;
 }
 
@@ -333,4 +335,4 @@ El general muestra las 4 capas y las interfaces por las que se comunican; los de
 
 ## 10. Decisiones de este documento
 
-D-38 a D-41 y D-43, en `docs/DECISIONES.md` (D-67); D-160 (`ICommandService` y `Either`), D-161 (los adaptadores lanzan, los casos de uso devuelven, y las excepciones son el aspecto más interno), D-162 (alcance de TEC-03), D-163 (destino del registro), D-170 (`Either` es una mónada), D-171 (`runEither` deshace la unidad ante un `Left`), D-172 (los fallos de la cola de la partida guardada) y D-173 (las métricas van dentro del registro); D-164 (los errores de producción no se envían a ningún servicio). Abierta: D-167 (qué recibe el jugador si su nivel ya no está al empezar, `PENDIENTES.md`).
+D-38 a D-41 y D-43, en `docs/DECISIONES.md` (D-67); D-160 (`ICommandService` y `Either`), D-161 (los adaptadores lanzan, los casos de uso devuelven, y las excepciones son el aspecto más interno), D-162 (alcance de TEC-03), D-163 (destino del registro), D-170 (`Either` es una mónada), D-171 (`runEither` deshace la unidad ante un `Left`), D-172 (los fallos de la cola de la partida guardada), D-173 (las métricas van dentro del registro), D-174 (cómo el aspecto de sesión comprueba la vigencia) y D-175 (el aspecto de sesión registra lo que rechaza); D-164 (los errores de producción no se envían a ningún servicio). Abierta: D-167 (qué recibe el jugador si su nivel ya no está al empezar, `PENDIENTES.md`).

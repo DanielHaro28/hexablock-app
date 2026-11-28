@@ -172,6 +172,27 @@ void main() {
       ]);
     });
 
+    test('should_nest_every_aspect_in_order_when_all_are_chosen', () {
+      // Arrange
+      final chain = chainWith(InMemorySessionStore());
+
+      // Act
+      final wrapped = chain.wrap(
+        echo,
+        name: 'Echo',
+        measured: true,
+        requiresSession: true,
+      );
+
+      // Assert
+      expect(_kindsOf(wrapped), [
+        SessionAspect,
+        LoggingAspect,
+        MetricsAspect,
+        ExceptionAspect,
+      ]);
+    });
+
     test('should_not_check_the_session_when_it_is_not_required', () {
       // Arrange
       final chain = chainWith(InMemorySessionStore());

@@ -63,7 +63,8 @@ final class AspectChain {
   /// - It is measured if [measured] or if it has a [budget], which also
   ///   warns when a run goes over it.
   /// - It only runs with a valid account session if it [requiresSession]
-  ///   (`SyncProgress` and `ImportGuestProgress`, D-40).
+  ///   (`SyncProgress` and `ImportGuestProgress`, D-40). What the session
+  ///   rejects is logged even when the service is not [logged] (D-175).
   ///
   /// Throws an [ArgumentError] if [service] already has one of these
   /// aspects, or if it [requiresSession] and the chain has no session

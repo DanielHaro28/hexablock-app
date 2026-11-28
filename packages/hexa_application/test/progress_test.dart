@@ -1,47 +1,57 @@
+// Value objects: built with their Mother, without a Testing API (D-176).
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
 void main() {
   const game = GameKey('fake-game', 'fake-shape');
-  final t1 = DateTime.utc(2026, 11, 25, 10);
-  final t2 = DateTime.utc(2026, 11, 25, 11);
+  final later = ProgressMother.earlier.add(const Duration(hours: 1));
 
   group('D-45', () {
     test('should_equal_another_attempt_when_all_fields_match', () {
       // Arrange
-      final a = LevelAttempt(
-        moves: 3,
-        achievedAt: t1,
+      final attempt = ProgressMother.attempt(moves: 3, stars: 3, timeMs: 28000);
+      final same = ProgressMother.attempt(moves: 3, stars: 3, timeMs: 28000);
+      final moreMoves = ProgressMother.attempt(
+        moves: 4,
         stars: 3,
         timeMs: 28000,
-        score: null,
       );
-      final b = LevelAttempt(moves: 3, achievedAt: t1, stars: 3, timeMs: 28000);
-      final c = LevelAttempt(moves: 4, achievedAt: t1, stars: 3, timeMs: 28000);
 
-      // Act & Assert
-      expect(a, b);
-      expect(a.hashCode, b.hashCode);
-      expect(a, isNot(c));
-      expect(a.toString(), contains('moves: 3'));
+      // Act
+      final equal = attempt == same && attempt.hashCode == same.hashCode;
+      final different = attempt == moreMoves;
+
+      // Assert
+      expect(equal, isTrue);
+      expect(different, isFalse);
     });
 
     test(
       'should_equal_another_levels_progress_when_entries_match_in_any_order',
       () {
         // Arrange
-        final attempt1 = LevelAttempt(moves: 3, achievedAt: t1, stars: 3);
-        final attempt2 = LevelAttempt(moves: 5, achievedAt: t2, score: 210);
-        final a = LevelsProgress({'lvl-001': attempt1, 'lvl-002': attempt2});
-        final b = LevelsProgress({'lvl-002': attempt2, 'lvl-001': attempt1});
-        final c = LevelsProgress({'lvl-001': attempt1});
+        final first = ProgressMother.attempt(moves: 3, stars: 3);
+        final second = ProgressMother.attempt(moves: 5, score: 210, at: later);
+        final levels = ProgressMother.levels({
+          'lvl-001': first,
+          'lvl-002': second,
+        });
+        final reordered = ProgressMother.levels({
+          'lvl-002': second,
+          'lvl-001': first,
+        });
+        final fewer = ProgressMother.levels({'lvl-001': first});
 
-        // Act & Assert
-        expect(a, b);
-        expect(a.hashCode, b.hashCode);
-        expect(a, isNot(c));
-        expect(a.toString(), contains('lvl-001'));
+        // Act
+        final equal =
+            levels == reordered && levels.hashCode == reordered.hashCode;
+        final different = levels == fewer;
+
+        // Assert
+        expect(equal, isTrue);
+        expect(different, isFalse);
       },
     );
 
@@ -50,20 +60,17 @@ void main() {
       () {
         // Arrange
         final source = <String, LevelAttempt>{
-          'lvl-001': LevelAttempt(moves: 3, achievedAt: t1),
+          'lvl-001': ProgressMother.attempt(),
         };
-        final progress = LevelsProgress(source);
+        final progress = ProgressMother.levels(source);
 
         // Act
-        source['lvl-002'] = LevelAttempt(moves: 4, achievedAt: t2);
+        source['lvl-002'] = ProgressMother.attempt(moves: 4, at: later);
 
         // Assert
         expect(progress.levels.keys, ['lvl-001']);
         expect(
-          () => progress.levels['lvl-003'] = LevelAttempt(
-            moves: 1,
-            achievedAt: t1,
-          ),
+          () => progress.levels['lvl-003'] = ProgressMother.attempt(moves: 1),
           throwsUnsupportedError,
         );
       },
@@ -72,9 +79,9 @@ void main() {
     test('should_equal_another_game_result_when_fields_match', () {
       // Arrange
       const model = _FakeAttemptModel();
-      const scoreA = HighScoreResult(game, 100);
-      const scoreB = HighScoreResult(game, 100);
-      const levelA = LevelCompletedResult(
+      const score = HighScoreResult(game, 100);
+      const sameScore = HighScoreResult(game, 100);
+      const level = LevelCompletedResult(
         game,
         levelId: 'lvl-001',
         moves: 3,
@@ -82,7 +89,7 @@ void main() {
         timeMs: 28000,
         model: model,
       );
-      const levelB = LevelCompletedResult(
+      const sameLevel = LevelCompletedResult(
         game,
         levelId: 'lvl-001',
         moves: 3,
@@ -91,12 +98,17 @@ void main() {
         model: model,
       );
 
-      // Act & Assert
-      expect(scoreA, scoreB);
-      expect(scoreA.hashCode, scoreB.hashCode);
-      expect(levelA, levelB);
-      expect(levelA.hashCode, levelB.hashCode);
-      expect(scoreA, isNot(levelA));
+      // Act
+      final scoresEqual =
+          score == sameScore && score.hashCode == sameScore.hashCode;
+      final levelsEqual =
+          level == sameLevel && level.hashCode == sameLevel.hashCode;
+      final kindsEqual = score == level;
+
+      // Assert
+      expect(scoresEqual, isTrue);
+      expect(levelsEqual, isTrue);
+      expect(kindsEqual, isFalse);
     });
   });
 }

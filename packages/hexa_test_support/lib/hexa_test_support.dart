@@ -3,8 +3,12 @@
 ///
 /// The Testing APIs (`src/api/`) let a test say only what happens, with
 /// `given…`, `when…` and `then…`: `GameUseCasesTestApi` for the game use
-/// cases. They are the only place, with each package's `test/support/`,
-/// where a use case, a `GameCubit` or a `GameEngine` is built.
+/// cases, `ProgressTestApi` for reading and saving the progress and
+/// `UnitOfWorkTestApi` for a unit whose work returns an `Either`. They are
+/// the only place, with each package's `test/support/`, where a use case, a
+/// `GameCubit` or a `GameEngine` is built. The Object Mothers (`src/mothers/`)
+/// build valid domain objects in one place: `ProgressMother` and
+/// `ProfileMother`.
 ///
 /// In-memory repositories (`FakeSavedGameRepository`,
 /// `FakeProgressRepository`, `FakeProfileRepository`) and unit of work
@@ -22,6 +26,8 @@
 library;
 
 export 'src/api/game_use_cases_test_api.dart';
+export 'src/api/progress_test_api.dart';
+export 'src/api/unit_of_work_test_api.dart';
 export 'src/application/either_values.dart';
 export 'src/application/fake_logger.dart';
 export 'src/application/fake_metrics.dart';
@@ -42,3 +48,5 @@ export 'src/engine/fake_variant_family.dart';
 export 'src/engine/stub_piece_source.dart';
 export 'src/engine/topology_contract.dart';
 export 'src/engine/variant_family_contract.dart';
+export 'src/mothers/profile_mother.dart';
+export 'src/mothers/progress_mother.dart';

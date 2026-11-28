@@ -7,20 +7,21 @@ import '../application/fake_saved_game_repository.dart';
 import '../engine/fake_cell.dart';
 import '../engine/fake_coord.dart';
 import '../engine/fake_rules.dart';
-import '../engine/fake_topology.dart';
+import '../engine/fake_variant_family.dart';
 
 /// The game use cases as a test sees them (D-176, ESTRATEGIA-PRUEBAS §5.1).
 ///
 /// A test only says what happens: `given…` sets the game up and returns this
-/// API so the calls chain, `when…` plays, and `then…` checks what is visible
-/// afterwards. This class builds the game, the use cases and their doubles
-/// (D-56), so a constructor that changes is fixed here and in no test
-/// (Martin, cap. 28, p. 252).
+/// API so the calls chain, `when…` plays, checks a move or starts a game,
+/// and `then…` checks what is visible afterwards. This class builds the
+/// game, the use cases and their doubles (D-56), so a constructor that
+/// changes is fixed here and in no test (Martin, cap. 28, p. 252).
 ///
 /// The game is a row of cells played with [FakeRules]: a move puts a piece
 /// on an empty cell, a full board is a defeat, and a cell is named by its
 /// index in the row. The game is built on the first `given…` or `when…` that
-/// needs it, and closed when the test ends.
+/// needs it, and closed when the test ends. Starting or continuing a game
+/// replaces it with the one the use case returns.
 final class GameUseCasesTestApi {
   static const _key = SavedGameKey(
     ProfileId.guest,
@@ -31,9 +32,15 @@ final class GameUseCasesTestApi {
 
   int _cells = 3;
   FakeRules _rules = FakeRules();
+  Map<String, int>? _levels;
+  bool _newGamesFail = false;
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _session;
   SavedGame<FakeState>? _earlierSave;
   MoveResult<FakeCoord, FakeState>? _result;
+  RejectionReason? _reason;
+  FakeState? _stateBeforeTheCheck;
+  Either<AppFailure, Object?>? _start;
+  Object? _error;
 
   /// The game is a row of [cells] empty cells (3 if no test says otherwise).
   GameUseCasesTestApi givenAGameOf(int cells) {
@@ -47,6 +54,19 @@ final class GameUseCasesTestApi {
   GameUseCasesTestApi givenEveryMoveWins({bool canKeepPlaying = false}) {
     _beforeTheGameStarts('givenEveryMoveWins');
     _rules = FakeRules(victoryWhen: (_) => true, canContinue: canKeepPlaying);
+    return this;
+  }
+
+  /// The game is played by levels (D-125): [levels] maps each level id to
+  /// the number of cells of its board.
+  GameUseCasesTestApi givenTheLevels(Map<String, int> levels) {
+    _levels = levels;
+    return this;
+  }
+
+  /// A new game cannot be built (its board would have no cells).
+  GameUseCasesTestApi givenNewGamesCannotBeCreated() {
+    _newGamesFail = true;
     return this;
   }
 
@@ -69,6 +89,22 @@ final class GameUseCasesTestApi {
     final applyMove = ApplyMoveUseCase(_game, _savedGames, _key);
     _result = await applyMove.execute(_moveOn(cell)).right;
   }
+
+  /// The screen asks whether a piece could go on [cell], without playing it
+  /// (D-138).
+  Future<void> whenThePlayerChecks(int cell) async {
+    _stateBeforeTheCheck = _game.engine.state;
+    _reason = await CheckMoveUseCase(_game).execute(_moveOn(cell)).right;
+  }
+
+  /// The player starts a new game, on [level] if the game is played by
+  /// levels.
+  Future<void> whenANewGameStarts({String? level}) =>
+      _startWith(StartNew(NewGameOptions(seed: 1, levelId: level)));
+
+  /// The player continues the saved game (RN-COM-34).
+  Future<void> whenTheSavedGameIsContinued() =>
+      _startWith(const ContinueSaved());
 
   /// The last move was played.
   void thenTheMoveIsAccepted() {
@@ -99,6 +135,67 @@ final class GameUseCasesTestApi {
     );
   }
 
+  /// The checked move would be played: nothing stops it.
+  void thenTheMoveWouldBePlayed() {
+    expect(_reason, isNull);
+  }
+
+  /// The checked move would be rejected because [cell] already has a piece.
+  void thenTheMoveWouldBeRejectedBecauseTheCellIsTaken(int cell) {
+    expect(_reason, CellOccupied(_cellAt(cell)));
+  }
+
+  /// Checking the move left the game exactly as it was, still in play.
+  void thenTheGameIsAsItWas() {
+    expect(identical(_game.engine.state, _stateBeforeTheCheck), isTrue);
+    expect(_game.engine.phase, const PlayingPhase());
+  }
+
+  /// The game is in play.
+  void thenTheGameIsBeingPlayed() {
+    _expectAGame();
+    expect(_game.engine.phase, isA<PlayingPhase>());
+  }
+
+  /// The game is paused, waiting for the player to resume it (D-111).
+  void thenTheGameIsPaused() {
+    _expectAGame();
+    expect(_game.engine.phase, isA<PausedPhase>());
+  }
+
+  /// The game is on the board of [level] (D-125).
+  void thenTheGameIsAtLevel(String level) {
+    _expectAGame();
+    expect(
+      _game.engine.state,
+      isA<FakeLevelState>().having((s) => s.levelId, 'levelId', level),
+    );
+  }
+
+  /// The game goes on from the state of [givenAnEarlierSavedGame].
+  void thenTheGameGoesOnFromTheSavedOne() {
+    _expectAGame();
+    expect(_earlierSave, isNotNull, reason: 'no earlier saved game was given');
+    expect(_game.engine.state, _earlierSave?.state);
+  }
+
+  /// Starting the game failed with an error: no game was built.
+  void thenStartingFails() {
+    expect(_error, isNotNull);
+  }
+
+  /// The game could not be continued because none was saved (RN-COM-34).
+  void thenThereIsNoGameToContinue() {
+    expect(
+      _start,
+      isA<Left<AppFailure, Object?>>().having(
+        (left) => left.value,
+        'failure',
+        const RuleFailure(StartGameUseCase.noSavedGame),
+      ),
+    );
+  }
+
   /// The saved game is the game as it is now.
   void thenTheSavedGameIsTheCurrentOne() {
     expect(_savedGames.savedAt(_key)?.state, _game.engine.state);
@@ -116,17 +213,41 @@ final class GameUseCasesTestApi {
     expect(_savedGames.savedAt(_key)?.state, earlier?.state);
   }
 
+  /// The game in play: the one a use case started, or else a new row of
+  /// [_cells] cells, whatever the `given…` say about the next new games.
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> get _game =>
-      _session ??= _start();
+      _session ??= _track(
+        FakeVariantFamily(
+          width: _cells,
+          rules: () => _rules,
+        ).createSession(NewGameOptions(seed: 1)),
+      );
 
-  GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _start() {
-    final board = Board<FakeCoord, FakeCell>.of(
-      const FakeTopology(),
-      ShapeSpec('rectangle', [_cells, 1]),
+  Future<void> _startWith(StartOptions options) async {
+    final family = FakeVariantFamily(
+      width: _newGamesFail ? 0 : _cells,
+      levels: _levels,
+      rules: () => _rules,
     );
-    final engine = GameEngine(_rules, FakeState(board));
-    addTearDown(engine.close);
-    return GameSession(engine);
+    final startGame = StartGameUseCase(family, _savedGames, _key);
+    try {
+      final start = await startGame.execute(options);
+      _start = start;
+      if (start case Right(:final value)) _session = _track(value);
+    } on Object catch (error) {
+      _error = error;
+    }
+  }
+
+  void _expectAGame() {
+    expect(_error, isNull, reason: 'starting the game threw $_error');
+  }
+
+  static GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _track(
+    GameSession<FakeCoord, FakeCell, FakeMove, FakeState> session,
+  ) {
+    addTearDown(session.engine.close);
+    return session;
   }
 
   void _beforeTheGameStarts(String given) {

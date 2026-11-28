@@ -160,7 +160,7 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
 | `ILevelGateway` | `fetchPublished(GameKey, {since})` | `HttpLevelGateway` → dio |
 | `ILeaderboardGateway` | `fetch(LeaderboardQuery) → LeaderboardPage` | `HttpLeaderboardGateway` → dio |
 | `IAuthGateway` | `register(Credentials)`, `login(Credentials) → AuthToken` | `HttpAuthGateway` → dio |
-| `ISessionStore` | `read() → Session?`, `write(Session)`, `clear()`. `Session(accessToken, expiresAt)`: el *gateway* calcula `expiresAt` con el `expiresIn` de la respuesta y `isValidAt(now)` la compara sin leer el JWT; `toString` deja afuera el token (D-174) | `SecureSessionStore` → `flutter_secure_storage` (llega con API-01) |
+| `ISessionStore` | `read() → Session?`, `write(Session)`, `clear()`. `Session(accessToken, expiresAt)`: el *gateway* calcula `expiresAt` con el `expiresIn` de la respuesta y `isValidAt(now)` la compara sin leer el JWT; `toString` deja afuera el token. `read()` nunca lanza: lo que no se puede leer es `null`; borra un valor que no se decodifica y no borra ante un fallo de la plataforma que puede pasar (D-174) | `SecureSessionStore` → `flutter_secure_storage` (llega con API-01) |
 | `ISettingsRepository` | `read() → Settings`, `write(Settings)` | `PrefsSettingsRepository` → `shared_preferences` |
 | `IClock` (extiende `IMonotonicClock` del dominio) | `now()` (en UTC), `nowMillis()` | `SystemClock` en `frameworks/platform/` (en pruebas, `FakeClock`) |
 | `IConnectivity` | `isOnline`, `changes` | `ConnectivityAdapter` → plugin de conectividad |

@@ -13,7 +13,8 @@ import 'aspect.dart';
 /// session it returns `SessionFailure(expired: false)`; with one that
 /// expired, `SessionFailure(expired: true)` (D-174). Either way the use case
 /// does not run, and the stored session is left as it is: this aspect only
-/// reads. The server still checks the token: a 401 becomes
+/// reads, and needs no `try`: the store never throws (D-174). The server
+/// still checks the token: a 401 becomes
 /// `SessionFailure(expired: true)` in `ExceptionAspect`.
 ///
 /// It is the outermost aspect, since without an account there is nothing to

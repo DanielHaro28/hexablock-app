@@ -2,7 +2,7 @@
 ///
 /// In-memory repositories (`FakeSavedGameRepository`,
 /// `FakeProgressRepository`, `FakeProfileRepository`) and unit of work
-/// (`FakeUnitOfWork`), `.right` to read a service that succeeded, a logger and metrics that keep what they get (`FakeLogger`, `FakeMetrics`), a fake clock, seeded randomness, a start use case on
+/// (`FakeUnitOfWork`), a session store (`InMemorySessionStore`), `.right` to read a service that succeeded, a logger and metrics that keep what they get (`FakeLogger`, `FakeMetrics`), a fake clock, seeded randomness, a start use case on
 /// a given state (`StubStartGame`), a piece
 /// source that hands out given pieces (`StubPieceSource`), a gateway that
 /// answers with the contract examples, the contract test every topology must
@@ -19,6 +19,7 @@ export 'src/application/fake_profile_repository.dart';
 export 'src/application/fake_progress_repository.dart';
 export 'src/application/fake_saved_game_repository.dart';
 export 'src/application/fake_unit_of_work.dart';
+export 'src/application/in_memory_session_store.dart';
 export 'src/application/stub_start_game.dart';
 export 'src/engine/fake_cell.dart';
 export 'src/engine/fake_clock.dart';

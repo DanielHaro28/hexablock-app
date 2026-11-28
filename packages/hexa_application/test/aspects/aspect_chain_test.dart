@@ -148,6 +148,72 @@ void main() {
     });
   });
 
+  group('D-40', () {
+    AspectChain chainWith(ISessionStore? sessions) => AspectChain(
+      FakeLogger(),
+      FakeMetrics(),
+      FakeClock(),
+      verbose: false,
+      sessions: sessions,
+    );
+
+    test('should_put_the_session_outermost_when_it_requires_a_session', () {
+      // Arrange
+      final chain = chainWith(InMemorySessionStore());
+
+      // Act
+      final wrapped = chain.wrap(echo, name: 'Echo', requiresSession: true);
+
+      // Assert
+      expect(_kindsOf(wrapped), [
+        SessionAspect,
+        LoggingAspect,
+        ExceptionAspect,
+      ]);
+    });
+
+    test('should_not_check_the_session_when_it_is_not_required', () {
+      // Arrange
+      final chain = chainWith(InMemorySessionStore());
+
+      // Act
+      final wrapped = chain.wrap(echo, name: 'Echo');
+
+      // Assert
+      expect(_kindsOf(wrapped), isNot(contains(SessionAspect)));
+    });
+
+    test('should_throw_when_it_requires_a_session_without_a_store', () {
+      // Arrange
+      final chain = chainWith(null);
+
+      // Act
+      ICommandService<int, int> wrap() =>
+          chain.wrap(echo, name: 'Echo', requiresSession: true);
+
+      // Assert
+      expect(wrap, throwsArgumentError);
+    });
+
+    test('should_not_log_the_use_case_when_the_session_rejects_it', () async {
+      // Arrange
+      final logger = FakeLogger();
+      final wrapped = AspectChain(
+        logger,
+        FakeMetrics(),
+        FakeClock(),
+        verbose: false,
+        sessions: InMemorySessionStore(),
+      ).wrap(echo, name: 'Echo', requiresSession: true);
+
+      // Act
+      await wrapped.execute(1);
+
+      // Assert
+      expect(logger.messages, ['Echo skipped']);
+    });
+  });
+
   group('D-173', () {
     test(
       'should_not_count_the_description_of_the_log_when_measuring',

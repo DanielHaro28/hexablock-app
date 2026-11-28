@@ -1088,6 +1088,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió las cuatro recomendaciones: el puerto ahora y sin adaptador, una fecha de vencimiento guardada en vez de leer el `exp` del JWT, distinguir la sesión que falta de la vencida y que el aspecto registre lo que rechaza (opción b del Issue). Ante el punto de los revisores, pidió una explicación a fondo de por qué garantizar la integridad de la sesión antes de elegir que `read()` nunca lance (opción A), y pidió avisar si había que comentar otros PR (no hizo falta: los de NAV-01 no usan `AspectChain`). Las pruebas las escribió Claude y las revisó @DanielHaro28 (D-59) |
 | Lecciones | El diseño inicial no veía que `SessionAspect`, al ser el más externo, llama al store por fuera de `ExceptionAspect`: lo encontraron los dos revisores. La primera versión de la opción A borraba la sesión ante cualquier fallo de lectura, y al explicarla a fondo la IA vio que un fallo pasajero (el llavero de iOS bloqueado) cerraría la sesión sin motivo |
 
+### IA-113 · Las pruebas frente a la arquitectura de pruebas del curso (D-176, #174) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 28-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Literal: "El profesor sigue el esquema de pruebas de Unit Testing Vladimir K. Cap 2,3,4 y clean arquitecture de R. martin cap 28, estan en descarga los libros, entonces como seria aplicado a mi proyecto y si lo que tenemos sirve hasta ahora o que deberiamos hacer". Después, en el mismo hilo: "no deberiamos usar alguna libreria de pruebas?"; con las dos clases de testing del profesor adjuntas, "cumplimos con eso?"; "cual seria la opcion para hacer la refactorizacion de todos los test a este modelo?"; "escribe la decisión y el Issue, deja detallado bien el issue para que no se pierda contexto"; y "sube la rama y abre el PR" |
+| Resultado | Un contraste de las 72 pruebas del repo con Khorikov (cap. 2 a 4) y Martin (cap. 28), citando páginas de los PDF, y con las dos clases del profesor. Resultado: el nivel 1 de la arquitectura de pruebas del curso se cumple casi entero, el 2 (Testing API) no existe y el 3 (Object Mother) está a medias. La IA no recomendó librerías nuevas: la Testing API es código propio. D-176 se abrió en `PENDIENTES.md` con las opciones A, B y C y la recomendación de A, y después se cerró en `DECISIONES.md`. El Issue #174 tiene el plan completo: contexto, convención, regla nueva del CI, tabla de piezas, hallazgos H1 a H6 con archivo y línea, 10 subtareas (unas 73 h), cómo verificar cada PR y las fuentes. No cambia código ni pruebas. `architecture-reviewer` y `security-reviewer` revisaron el cambio antes del PR |
+| Modificaciones del equipo | El usuario eligió instalar un lector de PDF para leer los capítulos, en vez de adjuntarlos o de que la IA respondiera de memoria. Primero la IA recomendó migrar solo una parte (B); el usuario pidió el plan para migrar todas las pruebas, y la decisión recomienda A. También pidió un Issue detallado para no perder contexto. Después de ver las opciones, el usuario cerró D-176 con la opción A el mismo día |
+| Lecciones | El criterio del curso es más estricto que el libro: Khorikov acepta las funciones fábrica locales, pero las clases del profesor piden Testing API y Object Mother. Conviene pedir primero el material del curso. La herramienta de lectura de Claude Code no abría los PDF (le faltaba `poppler`): el texto se sacó con `pypdf`, en un entorno virtual temporal fuera del repo. los dos IDs siguientes ya estaban en un PR abierto, así que la decisión tomó D-176 |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1171,6 +1182,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | D-172 prometía que un borrado fallido al terminar la partida no dejaba una partida para «Continuar», pero `load` y `exists` leían el disco y no lo pendiente (IA-107) | `architecture-reviewer`, antes del PR | `load` y `exists` cuentan primero lo pendiente, por clave (elegido por el usuario), y queda escrito el riesgo de cerrar la app con un borrado pendiente |
 | La opción A de T-10 borraba la sesión ante cualquier fallo de lectura del almacén seguro, también uno pasajero como el llavero de iOS bloqueado, que cerraría la sesión sin motivo (IA-112) | Al explicarle la decisión a fondo al usuario | Solo se borra un valor que no se puede decodificar; un fallo de la plataforma devuelve `null` sin borrar (D-174) |
 | El fragmento de `AspectChain.wrap` en ARQ-03 usaba `_sessions!`, que sin store daría un error de nulo y no el `ArgumentError` del código (IA-112) | `architecture-reviewer`, antes del PR | El fragmento valida el store igual que el código |
+| El primer diagnóstico de las pruebas, hecho solo con Khorikov, dio por buenas las funciones fábrica locales de cada archivo (p. 52-53) (IA-113) | El usuario compartió las clases del profesor, que piden una Testing API y un Object Mother | Se rehízo el diagnóstico con los tres niveles del curso: D-176 y #174 |
+| La primera versión de D-176 no decía dónde vive cada pieza y redactaba la excepción de los objetos de valor con dos lecturas posibles. El plan tampoco pedía que el CI vigilara `hexa_test_support` ni que el código de producción no importara ayudantes de prueba (IA-113) | `architecture-reviewer` y `security-reviewer`, antes del PR | La decisión y la subtarea 1 de #174 se corrigieron con lo que sugirieron |
 
 ### 4.3 Reflexión del equipo
 
@@ -1185,6 +1198,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Riesgos de seguridad | OWASP API Security Top 10 (2023), OWASP Top 10:2025, OWASP MASVS, OWASP Top 10 for Agentic Applications (2026) | `docs/security/SECURITY-BASELINE.md` |
 | Formato de commits | Conventional Commits 1.0.0 | Enunciado §6.2, ADR-001 §2.4 |
 | Aspectos como decoradores de una abstracción genérica de un método (`ICommandService<TCommand>`) y su composición en el *Composition Root* | M. Seemann y S. van Deursen, *Dependency Injection Principles, Practices, and Patterns*, Manning, 2019, cap. 10 (§10.3) | D-160; `hexa_application/lib/src/command_service.dart`, `aspects/` |
+| Arquitectura de pruebas: unidad de comportamiento, AAA, Object Mother, los cuatro pilares; Testing API y acoplamiento estructural | V. Khorikov, *Unit Testing: Principles, Practices, and Patterns*, Manning, 2020, cap. 2 a 4; R. C. Martin, *Clean Architecture*, Prentice Hall, 2018, cap. 28, "The Test Boundary". Son lecturas del curso, no sugerencias de la IA | D-176; #174 |
 
 Cuando el código implemente uno de estos algoritmos, el comentario de la clase cita la fuente (§7.3).
 

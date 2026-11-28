@@ -62,6 +62,7 @@ package "Capa 4 · Frameworks (app/lib/frameworks, config)" {
     - storage: FlutterSecureStorage
     + read(): Future<Session?>
     + write(s: Session): Future<void>
+    + clear(): Future<void>
   }
   class DriftUnitOfWork <<Adapter>> {
     - db: AppDatabase
@@ -119,7 +120,9 @@ package "Capa 2 · Casos de uso (hexa_application)" {
     + wrap<TCommand, TResult>(s: ICommandService<TCommand, TResult>): ICommandService<TCommand, TResult>
   }
   class SessionAspect<TCommand, TResult> <<Proxy>> <<AOP>> {
-    - session: ISessionStore
+    - sessions: ISessionStore
+    - clock: IClock
+    - logger: ILogger
   }
   class ExceptionAspect<TCommand, TResult> <<Decorator>> <<AOP>> {
     - logger: ILogger
@@ -189,6 +192,12 @@ package "Capa 2 · Casos de uso (hexa_application)" {
   interface ISessionStore <<interface>> {
     + read(): Future<Session?>
     + write(s: Session): Future<void>
+    + clear(): Future<void>
+  }
+  class Session {
+    + accessToken: String
+    + expiresAt: DateTime
+    + isValidAt(now: DateTime): bool
   }
   interface ILogger <<interface>> {
     + log(e: LogEntry): void
@@ -243,6 +252,7 @@ AspectChain ..> ExceptionAspect : arma
 AspectChain ..> MetricsAspect : arma
 AspectChain ..> LoggingAspect : arma
 SessionAspect --> ISessionStore
+ISessionStore ..> Session
 MetricsAspect --> IMetrics
 LoggingAspect --> ILogger
 LoggingAspect --> CommandDescriber

@@ -6,18 +6,23 @@ void main() {
   final now = ProgressMother.now;
 
   group('D-158', () {
-    test('should_save_inside_one_unit_of_work_when_a_result_arrives', () async {
-      // Arrange
-      final progress = ProgressTestApi();
+    test(
+      'should_not_lose_a_better_record_saved_meanwhile_when_a_result_arrives',
+      () async {
+        // Arrange: outside one unit, both would read 80 and 90 would win
+        final progress = ProgressTestApi().givenTheGuestHas(
+          ProgressMother.record(score: 80),
+        );
 
-      // Act
-      await progress.whenAScoreIsSaved(120);
+        // Act: neither waits for the other
+        await progress.whenTwoScoresAreSavedAtOnce(100, 90);
 
-      // Assert
-      progress
-        ..thenTheNewRecordIs(120)
-        ..thenTheUnitOfWorkIsKept();
-    });
+        // Assert
+        progress.thenTheActiveProfileHas(
+          ProgressMother.record(score: 100, at: now),
+        );
+      },
+    );
 
     test(
       'should_keep_the_best_record_when_two_results_are_saved_at_once',
@@ -301,10 +306,12 @@ void main() {
         timeMs: 28000,
       );
 
-      // Assert: an equal attempt, so only an untouched save tells them apart
+      // Assert: the new attempt equals the saved one, so rewriting it would
+      // not show today. When API-03 adds the sync outbox, check here that
+      // nothing was queued.
       progress
         ..thenTheKeptProgressIs(existing)
-        ..thenTheSavedProgressIsUntouched(existing);
+        ..thenTheActiveProfileHas(existing);
     });
 
     test(

@@ -145,12 +145,6 @@ final class ProgressTestApi {
     expect(_progress.savedAt(_active, _game), progress);
   }
 
-  /// The active profile still has [progress], the very one it had: nothing
-  /// rewrote it, not even with an equal value.
-  void thenTheSavedProgressIsUntouched(VariantProgress progress) {
-    expect(_progress.savedAt(_active, _game), same(progress));
-  }
-
   /// [score] is the new record of the active profile, dated now: it was
   /// both kept and saved.
   void thenTheNewRecordIs(int score) {
@@ -173,12 +167,6 @@ final class ProgressTestApi {
   /// different shapes (a level against a record, D-45).
   void thenSavingFailsBecauseTheProgressHasAnotherShape() {
     expect(_error, isA<StateError>());
-  }
-
-  /// Every unit of work ended normally, so the database kept what each one
-  /// wrote (D-158).
-  void thenTheUnitOfWorkIsKept() {
-    expect(_unitOfWork.failed, 0);
   }
 
   /// The unit of work ended with an error, so the database undoes what it

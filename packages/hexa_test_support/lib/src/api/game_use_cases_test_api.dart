@@ -111,8 +111,9 @@ final class GameUseCasesTestApi {
 
   /// The saved game is still the one of [givenAnEarlierSavedGame].
   void thenTheSavedGameIsTheEarlierOne() {
-    expect(_earlierSave, isNotNull, reason: 'no earlier saved game was given');
-    expect(_savedGames.savedAt(_key)?.state, _earlierSave!.state);
+    final earlier = _earlierSave;
+    expect(earlier, isNotNull, reason: 'no earlier saved game was given');
+    expect(_savedGames.savedAt(_key)?.state, earlier?.state);
   }
 
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> get _game =>

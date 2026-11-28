@@ -10,7 +10,7 @@ Estrategia completa: `docs/testing/ESTRATEGIA-PRUEBAS.md`.
 
 - **Nombre** `should_<resultado>_when_<condición>`, en inglés; bloques `// Arrange`, `// Act`, `// Assert`; un comportamiento por prueba (§5).
 - **Arquitectura de pruebas del curso** (D-176, §5.1). Modelo: `hexa_application/test/use_cases/apply_move_use_case_test.dart`.
-  1. **La prueba** solo dice qué pasa: `// Arrange` con `given…`, `// Act` con un solo `when…`, `// Assert` con `then…`. Nunca construye un `…UseCase`, un `GameCubit` ni un `GameEngine` (ni `GameEngine.paused`), ni toca los dobles: lo prohíbe `tool/check_architecture.dart`.
+  1. **La prueba** solo dice qué pasa: `// Arrange` con `given…`, `// Act` con un solo `when…`, `// Assert` con `then…`. No toca los dobles. Nunca construye un `…UseCase`, un `GameCubit` ni un `GameEngine` (ni `GameEngine.paused`), ni siquiera en un ayudante de `test/` fuera de `test/support/`: eso lo prohíbe `tool/check_architecture.dart`. Lo demás lo revisa una persona en el PR.
   2. **Testing API** `<Área>TestApi`: los `given…` devuelven `this`, los `when…` ejecutan una acción y los `then…` tienen los `expect`, sobre el estado visible y no sobre las llamadas (Khorikov, p. 37). Vive en `packages/hexa_test_support/lib/src/api/` (motor y casos de uso) o en el `test/support/` de cada variante, topología o de la app.
   3. **Object Mother** `<Objeto>Mother`: métodos estáticos que devuelven objetos válidos, con parámetros por defecto para las variantes. En lugar de fábricas locales (`stateWith`, `sessionOf`).
   - **Excepción:** los objetos de valor y las funciones puras (`Xorshift32`, `HexCoord`, `Either`, `Redactor`, `GameKeys`) se construyen directo o con su Mother.

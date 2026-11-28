@@ -125,11 +125,12 @@ Las pruebas de los propios dobles (`packages/hexa_test_support/test/`) no usan T
 
 **Cómo lo hace cumplir el CI** (`tool/check_architecture.dart`):
 
-- Ningún `*_test.dart` construye un caso de uso (`…UseCase(`), un `GameCubit(` ni un `GameEngine(`, incluidos `GameEngine.paused(` y los `.new`. Solo pueden hacerlo `test/support/` y `packages/hexa_test_support/lib/src/api/`.
+- Ningún archivo de una carpeta `test/`, sea prueba o ayudante, construye un caso de uso (`…UseCase(`), un `GameCubit(` ni un `GameEngine(`, incluidos `GameEngine.paused(` y los `.new`. Solo pueden hacerlo las Testing API: las de `test/support/` y las de `packages/hexa_test_support/lib/src/api/`, que está fuera de `test/`. Algunos dobles de ese `lib/` también arman un motor, como `StubStartGame` y `FakeVariantFamily`.
+- La regla solo detecta esas tres construcciones. El resto de §5.1 lo revisa la persona que revisa el PR: que la prueba no toque los dobles, que use los Mothers, y las Testing API de los aspectos, las reglas de cada variante y las topologías.
 - Los archivos que la migración no alcanzó todavía van en `tool/test_api_pending.txt`, igual que `tool/examples_pending.txt` (§6). El PR que migra un archivo lo saca de la lista, y el script falla si un archivo de la lista ya cumple la regla. La lista tiene que quedar vacía en la entrega.
 - El `pubspec` de `hexa_test_support` solo puede depender de `hexa_engine`, `hexa_application` y `test`. Su `lib/` no puede nombrar una variante ni una topología (RNF-02, RNF-04).
 - Los ayudantes de prueba no llegan a producción (Martin, p. 253):
-  - ningún `lib/`, de la app o de un paquete, importa algo de `test/`, `hexa_test_support`, `test`, `flutter_test` ni `mocktail` (salvo `hexa_test_support`, que usa `test`);
+  - ningún `lib/`, de la app o de un paquete, importa algo de una carpeta `test/`, de `hexa_test_support` ni de una librería de pruebas (`test`, `test_api`, `matcher`, `flutter_test`, `bloc_test`, `mocktail`, `fake_async`). La excepción es el propio `hexa_test_support`, que usa `test`. Hace falta porque pub no lo impide: en el *workspace*, un `lib/` que importa una `dev_dependency` compila igual;
   - `hexa_test_support` solo aparece como `dev_dependency`.
 
 **Prueba de referencia:** `packages/hexa_application/test/use_cases/apply_move_use_case_test.dart`. Así se ve una prueba con los tres niveles:

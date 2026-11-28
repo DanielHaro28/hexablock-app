@@ -76,32 +76,35 @@ const _allowedDevDependencies = <String, Set<String>>{
   'hexa_test_support': {},
 };
 
-/// D-176: only a Testing API builds what a test exercises. A `*_test.dart`
-/// that builds a use case, a `GameCubit` or a `GameEngine` (also
-/// `GameEngine.paused` and the `.new` tear-offs) is coupled to their
-/// constructors (Martin, cap. 28, p. 252).
+/// D-176: only a Testing API builds what a test exercises. A test that builds
+/// a use case, a `GameCubit` or a `GameEngine` (also `GameEngine.paused` and
+/// the `.new` tear-offs) is coupled to their constructors (Martin, cap. 28,
+/// p. 252). Type arguments may nest one level (`GameEngine<A, B<C>>(`), and a
+/// type inside another one's arguments (`isA<GameEngine<A, B>>()`) is not a
+/// construction.
 final _builtByTestApis = RegExp(
   r'(?<![A-Za-z0-9_$])(\w*UseCase|GameCubit|GameEngine)'
-  r'(\s*<[^()]*>)?\s*(\(|\.\s*(paused|new)\b)',
+  r'(\s*<[^()<>]*(<[^()<>]*>[^()<>]*)*>)?\s*(\(|\.\s*(paused|new)\b)',
 );
 
-/// Where the Testing APIs live (D-176): the `test/support/` folder of a
-/// package or of the app, and the APIs shared by every package.
-const _testApiFolders = [
-  '/test/support/',
-  'packages/hexa_test_support/lib/src/api/',
-];
+/// Where the Testing APIs of each package and of the app live (D-176). The
+/// shared ones, in `packages/hexa_test_support/lib/src/api/`, are not in a
+/// `test/` folder, so the rule never sees them.
+const _testApiFolder = '/test/support/';
 
 /// The test files that still build what they test (D-176). The list may only
 /// shrink, and it must be empty at delivery (#174).
 const _testApiPending = 'tool/test_api_pending.txt';
 
 /// Imports that only tests may have (Martin, cap. 28, p. 253): the shared
-/// doubles, the test frameworks, or a relative path into a `test/` folder.
+/// doubles, the test libraries, or a relative path into a `test/` folder,
+/// anywhere in the directive (a conditional import names several URIs).
+/// pub does not stop these: in the workspace, every dev dependency is in the
+/// package config, so a `lib/` that imports one still compiles.
 final _testOnlyImport = RegExp(
-  r'''^\s*(import|export|part)\s+['"]'''
-  r'''(package:(hexa_test_support|test|flutter_test|mocktail)/|'''
-  r'''(\.\./)+([^'"]*/)?test/)''',
+  r'''^\s*(import|export|part)\b.*?['"]'''
+  r'''(package:(hexa_test_support|test|test_api|matcher|flutter_test|'''
+  r'''bloc_test|mocktail|fake_async)/|(\.\./)+([^'"]*/)?test/)''',
 );
 
 final _failures = <String>[];
@@ -237,9 +240,10 @@ void _checkPubspec(String package) {
 }
 
 /// D-176: a test says what happens; building what it tests is the job of its
-/// Testing API. The files in [_testApiPending] are the ones the migration of
-/// #174 has not reached yet: one that already follows the rule must leave the
-/// list, so the list can only shrink.
+/// Testing API. Every Dart file of a `test/` folder counts, helpers included,
+/// except the Testing APIs in `test/support/`. The files in [_testApiPending]
+/// are the ones the migration of #174 has not reached yet: one that already
+/// follows the rule must leave the list, so the list can only shrink.
 void _checkTestApis() {
   final pending = {
     for (final line in File(_testApiPending).readAsLinesSync())
@@ -250,9 +254,7 @@ void _checkTestApis() {
   for (final dir in [..._packageDirs('test'), 'app/test']) {
     for (final file in _dartFiles(dir)) {
       final path = _slash(file.path);
-      if (!path.endsWith('_test.dart') || _testApiFolders.any(path.contains)) {
-        continue;
-      }
+      if (path.contains(_testApiFolder)) continue;
       tests.add(path);
       if (pending.contains(path)) continue;
       for (final (number, line) in _codeLines(file).indexed) {
@@ -268,7 +270,7 @@ void _checkTestApis() {
   }
   for (final path in pending) {
     if (!tests.contains(path)) {
-      _failures.add('$_testApiPending: $path is not a test file (D-176)');
+      _failures.add('$_testApiPending: $path is not in a test folder (D-176)');
     } else if (!_codeLines(File(path)).any(_builtByTestApis.hasMatch)) {
       _failures.add(
         '$path follows the Testing API rule now: remove it from '

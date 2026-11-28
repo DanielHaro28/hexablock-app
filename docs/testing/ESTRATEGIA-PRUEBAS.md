@@ -95,7 +95,7 @@ Es la arquitectura de pruebas que el profesor presentó como la del curso (Clase
 |---|---|---|---|
 | 1. La prueba | Dice solo **qué** pasa, en lenguaje del juego. Es la especificación | `should_<resultado>_when_<condición>` | `should_delete_the_saved_game_when_the_turn_ends_the_game` |
 | 2. Testing API | Expone `given…`, `when…` y `then…`. Esconde los dobles, la construcción de lo que se prueba y las llamadas técnicas. Si cambia un constructor, solo se toca este nivel (Martin, p. 252) | `<Área>TestApi` | `GameUseCasesTestApi` |
-| 3. Object Mother | Fabrica objetos de dominio válidos, en un solo lugar (Khorikov, p. 45) | `<Objeto>Mother` | `ProgressMother` (subtarea 2 de #174) |
+| 3. Object Mother | Fabrica objetos de dominio válidos, en un solo lugar (Khorikov, p. 45) | `<Objeto>Mother` | `ProgressMother.record(score: 100)` |
 
 **Cómo se escribe cada nivel:**
 
@@ -114,7 +114,7 @@ Es la arquitectura de pruebas que el profesor presentó como la del curso (Clase
 
 | Área | Testing API | Mothers | Dónde |
 |---|---|---|---|
-| Motor y casos de uso | `GameUseCasesTestApi`, `ProgressTestApi`, `GameEngineTestApi`, `UndoTestApi`, `TimerTestApi`, `SessionTestApi`, `AspectsTestApi` | `ProgressMother`, `ProfileMother`, `BoardMother`, `ShapeMother`, `SnapshotMother` | `packages/hexa_test_support/lib/src/api/` y `mothers/`. Sigue sin depender de variantes ni de topologías |
+| Motor y casos de uso | `GameUseCasesTestApi`, `ProgressTestApi`, `UnitOfWorkTestApi`, `GameEngineTestApi`, `UndoTestApi`, `TimerTestApi`, `SessionTestApi`, `AspectsTestApi` | `ProgressMother`, `ProfileMother`, `BoardMother`, `ShapeMother`, `SnapshotMother` | `packages/hexa_test_support/lib/src/api/` y `mothers/`. Sigue sin depender de variantes ni de topologías |
 | Cada variante (dominio) | `HexaLinesTestApi` | `LinesStateMother`, `LinesPieceMother` | `packages/hexa_variants/test/support/` |
 | Cada topología | `HexTopologyTestApi` | `HexMother` | `packages/hexa_topologies/test/support/`, nunca en `hexa_test_support` (RNF-04) |
 | La app | `GameCubitTestApi`, `HexaLinesScreenDriver`, `PersistenceTestApi`, `PlatformTestApi` | Reusa los de arriba | `app/test/support/` |
@@ -133,23 +133,22 @@ Las pruebas de los propios dobles (`packages/hexa_test_support/test/`) no usan T
   - ningún `lib/`, de la app o de un paquete, importa algo de una carpeta `test/`, de `hexa_test_support` ni de una librería de pruebas (`test`, `test_api`, `matcher`, `flutter_test`, `bloc_test`, `mocktail`, `fake_async`). La excepción es el propio `hexa_test_support`, que usa `test`. Hace falta porque pub no lo impide: en el *workspace*, un `lib/` que importa una `dev_dependency` compila igual;
   - `hexa_test_support` solo aparece como `dev_dependency`.
 
-**Prueba de referencia:** `packages/hexa_application/test/use_cases/apply_move_use_case_test.dart`. Así se ve una prueba con los tres niveles:
+**Pruebas de referencia:** `packages/hexa_application/test/use_cases/apply_move_use_case_test.dart` (solo Testing API) y `save_progress_use_case_test.dart`, en la misma carpeta (Testing API y Mother). Así se ve una prueba con los tres niveles:
 
 ```dart
-group('RN-COM-35', () {
-  test('should_delete_the_saved_game_when_the_turn_ends_the_game', () async {
-    // Arrange: one cell, so the first move fills the board (defeat)
-    final game = GameUseCasesTestApi()
-        .givenAGameOf(1)
-        .givenAnEarlierSavedGame();
+group('RN-HL-71', () {
+  test('should_keep_the_record_when_the_score_is_lower', () async {
+    // Arrange
+    final record = ProgressMother.record(score: 100);
+    final progress = ProgressTestApi().givenTheGuestHas(record);
 
     // Act
-    await game.whenThePlayerPlays(0);
+    await progress.whenAScoreIsSaved(40);
 
     // Assert
-    game
-      ..thenTheGameIsLost()
-      ..thenThereIsNoSavedGame();
+    progress
+      ..thenTheKeptProgressIs(record)
+      ..thenTheSavedProgressIsUntouched(record);
   });
 });
 ```

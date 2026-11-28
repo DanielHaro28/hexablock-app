@@ -1077,6 +1077,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aceptó reabrir el orden (opción A) en vez de dejarlo y escribir que el presupuesto solo vale fuera de *debug*. Las pruebas las escribió Claude y las revisó @DanielHaro28 (D-59) |
 | Lecciones | ARQ-03 §5.1 ya decía que las métricas medían el volcado del tablero en desarrollo: el problema estaba documentado, pero no resuelto. `architecture-reviewer` encontró el orden viejo en `capas.mmd`, que la búsqueda de la IA no cubrió porque el diagrama usa los nombres en inglés |
 
+### IA-113 · Las pruebas frente a la arquitectura de pruebas del curso (D-176, #174) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 28-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Literal: "El profesor sigue el esquema de pruebas de Unit Testing Vladimir K. Cap 2,3,4 y clean arquitecture de R. martin cap 28, estan en descarga los libros, entonces como seria aplicado a mi proyecto y si lo que tenemos sirve hasta ahora o que deberiamos hacer". Después, en el mismo hilo: "no deberiamos usar alguna libreria de pruebas?"; con las dos clases de testing del profesor adjuntas, "cumplimos con eso?"; "cual seria la opcion para hacer la refactorizacion de todos los test a este modelo?"; "escribe la decisión y el Issue, deja detallado bien el issue para que no se pierda contexto"; y "sube la rama y abre el PR" |
+| Resultado | Un contraste de las 72 pruebas del repo con Khorikov (cap. 2 a 4) y Martin (cap. 28), citando páginas de los PDF, y con las dos clases del profesor. Resultado: el nivel 1 de la arquitectura de pruebas del curso se cumple casi entero, el 2 (Testing API) no existe y el 3 (Object Mother) está a medias. La IA no recomendó librerías nuevas: la Testing API es código propio. D-176 queda abierta en `PENDIENTES.md`, con las opciones A, B y C y la recomendación de A. El Issue #174 tiene el plan completo: contexto, convención, regla nueva del CI, tabla de piezas, hallazgos H1 a H6 con archivo y línea, 10 subtareas (unas 73 h), cómo verificar cada PR y las fuentes. No cambia código ni pruebas. `architecture-reviewer` y `security-reviewer` revisaron el cambio antes del PR |
+| Modificaciones del equipo | El usuario eligió instalar un lector de PDF para leer los capítulos, en vez de adjuntarlos o de que la IA respondiera de memoria. Primero la IA recomendó migrar solo una parte (B); el usuario pidió el plan para migrar todas las pruebas, y la decisión recomienda A. También pidió un Issue detallado para no perder contexto. Lo que diga el equipo sobre D-176 todavía no se sabe: ⚠️ completar al cerrarla |
+| Lecciones | El criterio del curso es más estricto que el libro: Khorikov acepta las funciones fábrica locales, pero las clases del profesor piden Testing API y Object Mother. Conviene pedir primero el material del curso. La herramienta de lectura de Claude Code no abría los PDF (le faltaba `poppler`): el texto se sacó con `pypdf`, en un entorno virtual temporal fuera del repo. los dos IDs siguientes ya estaban en un PR abierto, así que la decisión tomó D-176 |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1158,6 +1169,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El workflow `pr-body.yml` tenía un nombre de paso con `: ` sin comillas, inválido en YAML, así que GitHub no lo corría (IA-102) | El check `real-hours` no apareció en el PR, y `gh run list` mostró una ejecución fallida por el archivo | Nombre entre comillas, validado con el paquete `yaml` de Dart |
 | `fold`, `map` y `flatMap` como métodos de `Either`: por la covarianza de Dart, `flatMap` sobre un `Left<NetworkFailure, int>` visto como `Either<AppFailure, int>` lanzaba un `TypeError` (IA-106) | `architecture-reviewer`, antes del PR; una prueba lo reprodujo | Los tres en la extensión `EitherOperations`, con la prueba que lo reproducía |
 | D-172 prometía que un borrado fallido al terminar la partida no dejaba una partida para «Continuar», pero `load` y `exists` leían el disco y no lo pendiente (IA-107) | `architecture-reviewer`, antes del PR | `load` y `exists` cuentan primero lo pendiente, por clave (elegido por el usuario), y queda escrito el riesgo de cerrar la app con un borrado pendiente |
+| El primer diagnóstico de las pruebas, hecho solo con Khorikov, dio por buenas las funciones fábrica locales de cada archivo (p. 52-53) (IA-113) | El usuario compartió las clases del profesor, que piden una Testing API y un Object Mother | Se rehízo el diagnóstico con los tres niveles del curso: D-176 y #174 |
+| La primera versión de D-176 no decía dónde vive cada pieza y redactaba la excepción de los objetos de valor con dos lecturas posibles. El plan tampoco pedía que el CI vigilara `hexa_test_support` ni que el código de producción no importara ayudantes de prueba (IA-113) | `architecture-reviewer` y `security-reviewer`, antes del PR | La decisión y la subtarea 1 de #174 se corrigieron con lo que sugirieron |
 
 ### 4.3 Reflexión del equipo
 
@@ -1172,6 +1185,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Riesgos de seguridad | OWASP API Security Top 10 (2023), OWASP Top 10:2025, OWASP MASVS, OWASP Top 10 for Agentic Applications (2026) | `docs/security/SECURITY-BASELINE.md` |
 | Formato de commits | Conventional Commits 1.0.0 | Enunciado §6.2, ADR-001 §2.4 |
 | Aspectos como decoradores de una abstracción genérica de un método (`ICommandService<TCommand>`) y su composición en el *Composition Root* | M. Seemann y S. van Deursen, *Dependency Injection Principles, Practices, and Patterns*, Manning, 2019, cap. 10 (§10.3) | D-160; `hexa_application/lib/src/command_service.dart`, `aspects/` |
+| Arquitectura de pruebas: unidad de comportamiento, AAA, Object Mother, los cuatro pilares; Testing API y acoplamiento estructural | V. Khorikov, *Unit Testing: Principles, Practices, and Patterns*, Manning, 2020, cap. 2 a 4; R. C. Martin, *Clean Architecture*, Prentice Hall, 2018, cap. 28, "The Test Boundary". Son lecturas del curso, no sugerencias de la IA | D-176; #174 |
 
 Cuando el código implemente uno de estos algoritmos, el comentario de la clase cita la fuente (§7.3).
 

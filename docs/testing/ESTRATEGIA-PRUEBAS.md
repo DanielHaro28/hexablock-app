@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Decidida por el equipo (D-36, D-56 a D-59, 20-11) |
+| Estado | Decidida por el equipo (D-36, D-56 a D-59, 20-11; arquitectura de pruebas, D-176, 28-11) |
 | Fecha | 2026-11-20 |
 | Repositorio | `hexablock-app` (`docs/testing/ESTRATEGIA-PRUEBAS.md`) |
 | Par | `hexablock-api/docs/testing/ESTRATEGIA-PRUEBAS.md` (misma estructura) |
@@ -85,6 +85,89 @@ Prueba de arquitectura de D-36 (`packages/hexa_variants/test/architecture/templa
 - **Comportamiento, no detalles:** se comprueba el estado, los eventos o lo que ve la pantalla; no qué métodos privados se llamaron ni en qué orden interno.
 - **Sin *golden tests*** (comparar capturas de pantalla): cambian con la fuente y la plataforma, y son frágiles.
 
+### 5.1 Arquitectura de pruebas (D-176)
+
+Es la arquitectura de pruebas que el profesor presentó como la del curso (Clase 1, p. 9) y con la que se evalúan las pruebas. La migración de las pruebas que ya existían va en #174. Las pruebas nuevas, incluidas las de Fit, Sort y Merge, nacen con ella.
+
+**Los tres niveles** (Clase 2, p. 1):
+
+| Nivel | Qué hace | Nombre | Ejemplo |
+|---|---|---|---|
+| 1. La prueba | Dice solo **qué** pasa, en lenguaje del juego. Es la especificación | `should_<resultado>_when_<condición>` | `should_delete_the_saved_game_when_the_turn_ends_the_game` |
+| 2. Testing API | Expone `given…`, `when…` y `then…`. Esconde los dobles, la construcción de lo que se prueba y las llamadas técnicas. Si cambia un constructor, solo se toca este nivel (Martin, p. 252) | `<Área>TestApi` | `GameUseCasesTestApi` |
+| 3. Object Mother | Fabrica objetos de dominio válidos, en un solo lugar (Khorikov, p. 45) | `<Objeto>Mother` | `ProgressMother` (subtarea 2 de #174) |
+
+**Cómo se escribe cada nivel:**
+
+- **La prueba** llama solo a la Testing API y a los Mothers. No construye un caso de uso, un `GameCubit` ni un `GameEngine`, ni toca los dobles. Los bloques AAA de §5 se mantienen y equivalen a los tres pasos: `// Arrange` con los `given…`, `// Act` con un solo `when…` y `// Assert` con los `then…`.
+- **La Testing API**:
+  - Los `given…` preparan el escenario y devuelven `this`, para encadenarse.
+  - Los `when…` ejecutan una sola acción. Son `async` si el caso de uso lo es.
+  - Los `then…` contienen los `expect`. Comprueban lo que se ve desde afuera: el resultado, el estado guardado o lo que ve la pantalla, no qué métodos se llamaron (D-56; Khorikov, p. 37).
+  - Arma lo que se prueba cuando lo necesita el primer `given…` o `when…`, y cierra lo que abre con `addTearDown`.
+  - Los nombres de sus métodos hablan del juego (`givenAnEarlierSavedGame`, `thenThereIsNoSavedGame`), no de las clases.
+- **El Object Mother** tiene métodos estáticos que devuelven objetos válidos. Los parámetros con valor por defecto permiten pedir variantes: la prueba solo nombra el dato que le importa. Reemplaza las fábricas locales repetidas en cada archivo (`stateWith`, `sessionOf`).
+
+**La excepción:** los objetos de valor y las funciones puras se construyen directo o con su Mother, sin Testing API, porque la función ya es su propia API. Son `Xorshift32`, `HexCoord`, `Either`, `Redactor` y `GameKeys`.
+
+**Dónde vive cada pieza:**
+
+| Área | Testing API | Mothers | Dónde |
+|---|---|---|---|
+| Motor y casos de uso | `GameUseCasesTestApi`, `ProgressTestApi`, `GameEngineTestApi`, `UndoTestApi`, `TimerTestApi`, `SessionTestApi`, `AspectsTestApi` | `ProgressMother`, `ProfileMother`, `BoardMother`, `ShapeMother`, `SnapshotMother` | `packages/hexa_test_support/lib/src/api/` y `mothers/`. Sigue sin depender de variantes ni de topologías |
+| Cada variante (dominio) | `HexaLinesTestApi` | `LinesStateMother`, `LinesPieceMother` | `packages/hexa_variants/test/support/` |
+| Cada topología | `HexTopologyTestApi` | `HexMother` | `packages/hexa_topologies/test/support/`, nunca en `hexa_test_support` (RNF-04) |
+| La app | `GameCubitTestApi`, `HexaLinesScreenDriver`, `PersistenceTestApi`, `PlatformTestApi` | Reusa los de arriba | `app/test/support/` |
+
+Las pruebas de los propios dobles (`packages/hexa_test_support/test/`) no usan Testing API: lo que prueban son los dobles.
+
+**Lo que no cambia:** el nombre `should_<resultado>_when_<condición>`, los bloques AAA, un comportamiento por prueba, el ID en el `group` (§6) y los *fakes* escritos a mano (D-56). No se agregan librerías: la Testing API es código propio (Martin, p. 252). La Clase 1 (p. 1) deja los *mocks* para más adelante; nuestros *fakes* quedan envueltos por la Testing API.
+
+**Cómo lo hace cumplir el CI** (`tool/check_architecture.dart`):
+
+- Ningún `*_test.dart` construye un caso de uso (`…UseCase(`), un `GameCubit(` ni un `GameEngine(`, incluidos `GameEngine.paused(` y los `.new`. Solo pueden hacerlo `test/support/` y `packages/hexa_test_support/lib/src/api/`.
+- Los archivos que la migración no alcanzó todavía van en `tool/test_api_pending.txt`, igual que `tool/examples_pending.txt` (§6). El PR que migra un archivo lo saca de la lista, y el script falla si un archivo de la lista ya cumple la regla. La lista tiene que quedar vacía en la entrega.
+- El `pubspec` de `hexa_test_support` solo puede depender de `hexa_engine`, `hexa_application` y `test`. Su `lib/` no puede nombrar una variante ni una topología (RNF-02, RNF-04).
+- Los ayudantes de prueba no llegan a producción (Martin, p. 253):
+  - ningún `lib/`, de la app o de un paquete, importa algo de `test/`, `hexa_test_support`, `test`, `flutter_test` ni `mocktail` (salvo `hexa_test_support`, que usa `test`);
+  - `hexa_test_support` solo aparece como `dev_dependency`.
+
+**Prueba de referencia:** `packages/hexa_application/test/use_cases/apply_move_use_case_test.dart`. Así se ve una prueba con los tres niveles:
+
+```dart
+group('RN-COM-35', () {
+  test('should_delete_the_saved_game_when_the_turn_ends_the_game', () async {
+    // Arrange: one cell, so the first move fills the board (defeat)
+    final game = GameUseCasesTestApi()
+        .givenAGameOf(1)
+        .givenAnEarlierSavedGame();
+
+    // Act
+    await game.whenThePlayerPlays(0);
+
+    // Assert
+    game
+      ..thenTheGameIsLost()
+      ..thenThereIsNoSavedGame();
+  });
+});
+```
+
+**Fuentes:**
+
+- **Clase 1** (*Ejercicio Sencillo Testing Patrones y Buenas Prácticas*):
+  - p. 1: guía de lectura y "mocks por ahora no".
+  - p. 3-5: el "test sucio" frente a la Testing API.
+  - p. 6-9: Object Mother y la separación de responsabilidades en las pruebas.
+- **Clase 2** (*Testing en DDD con Arquitectura de Pruebas*):
+  - p. 1: los tres niveles.
+  - p. 3-7: el ejercicio del almacén resuelto (`ProductMother` e `InventoryTestAPI`).
+- **Khorikov, *Unit Testing: Principles, Practices, and Patterns*:**
+  - cap. 2: tabla 2.1 (p. 30), unidad de comportamiento (p. 34), sobreespecificación (p. 37).
+  - cap. 3: AAA, varios Act y `if` (p. 43-45); Object Mother y Test Data Builder (p. 45); funciones fábrica (p. 52-53); nombres (p. 56-58).
+  - cap. 4: listados 4.2 a 4.4 (p. 72-75), la resistencia al refactor no se negocia (p. 85-86), caja negra (p. 90).
+- **Martin, *Clean Architecture*, cap. 28 (*The Test Boundary*):** las pruebas son el círculo más externo (p. 250), *Fragile Tests* (p. 251), *Testing API* y *Structural Coupling* (p. 252), *Security* (p. 253).
+
 ## 6. Trazabilidad
 
 Cada ejemplo `E-*` de `docs/requirements/02-RN-*.md` tiene una prueba con su ID en el `group`. Un script de CI (`tool/check_examples_covered.dart`) lista los IDs de los documentos y falla si alguno no aparece en `test/` ni en `packages/*/test/`. Mientras una historia no está construida, sus ejemplos van en `tool/examples_pending.txt`: el PR que agrega la prueba borra el ID de la lista, el script falla si un ID de la lista ya tiene prueba, y la lista tiene que quedar vacía en la entrega. Los ejemplos ya están verificados con el simulador de referencia (`tools/reference-sim/`), así que una prueba en rojo indica un error en el código, no en el ejemplo.
@@ -113,7 +196,7 @@ Cada ejemplo `E-*` de `docs/requirements/02-RN-*.md` tiene una prueba con su ID 
 1. Título del PR en Conventional Commits (con *squash*, el título es el commit que queda en `main`)
 2. `flutter pub get --enforce-lockfile` y `dart format --set-exit-if-changed .` (si falla, el log muestra el cambio)
 3. `dart analyze --fatal-infos` (con `analysis_options.yaml` estricto)
-4. Pruebas de arquitectura: `dart run tool/check_architecture.dart` (D-21, D-36, RNF-02, RNF-04, RNF-07, RNF-10, RNF-50)
+4. Pruebas de arquitectura: `dart run tool/check_architecture.dart` (D-21, D-36, D-176, RNF-02, RNF-04, RNF-07, RNF-10, RNF-50)
 5. `flutter test --coverage` en cada paquete que tiene `test/` y en la app
 6. `tool/coverage_gate.dart` (D-58) y `tool/check_examples_covered.dart` (§6)
 7. APK de depuración, para que un proyecto Android roto falle en el PR y no en el release. Solo se arma si el PR cambia `app/android/`, `app/pubspec.yaml`, `pubspec.lock` o los workflows, y siempre en `main`; si no, el check pasa en segundos. Usa la caché de Gradle; `release.yml` no usa caché

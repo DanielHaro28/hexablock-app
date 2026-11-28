@@ -76,6 +76,7 @@ final class UnexpectedFailure extends AppFailure { const UnexpectedFailure(); } 
 | Gateway: sin red o tiempo agotado | `NetworkException` | `NetworkFailure` (después de los reintentos) | "Sin conexión; se sincronizará después" |
 | Gateway: 401 | `SessionExpiredException` | `SessionFailure(expired: true)` | Borra el token y pide iniciar sesión (SEC-MOB-04) |
 | Aspecto de sesión: no hay JWT | — | `SessionFailure(expired: false)` | "Inicia sesión para sincronizar" |
+| Aspecto de sesión: el JWT guardado venció (D-174) | — | `SessionFailure(expired: true)` | "Tu sesión expiró; inicia sesión para sincronizar" (RN-COM-87) |
 | Gateway: 409 (`email-taken`, D-03, o `display-name-taken`, RN-COM-109) | `ConflictException(code)` | `ConflictFailure` | Mensaje del formulario junto al campo |
 | Gateway: 400 con `errors` | `ValidationException` (por `pointer` y `code`) | `ValidationFailure` | Errores por campo |
 | Gateway: 429 | `NetworkException(retryAfter)` | `NetworkFailure` (si se agotan los reintentos) | El aspecto de reintentos espera lo que dice `Retry-After` |
@@ -159,7 +160,7 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
 | `ILevelGateway` | `fetchPublished(GameKey, {since})` | `HttpLevelGateway` → dio |
 | `ILeaderboardGateway` | `fetch(LeaderboardQuery) → LeaderboardPage` | `HttpLeaderboardGateway` → dio |
 | `IAuthGateway` | `register(Credentials)`, `login(Credentials) → AuthToken` | `HttpAuthGateway` → dio |
-| `ISessionStore` | `read() → Session?`, `write(Session)`, `clear()` | `SecureSessionStore` → `flutter_secure_storage` |
+| `ISessionStore` | `read() → Session?`, `write(Session)`, `clear()`. `Session(accessToken, expiresAt)`: el *gateway* calcula `expiresAt` con el `expiresIn` de la respuesta y `isValidAt(now)` la compara sin leer el JWT; `toString` deja afuera el token (D-174) | `SecureSessionStore` → `flutter_secure_storage` (llega con API-01) |
 | `ISettingsRepository` | `read() → Settings`, `write(Settings)` | `PrefsSettingsRepository` → `shared_preferences` |
 | `IClock` (extiende `IMonotonicClock` del dominio) | `now()` (en UTC), `nowMillis()` | `SystemClock` en `frameworks/platform/` (en pruebas, `FakeClock`) |
 | `IConnectivity` | `isOnline`, `changes` | `ConnectivityAdapter` → plugin de conectividad |
@@ -188,7 +189,7 @@ Cada aspecto implementa `ICommandService` y extiende `Aspect` (D-160): tiene el 
 | `MetricsAspect<TCommand, TResult>` | Decorator | Mide cada intento con `IMonotonicClock` y lo entrega a `IMetrics`; si supera el presupuesto, lo registra como advertencia. Va por dentro del registro (D-173), así que no mide el volcado del tablero del modo desarrollo; aun así, en *debug* el JIT hace más lentos los tiempos, y RNF-31 se comprueba en *profile* o *release* | `ApplyMove` y `CheckMove` (16 ms, RNF-31), `StartGame`, `Undo` |
 | `ExceptionAspect<TCommand, TResult>` | Decorator | El más interno: convierte las excepciones en `Left` y deja pasar lo que devuelve el caso de uso (D-161). Registra un error inesperado con su tipo y su *stack*: es el único lugar que registra una excepción | Todos |
 | `RetryAspect<TCommand, TResult>` (T-09, D-162) | Decorator | Reintenta si recibe `Left(NetworkFailure())`, según una `RetryPolicy` (Strategy): 2 reintentos, con espera de 0,5 s y 1 s | Solo los que usan red: `SyncProgress`, `DownloadLevels`, `GetLeaderboard`, `Register`, `Login` |
-| `SessionAspect<TCommand, TResult>` (T-10, D-162) | Proxy de protección | Antes de ejecutar, comprueba **en el dispositivo** que hay un JWT vigente (sin red); si no, devuelve `Left(SessionFailure(expired: false))` sin llamar al caso de uso | Solo `SyncProgress` e `ImportGuestProgress`. **Nunca** jugar, guardar progreso ni guardar la partida (RN-COM-81, 82, 85) |
+| `SessionAspect<TCommand, TResult>` (T-10, D-162, D-174, D-175) | Proxy de protección | Antes de ejecutar, lee la `Session` de `ISessionStore` y la compara con `IClock.now()`, **en el dispositivo** y sin red. Sin sesión devuelve `Left(SessionFailure(expired: false))`; con una vencida, `Left(SessionFailure(expired: true))`. En los dos casos no llama al caso de uso ni borra el token, y registra `<nombre> skipped` (advertencia, con `failure: session` y `expired`, sin el token), porque va por fuera del registro | Solo `SyncProgress` e `ImportGuestProgress`. **Nunca** jugar, guardar progreso ni guardar la partida (RN-COM-81, 82, 85) |
 
 La caché del ranking (un Proxy de caché sobre `GetLeaderboard`) queda como opcional (*Could*).
 
@@ -220,13 +221,13 @@ final class LoggingAspect<TCommand, TResult> extends Aspect<TCommand, TResult> {
 
 De afuera hacia adentro: **sesión → reintentos → registro → métricas → excepciones → caso de uso**.
 
-- La sesión va primero: sin cuenta no tiene sentido reintentar.
+- La sesión va primero: sin cuenta no tiene sentido reintentar. Por eso registra ella misma lo que rechaza (D-175).
 - Las métricas van dentro de los reintentos: miden un intento, no la suma de todos.
 - El registro va dentro de los reintentos: anota cada intento con sus datos.
 - Las métricas van dentro del registro (D-173): miden el caso de uso y no lo que tarda el registro en describir y redactar en modo desarrollo (`MoveDescriber` vuelca el tablero dos veces), que con el orden anterior se sumaba al presupuesto de 16 ms y daba avisos falsos. El registro sigue anotando su propio `ms`, desde que terminó de describir el comando: sale para todo caso de uso registrado, e `IMetrics` solo para los medidos.
 - Las excepciones van pegadas al caso de uso: los demás aspectos solo ven un `Either` y ninguno necesita `try`.
 
-`AspectChain` (en `hexa_application`, porque solo usa puertos) arma la cadena. El *composition root* la usa en una línea por caso de uso: elige **qué** aspectos lleva cada uno (matriz de §5.3), y el orden no se elige. Los reintentos y la sesión se agregan aquí con T-09 y T-10 (D-162):
+`AspectChain` (en `hexa_application`, porque solo usa puertos) arma la cadena. El *composition root* la usa en una línea por caso de uso: elige **qué** aspectos lleva cada uno (matriz de §5.3), y el orden no se elige. La sesión llegó con T-10: `AspectChain` recibe un `ISessionStore` opcional (hasta que API-01 traiga `SecureSessionStore`) y `wrap(requiresSession: true)` sin uno lanza `ArgumentError` (D-174). Los reintentos se agregan aquí con T-09 (D-162):
 
 ```dart
 // hexa_application/lib/src/aspects/aspect_chain.dart (abridged)
@@ -236,11 +237,13 @@ ICommandService<TCommand, TResult> wrap<TCommand, TResult>(
   bool logged = true,
   bool measured = false,
   Duration? budget,         // AspectChain.frameBudget = 16 ms (RNF-31)
+  bool requiresSession = false, // SyncProgress, ImportGuestProgress (D-40)
   CommandDescriber<TCommand, TResult>? describe,
 }) {
   ICommandService<TCommand, TResult> wrapped = ExceptionAspect(service, _logger, name: name);
   if (measured || budget != null) wrapped = MetricsAspect(wrapped, _metrics, _clock, _logger, name: name, budget: budget);
   if (logged) wrapped = LoggingAspect(wrapped, _logger, _clock, name: name, describe: describe, verbose: verbose);
+  if (requiresSession) wrapped = SessionAspect(wrapped, _sessions!, _clock, _logger, name: name); // ArgumentError without a store
   return wrapped;
 }
 

@@ -39,7 +39,8 @@ final class GameUseCasesTestApi {
   MoveResult<FakeCoord, FakeState>? _result;
   RejectionReason? _reason;
   FakeState? _stateBeforeTheCheck;
-  Either<AppFailure, Object?>? _start;
+  Either<AppFailure, GameSession<FakeCoord, FakeCell, FakeMove, FakeState>>?
+  _start;
   Object? _error;
 
   /// The game is a row of [cells] empty cells (3 if no test says otherwise).
@@ -60,13 +61,16 @@ final class GameUseCasesTestApi {
   /// The game is played by levels (D-125): [levels] maps each level id to
   /// the number of cells of its board.
   GameUseCasesTestApi givenTheLevels(Map<String, int> levels) {
+    _notBoth();
     _levels = levels;
     return this;
   }
 
-  /// A new game cannot be built (its board would have no cells).
+  /// A new game cannot be built (its board would have no cells). Not with
+  /// [givenTheLevels], whose boards have the width of their level.
   GameUseCasesTestApi givenNewGamesCannotBeCreated() {
     _newGamesFail = true;
+    _notBoth();
     return this;
   }
 
@@ -151,37 +155,37 @@ final class GameUseCasesTestApi {
     expect(_game.engine.phase, const PlayingPhase());
   }
 
-  /// The game is in play.
+  /// The game that was started or continued is in play.
   void thenTheGameIsBeingPlayed() {
-    _expectAGame();
-    expect(_game.engine.phase, isA<PlayingPhase>());
+    expect(_startedGame?.engine.phase, isA<PlayingPhase>());
   }
 
-  /// The game is paused, waiting for the player to resume it (D-111).
+  /// The game that was continued is paused, waiting for the player to resume
+  /// it (D-111).
   void thenTheGameIsPaused() {
-    _expectAGame();
-    expect(_game.engine.phase, isA<PausedPhase>());
+    expect(_startedGame?.engine.phase, isA<PausedPhase>());
   }
 
-  /// The game is on the board of [level] (D-125).
+  /// The game that was started is on the board of [level] (D-125).
   void thenTheGameIsAtLevel(String level) {
-    _expectAGame();
     expect(
-      _game.engine.state,
+      _startedGame?.engine.state,
       isA<FakeLevelState>().having((s) => s.levelId, 'levelId', level),
     );
   }
 
-  /// The game goes on from the state of [givenAnEarlierSavedGame].
+  /// The game that was continued goes on from the state of
+  /// [givenAnEarlierSavedGame].
   void thenTheGameGoesOnFromTheSavedOne() {
-    _expectAGame();
-    expect(_earlierSave, isNotNull, reason: 'no earlier saved game was given');
-    expect(_game.engine.state, _earlierSave?.state);
+    final earlier = _earlierSave;
+    expect(earlier, isNotNull, reason: 'no earlier saved game was given');
+    expect(_startedGame?.engine.state, earlier?.state);
   }
 
-  /// Starting the game failed with an error: no game was built.
+  /// Starting the game failed because its board could not be built: no game
+  /// was created.
   void thenStartingFails() {
-    expect(_error, isNotNull);
+    expect(_error, isA<ArgumentError>());
   }
 
   /// The game could not be continued because none was saved (RN-COM-34).
@@ -239,8 +243,24 @@ final class GameUseCasesTestApi {
     }
   }
 
-  void _expectAGame() {
+  /// The session the last start or continue returned; the test fails if it
+  /// threw or returned a failure.
+  GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? get _startedGame {
     expect(_error, isNull, reason: 'starting the game threw $_error');
+    final start = _start;
+    expect(start, isA<Right<AppFailure, Object?>>(), reason: 'no game started');
+    return switch (start) {
+      Right(:final value) => value,
+      _ => null,
+    };
+  }
+
+  void _notBoth() {
+    if (_newGamesFail && _levels != null) {
+      throw StateError(
+        'givenNewGamesCannotBeCreated does not apply to games by levels',
+      );
+    }
   }
 
   static GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _track(

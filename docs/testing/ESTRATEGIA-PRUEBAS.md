@@ -148,7 +148,7 @@ group('RN-HL-71', () {
     // Assert
     progress
       ..thenTheKeptProgressIs(record)
-      ..thenTheSavedProgressIsUntouched(record);
+      ..thenTheActiveProfileHas(record);
   });
 });
 ```

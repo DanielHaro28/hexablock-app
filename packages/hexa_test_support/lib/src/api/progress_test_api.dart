@@ -32,12 +32,18 @@ final class ProgressTestApi {
   FakeClock _clock = FakeClock(startDate: ProgressMother.now);
 
   // Built on the first `when…` or `then…`, once every `given…` ran.
-  late final _progress = FakeProgressRepository(_saved);
-  late final _profiles = FakeProfileRepository(
-    guestCreatedAt: ProfileMother.createdAt,
-    active: _account,
-  );
+  FakeProgressRepository? _builtProgress;
+  FakeProfileRepository? _builtProfiles;
   final _unitOfWork = FakeUnitOfWork();
+
+  FakeProgressRepository get _progress =>
+      _builtProgress ??= FakeProgressRepository(_saved);
+
+  FakeProfileRepository get _profiles =>
+      _builtProfiles ??= FakeProfileRepository(
+        guestCreatedAt: ProfileMother.createdAt,
+        active: _account,
+      );
 
   VariantProgress? _read;
   VariantProgress? _kept;
@@ -58,6 +64,7 @@ final class ProgressTestApi {
   /// An account is signed in and active (RN-COM-80); it has [progress] in
   /// the game, if any.
   ProgressTestApi givenAnActiveAccount({VariantProgress? progress}) {
+    _beforeTheFirstWhen('givenAnActiveAccount');
     final account = _account = ProfileMother.account();
     if (progress != null) _givenSaved(account.id, _game, progress);
     return this;
@@ -187,8 +194,15 @@ final class ProgressTestApi {
     GameKey game,
     VariantProgress progress,
   ) {
+    _beforeTheFirstWhen('a given with saved progress');
     _saved[(profile, game)] = progress;
     return this;
+  }
+
+  void _beforeTheFirstWhen(String given) {
+    if (_builtProgress != null || _builtProfiles != null) {
+      throw StateError('$given must come before the first when or then');
+    }
   }
 
   SaveProgressUseCase _saveProgress() =>

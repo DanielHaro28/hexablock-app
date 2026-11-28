@@ -64,7 +64,7 @@ void main() {
       // Assert
       progress
         ..thenTheKeptProgressIs(record)
-        ..thenTheSavedProgressIsUntouched(record);
+        ..thenTheActiveProfileHas(record);
     });
 
     test('should_keep_the_record_when_the_score_is_lower', () async {
@@ -78,7 +78,7 @@ void main() {
       // Assert
       progress
         ..thenTheKeptProgressIs(record)
-        ..thenTheSavedProgressIsUntouched(record);
+        ..thenTheActiveProfileHas(record);
     });
 
     test(
@@ -254,7 +254,7 @@ void main() {
         // Assert
         progress
           ..thenTheKeptProgressIs(existing)
-          ..thenTheSavedProgressIsUntouched(existing);
+          ..thenTheActiveProfileHas(existing);
       },
     );
 
@@ -280,7 +280,7 @@ void main() {
         // Assert
         progress
           ..thenTheKeptProgressIs(existing)
-          ..thenTheSavedProgressIsUntouched(existing);
+          ..thenTheActiveProfileHas(existing);
       },
     );
 
@@ -360,7 +360,7 @@ void main() {
         // Assert
         progress
           ..thenSavingFailsBecauseTheProgressHasAnotherShape()
-          ..thenTheSavedProgressIsUntouched(record)
+          ..thenTheActiveProfileHas(record)
           ..thenTheUnitOfWorkIsUndone();
       },
     );

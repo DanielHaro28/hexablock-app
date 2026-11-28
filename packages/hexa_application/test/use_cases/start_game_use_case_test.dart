@@ -36,9 +36,7 @@ void main() {
       // Assert
       game.thenThereIsNoSavedGame();
     });
-  });
 
-  group('RN-COM-35', () {
     test(
       'should_keep_the_saved_game_when_the_new_game_cannot_be_created',
       () async {

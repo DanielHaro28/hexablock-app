@@ -38,6 +38,17 @@ void main() {
       // Assert
       expect(valid, isFalse);
     });
+
+    test('should_be_equal_when_the_token_and_the_expiry_match', () {
+      // Arrange
+      final same = Session(accessToken: 'a-secret-jwt', expiresAt: expiresAt);
+
+      // Act
+      final equal = same == session && same.hashCode == session.hashCode;
+
+      // Assert
+      expect(equal, isTrue);
+    });
   });
 
   group('SEC-WEB-06', () {

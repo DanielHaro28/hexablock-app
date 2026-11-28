@@ -7,7 +7,6 @@ app/test/frameworks/ui/hexa_lines/lines_drag_test.dart
 app/test/frameworks/ui/hexa_lines/lines_game_over_test.dart
 app/test/frameworks/ui/hexa_lines/lines_score_test.dart
 packages/hexa_application/test/aspects/aspect_chain_test.dart
-packages/hexa_application/test/use_cases/apply_move_use_case_test.dart
 packages/hexa_application/test/use_cases/check_move_use_case_test.dart
 packages/hexa_application/test/use_cases/get_progress_use_case_test.dart
 packages/hexa_application/test/use_cases/save_progress_use_case_test.dart

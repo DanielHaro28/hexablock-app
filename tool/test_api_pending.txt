@@ -1,7 +1,6 @@
 # Test files that still build a use case, a GameCubit or a GameEngine
 # instead of using a Testing API (D-176, ESTRATEGIA-PRUEBAS §5.1). Remove a
 # file in the same PR that migrates it. Must be empty at delivery (#174).
-app/test/adapters/presentation/game_cubit_test.dart
 app/test/frameworks/persistence/drift_unit_of_work_test.dart
 packages/hexa_application/test/aspects/aspect_chain_test.dart
 packages/hexa_engine/test/game/game_engine_test.dart

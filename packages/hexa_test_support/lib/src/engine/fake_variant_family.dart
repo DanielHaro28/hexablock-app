@@ -8,8 +8,7 @@ import 'fake_topology.dart';
 /// A variant family over [FakeRules] for the use case tests (D-56).
 ///
 /// A new game is an empty board of [width] × 1 cells; a saved game comes
-/// back paused (D-111). It records what it was asked for in [newGames] and
-/// [continued], so a test can tell which of the two a use case called.
+/// back paused (D-111), so a test tells the two apart by the game it gets.
 ///
 /// With [levels] it is played by levels, like Fit and Sort (D-125): the
 /// catalog maps each level id to its board width, a new game looks up
@@ -34,22 +33,13 @@ final class FakeVariantFamily
 
   final FakeRules Function() _rules;
 
-  /// The options of every new game, in order.
-  final List<NewGameOptions> newGames = [];
-
-  /// The saved games that were continued, in order.
-  final List<SavedGame<FakeState>> continued = [];
-
   @override
   FakeRules createRules() => _rules();
 
   @override
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> createSession(
     NewGameOptions options,
-  ) {
-    newGames.add(options);
-    return GameSession(GameEngine(createRules(), _initialState(options)));
-  }
+  ) => GameSession(GameEngine(createRules(), _initialState(options)));
 
   FakeState _initialState(NewGameOptions options) {
     final catalog = levels;
@@ -68,8 +58,5 @@ final class FakeVariantFamily
   @override
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> continueSession(
     SavedGame<FakeState> saved,
-  ) {
-    continued.add(saved);
-    return GameSession(GameEngine.paused(createRules(), saved.state));
-  }
+  ) => GameSession(GameEngine.paused(createRules(), saved.state));
 }

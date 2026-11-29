@@ -6,63 +6,64 @@ void main() {
   group('D-171', () {
     test('should_end_the_unit_normally_when_work_returns_a_right', () async {
       // Arrange
-      final unitOfWork = FakeUnitOfWork();
+      final unit = UnitOfWorkTestApi();
 
       // Act
-      final result = await unitOfWork.runEither(
-        () async => const Right<AppFailure, int>(7),
-      );
+      await unit.whenTheWorkReturns(const Right<AppFailure, int>(7));
 
       // Assert
-      expect(result, const Right<AppFailure, int>(7));
-      expect(unitOfWork.failed, 0);
+      unit
+        ..thenTheResultIs(const Right<AppFailure, int>(7))
+        ..thenTheUnitIsKept();
     });
 
     test(
       'should_fail_the_unit_and_return_the_same_left_when_work_returns_a_left',
       () async {
         // Arrange
-        final unitOfWork = FakeUnitOfWork();
+        final unit = UnitOfWorkTestApi();
 
         // Act
-        final result = await unitOfWork.runEither(
-          () async => const Left<AppFailure, int>(RuleFailure('worse')),
+        await unit.whenTheWorkReturns(
+          const Left<AppFailure, int>(RuleFailure('worse')),
         );
 
-        // Assert: a failed unit is the one the database rolls back.
-        expect(result, const Left<AppFailure, int>(RuleFailure('worse')));
-        expect(unitOfWork.failed, 1);
+        // Assert
+        unit
+          ..thenTheResultIs(const Left<AppFailure, int>(RuleFailure('worse')))
+          ..thenTheUnitIsUndone();
       },
     );
 
     test('should_let_the_exception_through_when_work_throws', () async {
       // Arrange
-      final unitOfWork = FakeUnitOfWork();
+      final unit = UnitOfWorkTestApi();
+      const error = PersistenceException();
 
       // Act
-      final result = unitOfWork.runEither<int>(
-        () async => throw const PersistenceException(),
-      );
+      await unit.whenTheWorkThrows(error);
 
       // Assert
-      await expectLater(result, throwsA(isA<PersistenceException>()));
-      expect(unitOfWork.failed, 1);
+      unit
+        ..thenTheErrorComesThrough(error)
+        ..thenTheUnitIsUndone();
     });
 
     test(
       'should_return_the_left_when_its_runtime_failure_type_is_narrower',
       () async {
-        // Arrange: a Left built with its own failure type, as in D-170.
-        final unitOfWork = FakeUnitOfWork();
-        Future<Either<AppFailure, int>> refuse() async =>
-            const Left<RuleFailure, int>(RuleFailure('worse'));
+        // Arrange: a Left built with its own failure type, as in D-170
+        final unit = UnitOfWorkTestApi();
 
         // Act
-        final result = await unitOfWork.runEither(refuse);
+        await unit.whenTheWorkReturns(
+          const Left<RuleFailure, int>(RuleFailure('worse')),
+        );
 
         // Assert
-        expect(result, const Left<RuleFailure, int>(RuleFailure('worse')));
-        expect(unitOfWork.failed, 1);
+        unit
+          ..thenTheResultIs(const Left<RuleFailure, int>(RuleFailure('worse')))
+          ..thenTheUnitIsUndone();
       },
     );
   });

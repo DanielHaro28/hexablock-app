@@ -2,17 +2,20 @@ import 'package:hexa_application/hexa_application.dart';
 
 /// A profile repository in memory for tests (D-56).
 ///
-/// Starts with [ProfileId.guest] as both the guest and active profile.
+/// Starts with [ProfileId.guest] as both the guest and active profile, or
+/// with another [active] one.
 final class FakeProfileRepository implements IProfileRepository {
-  /// A repository whose guest profile was created at [guestCreatedAt].
-  FakeProfileRepository({DateTime? guestCreatedAt})
+  /// A repository whose guest profile was created at [guestCreatedAt], and
+  /// whose active profile is [active] (the guest by default).
+  FakeProfileRepository({DateTime? guestCreatedAt, Profile? active})
     : _guest = Profile(
         id: ProfileId.guest,
         kind: ProfileKind.guest,
         createdAt: guestCreatedAt ?? DateTime.utc(2026, 11, 20),
       ) {
     _profiles[_guest.id] = _guest;
-    _active = _guest;
+    _active = active ?? _guest;
+    _profiles[_active.id] = _active;
   }
 
   final Profile _guest;

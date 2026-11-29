@@ -90,12 +90,12 @@ const _allowedDevDependencies = <String, Set<String>>{
   'hexa_variants_test_support': {},
 };
 
-/// D-177: the shared test code that is not a double lives in `testing/`,
-/// apart from the production code of `packages/`.
+/// D-177: all the shared test code (doubles, Testing APIs and Mothers) lives
+/// in `testing/`, apart from the production code of `packages/`.
 const _testingFolder = 'testing';
 
 /// The packages only tests may depend on (Martin, cap. 28, p. 253).
-const _testOnlyPackages = {'hexa_test_support', 'hexa_variants_test_support'};
+final _testOnlyPackages = _testOnlyFolders.keys.toSet();
 
 /// The folder of [package]: `testing/` for the shared test code (D-177),
 /// `packages/` for the rest.
@@ -104,8 +104,13 @@ String _dirOf(String package) =>
 
 /// The packages of [_testingFolder], with their folder (D-177).
 const _testOnlyFolders = {
+  _sharedDoubles: '$_testingFolder/$_sharedDoubles',
   'hexa_variants_test_support': '$_testingFolder/hexa_variants_test_support',
 };
+
+/// The shared doubles and Testing APIs (D-56, D-176): the one `lib/` of
+/// `testing/` that may build what a test exercises, and use `package:test`.
+const _sharedDoubles = 'hexa_test_support';
 
 /// D-176: only a Testing API builds what a test exercises. A test that builds
 /// a use case, a `GameCubit` or a `GameEngine` (also `GameEngine.paused` and
@@ -119,8 +124,8 @@ final _builtByTestApis = RegExp(
 );
 
 /// Where the Testing APIs of each package and of the app live (D-176). The
-/// shared ones, in `packages/hexa_test_support/lib/src/api/`, are not in a
-/// `test/` folder, so the rule never sees them.
+/// shared ones, in `testing/hexa_test_support/lib/src/api/`, are in the
+/// `lib/` of [_sharedDoubles], which the rule skips.
 const _testApiFolder = '/test/support/';
 
 /// The test files that still build what they test (D-176). The list may only
@@ -132,22 +137,26 @@ const _testApiPending = 'tool/test_api_pending.txt';
 /// anywhere in the directive (a conditional import names several URIs).
 /// pub does not stop these: in the workspace, every dev dependency is in the
 /// package config, so a `lib/` that imports one still compiles.
+/// The test-only packages come from [_testOnlyFolders], so a new one of
+/// `testing/` is caught as soon as it is registered.
 final _testOnlyImport = RegExp(
   r'''^\s*(import|export|part)\b.*?['"]'''
-  r'''(package:(hexa_test_support|hexa_variants_test_support|test|test_api|'''
-  r'''matcher|flutter_test|'''
-  r'''bloc_test|mocktail|fake_async)/|(\.\./)+([^'"]*/)?(test|testing)/|'''
-  r'''file:[^'"]*/(test|testing)/)''',
+  '''(package:(${_testOnlyFolders.keys.join('|')}|'''
+  r'''test|test_api|matcher|flutter_test|bloc_test|mocktail|fake_async)/|'''
+  r'''(\.\./)+([^'"]*/)?(test|testing)/|file:[^'"]*/(test|testing)/)''',
 );
 
 final _failures = <String>[];
 
 void main() {
-  // D-177: `packages/` is production code, and each package of it has its
-  // allowed dependencies here, so a new one cannot skip the check.
+  // D-177: `packages/` is production code only, and each package of it has
+  // its allowed dependencies here, so a new one cannot skip the check and a
+  // test-only one cannot come back.
   for (final dir in _packageDirs('')) {
     final name = dir.split('/').last;
-    if (!_allowedDependencies.containsKey(name)) {
+    if (_testOnlyPackages.contains(name)) {
+      _failures.add('$dir: test code lives in $_testingFolder/ (D-177)');
+    } else if (!_allowedDependencies.containsKey(name)) {
       _failures.add(
         '$dir: add it to the allowed dependencies of '
         'tool/check_architecture.dart (ARQ-01-APP §3.1)',
@@ -179,7 +188,7 @@ void main() {
     // that implements IMetrics may use ILogger.
     if (!_slash(file.path).contains('/adapters/metrics/')) _checkLogger(file);
   }
-  for (final file in _dartFiles('packages/hexa_test_support/lib')) {
+  for (final file in _dartFiles('${_dirOf(_sharedDoubles)}/lib')) {
     _checkIdentifiers(file, [..._variantIds, ..._shapeIds], 'RNF-02/RNF-04');
   }
   _checkTestApis();
@@ -300,7 +309,11 @@ void _checkTestApis() {
   for (final dir in [
     ..._packageDirs('test'),
     'app/test',
-    for (final folder in _testOnlyFolders.values) '$folder/lib',
+    for (final MapEntry(key: package, value: folder)
+        in _testOnlyFolders.entries) ...[
+      '$folder/test',
+      if (package != _sharedDoubles) '$folder/lib',
+    ],
   ]) {
     for (final file in _dartFiles(dir)) {
       final path = _slash(file.path);
@@ -331,16 +344,14 @@ void _checkTestApis() {
 }
 
 /// Martin (cap. 28, p. 253): test code never reaches production. No `lib/`
-/// of the app or of `packages/` imports a test helper (only the shared
-/// doubles themselves may use `package:test`), and the test-only packages
-/// are only ever a `dev_dependency` of the app and of `packages/` (D-177).
+/// of the app or of `packages/` imports a test helper, and the test-only
+/// packages of `testing/` are only ever a `dev_dependency` of the app and of
+/// `packages/` (D-177).
 void _checkTestHelpersStayInTests() {
   for (final dir in ['app/lib', ..._packageDirs('lib')]) {
-    final doubles = dir == 'packages/hexa_test_support/lib';
     for (final file in _dartFiles(dir)) {
       for (final (number, line) in _codeLines(file).indexed) {
-        final match = _testOnlyImport.firstMatch(line);
-        if (match == null || (doubles && match[3] == 'test')) continue;
+        if (!_testOnlyImport.hasMatch(line)) continue;
         _fail(file, number, 'production code cannot import test code');
       }
     }
@@ -367,7 +378,6 @@ void _checkTestHelpersStayInTests() {
   for (final package in testing.listSync().whereType<Directory>()) {
     final name = package.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
     if (!_testOnlyPackages.contains(name) ||
-        !_testOnlyFolders.containsKey(name) ||
         !_allowedDependencies.containsKey(name)) {
       _failures.add(
         '$_testingFolder/$name: add it to the test-only packages and to the '

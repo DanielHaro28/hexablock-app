@@ -14,7 +14,7 @@ dependencies:
 dev_dependencies:
   # Only in tests: the rules use the topology abstraction (ARQ-01-APP §3.1).
   hexa_test_support:
-    path: ../hexa_test_support
+    path: ../../testing/hexa_test_support
   hexa_topologies:
     path: ../hexa_topologies
   # The Mothers of the variants (D-177), outside the production code.

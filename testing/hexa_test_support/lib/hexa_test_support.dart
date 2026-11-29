@@ -5,11 +5,12 @@
 /// `given…`, `when…` and `then…`: `GameEngineTestApi` for the engine and
 /// its rules, `GameUseCasesTestApi` for the game use cases,
 /// `ProgressTestApi` for reading and saving the progress,
-/// `UnitOfWorkTestApi` for a unit whose work returns an `Either` and
-/// `UndoTestApi` for undo and redo. They are, with each package's
-/// `test/support/`, where a test builds a use case, a `GameCubit` or a
-/// `GameEngine`; the doubles that start a game (`StubStartGame`,
-/// `FakeVariantFamily`) build one too. The Object Mothers
+/// `UnitOfWorkTestApi` for a unit whose work returns an `Either`,
+/// `UndoTestApi` for undo and redo, `TimerTestApi` for the active time and
+/// `SessionTestApi` for a game session and what it saves. They are, with
+/// each package's `test/support/`, where a test builds a use case, a
+/// `GameCubit` or a `GameEngine`; the doubles that start a game
+/// (`StubStartGame`, `FakeVariantFamily`) build one too. The Object Mothers
 /// (`src/mothers/`) build valid domain objects in one place:
 /// `ProgressMother`, `ProfileMother`, `BoardMother`, `ShapeMother` and
 /// `SnapshotMother`.
@@ -31,6 +32,8 @@ library;
 export 'src/api/game_engine_test_api.dart';
 export 'src/api/game_use_cases_test_api.dart';
 export 'src/api/progress_test_api.dart';
+export 'src/api/session_test_api.dart';
+export 'src/api/timer_test_api.dart';
 export 'src/api/undo_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';
 export 'src/application/either_values.dart';

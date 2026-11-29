@@ -1,0 +1,21 @@
+name: hexa_variants_test_support
+description: "Object Mothers of the variants, shared by the domain and the screen tests (D-176, D-177). Development only: never compiled into the app."
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+# The Mothers build states and pieces of the variants on concrete
+# topologies, and on the fake topologies of hexa_test_support for the tests
+# of any cell shape (RNF-04). No third-party package (D-21).
+dependencies:
+  hexa_engine:
+    path: ../../packages/hexa_engine
+  hexa_test_support:
+    path: ../../packages/hexa_test_support
+  hexa_topologies:
+    path: ../../packages/hexa_topologies
+  hexa_variants:
+    path: ../../packages/hexa_variants

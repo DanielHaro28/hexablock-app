@@ -4,7 +4,7 @@
 >
 > Las rutas son las del código real, con Hexa Lines como modelo: donde esta guía dice `hexa_fill`, mira el archivo equivalente de `hexa_lines`. Unas pocas piezas ya están decididas pero llegan con su historia, y la guía lo dice en cada caso: la tarjeta del inicio (NAV-01), `EventSounds` (NAV-02) y el *codec* de la partida guardada (NAV-04).
 >
-> **Última actualización:** 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
+> **Última actualización:** 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
 
 ![Diagrama de extensibilidad](diagrams/extensibilidad.png)
 
@@ -125,6 +125,9 @@ El contrato tiene su fuente en `hexablock-api`: se cambia allí y se copia aquí
 |---|---|
 | `packages/hexa_variants/test/hexa_fill/hexa_fill_rules_test.dart` | Cada ejemplo `E-*` de `02-RN-HEXA-FILL.md`, con su ID en el `group` y nombres `should_<resultado>_when_<condición>` (RNF-22) |
 | `packages/hexa_variants/test/hexa_fill/hexa_fill_factory_test.dart` | En un `group`, `checkVariantFamilyContract(HexaFillFactory(...), opciones, usesChance: …, levelBased: …)` de `hexa_test_support`: una partida continuada empieza en pausa y su `snapshot()` vuelve igual (RN-COM-34, D-116). Si se juega por niveles (`levelBased: true`), las opciones llevan un `levelId` del catálogo, el estado lo registra y un id que falta o que no está lanza un `ArgumentError` (D-125) |
+| `testing/hexa_variants_test_support/lib/src/hexa_fill/` | Los Mothers de la variante (`FillStateMother` y los que haga falta), exportados desde `hexa_variants_test_support.dart`. Viven fuera de `packages/` porque también los usan las pruebas de la pantalla (D-177) |
+| `packages/hexa_variants/test/support/hexa_fill_test_api.dart` | La Testing API del dominio (`HexaFillTestApi`), como `hexa_lines_test_api.dart`: las pruebas de las reglas solo dicen qué pasa (D-176) |
+| `app/test/support/hexa_fill_screen_driver.dart` | El driver de la pantalla (`HexaFillScreenDriver`), como `hexa_lines_screen_driver.dart`: las pruebas de la pantalla encuentran lo que ve el jugador por sus `Key`, y solo el driver sabe dónde se dibuja cada celda (D-176, #174) |
 | `packages/hexa_variants/test/hexa_fill/hexa_fill_any_shape_test.dart` | Las mismas reglas con otra figura, como `hexa_lines_any_shape_test.dart` (RNF-04) |
 | Determinismo | Misma semilla y mismos movimientos → mismo estado (RNF-20) |
 | `app/test/adapters/mappers/` | Sus *mappers* leen la configuración y los niveles |

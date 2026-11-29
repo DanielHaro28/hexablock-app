@@ -1,8 +1,7 @@
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
-
-import '../support/lines_state_mother.dart';
 
 /// The scoring policies are pure functions of the state and the events
 /// (RN-HL-60 to 64), so they are called directly, with the states of

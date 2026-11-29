@@ -1,10 +1,9 @@
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
 
 import '../support/hexa_lines_test_api.dart';
-import '../support/lines_piece_mother.dart';
-import '../support/lines_state_mother.dart';
 
 /// Hexa Lines on a topology with two cell types (like triangles ▲ and ▼),
 /// to show that the variant assumes no cell shape (RNF-04, D-25).

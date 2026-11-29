@@ -17,5 +17,8 @@ dev_dependencies:
     path: ../hexa_test_support
   hexa_topologies:
     path: ../hexa_topologies
+  # The Mothers of the variants (D-177), outside the production code.
+  hexa_variants_test_support:
+    path: ../../testing/hexa_variants_test_support
   test: ^1.25.0
 

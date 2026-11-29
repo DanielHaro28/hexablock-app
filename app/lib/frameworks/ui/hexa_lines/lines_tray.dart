@@ -8,6 +8,7 @@ import '../board/cells_painter.dart';
 import '../board/shape_view.dart';
 import 'lines_cell_painter.dart';
 import 'lines_drag.dart';
+import 'lines_keys.dart';
 
 /// The tray of Hexa Lines: its three fixed slots side by side (RN-HL-20,
 /// D-133). A slot whose piece was already placed stays, empty, so the
@@ -45,6 +46,7 @@ final class LinesTray<C extends Coord> extends StatelessWidget {
           child: switch (piece) {
             null => const _Slot(),
             final piece => Draggable<LinesDragged<C>>(
+              key: LinesKeys.piece(index),
               data: LinesDragged(index, piece),
               dragAnchorStrategy: (_, _, _) => drag.dragOf(piece.shape).grip,
               feedback: _Dragged(piece: piece, drag: drag),

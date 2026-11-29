@@ -13,4 +13,5 @@ workspace:
   - packages/hexa_variants
   - packages/hexa_application
   - packages/hexa_test_support
+  - testing/hexa_variants_test_support
   - app

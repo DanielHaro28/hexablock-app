@@ -13,6 +13,7 @@ import '../board/board_preview.dart';
 import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
+import 'game_page_keys.dart';
 
 /// Builds the variant's own part of a slot from the state of its game.
 typedef SlotBuilder<TState> = Widget Function(
@@ -141,6 +142,7 @@ final class GamePage<
                             child: _Panel(
                               bordered: true,
                               child: BoardView<C, TCell>(
+                                key: GamePageKeys.board,
                                 board: state.board,
                                 layout: layout,
                                 painter: cellPainter,
@@ -165,7 +167,10 @@ final class GamePage<
                         ),
                         if (phase is GameOverPhase) ...[
                           const SizedBox(height: AppSizes.gapLarge),
-                          _GameOverNotice(texts.gameOverTitle),
+                          _GameOverNotice(
+                            texts.gameOverTitle,
+                            key: GamePageKeys.gameOver,
+                          ),
                         ] else if (trayOf case final trayOf?) ...[
                           const SizedBox(height: AppSizes.gapLarge),
                           Semantics(
@@ -217,7 +222,11 @@ final class _Markers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final scoreMarker = _Marker(label: texts.scoreLabel, value: score);
+    final scoreMarker = _Marker(
+      label: texts.scoreLabel,
+      value: score,
+      valueKey: GamePageKeys.score,
+    );
     return switch (record) {
       null => scoreMarker,
       final record => Row(
@@ -226,7 +235,11 @@ final class _Markers extends StatelessWidget {
           Expanded(child: scoreMarker),
           const SizedBox(width: AppSizes.gapLarge),
           Expanded(
-            child: _Marker(label: texts.recordLabel, value: record),
+            child: _Marker(
+              label: texts.recordLabel,
+              value: record,
+              valueKey: GamePageKeys.record,
+            ),
           ),
         ],
       ),
@@ -235,10 +248,17 @@ final class _Markers extends StatelessWidget {
 }
 
 final class _Marker extends StatelessWidget {
-  const _Marker({required this.label, required this.value});
+  const _Marker({
+    required this.label,
+    required this.value,
+    required this.valueKey,
+  });
 
   final String label;
   final int value;
+
+  /// The key of the value, so a test reads it (GamePageKeys).
+  final Key valueKey;
 
   @override
   Widget build(BuildContext context) => _Panel(
@@ -246,7 +266,7 @@ final class _Marker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label, style: AppTextStyles.markerLabel),
-        Text('$value', style: AppTextStyles.markerValue),
+        Text('$value', key: valueKey, style: AppTextStyles.markerValue),
       ],
     ),
   );
@@ -277,7 +297,7 @@ final class _Panel extends StatelessWidget {
 /// Says that the game is over, as soon as it is (a live region, so a screen
 /// reader announces it).
 final class _GameOverNotice extends StatelessWidget {
-  const _GameOverNotice(this.title);
+  const _GameOverNotice(this.title, {super.key});
 
   final String title;
 

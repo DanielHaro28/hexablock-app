@@ -90,14 +90,20 @@ void main() {
       expect(next, gameOver);
     });
 
-    test('should_pause_and_resume_when_playing', () {
+    test('should_pause_when_playing', () {
       // Act
-      final pausedPhase = playing.onPause();
-      final resumed = pausedPhase.onResume();
+      final next = playing.onPause();
 
       // Assert
-      expect(pausedPhase, paused);
-      expect(resumed, playing);
+      expect(next, paused);
+    });
+
+    test('should_play_again_when_resuming_a_pause', () {
+      // Act
+      final next = paused.onResume();
+
+      // Assert
+      expect(next, playing);
     });
 
     test('should_keep_playing_when_continuing_a_victory_that_allows_it', () {

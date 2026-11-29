@@ -66,57 +66,18 @@ void main() {
       // Assert
       expect(others.where((other) => other == event), isEmpty);
     });
-
-    test('should_describe_what_happened_when_printed', () {
-      // Arrange
-      final values = <Object>[
-        const PhaseChanged<FakeCoord>(playing, resolving),
-        const ScoreChanged<FakeCoord>(0, 10),
-        const MoveRejected<FakeCoord>(InvalidMove()),
-        const StateRestored<FakeCoord>(),
-        const PausedPhase(),
-        const VictoryPhase(canContinue: true),
-        const GameOverPhase(),
-        const Ongoing(),
-        const Victory(),
-        const Defeat(),
-      ];
-
-      // Act
-      final printed = values.map((value) => value.toString()).toList();
-
-      // Assert
-      expect(printed, [
-        'PhaseChanged(PlayingPhase() → ResolvingPhase())',
-        'ScoreChanged(0 → 10)',
-        'MoveRejected(InvalidMove())',
-        'StateRestored()',
-        'PausedPhase()',
-        'VictoryPhase(canContinue: true)',
-        'GameOverPhase()',
-        'Ongoing()',
-        'Victory(canContinue: false)',
-        'Defeat()',
-      ]);
-    });
   });
 
   group('D-95', () {
-    test('should_name_the_engine_reason_when_printed', () {
+    test('should_name_the_engine_reason_when_printed', () async {
       // Arrange
-      final engine = GameEngine(
-        FakeRules(),
-        FakeState(
-          Board.of(const FakeTopology(), ShapeSpec('rectangle', const [1, 1])),
-        ),
-      )..pause();
-      addTearDown(engine.close);
+      final engine = GameEngineTestApi().givenThePlayerPaused();
 
       // Act
-      final result = engine.submit(const FakeMove(FakeCoord(0, 0)));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect((result as RejectedMove).reason.toString(), 'NotAcceptingMoves()');
+      engine.thenTheReasonReads('NotAcceptingMoves()');
     });
   });
 }

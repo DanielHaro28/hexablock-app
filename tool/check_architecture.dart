@@ -64,6 +64,14 @@ const _allowedDependencies = <String, Set<String>>{
   // The shared doubles and Testing APIs (D-56, D-176): never a variant nor a
   // topology, or they would leak into the engine tests (RNF-02, RNF-04).
   'hexa_test_support': {'hexa_engine', 'hexa_application', 'test'},
+  // The Mothers of the variants (D-177): they build variant states on real
+  // and fake topologies, so they may see both.
+  'hexa_variants_test_support': {
+    'hexa_engine',
+    'hexa_test_support',
+    'hexa_topologies',
+    'hexa_variants',
+  },
 };
 
 /// Development dependencies allowed in layers 1 and 2: `test`, the shared
@@ -71,10 +79,30 @@ const _allowedDependencies = <String, Set<String>>{
 const _allowedDevDependencies = <String, Set<String>>{
   'hexa_engine': {'test', 'hexa_test_support'},
   'hexa_topologies': {'test', 'hexa_test_support'},
-  'hexa_variants': {'test', 'hexa_test_support', 'hexa_topologies'},
+  'hexa_variants': {
+    'test',
+    'hexa_test_support',
+    'hexa_topologies',
+    'hexa_variants_test_support',
+  },
   'hexa_application': {'test', 'hexa_test_support'},
   'hexa_test_support': {},
+  'hexa_variants_test_support': {},
 };
+
+/// D-177: the shared test code that is not a double lives in `testing/`,
+/// apart from the production code of `packages/`.
+const _testingFolder = 'testing';
+
+/// The packages only tests may depend on (Martin, cap. 28, p. 253).
+const _testOnlyPackages = {'hexa_test_support', 'hexa_variants_test_support'};
+
+/// The folder of [package]: `testing/` for the shared test code (D-177),
+/// `packages/` for the rest.
+String _dirOf(String package) =>
+    Directory('$_testingFolder/$package').existsSync()
+    ? '$_testingFolder/$package'
+    : 'packages/$package';
 
 /// D-176: only a Testing API builds what a test exercises. A test that builds
 /// a use case, a `GameCubit` or a `GameEngine` (also `GameEngine.paused` and
@@ -103,7 +131,8 @@ const _testApiPending = 'tool/test_api_pending.txt';
 /// package config, so a `lib/` that imports one still compiles.
 final _testOnlyImport = RegExp(
   r'''^\s*(import|export|part)\b.*?['"]'''
-  r'''(package:(hexa_test_support|test|test_api|matcher|flutter_test|'''
+  r'''(package:(hexa_test_support|hexa_variants_test_support|test|test_api|'''
+  r'''matcher|flutter_test|'''
   r'''bloc_test|mocktail|fake_async)/|(\.\./)+([^'"]*/)?test/)''',
 );
 
@@ -112,7 +141,7 @@ final _failures = <String>[];
 void main() {
   for (final package in _allowedDependencies.keys) {
     _checkPubspec(package);
-    for (final file in _dartFiles('packages/$package/lib')) {
+    for (final file in _dartFiles('${_dirOf(package)}/lib')) {
       _checkForbiddenApis(file);
     }
   }
@@ -222,7 +251,7 @@ void _checkAdapterImports(File file) {
 
 /// Every layer 1 and 2 pubspec only declares the packages it may import.
 void _checkPubspec(String package) {
-  final pubspec = File('packages/$package/pubspec.yaml');
+  final pubspec = File('${_dirOf(package)}/pubspec.yaml');
   final sections = _topLevelKeys(pubspec.readAsLinesSync());
   for (final (section, allowed) in [
     ('dependencies', _allowedDependencies[package]!),
@@ -281,8 +310,9 @@ void _checkTestApis() {
 }
 
 /// Martin (cap. 28, p. 253): test code never reaches production. No `lib/`
-/// imports a test helper (only the shared doubles themselves may use
-/// `package:test`), and the shared doubles are only ever a `dev_dependency`.
+/// of the app or of `packages/` imports a test helper (only the shared
+/// doubles themselves may use `package:test`), and the test-only packages
+/// are only ever a `dev_dependency` of the app and of `packages/` (D-177).
 void _checkTestHelpersStayInTests() {
   for (final dir in ['app/lib', ..._packageDirs('lib')]) {
     final doubles = dir == 'packages/hexa_test_support/lib';
@@ -299,12 +329,28 @@ void _checkTestHelpersStayInTests() {
     if (!pubspec.existsSync()) continue;
     final sections = _topLevelKeys(pubspec.readAsLinesSync());
     for (final section in ['dependencies', 'dependency_overrides']) {
-      if (sections[section]?.contains('hexa_test_support') ?? false) {
-        _failures.add(
-          '${_slash(pubspec.path)}: `hexa_test_support` can only be a '
-          'dev_dependency (Martin, cap. 28, p. 253)',
-        );
+      for (final package in _testOnlyPackages) {
+        if (sections[section]?.contains(package) ?? false) {
+          _failures.add(
+            '${_slash(pubspec.path)}: `$package` can only be a '
+            'dev_dependency (Martin, cap. 28, p. 253)',
+          );
+        }
       }
+    }
+  }
+  // Every package of `testing/` is test code with its own allowed
+  // dependencies, so a new one cannot skip the pubspec check (D-177).
+  final testing = Directory(_testingFolder);
+  if (!testing.existsSync()) return;
+  for (final package in testing.listSync().whereType<Directory>()) {
+    final name = package.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+    if (!_testOnlyPackages.contains(name) ||
+        !_allowedDependencies.containsKey(name)) {
+      _failures.add(
+        '$_testingFolder/$name: add it to the test-only packages and to the '
+        'allowed dependencies of tool/check_architecture.dart (D-177)',
+      );
     }
   }
 }

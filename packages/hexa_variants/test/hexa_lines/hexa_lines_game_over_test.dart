@@ -1,10 +1,9 @@
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
 
 import '../support/hexa_lines_test_api.dart';
-import '../support/lines_piece_mother.dart';
-import '../support/lines_state_mother.dart';
 
 /// Ending the game when nothing fits (HL-05): RN-HL-50 to 52, E-HL-4 and the
 /// edge cases of section 12. The end is the default `evaluate` of the

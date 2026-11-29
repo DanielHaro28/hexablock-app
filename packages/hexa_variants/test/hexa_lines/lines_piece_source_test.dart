@@ -1,9 +1,8 @@
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
-
-import '../support/lines_piece_mother.dart';
 
 /// The piece source is a pure function of the generator (RN-HL-24,
 /// RN-COM-41), so it is called directly, with the catalog of

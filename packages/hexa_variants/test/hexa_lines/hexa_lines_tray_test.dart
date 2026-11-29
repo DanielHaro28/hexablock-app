@@ -1,11 +1,10 @@
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
 
 import '../support/hexa_lines_test_api.dart';
-import '../support/lines_piece_mother.dart';
-import '../support/lines_state_mother.dart';
 
 /// Receiving a new tray (HL-04): RN-HL-21, RN-HL-50 and the order of the
 /// notifications (RN-HL §11), with the rules as the factory wires them: the

@@ -2,10 +2,8 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
-
-import 'lines_piece_mother.dart';
-import 'lines_state_mother.dart';
 
 /// Hexa Lines as a test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1): its
 /// configuration, its rules and its games.

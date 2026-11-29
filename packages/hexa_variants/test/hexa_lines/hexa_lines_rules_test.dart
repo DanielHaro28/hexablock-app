@@ -1,10 +1,9 @@
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
 
 import '../support/hexa_lines_test_api.dart';
-import '../support/lines_piece_mother.dart';
-import '../support/lines_state_mother.dart';
 
 void main() {
   final domino = LinesPieceMother.domino();

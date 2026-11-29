@@ -14,26 +14,14 @@ void main() {
   final line3 = LinesPieceMother.lineOf3();
   final triangle = LinesPieceMother.triangle();
 
-  /// The 9 empty cells of E-HL-4: no two are neighbours and no line is
-  /// complete.
-  final exampleEmpty = {
-    const HexCoord(4, -4),
-    const HexCoord(-1, -3),
-    const HexCoord(1, -2),
-    const HexCoord(3, -1),
-    const HexCoord(-2, 0),
-    const HexCoord(-4, 1),
-    const HexCoord(2, 2),
-    const HexCoord(0, 3),
-    const HexCoord(-3, 4),
-  };
+  final exampleEmpty = LinesStateMother.exampleHl4Empty;
 
   /// Where the turn puts a mono so that the board becomes that of E-HL-4.
-  const lastCell = HexCoord(0, 0);
+  const lastCell = LinesStateMother.exampleHl4LastCell;
 
   /// The board of E-HL-4 with [lastCell] still empty, before the turn.
   LinesState<HexCoord> beforeExample(List<LinesPiece<HexCoord>?> tray) =>
-      LinesStateMother.fullBut({...exampleEmpty, lastCell}, tray: tray);
+      LinesStateMother.beforeExampleHl4(tray: tray);
 
   group('E-HL-4', () {
     test('should_end_the_game_when_no_piece_of_the_tray_fits', () {

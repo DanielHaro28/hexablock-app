@@ -89,6 +89,29 @@ abstract final class LinesStateMother {
     int streak = 0,
   }) => state(occupied: exampleHl2Cells, tray: tray, streak: streak);
 
+  /// The 9 empty cells of E-HL-4: no two are neighbours and no line is
+  /// complete.
+  static final Set<HexCoord> exampleHl4Empty = Set.unmodifiable({
+    const HexCoord(4, -4),
+    const HexCoord(-1, -3),
+    const HexCoord(1, -2),
+    const HexCoord(3, -1),
+    const HexCoord(-2, 0),
+    const HexCoord(-4, 1),
+    const HexCoord(2, 2),
+    const HexCoord(0, 3),
+    const HexCoord(-3, 4),
+  });
+
+  /// The cell whose mono leaves the board of E-HL-4.
+  static const exampleHl4LastCell = HexCoord(0, 0);
+
+  /// The board of E-HL-4 with [exampleHl4LastCell] still empty: a mono of
+  /// [tray] played there leaves the board of the example.
+  static LinesState<HexCoord> beforeExampleHl4({
+    List<LinesPiece<HexCoord>?>? tray,
+  }) => fullBut({...exampleHl4Empty, exampleHl4LastCell}, tray: tray);
+
   /// A state on the 4 × 4 board of [LinesPieceMother.twoCellTypes] with
   /// [occupied] cells.
   static LinesState<FakeCoord> onTwoCellTypes({

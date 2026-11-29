@@ -2,246 +2,222 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-typedef _Engine = GameEngine<FakeCoord, FakeCell, FakeMove, FakeState>;
-
 void main() {
-  const a = FakeCoord(0, 0);
   const second = Duration(seconds: 1);
 
-  /// An empty 3 × 1 board.
-  FakeState empty3x1() => FakeState(
-    Board.of(const FakeTopology(), ShapeSpec('rectangle', const [3, 1])),
-  );
-
-  /// An engine over [rules] that is closed when the test ends.
-  _Engine engineWith([FakeRules? rules]) {
-    final engine = GameEngine(rules ?? FakeRules(), empty3x1());
-    addTearDown(engine.close);
-    return engine;
-  }
-
   group('RN-COM-52', () {
-    test('should_count_the_time_played_when_playing', () {
+    test('should_count_the_time_played_when_playing', () async {
       // Arrange
-      final clock = FakeClock(startMillis: 1000);
-      final timer = ActiveTimer(engineWith(), clock);
+      final timer = TimerTestApi();
 
       // Act
-      clock.advance(second * 3);
+      await timer.whenTimePasses(second * 3);
 
       // Assert
-      expect(timer.activeTime, second * 3);
+      timer.thenTheActiveTimeIs(second * 3);
     });
 
-    test('should_not_count_the_pause_when_paused', () {
+    test('should_not_count_the_pause_when_paused', () async {
       // Arrange
-      final clock = FakeClock();
-      final engine = engineWith();
-      final timer = ActiveTimer(engine, clock);
-      clock.advance(second * 2);
+      final timer = TimerTestApi()
+          .givenTimePassed(second * 2)
+          .givenThePlayerPaused();
 
       // Act
-      engine.pause();
-      clock.advance(second * 10);
+      await timer.whenTimePasses(second * 10);
 
       // Assert
-      expect(timer.activeTime, second * 2);
+      timer.thenTheActiveTimeIs(second * 2);
     });
 
-    test('should_count_again_when_resumed', () {
+    test('should_count_again_when_resumed', () async {
       // Arrange
-      final clock = FakeClock();
-      final engine = engineWith();
-      final timer = ActiveTimer(engine, clock);
-      clock.advance(second * 2);
-      engine.pause();
-      clock.advance(second * 10);
+      final timer = TimerTestApi()
+          .givenTimePassed(second * 2)
+          .givenThePlayerPaused()
+          .givenTimePassed(second * 10)
+          .givenThePlayerResumed();
 
       // Act
-      engine.resume();
-      clock.advance(second * 3);
+      await timer.whenTimePasses(second * 3);
 
       // Assert
-      expect(timer.activeTime, second * 5);
+      timer.thenTheActiveTimeIs(second * 5);
     });
 
-    test('should_stop_counting_when_the_game_is_won', () {
+    test('should_add_up_every_stretch_when_paused_twice', () async {
       // Arrange
-      final clock = FakeClock();
-      final engine = engineWith(FakeRules(victoryWhen: (_) => true));
-      final timer = ActiveTimer(engine, clock);
-      clock.advance(second * 4);
+      final timer = TimerTestApi()
+          .givenTimePassed(second * 2)
+          .givenThePlayerPaused()
+          .givenThePlayerResumed()
+          .givenTimePassed(second * 3)
+          .givenThePlayerPaused();
 
       // Act
-      engine.submit(const FakeMove(a));
-      clock.advance(second * 10);
+      await timer.whenTimePasses(second * 10);
 
       // Assert
-      expect(timer.activeTime, second * 4);
+      timer.thenTheActiveTimeIs(second * 5);
     });
 
-    test('should_stop_counting_when_the_game_is_lost', () {
+    test('should_stop_counting_when_the_game_is_won', () async {
       // Arrange
-      final clock = FakeClock();
-      final engine = GameEngine(
-        FakeRules(),
-        FakeState(
-          Board.of(const FakeTopology(), ShapeSpec('rectangle', const [1, 1])),
-        ),
-      );
-      addTearDown(engine.close);
-      final timer = ActiveTimer(engine, clock);
-      clock.advance(second * 4);
+      final timer = TimerTestApi()
+          .givenEveryMoveWins()
+          .givenTimePassed(second * 4)
+          .givenThePlayerPlayed(0);
 
       // Act
-      engine.submit(const FakeMove(a)); // the only cell: a defeat
-      clock.advance(second * 10);
+      await timer.whenTimePasses(second * 10);
 
       // Assert
-      expect(engine.phase, const GameOverPhase());
-      expect(timer.activeTime, second * 4);
+      timer.thenTheActiveTimeIs(second * 4);
     });
 
-    test('should_count_again_when_playing_on_after_a_victory', () {
-      // Arrange
-      final clock = FakeClock();
-      final engine = engineWith(
-        FakeRules(victoryWhen: (_) => true, canContinue: true),
-      );
-      final timer = ActiveTimer(engine, clock);
-      engine.submit(const FakeMove(a));
-      clock.advance(second * 10);
+    test('should_stop_counting_when_the_game_is_lost', () async {
+      // Arrange: the only cell is filled, a defeat
+      final timer = TimerTestApi()
+          .givenAGameOf(1)
+          .givenTimePassed(second * 4)
+          .givenThePlayerPlayed(0);
 
       // Act
-      engine.continuePlaying();
-      clock.advance(second * 2);
+      await timer.whenTimePasses(second * 10);
 
       // Assert
-      expect(timer.activeTime, second * 2);
+      timer
+        ..thenThePhaseIs(const GameOverPhase())
+        ..thenTheActiveTimeIs(second * 4);
+    });
+
+    test('should_count_again_when_playing_on_after_a_victory', () async {
+      // Arrange
+      final timer = TimerTestApi()
+          .givenEveryMoveWins(canKeepPlaying: true)
+          .givenTimePassed(second)
+          .givenThePlayerPlayed(0)
+          .givenTimePassed(second * 10)
+          .givenThePlayerContinued();
+
+      // Act
+      await timer.whenTimePasses(second * 2);
+
+      // Assert
+      timer.thenTheActiveTimeIs(second * 3);
     });
   });
 
   group('D-106', () {
-    test('should_include_the_running_stretch_when_read_while_playing', () {
+    test(
+      'should_include_the_running_stretch_when_read_while_playing',
+      () async {
+        // Arrange
+        final timer = TimerTestApi()
+            .givenTimePassed(second)
+            .givenTheTimeWasRead();
+
+        // Act
+        await timer.whenTimePasses(second);
+
+        // Assert
+        timer.thenTheActiveTimeIs(second * 2);
+      },
+    );
+
+    test('should_count_the_time_of_a_turn_while_it_is_resolved', () async {
       // Arrange
-      final clock = FakeClock();
-      final timer = ActiveTimer(engineWith(), clock);
-      clock.advance(second);
-      final first = timer.activeTime;
-
-      // Act
-      clock.advance(second);
-
-      // Assert
-      expect(first, second);
-      expect(timer.activeTime, second * 2);
-    });
-
-    test('should_count_the_time_of_a_turn_while_it_is_resolved', () {
-      // Arrange
-      final clock = FakeClock();
-      final engine = engineWith(
-        FakeRules(
-          onApply: () => clock.advance(const Duration(milliseconds: 5)),
-        ),
+      final timer = TimerTestApi().givenEachTurnTakes(
+        const Duration(milliseconds: 5),
       );
-      final timer = ActiveTimer(engine, clock);
 
       // Act
-      engine.submit(const FakeMove(a));
+      await timer.whenThePlayerPlays(0);
 
       // Assert
-      expect(timer.activeTime, const Duration(milliseconds: 5));
+      timer.thenTheActiveTimeIs(const Duration(milliseconds: 5));
     });
 
-    test('should_start_from_the_elapsed_time_when_given', () {
+    test('should_start_from_the_elapsed_time_when_given', () async {
       // Arrange
-      final clock = FakeClock();
-      final timer = ActiveTimer(engineWith(), clock, elapsed: second * 90);
+      final timer = TimerTestApi().givenTheGameWasAlreadyPlayedFor(second * 90);
 
       // Act
-      clock.advance(second);
+      await timer.whenTimePasses(second);
 
       // Assert
-      expect(timer.activeTime, second * 91);
+      timer.thenTheActiveTimeIs(second * 91);
     });
 
-    test('should_start_stopped_when_the_engine_is_paused', () {
+    test('should_start_stopped_when_the_engine_is_paused', () async {
       // Arrange
-      final clock = FakeClock();
-      final engine = engineWith()..pause();
-      final timer = ActiveTimer(engine, clock, elapsed: second * 90);
+      final timer = TimerTestApi()
+          .givenTheGameContinuesFromASave()
+          .givenTheGameWasAlreadyPlayedFor(second * 90);
 
       // Act
-      clock.advance(second * 10);
+      await timer.whenTimePasses(second * 10);
 
       // Assert
-      expect(timer.activeTime, second * 90);
+      timer.thenTheActiveTimeIs(second * 90);
     });
 
-    test('should_not_rewind_when_a_turn_is_undone', () {
+    test('should_not_rewind_when_a_turn_is_undone', () async {
       // Arrange
-      final clock = FakeClock();
-      final engine = engineWith();
-      final timer = ActiveTimer(engine, clock);
-      final history = UndoHistory(engine, limit: 1);
-      clock.advance(second * 2);
-      engine.submit(const FakeMove(a));
-      clock.advance(second * 3);
+      final timer = TimerTestApi()
+          .givenTimePassed(second * 2)
+          .givenThePlayerPlayed(0)
+          .givenTimePassed(second * 3);
 
       // Act
-      history.undo();
+      await timer.whenThePlayerUndoes();
 
       // Assert
-      expect(timer.activeTime, second * 5);
+      timer.thenTheActiveTimeIs(second * 5);
     });
 
     test('should_stop_counting_when_the_engine_is_closed', () async {
       // Arrange
-      final clock = FakeClock();
-      final engine = GameEngine(FakeRules(), empty3x1());
-      final timer = ActiveTimer(engine, clock);
-      clock.advance(second * 2);
+      final timer = TimerTestApi()
+          .givenTimePassed(second * 2)
+          .givenTheEngineWasClosed();
 
       // Act
-      await engine.close();
-      clock.advance(second * 10);
+      await timer.whenTimePasses(second * 10);
 
       // Assert
-      expect(timer.activeTime, second * 2);
+      timer.thenTheActiveTimeIs(second * 2);
     });
 
-    test('should_throw_when_the_elapsed_time_is_negative', () {
+    test('should_throw_when_the_elapsed_time_is_negative', () async {
       // Arrange
-      final engine = engineWith();
+      final timer = TimerTestApi().givenTheGameWasAlreadyPlayedFor(-second);
 
       // Act
-      ActiveTimer build() => ActiveTimer(
-        engine,
-        FakeClock(),
-        elapsed: -const Duration(seconds: 1),
-      );
+      await timer.whenTheTimerIsCreated();
 
       // Assert
-      expect(build, throwsArgumentError);
+      timer.thenTheTimerIsRefused();
     });
   });
 
   group('D-111', () {
-    test('should_count_only_after_resume_when_the_engine_starts_paused', () {
-      // Arrange
-      final clock = FakeClock();
-      final engine = GameEngine.paused(FakeRules(), empty3x1());
-      addTearDown(engine.close);
-      final timer = ActiveTimer(engine, clock, elapsed: second * 5);
-      clock.advance(second * 60); // the app was closed (RN-COM-34)
+    test(
+      'should_count_only_after_resume_when_the_engine_starts_paused',
+      () async {
+        // Arrange: the app was closed for a minute (RN-COM-34)
+        final timer = TimerTestApi()
+            .givenTheGameContinuesFromASave()
+            .givenTheGameWasAlreadyPlayedFor(second * 5)
+            .givenTimePassed(second * 60)
+            .givenThePlayerResumed();
 
-      // Act
-      engine.resume();
-      clock.advance(second * 2);
+        // Act
+        await timer.whenTimePasses(second * 2);
 
-      // Assert
-      expect(timer.activeTime, second * 7);
-    });
+        // Assert
+        timer.thenTheActiveTimeIs(second * 7);
+      },
+    );
   });
 }

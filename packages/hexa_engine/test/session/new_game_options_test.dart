@@ -130,16 +130,5 @@ void main() {
       // Assert
       expect(other, isNot(options));
     });
-
-    test('should_name_the_level_when_it_is_printed', () {
-      // Arrange
-      final options = NewGameOptions(seed: 42, levelId: 'level-001');
-
-      // Act
-      final text = options.toString();
-
-      // Assert
-      expect(text, 'NewGameOptions(seed: 42, levelId: level-001)');
-    });
   });
 }

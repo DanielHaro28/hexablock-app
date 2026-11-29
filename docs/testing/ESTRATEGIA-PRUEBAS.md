@@ -104,6 +104,7 @@ Es la arquitectura de pruebas que el profesor presentó como la del curso (Clase
   - Los `given…` preparan el escenario y devuelven `this`, para encadenarse.
   - Los `when…` ejecutan una sola acción. Son `async` si el caso de uso lo es.
   - Los `then…` contienen los `expect`. Comprueban lo que se ve desde afuera: el resultado, el estado guardado o lo que ve la pantalla, no qué métodos se llamaron (D-56; Khorikov, p. 37).
+  - En un presentador (`GameCubitTestApi`), los `then…` leen el último estado que muestra la pantalla, no la lista de estados emitidos, así que la prueba no depende de cuántos estados se emiten en el camino. Solo lee lo emitido desde la acción del `when…` un `then…` que nombra lo que el jugador vería en medio, como una vista previa alcanzada por otra o por una jugada que aparece un instante (D-178). Los `given…` dejan el presentador en el estado que hace falta, sin varias acciones en el `// Act` ni `skip:` (#174, H5).
   - Arma lo que se prueba cuando lo necesita el primer `given…` o `when…`, y cierra lo que abre con `addTearDown`.
   - Los nombres de sus métodos hablan del juego (`givenAnEarlierSavedGame`, `thenThereIsNoSavedGame`), no de las clases.
 - **El Object Mother** tiene métodos estáticos que devuelven objetos válidos. Los parámetros con valor por defecto permiten pedir variantes: la prueba solo nombra el dato que le importa. Reemplaza las fábricas locales repetidas en cada archivo (`stateWith`, `sessionOf`).

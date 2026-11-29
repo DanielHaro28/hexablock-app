@@ -1,5 +1,4 @@
 import 'package:hexa_topologies/hexa_topologies.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
 
@@ -19,16 +18,14 @@ void main() {
   /// Where the turn puts a mono so that the board becomes that of E-HL-4.
   const lastCell = LinesStateMother.exampleHl4LastCell;
 
-  /// The board of E-HL-4 with [lastCell] still empty, before the turn.
-  LinesState<HexCoord> beforeExample(List<LinesPiece<HexCoord>?> tray) =>
-      LinesStateMother.beforeExampleHl4(tray: tray);
-
   group('E-HL-4', () {
     test('should_end_the_game_when_no_piece_of_the_tray_fits', () {
       // Arrange: the last piece leaves the board of E-HL-4 and draws the
       // tray {domino, line of 3, triangle of 3}.
       final game = HexaLinesTestApi.onHexagons()
-          .givenTheGame(beforeExample([mono, null, null]))
+          .givenTheGame(
+            LinesStateMother.beforeExampleHl4(tray: [mono, null, null]),
+          )
           .givenTheNextTrayIs([domino, line3, triangle]);
 
       // Act
@@ -44,7 +41,9 @@ void main() {
     test('should_go_on_when_the_mono_of_the_tray_fits', () {
       // Arrange: the same board with the tray {domino, line of 3, mono}.
       final game = HexaLinesTestApi.onHexagons()
-          .givenTheGame(beforeExample([mono, null, null]))
+          .givenTheGame(
+            LinesStateMother.beforeExampleHl4(tray: [mono, null, null]),
+          )
           .givenTheNextTrayIs([domino, line3, mono]);
 
       // Act
@@ -62,7 +61,9 @@ void main() {
     test('should_end_the_game_when_none_of_the_pieces_left_fits', () {
       // Arrange: two pieces are left, so no tray is drawn (section 12).
       final game = HexaLinesTestApi.onHexagons()
-          .givenTheGame(beforeExample([mono, domino, line3]))
+          .givenTheGame(
+            LinesStateMother.beforeExampleHl4(tray: [mono, domino, line3]),
+          )
           .givenNoTrayIsDrawn();
 
       // Act
@@ -79,7 +80,9 @@ void main() {
       () {
         // Arrange
         final game = HexaLinesTestApi.onHexagons()
-            .givenTheGame(beforeExample([mono, domino, mono]))
+            .givenTheGame(
+              LinesStateMother.beforeExampleHl4(tray: [mono, domino, mono]),
+            )
             .givenNoTrayIsDrawn();
 
         // Act
@@ -136,7 +139,9 @@ void main() {
       () {
         // Arrange
         final game = HexaLinesTestApi.onHexagons()
-            .givenTheGame(beforeExample([mono, null, null]))
+            .givenTheGame(
+              LinesStateMother.beforeExampleHl4(tray: [mono, null, null]),
+            )
             .givenTheNextTrayIs([domino, line3, triangle]);
 
         // Act
@@ -152,7 +157,9 @@ void main() {
     test('should_reject_any_move_when_the_game_is_over', () {
       // Arrange
       final game = HexaLinesTestApi.onHexagons()
-          .givenTheGame(beforeExample([mono, null, null]))
+          .givenTheGame(
+            LinesStateMother.beforeExampleHl4(tray: [mono, null, null]),
+          )
           .givenTheNextTrayIs([domino, line3, triangle])
           .givenTheEngineHasPlayed(0, at: lastCell);
 

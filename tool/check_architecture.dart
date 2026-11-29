@@ -100,9 +100,12 @@ const _testOnlyPackages = {'hexa_test_support', 'hexa_variants_test_support'};
 /// The folder of [package]: `testing/` for the shared test code (D-177),
 /// `packages/` for the rest.
 String _dirOf(String package) =>
-    Directory('$_testingFolder/$package').existsSync()
-    ? '$_testingFolder/$package'
-    : 'packages/$package';
+    _testOnlyFolders[package] ?? 'packages/$package';
+
+/// The packages of [_testingFolder], with their folder (D-177).
+const _testOnlyFolders = {
+  'hexa_variants_test_support': '$_testingFolder/hexa_variants_test_support',
+};
 
 /// D-176: only a Testing API builds what a test exercises. A test that builds
 /// a use case, a `GameCubit` or a `GameEngine` (also `GameEngine.paused` and
@@ -133,12 +136,24 @@ final _testOnlyImport = RegExp(
   r'''^\s*(import|export|part)\b.*?['"]'''
   r'''(package:(hexa_test_support|hexa_variants_test_support|test|test_api|'''
   r'''matcher|flutter_test|'''
-  r'''bloc_test|mocktail|fake_async)/|(\.\./)+([^'"]*/)?test/)''',
+  r'''bloc_test|mocktail|fake_async)/|(\.\./)+([^'"]*/)?(test|testing)/|'''
+  r'''file:[^'"]*/(test|testing)/)''',
 );
 
 final _failures = <String>[];
 
 void main() {
+  // D-177: `packages/` is production code, and each package of it has its
+  // allowed dependencies here, so a new one cannot skip the check.
+  for (final dir in _packageDirs('')) {
+    final name = dir.split('/').last;
+    if (!_allowedDependencies.containsKey(name)) {
+      _failures.add(
+        '$dir: add it to the allowed dependencies of '
+        'tool/check_architecture.dart (ARQ-01-APP §3.1)',
+      );
+    }
+  }
   for (final package in _allowedDependencies.keys) {
     _checkPubspec(package);
     for (final file in _dartFiles('${_dirOf(package)}/lib')) {
@@ -280,7 +295,13 @@ void _checkTestApis() {
         line.trim(),
   };
   final tests = <String>{};
-  for (final dir in [..._packageDirs('test'), 'app/test']) {
+  // The shared test code of `testing/` builds nothing a test exercises
+  // either: only the Testing APIs do (D-176, D-177).
+  for (final dir in [
+    ..._packageDirs('test'),
+    'app/test',
+    for (final folder in _testOnlyFolders.values) '$folder/lib',
+  ]) {
     for (final file in _dartFiles(dir)) {
       final path = _slash(file.path);
       if (path.contains(_testApiFolder)) continue;
@@ -346,6 +367,7 @@ void _checkTestHelpersStayInTests() {
   for (final package in testing.listSync().whereType<Directory>()) {
     final name = package.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
     if (!_testOnlyPackages.contains(name) ||
+        !_testOnlyFolders.containsKey(name) ||
         !_allowedDependencies.containsKey(name)) {
       _failures.add(
         '$_testingFolder/$name: add it to the test-only packages and to the '

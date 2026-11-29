@@ -122,9 +122,9 @@ flowchart BT
 | `hexa_application` | `hexa_engine` | `hexa_variants`, `hexa_topologies` | Si la capa de casos de uso no ve las variantes, no puede haber un caso de uso por juego (RNF-07) |
 | `app` | Todos | — | Es la capa externa; el composition root conecta todo |
 
-Los cuatro paquetes de dominio y aplicación no tienen dependencias de terceros (solo `test` como dependencia de desarrollo).
+Los cuatro paquetes de dominio y aplicación no tienen dependencias de terceros. Como dependencias de desarrollo solo tienen `test` y los paquetes de prueba del repo (`hexa_test_support` y, en `hexa_variants`, también `hexa_topologies` y `hexa_variants_test_support`).
 
-`hexa_test_support` depende de `hexa_engine` y `hexa_application` y solo aparece como `dev_dependency` de los demás. Su único fin es que los dobles de prueba se escriban una vez (D-56).
+`hexa_test_support` depende de `hexa_engine` y `hexa_application`, y solo es `dev_dependency` de la app y de `packages/`; el código de prueba de `testing/` sí puede tenerlo como dependencia (D-177). Su único fin es que los dobles de prueba se escriban una vez (D-56).
 
 `testing/` guarda el resto del código de prueba compartido, separado de `packages/`, que queda solo para producción (D-177). `testing/hexa_variants_test_support` depende de `hexa_engine`, `hexa_topologies`, `hexa_variants` y `hexa_test_support`, y es `dev_dependency` de `hexa_variants` y de la app. Compilar la app nunca lo compila.
 

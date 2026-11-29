@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,6 +30,9 @@ import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 typedef _Cubit =
     GameCubit<HexCoord, PieceColor, PlacePiece<HexCoord>, LinesState<HexCoord>>;
 typedef _Board = BoardView<HexCoord, PieceColor>;
+
+/// What the screen shows: a given game, or the app as `main` opens it.
+enum _Mode { game, app }
 
 /// The Hexa Lines screen as the player uses it (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1; #174, H6).
@@ -58,8 +62,14 @@ final class HexaLinesScreenDriver {
     GameKey(HexaLinesModule.id, defaultTopology),
   );
 
-  /// Enough of a move for a drag to start.
-  static const _dragStart = Offset(0, -30);
+  /// Enough of a move for a drag to start: past the slop of a drag.
+  static const _dragStart = Offset(0, -2 * kTouchSlop);
+
+  /// The scoring values of the configuration: 5 points per cell of a
+  /// cleared line (RN-HL-61) and a streak multiplier of 3 at most
+  /// (RN-HL-63), as D-09 fixes them.
+  static const _pointsPerLineCell = 5;
+  static const _maxStreakMultiplier = 3;
 
   LinesState<HexCoord> _game = LinesStateMother.state();
   FakeProgressRepository _progress = FakeProgressRepository();
@@ -68,11 +78,13 @@ final class HexaLinesScreenDriver {
 
   _Cubit? _cubit;
   bool _open = false;
+  _Mode? _mode;
   TestGesture? _gesture;
 
   /// The game on screen is [state] (one of `LinesStateMother`).
   HexaLinesScreenDriver givenTheGame(LinesState<HexCoord> state) {
     _beforeTheScreenOpens('givenTheGame');
+    _use(_Mode.game, 'givenTheGame');
     _game = state;
     return this;
   }
@@ -80,6 +92,7 @@ final class HexaLinesScreenDriver {
   /// The player's record is [score] (RN-HL-71).
   HexaLinesScreenDriver givenTheRecord(int score) {
     _beforeTheScreenOpens('givenTheRecord');
+    _use(_Mode.game, 'givenTheRecord');
     _progress = FakeProgressRepository({
       (ProfileId.guest, _key.game): HighScoreProgress(
         score,
@@ -100,6 +113,7 @@ final class HexaLinesScreenDriver {
   /// The app already saved a record of [score] for Hexa Lines (D-142).
   HexaLinesScreenDriver givenTheAppHasTheRecord(int score) {
     _beforeTheScreenOpens('givenTheAppHasTheRecord');
+    _use(_Mode.app, 'givenTheAppHasTheRecord');
     _appRecord = score;
     return this;
   }
@@ -108,6 +122,7 @@ final class HexaLinesScreenDriver {
   /// the next one starts from the file on the device (PRG-03).
   HexaLinesScreenDriver givenTheAppWasClosedWithTheRecord(int score) {
     _beforeTheScreenOpens('givenTheAppWasClosedWithTheRecord');
+    _use(_Mode.app, 'givenTheAppWasClosedWithTheRecord');
     _recordBeforeClosing = score;
     return this;
   }
@@ -128,9 +143,15 @@ final class HexaLinesScreenDriver {
   /// The app opens Hexa Lines, as `main` does.
   Future<void> whenTheAppOpensHexaLines() async {
     _beforeTheScreenOpens('whenTheAppOpensHexaLines');
+    _use(_Mode.app, 'whenTheAppOpensHexaLines');
     final getIt = await _tester.runAsync(_appDependencies);
     await _tester.pumpWidget(
-      HexaBlockApp(home: openGame(getIt!, HexaLinesModule.id)),
+      HexaBlockApp(
+        home: openGame(
+          getIt ?? fail('The app did not start'),
+          HexaLinesModule.id,
+        ),
+      ),
     );
     await _tester.pumpAndSettle();
     _open = true;
@@ -139,6 +160,7 @@ final class HexaLinesScreenDriver {
   /// The player drags the piece of [slot] until its first cell is over
   /// [over], and keeps it there.
   Future<void> whenThePlayerDrags(int slot, {required HexCoord over}) async {
+    _use(_Mode.game, 'whenThePlayerDrags');
     await _openTheScreen();
     final board = find.byKey(GamePageKeys.board);
     final geometry = BoardGeometry.fit(
@@ -254,6 +276,7 @@ final class HexaLinesScreenDriver {
 
   /// The record saved is the score on screen (RN-HL-71).
   void thenTheSavedRecordIsTheScore() {
+    _use(_Mode.game, 'thenTheSavedRecordIsTheScore');
     expect(
       _progress.savedAt(ProfileId.guest, _key.game),
       isA<HighScoreProgress>().having(
@@ -299,6 +322,18 @@ final class HexaLinesScreenDriver {
     await _tester.pumpAndSettle();
   }
 
+  /// Fails if [step] belongs to the other way of opening the screen, so
+  /// a `given…` that would change nothing does not let a test pass by
+  /// mistake.
+  void _use(_Mode mode, String step) {
+    if (_mode case final other? when other != mode) {
+      throw StateError(
+        '$step opens the ${mode.name}, but this driver uses the ${other.name}',
+      );
+    }
+    _mode = mode;
+  }
+
   void _beforeTheScreenOpens(String step) {
     if (_open) throw StateError('Call $step before the screen opens');
   }
@@ -307,6 +342,7 @@ final class HexaLinesScreenDriver {
   /// module does.
   Future<void> _openTheScreen() async {
     if (_open) return;
+    _use(_Mode.game, 'whenTheScreenOpens');
     _open = true;
     final saved = FakeSavedGameRepository<LinesState<HexCoord>>();
     final profiles = FakeProfileRepository();
@@ -362,7 +398,10 @@ final class HexaLinesScreenDriver {
     LinesConfig(
       board: LinesStateMother.board,
       catalog: LinesPieceMother.catalog,
-      scoring: LinesScoringConfig(pointsPerLineCell: 5, maxStreakMultiplier: 3),
+      scoring: LinesScoringConfig(
+        pointsPerLineCell: _pointsPerLineCell,
+        maxStreakMultiplier: _maxStreakMultiplier,
+      ),
     ),
   ).createRules();
 
@@ -388,6 +427,8 @@ final class HexaLinesScreenDriver {
     addTearDown(() => folder.deleteSync(recursive: true));
     final file = File('${folder.path}/hexablock.sqlite');
     final before = GetIt.asNewInstance();
+    // Closed even if saving fails, so the file can be deleted.
+    addTearDown(before.reset);
     await _register(before, NativeDatabase(file));
     await _saveRecord(before, closed);
     await before.reset();

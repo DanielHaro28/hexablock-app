@@ -7,11 +7,11 @@ abstract final class GamePageKeys {
   /// The board.
   static const board = ValueKey<String>('game-board');
 
-  /// The value of the score marker (RN-HL-70).
+  /// The value of the score marker (page 26 of the design, D-66).
   static const score = ValueKey<String>('game-score');
 
-  /// The value of the record marker, for a variant that keeps one
-  /// (RN-HL-70).
+  /// The value of the record marker, for a variant that keeps one (page
+  /// 26 of the design, D-66).
   static const record = ValueKey<String>('game-record');
 
   /// The notice that the game is over (HL-05, D-141).

@@ -17,13 +17,6 @@ void main() {
           .givenTheGame(LinesStateMother.state(tray: tray))
           .givenTheLanguage('en');
 
-  /// The board of E-HL-4 with only its last cell left where a piece fits:
-  /// playing the mono there ends the game.
-  HexaLinesScreenDriver lastTurn(WidgetTester tester) =>
-      HexaLinesScreenDriver(tester)
-          .givenTheGame(LinesStateMother.beforeExampleHl4(tray: tray))
-          .givenTheLanguage('en');
-
   group('RN-HL-70', () {
     testWidgets(
       'should_show_the_score_and_the_record_in_spanish_when_playing',
@@ -100,7 +93,10 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final screen = lastTurn(tester).givenTheRecord(0);
+      final screen = HexaLinesScreenDriver(tester)
+          .givenTheGame(LinesStateMother.beforeExampleHl4(tray: tray))
+          .givenTheLanguage('en')
+          .givenTheRecord(0);
 
       // Act
       await screen.whenThePlayerPlaces(
@@ -119,7 +115,10 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final screen = lastTurn(tester).givenTheRecord(99999);
+      final screen = HexaLinesScreenDriver(tester)
+          .givenTheGame(LinesStateMother.beforeExampleHl4(tray: tray))
+          .givenTheLanguage('en')
+          .givenTheRecord(99999);
 
       // Act
       await screen.whenThePlayerPlaces(

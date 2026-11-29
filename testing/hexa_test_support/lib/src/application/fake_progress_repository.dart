@@ -2,18 +2,14 @@ import 'package:hexa_application/hexa_application.dart';
 
 /// A progress repository in memory for the use case tests (D-56).
 ///
-/// It keeps the progress by profile and game, as the real one does, and
-/// counts the writes in [saves], so a test can check that nothing was
-/// written without `mocktail`.
+/// It keeps the progress by profile and game, as the real one does, so a
+/// test checks what was saved and not how many times (Khorikov, p. 37).
 final class FakeProgressRepository implements IProgressRepository {
   /// An empty repository, or one that already has [saved].
   FakeProgressRepository([Map<(ProfileId, GameKey), VariantProgress>? saved])
     : _saved = {...?saved};
 
   final Map<(ProfileId, GameKey), VariantProgress> _saved;
-
-  /// How many times [save] was called.
-  int saves = 0;
 
   /// The progress saved for [profile] in [game], if any.
   VariantProgress? savedAt(ProfileId profile, GameKey game) =>
@@ -29,7 +25,6 @@ final class FakeProgressRepository implements IProgressRepository {
     GameKey game,
     VariantProgress progress,
   ) async {
-    saves++;
     _saved[(profile, game)] = progress;
   }
 }

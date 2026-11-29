@@ -4,22 +4,22 @@
 /// The Testing APIs (`src/api/`) let a test say only what happens, with
 /// `given…`, `when…` and `then…`: `GameUseCasesTestApi` for the game use
 /// cases, `ProgressTestApi` for reading and saving the progress and
-/// `UnitOfWorkTestApi` for a unit whose work returns an `Either`. They are
-/// the only place, with each package's `test/support/`, where a use case, a
-/// `GameCubit` or a `GameEngine` is built. The Object Mothers (`src/mothers/`)
-/// build valid domain objects in one place: `ProgressMother` and
-/// `ProfileMother`.
+/// `UnitOfWorkTestApi` for a unit whose work returns an `Either`. They are,
+/// with each package's `test/support/`, where a test builds a use case, a
+/// `GameCubit` or a `GameEngine`; the doubles that start a game
+/// (`StubStartGame`, `FakeVariantFamily`) build one too. The Object Mothers
+/// (`src/mothers/`) build valid domain objects in one place:
+/// `ProgressMother`, `ProfileMother`, `BoardMother` and `ShapeMother`.
 ///
 /// In-memory repositories (`FakeSavedGameRepository`,
 /// `FakeProgressRepository`, `FakeProfileRepository`) and unit of work
 /// (`FakeUnitOfWork`), a session store (`InMemorySessionStore`), `.right`
 /// to read a service that succeeded, a logger and metrics that keep what
 /// they get (`FakeLogger`, `FakeMetrics`), a fake clock, seeded randomness,
-/// a start use case on
-/// a given state (`StubStartGame`), a piece
-/// source that hands out given pieces (`StubPieceSource`), a gateway that
-/// answers with the contract examples, the contract test every topology must
-/// pass (`checkTopologyContract`), the one every variant factory must pass
+/// a start use case on a given state (`StubStartGame`), a piece source that
+/// hands out given pieces (`StubPieceSource`), a gateway that answers with
+/// the contract examples, the contract test every topology must pass
+/// (`checkTopologyContract`), the one every variant factory must pass
 /// (`checkVariantFamilyContract`), rules that implement only the steps of a
 /// turn (`FakeRules`) and a variant family over them (`FakeVariantFamily`).
 /// Only ever a `dev_dependency`.
@@ -48,5 +48,7 @@ export 'src/engine/fake_variant_family.dart';
 export 'src/engine/stub_piece_source.dart';
 export 'src/engine/topology_contract.dart';
 export 'src/engine/variant_family_contract.dart';
+export 'src/mothers/board_mother.dart';
 export 'src/mothers/profile_mother.dart';
 export 'src/mothers/progress_mother.dart';
+export 'src/mothers/shape_mother.dart';

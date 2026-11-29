@@ -109,37 +109,39 @@ void checkVariantFamilyContract<
     expect(second.engine.state, first.engine.state);
   });
 
-  test('should_record_the_seed_only_when_the_game_uses_chance', () {
-    // Act
-    final state = track(family().createSession(options)).engine.state;
+  if (usesChance) {
+    test('should_record_the_seed_when_the_game_uses_chance', () {
+      // Act
+      final state = track(family().createSession(options)).engine.state;
 
-    // Assert
-    if (usesChance) {
+      // Assert
       expect(
         state,
         isA<IRandomSeeded>().having((s) => s.seed, 'seed', options.seed),
       );
-    } else {
+    });
+  } else {
+    test('should_record_no_seed_when_the_game_uses_no_chance', () {
+      // Act
+      final state = track(family().createSession(options)).engine.state;
+
+      // Assert
       expect(state, isNot(isA<IRandomSeeded>()));
-    }
-  });
+    });
+  }
 
-  test('should_record_the_level_only_when_the_game_is_level_based', () {
-    // Act
-    final state = track(family().createSession(options)).engine.state;
+  if (levelBased) {
+    test('should_record_the_level_when_the_game_is_level_based', () {
+      // Act
+      final state = track(family().createSession(options)).engine.state;
 
-    // Assert
-    if (levelBased) {
+      // Assert
       expect(
         state,
         isA<ILevelBased>().having((s) => s.levelId, 'levelId', options.levelId),
       );
-    } else {
-      expect(state, isNot(isA<ILevelBased>()));
-    }
-  });
+    });
 
-  if (levelBased) {
     test('should_throw_when_a_level_based_game_has_no_level', () {
       // Arrange
       final noLevel = NewGameOptions(seed: options.seed);
@@ -165,16 +167,24 @@ void checkVariantFamilyContract<
       expect(create, throwsArgumentError);
     });
   } else {
+    test('should_record_no_level_when_the_game_is_not_level_based', () {
+      // Act
+      final state = track(family().createSession(options)).engine.state;
+
+      // Assert
+      expect(state, isNot(isA<ILevelBased>()));
+    });
+
     test('should_ignore_the_level_when_the_game_is_not_level_based', () {
       // Arrange
-      final withLevel = NewGameOptions(seed: options.seed, levelId: 'level-1');
       final withoutLevel = NewGameOptions(seed: options.seed);
+      final expected = track(family().createSession(withoutLevel)).engine.state;
+      final withLevel = NewGameOptions(seed: options.seed, levelId: 'level-1');
 
       // Act
       final state = track(family().createSession(withLevel)).engine.state;
 
       // Assert
-      final expected = track(family().createSession(withoutLevel)).engine.state;
       expect(state, expected);
     });
   }
@@ -204,16 +214,28 @@ void checkVariantFamilyContract<
 
   test('should_play_again_when_a_continued_game_resumes', () {
     // Arrange
-    final factory = family();
-    final session = track(factory.continueSession(playedAndSaved()));
+    final session = track(family().continueSession(playedAndSaved()));
 
     // Act
     session.engine.resume();
 
     // Assert
     expect(session.engine.phase, isA<PlayingPhase>());
+  });
+
+  test('should_accept_a_move_when_a_continued_game_has_resumed', () {
+    // Arrange
+    final factory = family();
+    final session = track(factory.continueSession(playedAndSaved()));
+    session.engine.resume();
     final moves = factory.createRules().validMoves(session.engine.state);
-    expect(session.engine.submit(moves.first), isA<AcceptedMove<C, TState>>());
+    expect(moves, isNotEmpty, reason: 'a continued game must have a move');
+
+    // Act
+    final result = session.engine.submit(moves.first);
+
+    // Assert
+    expect(result, isA<AcceptedMove<C, TState>>());
   });
 
   test('should_give_the_saved_game_back_when_a_continued_game_is_saved', () {

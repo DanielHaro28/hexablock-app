@@ -171,7 +171,7 @@ group('RN-HL-71', () {
 
 ## 6. Trazabilidad
 
-Cada ejemplo `E-*` de `docs/requirements/02-RN-*.md` tiene una prueba con su ID en el `group`. Un script de CI (`tool/check_examples_covered.dart`) lista los IDs de los documentos y falla si alguno no aparece en `test/` ni en `packages/*/test/`. Mientras una historia no está construida, sus ejemplos van en `tool/examples_pending.txt`: el PR que agrega la prueba borra el ID de la lista, el script falla si un ID de la lista ya tiene prueba, y la lista tiene que quedar vacía en la entrega. Los ejemplos ya están verificados con el simulador de referencia (`tools/reference-sim/`), así que una prueba en rojo indica un error en el código, no en el ejemplo.
+Cada ejemplo `E-*` de `docs/requirements/02-RN-*.md` tiene una prueba con su ID en el `group`. Un script de CI (`tool/check_examples_covered.dart`) lista los IDs de los documentos y falla si alguno no aparece en `app/test/`, `packages/*/test/` ni `testing/*/test/`. Mientras una historia no está construida, sus ejemplos van en `tool/examples_pending.txt`: el PR que agrega la prueba borra el ID de la lista, el script falla si un ID de la lista ya tiene prueba, y la lista tiene que quedar vacía en la entrega. Los ejemplos ya están verificados con el simulador de referencia (`tools/reference-sim/`), así que una prueba en rojo indica un error en el código, no en el ejemplo.
 
 ## 7. Cobertura (D-58)
 
@@ -198,7 +198,7 @@ Cada ejemplo `E-*` de `docs/requirements/02-RN-*.md` tiene una prueba con su ID 
 2. `flutter pub get --enforce-lockfile` y `dart format --set-exit-if-changed .` (si falla, el log muestra el cambio)
 3. `dart analyze --fatal-infos` (con `analysis_options.yaml` estricto)
 4. Pruebas de arquitectura: `dart run tool/check_architecture.dart` (D-21, D-36, D-176, RNF-02, RNF-04, RNF-07, RNF-10, RNF-50)
-5. `flutter test --coverage` en cada paquete que tiene `test/` y en la app
+5. `flutter test --coverage` en cada paquete de `packages/` y de `testing/` que tiene `test/` (D-177), y en la app
 6. `tool/coverage_gate.dart` (D-58) y `tool/check_examples_covered.dart` (§6)
 7. APK de depuración, para que un proyecto Android roto falle en el PR y no en el release. Solo se arma si el PR cambia `app/android/`, `app/pubspec.yaml`, `pubspec.lock` o los workflows, y siempre en `main`; si no, el check pasa en segundos. Usa la caché de Gradle; `release.yml` no usa caché
 

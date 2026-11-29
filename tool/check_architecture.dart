@@ -90,8 +90,8 @@ const _allowedDevDependencies = <String, Set<String>>{
   'hexa_variants_test_support': {},
 };
 
-/// D-177: the shared test code that is not a double lives in `testing/`,
-/// apart from the production code of `packages/`.
+/// D-177: all the shared test code (doubles, Testing APIs and Mothers) lives
+/// in `testing/`, apart from the production code of `packages/`.
 const _testingFolder = 'testing';
 
 /// The packages only tests may depend on (Martin, cap. 28, p. 253).
@@ -137,22 +137,26 @@ const _testApiPending = 'tool/test_api_pending.txt';
 /// anywhere in the directive (a conditional import names several URIs).
 /// pub does not stop these: in the workspace, every dev dependency is in the
 /// package config, so a `lib/` that imports one still compiles.
+/// The test-only packages come from [_testOnlyFolders], so a new one of
+/// `testing/` is caught as soon as it is registered.
 final _testOnlyImport = RegExp(
   r'''^\s*(import|export|part)\b.*?['"]'''
-  r'''(package:(hexa_test_support|hexa_variants_test_support|test|test_api|'''
-  r'''matcher|flutter_test|'''
-  r'''bloc_test|mocktail|fake_async)/|(\.\./)+([^'"]*/)?(test|testing)/|'''
-  r'''file:[^'"]*/(test|testing)/)''',
+  '''(package:(${_testOnlyFolders.keys.join('|')}|'''
+  r'''test|test_api|matcher|flutter_test|bloc_test|mocktail|fake_async)/|'''
+  r'''(\.\./)+([^'"]*/)?(test|testing)/|file:[^'"]*/(test|testing)/)''',
 );
 
 final _failures = <String>[];
 
 void main() {
-  // D-177: `packages/` is production code, and each package of it has its
-  // allowed dependencies here, so a new one cannot skip the check.
+  // D-177: `packages/` is production code only, and each package of it has
+  // its allowed dependencies here, so a new one cannot skip the check and a
+  // test-only one cannot come back.
   for (final dir in _packageDirs('')) {
     final name = dir.split('/').last;
-    if (!_allowedDependencies.containsKey(name)) {
+    if (_testOnlyPackages.contains(name)) {
+      _failures.add('$dir: test code lives in $_testingFolder/ (D-177)');
+    } else if (!_allowedDependencies.containsKey(name)) {
       _failures.add(
         '$dir: add it to the allowed dependencies of '
         'tool/check_architecture.dart (ARQ-01-APP §3.1)',
@@ -374,7 +378,6 @@ void _checkTestHelpersStayInTests() {
   for (final package in testing.listSync().whereType<Directory>()) {
     final name = package.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
     if (!_testOnlyPackages.contains(name) ||
-        !_testOnlyFolders.containsKey(name) ||
         !_allowedDependencies.containsKey(name)) {
       _failures.add(
         '$_testingFolder/$name: add it to the test-only packages and to the '

@@ -8,8 +8,8 @@ import 'dart:io';
 const _domain = ['hexa_engine', 'hexa_topologies', 'hexa_variants'];
 const _application = ['hexa_application'];
 
-/// Folders whose `lib/` counts towards the total. `hexa_test_support` is test
-/// code, so it is left out.
+/// Folders whose `lib/` counts towards the total. The packages of `testing/`
+/// are test code (D-177), so they are left out.
 const _counted = [..._domain, ..._application, 'app'];
 
 void main() {

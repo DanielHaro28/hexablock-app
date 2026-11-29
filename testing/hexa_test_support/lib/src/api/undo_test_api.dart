@@ -154,7 +154,11 @@ final class UndoTestApi {
 
   /// The player put a piece on [cell].
   UndoTestApi givenThePlayerPlayed(int cell) =>
-      _step('givenThePlayerPlayed', (game) => game.play(_on(cell)));
+      _step('givenThePlayerPlayed', (game) {
+        if (game.play(_on(cell)) case RejectedMove(:final reason)) {
+          fail('givenThePlayerPlayed: the move on $cell was rejected: $reason');
+        }
+      });
 
   /// The player undid the last turn.
   UndoTestApi givenThePlayerUndid() =>
@@ -601,7 +605,7 @@ final class _Game<S extends _State> {
 
   UndoSnapshot<_State> snapshot() => _undoHistory.snapshot();
 
-  void play(FakeMove move) => _engine.submit(move);
+  MoveResult<FakeCoord, _State> play(FakeMove move) => _engine.submit(move);
 
   void pause() => _engine.pause();
 

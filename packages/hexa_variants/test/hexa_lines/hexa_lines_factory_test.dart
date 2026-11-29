@@ -34,7 +34,7 @@ void main() {
     test('should_throw_when_the_topology_does_not_know_the_board_shape', () {
       // Arrange
       final game = HexaLinesTestApi.onHexagons().givenTheBoard(
-        ShapeSpec('rectangle', [3, 3]),
+        ShapeSpec(FakeTopology.rectangle, [3, 3]),
       );
 
       // Act

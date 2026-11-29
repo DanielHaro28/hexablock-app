@@ -111,7 +111,7 @@ void main() {
           HexCoord(-1, 2),
           HexCoord(0, 2),
         ], domino.color)
-        ..thenTheNumberOfEmptyCellsIs(61 - 2);
+        ..thenTheNumberOfEmptyCellsIs(LinesStateMother.boardCells - 2);
     });
 
     test('should_empty_only_its_tray_slot_when_placed', () {

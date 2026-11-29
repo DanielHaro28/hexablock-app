@@ -9,8 +9,8 @@ import '../support/lines_state_mother.dart';
 /// Hexa Lines on a topology with two cell types (like triangles ▲ and ▼),
 /// to show that the variant assumes no cell shape (RNF-04, D-25).
 void main() {
-  final mono = LinesPieceMother.of(const [FakeCoord(0, 0)]);
-  final domino = LinesPieceMother.of(const [FakeCoord(0, 0), FakeCoord(1, 0)]);
+  final mono = LinesPieceMother.twoCellTypesMono();
+  final domino = LinesPieceMother.twoCellTypesDomino();
 
   group('D-116', () {
     checkVariantFamilyContract(

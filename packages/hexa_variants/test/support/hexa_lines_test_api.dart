@@ -28,7 +28,7 @@ final class HexaLinesTestApi<C extends Coord> {
   /// Hexa Lines on hexagons, the cell shape of every example of
   /// 02-RN-HEXA-LINES.
   static HexaLinesTestApi<HexCoord> onHexagons() => HexaLinesTestApi._(
-    LinesStateMother.topology,
+    LinesPieceMother.topology,
     LinesStateMother.board,
     LinesPieceMother.catalog,
   );
@@ -36,27 +36,22 @@ final class HexaLinesTestApi<C extends Coord> {
   /// Hexa Lines on a 4 × 4 board with two cell types (like triangles ▲ and
   /// ▼), whose catalog is a mono and a domino (RNF-04, D-25).
   static HexaLinesTestApi<FakeCoord> onTwoCellTypes() => HexaLinesTestApi._(
-    LinesStateMother.twoCellTypes,
+    LinesPieceMother.twoCellTypes,
     LinesStateMother.twoCellTypesBoard,
-    [
-      for (final cells in const [
-        [FakeCoord(0, 0)],
-        [FakeCoord(0, 0), FakeCoord(1, 0)],
-      ])
-        LinesFamily(
-          shape: Shape.fromCells(cells),
-          weight: 50,
-          color: const PieceColor('red'),
-        ),
-    ],
+    LinesPieceMother.twoCellTypesCatalog,
   );
 
+  /// The points per cell of a cleared line in the configuration (RN-HL-61,
+  /// D-09).
+  static const _defaultPointsPerLineCell = 5;
+
+  /// The largest streak multiplier in the configuration (RN-HL-63, D-09).
   static const _maxStreakMultiplier = 3;
 
   final GridTopology<C> _topology;
   ShapeSpec _board;
   final List<LinesFamily<C>> _catalog;
-  int _pointsPerLineCell = 5;
+  int _pointsPerLineCell = _defaultPointsPerLineCell;
   List<LinesPiece<C>>? _nextTray;
 
   LinesState<C>? _given;
@@ -87,6 +82,7 @@ final class HexaLinesTestApi<C extends Coord> {
   /// The configuration gives the board [shape] instead of that of
   /// RN-HL-10 (RNF-11).
   HexaLinesTestApi<C> givenTheBoard(ShapeSpec shape) {
+    _beforeTheGameStarts('givenTheBoard');
     _board = shape;
     return this;
   }
@@ -94,6 +90,7 @@ final class HexaLinesTestApi<C extends Coord> {
   /// The configuration gives [points] per cell of a cleared line instead
   /// of 5 (RNF-11).
   HexaLinesTestApi<C> givenPointsPerLineCell(int points) {
+    _beforeTheGameStarts('givenPointsPerLineCell');
     _pointsPerLineCell = points;
     return this;
   }
@@ -107,6 +104,7 @@ final class HexaLinesTestApi<C extends Coord> {
   /// The next tray the rules draw is [tray], whatever the generator: a
   /// stub source (D-56), so a test does not search for a seed.
   HexaLinesTestApi<C> givenTheNextTrayIs(List<LinesPiece<C>> tray) {
+    _beforeTheGameStarts('givenTheNextTrayIs');
     _nextTray = tray;
     return this;
   }
@@ -132,15 +130,16 @@ final class HexaLinesTestApi<C extends Coord> {
   void whenTheVariantIsConfigured() {
     try {
       variant();
-    } on Object catch (error) {
+    } on ArgumentError catch (error) {
       _configurationError = error;
     }
   }
 
   /// A new game starts with [seed] (RN-HL-10, 11, 20).
   void whenANewGameStarts({int seed = 42}) {
-    _session = _track(variant().createSession(NewGameOptions(seed: seed)));
-    _started = _session!.engine.state;
+    final session = _track(variant().createSession(NewGameOptions(seed: seed)));
+    _session = session;
+    _started = session.engine.state;
   }
 
   /// Two new games start with the same [seed] (RN-COM-41).
@@ -297,7 +296,7 @@ final class HexaLinesTestApi<C extends Coord> {
   /// Only the tray [slot] was emptied; the other pieces kept their slot
   /// (D-133).
   void thenOnlyTheSlotIsEmptied(int slot) {
-    final before = _given!.tray;
+    final before = _game.tray;
     expect(_after.tray, [
       for (var i = 0; i < before.length; i++) i == slot ? null : before[i],
     ]);
@@ -310,22 +309,27 @@ final class HexaLinesTestApi<C extends Coord> {
 
   /// The generator and the seed are those before the turn.
   void thenTheGeneratorAndTheSeedAreKept() {
-    expect(_after.random, _given!.random);
-    expect(_after.seed, _given!.seed);
+    expect(_after.random, _game.random);
+    expect(_after.seed, _game.seed);
   }
 
   /// The generator moved on from the one before the turn.
   void thenTheGeneratorMoved() {
-    expect(_after.random, isNot(_given!.random));
+    expect(_after.random, isNot(_game.random));
   }
 
   /// The tray is the next 3 pieces of the generator before the turn, the
   /// generator is the one after them, and the turn announces it last
   /// (RN-HL-21).
+  ///
+  /// The pieces expected come from the source itself: this checks that the
+  /// rules draw from the game's generator, not which pieces come out. Those
+  /// are checked with values computed outside the code in
+  /// `lines_piece_source_test.dart` (RN-HL-24).
   void thenANewTrayIsDrawnFromTheGenerator() {
     final (tray, after) = drawTray(
       LinesPieceSource(_topology, _catalog),
-      _given!.random,
+      _game.random,
       LinesState.traySize,
     );
     expect(_after.tray, tray);
@@ -403,6 +407,14 @@ final class HexaLinesTestApi<C extends Coord> {
   void thenBothGamesAreTheSame() {
     expect(_other, isNotNull);
     expect(_other, _after);
+  }
+
+  /// Fails if the game was already built, so a `given…` that would change
+  /// nothing does not let a test pass by mistake.
+  void _beforeTheGameStarts(String step) {
+    if (_session != null) {
+      throw StateError('Call $step before the game starts');
+    }
   }
 
   /// The game a turn is played on.

@@ -13,21 +13,17 @@ import 'lines_piece_mother.dart';
 /// streak 0, and the generator of seed [seed]. The occupied cells are
 /// filled with [filling], a color no piece of the catalog has.
 abstract final class LinesStateMother {
-  /// The topology of every example of 02-RN-HEXA-LINES.
-  static const topology = HexTopology();
-
   /// The board of RN-HL-10 for hexagons: radius 4, 61 cells.
   static final ShapeSpec board = ShapeSpec(HexTopology.hexagon, [4]);
 
-  /// A topology with two cell types (like triangles ▲ and ▼), to show that
-  /// the variant assumes no cell shape (RNF-04, D-25).
-  static const twoCellTypes = FakeCheckeredTopology();
-
-  /// The board on [twoCellTypes]: 4 × 4 cells.
+  /// The board on [LinesPieceMother.twoCellTypes]: 4 × 4 cells.
   static final ShapeSpec twoCellTypesBoard = ShapeSpec(FakeTopology.rectangle, [
     4,
     4,
   ]);
+
+  /// How many cells [board] has (61, RN-HL-10).
+  static final int boardCells = LinesPieceMother.topology.cellsOf(board).length;
 
   /// The color of the cells a state starts with occupied.
   static const filling = PieceColor('grey');
@@ -43,7 +39,7 @@ abstract final class LinesStateMother {
     int streak = 0,
     Xorshift32? random,
   }) => _on(
-    topology,
+    LinesPieceMother.topology,
     board,
     occupied: occupied,
     tray:
@@ -64,7 +60,7 @@ abstract final class LinesStateMother {
     List<LinesPiece<HexCoord>?>? tray,
   }) => state(
     occupied: [
-      for (final cell in topology.cellsOf(board))
+      for (final cell in LinesPieceMother.topology.cellsOf(board))
         if (!empty.contains(cell)) cell,
     ],
     tray: tray,
@@ -93,11 +89,17 @@ abstract final class LinesStateMother {
     int streak = 0,
   }) => state(occupied: exampleHl2Cells, tray: tray, streak: streak);
 
-  /// A state on the 4 × 4 board of [twoCellTypes] with [occupied] cells.
+  /// A state on the 4 × 4 board of [LinesPieceMother.twoCellTypes] with
+  /// [occupied] cells.
   static LinesState<FakeCoord> onTwoCellTypes({
     required List<LinesPiece<FakeCoord>?> tray,
     Iterable<FakeCoord> occupied = const [],
-  }) => _on(twoCellTypes, twoCellTypesBoard, occupied: occupied, tray: tray);
+  }) => _on(
+    LinesPieceMother.twoCellTypes,
+    twoCellTypesBoard,
+    occupied: occupied,
+    tray: tray,
+  );
 
   static LinesState<C> _on<C extends Coord>(
     GridTopology<C> topology,

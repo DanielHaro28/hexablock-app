@@ -4,7 +4,6 @@ import 'package:hexa_variants/hexa_variants.dart';
 import 'package:test/test.dart';
 
 import '../support/lines_piece_mother.dart';
-import '../support/lines_state_mother.dart';
 
 /// The piece source is a pure function of the generator (RN-HL-24,
 /// RN-COM-41), so it is called directly, with the catalog of
@@ -140,7 +139,7 @@ void main() {
 
       // Act
       LinesPieceSource<HexCoord> build() =>
-          LinesPieceSource(LinesStateMother.topology, catalog);
+          LinesPieceSource(LinesPieceMother.topology, catalog);
 
       // Assert
       expect(build, throwsArgumentError);

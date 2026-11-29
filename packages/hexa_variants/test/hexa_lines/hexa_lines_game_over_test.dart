@@ -121,7 +121,7 @@ void main() {
 
       // Assert
       game
-        ..thenTheNumberOfEmptyCellsIs(61)
+        ..thenTheBoardIsEmpty()
         ..thenTheGameGoesOn();
     });
   });
@@ -138,7 +138,7 @@ void main() {
 
       // Assert
       game
-        ..thenTheNumberOfEmptyCellsIs(61)
+        ..thenTheBoardIsEmpty()
         ..thenTheGameGoesOn();
     });
   });

@@ -1,8 +1,7 @@
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
-
-import 'lines_state_mother.dart';
 
 /// Valid Hexa Lines pieces for the tests, built in one place (D-176;
 /// Khorikov, p. 45): the catalog for hexagons (RN-HL-23), written the way
@@ -13,6 +12,14 @@ import 'lines_state_mother.dart';
 /// are test data: RN-HL-01 makes them visual only and the rules do not fix
 /// them.
 abstract final class LinesPieceMother {
+  /// The topology of every example of 02-RN-HEXA-LINES, which gives the
+  /// orientations of each piece.
+  static const topology = HexTopology();
+
+  /// A topology with two cell types (like triangles ▲ and ▼), to show that
+  /// the variant assumes no cell shape (RNF-04, D-25).
+  static const twoCellTypes = FakeCheckeredTopology();
+
   /// A shape of hexagons, from their `(q, r)`.
   static Shape<HexCoord> shapeOf(List<(int, int)> cells) =>
       Shape.fromCells([for (final (q, r) in cells) HexCoord(q, r)]);
@@ -112,5 +119,20 @@ abstract final class LinesPieceMother {
   /// The piece source of [catalog] on hexagons (RN-HL-23, 24), as the
   /// factory builds it.
   static LinesPieceSource<HexCoord> source() =>
-      LinesPieceSource(LinesStateMother.topology, catalog);
+      LinesPieceSource(topology, catalog);
+
+  /// The piece of one cell on [twoCellTypes].
+  static LinesPiece<FakeCoord> twoCellTypesMono() =>
+      of(const [FakeCoord(0, 0)]);
+
+  /// The domino on [twoCellTypes].
+  static LinesPiece<FakeCoord> twoCellTypesDomino() =>
+      of(const [FakeCoord(0, 0), FakeCoord(1, 0)]);
+
+  /// The catalog on [twoCellTypes]: the mono and the domino, half and half.
+  static final List<LinesFamily<FakeCoord>> twoCellTypesCatalog =
+      List.unmodifiable([
+        for (final piece in [twoCellTypesMono(), twoCellTypesDomino()])
+          LinesFamily(shape: piece.shape, weight: 50, color: piece.color),
+      ]);
 }

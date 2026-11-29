@@ -44,7 +44,7 @@ App móvil Flutter con un **motor de juego genérico** y cuatro variantes (Hexa 
 | Dependencias del workspace | `dart pub get` |
 | Análisis estático | `dart analyze` |
 | Formato | `dart format .` (el hook lo aplica solo a cada archivo editado) |
-| Pruebas de un paquete | `dart test` dentro de `packages/<paquete>` |
+| Pruebas de un paquete | `dart test` dentro de `packages/<paquete>` (o de `testing/<paquete>`, el código de prueba compartido, D-177) |
 | Pruebas de la app | `flutter test` dentro de `app/` |
 | Cobertura | `flutter test --coverage` y `tool/coverage_gate.dart` (D-58: 90 % dominio, 80 % casos de uso, 70 % total) |
 | Revisión de documentos | `python3 -I tools/docs-check/check_ids.py . ../hexablock-api` (ver `tools/docs-check/README.md`) |

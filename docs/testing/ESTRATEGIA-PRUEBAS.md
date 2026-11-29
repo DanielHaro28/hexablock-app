@@ -54,7 +54,7 @@ Prueba de arquitectura de D-36 (`packages/hexa_variants/test/architecture/templa
 
 ## 4. Dobles de prueba (D-56)
 
-**Por defecto, *fakes* y *stubs* escritos a mano.** Se comportan como el objeto real, pero en memoria. Viven en un paquete del workspace solo para pruebas, `packages/hexa_test_support`, que los demás paquetes usan como `dev_dependency`.
+**Por defecto, *fakes* y *stubs* escritos a mano.** Se comportan como el objeto real, pero en memoria. Viven en un paquete del workspace solo para pruebas, `testing/hexa_test_support`, que los demás paquetes usan como `dev_dependency`.
 
 | Puerto (ARQ-03-APP §4) | Doble | Tipo |
 |---|---|---|
@@ -114,24 +114,24 @@ Es la arquitectura de pruebas que el profesor presentó como la del curso (Clase
 
 | Área | Testing API | Mothers | Dónde |
 |---|---|---|---|
-| Motor y casos de uso | `GameUseCasesTestApi`, `ProgressTestApi`, `UnitOfWorkTestApi`, `GameEngineTestApi`, `UndoTestApi`, `TimerTestApi`, `SessionTestApi`, `AspectsTestApi` | `ProgressMother`, `ProfileMother`, `BoardMother`, `ShapeMother`, `SnapshotMother` | `packages/hexa_test_support/lib/src/api/` y `mothers/`. Sigue sin depender de variantes ni de topologías |
+| Motor y casos de uso | `GameUseCasesTestApi`, `ProgressTestApi`, `UnitOfWorkTestApi`, `GameEngineTestApi`, `UndoTestApi`, `TimerTestApi`, `SessionTestApi`, `AspectsTestApi` | `ProgressMother`, `ProfileMother`, `BoardMother`, `ShapeMother`, `SnapshotMother` | `testing/hexa_test_support/lib/src/api/` y `mothers/`. Sigue sin depender de variantes ni de topologías |
 | Cada variante (dominio) | `HexaLinesTestApi` | `LinesStateMother`, `LinesPieceMother` | La Testing API, en `packages/hexa_variants/test/support/`. Los Mothers, en `testing/hexa_variants_test_support/`, porque también los usa la app (D-177) |
 | Cada topología | `HexTopologyTestApi` | `HexMother` | `packages/hexa_topologies/test/support/`, nunca en `hexa_test_support` (RNF-04) |
 | La app | `GameCubitTestApi`, `HexaLinesScreenDriver`, `BoardViewDriver`, `PersistenceTestApi`, `PlatformTestApi` | Reusa los de arriba | `app/test/support/` |
 
-Las pruebas de los propios dobles (`packages/hexa_test_support/test/`) no usan Testing API: lo que prueban son los dobles.
+Las pruebas de los propios dobles (`testing/hexa_test_support/test/`) no usan Testing API: lo que prueban son los dobles.
 
 **Lo que no cambia:** el nombre `should_<resultado>_when_<condición>`, los bloques AAA, un comportamiento por prueba, el ID en el `group` (§6) y los *fakes* escritos a mano (D-56). No se agregan librerías: la Testing API es código propio (Martin, p. 252). La Clase 1 (p. 1) deja los *mocks* para más adelante; nuestros *fakes* quedan envueltos por la Testing API.
 
 **Cómo lo hace cumplir el CI** (`tool/check_architecture.dart`):
 
-- Ningún archivo de una carpeta `test/`, sea prueba o ayudante, ni del `lib/` de un paquete de `testing/` (D-177), construye un caso de uso (`…UseCase(`), un `GameCubit(` ni un `GameEngine(`, incluidos `GameEngine.paused(` y los `.new`. Solo pueden hacerlo las Testing API: las de `test/support/` y las de `packages/hexa_test_support/lib/src/api/`, que está fuera de `test/`. Algunos dobles de ese `lib/` también arman un motor, como `StubStartGame` y `FakeVariantFamily`.
+- Ningún archivo de una carpeta `test/`, sea prueba o ayudante, ni del `lib/` de un paquete de `testing/` (D-177), construye un caso de uso (`…UseCase(`), un `GameCubit(` ni un `GameEngine(`, incluidos `GameEngine.paused(` y los `.new`. Solo pueden hacerlo las Testing API: las de `test/support/` y las de `testing/hexa_test_support/lib/src/api/`, porque la regla no revisa el `lib/` de `hexa_test_support`. Algunos dobles de ese `lib/` también arman un motor, como `StubStartGame` y `FakeVariantFamily`.
 - La regla solo detecta esas tres construcciones, escritas con su nombre: una construcción a través de un `typedef` (como el `_Cubit` de un driver) solo la ve la persona que revisa. El resto de §5.1 lo revisa la persona que revisa el PR: que la prueba no toque los dobles, que use los Mothers, y las Testing API de los aspectos, las reglas de cada variante y las topologías.
 - Los archivos que la migración no alcanzó todavía van en `tool/test_api_pending.txt`, igual que `tool/examples_pending.txt` (§6). El PR que migra un archivo lo saca de la lista, y el script falla si un archivo de la lista ya cumple la regla. La lista tiene que quedar vacía en la entrega.
 - El `pubspec` de `hexa_test_support` solo puede depender de `hexa_engine`, `hexa_application` y `test`. Su `lib/` no puede nombrar una variante ni una topología (RNF-02, RNF-04).
-- El código de prueba compartido que no es un doble vive en `testing/`, fuera de `packages/` (D-177). `testing/hexa_variants_test_support` solo puede depender de `hexa_engine`, `hexa_topologies`, `hexa_variants` y `hexa_test_support`, y un paquete de `testing/` que el script no conoce hace fallar el CI.
+- Todo el código de prueba compartido vive en `testing/`, fuera de `packages/`, que queda solo para producción (D-177): `testing/hexa_test_support` (dobles y Testing API) y `testing/hexa_variants_test_support` (Mothers de las variantes). El CI corre también las pruebas de `testing/*/test`. `testing/hexa_variants_test_support` solo puede depender de `hexa_engine`, `hexa_topologies`, `hexa_variants` y `hexa_test_support`, y un paquete de `testing/` que el script no conoce hace fallar el CI.
 - Los ayudantes de prueba no llegan a producción (Martin, p. 253):
-  - ningún `lib/`, de la app o de un paquete, importa algo de una carpeta `test/`, de `hexa_test_support`, de `hexa_variants_test_support` ni de una librería de pruebas (`test`, `test_api`, `matcher`, `flutter_test`, `bloc_test`, `mocktail`, `fake_async`). La excepción es el propio `hexa_test_support`, que usa `test`. Hace falta porque pub no lo impide: en el *workspace*, un `lib/` que importa una `dev_dependency` compila igual;
+  - ningún `lib/`, de la app o de `packages/`, importa algo de una carpeta `test/` o `testing/`, de `hexa_test_support`, de `hexa_variants_test_support` ni de una librería de pruebas (`test`, `test_api`, `matcher`, `flutter_test`, `bloc_test`, `mocktail`, `fake_async`). Hace falta porque pub no lo impide: en el *workspace*, un `lib/` que importa una `dev_dependency` compila igual;
   - `hexa_test_support` y `hexa_variants_test_support` solo aparecen como `dev_dependency` de la app y de `packages/`.
 
 **Pruebas de referencia:** `packages/hexa_application/test/use_cases/apply_move_use_case_test.dart` (solo Testing API) y `save_progress_use_case_test.dart`, en la misma carpeta (Testing API y Mother). Así se ve una prueba con los tres niveles:

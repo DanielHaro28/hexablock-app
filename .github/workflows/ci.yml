@@ -96,7 +96,8 @@ jobs:
 
       - name: Tests with coverage
         run: |
-          for dir in packages/* app; do
+          # testing/ holds test code only, with tests of its own doubles (D-177).
+          for dir in packages/* testing/* app; do
             if [ -d "$dir/test" ]; then
               echo "::group::$dir"
               (cd "$dir" && flutter test --coverage)

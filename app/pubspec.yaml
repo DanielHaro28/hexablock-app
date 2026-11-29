@@ -36,7 +36,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   hexa_test_support:
-    path: ../packages/hexa_test_support
+    path: ../testing/hexa_test_support
   # The Mothers of the variants (D-177), outside the production code.
   hexa_variants_test_support:
     path: ../testing/hexa_variants_test_support

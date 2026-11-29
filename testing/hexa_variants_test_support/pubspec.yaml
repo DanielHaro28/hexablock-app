@@ -14,7 +14,7 @@ dependencies:
   hexa_engine:
     path: ../../packages/hexa_engine
   hexa_test_support:
-    path: ../../packages/hexa_test_support
+    path: ../hexa_test_support
   hexa_topologies:
     path: ../../packages/hexa_topologies
   hexa_variants:

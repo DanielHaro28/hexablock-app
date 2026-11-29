@@ -76,7 +76,9 @@ hexablock-app/
 │   ├── hexa_topologies/         # Capa 1 · hexágonos, cuadrados, triángulos, cubos
 │   ├── hexa_variants/           # Capa 1 · Lines, Fit, Sort, Merge (una carpeta por variante)
 │   ├── hexa_application/        # Capa 2 · casos de uso, puertos, aspectos
-│   └── hexa_test_support/       # Solo pruebas · fakes y stubs compartidos (D-56)
+│   └── hexa_test_support/       # Solo pruebas · fakes, stubs y Testing API compartidos (D-56, D-176)
+├── testing/                     # Solo pruebas · nunca se compila en la app (D-177)
+│   └── hexa_variants_test_support/  # Object Mothers de las variantes, para el dominio y la app
 ├── app/                         # Capas 3 y 4 · aplicación Flutter
 │   ├── lib/
 │   │   ├── adapters/            # Capa 3
@@ -123,6 +125,8 @@ flowchart BT
 Los cuatro paquetes de dominio y aplicación no tienen dependencias de terceros (solo `test` como dependencia de desarrollo).
 
 `hexa_test_support` depende de `hexa_engine` y `hexa_application` y solo aparece como `dev_dependency` de los demás. Su único fin es que los dobles de prueba se escriban una vez (D-56).
+
+`testing/` guarda el resto del código de prueba compartido, separado de `packages/`, que queda solo para producción (D-177). `testing/hexa_variants_test_support` depende de `hexa_engine`, `hexa_topologies`, `hexa_variants` y `hexa_test_support`, y es `dev_dependency` de `hexa_variants` y de la app. Compilar la app nunca lo compila.
 
 ### 3.2 Qué hay que tocar para extender
 

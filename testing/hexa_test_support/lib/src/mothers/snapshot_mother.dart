@@ -14,9 +14,10 @@ import 'board_mother.dart';
 /// otherwise: room for a few moves before the board is full. Its moves put a
 /// piece on the cells in order, from the first one, as [FakeRules] play
 /// them. The game with chance draws each piece with a generator seeded with
-/// [seed], as [FakeSeededRules] do with [piecesWithChance] (RN-COM-61). A
-/// saved game keeps the very states of the moves it played, so a test can
-/// tell which one the history restores.
+/// [seed], as [rulesWithChance] play it (RN-COM-61). A saved game keeps the
+/// very states of the moves it played, so a test can tell which one the
+/// history restores, and it never ends with its last move: it is a game to
+/// continue.
 abstract final class SnapshotMother {
   /// The cells of the row unless a test says otherwise.
   static const defaultCells = 6;
@@ -24,8 +25,11 @@ abstract final class SnapshotMother {
   /// The seed of every game with chance (E-COM-1).
   static const seed = 12345;
 
-  /// The pieces that a game with chance draws from.
-  static const piecesWithChance = ['red', 'green', 'blue'];
+  /// The rules of every game with chance: each piece is drawn from three
+  /// with the generator of the state (RN-COM-61).
+  static const rulesWithChance = FakeSeededRules(
+    labels: ['red', 'green', 'blue'],
+  );
 
   /// A game on a row of [cells] before its first move.
   static FakeState start({int cells = defaultCells}) =>
@@ -54,11 +58,7 @@ abstract final class SnapshotMother {
     int undone = 0,
     int cells = defaultCells,
   }) => _saved(
-    _movesOf(
-      const FakeSeededRules(labels: piecesWithChance),
-      startWithChance(cells: cells),
-      played,
-    ),
+    _movesOf(rulesWithChance, startWithChance(cells: cells), played),
     undone,
   );
 
@@ -73,7 +73,12 @@ abstract final class SnapshotMother {
     for (var cell = 0; cell < played; cell++) {
       final turn = rules.playTurn(states.last, FakeMove(FakeCoord(cell, 0)));
       states.add(switch (turn) {
-        PlayedTurn(:final state) => state,
+        PlayedTurn(:final state, outcome: Ongoing()) => state,
+        PlayedTurn(:final outcome) => throw ArgumentError.value(
+          played,
+          'played',
+          'move ${cell + 1} ended the game ($outcome): it cannot continue',
+        ),
         RejectedTurn(:final reason) => throw ArgumentError.value(
           played,
           'played',

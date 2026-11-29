@@ -29,20 +29,25 @@ typedef _Step = void Function(_AnyGame game);
 ///
 /// The game is a row of cells from [SnapshotMother]: a move puts a piece on
 /// an empty cell, named by its index in the row, and a full board is a
-/// defeat. A test names a state by the move that reached it: move 0 is the
-/// start, and move `n` is the `n`-th move played in this game, counting the
-/// moves of the saved game it continues. The `when…` builds the engine and
-/// the history, runs what the `given…` left for it, starts listening to the
-/// engine and then does its action: what the `given…` published does not
-/// count. An error of the `when…` is kept for [thenTheHistoryIsRefused]; if
-/// no `then…` expected it, the test fails when it ends. The engine is closed
-/// when the test ends.
+/// defeat. A test names a state by the order in which the game reached it,
+/// from 0, and calls it a move: first the states of the saved game it
+/// continues, from what it can undo to what it can redo, or only the start
+/// of a new game; then the state of each turn played, even after one that
+/// was undone or whose redo was discarded. So move 0 is the start, and in a
+/// new game move `n` is the `n`-th move played.
+///
+/// The `when…` builds the engine and the history, runs what the `given…`
+/// left for it, starts listening to the engine and then does its action:
+/// what the `given…` published does not count. An error of the `when…` is
+/// kept for [thenTheHistoryIsRefused]; if no `then…` expected it, the test
+/// fails when it ends. A combination of `given…` that do not go together
+/// throws. The engine is closed when the test ends.
 final class UndoTestApi {
   /// A cell that is on no board.
   static const _offTheBoard = FakeCoord(9, 9);
 
   // What the `given…` set before the game is built.
-  int _cells = SnapshotMother.defaultCells;
+  int? _cells;
   int? _limit;
   bool _allowsRedo = false;
   bool Function(FakeState state)? _victoryWhen;
@@ -63,7 +68,7 @@ final class UndoTestApi {
 
   // What the engine published and committed since the action.
   final _published = <GameEvent<FakeCoord>>[];
-  final _committed = <MoveCommand<FakeMove, _State>>[];
+  final _committed = <FakeMove?>[];
   final _subscriptions = <StreamSubscription<Object?>>[];
   var _listenerCalls = 0;
   final _listenerRefusals = <StateError>[];
@@ -122,6 +127,7 @@ final class UndoTestApi {
   /// The game continues from [saved], with its undo history (D-107).
   UndoTestApi givenASavedGame(SavedGame<FakeState> saved) {
     _beforeTheGameIsBuilt('givenASavedGame');
+    _onlyOneSavedGame('givenASavedGame');
     _saved = saved;
     return this;
   }
@@ -130,6 +136,7 @@ final class UndoTestApi {
   /// (D-107, RN-COM-61).
   UndoTestApi givenASavedGameWithChance(SavedGame<FakeSeededState> saved) {
     _beforeTheGameIsBuilt('givenASavedGameWithChance');
+    _onlyOneSavedGame('givenASavedGameWithChance');
     _withChance = true;
     _savedWithChance = saved;
     return this;
@@ -147,7 +154,7 @@ final class UndoTestApi {
 
   /// The player put a piece on [cell].
   UndoTestApi givenThePlayerPlayed(int cell) =>
-      _step('givenThePlayerPlayed', (game) => game.engine.submit(_on(cell)));
+      _step('givenThePlayerPlayed', (game) => game.play(_on(cell)));
 
   /// The player undid the last turn.
   UndoTestApi givenThePlayerUndid() =>
@@ -159,11 +166,11 @@ final class UndoTestApi {
 
   /// The player paused the game.
   UndoTestApi givenThePlayerPaused() =>
-      _step('givenThePlayerPaused', (game) => game.engine.pause());
+      _step('givenThePlayerPaused', (game) => game.pause());
 
   /// The player chose to keep playing after a victory.
   UndoTestApi givenThePlayerContinued() =>
-      _step('givenThePlayerContinued', (game) => game.engine.continuePlaying());
+      _step('givenThePlayerContinued', (game) => game.continuePlaying());
 
   /// The last turn the engine committed was undone by itself, without the
   /// history (D-31).
@@ -186,12 +193,12 @@ final class UndoTestApi {
 
   /// The player puts a piece on [cell].
   Future<void> whenThePlayerPlays(int cell) =>
-      _when('whenThePlayerPlays', (game) => game.engine.submit(_on(cell)));
+      _when('whenThePlayerPlays', (game) => game.play(_on(cell)));
 
   /// The player puts a piece on a cell that is on no board.
   Future<void> whenThePlayerPlaysOffTheBoard() => _when(
     'whenThePlayerPlaysOffTheBoard',
-    (game) => game.engine.submit(const FakeMove(_offTheBoard)),
+    (game) => game.play(const FakeMove(_offTheBoard)),
   );
 
   /// The player undoes the last turn.
@@ -204,17 +211,17 @@ final class UndoTestApi {
 
   /// The player resumes the game.
   Future<void> whenThePlayerResumes() =>
-      _when('whenThePlayerResumes', (game) => game.engine.resume());
+      _when('whenThePlayerResumes', (game) => game.resume());
 
   /// The history is saved with the game (D-107).
   Future<void> whenTheHistoryIsSaved() => _when(
     'whenTheHistoryIsSaved',
-    (game) => _saveOfTheWhen = game.history.snapshot(),
+    (game) => _saveOfTheWhen = game.snapshot(),
   );
 
   /// The engine is closed.
   Future<void> whenTheEngineIsClosed() =>
-      _when('whenTheEngineIsClosed', (game) => game.engine.close());
+      _when('whenTheEngineIsClosed', (game) => game.closeTheEngine());
 
   /// The last turn the engine committed is undone by itself, without the
   /// history (D-31).
@@ -254,20 +261,17 @@ final class UndoTestApi {
     final after = _after(move);
     expect(state.board, after.board);
     expect(state.score, after.score);
-    expect(_generatorOf(state), _generatorOf(after));
+    expect(_gameAfterTheWhen.generator, _generatorAfter(move));
   }
 
   /// The game with chance counts [moves] moves (D-109).
   void thenTheMovesCountIs(int moves) {
-    expect(
-      _state,
-      isA<FakeSeededState>().having((s) => s.moves, 'moves', moves),
-    );
+    expect(_gameAfterTheWhen.moves, moves);
   }
 
   /// The generator is the one the game started with (RN-COM-61).
   void thenTheGeneratorIsTheStartingOne() {
-    expect(_generatorOf(_state), _generatorOf(_after(0)));
+    expect(_gameAfterTheWhen.generator, _generatorAfter(0));
   }
 
   /// The score is [score].
@@ -282,7 +286,7 @@ final class UndoTestApi {
 
   /// The game is in [phase] (RN-COM-30).
   void thenThePhaseIs(GamePhase phase) {
-    expect(_gameAfterTheWhen.engine.phase, phase);
+    expect(_gameAfterTheWhen.phase, phase);
   }
 
   /// [cell] has no piece.
@@ -336,7 +340,7 @@ final class UndoTestApi {
 
   /// The only turn committed by the `when…` is the move on [cell] (D-31).
   void thenTheCommittedTurnIsTheMoveOn(int cell) {
-    expect(_committed.map((turn) => turn.move), [_on(cell)]);
+    expect(_committed, [_on(cell)]);
   }
 
   /// The history refused to be created with an [ArgumentError].
@@ -362,7 +366,7 @@ final class UndoTestApi {
     }
     await pumpEventQueue();
     _listenTo(game);
-    _stateBefore = game.engine.state;
+    _stateBefore = game.state;
     try {
       final done = action(game);
       if (done is Future<void>) await done;
@@ -372,23 +376,41 @@ final class UndoTestApi {
     await pumpEventQueue();
   }
 
+  /// Builds the game that the `given…` set up. A combination of `given…`
+  /// that do not go together throws, rather than leave one of them out.
   _AnyGame _build() {
+    final cells = _cells;
+    if (cells != null && (_saved != null || _savedWithChance != null)) {
+      throw StateError('givenAGameOf: a saved game already has its cells');
+    }
     if (_withChance) {
+      if (_saved != null) {
+        throw StateError('givenASavedGame: it is a saved game without chance');
+      }
       if (_victoryWhen != null) {
         throw StateError('givenEveryMoveWins: a game with chance never wins');
       }
       return _Game<FakeSeededState>(
-        const FakeSeededRules(labels: SnapshotMother.piecesWithChance),
+        SnapshotMother.rulesWithChance,
         _savedWithChance ??
-            SavedGame(SnapshotMother.startWithChance(cells: _cells)),
+            SavedGame(
+              SnapshotMother.startWithChance(
+                cells: cells ?? SnapshotMother.defaultCells,
+              ),
+            ),
         carryOver: _keepsTheMoves
             ? (restored, current) => restored.keepingMovesOf(current)
             : null,
+        generatorOf: (state) => state.random,
+        movesOf: (state) => state.moves,
       );
     }
     return _Game<FakeState>(
       FakeRules(victoryWhen: _victoryWhen, canContinue: _canKeepPlaying),
-      _saved ?? SavedGame(SnapshotMother.start(cells: _cells)),
+      _saved ??
+          SavedGame(
+            SnapshotMother.start(cells: cells ?? SnapshotMother.defaultCells),
+          ),
     );
   }
 
@@ -396,14 +418,13 @@ final class UndoTestApi {
       game.createTheHistory(limit: _limit, allowsRedo: _allowsRedo);
 
   void _listenTo(_AnyGame game) {
-    final engine = game.engine;
     _subscriptions
-      ..add(engine.syncEvents.listen(_published.add))
-      ..add(engine.events.listen(_published.add))
-      ..add(engine.committedTurns.listen(_committed.add));
+      ..add(game.syncEvents.listen(_published.add))
+      ..add(game.events.listen(_published.add))
+      ..add(game.committedMoves.listen(_committed.add));
     if (_listenerTriesTo case final tryTo?) {
       _subscriptions.add(
-        engine.syncEvents.listen((_) {
+        game.syncEvents.listen((_) {
           _listenerCalls++;
           try {
             tryTo(game.history);
@@ -440,6 +461,12 @@ final class UndoTestApi {
     return this;
   }
 
+  void _onlyOneSavedGame(String name) {
+    if (_saved != null || _savedWithChance != null) {
+      throw StateError('$name: a test continues one saved game');
+    }
+  }
+
   void _beforeTheGameIsBuilt(String name) {
     _beforeTheFirstWhen(name);
     if (_steps.isNotEmpty) {
@@ -456,17 +483,23 @@ final class UndoTestApi {
 
   _AnyGame get _gameAfterTheWhen => _game ?? fail('No when… built the game');
 
-  _State get _state => _gameAfterTheWhen.engine.state;
+  _State get _state => _gameAfterTheWhen.state;
 
   UndoSnapshot<_State> get _save =>
-      _saveOfTheWhen ?? _gameAfterTheWhen.history.snapshot();
+      _saveOfTheWhen ?? _gameAfterTheWhen.snapshot();
 
-  _State _after(int move) {
-    final reached = _gameAfterTheWhen.reached;
-    if (move < 0 || move >= reached.length) {
-      fail('The game reached moves 0 to ${reached.length - 1}, not $move');
+  _State _after(int move) => _gameAfterTheWhen.reachedAt(_reached(move));
+
+  Xorshift32 _generatorAfter(int move) =>
+      _gameAfterTheWhen.generatorReachedAt(_reached(move));
+
+  /// [move] itself, once it is one that the game reached.
+  int _reached(int move) {
+    final count = _gameAfterTheWhen.reachedCount;
+    if (move < 0 || move >= count) {
+      fail('The game reached moves 0 to ${count - 1}, not $move');
     }
-    return reached[move];
+    return move;
   }
 
   Matcher _theVeryStatesAfter(List<int> moves) => pairwiseCompare(
@@ -475,52 +508,90 @@ final class UndoTestApi {
     'the very state after the move',
   );
 
-  static Xorshift32 _generatorOf(_State state) => switch (state) {
-    FakeSeededState(:final random) => random,
-    _ => fail('The game draws no pieces: givenTheGameDrawsItsPieces'),
-  };
-
   static FakeCoord _at(int cell) => FakeCoord(cell, 0);
 
   static FakeMove _on(int cell) => FakeMove(_at(cell));
 }
 
-/// The engine of a game, its history and the states its moves reached,
-/// with the type of state of the game (with chance or not).
+/// The engine of a game, its history and the states it reached, with the
+/// type of state of the game (with chance or not).
+///
+/// [UndoTestApi] holds it as a `_Game<_State>`, whatever its type of state.
+/// Dart checks a type parameter only at run time where it is an input, so
+/// nothing here takes an `S` from outside: the engine and the history stay
+/// private, and the API sees only what reads a state or takes none.
 final class _Game<S extends _State> {
   _Game(
     GameRules<FakeCoord, FakeCell, FakeMove, S> rules,
     this._saved, {
     this._carryOver,
-  }) : engine = GameEngine(rules, _saved.state),
-       reached = [
+    this._generatorOf,
+    this._movesOf,
+  }) : _engine = GameEngine(rules, _saved.state),
+       _reached = [
          ...?_saved.undo?.undoStates,
          _saved.state,
          ...?_saved.undo?.redoStates,
        ] {
-    _commits = engine.committedTurns.listen((turn) {
-      reached.add(turn.after);
+    _commits = _engine.committedTurns.listen((turn) {
+      _reached.add(turn.after);
       _lastCommitted = turn;
     });
   }
 
-  final GameEngine<FakeCoord, FakeCell, FakeMove, S> engine;
+  final GameEngine<FakeCoord, FakeCell, FakeMove, S> _engine;
   final SavedGame<S> _saved;
   final S Function(S restored, S current)? _carryOver;
+  final Xorshift32 Function(S state)? _generatorOf;
+  final int Function(S state)? _movesOf;
 
-  /// The state of each move: the start, then the one of every move played.
-  final List<S> reached;
+  /// Every state the game reached, in order: the ones of the saved game,
+  /// from what it can undo to what it can redo, then the one of each turn.
+  final List<S> _reached;
 
   late final StreamSubscription<MoveCommand<FakeMove, S>> _commits;
   MoveCommand<FakeMove, S>? _lastCommitted;
   UndoHistory<FakeMove, S>? _history;
 
-  UndoHistory<FakeMove, S> get history =>
+  _State get state => _engine.state;
+
+  GamePhase get phase => _engine.phase;
+
+  Stream<GameEvent<FakeCoord>> get syncEvents => _engine.syncEvents;
+
+  Stream<GameEvent<FakeCoord>> get events => _engine.events;
+
+  Stream<FakeMove?> get committedMoves =>
+      _engine.committedTurns.map((turn) => turn.move);
+
+  /// The history, through what the player can do with it.
+  IUndoable get history => _undoHistory;
+
+  UndoHistory<FakeMove, S> get _undoHistory =>
       _history ?? fail('The history was not created');
+
+  /// How many states the game reached.
+  int get reachedCount => _reached.length;
+
+  /// The state that the game reached in the [index]-th place.
+  _State reachedAt(int index) => _reached[index];
+
+  /// The generator of the current state.
+  Xorshift32 get generator => _generatorIn(_engine.state);
+
+  /// The generator of the state that the game reached in the [index]-th
+  /// place.
+  Xorshift32 generatorReachedAt(int index) => _generatorIn(_reached[index]);
+
+  /// The moves that the current state counts.
+  int get moves =>
+      (_movesOf ?? fail('The game counts no moves: it has no chance'))(
+        _engine.state,
+      );
 
   void createTheHistory({required int? limit, required bool allowsRedo}) {
     _history = UndoHistory(
-      engine,
+      _engine,
       limit: limit,
       allowsRedo: allowsRedo,
       carryOver: _carryOver,
@@ -528,15 +599,32 @@ final class _Game<S extends _State> {
     );
   }
 
-  void undoTheLastCommitted() => _lastTurn.undo(engine);
+  UndoSnapshot<_State> snapshot() => _undoHistory.snapshot();
 
-  void redoTheLastCommitted() => _lastTurn.redo(engine);
+  void play(FakeMove move) => _engine.submit(move);
+
+  void pause() => _engine.pause();
+
+  void resume() => _engine.resume();
+
+  void continuePlaying() => _engine.continuePlaying();
+
+  void undoTheLastCommitted() => _lastTurn.undo(_engine);
+
+  void redoTheLastCommitted() => _lastTurn.redo(_engine);
+
+  Future<void> closeTheEngine() => _engine.close();
+
+  Xorshift32 _generatorIn(S state) =>
+      (_generatorOf ?? fail('The game draws no pieces: it has no chance'))(
+        state,
+      );
 
   MoveCommand<FakeMove, S> get _lastTurn =>
       _lastCommitted ?? fail('The engine committed no turn');
 
   Future<void> close() async {
     await _commits.cancel();
-    await engine.close();
+    await _engine.close();
   }
 }

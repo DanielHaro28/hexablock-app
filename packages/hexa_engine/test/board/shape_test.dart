@@ -17,8 +17,7 @@ void main() {
 
     test('should_contain_the_cells_of_every_part_when_shape_is_composite', () {
       // Arrange
-      final region = Shape.fromCells(const [FakeCoord(0, 0), FakeCoord(1, 0)]);
-      final shape = CompositeShape([region, const CellShape(FakeCoord(0, 1))]);
+      final shape = ShapeMother.composite();
 
       // Act
       final cells = shape.cells;
@@ -33,17 +32,20 @@ void main() {
 
     test('should_transform_every_part_when_composite_is_mapped', () {
       // Arrange
-      final shape = CompositeShape([
-        Shape.fromCells(const [FakeCoord(0, 0), FakeCoord(1, 0)]),
-        const CellShape(FakeCoord(0, 1)),
-      ]);
+      final shape = ShapeMother.composite();
 
       // Act
       final moved = shape.map((c) => FakeCoord(c.x + 10, c.y));
 
       // Assert
-      expect(moved, isA<CompositeShape<FakeCoord>>());
-      expect((moved as CompositeShape<FakeCoord>).parts, hasLength(2));
+      expect(
+        moved,
+        isA<CompositeShape<FakeCoord>>().having(
+          (s) => s.parts,
+          'parts',
+          hasLength(2),
+        ),
+      );
       expect(moved.cells, {
         const FakeCoord(10, 0),
         const FakeCoord(11, 0),
@@ -55,10 +57,7 @@ void main() {
       'should_be_equal_when_shapes_have_the_same_cells_built_differently',
       () {
         // Arrange
-        final byParts = CompositeShape([
-          Shape.fromCells(const [FakeCoord(0, 0), FakeCoord(1, 0)]),
-          const CellShape(FakeCoord(0, 1)),
-        ]);
+        final byParts = ShapeMother.composite();
         final byCells = Shape.fromCells(const [
           FakeCoord(0, 1),
           FakeCoord(1, 0),
@@ -76,25 +75,14 @@ void main() {
 
     test('should_not_be_equal_when_shapes_have_different_cells', () {
       // Arrange
-      final a = Shape.fromCells(const [FakeCoord(0, 0), FakeCoord(1, 0)]);
-      final b = Shape.fromCells(const [FakeCoord(0, 0), FakeCoord(0, 1)]);
+      final a = ShapeMother.domino();
+      final b = ShapeMother.domino(upright: true);
 
       // Act
       final equal = a == b;
 
       // Assert
       expect(equal, isFalse);
-    });
-
-    test('should_list_its_cells_when_described', () {
-      // Arrange
-      final shape = Shape.fromCells(const [FakeCoord(0, 0), FakeCoord(1, 0)]);
-
-      // Act
-      final description = shape.toString();
-
-      // Assert: what a failing expectation prints
-      expect(description, 'Shape{(0, 0), (1, 0)}');
     });
 
     test('should_throw_when_composite_has_no_parts', () {

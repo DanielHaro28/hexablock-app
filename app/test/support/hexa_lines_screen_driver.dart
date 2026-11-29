@@ -1,0 +1,414 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/game/game_screen_state.dart';
+import 'package:hexablock_app/config/dependencies.dart';
+import 'package:hexablock_app/config/hexa_lines_module.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
+import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
+import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_game_screen.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+
+typedef _Cubit =
+    GameCubit<HexCoord, PieceColor, PlacePiece<HexCoord>, LinesState<HexCoord>>;
+typedef _Board = BoardView<HexCoord, PieceColor>;
+
+/// The Hexa Lines screen as the player uses it (D-176, ESTRATEGIA-PRUEBAS
+/// §5.1; #174, H6).
+///
+/// A test only says what happens: `given…` sets the game up and returns this
+/// driver, `when…` opens the screen or does what the player does (drag a
+/// piece of the tray and drop it on a cell), and `then…` checks what the
+/// screen shows. The driver finds every part of the screen by its key
+/// (`GamePageKeys`, `LinesKeys`), and it is the only place that knows how
+/// the board is drawn and where a cell is on the screen (Martin, cap. 28,
+/// p. 251-252): a change of the layout is fixed here and in no test.
+///
+/// The board is painted on a canvas, so what it shows is what the screen
+/// asks it to paint: the board and the preview of the move (D-138). The
+/// screen opens on the first `when…`. It shows either a given game, built
+/// with the rules of the configuration (D-132) and the doubles of
+/// `hexa_test_support` (D-56), or the app itself, wired as `main` does.
+final class HexaLinesScreenDriver {
+  /// A driver of the screen of [_tester].
+  HexaLinesScreenDriver(this._tester);
+
+  final WidgetTester _tester;
+
+  static const _layout = HexLayout();
+  static const _key = SavedGameKey(
+    ProfileId.guest,
+    GameKey(HexaLinesModule.id, defaultTopology),
+  );
+
+  /// Enough of a move for a drag to start.
+  static const _dragStart = Offset(0, -30);
+
+  LinesState<HexCoord> _game = LinesStateMother.state();
+  FakeProgressRepository _progress = FakeProgressRepository();
+  int? _appRecord;
+  int? _recordBeforeClosing;
+
+  _Cubit? _cubit;
+  bool _open = false;
+  TestGesture? _gesture;
+
+  /// The game on screen is [state] (one of `LinesStateMother`).
+  HexaLinesScreenDriver givenTheGame(LinesState<HexCoord> state) {
+    _beforeTheScreenOpens('givenTheGame');
+    _game = state;
+    return this;
+  }
+
+  /// The player's record is [score] (RN-HL-71).
+  HexaLinesScreenDriver givenTheRecord(int score) {
+    _beforeTheScreenOpens('givenTheRecord');
+    _progress = FakeProgressRepository({
+      (ProfileId.guest, _key.game): HighScoreProgress(
+        score,
+        ProgressMother.earlier,
+      ),
+    });
+    return this;
+  }
+
+  /// The device is in [language] (`es` or `en`, RNF-50).
+  HexaLinesScreenDriver givenTheLanguage(String language) {
+    _beforeTheScreenOpens('givenTheLanguage');
+    _tester.platformDispatcher.localesTestValue = [Locale(language)];
+    addTearDown(_tester.platformDispatcher.clearLocalesTestValue);
+    return this;
+  }
+
+  /// The app already saved a record of [score] for Hexa Lines (D-142).
+  HexaLinesScreenDriver givenTheAppHasTheRecord(int score) {
+    _beforeTheScreenOpens('givenTheAppHasTheRecord');
+    _appRecord = score;
+    return this;
+  }
+
+  /// The app saved a record of [score] and was then closed completely, so
+  /// the next one starts from the file on the device (PRG-03).
+  HexaLinesScreenDriver givenTheAppWasClosedWithTheRecord(int score) {
+    _beforeTheScreenOpens('givenTheAppWasClosedWithTheRecord');
+    _recordBeforeClosing = score;
+    return this;
+  }
+
+  /// The player is dragging the piece of [slot] with its first cell over
+  /// [over], and has not let it go.
+  Future<HexaLinesScreenDriver> givenThePlayerIsDragging(
+    int slot, {
+    required HexCoord over,
+  }) async {
+    await whenThePlayerDrags(slot, over: over);
+    return this;
+  }
+
+  /// The screen opens on the given game.
+  Future<void> whenTheScreenOpens() => _openTheScreen();
+
+  /// The app opens Hexa Lines, as `main` does.
+  Future<void> whenTheAppOpensHexaLines() async {
+    _beforeTheScreenOpens('whenTheAppOpensHexaLines');
+    final getIt = await _tester.runAsync(_appDependencies);
+    await _tester.pumpWidget(
+      HexaBlockApp(home: openGame(getIt!, HexaLinesModule.id)),
+    );
+    await _tester.pumpAndSettle();
+    _open = true;
+  }
+
+  /// The player drags the piece of [slot] until its first cell is over
+  /// [over], and keeps it there.
+  Future<void> whenThePlayerDrags(int slot, {required HexCoord over}) async {
+    await _openTheScreen();
+    final board = find.byKey(GamePageKeys.board);
+    final geometry = BoardGeometry.fit(
+      _layout,
+      _boardView.board.cells,
+      _tester.getSize(board),
+    );
+    final piece = _shown.tray[slot] ?? fail('Slot $slot has no piece');
+    final drag = PieceDrag(
+      _layout,
+      LinesPieceMother.topology,
+      piece.shape,
+      geometry.scale,
+    );
+    final target =
+        _tester.getTopLeft(board) +
+        geometry.centerOf(over) -
+        drag.anchorCenter +
+        drag.grip;
+    final gesture = await _tester.startGesture(
+      _tester.getCenter(find.byKey(LinesKeys.piece(slot))),
+    );
+    _gesture = gesture;
+    addTearDown(() => _gesture?.up());
+    await gesture.moveBy(_dragStart);
+    await _tester.pump();
+    await gesture.moveTo(target);
+    await _tester.pump();
+    await _tester.pump();
+  }
+
+  /// The player drags the piece of [slot] over [at] and lets it go there.
+  Future<void> whenThePlayerPlaces(int slot, {required HexCoord at}) async {
+    await whenThePlayerDrags(slot, over: at);
+    await _letGo();
+  }
+
+  /// The piece being dragged moves off the board, over the score.
+  Future<void> whenThePieceLeavesTheBoard() async {
+    final gesture = _gesture ?? fail('No piece is being dragged');
+    await gesture.moveTo(_tester.getCenter(find.byKey(GamePageKeys.score)));
+    await _tester.pump();
+  }
+
+  /// The board has [count] cells in all.
+  void thenTheBoardHasCells(int count) {
+    expect(_boardView.board.cells, hasLength(count));
+  }
+
+  /// [count] cells of the board are empty.
+  void thenTheNumberOfEmptyCellsIs(int count) {
+    expect(_boardView.board.emptyCells, hasLength(count));
+  }
+
+  /// The board shows [color] on [cell].
+  void thenTheCellShows(HexCoord cell, PieceColor color) {
+    expect(_boardView.board.cell(cell), color);
+  }
+
+  /// The board shows the given game, unchanged.
+  void thenTheBoardIsUnchanged() {
+    expect(_boardView.board, _game.board);
+  }
+
+  /// The board previews [cells] in [color], as a move that fits (HL-02).
+  void thenThePreviewFits(Set<HexCoord> cells, PieceColor color) {
+    final preview = _boardView.preview;
+    expect(preview?.cells, cells);
+    expect(preview?.content, color);
+    expect(preview?.valid, isTrue);
+  }
+
+  /// The board previews [cells] as a move that does not fit (HL-02).
+  void thenThePreviewDoesNotFit(Set<HexCoord> cells) {
+    final preview = _boardView.preview;
+    expect(preview?.cells, cells);
+    expect(preview?.valid, isFalse);
+  }
+
+  /// The board previews no move.
+  void thenThereIsNoPreview() {
+    expect(_boardView.preview, isNull);
+  }
+
+  /// The tray shows [count] pieces the player can drag.
+  void thenTheTrayHasPieces(int count) {
+    final shown = [
+      for (var slot = 0; slot < LinesState.traySize; slot++)
+        if (find.byKey(LinesKeys.piece(slot)).evaluate().isNotEmpty) slot,
+    ];
+    expect(shown, hasLength(count));
+  }
+
+  /// The score marker reads [score].
+  void thenTheScoreReads(String score) {
+    expect(_textOf(GamePageKeys.score), score);
+  }
+
+  /// The record marker reads [record].
+  void thenTheRecordReads(String record) {
+    expect(_textOf(GamePageKeys.record), record);
+  }
+
+  /// The score is no longer 0.
+  void thenTheScoreIsNotZero() {
+    expect(_textOf(GamePageKeys.score), isNot('0'));
+  }
+
+  /// The record marker reads the same as the score (RN-HL-71).
+  void thenTheRecordReadsTheScore() {
+    expect(_textOf(GamePageKeys.record), _textOf(GamePageKeys.score));
+  }
+
+  /// The record saved is the score on screen (RN-HL-71).
+  void thenTheSavedRecordIsTheScore() {
+    expect(
+      _progress.savedAt(ProfileId.guest, _key.game),
+      isA<HighScoreProgress>().having(
+        (record) => '${record.score}',
+        'score',
+        _textOf(GamePageKeys.score),
+      ),
+    );
+  }
+
+  /// The screen shows [text].
+  void thenItShows(String text) {
+    expect(find.text(text), findsOneWidget);
+  }
+
+  /// The screen does not show [text].
+  void thenItDoesNotShow(String text) {
+    expect(find.text(text), findsNothing);
+  }
+
+  /// The screen says that the game is over (HL-05, D-141).
+  void thenTheGameIsOver() {
+    expect(find.byKey(GamePageKeys.gameOver), findsOneWidget);
+  }
+
+  /// What the board is asked to paint.
+  _Board get _boardView =>
+      _tester.widget<_Board>(find.byKey(GamePageKeys.board));
+
+  /// The text of the widget with [key].
+  String? _textOf(Key key) => _tester.widget<Text>(find.byKey(key)).data;
+
+  /// The game the screen shows now.
+  LinesState<HexCoord> get _shown => switch (_cubit?.state) {
+    GameReady(:final state) => state,
+    _ => _game,
+  };
+
+  Future<void> _letGo() async {
+    final gesture = _gesture ?? fail('No piece is being dragged');
+    _gesture = null;
+    await gesture.up();
+    await _tester.pumpAndSettle();
+  }
+
+  void _beforeTheScreenOpens(String step) {
+    if (_open) throw StateError('Call $step before the screen opens');
+  }
+
+  /// Opens the screen on the given game the first time, as the Hexa Lines
+  /// module does.
+  Future<void> _openTheScreen() async {
+    if (_open) return;
+    _open = true;
+    final saved = FakeSavedGameRepository<LinesState<HexCoord>>();
+    final profiles = FakeProfileRepository();
+    final cubit = _Cubit(
+      startGame: StubStartGame(_rules, _game),
+      options: StartNew(NewGameOptions(seed: LinesStateMother.seed)),
+      applyMoveFor: (session) => ExceptionAspect(
+        ApplyMoveUseCase(session, saved, _key),
+        FakeLogger(),
+        name: 'test',
+      ),
+      checkMoveFor: (session) => ExceptionAspect(
+        CheckMoveUseCase(session),
+        FakeLogger(),
+        name: 'test',
+      ),
+      record: RecordUseCases(
+        game: _key.game,
+        getProgress: ExceptionAspect(
+          GetProgressUseCase(_progress, profiles),
+          FakeLogger(),
+          name: 'test',
+        ),
+        saveProgress: ExceptionAspect(
+          SaveProgressUseCase(
+            _progress,
+            profiles,
+            FakeClock(),
+            FakeUnitOfWork(),
+          ),
+          FakeLogger(),
+          name: 'test',
+        ),
+      ),
+    );
+    _cubit = cubit;
+    addTearDown(cubit.close);
+    await cubit.start();
+    await _tester.pumpWidget(
+      HexaBlockApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const LinesGameScreen<HexCoord>(layout: _layout),
+        ),
+      ),
+    );
+    await _tester.pumpAndSettle();
+  }
+
+  /// The rules of the configuration of Hexa Lines on hexagons (D-132).
+  static HexaLinesRules<HexCoord> get _rules => HexaLinesFactory(
+    LinesPieceMother.topology,
+    LinesConfig(
+      board: LinesStateMother.board,
+      catalog: LinesPieceMother.catalog,
+      scoring: LinesScoringConfig(pointsPerLineCell: 5, maxStreakMultiplier: 3),
+    ),
+  ).createRules();
+
+  /// The dependencies of the app, as `main` registers them, with the record
+  /// of the `given…` already saved. Closed when the test ends, before the
+  /// file they use is deleted (tear-downs run last first).
+  Future<GetIt> _appDependencies() async {
+    final getIt = GetIt.asNewInstance();
+    final closed = _recordBeforeClosing;
+    if (closed == null) {
+      addTearDown(getIt.reset);
+      await _register(getIt, NativeDatabase.memory());
+      if (_appRecord case final record?) await _saveRecord(getIt, record);
+      return getIt;
+    }
+    // Two apps on the same file: one saves and closes, the next one opens.
+    final warned = driftRuntimeOptions.dontWarnAboutMultipleDatabases;
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+    addTearDown(
+      () => driftRuntimeOptions.dontWarnAboutMultipleDatabases = warned,
+    );
+    final folder = Directory.systemTemp.createTempSync('hexa_lines_app_');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final file = File('${folder.path}/hexablock.sqlite');
+    final before = GetIt.asNewInstance();
+    await _register(before, NativeDatabase(file));
+    await _saveRecord(before, closed);
+    await before.reset();
+    addTearDown(getIt.reset);
+    await _register(getIt, NativeDatabase(file));
+    return getIt;
+  }
+
+  static Future<void> _register(GetIt getIt, NativeDatabase database) =>
+      registerDependencies(
+        getIt,
+        rootBundle,
+        newSeed: () => 1,
+        databaseExecutor: database,
+        logger: FakeLogger(),
+      );
+
+  static Future<void> _saveRecord(GetIt getIt, int score) =>
+      getIt<IProgressRepository>().save(
+        ProfileId.guest,
+        _key.game,
+        HighScoreProgress(score, ProgressMother.earlier),
+      );
+}

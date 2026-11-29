@@ -5,7 +5,3 @@ app/test/frameworks/persistence/drift_unit_of_work_test.dart
 packages/hexa_application/test/aspects/aspect_chain_test.dart
 packages/hexa_engine/test/session/game_session_test.dart
 packages/hexa_engine/test/time/active_timer_test.dart
-packages/hexa_engine/test/undo/move_command_test.dart
-packages/hexa_engine/test/undo/undo_carry_over_test.dart
-packages/hexa_engine/test/undo/undo_history_test.dart
-packages/hexa_engine/test/undo/undo_snapshot_test.dart

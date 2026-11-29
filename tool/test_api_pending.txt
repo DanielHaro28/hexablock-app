@@ -1,0 +1,23 @@
+# Test files that still build a use case, a GameCubit or a GameEngine
+# instead of using a Testing API (D-176, ESTRATEGIA-PRUEBAS §5.1). Remove a
+# file in the same PR that migrates it. Must be empty at delivery (#174).
+app/test/adapters/presentation/game_cubit_test.dart
+app/test/frameworks/persistence/drift_unit_of_work_test.dart
+app/test/frameworks/ui/hexa_lines/lines_drag_test.dart
+app/test/frameworks/ui/hexa_lines/lines_game_over_test.dart
+app/test/frameworks/ui/hexa_lines/lines_score_test.dart
+packages/hexa_application/test/aspects/aspect_chain_test.dart
+packages/hexa_application/test/use_cases/check_move_use_case_test.dart
+packages/hexa_application/test/use_cases/get_progress_use_case_test.dart
+packages/hexa_application/test/use_cases/save_progress_use_case_test.dart
+packages/hexa_application/test/use_cases/start_game_use_case_test.dart
+packages/hexa_engine/test/game/game_engine_test.dart
+packages/hexa_engine/test/game/game_event_test.dart
+packages/hexa_engine/test/session/game_session_test.dart
+packages/hexa_engine/test/time/active_timer_test.dart
+packages/hexa_engine/test/undo/move_command_test.dart
+packages/hexa_engine/test/undo/undo_carry_over_test.dart
+packages/hexa_engine/test/undo/undo_history_test.dart
+packages/hexa_engine/test/undo/undo_snapshot_test.dart
+packages/hexa_variants/test/hexa_lines/hexa_lines_game_over_test.dart
+packages/hexa_variants/test/hexa_lines/hexa_lines_tray_test.dart

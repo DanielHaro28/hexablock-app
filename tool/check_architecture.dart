@@ -4,7 +4,9 @@
 // The dependency rule itself is enforced by pub (each package can only import
 // what its pubspec declares). This script adds what pub cannot see:
 // identifiers in code, forbidden platform APIs, `playTurn` overrides, the
-// logger outside the aspects and imports from layer 3 into layer 4.
+// logger outside the aspects, imports from layer 3 into layer 4, tests that
+// build what they test instead of using a Testing API (D-176) and test
+// helpers that could reach production (Martin, cap. 28, p. 253).
 import 'dart:convert';
 import 'dart:io';
 
@@ -59,6 +61,9 @@ const _allowedDependencies = <String, Set<String>>{
   'hexa_topologies': {'hexa_engine'},
   'hexa_variants': {'hexa_engine'},
   'hexa_application': {'hexa_engine'},
+  // The shared doubles and Testing APIs (D-56, D-176): never a variant nor a
+  // topology, or they would leak into the engine tests (RNF-02, RNF-04).
+  'hexa_test_support': {'hexa_engine', 'hexa_application', 'test'},
 };
 
 /// Development dependencies allowed in layers 1 and 2: `test`, the shared
@@ -68,7 +73,39 @@ const _allowedDevDependencies = <String, Set<String>>{
   'hexa_topologies': {'test', 'hexa_test_support'},
   'hexa_variants': {'test', 'hexa_test_support', 'hexa_topologies'},
   'hexa_application': {'test', 'hexa_test_support'},
+  'hexa_test_support': {},
 };
+
+/// D-176: only a Testing API builds what a test exercises. A test that builds
+/// a use case, a `GameCubit` or a `GameEngine` (also `GameEngine.paused` and
+/// the `.new` tear-offs) is coupled to their constructors (Martin, cap. 28,
+/// p. 252). Type arguments may nest one level (`GameEngine<A, B<C>>(`), and a
+/// type inside another one's arguments (`isA<GameEngine<A, B>>()`) is not a
+/// construction.
+final _builtByTestApis = RegExp(
+  r'(?<![A-Za-z0-9_$])(\w*UseCase|GameCubit|GameEngine)'
+  r'(\s*<[^()<>]*(<[^()<>]*>[^()<>]*)*>)?\s*(\(|\.\s*(paused|new)\b)',
+);
+
+/// Where the Testing APIs of each package and of the app live (D-176). The
+/// shared ones, in `packages/hexa_test_support/lib/src/api/`, are not in a
+/// `test/` folder, so the rule never sees them.
+const _testApiFolder = '/test/support/';
+
+/// The test files that still build what they test (D-176). The list may only
+/// shrink, and it must be empty at delivery (#174).
+const _testApiPending = 'tool/test_api_pending.txt';
+
+/// Imports that only tests may have (Martin, cap. 28, p. 253): the shared
+/// doubles, the test libraries, or a relative path into a `test/` folder,
+/// anywhere in the directive (a conditional import names several URIs).
+/// pub does not stop these: in the workspace, every dev dependency is in the
+/// package config, so a `lib/` that imports one still compiles.
+final _testOnlyImport = RegExp(
+  r'''^\s*(import|export|part)\b.*?['"]'''
+  r'''(package:(hexa_test_support|test|test_api|matcher|flutter_test|'''
+  r'''bloc_test|mocktail|fake_async)/|(\.\./)+([^'"]*/)?test/)''',
+);
 
 final _failures = <String>[];
 
@@ -98,6 +135,11 @@ void main() {
     // that implements IMetrics may use ILogger.
     if (!_slash(file.path).contains('/adapters/metrics/')) _checkLogger(file);
   }
+  for (final file in _dartFiles('packages/hexa_test_support/lib')) {
+    _checkIdentifiers(file, [..._variantIds, ..._shapeIds], 'RNF-02/RNF-04');
+  }
+  _checkTestApis();
+  _checkTestHelpersStayInTests();
   _checkArbParity();
   _checkVariantRegistry();
 
@@ -196,6 +238,84 @@ void _checkPubspec(String package) {
     }
   }
 }
+
+/// D-176: a test says what happens; building what it tests is the job of its
+/// Testing API. Every Dart file of a `test/` folder counts, helpers included,
+/// except the Testing APIs in `test/support/`. The files in [_testApiPending]
+/// are the ones the migration of #174 has not reached yet: one that already
+/// follows the rule must leave the list, so the list can only shrink.
+void _checkTestApis() {
+  final pending = {
+    for (final line in File(_testApiPending).readAsLinesSync())
+      if (line.trim().isNotEmpty && !line.trimLeft().startsWith('#'))
+        line.trim(),
+  };
+  final tests = <String>{};
+  for (final dir in [..._packageDirs('test'), 'app/test']) {
+    for (final file in _dartFiles(dir)) {
+      final path = _slash(file.path);
+      if (path.contains(_testApiFolder)) continue;
+      tests.add(path);
+      if (pending.contains(path)) continue;
+      for (final (number, line) in _codeLines(file).indexed) {
+        if (_builtByTestApis.firstMatch(line) case final match?) {
+          _fail(
+            file,
+            number,
+            'a test cannot build `${match[1]}`: use its Testing API (D-176)',
+          );
+        }
+      }
+    }
+  }
+  for (final path in pending) {
+    if (!tests.contains(path)) {
+      _failures.add('$_testApiPending: $path is not in a test folder (D-176)');
+    } else if (!_codeLines(File(path)).any(_builtByTestApis.hasMatch)) {
+      _failures.add(
+        '$path follows the Testing API rule now: remove it from '
+        '$_testApiPending (D-176)',
+      );
+    }
+  }
+}
+
+/// Martin (cap. 28, p. 253): test code never reaches production. No `lib/`
+/// imports a test helper (only the shared doubles themselves may use
+/// `package:test`), and the shared doubles are only ever a `dev_dependency`.
+void _checkTestHelpersStayInTests() {
+  for (final dir in ['app/lib', ..._packageDirs('lib')]) {
+    final doubles = dir == 'packages/hexa_test_support/lib';
+    for (final file in _dartFiles(dir)) {
+      for (final (number, line) in _codeLines(file).indexed) {
+        final match = _testOnlyImport.firstMatch(line);
+        if (match == null || (doubles && match[3] == 'test')) continue;
+        _fail(file, number, 'production code cannot import test code');
+      }
+    }
+  }
+  for (final dir in ['.', 'app', ..._packageDirs('')]) {
+    final pubspec = File('$dir/pubspec.yaml');
+    if (!pubspec.existsSync()) continue;
+    final sections = _topLevelKeys(pubspec.readAsLinesSync());
+    for (final section in ['dependencies', 'dependency_overrides']) {
+      if (sections[section]?.contains('hexa_test_support') ?? false) {
+        _failures.add(
+          '${_slash(pubspec.path)}: `hexa_test_support` can only be a '
+          'dev_dependency (Martin, cap. 28, p. 253)',
+        );
+      }
+    }
+  }
+}
+
+/// The [subfolder] of every package in `packages/` (the package itself when
+/// it is empty).
+List<String> _packageDirs(String subfolder) => [
+  for (final package in Directory('packages').listSync())
+    if (package is Directory)
+      [_slash(package.path), if (subfolder.isNotEmpty) subfolder].join('/'),
+];
 
 /// RNF-50: every ARB file of a folder has the same keys.
 void _checkArbParity() {

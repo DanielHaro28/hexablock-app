@@ -1,4 +1,10 @@
-/// Hand-written test doubles shared by every package (D-56).
+/// Hand-written test doubles and Testing APIs shared by every package (D-56,
+/// D-176).
+///
+/// The Testing APIs (`src/api/`) let a test say only what happens, with
+/// `given…`, `when…` and `then…`: `GameUseCasesTestApi` for the game use
+/// cases. They are the only place, with each package's `test/support/`,
+/// where a use case, a `GameCubit` or a `GameEngine` is built.
 ///
 /// In-memory repositories (`FakeSavedGameRepository`,
 /// `FakeProgressRepository`, `FakeProfileRepository`) and unit of work
@@ -15,6 +21,7 @@
 /// Only ever a `dev_dependency`.
 library;
 
+export 'src/api/game_use_cases_test_api.dart';
 export 'src/application/either_values.dart';
 export 'src/application/fake_logger.dart';
 export 'src/application/fake_metrics.dart';

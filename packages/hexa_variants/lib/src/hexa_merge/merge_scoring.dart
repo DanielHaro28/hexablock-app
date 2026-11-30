@@ -4,7 +4,7 @@ import 'merge_state.dart';
 
 /// The scoring of Hexa Merge (RN-HM-60, 61, D-98): each fusion adds the
 /// points of the tile it produced, its value (2 + 2 → 4 points). Sliding
-/// without fusing scores nothing.
+/// without fusing and a new tile score nothing.
 ///
 /// The rules call it with the events of the step that slid and fused. A
 /// different policy (for example, a bonus for several fusions in one
@@ -23,7 +23,7 @@ final class MergeScoring<C extends Coord>
             sum +
             switch (event) {
               TilesMerged(:final tile) => tile.mergePoints,
-              TilesSlid() => 0,
+              TilesSlid() || TileSpawned() => 0,
             },
       );
 }

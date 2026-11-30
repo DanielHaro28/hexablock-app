@@ -2,33 +2,69 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
 
-/// Hexa Merge as a test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1): its rules
-/// and the turns played with them.
+/// Hexa Merge as a test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1): its
+/// configuration, its rules and its games.
 ///
 /// A test only says what happens: `given…` sets the game up and returns this
-/// API so the calls chain, `when…` plays or checks a slide, and `then…`
-/// checks what is visible afterwards: the tiles, the events and the
-/// outcome. This class builds the rules, so a constructor that changes is
-/// fixed here and in no test (Martin, cap. 28, p. 252).
+/// API so the calls chain, `when…` plays or checks a slide or starts a game,
+/// and `then…` checks what is visible afterwards: the tiles, the new tile,
+/// the events and the outcome. This class builds the factory and the rules,
+/// so a constructor that changes is fixed here and in no test (Martin,
+/// cap. 28, p. 252).
 ///
 /// The tiles are read and written by their values, cell by cell, as the
-/// examples of 02-RN-HEXA-MERGE write them.
+/// examples of 02-RN-HEXA-MERGE write them. Those examples leave out the new
+/// tile of the turn (RN-HM §13), and so does [thenTheTilesAre]; the new
+/// tile has its own `then…`.
 final class HexaMergeTestApi<C extends Coord> {
-  HexaMergeTestApi._();
+  HexaMergeTestApi._(this._topology, this._board);
 
   /// Hexa Merge on hexagons, the cell shape of every example of
-  /// 02-RN-HEXA-MERGE.
-  static HexaMergeTestApi<HexCoord> onHexagons() => HexaMergeTestApi._();
+  /// 02-RN-HEXA-MERGE, with the board of RN-HM-10.
+  static HexaMergeTestApi<HexCoord> onHexagons() =>
+      HexaMergeTestApi._(MergeStateMother.topology, MergeStateMother.board);
 
-  /// Hexa Merge on squares, another cell shape (RNF-04, D-25).
-  static HexaMergeTestApi<FakeCoord> onSquares() => HexaMergeTestApi._();
+  /// Hexa Merge on a 4 × 4 board of squares, another cell shape (RNF-04,
+  /// D-25).
+  static HexaMergeTestApi<FakeCoord> onSquares() =>
+      HexaMergeTestApi._(const FakeTopology(), MergeStateMother.squares);
+
+  final GridTopology<C> _topology;
+  ShapeSpec _board;
+  int _percentOfFours = 10;
 
   MergeState<C>? _given;
+
   TurnResult<C, MergeState<C>>? _turn;
   RejectionReason? _reason;
   List<Slide>? _validMoves;
+  MergeState<C>? _started;
+  MergeState<C>? _other;
+  Object? _configurationError;
+
+  /// The family as this API configures it: what the contract of D-116 is
+  /// checked on.
+  HexaMergeFactory<C> variant() => HexaMergeFactory(
+    _topology,
+    MergeConfig(board: _board, percentOfFours: _percentOfFours),
+  );
+
+  /// The configuration gives the board [shape] instead of that of
+  /// RN-HM-10 (RNF-11).
+  HexaMergeTestApi<C> givenTheBoard(ShapeSpec shape) {
+    _board = shape;
+    return this;
+  }
+
+  /// The configuration gives a new 4 with [percent] % chance instead of 10
+  /// (RN-HM-21, RNF-11).
+  HexaMergeTestApi<C> givenTheChanceOfAFour(int percent) {
+    _percentOfFours = percent;
+    return this;
+  }
 
   /// The game is [state] (one of `MergeStateMother`).
   HexaMergeTestApi<C> givenTheGame(MergeState<C> state) {
@@ -36,9 +72,53 @@ final class HexaMergeTestApi<C extends Coord> {
     return this;
   }
 
+  /// A new game started with [seed] is the game.
+  HexaMergeTestApi<C> givenANewGame({int seed = 42}) {
+    _given = _newGame(seed);
+    return this;
+  }
+
+  /// The configuration is read, as when the variant is registered.
+  void whenTheVariantIsConfigured() {
+    try {
+      variant();
+    } on ArgumentError catch (error) {
+      _configurationError = error;
+    }
+  }
+
+  /// A new game starts with [seed] (RN-HM-11, RN-COM-41).
+  void whenANewGameStarts({int seed = 42}) {
+    _started = _newGame(seed);
+  }
+
+  /// Two new games start with the same [seed] (RN-COM-41).
+  void whenTwoGamesStartWithTheSeed(int seed) {
+    _started = _newGame(seed);
+    _other = _newGame(seed);
+  }
+
   /// The rules play the turn of sliding towards [direction].
   void whenThePlayerSlides(Direction direction) {
     _turn = _rules.playTurn(_game, Slide(direction));
+  }
+
+  /// The rules play the slides towards [directions] in order, twice from
+  /// the same game (RN-HM-22, RN-COM-41).
+  void whenTheSameSlidesArePlayedTwice(List<Direction> directions) {
+    MergeState<C> playOut() {
+      var state = _game;
+      for (final direction in directions) {
+        state = switch (_rules.playTurn(state, Slide(direction))) {
+          PlayedTurn(:final state) => state,
+          RejectedTurn(:final reason) => fail('$direction: $reason'),
+        };
+      }
+      return state;
+    }
+
+    _started = playOut();
+    _other = playOut();
   }
 
   /// The screen asks whether sliding towards [direction] is a move, without
@@ -52,13 +132,44 @@ final class HexaMergeTestApi<C extends Coord> {
     _validMoves = _rules.validMoves(_game).toList();
   }
 
-  /// The tiles are exactly [tiles], each cell with the value of its tile;
-  /// every other cell is empty.
+  /// Reading the configuration failed.
+  void thenTheConfigurationIsRejected() {
+    expect(_configurationError, isArgumentError);
+  }
+
+  /// Leaving out the new tile of the turn, the tiles are exactly [tiles],
+  /// each cell with the value of its tile; every other cell is empty.
   void thenTheTilesAre(Map<C, int> tiles) {
+    final spawned = {
+      for (final event in _events.whereType<TileSpawned<C>>()) event.cell,
+    };
+    expect({
+      for (final MapEntry(:key, :value) in _after.board.contents.entries)
+        if (!spawned.contains(key)) key: value.value,
+    }, tiles);
+  }
+
+  /// The board holds exactly [tiles], the new ones included.
+  void thenTheBoardIs(Map<C, int> tiles) {
     expect({
       for (final MapEntry(:key, :value) in _after.board.contents.entries)
         key: value.value,
     }, tiles);
+  }
+
+  /// The board has [count] tiles.
+  void thenTheNumberOfTilesIs(int count) {
+    expect(_after.board.contents, hasLength(count));
+  }
+
+  /// One new tile appeared on a cell that was empty after sliding, of
+  /// [value] if it is given, and the turn announced it last (RN-HM-20,
+  /// RN-HM §11).
+  void thenOneNewTileAppeared({int? value}) {
+    final spawned = _events.whereType<TileSpawned<C>>().single;
+    expect(_events.last, spawned);
+    expect(_after.board.cell(spawned.cell), spawned.tile);
+    if (value != null) expect(spawned.tile.value, value);
   }
 
   /// The slide is a move (RN-HM-31).
@@ -76,16 +187,22 @@ final class HexaMergeTestApi<C extends Coord> {
     expect(_turn, isA<RejectedTurn<C, MergeState<C>>>());
   }
 
-  /// The game is exactly the one before the slide (RN-HM-31).
+  /// The game is exactly the one before the slide: no new tile, no points,
+  /// the same generator (RN-HM-31).
   void thenNothingChanged() {
     expect(_turn?.state, same(_given));
   }
 
-  /// The generator and the seed are those before the turn: a slide draws
-  /// nothing.
-  void thenTheGeneratorIsKept() {
-    expect(_after.random, _game.random);
+  /// The generator moved on from the one before the turn, and the seed is
+  /// the same (RN-COM-42, 45).
+  void thenTheGeneratorMoved() {
+    expect(_after.random, isNot(_game.random));
     expect(_after.seed, _game.seed);
+  }
+
+  /// The game records [seed] as the one it started with (RN-COM-45).
+  void thenTheSeedIs(int seed) {
+    expect(_after.seed, seed);
   }
 
   /// The score is [score] (RN-HM-60, 61).
@@ -93,9 +210,10 @@ final class HexaMergeTestApi<C extends Coord> {
     expect(_after.score, score);
   }
 
-  /// The turn published exactly [events], in order (RN-HM §11).
-  void thenTheEventsAre(List<GameEvent<C>> events) {
-    expect(_events, events);
+  /// Leaving out the new tile, the turn published exactly [events], in
+  /// order (RN-HM §11).
+  void thenTheSlideEventsAre(List<GameEvent<C>> events) {
+    expect(_events.where((event) => event is! TileSpawned<C>), events);
   }
 
   /// The turn fused tiles into exactly [merges], each a cell and the value
@@ -118,21 +236,40 @@ final class HexaMergeTestApi<C extends Coord> {
     expect(_outcome, const Ongoing());
   }
 
+  /// The two games played or started are the same (RN-COM-41).
+  void thenBothGamesAreTheSame() {
+    expect(_other, isNotNull);
+    expect(_other, _after);
+  }
+
   MergeState<C> get _game =>
       _given ?? (throw StateError('Call givenTheGame first'));
 
-  /// The rules with the scoring of RN-HM-60.
-  HexaMergeRules<C> get _rules => HexaMergeRules<C>(MergeScoring<C>());
+  /// The rules as the factory wires them (RN-HM-21, 60).
+  HexaMergeRules<C> get _rules => variant().createRules();
+
+  /// The state of a new game started with [seed]; its engine is closed when
+  /// the test ends.
+  MergeState<C> _newGame(int seed) {
+    final session = variant().createSession(NewGameOptions(seed: seed));
+    addTearDown(session.engine.close);
+    return session.engine.state;
+  }
 
   /// The game after the `when…`; fails the test if the slide was rejected.
-  MergeState<C> get _after => switch (_turn) {
-    PlayedTurn(:final state) => state,
-    RejectedTurn(:final reason) => fail('The slide was rejected: $reason'),
-    null => fail('No turn was played'),
-  };
+  MergeState<C> get _after {
+    if (_started case final started?) return started;
+    return switch (_turn) {
+      PlayedTurn(:final state) => state,
+      RejectedTurn(:final reason) => fail('The slide was rejected: $reason'),
+      null => fail('No turn was played'),
+    };
+  }
 
+  /// What the turn published; nothing for a game that just started.
   List<GameEvent<C>> get _events => switch (_turn) {
     PlayedTurn(:final events) => events,
+    _ when _started != null => const [],
     _ => fail('No turn was played'),
   };
 

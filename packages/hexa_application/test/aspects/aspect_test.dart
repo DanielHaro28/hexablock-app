@@ -1,107 +1,79 @@
-import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-/// A service that returns its command.
-final class _EchoService implements ICommandService<int, int> {
-  const _EchoService();
-
-  @override
-  Future<Either<AppFailure, int>> execute(int command) async => Right(command);
-}
-
-/// An aspect that only delegates, to chain with another kind of aspect.
-final class _PassAspect<TCommand, TResult> extends Aspect<TCommand, TResult> {
-  _PassAspect(super.inner);
-
-  @override
-  Type get kind => _PassAspect;
-
-  @override
-  Future<Either<AppFailure, TResult>> execute(TCommand command) =>
-      inner.execute(command);
-}
-
+/// The base `Aspect` keeps the type of what it wraps and lets each kind of
+/// aspect appear once (D-160). It is seen through `AspectChain`, which is
+/// how every use case gets its aspects.
 void main() {
   group('D-160', () {
     test('should_keep_the_service_type_when_an_aspect_wraps_it', () async {
       // Arrange
-      const service = _EchoService();
+      final aspects = AspectsTestApi();
 
       // Act
-      final ICommandService<int, int> wrapped = ExceptionAspect(
-        service,
-        FakeLogger(),
-        name: 'test',
-      );
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(await wrapped.execute(7), const Right<AppFailure, int>(7));
+      aspects.thenItSucceeds();
     });
 
     test('should_chain_the_aspects_when_each_kind_appears_once', () async {
       // Arrange
-      const service = _EchoService();
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseRequiresASession()
+          .givenTheUseCaseIsMeasured()
+          .givenThePlayerIsSignedIn();
 
       // Act
-      final chain = _PassAspect(
-        ExceptionAspect(service, FakeLogger(), name: 'test'),
-      );
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(await chain.execute(3), const Right<AppFailure, int>(3));
+      aspects.thenItSucceeds();
     });
 
-    test('should_throw_when_an_aspect_wraps_the_same_kind_of_aspect', () {
-      // Arrange
-      final once = ExceptionAspect(
-        const _EchoService(),
-        FakeLogger(),
-        name: 'test',
-      );
+    test('should_throw_when_an_aspect_wraps_the_same_kind_of_aspect', () async {
+      // Arrange: not logged, the outermost aspect of the wrapped use case
+      // is the one that wraps it again.
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseIsAlreadyWrapped();
 
       // Act
-      ExceptionAspect<int, int> twice() =>
-          ExceptionAspect(once, FakeLogger(), name: 'test');
+      await aspects.whenTheUseCaseIsWrapped();
 
       // Assert
-      expect(twice, throwsArgumentError);
+      aspects.thenTheWrapIsRefused();
     });
 
     test(
       'should_throw_when_the_same_kind_of_aspect_has_wider_type_arguments',
-      () {
-        // Arrange: Dart's covariance lets an <int, num> aspect wrap an
-        // <int, int> chain, so the two runtime types differ.
-        final once = ExceptionAspect<int, int>(
-          const _EchoService(),
-          FakeLogger(),
-          name: 'test',
-        );
+      () async {
+        // Arrange: Dart's covariance lets a wider service wrap the chain, so
+        // the two runtime types differ.
+        final aspects = AspectsTestApi().givenTheUseCaseIsAlreadyWrapped();
 
         // Act
-        ExceptionAspect<int, num> twice() =>
-            ExceptionAspect<int, num>(once, FakeLogger(), name: 'test');
+        await aspects.whenTheUseCaseIsWrappedAsAWiderService();
 
         // Assert
-        expect(twice, throwsArgumentError);
+        aspects.thenTheWrapIsRefused();
       },
     );
 
     test(
       'should_throw_when_the_same_kind_of_aspect_is_deeper_in_the_chain',
-      () {
-        // Arrange
-        final chain = _PassAspect(
-          ExceptionAspect(const _EchoService(), FakeLogger(), name: 'test'),
-        );
+      () async {
+        // Arrange: logged, the aspect that wraps the use case again is under
+        // the logging of the first wrap.
+        final aspects = AspectsTestApi()
+            .givenTheUseCaseIsMeasured()
+            .givenTheUseCaseIsAlreadyWrapped();
 
         // Act
-        ExceptionAspect<int, int> again() =>
-            ExceptionAspect(chain, FakeLogger(), name: 'test');
+        await aspects.whenTheUseCaseIsWrapped();
 
         // Assert
-        expect(again, throwsArgumentError);
+        aspects.thenTheWrapIsRefused();
       },
     );
   });

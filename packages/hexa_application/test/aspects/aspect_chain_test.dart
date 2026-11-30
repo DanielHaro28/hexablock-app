@@ -1,262 +1,263 @@
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-/// A service that returns its command.
-final class _EchoService implements ICommandService<int, int> {
-  const _EchoService();
-
-  @override
-  Future<Either<AppFailure, int>> execute(int command) async => Right(command);
-}
-
-/// A service that takes [took] on [clock] and returns its command.
-final class _SlowService implements ICommandService<int, int> {
-  _SlowService(this.clock, this.took);
-
-  final FakeClock clock;
-  final Duration took;
-
-  @override
-  Future<Either<AppFailure, int>> execute(int command) async {
-    clock.advance(took);
-    return Right(command);
-  }
-}
-
-/// Describes the command as its value.
-final class _ValueDescriber implements CommandDescriber<int, int> {
-  const _ValueDescriber();
-
-  @override
-  Map<String, Object?> command(int command) => {'value': command};
-
-  @override
-  Map<String, Object?> result(int result) => {'value': result};
-}
-
-/// Describes the command and the result as their value, taking [took] on
-/// [clock] each time, as a description of a whole board can.
-final class _SlowDescriber implements CommandDescriber<int, int> {
-  _SlowDescriber(this.clock, this.took);
-
-  final FakeClock clock;
-  final Duration took;
-
-  @override
-  Map<String, Object?> command(int command) {
-    clock.advance(took);
-    return {'value': command};
-  }
-
-  @override
-  Map<String, Object?> result(int result) {
-    clock.advance(took);
-    return {'value': result};
-  }
-}
-
-/// The kinds of the aspects around a service, outermost first.
-List<Type> _kindsOf(ICommandService<Object?, Object?> service) => [
-  for (Object? node = service; node is Aspect; node = node.inner) node.kind,
-];
-
+/// The order of D-173, from the outside in, is session → logging → metrics
+/// → exceptions → use case. It is checked by what is visible, never by the
+/// aspects themselves (Khorikov, listings 4.2 to 4.4, p. 72-75):
+///
+/// - session outside logging and metrics: what it rejects logs only the
+///   skip and is not measured (D-40);
+/// - logging outside metrics: the warning over the budget falls between the
+///   start and the end, and describing is not measured (D-173);
+/// - exceptions inside logging and metrics: what the use case throws is
+///   logged as failed and is measured (D-161).
+///
+/// The session and the exceptions are never compared directly: with a store
+/// that never throws (D-174) both orders look the same. Their order follows
+/// from the others, since the aspects nest in a line.
 void main() {
-  const echo = _EchoService();
-
-  AspectChain chainOf({FakeLogger? logger, FakeMetrics? metrics}) =>
-      AspectChain(
-        logger ?? FakeLogger(),
-        metrics ?? FakeMetrics(),
-        FakeClock(),
-        verbose: false,
-      );
-
   group('D-161', () {
-    test('should_nest_logging_metrics_and_exceptions_when_all_are_chosen', () {
+    test('should_measure_the_use_case_when_it_is_measured', () async {
       // Arrange
-      final chain = chainOf();
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
+          .givenTheUseCaseIsMeasured();
 
       // Act
-      final wrapped = chain.wrap(echo, name: 'Echo', measured: true);
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(_kindsOf(wrapped), [
-        LoggingAspect,
-        MetricsAspect,
-        ExceptionAspect,
-      ]);
+      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
     });
 
-    test('should_measure_when_a_budget_is_given', () {
+    test('should_measure_the_use_case_when_a_budget_is_given', () async {
       // Arrange
-      final chain = chainOf();
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
+          .givenTheUseCaseHasTheFrameBudget();
 
       // Act
-      final wrapped = chain.wrap(
-        echo,
-        name: 'Echo',
-        budget: AspectChain.frameBudget,
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
+    });
+
+    test(
+      'should_not_measure_the_use_case_when_nothing_else_is_chosen',
+      () async {
+        // Arrange
+        final aspects = AspectsTestApi();
+
+        // Act
+        await aspects.whenTheUseCaseRuns();
+
+        // Assert
+        aspects.thenNothingIsMeasured();
+      },
+    );
+
+    test('should_log_the_use_case_when_nothing_else_is_chosen', () async {
+      // Arrange
+      final aspects = AspectsTestApi();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenTheLogShows(['Login started', 'Login finished']);
+    });
+
+    test('should_return_a_left_when_the_use_case_throws_and_nothing_else_is_chosen', () async {
+      // Arrange
+      final aspects = AspectsTestApi().givenTheUseCaseThrows(StateError('bug'));
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenItFailsWith(const UnexpectedFailure());
+    });
+
+    test('should_log_nothing_when_the_use_case_is_not_logged', () async {
+      // Arrange
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseHasTheFrameBudget();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenNothingIsLogged();
+    });
+
+    test('should_measure_the_use_case_when_it_is_not_logged', () async {
+      // Arrange
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseHasTheFrameBudget();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
+    });
+
+    test('should_log_the_failure_when_the_use_case_throws', () async {
+      // Arrange: the exceptions are inside logging, so it gets a Left.
+      final aspects = AspectsTestApi().givenTheUseCaseThrows(
+        const NetworkException(),
       );
 
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
       // Assert
-      expect(_kindsOf(wrapped), [
-        LoggingAspect,
-        MetricsAspect,
-        ExceptionAspect,
-      ]);
+      aspects.thenTheLogShows(['Login started', 'Login failed']);
     });
 
-    test('should_only_log_and_catch_when_nothing_else_is_chosen', () {
-      // Arrange
-      final chain = chainOf();
+    test('should_measure_the_use_case_when_it_throws', () async {
+      // Arrange: the exceptions are inside metrics, so they get a Left.
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 3))
+          .givenTheUseCaseThrows(const NetworkException())
+          .givenTheUseCaseIsMeasured();
 
       // Act
-      final wrapped = chain.wrap(echo, name: 'Echo');
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(_kindsOf(wrapped), [LoggingAspect, ExceptionAspect]);
+      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 3));
     });
 
-    test('should_skip_logging_when_the_service_is_not_logged', () {
+    test('should_throw_when_the_service_is_already_wrapped', () async {
       // Arrange
-      final chain = chainOf();
+      final aspects = AspectsTestApi().givenTheUseCaseIsAlreadyWrapped();
 
       // Act
-      final wrapped = chain.wrap(
-        echo,
-        name: 'Echo',
-        logged: false,
-        budget: AspectChain.frameBudget,
-      );
+      await aspects.whenTheUseCaseIsWrapped();
 
       // Assert
-      expect(_kindsOf(wrapped), [MetricsAspect, ExceptionAspect]);
-    });
-
-    test('should_throw_when_the_service_is_already_wrapped', () {
-      // Arrange
-      final chain = chainOf();
-      final wrapped = chain.wrap(echo, name: 'Echo');
-
-      // Act
-      ICommandService<int, int> again() => chain.wrap(wrapped, name: 'Echo');
-
-      // Assert
-      expect(again, throwsArgumentError);
+      aspects.thenTheWrapIsRefused();
     });
   });
 
   group('D-40', () {
-    AspectChain chainWith(ISessionStore? sessions) => AspectChain(
-      FakeLogger(),
-      FakeMetrics(),
-      FakeClock(),
-      verbose: false,
-      sessions: sessions,
+    test('should_not_log_the_use_case_when_the_session_rejects_it', () async {
+      // Arrange: the session is outside logging, so only its skip is
+      // logged.
+      final aspects = AspectsTestApi().givenTheUseCaseRequiresASession();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenTheLogShows(['Login skipped']);
+    });
+
+    test(
+      'should_not_measure_the_use_case_when_the_session_rejects_it',
+      () async {
+        // Arrange: the session is outside metrics.
+        final aspects = AspectsTestApi()
+            .givenTheUseCaseRequiresASession()
+            .givenTheUseCaseIsMeasured();
+
+        // Act
+        await aspects.whenTheUseCaseRuns();
+
+        // Assert
+        aspects.thenNothingIsMeasured();
+      },
     );
 
-    test('should_put_the_session_outermost_when_it_requires_a_session', () {
-      // Arrange
-      final chain = chainWith(InMemorySessionStore());
+    test(
+      'should_log_and_measure_the_use_case_when_the_session_is_valid',
+      () async {
+        // Arrange
+        final aspects = AspectsTestApi()
+            .givenTheUseCaseRequiresASession()
+            .givenTheUseCaseIsMeasured()
+            .givenThePlayerIsSignedIn();
+
+        // Act
+        await aspects.whenTheUseCaseRuns();
+
+        // Assert
+        aspects
+          ..thenTheLogShows(['Login started', 'Login finished'])
+          ..thenItIsMeasuredOnce();
+      },
+    );
+
+    test('should_not_check_the_session_when_it_is_not_required', () async {
+      // Arrange: nobody is signed in.
+      final aspects = AspectsTestApi();
 
       // Act
-      final wrapped = chain.wrap(echo, name: 'Echo', requiresSession: true);
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(_kindsOf(wrapped), [
-        SessionAspect,
-        LoggingAspect,
-        ExceptionAspect,
-      ]);
+      aspects.thenItSucceeds();
     });
 
-    test('should_nest_every_aspect_in_order_when_all_are_chosen', () {
+    test('should_throw_when_it_requires_a_session_without_a_store', () async {
       // Arrange
-      final chain = chainWith(InMemorySessionStore());
+      final aspects = AspectsTestApi()
+          .givenTheChainHasNoSessionStore()
+          .givenTheUseCaseRequiresASession();
 
       // Act
-      final wrapped = chain.wrap(
-        echo,
-        name: 'Echo',
-        measured: true,
-        requiresSession: true,
-      );
+      await aspects.whenTheUseCaseIsWrapped();
 
       // Assert
-      expect(_kindsOf(wrapped), [
-        SessionAspect,
-        LoggingAspect,
-        MetricsAspect,
-        ExceptionAspect,
-      ]);
-    });
-
-    test('should_not_check_the_session_when_it_is_not_required', () {
-      // Arrange
-      final chain = chainWith(InMemorySessionStore());
-
-      // Act
-      final wrapped = chain.wrap(echo, name: 'Echo');
-
-      // Assert
-      expect(_kindsOf(wrapped), isNot(contains(SessionAspect)));
-    });
-
-    test('should_throw_when_it_requires_a_session_without_a_store', () {
-      // Arrange
-      final chain = chainWith(null);
-
-      // Act
-      ICommandService<int, int> wrap() =>
-          chain.wrap(echo, name: 'Echo', requiresSession: true);
-
-      // Assert
-      expect(wrap, throwsArgumentError);
-    });
-
-    test('should_not_log_the_use_case_when_the_session_rejects_it', () async {
-      // Arrange
-      final logger = FakeLogger();
-      final wrapped = AspectChain(
-        logger,
-        FakeMetrics(),
-        FakeClock(),
-        verbose: false,
-        sessions: InMemorySessionStore(),
-      ).wrap(echo, name: 'Echo', requiresSession: true);
-
-      // Act
-      await wrapped.execute(1);
-
-      // Assert
-      expect(logger.messages, ['Echo skipped']);
+      aspects.thenTheWrapIsRefused();
     });
   });
 
   group('D-173', () {
     test(
+      'should_warn_over_the_budget_between_the_start_and_the_end_of_the_log',
+      () async {
+        // Arrange: logging is outside metrics.
+        final aspects = AspectsTestApi()
+            .givenTheUseCaseTakes(const Duration(milliseconds: 17))
+            .givenTheUseCaseHasTheFrameBudget();
+
+        // Act
+        await aspects.whenTheUseCaseRuns();
+
+        // Assert
+        aspects.thenTheLogShows([
+          'Login started',
+          'Login over budget',
+          'Login finished',
+        ]);
+      },
+    );
+
+    test(
       'should_not_count_the_description_of_the_log_when_measuring',
       () async {
         // Arrange: describing the command and the result takes 20 ms in all,
         // the use case 1 ms.
-        final logger = FakeLogger();
-        final metrics = FakeMetrics();
-        final clock = FakeClock();
-        final wrapped = AspectChain(logger, metrics, clock, verbose: true).wrap(
-          _SlowService(clock, const Duration(milliseconds: 1)),
-          name: 'ApplyMove',
-          budget: AspectChain.frameBudget,
-          describe: _SlowDescriber(clock, const Duration(milliseconds: 10)),
-        );
+        final aspects = AspectsTestApi()
+            .givenTheUseCaseTakes(const Duration(milliseconds: 1))
+            .givenTheUseCaseHasTheFrameBudget()
+            .givenTheChainIsVerbose()
+            .givenDescribingTakes(const Duration(milliseconds: 10));
 
         // Act
-        await wrapped.execute(1);
+        await aspects.whenTheUseCaseRuns();
 
         // Assert
-        expect(metrics.records.single.$2, const Duration(milliseconds: 1));
-        expect(logger.messages, isNot(contains('ApplyMove over budget')));
+        aspects
+          ..thenItIsMeasuredAs(const Duration(milliseconds: 1))
+          ..thenTheLogShows(['Login started', 'Login finished']);
       },
     );
   });
@@ -264,45 +265,43 @@ void main() {
   group('RNF-31', () {
     test('should_warn_over_the_budget_when_the_chain_measures', () async {
       // Arrange
-      final logger = FakeLogger();
-      final clock = FakeClock();
-      final wrapped = AspectChain(logger, FakeMetrics(), clock, verbose: false)
-          .wrap(
-            _SlowService(clock, const Duration(milliseconds: 17)),
-            name: 'ApplyMove',
-            budget: AspectChain.frameBudget,
-          );
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 17))
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseHasTheFrameBudget();
 
       // Act
-      await wrapped.execute(1);
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(logger.messages, contains('ApplyMove over budget'));
+      aspects.thenTheLogShows(['Login over budget']);
     });
   });
 
   group('SEC-MOB-05', () {
-    for (final verbose in [true, false]) {
-      test(
-        'should_${verbose ? '' : 'not_'}log_the_description_when_${verbose ? '' : 'not_'}verbose',
-        () async {
-          // Arrange
-          final logger = FakeLogger();
-          final wrapped = AspectChain(
-            logger,
-            FakeMetrics(),
-            FakeClock(),
-            verbose: verbose,
-          ).wrap(echo, name: 'Echo', describe: const _ValueDescriber());
+    test('should_log_the_description_when_verbose', () async {
+      // Arrange
+      final aspects = AspectsTestApi()
+          .givenTheChainIsVerbose()
+          .givenTheUseCaseIsDescribed();
 
-          // Act
-          await wrapped.execute(7);
+      // Act
+      await aspects.whenTheUseCaseRuns();
 
-          // Assert
-          expect(logger.entries.first.data, verbose ? {'value': 7} : isEmpty);
-        },
-      );
-    }
+      // Assert
+      aspects.thenTheStartIsLoggedWithTheRedactedCommand();
+    });
+
+    test('should_not_log_the_description_when_not_verbose', () async {
+      // Arrange
+      final aspects = AspectsTestApi().givenTheUseCaseIsDescribed();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenTheStartIsLoggedWithoutDetails();
+    });
   });
 
   group('RNF-10', () {
@@ -310,32 +309,18 @@ void main() {
       'should_log_a_generic_game_use_case_when_wrapped_without_changes',
       () async {
         // Arrange
-        final logger = FakeLogger();
-        final metrics = FakeMetrics();
-        final session = FakeVariantFamily().createSession(
-          NewGameOptions(seed: 1),
-        );
-        addTearDown(session.engine.close);
-        const key = SavedGameKey(
-          ProfileId.guest,
-          GameKey('fake-game', 'fake-shape'),
-        );
-        final applyMove = chainOf(logger: logger, metrics: metrics).wrap(
-          ApplyMoveUseCase(session, FakeSavedGameRepository<FakeState>(), key),
-          name: 'ApplyMove',
-          budget: AspectChain.frameBudget,
-        );
+        final aspects = AspectsTestApi()
+            .givenTheUseCaseAppliesTheMovesOfAGame()
+            .givenTheUseCaseHasTheFrameBudget();
 
         // Act
-        final result = await applyMove.execute(const FakeMove(FakeCoord(0, 0)));
+        await aspects.whenThePlayerPlays(0);
 
         // Assert
-        expect(
-          result,
-          isA<Right<AppFailure, MoveResult<FakeCoord, FakeState>>>(),
-        );
-        expect(logger.messages, ['ApplyMove started', 'ApplyMove finished']);
-        expect(metrics.records.single.$1, 'ApplyMove');
+        aspects
+          ..thenTheMoveIsAccepted()
+          ..thenTheLogShows(['ApplyMove started', 'ApplyMove finished'])
+          ..thenItIsMeasuredOnce();
       },
     );
   });

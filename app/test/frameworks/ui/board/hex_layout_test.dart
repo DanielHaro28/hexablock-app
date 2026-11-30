@@ -72,9 +72,9 @@ void main() {
       // Assert
       final center = layout.centerOf(cell);
       expect(corners, hasLength(6));
-      for (final corner in corners) {
-        expect((corner - center).distance, closeTo(1, 1e-9));
-      }
+      expect([
+        for (final corner in corners) (corner - center).distance,
+      ], everyElement(closeTo(1, 1e-9)));
     });
   });
 }

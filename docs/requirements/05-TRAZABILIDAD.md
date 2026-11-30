@@ -100,7 +100,7 @@
 | RF-43 | HS-04, HS-05 | RN-HS-50 a 54 | E-HS-4, E-HS-5, E-HS-7 | |
 | RF-44 | HS-05 | RN-HS-60, 61, 70, 71 | E-HS-4 | |
 | RF-50 | HM-01 | RN-HM-30, 31, 40, 41 | E-HM-1, E-HM-3, E-HM-4 | `hexa_variants/test/hexa_merge/hexa_merge_slide_test`, `hexa_merge_any_shape_test` y `tile_test` |
-| RF-51 | HM-02 | RN-HM-40 a 43, 60, 61 | E-HM-1, E-HM-2, E-HM-3 | |
+| RF-51 | HM-02 | RN-HM-40 a 43, 60, 61 | E-HM-1, E-HM-2, E-HM-3 | `hexa_variants/test/hexa_merge/hexa_merge_score_test` (E-HM-2, los puntos de E-HM-1 y E-HM-3, RN-HM-60); RN-HM-42 también en `hexa_merge_slide_test` (E-HM-3) |
 | RF-52 | HM-03 | RN-COM-40 a 45, RN-HM-11, 20 a 22 | E-COM-1, E-HM-6 | |
 | RF-53 | HM-04 | RN-HM-80 a 83, RN-COM-60 a 63 | E-HM-7 | RN-COM-60 a 63 (límite 1, sin rehacer; restaura el generador, RN-COM-61): `hexa_engine/test/undo/undo_history_test`. E-HM-7 se prueba con la variante |
 | RF-54 | HM-05 | RN-HM-50 a 53, 70 | E-HM-5 | |

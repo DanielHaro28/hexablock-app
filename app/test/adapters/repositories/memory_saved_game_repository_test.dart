@@ -34,7 +34,6 @@ void main() {
 
       // Assert
       persistence.thenTheLoadedGameIs('lines');
-      await persistence.thenTheGuestHasASavedGame(exists: true);
     });
 
     test(

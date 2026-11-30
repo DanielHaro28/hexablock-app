@@ -49,58 +49,54 @@ void main() {
       },
     );
 
-    test('should_save_and_load_levels_progress_with_stars_and_time', () async {
-      // Arrange
-      final levels = ProgressMother.levels({
-        'fit-hex-001': ProgressMother.attempt(
-          stars: 3,
-          timeMs: 28000,
-          at: date,
-        ),
-        'fit-hex-002': ProgressMother.attempt(
-          moves: 6,
-          stars: 2,
-          timeMs: 45000,
-          at: later,
-        ),
-      });
-      final persistence = PersistenceTestApi().givenTheProgressWasSaved(
-        ProfileId.guest,
-        fitHex,
-        levels,
-      );
-
-      // Act
-      await persistence.whenTheProgressIsLoaded(ProfileId.guest, fitHex);
-
-      // Assert
-      persistence.thenTheLoadedProgressIs(levels);
-    });
-
     test(
-      'should_save_and_load_levels_progress_with_a_score_and_no_stars',
+      'should_load_the_stars_and_time_of_each_level_when_they_were_saved',
       () async {
         // Arrange
         final levels = ProgressMother.levels({
-          'sort-hex-001': ProgressMother.attempt(
-            moves: 10,
-            score: 224,
+          'fit-hex-001': ProgressMother.attempt(
+            stars: 3,
+            timeMs: 28000,
             at: date,
+          ),
+          'fit-hex-002': ProgressMother.attempt(
+            moves: 6,
+            stars: 2,
+            timeMs: 45000,
+            at: later,
           ),
         });
         final persistence = PersistenceTestApi().givenTheProgressWasSaved(
           ProfileId.guest,
-          sortHex,
+          fitHex,
           levels,
         );
 
         // Act
-        await persistence.whenTheProgressIsLoaded(ProfileId.guest, sortHex);
+        await persistence.whenTheProgressIsLoaded(ProfileId.guest, fitHex);
 
         // Assert
         persistence.thenTheLoadedProgressIs(levels);
       },
     );
+
+    test('should_load_a_level_score_without_stars_when_it_was_saved', () async {
+      // Arrange
+      final levels = ProgressMother.levels({
+        'sort-hex-001': ProgressMother.attempt(moves: 10, score: 224, at: date),
+      });
+      final persistence = PersistenceTestApi().givenTheProgressWasSaved(
+        ProfileId.guest,
+        sortHex,
+        levels,
+      );
+
+      // Act
+      await persistence.whenTheProgressIsLoaded(ProfileId.guest, sortHex);
+
+      // Assert
+      persistence.thenTheLoadedProgressIs(levels);
+    });
 
     // Four progresses that differ only in the profile, the game or the
     // topology: each one loads only its own.
@@ -112,96 +108,93 @@ void main() {
     };
     for (final MapEntry(key: name, value: (profile, game, score))
         in kept.entries) {
-      test(
-        'should_isolate_progress_by_profile_variant_and_topology_for_$name',
-        () async {
-          // Arrange
-          final persistence = PersistenceTestApi()
-              .givenTheActiveProfileIs(account)
-              .givenTheProgressWasSaved(
-                ProfileId.guest,
-                linesHex,
-                ProgressMother.record(score: 100),
-              )
-              .givenTheProgressWasSaved(
-                ProfileId.guest,
-                linesSquare,
-                ProgressMother.record(score: 200),
-              )
-              .givenTheProgressWasSaved(
-                ProfileId.guest,
-                mergeHex,
-                ProgressMother.record(score: 300),
-              )
-              .givenTheProgressWasSaved(
-                account.id,
-                linesHex,
-                ProgressMother.record(score: 900),
-              );
-
-          // Act
-          await persistence.whenTheProgressIsLoaded(profile, game);
-
-          // Assert
-          persistence.thenTheLoadedProgressIs(
-            ProgressMother.record(score: score),
-          );
-        },
-      );
-    }
-
-    test(
-      'should_persist_progress_after_closing_and_reopening_database_offline',
-      () async {
+      test('should_load_only_its_own_progress_when_loading_$name', () async {
         // Arrange
-        final record = ProgressMother.record(score: 1500);
-        final levels = ProgressMother.levels({
-          'fit-hex-001': ProgressMother.attempt(stars: 3, timeMs: 38000),
-        });
         final persistence = PersistenceTestApi()
-            .givenTheProgressWasSaved(ProfileId.guest, linesHex, record)
-            .givenTheProgressWasSaved(ProfileId.guest, fitHex, levels);
+            .givenTheActiveProfileIs(account)
+            .givenTheProgressWasSaved(
+              ProfileId.guest,
+              linesHex,
+              ProgressMother.record(score: 100),
+            )
+            .givenTheProgressWasSaved(
+              ProfileId.guest,
+              linesSquare,
+              ProgressMother.record(score: 200),
+            )
+            .givenTheProgressWasSaved(
+              ProfileId.guest,
+              mergeHex,
+              ProgressMother.record(score: 300),
+            )
+            .givenTheProgressWasSaved(
+              account.id,
+              linesHex,
+              ProgressMother.record(score: 900),
+            );
 
         // Act
-        await persistence.whenTheAppIsReopened();
+        await persistence.whenTheProgressIsLoaded(profile, game);
 
         // Assert
-        await persistence.thenTheStoredProgressIs(
-          ProfileId.guest,
-          linesHex,
-          record,
+        persistence.thenTheLoadedProgressIs(
+          ProgressMother.record(score: score),
         );
-        await persistence.thenTheStoredProgressIs(
-          ProfileId.guest,
-          fitHex,
-          levels,
-        );
-      },
-    );
+      });
+    }
+
+    test('should_keep_the_progress_when_the_app_is_reopened_offline', () async {
+      // Arrange
+      final record = ProgressMother.record(score: 1500);
+      final levels = ProgressMother.levels({
+        'fit-hex-001': ProgressMother.attempt(stars: 3, timeMs: 38000),
+      });
+      final persistence = PersistenceTestApi()
+          .givenTheProgressWasSaved(ProfileId.guest, linesHex, record)
+          .givenTheProgressWasSaved(ProfileId.guest, fitHex, levels);
+
+      // Act
+      await persistence.whenTheAppIsReopened();
+
+      // Assert
+      await persistence.thenTheStoredProgressIs(
+        ProfileId.guest,
+        linesHex,
+        record,
+      );
+      await persistence.thenTheStoredProgressIs(
+        ProfileId.guest,
+        fitHex,
+        levels,
+      );
+    });
   });
 
   group('D-49', () {
-    test('should_mark_a_new_record_pending_at_its_first_revision', () async {
-      // Arrange
-      final persistence = PersistenceTestApi();
+    test(
+      'should_mark_a_record_pending_at_revision_1_when_it_is_first_saved',
+      () async {
+        // Arrange
+        final persistence = PersistenceTestApi();
 
-      // Act
-      await persistence.whenTheProgressIsSaved(
-        ProfileId.guest,
-        linesHex,
-        ProgressMother.record(score: 100),
-      );
+        // Act
+        await persistence.whenTheProgressIsSaved(
+          ProfileId.guest,
+          linesHex,
+          ProgressMother.record(score: 100),
+        );
 
-      // Assert
-      await persistence.thenTheRecordIsPendingAtRevision(
-        ProfileId.guest,
-        linesHex,
-        1,
-      );
-    });
+        // Assert
+        await persistence.thenTheRecordIsPendingAtRevision(
+          ProfileId.guest,
+          linesHex,
+          1,
+        );
+      },
+    );
 
     test(
-      'should_mark_record_pending_and_increment_revision_on_each_update',
+      'should_mark_the_record_pending_at_the_next_revision_when_saved_again',
       () async {
         // Arrange
         final persistence = PersistenceTestApi().givenTheProgressWasSaved(
@@ -223,16 +216,34 @@ void main() {
           linesHex,
           2,
         );
-        await persistence.thenTheStoredProgressIs(
-          ProfileId.guest,
-          linesHex,
-          ProgressMother.record(score: 250, at: later),
-        );
       },
     );
 
+    test('should_store_the_new_record_when_a_record_is_saved_again', () async {
+      // Arrange
+      final persistence = PersistenceTestApi().givenTheProgressWasSaved(
+        ProfileId.guest,
+        linesHex,
+        ProgressMother.record(score: 100),
+      );
+
+      // Act
+      await persistence.whenTheProgressIsSaved(
+        ProfileId.guest,
+        linesHex,
+        ProgressMother.record(score: 250, at: later),
+      );
+
+      // Assert
+      await persistence.thenTheStoredProgressIs(
+        ProfileId.guest,
+        linesHex,
+        ProgressMother.record(score: 250, at: later),
+      );
+    });
+
     test(
-      'should_increment_revision_only_for_changed_levels_when_saving_levels',
+      'should_keep_the_revision_of_an_unchanged_level_when_saving_levels',
       () async {
         // Arrange: level 1 was saved and sent.
         final firstAttempt = ProgressMother.attempt(

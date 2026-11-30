@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -40,7 +40,7 @@ import 'package:hexablock_app/frameworks/persistence/drift_unit_of_work.dart';
 final class PersistenceTestApi {
   /// The clock of the database, which dates the guest it creates: it starts
   /// at [ProgressMother.now].
-  final _clock = FakeClock();
+  final _clock = FakeClock(startDate: ProgressMother.now);
 
   final _savedGames = MemorySavedGameRepository<String>();
 
@@ -57,6 +57,7 @@ final class PersistenceTestApi {
   VariantProgress? _progressLoaded;
   bool _loaded = false;
   SavedGame<String>? _gameLoaded;
+  bool _gameRead = false;
   Object? _unitResult;
   bool _unitRan = false;
   Object? _error;
@@ -104,18 +105,13 @@ final class PersistenceTestApi {
             .write(const ProfilesCompanion(kind: Value('robot'))),
   );
 
-  /// The tables of the database are gone, as a broken file would be.
-  PersistenceTestApi givenTheDatabaseIsBroken() =>
-      _step('givenTheDatabaseIsBroken', () async {
-        for (final table in [
-          'level_results',
-          'records',
-          'saved_games',
-          'profiles',
-        ]) {
-          await _theDb.customStatement('DROP TABLE $table');
-        }
-      });
+  /// The table of the profiles is gone, as a broken file would be; the
+  /// tables that refer to it lose their rows with it.
+  PersistenceTestApi givenTheDatabaseIsBroken() => _step(
+    'givenTheDatabaseIsBroken',
+    () =>
+        _theDb.customStatement('DROP TABLE ${_theDb.profiles.actualTableName}'),
+  );
 
   /// The database refuses to write the level [levelId], as a full disk
   /// would.
@@ -123,8 +119,8 @@ final class PersistenceTestApi {
     'givenTheDatabaseRejectsTheLevel',
     () => _theDb.customStatement('''
       CREATE TRIGGER reject_level
-      BEFORE INSERT ON level_results
-      WHEN NEW.level_id = '$levelId'
+      BEFORE INSERT ON ${_theDb.levelResults.actualTableName}
+      WHEN NEW.${_theDb.levelResults.levelId.name} = '$levelId'
       BEGIN
         SELECT RAISE(ABORT, 'simulated failure');
       END;
@@ -147,6 +143,7 @@ final class PersistenceTestApi {
     'givenTheLevelWasSynced',
     () =>
         (_theDb.update(_theDb.levelResults)
+              ..where((row) => row.profileId.equals(ProfileId.guest.value))
               ..where((row) => row.levelId.equals(levelId)))
             .write(const LevelResultsCompanion(pending: Value(false))),
   );
@@ -235,10 +232,11 @@ final class PersistenceTestApi {
       }, onAFile: true);
 
   /// The game saved for [game] is loaded.
-  Future<void> whenTheGameIsLoaded(GameKey game) => _when(
-    'whenTheGameIsLoaded',
-    () async => _gameLoaded = await _savedGames.load(_guestGame(game)),
-  );
+  Future<void> whenTheGameIsLoaded(GameKey game) =>
+      _when('whenTheGameIsLoaded', () async {
+        _gameLoaded = await _savedGames.load(_guestGame(game));
+        _gameRead = true;
+      });
 
   /// A unit of work saves [progress] of the guest for [game] and then
   /// returns [value] (D-158).
@@ -390,9 +388,11 @@ final class PersistenceTestApi {
     int revision, {
     required bool pending,
   }) async {
-    final row = await (_theDb.select(
-      _theDb.levelResults,
-    )..where((row) => row.levelId.equals(levelId))).getSingle();
+    final row =
+        await (_theDb.select(_theDb.levelResults)
+              ..where((row) => row.profileId.equals(ProfileId.guest.value))
+              ..where((row) => row.levelId.equals(levelId)))
+            .getSingle();
     expect((row.pending, row.revision), (pending, revision));
   }
 
@@ -410,6 +410,7 @@ final class PersistenceTestApi {
   /// The game the `when…` loaded has [state], or there is none.
   void thenTheLoadedGameIs(String? state) {
     _expectNoError();
+    if (!_gameRead) fail('No when… loaded a saved game');
     expect(_gameLoaded?.state, state);
   }
 
@@ -467,17 +468,12 @@ final class PersistenceTestApi {
 
   File? _file;
   Directory? _folder;
-  bool? _warnedBefore;
 
   /// A database file in a folder of its own, removed when the test ends.
-  /// Two databases on one file are expected here, so Drift is told not to
-  /// warn about them while the test runs.
   File _newFile() {
     final folder = _folder = Directory.systemTemp.createTempSync(
       'hexablock_drift_',
     );
-    _warnedBefore = driftRuntimeOptions.dontWarnAboutMultipleDatabases;
-    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     return _file = File('${folder.path}/hexablock.sqlite');
   }
 
@@ -488,13 +484,13 @@ final class PersistenceTestApi {
     _unitOfWork = DriftUnitOfWork(db);
   }
 
-  /// Closes the database, and only then removes its file: an open file
-  /// cannot be removed.
+  /// Closes the database, and only then removes its file, which an open
+  /// database keeps: the file goes even if closing fails.
   Future<void> _end() async {
-    await _db?.close();
-    _folder?.deleteSync(recursive: true);
-    if (_warnedBefore case final warned?) {
-      driftRuntimeOptions.dontWarnAboutMultipleDatabases = warned;
+    try {
+      await _db?.close();
+    } finally {
+      _folder?.deleteSync(recursive: true);
     }
     if (_error != null && !_errorExpected) {
       fail('The when… failed and no then… expected it: $_error');

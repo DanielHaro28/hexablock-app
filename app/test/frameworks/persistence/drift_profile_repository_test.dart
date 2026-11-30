@@ -9,7 +9,8 @@ import '../../support/persistence_test_api.dart';
 /// [ProgressMother.now] by its clock.
 void main() {
   final guest = ProfileMother.guest(at: ProgressMother.now);
-  final account = ProfileMother.account(at: ProgressMother.now);
+  // Only the guest is dated by the database; an account brings its date.
+  final account = ProfileMother.account();
   const linesHex = GameKey('hexa-lines', 'hex');
   const fitHex = GameKey('hexa-fit', 'hex');
 
@@ -72,10 +73,7 @@ void main() {
       'should_update_display_name_when_activating_existing_account',
       () async {
         // Arrange
-        final renamed = ProfileMother.account(
-          displayName: 'Ana Maria',
-          at: ProgressMother.now,
-        );
+        final renamed = ProfileMother.account(displayName: 'Ana Maria');
         final persistence = PersistenceTestApi().givenTheActiveProfileIs(
           account,
         );

@@ -142,7 +142,7 @@ void main() {
       },
     );
 
-    test('should_keep_the_writes_when_the_unit_returns_a_right', () async {
+    test('should_return_the_right_when_the_unit_returns_a_right', () async {
       // Arrange
       final persistence = PersistenceTestApi();
 
@@ -155,6 +155,20 @@ void main() {
 
       // Assert
       persistence.thenTheUnitReturned(const Right<AppFailure, int>(300));
+    });
+
+    test('should_keep_the_writes_when_the_unit_returns_a_right', () async {
+      // Arrange
+      final persistence = PersistenceTestApi();
+
+      // Act
+      await persistence.whenAUnitSavesThenAnswers(
+        linesHex,
+        ProgressMother.record(score: 300),
+        const Right(300),
+      );
+
+      // Assert
       await persistence.thenTheStoredProgressIs(
         ProfileId.guest,
         linesHex,

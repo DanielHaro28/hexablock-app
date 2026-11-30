@@ -41,11 +41,12 @@ final class HexaMergeFactory<C extends Coord>
   /// The factory for [topology] with its [config].
   ///
   /// Throws an [ArgumentError] if [topology] does not know the board shape,
-  /// the chance of a 4 is not a percentage, or the target is not a power of
-  /// two above the tiles a game starts with, so a bad configuration fails
-  /// where the factory is registered.
+  /// the board has no room for the two first tiles, the chance of a 4 is
+  /// not a percentage, or the target is not a power of two above the tiles
+  /// a game starts with, so a bad configuration fails where the factory is
+  /// registered.
   HexaMergeFactory(GridTopology<C> topology, MergeConfig config)
-    : _emptyBoard = Board.of(topology, config.board),
+    : _emptyBoard = _checkedBoard(Board.of(topology, config.board)),
       _source = RandomTileSource(percentOfFours: config.percentOfFours),
       _target = _checkedTarget(config.target);
 
@@ -61,6 +62,18 @@ final class HexaMergeFactory<C extends Coord>
       throw ArgumentError.value(target, 'target', 'must be a power of 2, > 4');
     }
     return target;
+  }
+
+  /// [board] if it has room for the tiles a game starts with (RN-HM-11).
+  static Board<C, Tile> _checkedBoard<C extends Coord>(Board<C, Tile> board) {
+    if (board.cells.length < initialTiles) {
+      throw ArgumentError.value(
+        board.cells.length,
+        'board',
+        'needs at least $initialTiles cells',
+      );
+    }
+    return board;
   }
 
   /// The scoring of RN-HM-60, 61. Another policy is one line here
@@ -84,9 +97,8 @@ final class HexaMergeFactory<C extends Coord>
       seed: options.seed,
     );
     for (var i = 0; i < initialTiles; i++) {
-      final (spawned, _) =
-          spawnTile(_source, state) ??
-          (throw StateError('the board has fewer than $initialTiles cells'));
+      // Never null: the constructor checked there is room (RN-HM-11).
+      final (spawned, _) = spawnTile(_source, state)!;
       state = spawned;
     }
     return _withUndo(GameEngine(createRules(), state));

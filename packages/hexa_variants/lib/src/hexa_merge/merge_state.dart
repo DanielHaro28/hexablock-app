@@ -161,8 +161,8 @@ final class TilesMerged<C extends Coord> extends MergeEvent<C> {
 }
 
 /// A new [tile] appeared on the empty [cell] after a valid slide
-/// (RN-HM-20, 21), or as one of the two tiles a game starts with
-/// (RN-HM-11). It scores nothing (RN-HM-61).
+/// (RN-HM-20, 21). It scores nothing (RN-HM-61). The two tiles a game
+/// starts with (RN-HM-11) come with the state, not as events.
 final class TileSpawned<C extends Coord> extends MergeEvent<C> {
   /// The new [tile] appeared on [cell].
   const TileSpawned(this.cell, this.tile);

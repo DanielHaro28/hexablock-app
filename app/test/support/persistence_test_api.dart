@@ -188,7 +188,7 @@ final class PersistenceTestApi {
     () async => _profileRead = await _theProfiles.guest(),
   );
 
-  /// [profile] signs in and becomes the active profile (RN-COM-88).
+  /// [profile] signs in and becomes the active profile (RN-COM-89).
   Future<void> whenTheProfileIsActivated(Profile profile) =>
       _when('whenTheProfileIsActivated', () => _theProfiles.activate(profile));
 
@@ -324,7 +324,7 @@ final class PersistenceTestApi {
     expect(_profileRead, profile);
   }
 
-  /// The active profile is [profile] (RN-COM-88).
+  /// The active profile is [profile] (RN-COM-89).
   Future<void> thenTheActiveProfileIs(Profile profile) async {
     expect(await _theProfiles.active(), profile);
   }

@@ -39,7 +39,10 @@ def main(app, api):
         pairs += [(app / app_dir / n, api / api_dir / n, f"{api_dir}/{n}") for n in sorted(names)]
     errors = []
     for a, b, rel in pairs:
-        if not a.exists() or not b.exists() or not a.is_file() or not b.is_file():
+        # A link is never followed: in a cloned branch it could point to any file of the runner.
+        if a.is_symlink() or b.is_symlink():
+            errors.append(f"symbolic link, not a file: {rel}")
+        elif not a.exists() or not b.exists() or not a.is_file() or not b.is_file():
             errors.append(f"missing in {'hexablock-app' if not a.is_file() else 'hexablock-api'}: {rel}")
         elif a.read_bytes() != b.read_bytes():
             errors.append(f"differs: {rel}")

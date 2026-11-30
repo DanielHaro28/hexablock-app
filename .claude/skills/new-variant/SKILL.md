@@ -57,6 +57,8 @@ No son cambios del motor, pero **sí son líneas modificadas**: muéstraselas al
 
 ## 5. Pruebas (paso 7)
 
+Siguen la arquitectura de pruebas (D-176, `docs/testing/ESTRATEGIA-PRUEBAS.md` §5.1, y los archivos de pruebas de `EXTENSIBILITY.md`): las pruebas de las reglas pasan por la Testing API de la variante (`packages/hexa_variants/test/support/`), sus estados salen de los Mothers de `testing/hexa_variants_test_support/lib/src/<variante>/` y las de la pantalla, del driver de `app/test/support/`. Ninguna prueba arma a mano la fábrica, el motor ni un caso de uso.
+
 Las cuatro de la guía: un `group` por cada ejemplo `E-*` con su ID (`should_<resultado>_when_<condición>`, AAA), la de determinismo con semilla fija, el contrato de la fábrica (`checkVariantFamilyContract`) y el codec de ida y vuelta. Si es por niveles o por récord, también la prueba de integración de progreso de la variante: jugar hasta ganar, guardar, sincronizar y volver a leer (`docs/testing/ESTRATEGIA-PRUEBAS.md` §3).
 
 ## 6. Diagramas y documentos

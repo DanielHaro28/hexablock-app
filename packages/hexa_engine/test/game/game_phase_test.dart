@@ -1,6 +1,17 @@
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
+/// The case of the exhaustive switch over [GamePhase] that [phase] falls
+/// in. The file stops compiling if a sixth phase appears or one goes away
+/// (RN-COM-30).
+String caseOf(GamePhase phase) => switch (phase) {
+  PlayingPhase() => 'playing',
+  ResolvingPhase() => 'resolving',
+  PausedPhase() => 'paused',
+  VictoryPhase() => 'victory',
+  GameOverPhase() => 'gameOver',
+};
+
 void main() {
   const playing = PlayingPhase();
   const resolving = ResolvingPhase();
@@ -10,25 +21,23 @@ void main() {
   const gameOver = GameOverPhase();
 
   group('RN-COM-30', () {
-    test('should_have_exactly_five_phases_when_switching_over_them', () {
-      // Arrange
-      const phases = <GamePhase>[playing, resolving, paused, victory, gameOver];
+    // Each of the five phases falls in its own case of the switch.
+    const phases = <String, GamePhase>{
+      'playing': playing,
+      'resolving': resolving,
+      'paused': paused,
+      'victory': victory,
+      'gameOver': gameOver,
+    };
+    for (final MapEntry(key: name, value: phase) in phases.entries) {
+      test('should_fall_in_the_${name}_case_when_switching_over_$name', () {
+        // Act
+        final matched = caseOf(phase);
 
-      // Act
-      final names = [
-        for (final phase in phases)
-          switch (phase) {
-            PlayingPhase() => 'playing',
-            ResolvingPhase() => 'resolving',
-            PausedPhase() => 'paused',
-            VictoryPhase() => 'victory',
-            GameOverPhase() => 'gameOver',
-          },
-      ];
-
-      // Assert
-      expect(names, ['playing', 'resolving', 'paused', 'victory', 'gameOver']);
-    });
+        // Assert
+        expect(matched, name);
+      });
+    }
 
     test('should_be_equal_when_two_phases_are_the_same_kind', () {
       // Arrange
@@ -90,14 +99,20 @@ void main() {
       expect(next, gameOver);
     });
 
-    test('should_pause_and_resume_when_playing', () {
+    test('should_pause_when_playing', () {
       // Act
-      final pausedPhase = playing.onPause();
-      final resumed = pausedPhase.onResume();
+      final next = playing.onPause();
 
       // Assert
-      expect(pausedPhase, paused);
-      expect(resumed, playing);
+      expect(next, paused);
+    });
+
+    test('should_play_again_when_resuming_a_pause', () {
+      // Act
+      final next = paused.onResume();
+
+      // Assert
+      expect(next, playing);
     });
 
     test('should_keep_playing_when_continuing_a_victory_that_allows_it', () {
@@ -116,42 +131,39 @@ void main() {
       expect(next, victory);
     });
 
-    test(
-      'should_stay_in_the_same_phase_when_the_transition_is_not_allowed',
-      () {
-        // Arrange
-        final notAllowed = <(String, GamePhase, GamePhase)>[
-          (
-            'turn started while resolving',
-            resolving,
-            resolving.onTurnStarted(),
-          ),
-          ('turn started while paused', paused, paused.onTurnStarted()),
-          (
-            'turn finished while playing',
-            playing,
-            playing.onTurnFinished(const Defeat()),
-          ),
-          ('pause while resolving', resolving, resolving.onPause()),
-          ('pause after victory', victory, victory.onPause()),
-          ('pause after defeat', gameOver, gameOver.onPause()),
-          ('resume while playing', playing, playing.onResume()),
-          ('resume after defeat', gameOver, gameOver.onResume()),
-          ('continue while playing', playing, playing.onContinue()),
-          ('continue while paused', paused, paused.onContinue()),
-          ('continue after defeat', gameOver, gameOver.onContinue()),
-        ];
-
+    // The transitions that are not allowed leave the very same phase.
+    final notAllowed = <String, (GamePhase, GamePhase Function(GamePhase))>{
+      'the_turn_starts_while_resolving': (
+        resolving,
+        (phase) => phase.onTurnStarted(),
+      ),
+      'the_turn_starts_while_paused': (
+        paused,
+        (phase) => phase.onTurnStarted(),
+      ),
+      'the_turn_finishes_while_playing': (
+        playing,
+        (phase) => phase.onTurnFinished(const Defeat()),
+      ),
+      'pausing_while_resolving': (resolving, (phase) => phase.onPause()),
+      'pausing_after_a_victory': (victory, (phase) => phase.onPause()),
+      'pausing_after_a_defeat': (gameOver, (phase) => phase.onPause()),
+      'resuming_while_playing': (playing, (phase) => phase.onResume()),
+      'resuming_after_a_defeat': (gameOver, (phase) => phase.onResume()),
+      'continuing_while_playing': (playing, (phase) => phase.onContinue()),
+      'continuing_while_paused': (paused, (phase) => phase.onContinue()),
+      'continuing_after_a_defeat': (gameOver, (phase) => phase.onContinue()),
+    };
+    for (final MapEntry(key: condition, value: (before, transition))
+        in notAllowed.entries) {
+      test('should_stay_in_the_same_phase_when_$condition', () {
         // Act
-        final changed = [
-          for (final (name, before, after) in notAllowed)
-            if (!identical(before, after)) name,
-        ];
+        final after = transition(before);
 
         // Assert
-        expect(changed, isEmpty);
-      },
-    );
+        expect(after, same(before));
+      });
+    }
   });
 
   group('RN-COM-63', () {

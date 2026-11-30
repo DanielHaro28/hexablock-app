@@ -3,8 +3,6 @@
 # file in the same PR that migrates it. Must be empty at delivery (#174).
 app/test/frameworks/persistence/drift_unit_of_work_test.dart
 packages/hexa_application/test/aspects/aspect_chain_test.dart
-packages/hexa_engine/test/game/game_engine_test.dart
-packages/hexa_engine/test/game/game_event_test.dart
 packages/hexa_engine/test/session/game_session_test.dart
 packages/hexa_engine/test/time/active_timer_test.dart
 packages/hexa_engine/test/undo/move_command_test.dart

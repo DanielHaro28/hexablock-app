@@ -2,8 +2,9 @@
 /// D-176).
 ///
 /// The Testing APIs (`src/api/`) let a test say only what happens, with
-/// `given…`, `when…` and `then…`: `GameUseCasesTestApi` for the game use
-/// cases, `ProgressTestApi` for reading and saving the progress and
+/// `given…`, `when…` and `then…`: `GameEngineTestApi` for the engine and
+/// its rules, `GameUseCasesTestApi` for the game use cases,
+/// `ProgressTestApi` for reading and saving the progress and
 /// `UnitOfWorkTestApi` for a unit whose work returns an `Either`. They are,
 /// with each package's `test/support/`, where a test builds a use case, a
 /// `GameCubit` or a `GameEngine`; the doubles that start a game
@@ -25,6 +26,7 @@
 /// Only ever a `dev_dependency`.
 library;
 
+export 'src/api/game_engine_test_api.dart';
 export 'src/api/game_use_cases_test_api.dart';
 export 'src/api/progress_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';

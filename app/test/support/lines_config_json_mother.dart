@@ -48,6 +48,19 @@ abstract final class LinesConfigJsonMother {
     },
   };
 
+  /// The shipped configuration whose first family has a cell with a value
+  /// that is not a number after its two numbers, so only the check of the
+  /// whole list, and not the reader of the cell, refuses it.
+  static Map<String, Object?> withACellThatIsNotANumber() {
+    final json = shipped();
+    final hex = (json['topologies']! as Map<String, Object?>)['hex']!;
+    final catalog = (hex as Map<String, Object?>)['catalog']! as List<Object?>;
+    (catalog.first! as Map<String, Object?>)['shape'] = [
+      [0, 1, 'x'],
+    ];
+    return json;
+  }
+
   /// Reads a cell written as `[q, r]` as a hexagon, as the hex topology of
   /// the app does.
   static HexCoord hexCell(List<int> cell) => switch (cell) {

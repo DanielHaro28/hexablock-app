@@ -141,6 +141,17 @@ void main() {
       expect(read, throwsFormatException);
     });
 
+    test('should_throw_a_format_exception_when_a_cell_is_not_numbers', () {
+      // Arrange
+      final json = LinesConfigJsonMother.withACellThatIsNotANumber();
+
+      // Act
+      LinesConfig<HexCoord> read() => mapper.fromJson(json, 'hex', hexCell);
+
+      // Assert
+      expect(read, throwsFormatException);
+    });
+
     test('should_throw_a_format_exception_when_a_family_is_malformed', () {
       // Arrange
       final json = LinesConfigJsonMother.withAMalformedFamily();

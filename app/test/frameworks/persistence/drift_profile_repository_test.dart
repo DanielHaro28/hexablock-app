@@ -38,7 +38,7 @@ void main() {
     });
   });
 
-  group('RN-COM-88 / RN-COM-89', () {
+  group('RN-COM-89', () {
     test(
       'should_switch_active_profile_and_keep_guest_when_account_is_activated',
       () async {
@@ -68,50 +68,6 @@ void main() {
         account.id,
       ]);
     });
-
-    test(
-      'should_update_display_name_when_activating_existing_account',
-      () async {
-        // Arrange
-        final renamed = ProfileMother.account(displayName: 'Ana Maria');
-        final persistence = PersistenceTestApi().givenTheActiveProfileIs(
-          account,
-        );
-
-        // Act
-        await persistence.whenTheProfileIsActivated(renamed);
-
-        // Assert
-        await persistence.thenTheActiveProfileIs(renamed);
-        await persistence.thenTheDeviceKeepsTheProfiles([
-          ProfileId.guest,
-          account.id,
-        ]);
-      },
-    );
-
-    test(
-      'should_keep_creation_date_and_kind_when_activating_existing_account',
-      () async {
-        // Arrange: the same id, signed in again with another kind and date.
-        // A profile is a value object, so it is built directly (D-176).
-        final signedInAgain = Profile(
-          id: account.id,
-          kind: ProfileKind.guest,
-          displayName: account.displayName,
-          createdAt: DateTime.utc(2026, 12, 1, 8),
-        );
-        final persistence = PersistenceTestApi().givenTheActiveProfileIs(
-          account,
-        );
-
-        // Act
-        await persistence.whenTheProfileIsActivated(signedInAgain);
-
-        // Assert
-        await persistence.thenTheActiveProfileIs(account);
-      },
-    );
   });
 
   group('D-39', () {
@@ -178,6 +134,50 @@ void main() {
         // Assert
         await persistence.thenTheStoredProgressIs(account.id, linesHex, record);
         await persistence.thenTheStoredProgressIs(account.id, fitHex, levels);
+      },
+    );
+
+    test(
+      'should_update_display_name_when_activating_existing_account',
+      () async {
+        // Arrange
+        final renamed = ProfileMother.account(displayName: 'Ana Maria');
+        final persistence = PersistenceTestApi().givenTheActiveProfileIs(
+          account,
+        );
+
+        // Act
+        await persistence.whenTheProfileIsActivated(renamed);
+
+        // Assert
+        await persistence.thenTheActiveProfileIs(renamed);
+        await persistence.thenTheDeviceKeepsTheProfiles([
+          ProfileId.guest,
+          account.id,
+        ]);
+      },
+    );
+
+    test(
+      'should_keep_creation_date_and_kind_when_activating_existing_account',
+      () async {
+        // Arrange: the same id, signed in again with another kind and date.
+        // A profile is a value object, so it is built directly (D-176).
+        final signedInAgain = Profile(
+          id: account.id,
+          kind: ProfileKind.guest,
+          displayName: account.displayName,
+          createdAt: DateTime.utc(2026, 12, 1, 8),
+        );
+        final persistence = PersistenceTestApi().givenTheActiveProfileIs(
+          account,
+        );
+
+        // Act
+        await persistence.whenTheProfileIsActivated(signedInAgain);
+
+        // Assert
+        await persistence.thenTheActiveProfileIs(account);
       },
     );
   });

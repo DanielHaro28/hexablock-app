@@ -344,6 +344,51 @@ void main() {
     });
   });
 
+  group('D-156', () {
+    // The tie between two equal attempts goes to the oldest date, so the
+    // date is part of the result and a new one has to be sent.
+    test(
+      'should_increment_the_revision_of_a_level_when_only_its_date_changes',
+      () async {
+        // Arrange: level 1 was saved and sent.
+        final persistence = PersistenceTestApi()
+            .givenTheProgressWasSaved(
+              ProfileId.guest,
+              fitHex,
+              ProgressMother.levels({
+                'fit-hex-001': ProgressMother.attempt(
+                  moves: 4,
+                  stars: 2,
+                  timeMs: 30000,
+                ),
+              }),
+            )
+            .givenTheLevelWasSynced('fit-hex-001');
+
+        // Act: the same attempt at level 1, with another date.
+        await persistence.whenTheProgressIsSaved(
+          ProfileId.guest,
+          fitHex,
+          ProgressMother.levels({
+            'fit-hex-001': ProgressMother.attempt(
+              moves: 4,
+              stars: 2,
+              timeMs: 30000,
+              at: later,
+            ),
+          }),
+        );
+
+        // Assert
+        await persistence.thenTheLevelIsAtRevision(
+          'fit-hex-001',
+          2,
+          pending: true,
+        );
+      },
+    );
+  });
+
   group('RNF-35', () {
     test(
       'should_cascade_delete_progress_when_owning_profile_is_deleted',

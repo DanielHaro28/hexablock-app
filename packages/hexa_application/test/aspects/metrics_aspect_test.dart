@@ -2,124 +2,83 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-/// A service that takes [took] on [clock] and returns [result].
-final class _TimedService implements ICommandService<int, int> {
-  _TimedService(this.clock, this.took, [this.result = const Right(1)]);
-
-  final FakeClock clock;
-  final Duration took;
-  final Either<AppFailure, int> result;
-
-  @override
-  Future<Either<AppFailure, int>> execute(int command) async {
-    clock.advance(took);
-    return result;
-  }
-}
-
+/// `MetricsAspect` measures a use case and warns when it goes over its
+/// budget (RNF-31), seen through `AspectChain`. The use case is not logged,
+/// so the warning over the budget is the only line of the log.
 void main() {
-  const budget = Duration(milliseconds: 16);
-
   group('RNF-31', () {
     test('should_record_the_duration_when_the_service_finishes', () async {
       // Arrange
-      final clock = FakeClock();
-      final metrics = FakeMetrics();
-      final aspect = MetricsAspect(
-        _TimedService(clock, const Duration(milliseconds: 9)),
-        metrics,
-        clock,
-        FakeLogger(),
-        name: 'ApplyMove',
-        budget: budget,
-      );
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 9))
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseHasTheFrameBudget();
 
       // Act
-      await aspect.execute(0);
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(metrics.records, [('ApplyMove', const Duration(milliseconds: 9))]);
+      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 9));
     });
 
     test('should_log_nothing_when_the_service_is_within_budget', () async {
-      // Arrange
-      final clock = FakeClock();
-      final logger = FakeLogger();
-      final aspect = MetricsAspect(
-        _TimedService(clock, budget),
-        FakeMetrics(),
-        clock,
-        logger,
-        name: 'ApplyMove',
-        budget: budget,
-      );
+      // Arrange: exactly the 16 ms of the budget.
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(AspectChain.frameBudget)
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseHasTheFrameBudget();
 
       // Act
-      await aspect.execute(0);
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(logger.entries, isEmpty);
+      aspects.thenNothingIsLogged();
     });
 
     test('should_log_a_warning_when_the_service_goes_over_budget', () async {
       // Arrange
-      final clock = FakeClock();
-      final logger = FakeLogger();
-      final aspect = MetricsAspect(
-        _TimedService(clock, const Duration(milliseconds: 17)),
-        FakeMetrics(),
-        clock,
-        logger,
-        name: 'ApplyMove',
-        budget: budget,
-      );
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 17))
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseHasTheFrameBudget();
 
       // Act
-      await aspect.execute(0);
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(logger.messages, ['ApplyMove over budget']);
-      expect(logger.entries.single.level, LogLevel.warning);
-      expect(logger.entries.single.data, {'ms': 17, 'budgetMs': 16});
+      aspects
+        ..thenTheLogShows(['Login over budget'])
+        ..thenTheBudgetWarningIs({'ms': 17, 'budgetMs': 16});
     });
 
     test('should_measure_without_warning_when_there_is_no_budget', () async {
       // Arrange
-      final clock = FakeClock();
-      final logger = FakeLogger();
-      final metrics = FakeMetrics();
-      final aspect = MetricsAspect(
-        _TimedService(clock, const Duration(seconds: 2)),
-        metrics,
-        clock,
-        logger,
-        name: 'StartGame',
-      );
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(seconds: 2))
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseIsMeasured();
 
       // Act
-      await aspect.execute(0);
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(metrics.records.single.$2, const Duration(seconds: 2));
-      expect(logger.entries, isEmpty);
+      aspects
+        ..thenItIsMeasuredAs(const Duration(seconds: 2))
+        ..thenNothingIsLogged();
     });
 
     test('should_return_what_the_service_returned_when_measuring', () async {
       // Arrange
-      final clock = FakeClock();
-      final aspect = MetricsAspect(
-        _TimedService(clock, Duration.zero, const Left(NetworkFailure())),
-        FakeMetrics(),
-        clock,
-        FakeLogger(),
-        name: 'Sync',
-      );
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseFailsWith(const NetworkFailure())
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseIsMeasured();
 
       // Act
-      final result = await aspect.execute(0);
+      await aspects.whenTheUseCaseRuns();
 
       // Assert
-      expect(result, const Left<AppFailure, int>(NetworkFailure()));
+      aspects.thenItFailsWith(const NetworkFailure());
     });
   });
 }

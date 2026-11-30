@@ -31,15 +31,28 @@ final class HexaMergeFactory<C extends Coord>
     implements VariantFamily<C, Tile, Slide, MergeState<C>> {
   /// The factory for [topology] with its [config].
   ///
-  /// Throws an [ArgumentError] if [topology] does not know the board shape
-  /// or the chance of a 4 is not a percentage, so a bad configuration fails
-  /// where the factory is registered.
+  /// Throws an [ArgumentError] if [topology] does not know the board shape,
+  /// the board has no room for the two first tiles or the chance of a 4 is
+  /// not a percentage, so a bad configuration fails where the factory is
+  /// registered.
   HexaMergeFactory(GridTopology<C> topology, MergeConfig config)
-    : _emptyBoard = Board.of(topology, config.board),
+    : _emptyBoard = _checkedBoard(Board.of(topology, config.board)),
       _source = RandomTileSource(percentOfFours: config.percentOfFours);
 
   final Board<C, Tile> _emptyBoard;
   final IPieceSource<Tile> _source;
+
+  /// [board] if it has room for the tiles a game starts with (RN-HM-11).
+  static Board<C, Tile> _checkedBoard<C extends Coord>(Board<C, Tile> board) {
+    if (board.cells.length < initialTiles) {
+      throw ArgumentError.value(
+        board.cells.length,
+        'board',
+        'needs at least $initialTiles cells',
+      );
+    }
+    return board;
+  }
 
   /// The scoring of RN-HM-60, 61. Another policy is one line here
   /// (ARQ-02 §10).
@@ -62,9 +75,8 @@ final class HexaMergeFactory<C extends Coord>
       seed: options.seed,
     );
     for (var i = 0; i < initialTiles; i++) {
-      final (spawned, _) =
-          spawnTile(_source, state) ??
-          (throw StateError('the board has fewer than $initialTiles cells'));
+      // Never null: the constructor checked there is room (RN-HM-11).
+      final (spawned, _) = spawnTile(_source, state)!;
       state = spawned;
     }
     return _withUndo(GameEngine(createRules(), state));

@@ -15,7 +15,7 @@ void main() {
   const size = Size(360, 400);
 
   group('ARQ-A-06', () {
-    test('should_fit_every_cell_inside_the_size', () {
+    test('should_fit_every_cell_inside_the_size_when_the_board_is_fitted', () {
       // Arrange
       final geometry = BoardGeometry.fit(const HexLayout(), radius4, size);
 
@@ -33,7 +33,7 @@ void main() {
       );
     });
 
-    test('should_center_the_board_in_the_size', () {
+    test('should_center_the_board_in_the_size_when_it_is_fitted', () {
       // Arrange
       final geometry = BoardGeometry.fit(const HexLayout(), radius4, size);
 
@@ -47,7 +47,7 @@ void main() {
   });
 
   group('ARQ-02 §3.2', () {
-    test('should_return_the_cell_under_a_point_of_the_screen', () {
+    test('should_return_the_cell_under_the_point_when_it_is_on_the_board', () {
       // Arrange
       final geometry = BoardGeometry.fit(const HexLayout(), radius4, size);
       const cell = HexCoord(3, -2);

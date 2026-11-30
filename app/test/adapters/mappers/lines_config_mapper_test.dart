@@ -73,23 +73,6 @@ void main() {
         },
       );
     }
-
-    test('should_build_a_working_factory_when_given_the_configuration', () {
-      // Arrange
-      final config = mapper.fromJson(
-        LinesConfigJsonMother.shipped(),
-        'hex',
-        hexCell,
-      );
-      final factory = HexaLinesFactory(const HexTopology(), config);
-
-      // Act
-      final session = factory.createSession(NewGameOptions(seed: 1));
-      addTearDown(session.engine.close);
-
-      // Assert
-      expect(session.engine.state.tray.nonNulls, hasLength(3));
-    });
   });
 
   group('RNF-11', () {

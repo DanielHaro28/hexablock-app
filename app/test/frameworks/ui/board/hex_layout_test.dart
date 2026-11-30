@@ -5,6 +5,8 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 
+/// `HexLayout` places the hexagons on the screen: pure geometry, so it is
+/// called directly (D-176).
 void main() {
   const layout = HexLayout();
   final radius4 = const HexTopology().cellsOf(
@@ -25,7 +27,7 @@ void main() {
       expect(read, cells.toList());
     });
 
-    test('should_draw_the_east_neighbor_to_the_right_on_the_same_row', () {
+    test('should_draw_the_east_neighbor_on_the_same_row_when_q_grows', () {
       // Arrange
       const cell = HexCoord(0, 0);
 
@@ -62,19 +64,19 @@ void main() {
       expect(read, cell);
     });
 
-    test('should_give_six_corners_one_unit_away_from_the_center', () {
+    test('should_give_six_corners_one_unit_away_when_asked_for_a_cell', () {
       // Arrange
       const cell = HexCoord(-1, 3);
+      final center = layout.centerOf(cell);
 
       // Act
-      final corners = layout.cornersOf(cell);
+      final distances = [
+        for (final corner in layout.cornersOf(cell)) (corner - center).distance,
+      ];
 
       // Assert
-      final center = layout.centerOf(cell);
-      expect(corners, hasLength(6));
-      expect([
-        for (final corner in corners) (corner - center).distance,
-      ], everyElement(closeTo(1, 1e-9)));
+      expect(distances, hasLength(6));
+      expect(distances, everyElement(closeTo(1, 1e-9)));
     });
   });
 }

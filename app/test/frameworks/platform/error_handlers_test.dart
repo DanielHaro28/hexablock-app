@@ -45,6 +45,17 @@ void main() {
   });
 
   group('SEC-MOB-05', () {
+    test('should_log_a_flutter_error_when_not_verbose', () async {
+      // Arrange: a release build still logs the error, as its type.
+      final platform = PlatformTestApi().givenAReleaseBuild();
+
+      // Act
+      await platform.whenAFlutterErrorIsReported();
+
+      // Assert
+      platform.thenTheFlutterErrorIsLogged();
+    });
+
     test('should_call_the_previous_handler_when_verbose', () async {
       // Arrange: a development build.
       final platform = PlatformTestApi();

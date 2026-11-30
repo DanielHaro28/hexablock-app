@@ -36,7 +36,6 @@ void main() {
 
       // Assert
       expect(config.board, ShapeSpec(HexTopology.hexagon, const [4]));
-      expect(const HexTopology().cellsOf(config.board), hasLength(61));
     });
   });
 
@@ -54,7 +53,7 @@ void main() {
 
     for (final (index, (cells, weight, color)) in families.indexed) {
       test(
-        'should_read_family_${index + 1}_${color}_in_the_order_of_the_table',
+        'should_read_family_${index + 1}_${color}_when_reading_the_table_in_order',
         () {
           // Arrange
           final json = LinesConfigJsonMother.shipped();
@@ -94,7 +93,7 @@ void main() {
   });
 
   group('RNF-11', () {
-    test('should_read_the_scoring_values_of_rn_hl_61_and_63', () {
+    test('should_read_the_scoring_of_rn_hl_61_and_63_when_the_file_has_it', () {
       // Arrange
       final json = LinesConfigJsonMother.shipped();
 
@@ -134,8 +133,8 @@ void main() {
       // Arrange
       final json = LinesConfigJsonMother.shipped();
 
-      // Act
-      LinesConfig<HexCoord> read() => mapper.fromJson(json, 'square', hexCell);
+      // Act: a topology the file never has.
+      LinesConfig<HexCoord> read() => mapper.fromJson(json, 'unknown', hexCell);
 
       // Assert
       expect(read, throwsFormatException);
@@ -152,9 +151,20 @@ void main() {
       expect(read, throwsFormatException);
     });
 
-    test('should_throw_a_format_exception_when_a_family_is_malformed', () {
+    test('should_throw_a_format_exception_when_a_weight_is_not_a_number', () {
       // Arrange
-      final json = LinesConfigJsonMother.withAMalformedFamily();
+      final json = LinesConfigJsonMother.withAFamilyWhoseWeightIsNotANumber();
+
+      // Act
+      LinesConfig<HexCoord> read() => mapper.fromJson(json, 'hex', hexCell);
+
+      // Assert
+      expect(read, throwsFormatException);
+    });
+
+    test('should_throw_a_format_exception_when_a_family_has_no_cells', () {
+      // Arrange
+      final json = LinesConfigJsonMother.withAFamilyWithoutCells();
 
       // Act
       LinesConfig<HexCoord> read() => mapper.fromJson(json, 'hex', hexCell);

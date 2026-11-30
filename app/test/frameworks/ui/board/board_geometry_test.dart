@@ -6,6 +6,8 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 
+/// `BoardGeometry` fits the cells of a layout in the screen: pure geometry,
+/// so it is called directly (D-176).
 void main() {
   final radius4 = const HexTopology().cellsOf(
     ShapeSpec(HexTopology.hexagon, const [4]),

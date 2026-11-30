@@ -3,19 +3,28 @@ import 'package:hexa_application/hexa_application.dart';
 
 import '../../support/platform_test_api.dart';
 
+/// An error whose text is the one the test gives, as a `toString` that holds
+/// user data would be.
+final class _SaveFailure implements Exception {
+  const _SaveFailure(this.text);
+
+  final String text;
+
+  @override
+  String toString() => text;
+}
+
 /// `PlatformLogger` writes each entry as a line of the console (D-163): in
 /// development every level and the text of the errors, in release only
 /// warnings and errors and the type of an error (SEC-MOB-05), and always
 /// redacted (SEC-WEB-06). The log entries are value objects, built directly
 /// (D-176).
 void main() {
-  final error = StateError('player@example.test broke it');
-  final stack = StackTrace.fromString('#0 main (file.dart:1)');
   final unexpected = LogEntry.error(
     'Save unexpected error',
     const {},
-    error: error,
-    stackTrace: stack,
+    error: const _SaveFailure('player@example.test broke it'),
+    stackTrace: StackTrace.fromString('#0 main (file.dart:1)'),
   );
 
   group('D-163', () {
@@ -69,7 +78,7 @@ void main() {
         // Assert
         platform.thenTheConsoleShows([
           '[hexablock] ERROR Save unexpected error\n'
-              'StateError: Bad state: ${Redactor.mask} broke it\n'
+              '_SaveFailure: ${Redactor.mask} broke it\n'
               '#0 main (file.dart:1)',
         ]);
       },
@@ -91,6 +100,24 @@ void main() {
         '[hexablock] WARNING Login failed {password: ${Redactor.mask}}',
       ]);
     });
+
+    test(
+      'should_redact_the_data_when_writing_in_a_development_build',
+      () async {
+        // Arrange: a development build writes every level.
+        final platform = PlatformTestApi();
+
+        // Act
+        await platform.whenTheAppLogs(
+          const LogEntry.debug('Login started', {'password': 'hunter2'}),
+        );
+
+        // Assert
+        platform.thenTheConsoleShows([
+          '[hexablock] DEBUG Login started {password: ${Redactor.mask}}',
+        ]);
+      },
+    );
   });
 
   group('SEC-MOB-05', () {
@@ -105,7 +132,7 @@ void main() {
 
         // Assert
         platform.thenTheConsoleShows([
-          '[hexablock] ERROR Save unexpected error\nStateError\n'
+          '[hexablock] ERROR Save unexpected error\n_SaveFailure\n'
               '#0 main (file.dart:1)',
         ]);
       },

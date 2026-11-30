@@ -213,6 +213,9 @@ final class PlatformTestApi {
 
   void _when(String name) {
     _beforeTheWhen(name);
+    if (name != 'whenTheAppLogs' && _alreadyLogged.isNotEmpty) {
+      throw StateError('$name: only whenTheAppLogs writes what was logged');
+    }
     _acted = true;
   }
 

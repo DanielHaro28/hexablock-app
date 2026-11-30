@@ -1,170 +1,169 @@
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
 void main() {
-  const a = FakeCoord(0, 0);
-
-  /// An empty 3 × 1 board.
-  Board<FakeCoord, FakeCell> board3x1() =>
-      Board.of(const FakeTopology(), ShapeSpec('rectangle', const [3, 1]));
-
-  /// An engine that is closed when the test ends.
-  GameEngine<FakeCoord, FakeCell, FakeMove, FakeState> newEngine() {
-    final engine = GameEngine(FakeRules(), FakeState(board3x1()));
-    addTearDown(engine.close);
-    return engine;
-  }
+  const second = Duration(seconds: 1);
 
   group('D-33', () {
-    test('should_have_no_capability_when_built_without_any', () {
+    test('should_have_no_capability_when_built_without_any', () async {
       // Arrange
-      final engine = newEngine();
+      final session = SessionTestApi();
 
       // Act
-      final session = GameSession(engine);
+      await session.whenTheSessionIsCreated();
 
       // Assert
-      expect(identical(session.engine, engine), isTrue);
-      expect(session.undo, isNull);
-      expect(session.timer, isNull);
+      session
+        ..thenTheSessionPlaysTheGame()
+        ..thenTheSessionHasNoUndo()
+        ..thenTheSessionHasNoTimer();
     });
 
-    test('should_offer_the_capabilities_it_was_built_with', () {
+    test('should_offer_the_capabilities_it_was_built_with', () async {
       // Arrange
-      final engine = newEngine();
-      final undo = UndoHistory(engine, allowsRedo: true);
-      final timer = ActiveTimer(engine, FakeClock());
+      final session = SessionTestApi()
+          .givenTheGameCanRedo()
+          .givenTheGameIsTimed();
 
       // Act
-      final session = GameSession(engine, undo: undo, timer: timer);
+      await session.whenTheSessionIsCreated();
 
       // Assert
-      expect(identical(session.undo, undo), isTrue);
-      expect(identical(session.timer, timer), isTrue);
+      session
+        ..thenTheSessionUndoesWithTheHistoryOfTheGame()
+        ..thenTheSessionTimesWithTheTimerOfTheGame();
     });
 
-    test('should_undo_through_the_session_when_it_has_undo', () {
+    test('should_undo_through_the_session_when_it_has_undo', () async {
       // Arrange
-      final engine = newEngine();
-      final session = GameSession(engine, undo: UndoHistory(engine, limit: 1));
-      final initial = engine.state;
-      engine.submit(const FakeMove(a));
+      final session = SessionTestApi()
+          .givenTheGameCanUndo()
+          .givenThePlayerPlayed(0);
 
       // Act
-      session.undo?.undo();
+      await session.whenThePlayerUndoes();
 
       // Assert
-      expect(identical(engine.state, initial), isTrue);
+      session.thenTheGameIsAtTheStart();
     });
   });
 
   group('D-113', () {
-    const b = FakeCoord(1, 0);
-    const second = Duration(seconds: 1);
-
-    test('should_snapshot_only_the_state_when_it_has_no_capability', () {
+    test('should_snapshot_only_the_state_when_it_has_no_capability', () async {
       // Arrange
-      final engine = newEngine();
-      final session = GameSession(engine);
-      engine.submit(const FakeMove(a));
+      final session = SessionTestApi().givenThePlayerPlayed(0);
 
       // Act
-      final snapshot = session.snapshot();
+      await session.whenTheGameIsSaved();
 
       // Assert
-      expect(identical(snapshot.state, engine.state), isTrue);
-      expect(snapshot.undo, isNull);
-      expect(snapshot.activeTime, isNull);
+      session
+        ..thenTheSaveKeepsTheGame()
+        ..thenTheSaveKeepsNoHistory()
+        ..thenTheSaveKeepsNoActiveTime();
     });
 
-    test('should_include_the_last_turn_when_taken_after_submit_returns', () {
+    test(
+      'should_include_the_last_turn_when_taken_after_submit_returns',
+      () async {
+        // Arrange
+        final session = SessionTestApi()
+            .givenTheGameCanUndo()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await session.whenTheGameIsSaved();
+
+        // Assert
+        session
+          ..thenTheSaveKeepsTheGame()
+          ..thenTheSaveUndoesTo([0]);
+      },
+    );
+
+    test(
+      'should_include_the_redo_states_when_taken_after_undo_returns',
+      () async {
+        // Arrange
+        final session = SessionTestApi()
+            .givenTheGameCanRedo()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerUndid();
+
+        // Act
+        await session.whenTheGameIsSaved();
+
+        // Assert
+        session
+          ..thenTheSaveUndoesTo([])
+          ..thenTheSaveRedoesTo([1]);
+      },
+    );
+
+    test('should_include_the_active_time_when_the_session_is_timed', () async {
       // Arrange
-      final engine = newEngine();
-      final session = GameSession(engine, undo: UndoHistory(engine, limit: 1));
-      final initial = engine.state;
-      engine.submit(const FakeMove(a));
-
-      // Act
-      final snapshot = session.snapshot();
-
-      // Assert
-      expect(identical(snapshot.state, engine.state), isTrue);
-      expect(snapshot.undo!.undoStates, hasLength(1));
-      expect(identical(snapshot.undo!.undoStates.single, initial), isTrue);
-    });
-
-    test('should_include_the_redo_states_when_taken_after_undo_returns', () {
-      // Arrange
-      final engine = newEngine();
-      final undo = UndoHistory(engine, allowsRedo: true);
-      final session = GameSession(engine, undo: undo);
-      engine.submit(const FakeMove(a));
-      final afterA = engine.state;
-      undo.undo();
-
-      // Act
-      final snapshot = session.snapshot();
-
-      // Assert
-      expect(snapshot.undo!.undoStates, isEmpty);
-      expect(snapshot.undo!.redoStates, hasLength(1));
-      expect(identical(snapshot.undo!.redoStates.single, afterA), isTrue);
-    });
-
-    test('should_include_the_active_time_when_the_session_is_timed', () {
-      // Arrange
-      final clock = FakeClock();
-      final engine = newEngine();
-      final session = GameSession(engine, timer: ActiveTimer(engine, clock));
-      clock.advance(second * 4);
-
-      // Act
-      final snapshot = session.snapshot();
-
-      // Assert
-      expect(snapshot.activeTime, second * 4);
-    });
-
-    test('should_continue_the_same_game_when_rebuilt_from_its_snapshot', () {
-      // Arrange
-      final clock = FakeClock();
-      final engine = newEngine();
-      final undo = UndoHistory(engine, allowsRedo: true);
-      final session = GameSession(
-        engine,
-        undo: undo,
-        timer: ActiveTimer(engine, clock),
+      final session = SessionTestApi().givenTheGameIsTimed().givenTimePassed(
+        second * 4,
       );
-      engine
-        ..submit(const FakeMove(a))
-        ..submit(const FakeMove(b));
-      final afterB = engine.state;
-      undo.undo();
-      clock.advance(second * 3);
-      final saved = session.snapshot();
-      clock.advance(second * 60); // the app was closed (RN-COM-34)
 
       // Act
-      final continued = GameEngine.paused(FakeRules(), saved.state);
-      addTearDown(continued.close);
-      final continuedUndo = UndoHistory(
-        continued,
-        allowsRedo: true,
-        from: saved.undo,
-      );
-      final continuedTimer = ActiveTimer(
-        continued,
-        clock,
-        elapsed: saved.activeTime!,
-      );
-      continued.resume();
-      continuedUndo.redo();
+      await session.whenTheGameIsSaved();
 
       // Assert
-      expect(identical(continued.state, afterB), isTrue);
-      expect(continuedUndo.canUndo, isTrue);
-      expect(continuedTimer.activeTime, second * 3);
+      session.thenTheSaveKeepsTheActiveTime(second * 4);
     });
+
+    test(
+      'should_continue_the_same_game_when_rebuilt_from_its_snapshot',
+      () async {
+        // Arrange: saved at move 1 of 2 after 3 seconds, then the app was
+        // closed for a minute (RN-COM-34)
+        final session = SessionTestApi()
+            .givenASavedGame(
+              SnapshotMother.savedGame(
+                played: 2,
+                undone: 1,
+                activeTime: second * 3,
+              ),
+            )
+            .givenTheGameCanRedo()
+            .givenTheGameIsTimed()
+            .givenTimePassed(second * 60)
+            .givenThePlayerResumed();
+
+        // Act
+        await session.whenThePlayerRedoes();
+
+        // Assert
+        session
+          ..thenTheGameIsTheOneAfterMove(2)
+          ..thenATurnCanBeUndone()
+          ..thenTheActiveTimeIs(second * 3);
+      },
+    );
+
+    test(
+      'should_give_the_saved_game_back_when_a_continued_game_is_saved',
+      () async {
+        // Arrange: the game continues paused, so the minute does not count
+        final session = SessionTestApi()
+            .givenASavedGame(
+              SnapshotMother.savedGame(
+                played: 3,
+                undone: 1,
+                activeTime: second * 3,
+              ),
+            )
+            .givenTheGameCanRedo()
+            .givenTheGameIsTimed()
+            .givenTimePassed(second * 60);
+
+        // Act
+        await session.whenTheGameIsSaved();
+
+        // Assert
+        session.thenTheSaveIsTheOneItContinued();
+      },
+    );
   });
 }

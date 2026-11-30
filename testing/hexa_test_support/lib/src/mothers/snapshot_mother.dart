@@ -41,7 +41,8 @@ abstract final class SnapshotMother {
       FakeSeededState.start(BoardMother.empty(width: cells), seed: seed);
 
   /// A game saved after [played] moves on a row of [cells], of which the
-  /// last [undone] were undone (D-107).
+  /// last [undone] were undone (D-107), with the [activeTime] it was played
+  /// for if it measures time (D-113).
   ///
   /// It continues at the state after move `played - undone`, with the states
   /// before it to undo and the ones after it to redo, oldest first.
@@ -49,7 +50,12 @@ abstract final class SnapshotMother {
     int played = 3,
     int undone = 0,
     int cells = defaultCells,
-  }) => _saved(_movesOf(FakeRules(), start(cells: cells), played), undone);
+    Duration? activeTime,
+  }) => _saved(
+    _movesOf(FakeRules(), start(cells: cells), played),
+    undone,
+    activeTime: activeTime,
+  );
 
   /// A game with chance saved after [played] moves on a row of [cells], of
   /// which the last [undone] were undone (D-107, RN-COM-61).
@@ -89,7 +95,11 @@ abstract final class SnapshotMother {
     return states;
   }
 
-  static SavedGame<S> _saved<S>(List<S> states, int undone) {
+  static SavedGame<S> _saved<S>(
+    List<S> states,
+    int undone, {
+    Duration? activeTime,
+  }) {
     final played = states.length - 1;
     if (undone < 0 || undone > played) {
       throw ArgumentError.value(undone, 'undone', 'must be 0 to $played');
@@ -101,6 +111,7 @@ abstract final class SnapshotMother {
         undoStates: List.unmodifiable(states.sublist(0, at)),
         redoStates: List.unmodifiable(states.sublist(at + 1)),
       ),
+      activeTime: activeTime,
     );
   }
 }

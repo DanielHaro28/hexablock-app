@@ -3,7 +3,7 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
 /// The pieces that [source] draws, in order, starting from [random].
-List<FakeCell> drawsOf(
+List<FakeCell> _drawsOf(
   IPieceSource<FakeCell> source,
   Xorshift32 random,
   int count,
@@ -36,15 +36,13 @@ void main() {
 
     test('should_draw_the_same_pieces_when_the_generator_is_the_same', () {
       // Arrange
-      final first = Xorshift32(2024);
-      final second = Xorshift32(2024);
+      final drawnBefore = _drawsOf(source, Xorshift32(2024), 20);
 
       // Act
-      final fromFirst = drawsOf(source, first, 20);
-      final fromSecond = drawsOf(source, second, 20);
+      final drawn = _drawsOf(source, Xorshift32(2024), 20);
 
       // Assert
-      expect(fromFirst, fromSecond);
+      expect(drawn, drawnBefore);
     });
 
     test('should_draw_the_same_piece_again_when_the_generator_is_restored', () {
@@ -60,11 +58,11 @@ void main() {
     });
 
     test('should_share_one_sequence_when_the_rules_draw_before_the_source', () {
-      // Arrange: a step that chooses a cell and then asks for a piece.
+      // Arrange: a step that chose a cell and then asks for a piece.
       final random = Xorshift32(12345);
+      final (_, afterCell) = random.nextInt(5);
 
       // Act
-      final (_, afterCell) = random.nextInt(5);
       final (_, afterPiece) = source.next(afterCell);
 
       // Assert: two draws of the same generator, nothing hidden elsewhere.

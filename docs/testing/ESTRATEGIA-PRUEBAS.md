@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Decidida por el equipo (D-36, D-56 a D-59, 20-11; arquitectura de pruebas, D-176 y D-177, 28-11) |
+| Estado | Decidida por el equipo (D-36, D-56 a D-59, 20-11; arquitectura de pruebas, D-176 y D-177, 28-11). Migración de las pruebas a la arquitectura de pruebas terminada el 30-11 (#174) |
 | Fecha | 2026-11-20 |
 | Repositorio | `hexablock-app` (`docs/testing/ESTRATEGIA-PRUEBAS.md`) |
 | Par | `hexablock-api/docs/testing/ESTRATEGIA-PRUEBAS.md` (misma estructura) |
@@ -50,7 +50,7 @@
 | Contrato | Estática + unitaria | `docs/contracts/` es idéntico al del repo de la API (D-23); cada mapper lee y escribe todos los ejemplos del contrato; cada petición que arma la app valida contra su esquema | Ejemplos del contrato |
 | Niveles incluidos | Unitaria | Los 25 archivos de `app/assets/levels/` pasan el esquema, el validador del dominio (incluida la regla geométrica, D-19) y la revisión de dificultad (D-54, D-55) | — |
 
-Prueba de arquitectura de D-36 (`packages/hexa_variants/test/architecture/template_method_test.dart`): recorre `lib/` del paquete y falla si encuentra una declaración de `playTurn`. Usa `package:analyzer` como **dependencia de desarrollo** del test, no del paquete, así que no rompe la regla de la capa 1.
+Comprobación de arquitectura de D-36 (`_checkPlayTurn` en `tool/check_architecture.dart`, que corre el CI): recorre el `lib/` de `hexa_variants` y falla si una variante declara `playTurn` o lo llama directo. Es una expresión regular, sin `package:analyzer`, así que no agrega dependencias a ningún paquete.
 
 ## 4. Dobles de prueba (D-56)
 
@@ -87,7 +87,7 @@ Prueba de arquitectura de D-36 (`packages/hexa_variants/test/architecture/templa
 
 ### 5.1 Arquitectura de pruebas (D-176)
 
-Es la arquitectura de pruebas que el profesor presentó como la del curso (Clase 1, p. 9) y con la que se evalúan las pruebas. La migración de las pruebas que ya existían va en #174. Las pruebas nuevas, incluidas las de Fit, Sort y Merge, nacen con ella.
+Es la arquitectura de pruebas que el profesor presentó como la del curso (Clase 1, p. 9) y con la que se evalúan las pruebas. La migración de las pruebas que ya existían terminó el 30-11 en #174. Quedaron fuera `registries_test` y `hexablock_app_test`, porque los cambian los PR abiertos #144 y #146 (NAV-01): `registries_test` no construye nada que prohíba D-176, y #144 tiene un comentario que pide aplicar §5.1 en el resto. Las pruebas nuevas, incluidas las de Fit, Sort y Merge, nacen con ella.
 
 **Los tres niveles** (Clase 2, p. 1):
 
@@ -128,7 +128,7 @@ Las pruebas de los propios dobles (`testing/hexa_test_support/test/`) no usan Te
 
 - Ningún archivo de una carpeta `test/`, sea prueba o ayudante, ni del `lib/` de un paquete de `testing/` (D-177), construye un caso de uso (`…UseCase(`), un `GameCubit(` ni un `GameEngine(`, incluidos `GameEngine.paused(` y los `.new`. Solo pueden hacerlo las Testing API: las de `test/support/` y las de `testing/hexa_test_support/lib/src/api/`, porque la regla no revisa el `lib/` de `hexa_test_support`. Algunos dobles de ese `lib/` también arman un motor, como `StubStartGame` y `FakeVariantFamily`.
 - La regla solo detecta esas tres construcciones, escritas con su nombre: una construcción a través de un `typedef` (como el `_Cubit` de un driver) solo la ve la persona que revisa. El resto de §5.1 lo revisa la persona que revisa el PR: que la prueba no toque los dobles, que use los Mothers (también los de las topologías) y las Testing API de los aspectos y de las reglas de cada variante.
-- Los archivos que la migración no alcanzó todavía van en `tool/test_api_pending.txt`, igual que `tool/examples_pending.txt` (§6). El PR que migra un archivo lo saca de la lista, y el script falla si un archivo de la lista ya cumple la regla. La lista tiene que quedar vacía en la entrega.
+- `tool/test_api_pending.txt` llevó los archivos que la migración no había alcanzado, igual que `tool/examples_pending.txt` (§6). Quedó vacía al cerrar #174 y tiene que seguir así: una prueba nueva cumple la regla desde el principio, y el script falla si un archivo de la lista ya la cumple.
 - El `pubspec` de `hexa_test_support` solo puede depender de `hexa_engine`, `hexa_application` y `test`. Su `lib/` no puede nombrar una variante ni una topología (RNF-02, RNF-04).
 - Todo el código de prueba compartido vive en `testing/`, fuera de `packages/`, que queda solo para producción (D-177): `testing/hexa_test_support` (dobles y Testing API) y `testing/hexa_variants_test_support` (Mothers de las variantes). El CI corre también las pruebas de `testing/*/test`. `testing/hexa_variants_test_support` solo puede depender de `hexa_engine`, `hexa_topologies`, `hexa_variants` y `hexa_test_support`, y un paquete de `testing/` que el script no conoce hace fallar el CI.
 - Los ayudantes de prueba no llegan a producción (Martin, p. 253):

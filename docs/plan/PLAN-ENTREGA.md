@@ -81,6 +81,7 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | T-12 | Operaciones de mónada en `Either` y CQS en ARQ-03 (revisión de los aspectos, D-170) |
 | T-13 | Fallos de persistencia que no llegan al `Either` (revisión de los aspectos, D-171, D-172) |
 | T-14 | Las métricas por dentro del registro (revisión de los aspectos, D-173) |
+| T-15 | Migrar las pruebas a la arquitectura de pruebas del curso: Testing API y Object Mother (D-176, D-177) |
 
 ### M0 · Preparación
 
@@ -138,6 +139,7 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | [app #166](https://github.com/DanielHaro28/hexablock-app/issues/166) | T-12 · Operaciones de mónada en Either y CQS en ARQ-03 | @DanielHaro28 | 1.5 |
 | [app #167](https://github.com/DanielHaro28/hexablock-app/issues/167) | T-13 · Fallos de persistencia que no llegan al Either | @DanielHaro28 | 2 |
 | [app #168](https://github.com/DanielHaro28/hexablock-app/issues/168) | T-14 · Las métricas por dentro del registro | @DanielHaro28 | 1 |
+| [app #174](https://github.com/DanielHaro28/hexablock-app/issues/174) | T-15 · Migrar las pruebas a la arquitectura de pruebas del curso (Testing API y Object Mother) | @DanielHaro28 | 73 |
 
 ### M2 · Las otras tres variantes
 

@@ -1319,6 +1319,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | El generador vive en el estado (RN-COM-42), así que deshacer no necesitó ningún código propio de Merge: solo componer el historial con el límite de la variante. El botón y el caso de uso de deshacer de la app (`UndoMoveUseCase`, ARQ-03) quedan para la parte de la app |
 
+### IA-136 · HM-05: ganar una vez con la ficha objetivo y perder sin deslizamientos, dominio (#53) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #53, primera parte, en un PR apilado sobre HM-04. `MergeState.targetAlreadyReached`, que `apply` marca si la ficha objetivo ya estaba antes del deslizamiento, y `evaluate`, que anuncia `Victory(canContinue: …)` solo la primera vez y después usa la derrota por defecto (RN-HM-43, 50 a 53). El objetivo se configura en `MergeConfig` (2048 por defecto) y se valida. Pruebas: E-HM-5, la derrota en un turno sobre cuadrados, la victoria con el objetivo por defecto y con otro, no volver a anunciarla, seguir jugando, deshacer la jugada ganadora y volver a ganar (D-115), y deshacer el turno siguiente sin volver a anunciarla. Documentos: D-180 y D-181 abiertas y la fila del estado de Merge en ARQ-02 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) Anunciar la victoria una sola vez sin `carryOver` (D-109 solo admite contadores): el estado guarda si la ficha objetivo ya estaba al empezar el turno, así que deshacer la jugada ganadora la vuelve a anunciar (D-115) y deshacer el turno siguiente no. Las mutaciones de las dos mitades hicieron fallar las pruebas. (2) El revisor de arquitectura marcó dos precisiones que no estaban en DECISIONES (ganar sin poder seguir cuando no queda ningún deslizamiento, y que el objetivo sea mayor que 4): se abrieron D-180 y D-181 con su recomendación en lugar de dejarlas solo en el código |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

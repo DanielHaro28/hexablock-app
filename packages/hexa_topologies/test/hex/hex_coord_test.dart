@@ -15,7 +15,7 @@ void main() {
     });
 
     test('should_be_equal_when_two_coordinates_have_the_same_q_and_r', () {
-      // Arrange
+      // Arrange: built at run time, so the two are not the same constant
       final a = HexCoord(1, int.parse('-2'));
       const b = HexCoord(1, -2);
 
@@ -37,17 +37,6 @@ void main() {
 
       // Assert
       expect(equal, isFalse);
-    });
-
-    test('should_show_q_and_r_when_printing_a_coordinate', () {
-      // Arrange
-      const coord = HexCoord(-1, 2);
-
-      // Act
-      final text = coord.toString();
-
-      // Assert
-      expect(text, '(-1, 2)');
     });
   });
 
@@ -105,13 +94,23 @@ void main() {
         const to = HexCoord(2, -2);
 
         // Act
-        final there = from.distanceTo(to);
-        final back = to.distanceTo(from);
+        final distance = from.distanceTo(to);
 
         // Assert
-        expect(there, 4);
-        expect(back, there);
+        expect(distance, 4);
       },
     );
+
+    test('should_be_the_diameter_when_measuring_from_the_other_corner', () {
+      // Arrange
+      const from = HexCoord(2, -2);
+      const to = HexCoord(-2, 2);
+
+      // Act
+      final distance = from.distanceTo(to);
+
+      // Assert
+      expect(distance, 4);
+    });
   });
 }

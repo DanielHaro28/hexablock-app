@@ -4,7 +4,7 @@
 >
 > Las rutas son las del código real, con Hexa Lines como modelo: donde esta guía dice `hexa_fill`, mira el archivo equivalente de `hexa_lines`. Unas pocas piezas ya están decididas pero llegan con su historia, y la guía lo dice en cada caso: la tarjeta del inicio (NAV-01), `EventSounds` (NAV-02) y el *codec* de la partida guardada (NAV-04).
 >
-> **Última actualización:** 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
+> **Última actualización:** 2026-11-29 (D-176: las pruebas y el Mother de una figura nueva, subtarea 8/10 de #174) · 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
 
 ![Diagrama de extensibilidad](diagrams/extensibilidad.png)
 
@@ -168,7 +168,8 @@ En ningún caso se modifica `GameEngine`, `Board` ni un caso de uso.
 |---|---|
 | `packages/hexa_topologies/lib/src/<figura>/<figura>_coord.dart` | `final class XCoord extends Coord` (igualdad por valor), como `src/hex/hex_coord.dart` |
 | `packages/hexa_topologies/lib/src/<figura>/<figura>_topology.dart` | `final class XTopology extends GridTopology<XCoord>` con constructor `const`. Declara sus ejes, direcciones y giros básicos, e implementa solo las primitivas de la figura: `cellsOf`, `neighbors` (en orden canónico), `step`, `lines`, `compareReadingOrder`, `rotateCell`, `normalizationOrigin` y `translate` (RN-COM-10 a 17). Normalizar, rotar, las orientaciones, los rayos, la colocación en un ancla (`place`, D-92) y el Visitor ya vienen escritos en `GridTopology` (D-90) |
-| `packages/hexa_topologies/test/<figura>/<figura>_topology_test.dart` | Las pruebas del anexo y, en un `group`, `checkTopologyContract(XTopology(), <tablero por defecto>)` de `hexa_test_support` (igualdad por valor, vecinas, orden de lectura, líneas y direcciones, normalizar, orientaciones y colocar) |
+| `packages/hexa_topologies/test/<figura>/<figura>_topology_test.dart` | Las pruebas del anexo y, en un `group`, `checkTopologyContract(XTopology(), <tablero por defecto>)` de `hexa_test_support` (igualdad por valor, vecinas, orden de lectura, líneas y direcciones, normalizar, orientaciones y colocar). Las operaciones de la figura son funciones puras: se prueban directo, sin Testing API (excepción de D-176, ESTRATEGIA-PRUEBAS §5.1) |
+| `packages/hexa_topologies/test/support/<figura>_mother.dart` | `XMother`: los tableros y las formas válidas de la figura en un solo lugar, con parámetros por defecto, como `hex_mother.dart`. Si otro paquete lo necesita, pasa a `testing/` (D-177) |
 | `docs/requirements/02-RN-TOPOLOGIAS.md` (anexo nuevo) | Reglas y ejemplos verificados de la figura |
 | `app/lib/frameworks/ui/board/<figura>_layout.dart` | `XLayout implements TopologyLayout<XCoord>`: dónde se dibuja cada celda y qué celda se tocó, como `hex_layout.dart` |
 | Catálogos y niveles por figura | Una entrada `"<figura>"` en `topologies` de cada `app/assets/config/<gameId>.json` (catálogos de Lines según D-20, abierta); niveles según D-28: 3 de muestra de Fit por figura nueva; los de Sort con `any` ya sirven |

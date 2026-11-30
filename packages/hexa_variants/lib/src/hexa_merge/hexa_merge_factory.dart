@@ -21,6 +21,12 @@ final class MergeConfig {
 
 /// The family of Hexa Merge (Abstract Factory, D-35, D-100): its rules, its
 /// tile source, its scoring and its sessions, for any cell shape (D-25).
+///
+/// A game is endless and has no timer, but it can undo its last move
+/// (RN-HM-80, RN-COM-60): the session carries an undo history of one turn
+/// without redo (D-33, ARQ-02 §5). The state already holds the generator,
+/// so undoing restores it too (RN-HM-80, 82); nothing is carried over
+/// (D-109).
 final class HexaMergeFactory<C extends Coord>
     implements VariantFamily<C, Tile, Slide, MergeState<C>> {
   /// The factory for [topology] with its [config].
@@ -61,15 +67,31 @@ final class HexaMergeFactory<C extends Coord>
           (throw StateError('the board has fewer than $initialTiles cells'));
       state = spawned;
     }
-    return GameSession(GameEngine(createRules(), state));
+    return _withUndo(GameEngine(createRules(), state));
   }
 
   /// The saved game, paused until the player resumes it (D-111,
-  /// RN-COM-34).
+  /// RN-COM-34), with the undo history it kept (D-107).
   @override
   GameSession<C, Tile, Slide, MergeState<C>> continueSession(
     SavedGame<MergeState<C>> saved,
-  ) => GameSession(GameEngine.paused(createRules(), saved.state));
+  ) => _withUndo(
+    GameEngine.paused(createRules(), saved.state),
+    from: saved.undo,
+  );
+
+  /// A session for [engine] that can undo only the last turn, without
+  /// redo (RN-HM-80, 81).
+  GameSession<C, Tile, Slide, MergeState<C>> _withUndo(
+    GameEngine<C, Tile, Slide, MergeState<C>> engine, {
+    UndoSnapshot<MergeState<C>>? from,
+  }) => GameSession(
+    engine,
+    undo: UndoHistory(engine, limit: undoLimit, from: from),
+  );
+
+  /// How many turns can be undone in a row (RN-HM-80).
+  static const int undoLimit = 1;
 
   /// How many tiles a game starts with (RN-HM-11).
   static const int initialTiles = 2;

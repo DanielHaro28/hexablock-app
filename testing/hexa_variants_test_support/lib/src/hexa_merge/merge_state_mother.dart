@@ -54,6 +54,13 @@ abstract final class MergeStateMother {
   /// The board "Antes" of E-HM-1: the row `r = 0` is `2 . 2 4 4`.
   static MergeState<HexCoord> exampleHm1() => row([2, null, 2, 4, 4]);
 
+  /// The board "Después" of E-HM-1, the start of E-HM-7: 4 on `(1, 0)`, 8
+  /// on `(2, 0)` and 12 points.
+  static MergeState<HexCoord> exampleHm7() => state(
+    tiles: {const HexCoord(1, 0): 4, const HexCoord(2, 0): 8},
+    score: 12,
+  );
+
   /// The board "Antes" of E-HM-3: on the line `s = 0`, 4 on `(2, −2)`, 2
   /// on `(0, 0)` and `(−1, 1)`, and 8 on `(−2, 2)`.
   static MergeState<HexCoord> exampleHm3() => state(

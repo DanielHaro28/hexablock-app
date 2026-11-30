@@ -37,6 +37,9 @@ final class HexaMergeTestApi<C extends Coord> {
   int _percentOfFours = 10;
 
   MergeState<C>? _given;
+  GameSession<C, Tile, Slide, MergeState<C>>? _session;
+  MoveResult<C, MergeState<C>>? _move;
+  MoveResult<C, MergeState<C>>? _firstMove;
 
   TurnResult<C, MergeState<C>>? _turn;
   RejectionReason? _reason;
@@ -78,6 +81,30 @@ final class HexaMergeTestApi<C extends Coord> {
     return this;
   }
 
+  /// [state] is being played: a session of the factory that continues it
+  /// and is resumed (RN-COM-34), so the engine and its undo play on it.
+  HexaMergeTestApi<C> givenTheGameIsUnderway(MergeState<C> state) {
+    _given = state;
+    final session = variant().continueSession(SavedGame(state));
+    addTearDown(session.engine.close);
+    session.engine.resume();
+    _session = session;
+    return this;
+  }
+
+  /// The engine already slid towards [direction].
+  HexaMergeTestApi<C> givenTheEngineHasSlid(Direction direction) {
+    final move = _engine.submit(Slide(direction));
+    if (move is! AcceptedMove<C, MergeState<C>>) fail('$direction: $move');
+    return this;
+  }
+
+  /// The player already undid the last slide.
+  HexaMergeTestApi<C> givenThePlayerHasUndone() {
+    _undo.undo();
+    return this;
+  }
+
   /// The configuration is read, as when the variant is registered.
   void whenTheVariantIsConfigured() {
     try {
@@ -89,7 +116,28 @@ final class HexaMergeTestApi<C extends Coord> {
 
   /// A new game starts with [seed] (RN-HM-11, RN-COM-41).
   void whenANewGameStarts({int seed = 42}) {
-    _started = _newGame(seed);
+    final session = variant().createSession(NewGameOptions(seed: seed));
+    addTearDown(session.engine.close);
+    _session = session;
+    _started = session.engine.state;
+  }
+
+  /// The engine slides towards [direction].
+  void whenTheEngineSlides(Direction direction) {
+    _move = _engine.submit(Slide(direction));
+  }
+
+  /// The player undoes the last slide (RN-HM-80).
+  void whenThePlayerUndoes() {
+    _undo.undo();
+  }
+
+  /// The engine slides towards [direction], the player undoes it and the
+  /// engine slides the same way again (RN-HM-82).
+  void whenThePlayerSlidesUndoesAndSlidesAgain(Direction direction) {
+    _firstMove = _engine.submit(Slide(direction));
+    _undo.undo();
+    _move = _engine.submit(Slide(direction));
   }
 
   /// Two new games start with the same [seed] (RN-COM-41).
@@ -231,6 +279,47 @@ final class HexaMergeTestApi<C extends Coord> {
     expect(_validMoves, [for (final direction in directions) Slide(direction)]);
   }
 
+  /// The engine's game is exactly the one given: board, score and
+  /// generator (RN-HM-80).
+  void thenTheGameIsTheGivenOne() {
+    expect(_engine.state, _game);
+  }
+
+  /// The engine's game is no longer the one given: a slide played before
+  /// the last one stays (RN-HM-80, limit 1).
+  void thenTheGameIsNotTheGivenOne() {
+    expect(_engine.state, isNot(_game));
+  }
+
+  /// Undo is available now (RN-HM-80).
+  void thenUndoIsAvailable() {
+    expect(_undo.canUndo, isTrue);
+  }
+
+  /// Undo is disabled now, and so is redo (RN-HM-81).
+  void thenUndoIsNotAvailable() {
+    expect(_undo.canUndo, isFalse);
+    expect(_undo.canRedo, isFalse);
+  }
+
+  /// The game can undo but has no timer (RN-HM-80, D-33).
+  void thenThereIsUndoButNoTimer() {
+    expect(_session?.undo, isNotNull);
+    expect(_session?.timer, isNull);
+  }
+
+  /// Both slides towards the same direction gave the same new tile on the
+  /// same cell (RN-HM-82).
+  void thenTheSameNewTileAppearedBothTimes() {
+    TileSpawned<C> spawnedBy(MoveResult<C, MergeState<C>>? move) =>
+        switch (move) {
+          AcceptedMove(:final events) =>
+            events.whereType<TileSpawned<C>>().single,
+          _ => fail('The slide was not played: $move'),
+        };
+    expect(spawnedBy(_move), spawnedBy(_firstMove));
+  }
+
   /// The game goes on.
   void thenTheGameGoesOn() {
     expect(_outcome, const Ongoing());
@@ -244,6 +333,13 @@ final class HexaMergeTestApi<C extends Coord> {
 
   MergeState<C> get _game =>
       _given ?? (throw StateError('Call givenTheGame first'));
+
+  GameEngine<C, Tile, Slide, MergeState<C>> get _engine =>
+      (_session ?? (throw StateError('Call givenTheGameIsUnderway first')))
+          .engine;
+
+  IUndoable get _undo =>
+      _session?.undo ?? (throw StateError('The game has no undo'));
 
   /// The rules as the factory wires them (RN-HM-21, 60).
   HexaMergeRules<C> get _rules => variant().createRules();
@@ -259,6 +355,12 @@ final class HexaMergeTestApi<C extends Coord> {
   /// The game after the `when…`; fails the test if the slide was rejected.
   MergeState<C> get _after {
     if (_started case final started?) return started;
+    if (_move case final move?) {
+      return switch (move) {
+        AcceptedMove(:final state) => state,
+        RejectedMove(:final reason) => fail('The slide was rejected: $reason'),
+      };
+    }
     return switch (_turn) {
       PlayedTurn(:final state) => state,
       RejectedTurn(:final reason) => fail('The slide was rejected: $reason'),

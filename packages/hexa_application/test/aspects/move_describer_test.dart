@@ -30,13 +30,14 @@ void main() {
       // Arrange
       final aspects = AspectsTestApi()
           .givenTheUseCaseAppliesTheMovesOfAGame()
+          .givenEachMoveScores(10)
           .givenTheChainIsVerbose()
           .givenTheMovesAreDescribed();
 
       // Act
       await aspects.whenThePlayerPlays(0);
 
-      // Assert: each move scores 10 points.
+      // Assert
       aspects.thenTheEndLogsTheAcceptedMoveWithTheScore(10);
     });
 

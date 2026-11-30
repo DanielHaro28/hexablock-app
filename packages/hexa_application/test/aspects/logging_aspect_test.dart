@@ -101,24 +101,6 @@ void main() {
     });
 
     test(
-      'should_log_the_fields_as_pointer_and_code_when_validation_fails_verbose',
-      () async {
-        // Arrange: '/email' is a pointer, not a secret, so it stays.
-        final aspects = AspectsTestApi()
-            .givenTheUseCaseFailsWith(
-              const ValidationFailure({'/email': 'format'}),
-            )
-            .givenTheChainIsVerbose();
-
-        // Act
-        await aspects.whenTheUseCaseRuns();
-
-        // Assert
-        aspects.thenTheFieldsOfTheFailureAreLogged(['/email: format']);
-      },
-    );
-
-    test(
       'should_log_the_describer_error_type_when_the_description_throws',
       () async {
         // Arrange
@@ -157,6 +139,24 @@ void main() {
   });
 
   group('SEC-MOB-05', () {
+    test(
+      'should_log_the_fields_as_pointer_and_code_when_validation_fails_verbose',
+      () async {
+        // Arrange: '/email' is a pointer, not a secret, so it stays.
+        final aspects = AspectsTestApi()
+            .givenTheUseCaseFailsWith(
+              const ValidationFailure({'/email': 'format'}),
+            )
+            .givenTheChainIsVerbose();
+
+        // Act
+        await aspects.whenTheUseCaseRuns();
+
+        // Assert
+        aspects.thenTheFieldsOfTheFailureAreLogged(['/email: format']);
+      },
+    );
+
     test('should_log_no_fields_when_validation_fails_not_verbose', () async {
       // Arrange: a release build logs only what the failure is.
       final aspects = AspectsTestApi().givenTheUseCaseFailsWith(

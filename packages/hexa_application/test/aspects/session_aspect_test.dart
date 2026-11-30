@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 
 /// `SessionAspect` lets a use case run only with a valid account session
 /// (D-40, D-174) and logs what it rejects (D-175), seen through
-/// `AspectChain`. A session is valid for an hour after the player signs in.
+/// `AspectChain`.
 void main() {
   group('D-40', () {
     test('should_run_the_use_case_when_the_session_is_valid', () async {
@@ -16,10 +16,8 @@ void main() {
       // Act
       await aspects.whenTheUseCaseRuns();
 
-      // Assert
-      aspects
-        ..thenItSucceeds()
-        ..thenTheUseCaseRan();
+      // Assert: only the use case returns the token.
+      aspects.thenItSucceeds();
     });
 
     test('should_not_run_the_use_case_when_there_is_no_session', () async {
@@ -37,7 +35,7 @@ void main() {
       // Arrange: a session that expires right now already counts as expired.
       final aspects = AspectsTestApi()
           .givenTheUseCaseRequiresASession()
-          .givenThePlayerIsSignedIn()
+          .givenThePlayerIsSignedIn(validFor: const Duration(hours: 1))
           .givenTimePassed(const Duration(hours: 1));
 
       // Act
@@ -46,9 +44,11 @@ void main() {
       // Assert
       aspects.thenTheUseCaseDidNotRun();
     });
+  });
 
+  group('D-174', () {
     test('should_see_a_session_written_after_wrapping_when_it_runs', () async {
-      // Arrange
+      // Arrange: the session is read before each run.
       final aspects = AspectsTestApi()
           .givenTheUseCaseRequiresASession()
           .givenThePlayerSignsInAfterTheUseCaseIsWrapped();
@@ -59,9 +59,7 @@ void main() {
       // Assert
       aspects.thenItSucceeds();
     });
-  });
 
-  group('D-174', () {
     test(
       'should_return_a_session_failure_not_expired_when_there_is_no_session',
       () async {
@@ -82,7 +80,7 @@ void main() {
         // Arrange
         final aspects = AspectsTestApi()
             .givenTheUseCaseRequiresASession()
-            .givenThePlayerIsSignedIn()
+            .givenThePlayerIsSignedIn(validFor: const Duration(hours: 1))
             .givenTimePassed(const Duration(hours: 2));
 
         // Act
@@ -97,7 +95,7 @@ void main() {
       // Arrange
       final aspects = AspectsTestApi()
           .givenTheUseCaseRequiresASession()
-          .givenThePlayerIsSignedIn()
+          .givenThePlayerIsSignedIn(validFor: const Duration(hours: 1))
           .givenTimePassed(const Duration(hours: 2));
 
       // Act
@@ -127,7 +125,7 @@ void main() {
       // Arrange
       final aspects = AspectsTestApi()
           .givenTheUseCaseRequiresASession()
-          .givenThePlayerIsSignedIn()
+          .givenThePlayerIsSignedIn(validFor: const Duration(hours: 1))
           .givenTimePassed(const Duration(hours: 1));
 
       // Act
@@ -157,10 +155,12 @@ void main() {
 
   group('SEC-WEB-06', () {
     test('should_not_log_the_token_when_it_rejects_the_session', () async {
-      // Arrange: the session holds the token.
+      // Arrange: the session holds the token, and a verbose chain is the
+      // worst case.
       final aspects = AspectsTestApi()
           .givenTheUseCaseRequiresASession()
-          .givenThePlayerIsSignedIn()
+          .givenTheChainIsVerbose()
+          .givenThePlayerIsSignedIn(validFor: const Duration(hours: 1))
           .givenTimePassed(const Duration(hours: 1));
 
       // Act

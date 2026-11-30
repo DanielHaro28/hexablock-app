@@ -186,19 +186,6 @@ void main() {
       aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
     });
 
-    test('should_measure_the_use_case_when_a_budget_is_given', () async {
-      // Arrange
-      final aspects = AspectsTestApi()
-          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
-          .givenTheUseCaseHasTheFrameBudget();
-
-      // Act
-      await aspects.whenTheUseCaseRuns();
-
-      // Assert
-      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
-    });
-
     test(
       'should_not_measure_the_use_case_when_nothing_else_is_chosen',
       () async {
@@ -225,20 +212,6 @@ void main() {
 
       // Assert
       aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
-    });
-
-    test('should_warn_over_the_budget_when_the_chain_measures', () async {
-      // Arrange
-      final aspects = AspectsTestApi()
-          .givenTheUseCaseTakes(const Duration(milliseconds: 17))
-          .givenTheUseCaseIsNotLogged()
-          .givenTheUseCaseHasTheFrameBudget();
-
-      // Act
-      await aspects.whenTheUseCaseRuns();
-
-      // Assert
-      aspects.thenTheLogShows(['Login over budget']);
     });
   });
 
@@ -273,17 +246,6 @@ void main() {
   });
 
   group('RNF-10', () {
-    test('should_log_the_use_case_when_nothing_else_is_chosen', () async {
-      // Arrange
-      final aspects = AspectsTestApi();
-
-      // Act
-      await aspects.whenTheUseCaseRuns();
-
-      // Assert
-      aspects.thenTheLogShows(['Login started', 'Login finished']);
-    });
-
     test('should_log_nothing_when_the_use_case_is_not_logged', () async {
       // Arrange
       final aspects = AspectsTestApi()

@@ -42,10 +42,12 @@ typedef _MoveResult = MoveResult<FakeCoord, FakeState>;
 ///
 /// The use case is `Login` unless a `given…` says otherwise: it signs in
 /// `player@example.test` with a password and returns a token, so a test can
-/// show that the log hides them; what it signed in is its effect. With
+/// show that the log hides them. Whether it ran is read from the sign-ins
+/// it keeps, the state of this double: an aspect that rejects a run must
+/// not call the use case (D-40, D-174). With
 /// [givenTheUseCaseAppliesTheMovesOfAGame] it is `ApplyMove`, the generic
 /// use case of every game, over a row of cells where a move puts a piece on
-/// an empty one and scores 10 points.
+/// an empty one.
 ///
 /// The `given…` that choose the use case and its aspects go before the moves
 /// the player already played. An error of the wrap is kept for
@@ -62,12 +64,6 @@ final class AspectsTestApi {
   static const _password = 'secret-1';
   static const _token = 'token-1';
   static const _signIn = (email: _email, password: _password);
-
-  /// How long a session is valid after the player signs in.
-  static const _sessionLasts = Duration(hours: 1);
-
-  /// The points of each move of the game.
-  static const _pointsPerMove = 10;
 
   final _logger = FakeLogger();
   final _metrics = FakeMetrics();
@@ -94,6 +90,7 @@ final class AspectsTestApi {
   bool _alreadyWrapped = false;
   bool _playsAGame = false;
   bool _movesDescribed = false;
+  int _pointsPerMove = 0;
 
   // The moves the player played before the `when…`, in order.
   final _played = <int>[];
@@ -102,7 +99,7 @@ final class AspectsTestApi {
   InMemorySessionStore? _store;
   _SignInUseCase? _useCase;
   FakeMove? _move;
-  String? _boardBefore;
+  Either<AppFailure, _MoveResult>? _moveResult;
   Either<AppFailure, Object?>? _result;
   Object? _error;
   bool _errorExpected = false;
@@ -160,6 +157,12 @@ final class AspectsTestApi {
   /// The use case only runs with a valid account session (D-40).
   AspectsTestApi givenTheUseCaseRequiresASession() {
     _beforeTheMoves('givenTheUseCaseRequiresASession');
+    if (_playsAGame) {
+      throw StateError(
+        'givenTheUseCaseRequiresASession: playing never needs a session '
+        '(D-40)',
+      );
+    }
     _requiresSession = true;
     return this;
   }
@@ -176,17 +179,22 @@ final class AspectsTestApi {
     return this;
   }
 
-  /// The player is signed in, with a session that is valid for an hour from
-  /// now.
-  AspectsTestApi givenThePlayerIsSignedIn() {
-    _signedIn('givenThePlayerIsSignedIn');
+  /// The player is signed in, with a session that is valid for [validFor]
+  /// from now.
+  AspectsTestApi givenThePlayerIsSignedIn({
+    Duration validFor = const Duration(hours: 1),
+  }) {
+    _signedIn('givenThePlayerIsSignedIn', validFor);
     return this;
   }
 
-  /// The player signs in, with a session valid for an hour from now, only
-  /// once the use case is wrapped: the session must be read when it runs.
-  AspectsTestApi givenThePlayerSignsInAfterTheUseCaseIsWrapped() {
-    _signedIn('givenThePlayerSignsInAfterTheUseCaseIsWrapped');
+  /// The player signs in, with a session valid for [validFor] from now,
+  /// only once the use case is wrapped: the session must be read when it
+  /// runs (D-174).
+  AspectsTestApi givenThePlayerSignsInAfterTheUseCaseIsWrapped({
+    Duration validFor = const Duration(hours: 1),
+  }) {
+    _signedIn('givenThePlayerSignsInAfterTheUseCaseIsWrapped', validFor);
     _onlySignIn('givenThePlayerSignsInAfterTheUseCaseIsWrapped');
     _signsInLater = true;
     return this;
@@ -252,7 +260,8 @@ final class AspectsTestApi {
         _takes != Duration.zero ||
         _described ||
         _alreadyWrapped ||
-        _signsInLater) {
+        _signsInLater ||
+        _requiresSession) {
       throw StateError(
         'givenTheUseCaseAppliesTheMovesOfAGame: the game use case does what '
         'the game says, not what a given… chose',
@@ -269,6 +278,14 @@ final class AspectsTestApi {
     _onlyTheGame('givenTheMovesAreDescribed');
     _onlyLogged('givenTheMovesAreDescribed');
     _movesDescribed = true;
+    return this;
+  }
+
+  /// Each move of the game scores [points].
+  AspectsTestApi givenEachMoveScores(int points) {
+    _beforeTheMoves('givenEachMoveScores');
+    _onlyTheGame('givenEachMoveScores');
+    _pointsPerMove = points;
     return this;
   }
 
@@ -319,8 +336,8 @@ final class AspectsTestApi {
           _movesDescribed ? MoveDescriber(game) : null,
         );
         final move = _move = _on(cell);
-        _boardBefore = '${game.engine.state.board.contents}';
-        _result = await applyMove.execute(move);
+        final result = _moveResult = await applyMove.execute(move);
+        _result = result;
       });
 
   /// The use case returned the token: it ran and succeeded.
@@ -333,11 +350,6 @@ final class AspectsTestApi {
   void thenItFailsWith(AppFailure failure) {
     _expectNoError();
     expect(_theResult, Left<AppFailure, Object?>(failure));
-  }
-
-  /// The use case did its work, once.
-  void thenTheUseCaseRan() {
-    expect(_theUseCase.signedIn, [_signIn]);
   }
 
   /// The use case did not do its work (D-40).
@@ -449,24 +461,40 @@ final class AspectsTestApi {
     expect(_entry('finished').data, {'ms': isA<int>(), 'token': Redactor.mask});
   }
 
-  /// No line of the log shows the e-mail, the password or the token
-  /// (SEC-WEB-06).
+  /// Something was logged, and no line of it shows the e-mail, the
+  /// password or the token (SEC-WEB-06).
   void thenNoSecretIsLogged() {
     final logged = [
       for (final entry in _logger.entries) '${entry.message} ${entry.data}',
     ];
-    for (final secret in [_email, _password, _token]) {
-      expect(logged, everyElement(isNot(contains(secret))), reason: secret);
-    }
+    expect(logged, isNotEmpty);
+    expect(
+      logged,
+      everyElement(
+        allOf(
+          isNot(contains(_email)),
+          isNot(contains(_password)),
+          isNot(contains(_token)),
+        ),
+      ),
+    );
   }
 
   /// The start of the move was logged with the move, as its own text, and
-  /// the board before it, as the text of its occupied cells (D-40).
+  /// the board before it: the cells the player had played, and not the one
+  /// of the move (D-40).
   void thenTheStartLogsTheMoveAndTheBoardBeforeIt() {
-    expect(_entry('started').data, {
-      'move': '${_move ?? fail('No when… played a move')}',
-      'board': _boardBefore,
-    });
+    final move = _move ?? fail('No when… played a move');
+    final data = _entry('started').data;
+    expect(data.keys, unorderedEquals(['move', 'board']));
+    expect(data['move'], '$move');
+    expect(
+      data['board'],
+      allOf([
+        for (final cell in _played) contains('${_on(cell).cell}'),
+        isNot(contains('${move.cell}')),
+      ]),
+    );
   }
 
   /// The end of the accepted move was logged with its outcome, the board
@@ -602,7 +630,7 @@ final class AspectsTestApi {
     }
   }
 
-  void _signedIn(String name) {
+  void _signedIn(String name, Duration validFor) {
     _beforeTheMoves(name);
     if (!_hasSessionStore) {
       throw StateError('$name: the chain has no session store');
@@ -612,7 +640,7 @@ final class AspectsTestApi {
     }
     _session = Session(
       accessToken: _token,
-      expiresAt: _clock.now().add(_sessionLasts),
+      expiresAt: _clock.now().add(validFor),
     );
   }
 
@@ -682,13 +710,16 @@ final class AspectsTestApi {
 
   Session get _theSession => _session ?? fail('The player never signed in');
 
-  AcceptedMove<FakeCoord, FakeState> get _accepted => switch (_theResult) {
-    Right(value: final AcceptedMove<FakeCoord, FakeState> accepted) => accepted,
+  Either<AppFailure, _MoveResult> get _theMoveResult =>
+      _moveResult ?? fail('No when… played a move');
+
+  AcceptedMove<FakeCoord, FakeState> get _accepted => switch (_theMoveResult) {
+    Right(value: AcceptedMove() && final accepted) => accepted,
     final other => fail('The move was not accepted: $other'),
   };
 
-  RejectedMove<FakeCoord, FakeState> get _rejected => switch (_theResult) {
-    Right(value: final RejectedMove<FakeCoord, FakeState> rejected) => rejected,
+  RejectedMove<FakeCoord, FakeState> get _rejected => switch (_theMoveResult) {
+    Right(value: RejectedMove() && final rejected) => rejected,
     final other => fail('The move was not rejected: $other'),
   };
 
@@ -723,7 +754,8 @@ final class AspectsTestApi {
 }
 
 /// A sign-in that takes [takes] on [_clock] and then returns [returns], or
-/// throws [throws]. What it signed in is its effect.
+/// throws [throws]. It keeps what it signed in, so a test can tell whether
+/// it ran.
 final class _SignInUseCase implements ICommandService<_SignIn, String> {
   _SignInUseCase(
     this._clock, {

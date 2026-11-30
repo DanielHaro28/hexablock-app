@@ -81,12 +81,16 @@ final class HexaMergeTestApi<C extends Coord> {
     expect(_turn?.state, same(_given));
   }
 
-  /// The generator and the score are those before the turn: a slide draws
-  /// nothing and, without scoring, scores nothing.
-  void thenTheGeneratorAndTheScoreAreKept() {
+  /// The generator and the seed are those before the turn: a slide draws
+  /// nothing.
+  void thenTheGeneratorIsKept() {
     expect(_after.random, _game.random);
     expect(_after.seed, _game.seed);
-    expect(_after.score, _game.score);
+  }
+
+  /// The score is [score] (RN-HM-60, 61).
+  void thenTheScoreIs(int score) {
+    expect(_after.score, score);
   }
 
   /// The turn published exactly [events], in order (RN-HM §11).
@@ -117,7 +121,8 @@ final class HexaMergeTestApi<C extends Coord> {
   MergeState<C> get _game =>
       _given ?? (throw StateError('Call givenTheGame first'));
 
-  HexaMergeRules<C> get _rules => HexaMergeRules<C>();
+  /// The rules with the scoring of RN-HM-60.
+  HexaMergeRules<C> get _rules => HexaMergeRules<C>(MergeScoring<C>());
 
   /// The game after the `when…`; fails the test if the slide was rejected.
   MergeState<C> get _after => switch (_turn) {

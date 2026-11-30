@@ -39,14 +39,15 @@ abstract final class MergeStateMother {
   }) => _on(const FakeTopology(), squares, tiles: tiles, score: score);
 
   /// The row `r = 0` with [values] from west to east, `null` for an empty
-  /// cell (E-HM-2), and every other cell empty.
-  static MergeState<HexCoord> row(List<int?> values) {
+  /// cell (E-HM-2), every other cell empty and [score].
+  static MergeState<HexCoord> row(List<int?> values, {int score = 0}) {
     assert(values.length == 5, 'the row r = 0 has 5 cells');
     return state(
       tiles: {
         for (final (index, value) in values.indexed)
           if (value != null) HexCoord(index - 2, 0): value,
       },
+      score: score,
     );
   }
 

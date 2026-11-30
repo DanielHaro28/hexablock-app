@@ -71,7 +71,7 @@ void main() {
       game.whenThePlayerSlides(HexTopology.east);
 
       // Assert
-      game.thenTheGeneratorAndTheScoreAreKept();
+      game.thenTheGeneratorIsKept();
     });
   });
 

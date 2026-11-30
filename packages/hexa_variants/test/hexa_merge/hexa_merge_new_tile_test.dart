@@ -200,4 +200,22 @@ void main() {
       game.thenTheConfigurationIsRejected();
     });
   });
+
+  group('RN-HM-11', () {
+    test(
+      'should_reject_the_configuration_when_the_board_has_no_room_for_2_tiles',
+      () {
+        // Arrange: a board of a single cell
+        final game = HexaMergeTestApi.onSquares().givenTheBoard(
+          ShapeSpec(FakeTopology.rectangle, [1, 1]),
+        );
+
+        // Act
+        game.whenTheVariantIsConfigured();
+
+        // Assert
+        game.thenTheConfigurationIsRejected();
+      },
+    );
+  });
 }

@@ -1,38 +1,39 @@
-import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
-import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_profile_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_progress_repository.dart';
 
+import '../../support/persistence_test_api.dart';
+
+/// `DriftProfileRepository` keeps the profiles of the device (ARQ-04 §2).
+/// The database creates the guest when it is created, dated
+/// [ProgressMother.now] by its clock.
 void main() {
-  late AppDatabase db;
-  late DriftProfileRepository repository;
-  late FakeClock clock;
-
-  setUp(() {
-    clock = FakeClock(startDate: DateTime.utc(2026, 11, 25, 10));
-    db = AppDatabase(NativeDatabase.memory(), clock: clock);
-    repository = DriftProfileRepository(db);
-  });
-
-  tearDown(() async => db.close());
+  final guest = ProfileMother.guest(at: ProgressMother.now);
+  final account = ProfileMother.account(at: ProgressMother.now);
+  const linesHex = GameKey('hexa-lines', 'hex');
+  const fitHex = GameKey('hexa-fit', 'hex');
 
   group('RN-COM-81', () {
     test('should_seed_guest_as_active_when_database_is_created', () async {
-      // Arrange & Act
-      final active = await repository.active();
-      final guest = await repository.guest();
+      // Arrange
+      final persistence = PersistenceTestApi();
+
+      // Act
+      await persistence.whenTheActiveProfileIsRead();
 
       // Assert
-      expect(active.id, ProfileId.guest);
-      expect(active.kind, ProfileKind.guest);
-      expect(active.isGuest, isTrue);
-      expect(active.displayName, isNull);
-      expect(active.createdAt, clock.now());
-      expect(guest, active);
+      persistence.thenTheProfileReadIs(guest);
+    });
+
+    test('should_return_guest_when_no_profile_is_active', () async {
+      // Arrange
+      final persistence = PersistenceTestApi().givenNoProfileIsActive();
+
+      // Act
+      await persistence.whenTheActiveProfileIsRead();
+
+      // Assert
+      persistence.thenTheProfileReadIs(guest);
     });
   });
 
@@ -41,116 +42,78 @@ void main() {
       'should_switch_active_profile_and_keep_guest_when_account_is_activated',
       () async {
         // Arrange
-        final account = Profile(
-          id: const ProfileId('user-1'),
-          kind: ProfileKind.account,
-          displayName: 'Ana',
-          createdAt: DateTime.utc(2026, 11, 25, 11),
-        );
+        final persistence = PersistenceTestApi();
 
         // Act
-        await repository.activate(account);
-        final active = await repository.active();
-        final guest = await repository.guest();
+        await persistence.whenTheProfileIsActivated(account);
 
         // Assert
-        expect(active, account);
-        expect(guest.id, ProfileId.guest);
+        await persistence.thenTheActiveProfileIs(account);
+        await persistence.thenTheGuestIs(guest);
       },
     );
 
     test('should_keep_stored_account_when_switching_back_to_guest', () async {
       // Arrange
-      final account = Profile(
-        id: const ProfileId('user-1'),
-        kind: ProfileKind.account,
-        displayName: 'Ana',
-        createdAt: DateTime.utc(2026, 11, 25, 11),
-      );
-      await repository.activate(account);
-      final guest = await repository.guest();
+      final persistence = PersistenceTestApi().givenTheActiveProfileIs(account);
 
       // Act
-      await repository.activate(guest);
-      final activeNow = await repository.active();
-      final rows = await db.select(db.profiles).get();
+      await persistence.whenTheGuestIsActivatedAgain();
 
       // Assert
-      expect(activeNow, guest);
-      expect(rows, hasLength(2));
-      expect(
-        rows.where((row) => row.id == account.id.value).single.isActive,
-        isFalse,
-      );
+      await persistence.thenTheActiveProfileIs(guest);
+      await persistence.thenTheDeviceKeepsTheProfiles([
+        ProfileId.guest,
+        account.id,
+      ]);
     });
 
     test(
       'should_update_display_name_when_activating_existing_account',
       () async {
         // Arrange
-        final original = Profile(
-          id: const ProfileId('user-1'),
-          kind: ProfileKind.account,
-          displayName: 'Ana',
-          createdAt: DateTime.utc(2026, 11, 25, 11),
-        );
-        final renamed = Profile(
-          id: const ProfileId('user-1'),
-          kind: ProfileKind.account,
+        final renamed = ProfileMother.account(
           displayName: 'Ana Maria',
-          createdAt: DateTime.utc(2026, 11, 25, 11),
+          at: ProgressMother.now,
         );
-        await repository.activate(original);
+        final persistence = PersistenceTestApi().givenTheActiveProfileIs(
+          account,
+        );
 
         // Act
-        await repository.activate(renamed);
+        await persistence.whenTheProfileIsActivated(renamed);
 
         // Assert
-        expect(await repository.active(), renamed);
-        expect(await db.select(db.profiles).get(), hasLength(2));
+        await persistence.thenTheActiveProfileIs(renamed);
+        await persistence.thenTheDeviceKeepsTheProfiles([
+          ProfileId.guest,
+          account.id,
+        ]);
       },
     );
 
     test(
       'should_keep_creation_date_and_kind_when_activating_existing_account',
       () async {
-        // Arrange
-        final original = Profile(
-          id: const ProfileId('user-1'),
-          kind: ProfileKind.account,
-          displayName: 'Ana',
-          createdAt: DateTime.utc(2026, 11, 25, 11),
-        );
+        // Arrange: the same id, signed in again with another kind and date.
+        // A profile is a value object, so it is built directly (D-176).
         final signedInAgain = Profile(
-          id: const ProfileId('user-1'),
+          id: account.id,
           kind: ProfileKind.guest,
-          displayName: 'Ana',
+          displayName: account.displayName,
           createdAt: DateTime.utc(2026, 12, 1, 8),
         );
-        await repository.activate(original);
+        final persistence = PersistenceTestApi().givenTheActiveProfileIs(
+          account,
+        );
 
         // Act
-        await repository.activate(signedInAgain);
+        await persistence.whenTheProfileIsActivated(signedInAgain);
 
         // Assert
-        expect(await repository.active(), original);
+        await persistence.thenTheActiveProfileIs(account);
       },
     );
-  });
-
-  group('RN-COM-81', () {
-    test('should_return_guest_when_no_profile_is_active', () async {
-      // Arrange
-      await db
-          .update(db.profiles)
-          .write(const ProfilesCompanion(isActive: Value(false)));
-
-      // Act
-      final active = await repository.active();
-
-      // Assert
-      expect(active, await repository.guest());
-    });
   });
 
   group('D-39', () {
@@ -158,22 +121,13 @@ void main() {
       'should_throw_persistence_exception_when_two_profiles_are_active',
       () async {
         // Arrange
-        await db
-            .into(db.profiles)
-            .insert(
-              ProfilesCompanion.insert(
-                id: 'user-1',
-                kind: ProfileKind.account.name,
-                isActive: const Value(true),
-                createdAt: 0,
-              ),
-            );
+        final persistence = PersistenceTestApi().givenTwoProfilesAreActive();
 
-        // Act & Assert
-        await expectLater(
-          repository.active(),
-          throwsA(isA<PersistenceException>()),
-        );
+        // Act
+        await persistence.whenTheActiveProfileIsRead();
+
+        // Assert
+        persistence.thenItFailsWithAPersistenceException();
       },
     );
 
@@ -181,17 +135,27 @@ void main() {
       'should_throw_persistence_exception_when_stored_kind_is_unknown',
       () async {
         // Arrange
-        await (db.update(db.profiles)
-              ..where((row) => row.id.equals(ProfileId.guest.value)))
-            .write(const ProfilesCompanion(kind: Value('robot')));
+        final persistence = PersistenceTestApi()
+            .givenTheGuestHasAnUnknownKind();
 
-        // Act & Assert
-        await expectLater(
-          repository.guest(),
-          throwsA(isA<PersistenceException>()),
-        );
+        // Act
+        await persistence.whenTheGuestIsRead();
+
+        // Assert
+        persistence.thenItFailsWithAPersistenceException();
       },
     );
+
+    test('should_throw_persistence_exception_when_database_fails', () async {
+      // Arrange
+      final persistence = PersistenceTestApi().givenTheDatabaseIsBroken();
+
+      // Act
+      await persistence.whenTheActiveProfileIsRead();
+
+      // Assert
+      persistence.thenItFailsWithAPersistenceException();
+    });
   });
 
   group('RNF-35', () {
@@ -199,52 +163,24 @@ void main() {
       'should_preserve_profile_progress_when_reactivating_existing_profile',
       () async {
         // Arrange
-        final account = Profile(
-          id: const ProfileId('user-1'),
-          kind: ProfileKind.account,
-          displayName: 'Ana',
-          createdAt: DateTime.utc(2026, 11, 25, 11),
-        );
-        const linesGame = GameKey('hexa-lines', 'hex');
-        const fitGame = GameKey('hexa-fit', 'hex');
-        final progress = DriftProgressRepository(db);
-        final record = HighScoreProgress(420, clock.now());
-        final levels = LevelsProgress({
-          'fit-hex-001': LevelAttempt(
-            moves: 3,
-            stars: 3,
-            timeMs: 12000,
-            achievedAt: clock.now(),
-          ),
+        final record = ProgressMother.record(score: 420);
+        final levels = ProgressMother.levels({
+          'fit-hex-001': ProgressMother.attempt(stars: 3, timeMs: 12000),
         });
-        await repository.activate(account);
-        await progress.save(account.id, linesGame, record);
-        await progress.save(account.id, fitGame, levels);
-        await repository.activate(await repository.guest());
+        final persistence = PersistenceTestApi()
+            .givenTheActiveProfileIs(account)
+            .givenTheProgressWasSaved(account.id, linesHex, record)
+            .givenTheProgressWasSaved(account.id, fitHex, levels)
+            .givenTheGuestIsActiveAgain();
 
-        // Act: reactivating the account must upsert without triggering CASCADE.
-        await repository.activate(account);
+        // Act: reactivating the account must upsert without triggering
+        // CASCADE.
+        await persistence.whenTheProfileIsActivated(account);
 
         // Assert
-        expect(await progress.load(account.id, linesGame), record);
-        expect(await progress.load(account.id, fitGame), levels);
+        await persistence.thenTheStoredProgressIs(account.id, linesHex, record);
+        await persistence.thenTheStoredProgressIs(account.id, fitHex, levels);
       },
     );
-  });
-
-  group('D-39', () {
-    test('should_throw_persistence_exception_when_database_fails', () async {
-      // Arrange
-      await db.customStatement('DROP TABLE level_results');
-      await db.customStatement('DROP TABLE records');
-      await db.customStatement('DROP TABLE saved_games');
-      await db.customStatement('DROP TABLE profiles');
-
-      // Act & Assert
-      await expectLater(
-        repository.active(),
-        throwsA(isA<PersistenceException>()),
-      );
-    });
   });
 }

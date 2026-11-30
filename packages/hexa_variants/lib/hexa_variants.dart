@@ -10,3 +10,7 @@ export 'src/hexa_lines/lines_piece.dart';
 export 'src/hexa_lines/lines_piece_source.dart';
 export 'src/hexa_lines/lines_scoring.dart';
 export 'src/hexa_lines/lines_state.dart';
+export 'src/hexa_merge/hexa_merge_rules.dart';
+export 'src/hexa_merge/merge_state.dart';
+export 'src/hexa_merge/slide_merge_resolver.dart';
+export 'src/hexa_merge/tile.dart';

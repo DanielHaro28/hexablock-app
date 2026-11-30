@@ -1,4 +1,5 @@
-"""The shared documents and the contract must be identical in both repos (D-23, D-72).
+"""The shared documents and the contract must be identical in both repos (D-23, D-72), and the API's copy of
+the levels bundled in the app must be identical to the app's (D-61).
 
 Usage: python3 -I check_shared.py <hexablock-app root> <hexablock-api root>
 
@@ -17,6 +18,8 @@ SHARED = [
     "docs/ai/APPROVED-TOOLS.md",
 ]
 CONTRACT_DIR = "docs/contracts"
+# (folder in hexablock-app, folder in hexablock-api): the API publishes this copy when it is deployed (D-61).
+COPIED_DIRS = [("app/assets/levels", "prisma/seed/levels")]
 
 
 def main(app, api):
@@ -25,18 +28,26 @@ def main(app, api):
     for root in (app, api):
         base = root / CONTRACT_DIR
         files += [str(p.relative_to(root)) for p in base.rglob("*") if p.is_file()]
+    pairs = [(app / rel, api / rel, rel) for rel in sorted(set(files))]
+    for app_dir, api_dir in COPIED_DIRS:
+        names = set()
+        for base in (app / app_dir, api / api_dir):
+            if base.is_dir():
+                names |= {p.relative_to(base).as_posix() for p in base.rglob("*") if p.is_file()}
+        if not names:
+            names = {"."}  # neither folder exists: report it instead of passing silently
+        pairs += [(app / app_dir / n, api / api_dir / n, f"{api_dir}/{n}") for n in sorted(names)]
     errors = []
-    for rel in sorted(set(files)):
-        a, b = app / rel, api / rel
-        if not a.exists() or not b.exists():
-            errors.append(f"missing in {'hexablock-app' if not a.exists() else 'hexablock-api'}: {rel}")
+    for a, b, rel in pairs:
+        if not a.exists() or not b.exists() or not a.is_file() or not b.is_file():
+            errors.append(f"missing in {'hexablock-app' if not a.is_file() else 'hexablock-api'}: {rel}")
         elif a.read_bytes() != b.read_bytes():
             errors.append(f"differs: {rel}")
     for e in errors:
         print(e)
     if errors:
         return 1
-    print(f"OK: {len(set(files))} shared files identical")
+    print(f"OK: {len(pairs)} shared files identical")
     return 0
 
 

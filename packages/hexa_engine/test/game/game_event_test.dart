@@ -24,33 +24,40 @@ void main() {
   });
 
   group('D-94', () {
-    test('should_have_equal_hash_codes_when_two_events_are_equal', () {
-      // Arrange: built at run time, so they are not the same constant.
-      final score = [10].single;
-      final pairs = <(GameEvent<FakeCoord>, GameEvent<FakeCoord>)>[
-        (
-          PhaseChanged<FakeCoord>(playing, [resolving].single),
-          const PhaseChanged<FakeCoord>(playing, resolving),
-        ),
-        (
-          ScoreChanged<FakeCoord>(0, score),
-          const ScoreChanged<FakeCoord>(0, 10),
-        ),
-        (
-          MoveRejected<FakeCoord>([const InvalidMove()].single),
-          const MoveRejected<FakeCoord>(InvalidMove()),
-        ),
-      ];
+    // Each event is built at run time, so it is not the same constant.
+    final equalPairs =
+        <String, (GameEvent<FakeCoord> Function(), GameEvent<FakeCoord>)>{
+          'phase_changed': (
+            () => PhaseChanged<FakeCoord>(playing, [resolving].single),
+            const PhaseChanged<FakeCoord>(playing, resolving),
+          ),
+          'score_changed': (
+            () => ScoreChanged<FakeCoord>(0, [10].single),
+            const ScoreChanged<FakeCoord>(0, 10),
+          ),
+          'move_rejected': (
+            () => MoveRejected<FakeCoord>([const InvalidMove()].single),
+            const MoveRejected<FakeCoord>(InvalidMove()),
+          ),
+        };
+    for (final MapEntry(key: name, value: (build, constant))
+        in equalPairs.entries) {
+      test(
+        'should_have_equal_hash_codes_when_two_${name}_events_are_equal',
+        () {
+          // Arrange
+          final built = build();
 
-      // Act
-      final mismatches = [
-        for (final (built, constant) in pairs)
-          if (built != constant || built.hashCode != constant.hashCode) built,
-      ];
+          // Act
+          final equal = built == constant;
+          final sameHash = built.hashCode == constant.hashCode;
 
-      // Assert
-      expect(mismatches, isEmpty);
-    });
+          // Assert
+          expect(equal, isTrue);
+          expect(sameHash, isTrue);
+        },
+      );
+    }
 
     test('should_differ_when_an_event_field_differs', () {
       // Arrange

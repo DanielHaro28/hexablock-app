@@ -33,9 +33,10 @@ import 'package:hexablock_app/frameworks/persistence/drift_unit_of_work.dart';
 /// The `when…` builds the database, runs what the `given…` left for it, in
 /// order, and then does its action. A `given…` that the database refuses
 /// fails the test, since the device would not be the one the test
-/// describes. The [PersistenceException] of the `when…` is kept for
-/// [thenItFailsWithAPersistenceException]; if no `then…` expected it, the
-/// test fails when it ends. The database is closed when the test ends.
+/// describes. The `AppException` of the `when…` is kept for
+/// [thenItFailsWithAPersistenceException] or [thenTheErrorComesThrough]; if
+/// no `then…` expected it, the test fails when it ends. The database is
+/// closed when the test ends.
 final class PersistenceTestApi {
   /// The clock of the database, which dates the guest it creates: it starts
   /// at [ProgressMother.now].
@@ -156,6 +157,17 @@ final class PersistenceTestApi {
     () async => _savedGames.scheduleSave(_guestGame(game), SavedGame(state)),
   );
 
+  /// The account [profile] saved [state] as its game of [game].
+  PersistenceTestApi givenTheAccountSavedAGame(
+    ProfileId profile,
+    GameKey game,
+    String state,
+  ) => _step(
+    'givenTheAccountSavedAGame',
+    () async =>
+        _savedGames.scheduleSave(SavedGameKey(profile, game), SavedGame(state)),
+  );
+
   /// The saved game of [game] was deleted, as when the game ends
   /// (RN-COM-35).
   PersistenceTestApi givenTheGameWasDeleted(GameKey game) => _step(
@@ -243,15 +255,17 @@ final class PersistenceTestApi {
   });
 
   /// A unit of work saves [progress] of the guest for [game] and then
-  /// throws a [PersistenceException], as a failed write does (D-158).
+  /// throws [error]: by default a [PersistenceException], as a failed write
+  /// does (D-158).
   Future<void> whenAUnitSavesThenThrows(
     GameKey game,
-    VariantProgress progress,
-  ) => _when(
+    VariantProgress progress, {
+    AppException error = const PersistenceException(),
+  }) => _when(
     'whenAUnitSavesThenThrows',
     () => _theUnitOfWork.run<void>(() async {
       await _theProgress.save(ProfileId.guest, game, progress);
-      throw const PersistenceException();
+      throw error;
     }),
   );
 
@@ -418,6 +432,13 @@ final class PersistenceTestApi {
     expect(_error, isA<PersistenceException>());
   }
 
+  /// The `when…` failed with the very [error] it threw: an `AppException`
+  /// goes through the database unchanged (D-39).
+  void thenTheErrorComesThrough(AppException error) {
+    _errorExpected = true;
+    expect(_error, same(error));
+  }
+
   /// Builds the database, runs the steps of the `given…`, then does
   /// [action]; [onAFile], on a database file instead of in memory.
   Future<void> _when(
@@ -439,7 +460,7 @@ final class PersistenceTestApi {
     }
     try {
       await action();
-    } on PersistenceException catch (error) {
+    } on AppException catch (error) {
       _error = error;
     }
   }

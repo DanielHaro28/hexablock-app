@@ -81,6 +81,28 @@ void main() {
     );
   });
 
+  group('D-39', () {
+    test(
+      'should_let_an_app_exception_through_when_the_unit_throws_it',
+      () async {
+        // Arrange: only a technical error of the database becomes a
+        // PersistenceException.
+        const error = NetworkException();
+        final persistence = PersistenceTestApi();
+
+        // Act
+        await persistence.whenAUnitSavesThenThrows(
+          linesHex,
+          ProgressMother.record(score: 300),
+          error: error,
+        );
+
+        // Assert
+        persistence.thenTheErrorComesThrough(error);
+      },
+    );
+  });
+
   group('D-171', () {
     test(
       'should_keep_nothing_when_the_unit_returns_a_left_after_a_write',

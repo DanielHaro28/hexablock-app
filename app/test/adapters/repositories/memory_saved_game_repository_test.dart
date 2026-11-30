@@ -29,13 +29,32 @@ void main() {
           .givenTheGameWasSaved(lines, 'lines')
           .givenTheGameWasSaved(merge, 'merge');
 
-      // Act
-      await persistence.whenTheGameIsLoaded(merge);
+      // Act: the game saved first, so the last one saved cannot pass for it.
+      await persistence.whenTheGameIsLoaded(lines);
 
       // Assert
-      persistence.thenTheLoadedGameIs('merge');
+      persistence.thenTheLoadedGameIs('lines');
       await persistence.thenTheGuestHasASavedGame(exists: true);
     });
+
+    test(
+      'should_find_no_saved_game_when_only_another_profile_has_one',
+      () async {
+        // Arrange
+        final persistence = PersistenceTestApi().givenTheAccountSavedAGame(
+          const ProfileId('user-1'),
+          lines,
+          'lines',
+        );
+
+        // Act
+        await persistence.whenTheGameIsLoaded(lines);
+
+        // Assert
+        persistence.thenTheLoadedGameIs(null);
+        await persistence.thenTheGuestHasASavedGame(exists: false);
+      },
+    );
   });
 
   group('RN-COM-35', () {

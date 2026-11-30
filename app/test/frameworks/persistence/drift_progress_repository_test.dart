@@ -267,6 +267,38 @@ void main() {
       },
     );
 
+    test(
+      'should_increment_the_revision_of_a_level_when_its_attempt_changes',
+      () async {
+        // Arrange: level 1 was saved and sent.
+        final persistence = PersistenceTestApi()
+            .givenTheProgressWasSaved(
+              ProfileId.guest,
+              fitHex,
+              ProgressMother.levels({
+                'fit-hex-001': ProgressMother.attempt(moves: 4, stars: 2),
+              }),
+            )
+            .givenTheLevelWasSynced('fit-hex-001');
+
+        // Act: a better attempt at level 1.
+        await persistence.whenTheProgressIsSaved(
+          ProfileId.guest,
+          fitHex,
+          ProgressMother.levels({
+            'fit-hex-001': ProgressMother.attempt(stars: 3, at: later),
+          }),
+        );
+
+        // Assert
+        await persistence.thenTheLevelIsAtRevision(
+          'fit-hex-001',
+          2,
+          pending: true,
+        );
+      },
+    );
+
     test('should_mark_a_new_level_pending_when_saving_levels', () async {
       // Arrange: level 1 was saved and sent.
       final firstAttempt = ProgressMother.attempt(

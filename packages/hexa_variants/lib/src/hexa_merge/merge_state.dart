@@ -8,9 +8,11 @@ import 'tile.dart';
 /// The generator is part of the state (RN-COM-42), so undoing a turn
 /// brings it back with the board and the score (RN-HM-80), and [seed] is
 /// the one the game started with (RN-COM-45). [targetAlreadyReached] says
-/// whether the victory was already announced, so it is announced only once
-/// (RN-HM-51); undoing the winning move brings back a state where it is
-/// false, so playing it again announces the victory again (D-115).
+/// whether the target tile was already on the board when the last turn
+/// started, so its victory was announced at the end of an earlier turn and
+/// is not announced again (RN-HM-51). Right after the winning turn it is
+/// still false. Undoing the winning move brings back the state before it,
+/// so playing it again announces the victory again (D-115).
 final class MergeState<C extends Coord>
     implements GameState<C, Tile>, IRandomSeeded {
   /// A state with [board], the generator [random], the [seed] the game

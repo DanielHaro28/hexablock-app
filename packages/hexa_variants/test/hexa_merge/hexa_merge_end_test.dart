@@ -164,7 +164,7 @@ void main() {
         // Act
         game.whenThePlayerKeepsPlaying();
 
-        // Assert: with the score kept
+        // Assert
         game
           ..thenThePlayerIsPlaying()
           ..thenUndoIsAvailable();
@@ -200,6 +200,25 @@ void main() {
 
       // Assert
       game.thenTheVictoryIsAnnounced();
+    });
+  });
+
+  group('RN-HM-51', () {
+    test('should_not_announce_the_victory_again_when_the_turn_after_it_is_undone_and_replayed', () {
+      // Arrange: won, kept playing, slid once more and undid that slide,
+      // which brings back the 2048 on the board
+      final game = HexaMergeTestApi.onHexagons()
+          .givenTheGameIsUnderway(MergeStateMother.aboutToWin())
+          .givenTheEngineHasSlid(HexTopology.east)
+          .givenThePlayerKeptPlaying()
+          .givenTheEngineHasSlid(HexTopology.west)
+          .givenThePlayerHasUndone();
+
+      // Act
+      game.whenTheEngineSlides(HexTopology.west);
+
+      // Assert
+      game.thenThePlayerIsPlaying();
     });
   });
 

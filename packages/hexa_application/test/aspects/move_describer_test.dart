@@ -1,64 +1,61 @@
-import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
+/// `MoveDescriber` puts the board in the development log (D-40; the board
+/// dump of section 3.5 of the assignment). It is seen where it shows: in the
+/// log of `ApplyMove` when the chain is verbose. The move, the board and the
+/// events are logged as their own text, so the tests compare with the text
+/// of the same objects and not with a format of theirs.
 void main() {
-  const a = FakeCoord(0, 0);
-
-  GameSession<FakeCoord, FakeCell, FakeMove, FakeState> sessionOf() {
-    final session = FakeVariantFamily(rules: () => FakeRules(pointsPerTurn: 10))
-        .createSession(NewGameOptions(seed: 1));
-    addTearDown(session.engine.close);
-    return session;
-  }
-
   group('D-40', () {
-    test('should_describe_the_move_and_the_board_before_it_is_played', () {
+    test(
+      'should_describe_the_move_and_the_board_before_it_is_played',
+      () async {
+        // Arrange
+        final aspects = AspectsTestApi()
+            .givenTheUseCaseAppliesTheMovesOfAGame()
+            .givenTheChainIsVerbose()
+            .givenTheMovesAreDescribed()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await aspects.whenThePlayerPlays(1);
+
+        // Assert
+        aspects.thenTheStartLogsTheMoveAndTheBoardBeforeIt();
+      },
+    );
+
+    test('should_describe_the_board_events_and_score_when_accepted', () async {
       // Arrange
-      final session = sessionOf()..engine.submit(const FakeMove(a));
-      final describer = MoveDescriber(session);
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseAppliesTheMovesOfAGame()
+          .givenEachMoveScores(10)
+          .givenTheChainIsVerbose()
+          .givenTheMovesAreDescribed();
 
       // Act
-      final described = describer.command(const FakeMove(FakeCoord(1, 0)));
+      await aspects.whenThePlayerPlays(0);
 
       // Assert
-      expect(described, {
-        'move': 'FakeMove((1, 0), x)',
-        'board': '{(0, 0): FakeCell(x)}',
-      });
+      aspects.thenTheEndLogsTheAcceptedMoveWithTheScore(10);
     });
 
-    test('should_describe_the_board_events_and_score_when_accepted', () {
+    test('should_describe_the_reason_when_the_move_is_rejected', () async {
       // Arrange
-      final session = sessionOf();
-      final describer = MoveDescriber(session);
-      final result = session.engine.submit(const FakeMove(a));
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseAppliesTheMovesOfAGame()
+          .givenTheChainIsVerbose()
+          .givenTheMovesAreDescribed()
+          .givenThePlayerPlayed(0);
 
       // Act
-      final described = describer.result(result);
+      await aspects.whenThePlayerPlays(0);
 
       // Assert
-      expect(described['outcome'], 'accepted Ongoing()');
-      expect(described['board'], '{(0, 0): FakeCell(x)}');
-      expect(described['score'], 10);
-      expect(described['events'], contains('FakeEvent(resolve)'));
-    });
-
-    test('should_describe_the_reason_when_the_move_is_rejected', () {
-      // Arrange
-      final session = sessionOf()..engine.submit(const FakeMove(a));
-      final describer = MoveDescriber(session);
-      final result = session.engine.submit(const FakeMove(a));
-
-      // Act
-      final described = describer.result(result);
-
-      // Assert
-      expect(described, {
-        'outcome': 'rejected',
-        'reason': 'CellOccupied((0, 0))',
-      });
+      aspects
+        ..thenTheMoveIsRejected()
+        ..thenTheEndLogsTheReasonOfTheRejection();
     });
   });
 }

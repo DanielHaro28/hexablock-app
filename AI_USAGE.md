@@ -1286,6 +1286,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-179) |
 | Lecciones | (1) La tabla de ARQ-02 ponía la fusión en `resolve`, pero `resolve` no recibe el movimiento: seguirla obligaba a guardar la dirección en el estado. Se dejó en `apply` y se abrió D-179 en lugar de decidirlo solo. (2) El revisor de arquitectura notó que el esbozo de ARQ-02 leía `mergePoints` en la ficha que se fusiona (`value * 2`) y el código en la ficha producida (`value`): las dos dan RN-HM-60, pero mezclarlas duplica o parte el puntaje, así que se alineó el esbozo antes de HM-02. (3) Dart no admite mapas `const` con claves que redefinen `==` (`HexCoord`), así que los tableros de las pruebas son mapas sin `const`. (4) La máquina no tenía el SDK: se instaló Flutter 3.50.0, la versión que fija el CI |
 
+### IA-133 · HM-02: fusionar fichas iguales y el puntaje (#50) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #50, en un PR apilado sobre la parte 1 de HM-01 (D-137). `MergeScoring` (RN-HM-60, 61, D-98): cada fusión suma el valor de la ficha producida, leído con `mergePoints`; las reglas la reciben inyectada (D-100). Pruebas: E-HM-2 (tres filas, con sus puntos), los puntos de E-HM-1 y E-HM-3 y RN-HM-60; la Testing API pasó a armar las reglas con la puntuación |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | La regla de una fusión por ficha (RN-HM-42) ya la cumplía el algoritmo de HM-01, porque recorre cada línea una sola vez desde el frente; aquí se prueba con E-HM-2. El esbozo de ARQ-02 se había alineado antes, así que la puntuación lee `mergePoints` en la ficha producida sin duplicar ni partir el puntaje |
+
+### IA-134 · HM-03: la ficha nueva y la fábrica de una partida nueva (#51) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #51, en un PR apilado sobre HM-02. `TileSpawned`, `RandomTileSource` (90 % de 2 y 10 % de 4, D-13) y `spawnTile` (primero la celda y después el valor, con el mismo generador, RN-HM-21), `afterResolve` de las reglas, y `HexaMergeFactory` con `MergeConfig` (tablero, probabilidad de un 4): partida nueva con 2 fichas (RN-HM-11) y continuada en pausa (D-111). Pruebas: E-HM-6 (las dos fichas exactas de la semilla 12345), RN-HM-11, 20 a 22 y 61, la configuración y el contrato de la fábrica (`checkVariantFamilyContract`, D-116). La Testing API deja fuera la ficha nueva al comparar los ejemplos de deslizamiento, como dice §13 de las reglas |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) Con la ficha nueva en `afterResolve`, las pruebas de HM-01 que comparaban el tablero entero habrían fallado: los ejemplos de deslizamiento no la incluyen (RN-HM §13), así que la Testing API la separa en lugar de buscar una semilla que la ponga lejos. (2) El revisor de arquitectura pidió validar en el constructor que el tablero tenga lugar para las dos fichas iniciales, en vez de fallar tarde con un `StateError` |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

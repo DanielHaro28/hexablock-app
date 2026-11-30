@@ -6,8 +6,9 @@
 /// its rules, `GameUseCasesTestApi` for the game use cases,
 /// `ProgressTestApi` for reading and saving the progress,
 /// `UnitOfWorkTestApi` for a unit whose work returns an `Either`,
-/// `UndoTestApi` for undo and redo, `TimerTestApi` for the active time and
-/// `SessionTestApi` for a game session and what it saves. They are, with
+/// `UndoTestApi` for undo and redo, `TimerTestApi` for the active time,
+/// `SessionTestApi` for a game session and what it saves and
+/// `AspectsTestApi` for a use case wrapped with its aspects. They are, with
 /// each package's `test/support/`, where a test builds a use case, a
 /// `GameCubit` or a `GameEngine`; the doubles that start a game
 /// (`StubStartGame`, `FakeVariantFamily`) build one too. The Object Mothers
@@ -29,6 +30,7 @@
 /// Only ever a `dev_dependency`.
 library;
 
+export 'src/api/aspects_test_api.dart';
 export 'src/api/game_engine_test_api.dart';
 export 'src/api/game_use_cases_test_api.dart';
 export 'src/api/progress_test_api.dart';

@@ -12,7 +12,8 @@ import 'package:hexa_engine/hexa_engine.dart';
 ///
 /// The board must have no holes along a line, like every board shape of
 /// RN-TOP-12 (the default of RN-HM-10): a hole would be skipped, not
-/// treated as a border.
+/// treated as a border. A Merge board with holes would need a rule of its
+/// own first, which the team decides.
 final class SlideMergeResolver<C extends Coord, T extends Mergeable<T>> {
   /// The resolver; it holds no state.
   const SlideMergeResolver();

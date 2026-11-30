@@ -216,7 +216,9 @@ void main() {
         });
       },
     );
+  });
 
+  group('RN-HM-52', () {
     test('should_go_on_when_the_slide_leaves_a_move', () {
       // Arrange
       final game = HexaMergeTestApi.onHexagons().givenTheGame(

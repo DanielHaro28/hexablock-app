@@ -10,6 +10,12 @@ import 'tile.dart';
 /// equal ones (`apply`, RN-HM-40 to 42). A slide that changes nothing is
 /// not a move (RN-HM-31). The end of the game is the default `evaluate`: a
 /// defeat when no direction changes the board (RN-HM-52).
+///
+/// Sliding and merging is one step, not `apply` and then `resolve`:
+/// `resolve` does not get the move, so it would need the direction stored
+/// in the state (D-179, open). A turn slides the board in `rejectionOf`,
+/// again in `apply` and up to once per direction in `evaluate`; on the
+/// boards of RN-TOP-12 that is a few dozen cells, so nothing is cached.
 final class HexaMergeRules<C extends Coord>
     extends GameRules<C, Tile, Slide, MergeState<C>> {
   /// The rules of Hexa Merge.

@@ -91,6 +91,46 @@ abstract final class MergeStateMother {
     },
   );
 
+  /// The row `r = 0` with two 1024 against the east border: sliding east
+  /// produces the 2048 of RN-HM-50.
+  static MergeState<HexCoord> aboutToWin() =>
+      row([null, null, null, 1024, 1024]);
+
+  /// A 2048 already on the board, whose victory was announced: the player
+  /// kept playing (RN-HM-51).
+  static MergeState<HexCoord> alreadyWon() =>
+      state(tiles: {const HexCoord(2, 0): 2048, const HexCoord(-2, 0): 2});
+
+  /// The 4 × 4 board of squares, full with 2 and 4 alternating like a
+  /// chessboard, so no two neighbors are equal, except the top row, which
+  /// is `4 2 4 .`. Sliding it east leaves `. 4 2 4`, and a new 2 on the
+  /// corner fills the last cell: no slide is left (RN-HM-52).
+  static MergeState<FakeCoord> oneSlideFromDefeat() => onSquares(
+    tiles: {
+      for (var y = 0; y < 4; y++)
+        for (var x = 0; x < 4; x++)
+          if (y > 0) FakeCoord(x, y): (x + y).isEven ? 2 : 4,
+      const FakeCoord(0, 0): 4,
+      const FakeCoord(1, 0): 2,
+      const FakeCoord(2, 0): 4,
+    },
+  );
+
+  /// The 4 × 4 board of squares of [oneSlideFromDefeat], but full and with
+  /// the top row `4 4 2 4`: sliding it east fuses an 8 and leaves
+  /// `. 8 2 4`, and a new 2 on the corner fills the last cell without
+  /// equal neighbors (RN-HM-43).
+  static MergeState<FakeCoord> oneSlideFromDefeatWithAnEight() => onSquares(
+    tiles: {
+      for (var y = 1; y < 4; y++)
+        for (var x = 0; x < 4; x++) FakeCoord(x, y): (x + y).isEven ? 2 : 4,
+      const FakeCoord(0, 0): 4,
+      const FakeCoord(1, 0): 4,
+      const FakeCoord(2, 0): 2,
+      const FakeCoord(3, 0): 4,
+    },
+  );
+
   static MergeState<C> _on<C extends Coord>(
     GridTopology<C> topology,
     ShapeSpec shape, {

@@ -35,6 +35,7 @@ final class HexaMergeTestApi<C extends Coord> {
   final GridTopology<C> _topology;
   ShapeSpec _board;
   int _percentOfFours = 10;
+  int _target = 2048;
 
   MergeState<C>? _given;
   GameSession<C, Tile, Slide, MergeState<C>>? _session;
@@ -52,7 +53,11 @@ final class HexaMergeTestApi<C extends Coord> {
   /// checked on.
   HexaMergeFactory<C> variant() => HexaMergeFactory(
     _topology,
-    MergeConfig(board: _board, percentOfFours: _percentOfFours),
+    MergeConfig(
+      board: _board,
+      percentOfFours: _percentOfFours,
+      target: _target,
+    ),
   );
 
   /// The configuration gives the board [shape] instead of that of
@@ -66,6 +71,19 @@ final class HexaMergeTestApi<C extends Coord> {
   /// (RN-HM-21, RNF-11).
   HexaMergeTestApi<C> givenTheChanceOfAFour(int percent) {
     _percentOfFours = percent;
+    return this;
+  }
+
+  /// The configuration gives the target tile [value] instead of 2048
+  /// (RN-HM-50, RNF-11).
+  HexaMergeTestApi<C> givenTheTarget(int value) {
+    _target = value;
+    return this;
+  }
+
+  /// The player won and chose to keep playing (RN-HM-51).
+  HexaMergeTestApi<C> givenThePlayerKeptPlaying() {
+    _engine.continuePlaying();
     return this;
   }
 
@@ -130,6 +148,11 @@ final class HexaMergeTestApi<C extends Coord> {
   /// The player undoes the last slide (RN-HM-80).
   void whenThePlayerUndoes() {
     _undo.undo();
+  }
+
+  /// The player chooses to keep playing after the victory (RN-HM-51).
+  void whenThePlayerKeepsPlaying() {
+    _engine.continuePlaying();
   }
 
   /// The engine slides towards [direction], the player undoes it and the
@@ -320,6 +343,37 @@ final class HexaMergeTestApi<C extends Coord> {
     expect(spawnedBy(_move), spawnedBy(_firstMove));
   }
 
+  /// The player won and may keep playing (RN-HM-50, 51).
+  void thenTheGameIsWonAndCanGoOn() {
+    expect(_outcome, const Victory(canContinue: true));
+  }
+
+  /// The player won, but no slide is left to keep playing.
+  void thenTheGameIsWonWithoutGoingOn() {
+    expect(_outcome, const Victory());
+  }
+
+  /// The game is lost: no direction changes the board (RN-HM-52).
+  void thenTheGameIsLost() {
+    expect(_outcome, const Defeat());
+  }
+
+  /// The engine announced the victory: it waits for the player to keep
+  /// playing or start anew (RN-HM-51).
+  void thenTheVictoryIsAnnounced() {
+    expect(_engine.phase, const VictoryPhase(canContinue: true));
+  }
+
+  /// The engine is playing again.
+  void thenThePlayerIsPlaying() {
+    expect(_engine.phase, const PlayingPhase());
+  }
+
+  /// The engine is in the game over phase (RN-HM-52).
+  void thenTheGameIsOver() {
+    expect(_engine.phase, const GameOverPhase());
+  }
+
   /// The game goes on.
   void thenTheGameGoesOn() {
     expect(_outcome, const Ongoing());
@@ -375,8 +429,9 @@ final class HexaMergeTestApi<C extends Coord> {
     _ => fail('No turn was played'),
   };
 
-  GameOutcome get _outcome => switch (_turn) {
-    PlayedTurn(:final outcome) => outcome,
+  GameOutcome get _outcome => switch ((_turn, _move)) {
+    (PlayedTurn(:final outcome), _) => outcome,
+    (_, AcceptedMove(:final outcome)) => outcome,
     _ => fail('No turn was played'),
   };
 }

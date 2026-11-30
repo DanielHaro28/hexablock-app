@@ -7,11 +7,15 @@ import 'tile.dart';
 ///
 /// The generator is part of the state (RN-COM-42), so undoing a turn
 /// brings it back with the board and the score (RN-HM-80), and [seed] is
-/// the one the game started with (RN-COM-45).
+/// the one the game started with (RN-COM-45). [targetAlreadyReached] says
+/// whether the victory was already announced, so it is announced only once
+/// (RN-HM-51); undoing the winning move brings back a state where it is
+/// false, so playing it again announces the victory again (D-115).
 final class MergeState<C extends Coord>
     implements GameState<C, Tile>, IRandomSeeded {
   /// A state with [board], the generator [random], the [seed] the game
-  /// started with and [score].
+  /// started with, [score] and whether the target tile was
+  /// [targetAlreadyReached].
   ///
   /// Throws an [ArgumentError] if [score] is negative (RN-COM-50).
   MergeState({
@@ -19,6 +23,7 @@ final class MergeState<C extends Coord>
     required this.random,
     required this.seed,
     this.score = 0,
+    this.targetAlreadyReached = false,
   }) {
     if (score < 0) {
       throw ArgumentError.value(score, 'score', 'must not be negative');
@@ -37,16 +42,23 @@ final class MergeState<C extends Coord>
   @override
   final int score;
 
+  /// Whether the target tile was already on the board when the last turn
+  /// started: its victory was announced at the end of an earlier turn
+  /// (RN-HM-51).
+  final bool targetAlreadyReached;
+
   /// This state with the given changes.
   MergeState<C> copyWith({
     Board<C, Tile>? board,
     Xorshift32? random,
     int? score,
+    bool? targetAlreadyReached,
   }) => MergeState(
     board: board ?? this.board,
     random: random ?? this.random,
     seed: seed,
     score: score ?? this.score,
+    targetAlreadyReached: targetAlreadyReached ?? this.targetAlreadyReached,
   );
 
   @override
@@ -55,13 +67,17 @@ final class MergeState<C extends Coord>
       other.board == board &&
       other.random == random &&
       other.seed == seed &&
-      other.score == score;
+      other.score == score &&
+      other.targetAlreadyReached == targetAlreadyReached;
 
   @override
-  int get hashCode => Object.hash(board, random, seed, score);
+  int get hashCode =>
+      Object.hash(board, random, seed, score, targetAlreadyReached);
 
   @override
-  String toString() => 'MergeState(score: $score, seed: $seed, $board)';
+  String toString() =>
+      'MergeState(score: $score, seed: $seed, '
+      'targetAlreadyReached: $targetAlreadyReached, $board)';
 }
 
 /// The only Hexa Merge move: slide every tile towards [direction], one of

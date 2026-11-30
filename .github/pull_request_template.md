@@ -19,6 +19,11 @@
 - [ ] `AI_USAGE.md` updated if AI was used in this PR.
 - [ ] Docs updated if behavior or rules changed (`docs/requirements/`, traceability).
 
+## Real hours
+
+<!-- Optional (D-169): hours you spent on this PR, counting the AI session and the test review, as a number such as 3.5. tool/hours_report.dart adds them up per Issue. -->
+- Real hours:
+
 ## Sensitive changes
 
 - [ ] This PR changes agent or CI configuration (`CLAUDE.md`, `.claude/`, `.github/workflows/`) or security docs → I told the team.

@@ -2,218 +2,229 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-typedef _Engine = GameEngine<FakeCoord, FakeCell, FakeMove, FakeState>;
-
 void main() {
-  const topology = FakeTopology();
-  const a = FakeCoord(0, 0);
-  const b = FakeCoord(1, 0);
-  const c = FakeCoord(2, 0);
   const playing = PlayingPhase();
   const resolving = ResolvingPhase();
   const paused = PausedPhase();
 
-  /// An empty 3 × 1 board: (0,0) (1,0) (2,0).
-  FakeState empty3x1() =>
-      FakeState(Board.of(topology, ShapeSpec('rectangle', const [3, 1])));
-
-  /// An engine over [rules] that is closed when the test ends.
-  _Engine engineWith(FakeRules rules, [FakeState? initial]) {
-    final engine = GameEngine(rules, initial ?? empty3x1());
-    addTearDown(engine.close);
-    return engine;
-  }
-
-  /// Every event [engine] publishes synchronously, from now on.
-  List<GameEvent<FakeCoord>> recordSync(_Engine engine) {
-    final events = <GameEvent<FakeCoord>>[];
-    final subscription = engine.syncEvents.listen(events.add);
-    addTearDown(subscription.cancel);
-    return events;
-  }
-
   group('RN-COM-20', () {
-    test('should_start_playing_with_the_initial_state_when_created', () {
+    test('should_start_playing_with_the_initial_state_when_created', () async {
       // Arrange
-      final initial = empty3x1();
+      final engine = GameEngineTestApi();
 
       // Act
-      final engine = engineWith(FakeRules(), initial);
+      await engine.whenTheEngineIsCreated();
 
       // Assert
-      expect(identical(engine.state, initial), isTrue);
-      expect(engine.phase, playing);
+      engine
+        ..thenTheStateIsTheStartingOne()
+        ..thenThePhaseIs(playing);
     });
 
-    test('should_return_and_keep_the_new_state_when_the_move_is_valid', () {
-      // Arrange
-      final engine = engineWith(FakeRules(pointsPerTurn: 10));
+    test(
+      'should_return_and_keep_the_new_state_when_the_move_is_valid',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenEveryTurnScores(10);
 
-      // Act
-      final result = engine.submit(const FakeMove(a));
+        // Act
+        await engine.whenThePlayerPlays(0);
 
-      // Assert
-      final accepted = result as AcceptedMove<FakeCoord, FakeState>;
-      expect(accepted.state.board.cell(a), const FakeCell('x'));
-      expect(accepted.state.score, 10);
-      expect(accepted.outcome, const Ongoing());
-      expect(identical(engine.state, accepted.state), isTrue);
-    });
+        // Assert
+        engine
+          ..thenTheMoveIsAccepted()
+          ..thenTheCellIsTaken(0)
+          ..thenTheScoreIs(10)
+          ..thenTheOutcomeIs(const Ongoing())
+          ..thenTheStateIsTheOneTheMoveLeft();
+      },
+    );
   });
 
   group('RN-COM-21', () {
-    test('should_keep_the_state_and_phase_when_the_rules_reject_the_move', () {
+    test(
+      'should_keep_the_state_and_phase_when_the_rules_reject_the_move',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi()
+            .givenEveryTurnScores(10)
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await engine.whenThePlayerPlays(0);
+
+        // Assert
+        engine
+          ..thenTheMoveIsRejectedBecauseTheCellIsTaken(0)
+          ..thenTheStateIsUnchanged()
+          ..thenTheScoreIs(10)
+          ..thenThePhaseIs(playing);
+      },
+    );
+
+    test(
+      'should_publish_only_move_rejected_when_the_rules_reject_it',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenThePlayerPlayed(0);
+
+        // Act
+        await engine.whenThePlayerPlays(0);
+
+        // Assert
+        engine
+          ..thenTheOnlyEventOfThePlayIsThatTheCellIsTaken(0)
+          ..thenTheListenersGotTheEventsOfThePlayBeforeItReturned();
+      },
+    );
+
+    test('should_commit_nothing_when_the_rules_reject_the_move', () async {
       // Arrange
-      final engine = engineWith(FakeRules(pointsPerTurn: 10));
-      engine.submit(const FakeMove(a));
-      final before = engine.state;
+      final engine = GameEngineTestApi().givenThePlayerPlayed(0);
 
       // Act
-      final result = engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect(result, isA<RejectedMove<FakeCoord, FakeState>>());
-      expect(identical(engine.state, before), isTrue);
-      expect(engine.state.score, 10);
-      expect(engine.phase, playing);
+      engine.thenNothingWasCommitted();
     });
 
-    test('should_publish_only_move_rejected_when_the_rules_reject_it', () {
+    test('should_commit_nothing_when_the_phase_refuses_the_move', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      engine.submit(const FakeMove(a));
-      final published = recordSync(engine);
+      final engine = GameEngineTestApi().givenThePlayerPaused();
 
       // Act
-      final result = engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      const expected = [MoveRejected<FakeCoord>(CellOccupied(a))];
-      expect(result.events, expected);
-      expect(published, expected);
+      engine.thenNothingWasCommitted();
     });
   });
 
   group('D-95', () {
-    test('should_return_the_reason_of_the_rules_when_they_reject_the_move', () {
+    test(
+      'should_return_the_reason_of_the_rules_when_they_reject_the_move',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenThePlayerPlayed(0);
+
+        // Act
+        await engine.whenThePlayerPlays(0);
+
+        // Assert
+        engine.thenTheMoveIsRejectedBecauseTheCellIsTaken(0);
+      },
+    );
+
+    test('should_give_the_generic_reason_when_the_rules_use_it', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      engine.submit(const FakeMove(a));
+      final engine = GameEngineTestApi();
 
       // Act
-      final result = engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlaysOffTheBoard();
 
       // Assert
-      expect((result as RejectedMove).reason, const CellOccupied(a));
-    });
-
-    test('should_give_the_generic_reason_when_the_rules_use_it', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-
-      // Act
-      final result = engine.submit(const FakeMove(FakeCoord(9, 9)));
-
-      // Assert
-      expect((result as RejectedMove).reason, const InvalidMove());
+      engine.thenTheMoveIsRejectedBecause(const InvalidMove());
     });
   });
 
   group('RN-COM-24', () {
-    test('should_reject_with_not_accepting_moves_when_paused', () {
+    test('should_reject_with_not_accepting_moves_when_paused', () async {
       // Arrange
-      final engine = engineWith(FakeRules())..pause();
-      final before = engine.state;
+      final engine = GameEngineTestApi().givenThePlayerPaused();
 
       // Act
-      final result = engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect((result as RejectedMove).reason, isA<NotAcceptingMoves>());
-      expect(identical(engine.state, before), isTrue);
-      expect(engine.phase, paused);
+      engine
+        ..thenTheMoveIsRejectedBecauseTheGameIsNotAcceptingMoves()
+        ..thenTheStateIsUnchanged()
+        ..thenThePhaseIs(paused);
     });
 
-    test('should_reject_with_not_accepting_moves_when_the_game_is_lost', () {
+    test(
+      'should_reject_with_not_accepting_moves_when_the_game_is_lost',
+      () async {
+        // Arrange: a full board is a defeat
+        final engine = GameEngineTestApi()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerPlayed(1)
+            .givenThePlayerPlayed(2);
+
+        // Act
+        await engine.whenThePlayerPlays(0);
+
+        // Assert
+        engine
+          ..thenThePhaseIs(const GameOverPhase())
+          ..thenTheMoveIsRejectedBecauseTheGameIsNotAcceptingMoves();
+      },
+    );
+
+    test(
+      'should_reject_with_not_accepting_moves_when_the_game_is_won',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi()
+            .givenEveryMoveWins()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await engine.whenThePlayerPlays(1);
+
+        // Assert
+        engine
+          ..thenThePhaseIs(const VictoryPhase(canContinue: false))
+          ..thenTheMoveIsRejectedBecauseTheGameIsNotAcceptingMoves();
+      },
+    );
+
+    test('should_reject_a_move_when_it_is_submitted_while_resolving', () async {
       // Arrange
-      final engine = engineWith(FakeRules())
-        ..submit(const FakeMove(a))
-        ..submit(const FakeMove(b))
-        ..submit(const FakeMove(c));
-
-      // Act
-      final result = engine.submit(const FakeMove(a));
-
-      // Assert
-      expect(engine.phase, const GameOverPhase());
-      expect((result as RejectedMove).reason, isA<NotAcceptingMoves>());
-    });
-
-    test('should_reject_with_not_accepting_moves_when_the_game_is_won', () {
-      // Arrange
-      final engine = engineWith(FakeRules(victoryWhen: (_) => true))
-        ..submit(const FakeMove(a));
-
-      // Act
-      final result = engine.submit(const FakeMove(b));
-
-      // Assert
-      expect(engine.phase, const VictoryPhase(canContinue: false));
-      expect((result as RejectedMove).reason, isA<NotAcceptingMoves>());
-    });
-
-    test('should_reject_a_move_when_it_is_submitted_while_resolving', () {
-      // Arrange
-      late final _Engine engine;
-      final nested = <MoveResult<FakeCoord, FakeState>>[];
-      final phases = <GamePhase>[];
-      engine = engineWith(
-        FakeRules(
-          onApply: () {
-            phases.add(engine.phase);
-            nested.add(engine.submit(const FakeMove(b)));
-          },
-        ),
+      final engine = GameEngineTestApi().givenTheRulesTryToPlayWhileResolving(
+        1,
       );
 
       // Act
-      final outer = engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect(phases, [resolving]);
-      expect((nested.single as RejectedMove).reason, isA<NotAcceptingMoves>());
-      expect(outer, isA<AcceptedMove<FakeCoord, FakeState>>());
-      expect(engine.state.board.cell(b), isNull);
+      engine
+        ..thenTheMoveTriedWhileResolvingWasRejected()
+        ..thenTheMoveIsAccepted()
+        ..thenTheCellIsEmpty(1);
     });
 
-    test('should_publish_move_rejected_when_the_phase_refuses_the_move', () {
-      // Arrange
-      final engine = engineWith(FakeRules())..pause();
-      final published = recordSync(engine);
+    test(
+      'should_publish_move_rejected_when_the_phase_refuses_the_move',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenThePlayerPaused();
 
-      // Act
-      final result = engine.submit(const FakeMove(a));
+        // Act
+        await engine.whenThePlayerPlays(0);
 
-      // Assert
-      expect(result.events, hasLength(1));
-      final event = result.events.single as MoveRejected<FakeCoord>;
-      expect(event.reason, isA<NotAcceptingMoves>());
-      expect(published, result.events);
-    });
+        // Assert
+        engine
+          ..thenTheOnlyEventOfThePlayIsTheRefusal()
+          ..thenTheListenersGotTheEventsOfThePlayBeforeItReturned();
+      },
+    );
   });
 
   group('RN-COM-25', () {
     test(
       'should_list_phase_rule_score_and_phase_events_when_the_turn_is_played',
-      () {
+      () async {
         // Arrange
-        final engine = engineWith(FakeRules(pointsPerTurn: 10));
+        final engine = GameEngineTestApi().givenEveryTurnScores(10);
 
         // Act
-        final result = engine.submit(const FakeMove(a));
+        await engine.whenThePlayerPlays(0);
 
         // Assert (D-94)
-        expect(result.events, const [
+        engine.thenTheEventsOfThePlayAre(const [
           PhaseChanged<FakeCoord>(playing, resolving),
           FakeEvent('apply'),
           FakeEvent('resolve'),
@@ -224,439 +235,478 @@ void main() {
       },
     );
 
-    test('should_leave_out_score_changed_when_the_score_stays_the_same', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
+    test(
+      'should_leave_out_score_changed_when_the_score_stays_the_same',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
 
-      // Act
-      final result = engine.submit(const FakeMove(a));
+        // Act
+        await engine.whenThePlayerPlays(0);
 
-      // Assert
-      expect(result.events.whereType<ScoreChanged<FakeCoord>>(), isEmpty);
-    });
+        // Assert
+        engine.thenNoEventOfThePlayChangesTheScore();
+      },
+    );
 
-    test('should_end_with_the_phase_the_turn_led_to_when_the_game_ends', () {
-      // Arrange
-      final engine = engineWith(
-        FakeRules(victoryWhen: (_) => true, canContinue: true),
-      );
+    test(
+      'should_end_with_the_phase_the_turn_led_to_when_the_game_ends',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenEveryMoveWins(
+          canKeepPlaying: true,
+        );
 
-      // Act
-      final result = engine.submit(const FakeMove(a));
+        // Act
+        await engine.whenThePlayerPlays(0);
 
-      // Assert
-      expect(
-        result.events.last,
-        const PhaseChanged<FakeCoord>(
-          resolving,
-          VictoryPhase(canContinue: true),
-        ),
-      );
-    });
+        // Assert
+        engine.thenTheLastEventOfThePlayIs(
+          const PhaseChanged<FakeCoord>(
+            resolving,
+            VictoryPhase(canContinue: true),
+          ),
+        );
+      },
+    );
 
-    test('should_not_allow_changing_the_events_when_reading_the_result', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-      final result = engine.submit(const FakeMove(a));
+    test(
+      'should_not_allow_changing_the_events_when_reading_the_result',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
 
-      // Act
-      void change() => result.events.add(const FakeEvent('x'));
+        // Act
+        await engine.whenThePlayerPlays(0);
 
-      // Assert
-      expect(change, throwsUnsupportedError);
-    });
+        // Assert
+        engine.thenTheEventsOfThePlayCannotBeChanged();
+      },
+    );
   });
 
   group('D-32', () {
-    test('should_notify_sync_listeners_when_submit_has_not_returned_yet', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-      final published = recordSync(engine);
+    test(
+      'should_notify_sync_listeners_when_submit_has_not_returned_yet',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
 
-      // Act
-      final result = engine.submit(const FakeMove(a));
+        // Act
+        await engine.whenThePlayerPlays(0);
 
-      // Assert
-      expect(published, result.events);
-    });
+        // Assert
+        engine.thenTheListenersGotTheEventsOfThePlayBeforeItReturned();
+      },
+    );
 
     test('should_notify_async_listeners_when_submit_has_returned', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      final published = <GameEvent<FakeCoord>>[];
-      final subscription = engine.events.listen(published.add);
-      addTearDown(subscription.cancel);
+      final engine = GameEngineTestApi();
 
       // Act
-      final result = engine.submit(const FakeMove(a));
-      final whenReturned = List.of(published);
-      await pumpEventQueue();
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect(whenReturned, isEmpty);
-      expect(published, result.events);
+      engine.thenTheLaterListenersGotTheEventsOfThePlayAfterItReturned();
     });
 
-    test('should_throw_when_a_sync_listener_submits_a_move', () {
+    test('should_throw_when_a_sync_listener_submits_a_move', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      final errors = <Object>[];
-      final subscription = engine.syncEvents.listen((_) {
-        try {
-          engine.submit(const FakeMove(b));
-        } on StateError catch (error) {
-          errors.add(error);
-        }
-      });
-      addTearDown(subscription.cancel);
+      final engine = GameEngineTestApi().givenAListenerThatPlays(1);
 
       // Act
-      engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect(errors, isNotEmpty);
-      expect(engine.state.board.cell(b), isNull);
-    });
-
-    test('should_throw_when_a_sync_listener_changes_the_phase', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-      final errors = <Object>[];
-      final subscription = engine.syncEvents.listen((_) {
-        try {
-          engine.pause();
-        } on StateError catch (error) {
-          errors.add(error);
-        }
-      });
-      addTearDown(subscription.cancel);
-
-      // Act
-      engine.submit(const FakeMove(a));
-
-      // Assert
-      expect(errors, isNotEmpty);
-      expect(engine.phase, playing);
-    });
-  });
-
-  group('RN-COM-31', () {
-    test('should_pause_and_publish_the_change_when_playing', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-      final published = recordSync(engine);
-
-      // Act
-      engine.pause();
-
-      // Assert
-      expect(engine.phase, paused);
-      expect(published, const [PhaseChanged<FakeCoord>(playing, paused)]);
-    });
-
-    test('should_play_again_when_resumed_after_a_pause', () {
-      // Arrange
-      final engine = engineWith(FakeRules())..pause();
-      final published = recordSync(engine);
-
-      // Act
-      engine.resume();
-      final result = engine.submit(const FakeMove(a));
-
-      // Assert
-      expect(published.first, const PhaseChanged<FakeCoord>(paused, playing));
-      expect(result, isA<AcceptedMove<FakeCoord, FakeState>>());
-    });
-
-    test('should_go_to_game_over_when_the_turn_is_a_defeat', () {
-      // Arrange
-      final engine = engineWith(FakeRules())
-        ..submit(const FakeMove(a))
-        ..submit(const FakeMove(b));
-
-      // Act
-      final result = engine.submit(const FakeMove(c));
-
-      // Assert
-      expect((result as AcceptedMove).outcome, const Defeat());
-      expect(engine.phase, const GameOverPhase());
-    });
-
-    test('should_keep_playing_after_a_victory_when_the_rules_allow_it', () {
-      // Arrange
-      final engine = engineWith(
-        FakeRules(
-          victoryWhen: (s) => s.board.cell(a) != null,
-          canContinue: true,
-        ),
-      )..submit(const FakeMove(a));
-      final published = recordSync(engine);
-
-      // Act
-      engine.continuePlaying();
-      final result = engine.submit(const FakeMove(b));
-
-      // Assert
-      expect(
-        published.first,
-        const PhaseChanged<FakeCoord>(VictoryPhase(canContinue: true), playing),
-      );
-      expect(result, isA<AcceptedMove<FakeCoord, FakeState>>());
-    });
-
-    test('should_stay_in_victory_when_continuing_is_not_allowed', () {
-      // Arrange
-      final engine = engineWith(FakeRules(victoryWhen: (_) => true))
-        ..submit(const FakeMove(a));
-      final published = recordSync(engine);
-
-      // Act
-      engine.continuePlaying();
-
-      // Assert
-      expect(engine.phase, const VictoryPhase(canContinue: false));
-      expect(published, isEmpty);
-    });
-
-    test('should_publish_nothing_when_pause_or_resume_change_nothing', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-      final published = recordSync(engine);
-
-      // Act
       engine
-        ..resume()
-        ..continuePlaying()
-        ..pause()
-        ..pause();
-
-      // Assert
-      expect(published, const [PhaseChanged<FakeCoord>(playing, paused)]);
-    });
-  });
-
-  group('D-94', () {
-    test('should_restore_the_phase_and_state_when_the_rules_throw', () {
-      // Arrange
-      final engine = engineWith(
-        FakeRules(onApply: () => throw StateError('broken rule')),
-      );
-      final before = engine.state;
-      final published = recordSync(engine);
-
-      // Act
-      void submit() => engine.submit(const FakeMove(a));
-
-      // Assert
-      expect(submit, throwsStateError);
-      expect(engine.phase, playing);
-      expect(identical(engine.state, before), isTrue);
-      expect(published, isEmpty);
-    });
-  });
-
-  group('D-32', () {
-    test('should_throw_when_a_sync_listener_restores', () {
-      // Arrange
-      final initial = empty3x1();
-      final engine = engineWith(FakeRules(), initial);
-      final errors = <Object>[];
-      final subscription = engine.syncEvents.listen((_) {
-        try {
-          engine.restore(initial);
-        } on StateError catch (error) {
-          errors.add(error);
-        }
-      });
-      addTearDown(subscription.cancel);
-
-      // Act
-      final result = engine.submit(const FakeMove(a));
-
-      // Assert
-      expect(errors, hasLength(result.events.length));
-      expect(engine.state.board.cell(a), const FakeCell('x'));
+        ..thenTheListenerWasRefusedEveryTime()
+        ..thenTheCellIsEmpty(1);
     });
 
-    test('should_throw_when_a_sync_listener_closes_the_engine', () {
+    test('should_throw_when_a_sync_listener_changes_the_phase', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      final errors = <Object>[];
-      final subscription = engine.syncEvents.listen((_) {
-        try {
-          engine.close();
-        } on StateError catch (error) {
-          errors.add(error);
-        }
-      });
-      addTearDown(subscription.cancel);
+      final engine = GameEngineTestApi().givenAListenerThatPauses();
 
       // Act
-      final result = engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect(errors, hasLength(result.events.length));
-      expect(engine.isClosed, isFalse);
+      engine
+        ..thenTheListenerWasRefusedEveryTime()
+        ..thenThePhaseIs(playing);
     });
 
-    test('should_throw_when_used_after_being_closed', () async {
+    test('should_throw_when_a_sync_listener_restores', () async {
       // Arrange
-      final engine = GameEngine(FakeRules(), empty3x1());
+      final engine = GameEngineTestApi().givenAListenerThatRestoresTheStart();
 
       // Act
-      await engine.close();
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect(() => engine.submit(const FakeMove(a)), throwsStateError);
-      expect(engine.pause, throwsStateError);
-      expect(engine.isClosed, isTrue);
+      engine
+        ..thenTheListenerWasRefusedEveryTime()
+        ..thenTheCellIsTaken(0);
+    });
+
+    test('should_throw_when_a_sync_listener_closes_the_engine', () async {
+      // Arrange
+      final engine = GameEngineTestApi().givenAListenerThatClosesTheEngine();
+
+      // Act
+      await engine.whenThePlayerPlays(0);
+
+      // Assert
+      engine
+        ..thenTheListenerWasRefusedEveryTime()
+        ..thenTheEngineIsOpen();
+    });
+
+    test('should_be_closed_when_closed', () async {
+      // Arrange
+      final engine = GameEngineTestApi();
+
+      // Act
+      await engine.whenTheEngineIsClosed();
+
+      // Assert
+      engine.thenTheEngineIsClosed();
+    });
+
+    test('should_throw_when_playing_after_being_closed', () async {
+      // Arrange
+      final engine = GameEngineTestApi().givenTheEngineIsClosed();
+
+      // Act
+      await engine.whenThePlayerPlays(0);
+
+      // Assert
+      engine.thenTheCallIsRefused();
+    });
+
+    test('should_throw_when_pausing_after_being_closed', () async {
+      // Arrange
+      final engine = GameEngineTestApi().givenTheEngineIsClosed();
+
+      // Act
+      await engine.whenThePlayerPauses();
+
+      // Assert
+      engine.thenTheCallIsRefused();
     });
 
     test('should_close_the_event_streams_when_closed', () async {
       // Arrange
-      final engine = GameEngine(FakeRules(), empty3x1());
-      final syncDone = engine.syncEvents.isEmpty;
-      final asyncDone = engine.events.isEmpty;
+      final engine = GameEngineTestApi();
 
       // Act
-      await engine.close();
+      await engine.whenTheEngineIsClosed();
 
       // Assert
-      expect(await syncDone, isTrue);
-      expect(await asyncDone, isTrue);
+      engine.thenTheEventStreamsAreClosed();
+    });
+  });
+
+  group('RN-COM-31', () {
+    test('should_pause_and_publish_the_change_when_playing', () async {
+      // Arrange
+      final engine = GameEngineTestApi();
+
+      // Act
+      await engine.whenThePlayerPauses();
+
+      // Assert
+      engine
+        ..thenThePhaseIs(paused)
+        ..thenTheListenersGot(const [PhaseChanged<FakeCoord>(playing, paused)]);
+    });
+
+    test(
+      'should_play_again_and_publish_the_change_when_resumed_after_a_pause',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenThePlayerPaused();
+
+        // Act
+        await engine.whenThePlayerResumes();
+
+        // Assert
+        engine
+          ..thenThePhaseIs(playing)
+          ..thenTheListenersGot(const [
+            PhaseChanged<FakeCoord>(paused, playing),
+          ]);
+      },
+    );
+
+    test('should_accept_a_move_when_resumed_after_a_pause', () async {
+      // Arrange
+      final engine = GameEngineTestApi()
+          .givenThePlayerPaused()
+          .givenThePlayerResumed();
+
+      // Act
+      await engine.whenThePlayerPlays(0);
+
+      // Assert
+      engine.thenTheMoveIsAccepted();
+    });
+
+    test('should_go_to_game_over_when_the_turn_is_a_defeat', () async {
+      // Arrange
+      final engine = GameEngineTestApi()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1);
+
+      // Act
+      await engine.whenThePlayerPlays(2);
+
+      // Assert
+      engine
+        ..thenTheOutcomeIs(const Defeat())
+        ..thenThePhaseIs(const GameOverPhase());
+    });
+
+    test(
+      'should_keep_playing_after_a_victory_when_the_rules_allow_it',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await engine.whenThePlayerContinues();
+
+        // Assert
+        engine
+          ..thenThePhaseIs(playing)
+          ..thenTheListenersGot(const [
+            PhaseChanged<FakeCoord>(VictoryPhase(canContinue: true), playing),
+          ]);
+      },
+    );
+
+    test(
+      'should_accept_a_move_when_the_player_kept_playing_after_a_victory',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenThePlayerPlayed(0)
+            .givenThePlayerContinued();
+
+        // Act
+        await engine.whenThePlayerPlays(1);
+
+        // Assert
+        engine.thenTheMoveIsAccepted();
+      },
+    );
+
+    test('should_stay_in_victory_when_continuing_is_not_allowed', () async {
+      // Arrange
+      final engine = GameEngineTestApi()
+          .givenEveryMoveWins()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await engine.whenThePlayerContinues();
+
+      // Assert
+      engine
+        ..thenThePhaseIs(const VictoryPhase(canContinue: false))
+        ..thenNothingWasPublished();
+    });
+
+    test(
+      'should_publish_nothing_when_resuming_a_game_that_is_playing',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
+
+        // Act
+        await engine.whenThePlayerResumes();
+
+        // Assert
+        engine
+          ..thenThePhaseIs(playing)
+          ..thenNothingWasPublished();
+      },
+    );
+
+    test(
+      'should_publish_nothing_when_continuing_a_game_that_is_playing',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
+
+        // Act
+        await engine.whenThePlayerContinues();
+
+        // Assert
+        engine
+          ..thenThePhaseIs(playing)
+          ..thenNothingWasPublished();
+      },
+    );
+
+    test('should_publish_nothing_when_pausing_a_paused_game', () async {
+      // Arrange
+      final engine = GameEngineTestApi().givenThePlayerPaused();
+
+      // Act
+      await engine.whenThePlayerPauses();
+
+      // Assert
+      engine
+        ..thenThePhaseIs(paused)
+        ..thenNothingWasPublished();
+    });
+  });
+
+  group('D-94', () {
+    test('should_restore_the_phase_and_state_when_the_rules_throw', () async {
+      // Arrange
+      final engine = GameEngineTestApi().givenTheRulesBreak();
+
+      // Act
+      await engine.whenThePlayerPlays(0);
+
+      // Assert
+      engine
+        ..thenTheErrorOfTheRulesReachesTheCaller()
+        ..thenThePhaseIs(playing)
+        ..thenTheStateIsUnchanged()
+        ..thenNothingWasPublished();
     });
   });
 
   group('D-102', () {
-    test('should_keep_playing_with_the_snapshot_when_restored', () {
+    test('should_keep_playing_with_the_snapshot_when_restored', () async {
       // Arrange
-      final initial = empty3x1();
-      final engine = engineWith(FakeRules(), initial)
-        ..submit(const FakeMove(a));
+      final engine = GameEngineTestApi().givenThePlayerPlayed(0);
 
       // Act
-      engine.restore(initial);
+      await engine.whenTheGameIsRestoredToTheStart();
 
       // Assert
-      expect(identical(engine.state, initial), isTrue);
-      expect(engine.phase, playing);
+      engine
+        ..thenTheStateIsTheStartingOne()
+        ..thenThePhaseIs(playing);
     });
 
-    test('should_throw_and_change_nothing_when_restored_while_paused', () {
-      // Arrange
-      final initial = empty3x1();
-      final engine = engineWith(FakeRules(), initial)
-        ..submit(const FakeMove(a))
-        ..pause();
-      final before = engine.state;
-      final published = recordSync(engine);
+    test(
+      'should_throw_and_change_nothing_when_restored_while_paused',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerPaused();
 
-      // Act
-      void restore() => engine.restore(initial);
+        // Act
+        await engine.whenTheGameIsRestoredToTheStart();
 
-      // Assert
-      expect(restore, throwsStateError);
-      expect(identical(engine.state, before), isTrue);
-      expect(engine.phase, paused);
-      expect(published, isEmpty);
-    });
+        // Assert
+        engine
+          ..thenTheCallIsRefused()
+          ..thenTheStateIsUnchanged()
+          ..thenThePhaseIs(paused)
+          ..thenNothingWasPublished();
+      },
+    );
 
     test('should_throw_when_restored_after_being_closed', () async {
       // Arrange
-      final initial = empty3x1();
-      final engine = GameEngine(FakeRules(), initial);
-      await engine.close();
+      final engine = GameEngineTestApi().givenTheEngineIsClosed();
 
       // Act
-      void restore() => engine.restore(initial);
+      await engine.whenTheGameIsRestoredToTheStart();
 
       // Assert
-      expect(restore, throwsStateError);
+      engine.thenTheCallIsRefused();
     });
   });
 
   group('RN-COM-63', () {
-    test('should_throw_when_restored_after_a_defeat', () {
-      // Arrange
-      final initial = empty3x1();
-      final engine = engineWith(FakeRules(), initial)
-        ..submit(const FakeMove(a))
-        ..submit(const FakeMove(b))
-        ..submit(const FakeMove(c)); // a full board is a defeat
+    test('should_throw_when_restored_after_a_defeat', () async {
+      // Arrange: a full board is a defeat
+      final engine = GameEngineTestApi()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1)
+          .givenThePlayerPlayed(2);
 
       // Act
-      void restore() => engine.restore(initial);
+      await engine.whenTheGameIsRestoredToTheStart();
 
       // Assert
-      expect(engine.phase, const GameOverPhase());
-      expect(restore, throwsStateError);
+      engine
+        ..thenThePhaseIs(const GameOverPhase())
+        ..thenTheCallIsRefused();
     });
 
-    test('should_throw_when_restored_after_a_victory', () {
+    test('should_throw_when_restored_after_a_victory', () async {
       // Arrange
-      final initial = empty3x1();
-      final engine = engineWith(FakeRules(victoryWhen: (_) => true), initial)
-        ..submit(const FakeMove(a));
+      final engine = GameEngineTestApi()
+          .givenEveryMoveWins()
+          .givenThePlayerPlayed(0);
 
       // Act
-      void restore() => engine.restore(initial);
+      await engine.whenTheGameIsRestoredToTheStart();
 
       // Assert
-      expect(engine.phase, const VictoryPhase(canContinue: false));
-      expect(restore, throwsStateError);
+      engine
+        ..thenThePhaseIs(const VictoryPhase(canContinue: false))
+        ..thenTheCallIsRefused();
     });
   });
 
   group('D-103', () {
-    test('should_publish_state_restored_then_score_changed_when_restored', () {
-      // Arrange
-      final initial = empty3x1();
-      final engine = engineWith(FakeRules(pointsPerTurn: 10), initial)
-        ..submit(const FakeMove(a));
-      final published = recordSync(engine);
+    test(
+      'should_publish_state_restored_then_score_changed_when_restored',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi()
+            .givenEveryTurnScores(10)
+            .givenThePlayerPlayed(0);
 
-      // Act
-      engine.restore(initial);
+        // Act
+        await engine.whenTheGameIsRestoredToTheStart();
 
-      // Assert
-      expect(published, const [
-        StateRestored<FakeCoord>(),
-        ScoreChanged<FakeCoord>(10, 0),
-      ]);
-    });
+        // Assert
+        engine.thenTheListenersGot(const [
+          StateRestored<FakeCoord>(),
+          ScoreChanged<FakeCoord>(10, 0),
+        ]);
+      },
+    );
 
-    test('should_publish_only_state_restored_when_the_score_is_the_same', () {
-      // Arrange
-      final initial = empty3x1();
-      final engine = engineWith(FakeRules(), initial)
-        ..submit(const FakeMove(a));
-      final published = recordSync(engine);
+    test(
+      'should_publish_only_state_restored_when_the_score_is_the_same',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenThePlayerPlayed(0);
 
-      // Act
-      engine.restore(initial);
+        // Act
+        await engine.whenTheGameIsRestoredToTheStart();
 
-      // Assert
-      expect(published, const [StateRestored<FakeCoord>()]);
-    });
+        // Assert
+        engine.thenTheListenersGot(const [StateRestored<FakeCoord>()]);
+      },
+    );
 
     test('should_publish_the_same_events_later_when_restored', () async {
       // Arrange
-      final initial = empty3x1();
-      final engine = engineWith(FakeRules(pointsPerTurn: 10), initial)
-        ..submit(const FakeMove(a));
-      await pumpEventQueue(); // deliver the turn before listening
-      final published = <GameEvent<FakeCoord>>[];
-      final subscription = engine.events.listen(published.add);
-      addTearDown(subscription.cancel);
+      final engine = GameEngineTestApi()
+          .givenEveryTurnScores(10)
+          .givenThePlayerPlayed(0);
 
       // Act
-      engine.restore(initial);
-      final beforeDelivery = List.of(published);
-      await pumpEventQueue();
+      await engine.whenTheGameIsRestoredToTheStart();
 
       // Assert
-      expect(beforeDelivery, isEmpty);
-      expect(published, const [
+      engine.thenTheLaterListenersGotAfterTheCallReturned(const [
         StateRestored<FakeCoord>(),
         ScoreChanged<FakeCoord>(10, 0),
       ]);
@@ -664,261 +714,252 @@ void main() {
   });
 
   group('D-31', () {
-    /// Every command [engine] commits, from now on.
-    List<MoveCommand<FakeMove, FakeState>> recordCommits(_Engine engine) {
-      final commands = <MoveCommand<FakeMove, FakeState>>[];
-      final subscription = engine.committedTurns.listen(commands.add);
-      addTearDown(subscription.cancel);
-      return commands;
-    }
+    test(
+      'should_commit_the_move_and_both_states_when_a_turn_is_played',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
 
-    test('should_commit_the_move_and_both_states_when_a_turn_is_played', () {
+        // Act
+        await engine.whenThePlayerPlays(0);
+
+        // Assert
+        engine
+          ..thenOneTurnWasCommitted()
+          ..thenTheCommittedTurnIsTheMoveOn(0);
+      },
+    );
+
+    test('should_commit_the_turn_when_it_ends_the_game', () async {
       // Arrange
-      final initial = empty3x1();
-      final engine = engineWith(FakeRules(), initial);
-      final commands = recordCommits(engine);
+      final engine = GameEngineTestApi().givenEveryMoveWins();
 
       // Act
-      final result = engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      final accepted = result as AcceptedMove<FakeCoord, FakeState>;
-      expect(commands, hasLength(1));
-      expect(commands.single.move, const FakeMove(a));
-      expect(identical(commands.single.before, initial), isTrue);
-      expect(identical(commands.single.after, accepted.state), isTrue);
+      engine.thenOneTurnWasCommitted();
     });
 
-    test('should_commit_the_turn_when_it_ends_the_game', () {
+    test(
+      'should_commit_after_publishing_the_turn_events_when_played',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
+
+        // Act
+        await engine.whenThePlayerPlays(0);
+
+        // Assert
+        engine.thenTheTurnWasCommittedAfterItsEvents();
+      },
+    );
+
+    test('should_throw_when_a_commit_listener_calls_the_engine', () async {
       // Arrange
-      final engine = engineWith(FakeRules(victoryWhen: (_) => true));
-      final commands = recordCommits(engine);
+      final engine = GameEngineTestApi().givenACommitListenerThatPauses();
 
       // Act
-      engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect(commands, hasLength(1));
-    });
-
-    test('should_commit_after_publishing_the_turn_events_when_played', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-      final published = recordSync(engine);
-      final seenAtCommit = <int>[];
-      final subscription = engine.committedTurns.listen(
-        (_) => seenAtCommit.add(published.length),
-      );
-      addTearDown(subscription.cancel);
-
-      // Act
-      final result = engine.submit(const FakeMove(a));
-
-      // Assert
-      expect(seenAtCommit, [result.events.length]);
-    });
-
-    test('should_throw_when_a_commit_listener_calls_the_engine', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-      final errors = <Object>[];
-      final subscription = engine.committedTurns.listen((_) {
-        try {
-          engine.pause();
-        } on StateError catch (error) {
-          errors.add(error);
-        }
-      });
-      addTearDown(subscription.cancel);
-
-      // Act
-      engine.submit(const FakeMove(a));
-
-      // Assert
-      expect(errors, hasLength(1));
-      expect(engine.phase, playing);
+      engine
+        ..thenTheListenerWasRefusedEveryTime()
+        ..thenThePhaseIs(playing);
     });
 
     test('should_close_the_committed_turns_when_closed', () async {
       // Arrange
-      final engine = GameEngine(FakeRules(), empty3x1());
-      final done = engine.committedTurns.isEmpty;
+      final engine = GameEngineTestApi();
 
       // Act
-      await engine.close();
+      await engine.whenTheEngineIsClosed();
 
       // Assert
-      expect(await done, isTrue);
-    });
-  });
-
-  group('RN-COM-21', () {
-    test('should_commit_nothing_when_the_move_is_rejected', () {
-      // Arrange
-      final engine = engineWith(FakeRules())..submit(const FakeMove(a));
-      final commands = <Object>[];
-      final subscription = engine.committedTurns.listen(commands.add);
-      addTearDown(subscription.cancel);
-
-      // Act
-      engine
-        ..submit(const FakeMove(a)) // occupied: rejected by the rules
-        ..pause()
-        ..submit(const FakeMove(b)); // paused: rejected by the phase
-
-      // Assert
-      expect(commands, isEmpty);
+      engine.thenTheCommittedTurnsAreClosed();
     });
   });
 
   group('D-111', () {
-    /// An engine over [rules] that starts paused and is closed when the test
-    /// ends.
-    _Engine pausedEngineWith(FakeRules rules, [FakeState? saved]) {
-      final engine = GameEngine.paused(rules, saved ?? empty3x1());
-      addTearDown(engine.close);
-      return engine;
-    }
+    test(
+      'should_start_paused_with_the_saved_state_when_built_paused',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenTheGameStartsPaused();
 
-    test('should_start_paused_with_the_saved_state_when_built_paused', () {
-      // Arrange
-      final saved = empty3x1();
+        // Act
+        await engine.whenTheEngineIsCreated();
 
-      // Act
-      final engine = pausedEngineWith(FakeRules(), saved);
-
-      // Assert
-      expect(identical(engine.state, saved), isTrue);
-      expect(engine.phase, paused);
-    });
+        // Assert
+        engine
+          ..thenTheStateIsTheStartingOne()
+          ..thenThePhaseIs(paused);
+      },
+    );
 
     test('should_publish_nothing_when_built_paused', () async {
       // Arrange
-      final engine = pausedEngineWith(FakeRules());
-      final sync = recordSync(engine);
-      final later = <GameEvent<FakeCoord>>[];
-      final subscription = engine.events.listen(later.add);
-      addTearDown(subscription.cancel);
+      final engine = GameEngineTestApi().givenTheGameStartsPaused();
 
       // Act
-      await Future<void>.delayed(Duration.zero);
+      await engine.whenTheEngineIsCreated();
 
       // Assert
-      expect(sync, isEmpty);
-      expect(later, isEmpty);
+      engine.thenNothingWasPublished();
     });
 
-    test('should_reject_a_move_when_built_paused_and_not_resumed', () {
+    test('should_reject_a_move_when_built_paused_and_not_resumed', () async {
       // Arrange
-      var applied = 0;
-      final engine = pausedEngineWith(FakeRules(onApply: () => applied++));
-      final saved = engine.state;
+      final engine = GameEngineTestApi().givenTheGameStartsPaused();
 
       // Act
-      final result = engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      final rejected = result as RejectedMove<FakeCoord, FakeState>;
-      expect(rejected.reason, isA<NotAcceptingMoves>());
-      expect(identical(engine.state, saved), isTrue);
-      expect(applied, 0);
+      engine
+        ..thenTheMoveIsRejectedBecauseTheGameIsNotAcceptingMoves()
+        ..thenTheStateIsTheStartingOne()
+        ..thenTheRulesAppliedNothing();
     });
 
-    test('should_play_the_move_when_built_paused_and_resumed', () {
+    test(
+      'should_play_again_and_publish_the_change_when_built_paused_and_resumed',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenTheGameStartsPaused();
+
+        // Act
+        await engine.whenThePlayerResumes();
+
+        // Assert
+        engine
+          ..thenThePhaseIs(playing)
+          ..thenTheListenersGot(const [
+            PhaseChanged<FakeCoord>(paused, playing),
+          ]);
+      },
+    );
+
+    test('should_play_the_move_when_built_paused_and_resumed', () async {
       // Arrange
-      final engine = pausedEngineWith(FakeRules());
-      final events = recordSync(engine);
+      final engine = GameEngineTestApi()
+          .givenTheGameStartsPaused()
+          .givenThePlayerResumed();
 
       // Act
-      engine.resume();
-      final result = engine.submit(const FakeMove(a));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect(events.first, const PhaseChanged<FakeCoord>(paused, playing));
-      expect(result, isA<AcceptedMove<FakeCoord, FakeState>>());
-      expect(engine.phase, playing);
+      engine
+        ..thenTheMoveIsAccepted()
+        ..thenThePhaseIs(playing);
     });
   });
 
   group('D-138', () {
-    test('should_find_no_reason_when_checking_a_valid_move', () {
+    test('should_find_no_reason_when_checking_a_valid_move', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
+      final engine = GameEngineTestApi();
 
       // Act
-      final reason = engine.check(const FakeMove(a));
+      await engine.whenTheMoveIsChecked(0);
 
       // Assert
-      expect(reason, isNull);
+      engine.thenTheCheckFindsNothingWrong();
     });
 
     test(
       'should_give_the_reason_of_the_rules_when_checking_a_rejected_move',
-      () {
+      () async {
         // Arrange
-        final engine = engineWith(FakeRules())..submit(const FakeMove(a));
+        final engine = GameEngineTestApi().givenThePlayerPlayed(0);
 
         // Act
-        final reason = engine.check(const FakeMove(a));
+        await engine.whenTheMoveIsChecked(0);
 
         // Assert
-        expect(reason, const CellOccupied(a));
+        engine.thenTheCheckFindsTheCellIsTaken(0);
       },
     );
 
-    test('should_give_not_accepting_moves_when_checking_while_paused', () {
-      // Arrange
-      final engine = engineWith(FakeRules())..pause();
+    test(
+      'should_give_not_accepting_moves_when_checking_while_paused',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi().givenThePlayerPaused();
 
-      // Act
-      final reason = engine.check(const FakeMove(a));
+        // Act
+        await engine.whenTheMoveIsChecked(0);
 
-      // Assert
-      expect(reason, isA<NotAcceptingMoves>());
-    });
+        // Assert
+        engine.thenTheCheckFindsTheGameIsNotAcceptingMoves();
+      },
+    );
 
     test(
       'should_throw_a_state_error_when_checking_on_a_closed_engine',
       () async {
         // Arrange
-        final engine = engineWith(FakeRules());
-        await engine.close();
+        final engine = GameEngineTestApi().givenTheEngineIsClosed();
 
         // Act
-        RejectionReason? act() => engine.check(const FakeMove(a));
+        await engine.whenTheMoveIsChecked(0);
 
         // Assert
-        expect(act, throwsStateError);
+        engine.thenTheCallIsRefused();
       },
     );
 
-    test('should_change_and_publish_nothing_when_checking_a_move', () async {
-      // Arrange
-      var applied = 0;
-      final engine = engineWith(FakeRules(onApply: () => applied++));
-      final before = engine.state;
-      final sync = recordSync(engine);
-      final later = <GameEvent<FakeCoord>>[];
-      final commands = <MoveCommand<FakeMove, FakeState>>[];
-      final subscriptions = [
-        engine.events.listen(later.add),
-        engine.committedTurns.listen(commands.add),
-      ];
-      addTearDown(() => Future.wait(subscriptions.map((s) => s.cancel())));
+    test(
+      'should_give_the_generic_reason_when_checking_a_move_off_the_board',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
 
-      // Act
-      engine
-        ..check(const FakeMove(a))
-        ..check(const FakeMove(FakeCoord(9, 9)));
-      await Future<void>.delayed(Duration.zero);
+        // Act
+        await engine.whenAMoveOffTheBoardIsChecked();
 
-      // Assert
-      expect(identical(engine.state, before), isTrue);
-      expect(engine.phase, playing);
-      expect(applied, 0);
-      expect(sync, isEmpty);
-      expect(later, isEmpty);
-      expect(commands, isEmpty);
-    });
+        // Assert
+        engine.thenTheCheckFinds(const InvalidMove());
+      },
+    );
+
+    test(
+      'should_change_and_publish_nothing_when_checking_a_valid_move',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
+
+        // Act
+        await engine.whenTheMoveIsChecked(0);
+
+        // Assert
+        engine
+          ..thenTheStateIsUnchanged()
+          ..thenThePhaseIs(playing)
+          ..thenTheRulesAppliedNothing()
+          ..thenNothingWasPublished()
+          ..thenNothingWasCommitted();
+      },
+    );
+
+    test(
+      'should_change_and_publish_nothing_when_checking_a_move_off_the_board',
+      () async {
+        // Arrange
+        final engine = GameEngineTestApi();
+
+        // Act
+        await engine.whenAMoveOffTheBoardIsChecked();
+
+        // Assert
+        engine
+          ..thenTheStateIsUnchanged()
+          ..thenThePhaseIs(playing)
+          ..thenTheRulesAppliedNothing()
+          ..thenNothingWasPublished()
+          ..thenNothingWasCommitted();
+      },
+    );
   });
 }

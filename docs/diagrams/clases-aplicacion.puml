@@ -1,6 +1,7 @@
 @startuml clases-aplicacion
 ' Diagrama de clases de DETALLE: casos de uso, puertos y aspectos AOP (capa 2),
-' adaptadores y presentadores (capa 3) y composition root (capa 4).
+' presentadores, gateways y códecs (capa 3), y repositorios sobre frameworks
+' y composition root (capa 4, D-156).
 ' Parte de clases.puml (D-76). Las clases marcadas «motor» están completas en
 ' clases-motor.puml; aquí solo aparece su nombre para mostrar la conexión.
 ' Imagen: abrir este archivo → Ctrl+Shift+P → "PlantUML: Export Current Diagram" → png.
@@ -32,27 +33,21 @@ package "Capa 4 · Frameworks (app/lib/frameworks, config)" {
   class Injection <<Singleton via get_it>> {
     + registerAll(): void
   }
+  class PlatformLogger <<Adapter>> {
+    - verbose: bool
+    + log(e: LogEntry): void
+  }
+  class ErrorHandlers <<function installErrorHandlers>> {
+    + install(l: ILogger, d: PlatformDispatcher, verbose: bool): void
+  }
   class AudioFacade <<Facade>> {
     + onEvent(e: GameEvent): void
-  }
-}
-
-package "Capa 3 · Adaptadores (app/lib/adapters)" {
-  class GameCubit<C extends Coord, TCell extends Object, TMove, TState extends GameState> <<Observer>> {
-    - applyMove: UseCase<TMove, Result<MoveResult>>
-    - undo: UseCase<void, Result<TState>>
-    + onMove(m: TMove): void
-    + onUndo(): void
   }
   class DriftSavedGameRepository<TState> <<Adapter>> {
     - db: AppDatabase
     - codec: IGameStateCodec<TState>
     + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
     + flush(): Future<void>
-  }
-  class LinesStateCodec <<Adapter>> {
-    + encode(s: LinesState): Map<String, Object?>
-    + decode(json: Map<String, Object?>): LinesState
   }
   class DriftProgressRepository <<Adapter>> {
     - db: AppDatabase
@@ -63,6 +58,32 @@ package "Capa 3 · Adaptadores (app/lib/adapters)" {
     - db: AppDatabase
     + pending(p: ProfileId): Future<List<ResultKey>>
   }
+  class SecureSessionStore <<Adapter>> {
+    - storage: FlutterSecureStorage
+    + read(): Future<Session?>
+    + write(s: Session): Future<void>
+    + clear(): Future<void>
+  }
+  class DriftUnitOfWork <<Adapter>> {
+    - db: AppDatabase
+    + run<T>(work: Future<T> Function()): Future<T>
+  }
+}
+
+package "Capa 3 · Adaptadores (app/lib/adapters)" {
+  class GameCubit<C extends Coord, TCell extends Object, TMove, TState extends GameState> <<Observer>> {
+    - applyMove: ICommandService<TMove, MoveResult>
+    - undo: ICommandService<(), TState>
+    + onMove(m: TMove): void
+    + onUndo(): void
+  }
+  class LogMetrics <<Adapter>> {
+    + record(name: String, elapsed: Duration): void
+  }
+  class LinesStateCodec <<Adapter>> {
+    + encode(s: LinesState): Map<String, Object?>
+    + decode(json: Map<String, Object?>): LinesState
+  }
   class HttpProgressGateway <<Adapter>> {
     - http: Dio
     + push(k: GameKey, v: VariantProgress): Future<VariantProgress>
@@ -71,60 +92,73 @@ package "Capa 3 · Adaptadores (app/lib/adapters)" {
     - http: Dio
     + login(c: Credentials): Future<AuthToken>
   }
-  class SecureSessionStore <<Adapter>> {
-    - storage: FlutterSecureStorage
-    + read(): Future<Session?>
-    + write(s: Session): Future<void>
-  }
 }
 
 package "Capa 2 · Casos de uso (hexa_application)" {
-  interface UseCase<TIn, TOut> <<interface>> {
-    + execute(input: TIn): Future<TOut>
+  interface ICommandService<TCommand, TResult> <<interface>> {
+    + execute(command: TCommand): Future<Either<AppFailure, TResult>>
   }
-  abstract class Result<T> <<sealed>> {
-    + isSuccess: bool
+  abstract class Either<L, R> <<sealed>>
+  class Left<L, R> {
+    + value: L
+  }
+  class Right<L, R> {
+    + value: R
+  }
+  abstract class Aspect<TCommand, TResult> <<Decorator>> {
+    + inner: ICommandService<TCommand, TResult>
+  }
+  interface CommandDescriber<TCommand, TResult> <<interface>> <<Strategy>> {
+    + command(c: TCommand): Map<String, Object?>
+    + result(r: TResult): Map<String, Object?>
+  }
+  class MoveDescriber<C extends Coord, TCell extends Object, TMove, TState extends GameState>
+  class Redactor {
+    + redact(data: Map<String, Object?>): Map<String, Object?>
   }
   class AspectChain {
-    + wrap<TIn, TOut>(u: UseCase<TIn, TOut>): UseCase<TIn, Result<TOut>>
+    + wrap<TCommand, TResult>(s: ICommandService<TCommand, TResult>): ICommandService<TCommand, TResult>
   }
-  class SessionAspect<TIn, TOut> <<Proxy>> <<AOP>> {
-    - inner: UseCase<TIn, TOut>
-    - session: ISessionStore
-  }
-  class ErrorHandlingAspect<TIn, TOut> <<Decorator>> <<AOP>> {
-    - inner: UseCase<TIn, TOut>
-    - retry: RetryPolicy
-  }
-  class MetricsAspect<TIn, TOut> <<Decorator>> <<AOP>> {
-    - inner: UseCase<TIn, TOut>
-    - metrics: IMetrics
-  }
-  class LoggingAspect<TIn, TOut> <<Decorator>> <<AOP>> {
-    - inner: UseCase<TIn, TOut>
+  class SessionAspect<TCommand, TResult> <<Proxy>> <<AOP>> {
+    - sessions: ISessionStore
+    - clock: IClock
     - logger: ILogger
   }
+  class ExceptionAspect<TCommand, TResult> <<Decorator>> <<AOP>> {
+    - logger: ILogger
+  }
+  class RetryAspect<TCommand, TResult> <<Decorator>> <<AOP>> {
+    - policy: RetryPolicy
+  }
   interface RetryPolicy <<interface>> <<Strategy>> {
-    + shouldRetry(e: Object, attempt: int): bool
+    + shouldRetry(f: AppFailure, attempt: int): bool
+  }
+  class MetricsAspect<TCommand, TResult> <<Decorator>> <<AOP>> {
+    - metrics: IMetrics
+  }
+  class LoggingAspect<TCommand, TResult> <<Decorator>> <<AOP>> {
+    - logger: ILogger
+    - describe: CommandDescriber<TCommand, TResult>
+    - verbose: bool
   }
 
   class StartGameUseCase<C extends Coord, TCell extends Object, TMove, TState extends GameState> {
-    + execute(o: StartOptions): Future<GameSession>
+    + execute(o: StartOptions): Future<Either<AppFailure, GameSession>>
   }
   class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove, TState extends GameState> {
-    + execute(m: TMove): Future<MoveResult>
+    + execute(m: TMove): Future<Either<AppFailure, MoveResult>>
   }
   class UndoMoveUseCase<C extends Coord, TCell extends Object, TMove, TState extends GameState> {
-    + execute(): Future<TState>
+    + execute(): Future<Either<AppFailure, TState>>
   }
   class SaveProgressUseCase {
-    + execute(r: GameResult): Future<VariantProgress>
+    + execute(r: GameResult): Future<Either<AppFailure, VariantProgress>>
   }
   class SyncProgressUseCase {
-    + execute(): Future<SyncReport>
+    + execute(): Future<Either<AppFailure, SyncReport>>
   }
   class LoginUseCase {
-    + execute(c: Credentials): Future<Profile>
+    + execute(c: Credentials): Future<Either<AppFailure, Profile>>
   }
 
   interface ISavedGameRepository<TState> <<interface>> {
@@ -142,6 +176,9 @@ package "Capa 2 · Casos de uso (hexa_application)" {
     + load(p: ProfileId, k: GameKey): Future<VariantProgress?>
     + save(p: ProfileId, k: GameKey, v: VariantProgress): Future<void>
   }
+  interface IUnitOfWork <<interface>> {
+    + run<T>(work: Future<T> Function()): Future<T>
+  }
   interface ISyncOutbox <<interface>> {
     + markPending(p: ProfileId, k: GameKey, r: ResultKey): Future<void>
     + pending(p: ProfileId): Future<List<ResultKey>>
@@ -155,6 +192,12 @@ package "Capa 2 · Casos de uso (hexa_application)" {
   interface ISessionStore <<interface>> {
     + read(): Future<Session?>
     + write(s: Session): Future<void>
+    + clear(): Future<void>
+  }
+  class Session {
+    + accessToken: String
+    + expiresAt: DateTime
+    + isValidAt(now: DateTime): bool
   }
   interface ILogger <<interface>> {
     + log(e: LogEntry): void
@@ -179,47 +222,60 @@ HexaLinesModule ..> StartGameUseCase : crea
 AudioFacade ..> GameEvent : escucha
 
 ' ===== Capa 3 → capa 2 =====
-GameCubit --> UseCase : casos de uso envueltos
+GameCubit --> ICommandService : casos de uso envueltos
 DriftSavedGameRepository ..|> ISavedGameRepository
 DriftSavedGameRepository --> IGameStateCodec
 LinesStateCodec ..|> IGameStateCodec : «bind» TState = LinesState
 DriftProgressRepository ..|> IProgressRepository
 DriftSyncOutbox ..|> ISyncOutbox
+DriftUnitOfWork ..|> IUnitOfWork
 HttpProgressGateway ..|> IProgressGateway
 HttpAuthGateway ..|> IAuthGateway
 SecureSessionStore ..|> ISessionStore
+PlatformLogger ..|> ILogger
+LogMetrics ..|> IMetrics
+LogMetrics --> ILogger
+ErrorHandlers --> ILogger
 
-' ===== Aspectos (AOP con decoradores, D-40 y D-41) =====
-SessionAspect ..|> UseCase
-ErrorHandlingAspect ..|> UseCase
-MetricsAspect ..|> UseCase
-LoggingAspect ..|> UseCase
-SessionAspect o-- UseCase : protege
-ErrorHandlingAspect o-- UseCase : envuelve
-MetricsAspect o-- UseCase : envuelve
-LoggingAspect o-- UseCase : envuelve
+' ===== Aspectos (AOP con decoradores, D-40, D-41 y D-160 a D-163) =====
+Left --|> Either
+Right --|> Either
+ICommandService ..> Either : devuelve
+Aspect ..|> ICommandService
+Aspect o-- ICommandService : envuelve
+SessionAspect --|> Aspect
+ExceptionAspect --|> Aspect
+MetricsAspect --|> Aspect
+LoggingAspect --|> Aspect
 AspectChain ..> SessionAspect : arma
-AspectChain ..> ErrorHandlingAspect : arma
+AspectChain ..> ExceptionAspect : arma
 AspectChain ..> MetricsAspect : arma
 AspectChain ..> LoggingAspect : arma
-ErrorHandlingAspect --> RetryPolicy
-ErrorHandlingAspect ..> Result : devuelve
 SessionAspect --> ISessionStore
+ISessionStore ..> Session
 MetricsAspect --> IMetrics
 LoggingAspect --> ILogger
+LoggingAspect --> CommandDescriber
+LoggingAspect ..> Redactor : redacta
+MoveDescriber ..|> CommandDescriber
+ExceptionAspect --> ILogger
+RetryAspect --|> Aspect
+RetryAspect --> RetryPolicy
+AspectChain ..> RetryAspect : arma
 
 ' ===== Casos de uso → puertos =====
-StartGameUseCase ..|> UseCase
-ApplyMoveUseCase ..|> UseCase
-UndoMoveUseCase ..|> UseCase
-SaveProgressUseCase ..|> UseCase
-SyncProgressUseCase ..|> UseCase
-LoginUseCase ..|> UseCase
+StartGameUseCase ..|> ICommandService
+ApplyMoveUseCase ..|> ICommandService
+UndoMoveUseCase ..|> ICommandService
+SaveProgressUseCase ..|> ICommandService
+SyncProgressUseCase ..|> ICommandService
+LoginUseCase ..|> ICommandService
 StartGameUseCase --> ISavedGameRepository
 ApplyMoveUseCase --> ISavedGameRepository
 UndoMoveUseCase --> ISavedGameRepository
 SaveProgressUseCase --> IProgressRepository
 SaveProgressUseCase --> ISyncOutbox
+SaveProgressUseCase --> IUnitOfWork : lee, consolida y escribe (D-158)
 SyncProgressUseCase --> IProgressGateway
 SyncProgressUseCase --> IProgressRepository
 SyncProgressUseCase --> ISyncOutbox
@@ -237,9 +293,9 @@ legend right
   ..|> implementa una interfaz · --> usa · ..> crea o usa de paso
   o-- agregación (el aspecto envuelve otro caso de uso)
   «bind» = instancia un parámetro genérico · «...» = patrón de diseño (ARQ-03 §7)
-  Orden de los aspectos: sesión → errores → métricas → registro (D-41)
+  Orden de los aspectos: sesión → reintentos → registro → métricas → excepciones → caso de uso (D-161, D-173)
   Los otros casos de uso (niveles, ranking, registro, invitado, ajustes) siguen
-  el mismo camino: UseCase → puerto de la capa 2 → adaptador de la capa 3 (ARQ-03 §3, §4)
+  el mismo camino: ICommandService → puerto de la capa 2 → adaptador de la capa 3 (ARQ-03 §3, §4)
   Fit, Sort y Merge tienen su módulo y su codec como Hexa Lines
 endlegend
 

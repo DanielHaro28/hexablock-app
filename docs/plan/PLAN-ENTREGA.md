@@ -13,7 +13,7 @@
 |---|---|---|
 | @DanielHaro28 | Motor, despliegue, Hexa Lines y Hexa Sort (D-77, D-78) | Motor genérico y topologías (TEC-01, TEC-02, TEC-06 a TEC-08, T-03), AWS, CI y release de los dos repos, configuración de GitHub y Claude Code, documentación de planificación. **Hexa Lines** (HL-01 a HL-06, asignada el 22-11) y la estructura común de la partida (TEC-11, D-136). Desde el 24-11, por ahora: **Hexa Sort** (HS-01 a HS-05), el progreso (PRG-03, PRG-04), los casos de uso (TEC-03, API-05, API-06, API-08, LVL-01), la parte de la app de la cuenta (API-03, API-07), R-02 y T-08 |
 | @DavidCR20 | API y Hexa Merge (D-78) | Backend NestJS (asignado el 20-11): esqueleto (T-04), cuenta (API-01, API-02), sincronización (API-03), ranking (API-04), niveles (LVL-01, LVL-02) y errores y Swagger (TEC-05). Desde el 24-11: **Hexa Merge** (HM-01 a HM-05) |
-| @dicpc | Interfaz y Hexa Fit (D-78) | Interfaz (asignada el 20-11): pantallas y navegación (NAV-01 a NAV-08), victoria y derrota (PRG-01, PRG-02), registro e inicio de sesión en la app (API-01, API-02), ajustes al diseño (T-05) y vista 3D (TEC-09). Desde el 24-11: **Hexa Fit** (HF-01 a HF-06) |
+| @dicpc | Interfaz y Hexa Fit (D-78) | Interfaz (asignada el 20-11): pantallas y navegación (NAV-01 a NAV-08), victoria y derrota (PRG-01, PRG-02), la pantalla de carga (PRG-05, D-145), registro e inicio de sesión en la app (API-01, API-02), ajustes al diseño (T-05) y vista 3D (TEC-09). Desde el 24-11: **Hexa Fit** (HF-01 a HF-06) |
 
 Cada área tiene un **responsable, no un dueño exclusivo**: cualquiera puede ayudar en otra sección. Cada PR lo revisa alguien de otra área (`CODEOWNERS` pide la revisión automáticamente). El 20-11 cambió el reparto de D-62 (D-77) y el 24-11 se repartió el resto (D-78): todos los Issues abiertos tienen responsable.
 
@@ -22,10 +22,10 @@ Cada área tiene un **responsable, no un dueño exclusivo**: cualquiera puede ay
 | Milestone | Fechas | Issues | Horas | Meta |
 |---|---|---|---|---|
 | M0 · Preparación | 20 al 23-11 | 16 | 33 | Repos listos, CI, AWS, Claude Code configurado |
-| M1 · Base jugable | 24 al 30-11 | 26 | 134.5 | Motor + hexágonos + **Hexa Lines** jugable de punta a punta; API con login y desplegada |
-| M2 · Las otras tres variantes | 1 al 7-12 | 23 | 128 | Merge, Fit y Sort jugables con sus 25 niveles; progreso local; API completa |
+| M1 · Base jugable | 24 al 30-11 | 28 | 137.5 | Motor + hexágonos + **Hexa Lines** jugable de punta a punta; API con login y desplegada |
+| M2 · Las otras tres variantes | 1 al 7-12 | 24 | 134 | Merge, Fit y Sort jugables con sus 25 niveles; progreso local; API completa |
 | M3 · Conectado y entregable | 8 al 12-12 | 20 | 80 | Conectado (sincronización, ranking, invitado), extensibilidad, documentación y APK firmado |
-| Sin milestone (solo si sobra tiempo) | — | 3 | 42 | Cuadrados, triángulos, cubos y vista 3D |
+| Sin milestone (solo si sobra tiempo) | — | 5 | 47 | Cuadrados, triángulos, cubos, vista 3D, skills opcionales y ocultar los símbolos |
 
 El 13 y el 14-12 quedan de margen y para ensayar la defensa.
 
@@ -36,7 +36,7 @@ El 13 y el 14-12 quedan de margen y para ensayar la defensa.
 | @DanielHaro28 | 114.7 h (27 h de Hexa Lines, D-78) | 26 h |
 | Por definir (@dicpc y @DavidCR20, D-78) | 238.5 h + 8.3 h de tareas de los tres (≈ 123 h cada uno) | 16 h |
 
-Es una estimación con Claude Code escribiendo la mayor parte del código (D-62). Se anota el tiempo real en el campo **Estimación (h)** del tablero y se recalcula al cerrar M1.
+Es una estimación con Claude Code escribiendo la mayor parte del código (D-62), y se recalcula al cerrar M1. Las horas reales van en la línea `- Real hours: <n>` de la descripción de cada PR, que es opcional y no la revisa el CI (D-169); `dart run tool/hours_report.dart M1` las suma por Issue, a partir de `Closes`/`Refs #n`, y las compara con las horas de la sección 5. Los PR integrados antes de D-128 no se completan (D-169): el reporte suma solo los PR que traen la línea. **Estimación (h)** del tablero sigue siendo la estimación; las horas reales no se escriben en ese campo.
 
 ## 3. Definition of Done (D-64)
 
@@ -50,6 +50,7 @@ El tablero de GitHub Projects se crea desde la web con la sesión del dueño (T-
 - **Columnas (campo Status):** Backlog → Por Hacer → En Curso → En revision → Hecho. Backlog es el valor por defecto.
 - **Contenido:** los 87 Issues (86 del 20-11 y G-01, que se agregó al pasar las tareas a Issues, D-69). Los de M0 y M1 (41) están en Por Hacer; los de M2, M3 y los que no tienen milestone (46) están en Backlog.
 - **Campo numérico Estimación (h):** tiene las horas de la sección 5 en todos los Issues, 417.5 h en total.
+- **Horas reales:** no hay campo en el tablero (D-169). La fuente es la línea `Real hours` de cada PR y `tool/hours_report.dart`.
 - **Vistas:**
   - **Tablero:** las columnas.
   - **Tabla:** agrupada por milestone, con la suma de Estimación (h) por grupo.
@@ -75,6 +76,12 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | T-05 | Aplicar los ajustes al diseño DIS-01 a DIS-16 |
 | T-06 | Release: APK firmado en GitHub Releases |
 | T-07 | Entrega: README final y ensayo de la defensa |
+| T-09 | Aspecto de reintentos para los casos de uso con red (D-162) |
+| T-10 | Aspecto de sesión para los casos de uso que necesitan cuenta (D-162) |
+| T-12 | Operaciones de mónada en `Either` y CQS en ARQ-03 (revisión de los aspectos, D-170) |
+| T-13 | Fallos de persistencia que no llegan al `Either` (revisión de los aspectos, D-171, D-172) |
+| T-14 | Las métricas por dentro del registro (revisión de los aspectos, D-173) |
+| T-15 | Migrar las pruebas a la arquitectura de pruebas del curso: Testing API y Object Mother (D-176, D-177) |
 
 ### M0 · Preparación
 
@@ -127,6 +134,12 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | [app #64](https://github.com/DanielHaro28/hexablock-app/issues/64) | TEC-01 · Motor genérico compartido | @DanielHaro28 | 16 |
 | [app #67](https://github.com/DanielHaro28/hexablock-app/issues/67) | TEC-06 · Topología intercambiable | @DanielHaro28 | 8 |
 | [app #72](https://github.com/DanielHaro28/hexablock-app/issues/72) | T-05 · Aplicar los ajustes al diseño DIS-01 a DIS-16 | @dicpc | 6 |
+| [app #161](https://github.com/DanielHaro28/hexablock-app/issues/161) | T-11 · Horas reales en cada PR (D-128) | @DanielHaro28 | 2.5 |
+| [api #65](https://github.com/DanielHaro28/hexablock-api/issues/65) | T-11 · Horas reales en cada PR (D-128) | @DanielHaro28 | 0.5 |
+| [app #166](https://github.com/DanielHaro28/hexablock-app/issues/166) | T-12 · Operaciones de mónada en Either y CQS en ARQ-03 | @DanielHaro28 | 1.5 |
+| [app #167](https://github.com/DanielHaro28/hexablock-app/issues/167) | T-13 · Fallos de persistencia que no llegan al Either | @DanielHaro28 | 2 |
+| [app #168](https://github.com/DanielHaro28/hexablock-app/issues/168) | T-14 · Las métricas por dentro del registro | @DanielHaro28 | 1 |
+| [app #174](https://github.com/DanielHaro28/hexablock-app/issues/174) | T-15 · Migrar las pruebas a la arquitectura de pruebas del curso (Testing API y Object Mother) | @DanielHaro28 | 73 |
 
 ### M2 · Las otras tres variantes
 
@@ -154,6 +167,7 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | [app #53](https://github.com/DanielHaro28/hexablock-app/issues/53) | HM-05 · Ganar, perder y guardar el récord | @DavidCR20 | 4 |
 | [app #54](https://github.com/DanielHaro28/hexablock-app/issues/54) | PRG-01 · Ver la pantalla de victoria | @dicpc | 6 |
 | [app #57](https://github.com/DanielHaro28/hexablock-app/issues/57) | PRG-04 · Desbloquear niveles en orden | @DanielHaro28 | 3 |
+| [app #157](https://github.com/DanielHaro28/hexablock-app/issues/157) | PRG-05 · Abrir la app aunque no se pueda leer el progreso | @dicpc | 6 |
 | [app #66](https://github.com/DanielHaro28/hexablock-app/issues/66) | TEC-03 · Aspecto transversal sobre los casos de uso | @DanielHaro28 | 10 |
 
 ### M3 · Conectado y entregable
@@ -180,6 +194,8 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | [app #75](https://github.com/DanielHaro28/hexablock-app/issues/75) | A-03 · Completar los campos ⚠️ de AI_USAGE.md | @DanielHaro28, @DavidCR20, @dicpc | 3 |
 | [app #76](https://github.com/DanielHaro28/hexablock-app/issues/76) | R-02 · Citar las fuentes de los algoritmos (xorshift32, coordenadas hexagonales) | @DanielHaro28 | 1 |
 | [app #78](https://github.com/DanielHaro28/hexablock-app/issues/78) | R-05 · Jugar y aprobar los 25 niveles en el APK | @DanielHaro28, @DavidCR20, @dicpc | 3 |
+| [app #152](https://github.com/DanielHaro28/hexablock-app/issues/152) | T-09 · Aspecto de reintentos para los casos de uso con red | @DanielHaro28 | 3 |
+| [app #153](https://github.com/DanielHaro28/hexablock-app/issues/153) | T-10 · Aspecto de sesión para los casos de uso que necesitan cuenta | @DanielHaro28 | 3 |
 
 ### Sin milestone (solo si sobra tiempo)
 
@@ -189,8 +205,9 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | [app #69](https://github.com/DanielHaro28/hexablock-app/issues/69) | TEC-08 · Cubos en el dominio | @DanielHaro28 | 10 |
 | [app #70](https://github.com/DanielHaro28/hexablock-app/issues/70) | TEC-09 · Vista 3D | @dicpc | 16 |
 | [app #116](https://github.com/DanielHaro28/hexablock-app/issues/116) | T-08 · Skills opcionales si sobra tiempo | @DanielHaro28 | 0 |
+| [app #158](https://github.com/DanielHaro28/hexablock-app/issues/158) | Mejora · Ocultar los símbolos de las fichas desde Ajustes (D-147) | — | 5 |
 
-**Asignación:** todos los Issues abiertos tienen responsable en GitHub desde el 24-11 (D-78). `tools/planning/assign_pending.py` asigna lo que diga `tools/planning/issues_created.json`.
+**Asignación:** todos los Issues abiertos tienen responsable en GitHub desde el 24-11 (D-78), salvo la mejora de los símbolos (#158), que toma quien tenga tiempo. `tools/planning/assign_pending.py` asigna lo que diga `tools/planning/issues_created.json`.
 
 ## 6. Hoja de ruta de la planificación
 

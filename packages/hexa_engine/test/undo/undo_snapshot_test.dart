@@ -1,284 +1,220 @@
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-typedef _Engine = GameEngine<FakeCoord, FakeCell, FakeMove, FakeState>;
-
 void main() {
-  const a = FakeCoord(0, 0);
-  const b = FakeCoord(1, 0);
-  const c = FakeCoord(2, 0);
-  const d = FakeCoord(0, 1);
-
-  /// An empty 3 × 2 board.
-  FakeState empty3x2() => FakeState(
-    Board.of(const FakeTopology(), ShapeSpec('rectangle', const [3, 2])),
-  );
-
-  /// An engine that starts at [state] and is closed when the test ends.
-  _Engine engineAt(FakeState state) {
-    final engine = GameEngine(FakeRules(), state);
-    addTearDown(engine.close);
-    return engine;
-  }
-
-  /// The states of a game that plays a, b and c from an empty board:
-  /// `[S0, S1, S2, S3]`.
-  List<FakeState> timeline() {
-    final engine = engineAt(empty3x2());
-    final states = [engine.state];
-    for (final cell in [a, b, c]) {
-      engine.submit(FakeMove(cell));
-      states.add(engine.state);
-    }
-    return states;
-  }
-
   group('D-107', () {
-    test('should_save_the_states_around_the_current_one_when_snapshotted', () {
+    test(
+      'should_save_the_states_around_the_current_one_when_snapshotted',
+      () async {
+        // Arrange
+        final undo = UndoTestApi()
+            .givenRedoIsAllowed()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerPlayed(1)
+            .givenThePlayerPlayed(2)
+            .givenThePlayerUndid();
+
+        // Act
+        await undo.whenTheHistoryIsSaved();
+
+        // Assert
+        undo
+          ..thenTheSaveUndoesTo([0, 1])
+          ..thenTheSaveRedoesTo([3]);
+      },
+    );
+
+    test(
+      'should_save_nothing_to_redo_when_the_history_does_not_allow_redo',
+      () async {
+        // Arrange
+        final undo = UndoTestApi()
+            .givenUndoIsLimitedTo(1)
+            .givenThePlayerPlayed(0)
+            .givenThePlayerUndid();
+
+        // Act
+        await undo.whenTheHistoryIsSaved();
+
+        // Assert
+        undo.thenTheSaveRedoesTo([]);
+      },
+    );
+
+    test('should_save_nothing_when_no_turn_was_played', () async {
       // Arrange
-      final engine = engineAt(empty3x2());
-      final history = UndoHistory(engine, allowsRedo: true);
-      final states = [engine.state];
-      for (final cell in [a, b, c]) {
-        engine.submit(FakeMove(cell));
-        states.add(engine.state);
-      }
-      history.undo(); // back to S2
+      final undo = UndoTestApi();
 
       // Act
-      final snapshot = history.snapshot();
+      await undo.whenTheHistoryIsSaved();
 
       // Assert
-      expect(snapshot.undoStates, [states[0], states[1]]);
-      expect(snapshot.redoStates, [states[3]]);
-      expect(identical(snapshot.undoStates.first, states[0]), isTrue);
+      undo
+        ..thenTheSaveUndoesTo([])
+        ..thenTheSaveRedoesTo([]);
     });
 
-    test('should_save_nothing_when_no_turn_was_played', () {
+    test(
+      'should_undo_the_saved_turns_when_continued_from_a_snapshot',
+      () async {
+        // Arrange
+        final undo = UndoTestApi()
+            .givenASavedGame(SnapshotMother.savedGame(played: 3))
+            .givenThePlayerUndid()
+            .givenThePlayerUndid();
+
+        // Act
+        await undo.whenThePlayerUndoes();
+
+        // Assert
+        undo
+          ..thenTheGameIsAtTheStart()
+          ..thenNothingCanBeUndone();
+      },
+    );
+
+    test('should_redo_the_saved_turns_in_order_when_continued', () async {
       // Arrange
-      final history = UndoHistory<FakeMove, FakeState>(engineAt(empty3x2()));
+      final undo = UndoTestApi()
+          .givenASavedGame(SnapshotMother.savedGame(played: 3, undone: 2))
+          .givenRedoIsAllowed()
+          .givenThePlayerRedid();
 
       // Act
-      final snapshot = history.snapshot();
+      await undo.whenThePlayerRedoes();
 
       // Assert
-      expect(snapshot.undoStates, isEmpty);
-      expect(snapshot.redoStates, isEmpty);
+      undo
+        ..thenTheGameIsTheOneAfterMove(3)
+        ..thenNothingCanBeRedone();
     });
 
-    test('should_undo_the_saved_turns_when_continued_from_a_snapshot', () {
+    test('should_give_back_the_same_snapshot_when_continued_from_it', () async {
       // Arrange
-      final states = timeline();
-      final engine = engineAt(states[3]); // the game continues at S3
-      final history = UndoHistory<FakeMove, FakeState>(
-        engine,
-        from: UndoSnapshot(undoStates: [states[0], states[1], states[2]]),
-      );
+      final undo = UndoTestApi()
+          .givenASavedGame(SnapshotMother.savedGame(played: 3, undone: 2))
+          .givenRedoIsAllowed();
 
       // Act
-      history
-        ..undo()
-        ..undo()
-        ..undo();
+      await undo.whenTheHistoryIsSaved();
 
       // Assert
-      expect(identical(engine.state, states[0]), isTrue);
-      expect(history.canUndo, isFalse);
-    });
-
-    test('should_redo_the_saved_turns_in_order_when_continued', () {
-      // Arrange
-      final states = timeline();
-      final engine = engineAt(states[1]); // the game continues at S1
-      final history = UndoHistory<FakeMove, FakeState>(
-        engine,
-        allowsRedo: true,
-        from: UndoSnapshot(
-          undoStates: [states[0]],
-          redoStates: [states[2], states[3]],
-        ),
-      );
-
-      // Act
-      history.redo();
-      final afterFirst = engine.state;
-      history.redo();
-
-      // Assert
-      expect(identical(afterFirst, states[2]), isTrue);
-      expect(identical(engine.state, states[3]), isTrue);
-      expect(history.canRedo, isFalse);
-    });
-
-    test('should_give_back_the_same_snapshot_when_continued_from_it', () {
-      // Arrange
-      final states = timeline();
-      final saved = UndoSnapshot(
-        undoStates: [states[0], states[1]],
-        redoStates: [states[3]],
-      );
-      final history = UndoHistory<FakeMove, FakeState>(
-        engineAt(states[2]),
-        allowsRedo: true,
-        from: saved,
-      );
-
-      // Act
-      final again = history.snapshot();
-
-      // Assert
-      expect(again.undoStates, saved.undoStates);
-      expect(again.redoStates, saved.redoStates);
+      undo
+        ..thenTheSaveUndoesTo([0])
+        ..thenTheSaveRedoesTo([2, 3]);
     });
 
     test(
       'should_keep_only_the_last_turns_when_the_snapshot_exceeds_the_limit',
-      () {
+      () async {
         // Arrange
-        final states = timeline();
-        final engine = engineAt(states[3]);
-        final history = UndoHistory<FakeMove, FakeState>(
-          engine,
-          limit: 1,
-          from: UndoSnapshot(undoStates: [states[0], states[1], states[2]]),
-        );
+        final undo = UndoTestApi()
+            .givenASavedGame(SnapshotMother.savedGame(played: 3))
+            .givenUndoIsLimitedTo(1)
+            .givenThePlayerUndid();
 
         // Act
-        history
-          ..undo()
-          ..undo();
+        await undo.whenThePlayerUndoes();
 
         // Assert
-        expect(identical(engine.state, states[2]), isTrue);
-        expect(history.snapshot().undoStates, isEmpty);
+        undo
+          ..thenTheGameIsTheOneAfterMove(2)
+          ..thenTheSaveUndoesTo([]);
       },
     );
 
     test(
       'should_drop_the_redo_states_when_the_history_does_not_allow_redo',
-      () {
+      () async {
         // Arrange
-        final states = timeline();
-
-        // Act
-        final history = UndoHistory<FakeMove, FakeState>(
-          engineAt(states[1]),
-          from: UndoSnapshot(undoStates: [states[0]], redoStates: [states[2]]),
+        final undo = UndoTestApi().givenASavedGame(
+          SnapshotMother.savedGame(played: 2, undone: 1),
         );
 
+        // Act
+        await undo.whenTheHistoryIsCreated();
+
         // Assert
-        expect(history.canRedo, isFalse);
-        expect(history.snapshot().redoStates, isEmpty);
+        undo
+          ..thenNothingCanBeRedone()
+          ..thenTheSaveRedoesTo([]);
       },
     );
 
-    test('should_keep_the_turns_chained_when_crossing_the_continued_state', () {
+    test(
+      'should_keep_the_turns_chained_when_crossing_the_continued_state',
+      () async {
+        // Arrange: the game continues at move 2
+        final undo = UndoTestApi()
+            .givenASavedGame(SnapshotMother.savedGame(played: 3, undone: 1))
+            .givenRedoIsAllowed()
+            .givenThePlayerUndid() // move 1
+            .givenThePlayerRedid(); // move 2
+
+        // Act
+        await undo.whenThePlayerRedoes();
+
+        // Assert
+        undo
+          ..thenTheGameIsTheOneAfterMove(3)
+          ..thenTheSaveUndoesTo([0, 1, 2])
+          ..thenTheSaveRedoesTo([]);
+      },
+    );
+
+    test(
+      'should_drop_the_oldest_saved_turn_when_a_move_exceeds_the_limit',
+      () async {
+        // Arrange
+        final undo = UndoTestApi()
+            .givenASavedGame(SnapshotMother.savedGame(played: 2))
+            .givenUndoIsLimitedTo(2);
+
+        // Act
+        await undo.whenThePlayerPlays(3);
+
+        // Assert
+        undo.thenTheSaveUndoesTo([1, 2]);
+      },
+    );
+
+    test('should_discard_the_saved_redo_when_a_new_move_is_made', () async {
       // Arrange
-      final states = timeline();
-      final engine = engineAt(states[2]); // the game continues at S2
-      final history = UndoHistory<FakeMove, FakeState>(
-        engine,
-        allowsRedo: true,
-        from: UndoSnapshot(
-          undoStates: [states[0], states[1]],
-          redoStates: [states[3]],
-        ),
-      );
+      final undo = UndoTestApi()
+          .givenASavedGame(SnapshotMother.savedGame(played: 2, undone: 1))
+          .givenRedoIsAllowed();
 
       // Act
-      history
-        ..undo() // S1
-        ..redo() // S2
-        ..redo(); // S3
+      await undo.whenThePlayerPlays(3);
 
       // Assert
-      expect(identical(engine.state, states[3]), isTrue);
-      expect(history.snapshot().undoStates, [states[0], states[1], states[2]]);
-      expect(history.snapshot().redoStates, isEmpty);
+      undo
+        ..thenNothingCanBeRedone()
+        ..thenTheSaveUndoesTo([0, 1]);
     });
 
-    test('should_drop_the_oldest_saved_turn_when_a_move_exceeds_the_limit', () {
+    test('should_restore_the_generator_when_undoing_a_saved_turn', () async {
       // Arrange
-      final states = timeline();
-      final engine = engineAt(states[2]);
-      final history = UndoHistory<FakeMove, FakeState>(
-        engine,
-        limit: 2,
-        from: UndoSnapshot(undoStates: [states[0], states[1]]),
-      );
+      final undo = UndoTestApi()
+          .givenASavedGameWithChance(SnapshotMother.savedGameWithChance())
+          .givenUndoIsLimitedTo(1);
 
       // Act
-      engine.submit(const FakeMove(d));
+      await undo.whenThePlayerUndoes();
 
       // Assert
-      expect(history.snapshot().undoStates, [states[1], states[2]]);
+      undo.thenTheGeneratorIsTheStartingOne();
     });
 
-    test('should_discard_the_saved_redo_when_a_new_move_is_made', () {
+    test('should_keep_the_move_in_each_committed_turn_when_played', () async {
       // Arrange
-      final states = timeline();
-      final engine = engineAt(states[1]);
-      final history = UndoHistory<FakeMove, FakeState>(
-        engine,
-        allowsRedo: true,
-        from: UndoSnapshot(undoStates: [states[0]], redoStates: [states[2]]),
-      );
+      final undo = UndoTestApi().givenThePlayerPlayed(0);
 
       // Act
-      engine.submit(const FakeMove(d));
+      await undo.whenThePlayerPlays(1);
 
       // Assert
-      expect(history.canRedo, isFalse);
-      expect(history.snapshot().undoStates, [states[0], states[1]]);
-    });
-
-    test('should_restore_the_generator_when_undoing_a_saved_turn', () {
-      // Arrange
-      final first = FakeSeededState.start(
-        Board.of(const FakeTopology(), ShapeSpec('rectangle', const [3, 1])),
-        seed: 12345,
-      );
-      final played = GameEngine(
-        const FakeSeededRules(labels: ['red', 'blue']),
-        first,
-      );
-      addTearDown(played.close);
-      played.submit(const FakeMove(a));
-      final continued = GameEngine(
-        const FakeSeededRules(labels: ['red', 'blue']),
-        played.state,
-      );
-      addTearDown(continued.close);
-      final history = UndoHistory<FakeMove, FakeSeededState>(
-        continued,
-        limit: 1,
-        from: UndoSnapshot(undoStates: [first]),
-      );
-
-      // Act
-      history.undo();
-
-      // Assert
-      expect(continued.state.random, Xorshift32(12345));
-    });
-
-    test('should_keep_the_move_in_each_committed_turn_when_played', () {
-      // Arrange
-      final engine = engineAt(empty3x2());
-      final moves = <FakeMove?>[];
-      final subscription = engine.committedTurns.listen(
-        (command) => moves.add(command.move),
-      );
-      addTearDown(subscription.cancel);
-
-      // Act
-      engine
-        ..submit(const FakeMove(a))
-        ..submit(const FakeMove(b));
-
-      // Assert
-      expect(moves, const [FakeMove(a), FakeMove(b)]);
+      undo.thenTheCommittedTurnIsTheMoveOn(1);
     });
   });
 }

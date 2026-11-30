@@ -1,0 +1,40 @@
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+
+/// A saved-game repository in memory for the use case tests (D-56).
+///
+/// It keeps the games by key, as the real one does, so a test checks what is
+/// saved with [savedAt], not which methods were called (D-176; Khorikov,
+/// p. 37). Saving and deleting take effect at once, so [flush] has nothing
+/// to wait for.
+final class FakeSavedGameRepository<TState>
+    implements ISavedGameRepository<TState> {
+  /// An empty repository, or one that already has [saved].
+  FakeSavedGameRepository([Map<SavedGameKey, SavedGame<TState>>? saved])
+    : _saved = {...?saved};
+
+  final Map<SavedGameKey, SavedGame<TState>> _saved;
+
+  /// The game saved under [key], if any.
+  SavedGame<TState>? savedAt(SavedGameKey key) => _saved[key];
+
+  @override
+  void scheduleSave(SavedGameKey key, SavedGame<TState> game) {
+    _saved[key] = game;
+  }
+
+  @override
+  void delete(SavedGameKey key) {
+    _saved.remove(key);
+  }
+
+  @override
+  Future<void> flush() async {}
+
+  @override
+  Future<SavedGame<TState>?> load(SavedGameKey key) async => _saved[key];
+
+  @override
+  Future<bool> exists(ProfileId profile) async =>
+      _saved.keys.any((key) => key.profile == profile);
+}

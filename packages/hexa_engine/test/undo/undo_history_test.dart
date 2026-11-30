@@ -2,384 +2,355 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-typedef _Engine = GameEngine<FakeCoord, FakeCell, FakeMove, FakeState>;
-typedef _SeededEngine =
-    GameEngine<FakeCoord, FakeCell, FakeMove, FakeSeededState>;
-
 void main() {
-  const topology = FakeTopology();
-  const a = FakeCoord(0, 0);
-  const b = FakeCoord(1, 0);
-  const c = FakeCoord(2, 0);
-
-  /// An empty 3 × 2 board: room for a few turns before it is full.
-  Board<FakeCoord, FakeCell> board3x2() =>
-      Board.of(topology, ShapeSpec('rectangle', const [3, 2]));
-
-  /// An engine over [rules] that is closed when the test ends.
-  _Engine engineWith(FakeRules rules, [FakeState? initial]) {
-    final engine = GameEngine(rules, initial ?? FakeState(board3x2()));
-    addTearDown(engine.close);
-    return engine;
-  }
-
   group('RN-COM-60', () {
-    test('should_undo_every_turn_back_to_the_start_when_unlimited', () {
+    test('should_undo_every_turn_back_to_the_start_when_unlimited', () async {
       // Arrange
-      final initial = FakeState(board3x2());
-      final engine = engineWith(FakeRules(), initial);
-      final history = UndoHistory<FakeMove, FakeState>(engine);
-      engine
-        ..submit(const FakeMove(a))
-        ..submit(const FakeMove(b))
-        ..submit(const FakeMove(c));
+      final undo = UndoTestApi()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1)
+          .givenThePlayerPlayed(2)
+          .givenThePlayerUndid()
+          .givenThePlayerUndid();
 
       // Act
-      history
-        ..undo()
-        ..undo()
-        ..undo();
+      await undo.whenThePlayerUndoes();
 
       // Assert
-      expect(identical(engine.state, initial), isTrue);
-      expect(history.canUndo, isFalse);
+      undo
+        ..thenTheGameIsAtTheStart()
+        ..thenNothingCanBeUndone();
     });
 
-    test('should_undo_only_the_last_turn_when_the_limit_is_one', () {
+    test('should_undo_only_the_last_turn_when_the_limit_is_one', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      final history = UndoHistory(engine, limit: 1);
-      engine.submit(const FakeMove(a));
-      final afterFirst = engine.state;
-      engine.submit(const FakeMove(b));
+      final undo = UndoTestApi()
+          .givenUndoIsLimitedTo(1)
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1);
 
       // Act
-      history.undo();
+      await undo.whenThePlayerUndoes();
 
       // Assert
-      expect(identical(engine.state, afterFirst), isTrue);
-      expect(history.canUndo, isFalse);
+      undo
+        ..thenTheGameIsTheOneAfterMove(1)
+        ..thenNothingCanBeUndone();
     });
 
-    test('should_not_redo_when_the_history_does_not_allow_it', () {
+    test('should_not_redo_when_the_history_does_not_allow_it', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      final history = UndoHistory(engine, limit: 1);
-      engine.submit(const FakeMove(a));
-      history.undo();
-      final undone = engine.state;
+      final undo = UndoTestApi()
+          .givenUndoIsLimitedTo(1)
+          .givenThePlayerPlayed(0)
+          .givenThePlayerUndid();
 
       // Act
-      history.redo();
+      await undo.whenThePlayerRedoes();
 
       // Assert
-      expect(history.canRedo, isFalse);
-      expect(identical(engine.state, undone), isTrue);
+      undo
+        ..thenNothingCanBeRedone()
+        ..thenTheStateIsUnchanged();
     });
 
-    test('should_redo_the_turns_in_order_when_redo_is_allowed', () {
+    test('should_redo_the_turns_in_order_when_redo_is_allowed', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      final history = UndoHistory(engine, allowsRedo: true);
-      engine
-        ..submit(const FakeMove(a))
-        ..submit(const FakeMove(b));
-      final latest = engine.state;
-      history
-        ..undo()
-        ..undo();
+      final undo = UndoTestApi()
+          .givenRedoIsAllowed()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1)
+          .givenThePlayerUndid()
+          .givenThePlayerUndid()
+          .givenThePlayerRedid();
 
       // Act
-      history
-        ..redo()
-        ..redo();
+      await undo.whenThePlayerRedoes();
 
       // Assert
-      expect(identical(engine.state, latest), isTrue);
-      expect(history.canRedo, isFalse);
-      expect(history.canUndo, isTrue);
+      undo
+        ..thenTheGameIsTheOneAfterMove(2)
+        ..thenNothingCanBeRedone()
+        ..thenATurnCanBeUndone();
     });
   });
 
   group('RN-COM-61', () {
-    /// An engine with a seeded generator that is closed when the test ends.
-    _SeededEngine seededEngine(FakeSeededState initial) {
-      final engine = GameEngine(
-        const FakeSeededRules(labels: ['red', 'green', 'blue']),
-        initial,
-      );
-      addTearDown(engine.close);
-      return engine;
-    }
-
-    test('should_restore_the_board_score_and_generator_when_undone', () {
+    test('should_restore_the_board_score_and_generator_when_undone', () async {
       // Arrange
-      final initial = FakeSeededState.start(board3x2(), seed: 12345);
-      final engine = seededEngine(initial);
-      final history = UndoHistory(engine, limit: 1);
-      engine.submit(const FakeMove(a));
+      final undo = UndoTestApi()
+          .givenTheGameDrawsItsPieces()
+          .givenUndoIsLimitedTo(1)
+          .givenThePlayerPlayed(0);
 
       // Act
-      history.undo();
+      await undo.whenThePlayerUndoes();
 
       // Assert
-      expect(engine.state, initial);
-      expect(engine.state.score, 0);
-      expect(engine.state.random, Xorshift32(12345));
+      undo
+        ..thenTheGameIsAtTheStart()
+        ..thenTheScoreIs(0)
+        ..thenTheGeneratorIsTheStartingOne();
     });
 
-    test('should_draw_the_same_piece_again_when_replayed_after_undo', () {
+    test('should_draw_the_same_piece_again_when_replayed_after_undo', () async {
       // Arrange
-      final engine = seededEngine(
-        FakeSeededState.start(board3x2(), seed: 12345),
-      );
-      final history = UndoHistory(engine, limit: 1);
-      engine.submit(const FakeMove(a));
-      final first = engine.state;
-      history.undo();
+      final undo = UndoTestApi()
+          .givenTheGameDrawsItsPieces()
+          .givenUndoIsLimitedTo(1)
+          .givenThePlayerPlayed(0)
+          .givenThePlayerUndid();
 
       // Act
-      engine.submit(const FakeMove(a));
+      await undo.whenThePlayerPlays(0);
 
       // Assert
-      expect(engine.state, first);
-      expect(engine.state.board.cell(a), first.board.cell(a));
+      undo.thenTheGameEqualsTheOneAfterMove(1);
     });
   });
 
   group('RN-COM-62', () {
-    test('should_discard_what_could_be_redone_when_a_new_move_is_made', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-      final history = UndoHistory(engine, allowsRedo: true);
-      engine.submit(const FakeMove(a));
-      history.undo();
+    test(
+      'should_discard_what_could_be_redone_when_a_new_move_is_made',
+      () async {
+        // Arrange
+        final undo = UndoTestApi()
+            .givenRedoIsAllowed()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerUndid();
 
-      // Act
-      engine.submit(const FakeMove(b));
+        // Act
+        await undo.whenThePlayerPlays(1);
 
-      // Assert
-      expect(history.canRedo, isFalse);
-      expect(engine.state.board.cell(a), isNull);
-    });
+        // Assert
+        undo
+          ..thenNothingCanBeRedone()
+          ..thenTheCellIsEmpty(0);
+      },
+    );
   });
 
   group('RN-COM-63', () {
-    test('should_not_undo_when_the_game_was_lost', () {
-      // Arrange
-      final engine = engineWith(
-        FakeRules(),
-        FakeState(Board.of(topology, ShapeSpec('rectangle', const [1, 1]))),
-      );
-      final history = UndoHistory(engine, allowsRedo: true);
-      engine.submit(const FakeMove(a)); // the only cell: a defeat
-      final lost = engine.state;
+    const lost = GameOverPhase();
+    const won = VictoryPhase(canContinue: false);
+    const playing = PlayingPhase();
+
+    test('should_not_undo_when_the_game_was_lost', () async {
+      // Arrange: the only cell, so its move is a defeat
+      final undo = UndoTestApi()
+          .givenAGameOf(1)
+          .givenRedoIsAllowed()
+          .givenThePlayerPlayed(0);
 
       // Act
-      history.undo();
+      await undo.whenThePlayerUndoes();
 
       // Assert
-      expect(engine.phase, const GameOverPhase());
-      expect(history.canUndo, isFalse);
-      expect(identical(engine.state, lost), isTrue);
+      undo
+        ..thenThePhaseIs(lost)
+        ..thenNothingCanBeUndone()
+        ..thenTheStateIsUnchanged();
     });
 
-    test('should_not_undo_when_the_game_was_won', () {
+    test('should_not_undo_when_the_game_was_won', () async {
       // Arrange
-      final engine = engineWith(FakeRules(victoryWhen: (_) => true));
-      final history = UndoHistory(engine, allowsRedo: true);
-      engine.submit(const FakeMove(a));
-      final won = engine.state;
+      final undo = UndoTestApi()
+          .givenEveryMoveWins()
+          .givenRedoIsAllowed()
+          .givenThePlayerPlayed(0);
 
       // Act
-      history.undo();
+      await undo.whenThePlayerUndoes();
 
       // Assert
-      expect(engine.phase, const VictoryPhase(canContinue: false));
-      expect(history.canUndo, isFalse);
-      expect(identical(engine.state, won), isTrue);
+      undo
+        ..thenThePhaseIs(won)
+        ..thenNothingCanBeUndone()
+        ..thenTheStateIsUnchanged();
     });
 
-    test('should_undo_the_winning_turn_when_playing_on_after_victory', () {
-      // Arrange
-      final initial = FakeState(board3x2());
-      final engine = engineWith(
-        FakeRules(
-          victoryWhen: (state) => state.board.cell(a) != null,
-          canContinue: true,
-        ),
-        initial,
-      );
-      final history = UndoHistory(engine, limit: 1);
-      engine
-        ..submit(const FakeMove(a))
-        ..continuePlaying();
+    test(
+      'should_undo_the_winning_turn_when_playing_on_after_victory',
+      () async {
+        // Arrange
+        final undo = UndoTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenUndoIsLimitedTo(1)
+            .givenThePlayerPlayed(0)
+            .givenThePlayerContinued();
 
-      // Act
-      history.undo();
+        // Act
+        await undo.whenThePlayerUndoes();
 
-      // Assert
-      expect(identical(engine.state, initial), isTrue);
-      expect(engine.phase, const PlayingPhase());
-    });
+        // Assert
+        undo
+          ..thenTheGameIsAtTheStart()
+          ..thenThePhaseIs(playing);
+      },
+    );
   });
 
   group('RN-COM-21', () {
-    test('should_not_record_a_move_when_it_is_rejected', () {
+    test('should_not_record_a_move_when_it_is_rejected', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      final history = UndoHistory(engine, limit: 1);
+      final undo = UndoTestApi().givenUndoIsLimitedTo(1);
 
       // Act
-      engine.submit(const FakeMove(FakeCoord(9, 9))); // off the board
+      await undo.whenThePlayerPlaysOffTheBoard();
 
       // Assert
-      expect(history.canUndo, isFalse);
+      undo.thenNothingCanBeUndone();
     });
   });
 
   group('D-32', () {
-    test('should_keep_the_turn_when_undo_is_called_from_a_sync_listener', () {
-      // Arrange
-      final initial = FakeState(board3x2());
-      final engine = engineWith(FakeRules(), initial);
-      final history = UndoHistory<FakeMove, FakeState>(engine);
-      engine.submit(const FakeMove(a));
-      final errors = <Object>[];
-      final subscription = engine.syncEvents.listen((_) {
-        try {
-          history.undo(); // the engine is publishing: restore throws
-        } on StateError catch (error) {
-          errors.add(error);
-        }
-      });
-      addTearDown(subscription.cancel);
-      engine.submit(const FakeMove(b));
+    test(
+      'should_keep_the_turn_when_undo_is_called_from_a_sync_listener',
+      () async {
+        // Arrange
+        final undo = UndoTestApi()
+            .givenAListenerThatUndoes()
+            .givenThePlayerPlayed(0);
 
-      // Act
-      history
-        ..undo()
-        ..undo();
+        // Act
+        await undo.whenThePlayerPlays(1);
 
-      // Assert
-      expect(errors, isNotEmpty);
-      expect(identical(engine.state, initial), isTrue);
-    });
+        // Assert
+        undo
+          ..thenTheListenerWasRefusedEveryTime()
+          ..thenTheGameIsTheOneAfterMove(2)
+          ..thenTheSaveUndoesTo([0, 1]);
+      },
+    );
 
-    test('should_keep_the_turn_when_redo_is_called_from_a_sync_listener', () {
-      // Arrange
-      final engine = engineWith(FakeRules());
-      final history = UndoHistory(engine, allowsRedo: true);
-      engine.submit(const FakeMove(a));
-      history.undo();
-      final errors = <Object>[];
-      final subscription = engine.syncEvents.listen((_) {
-        try {
-          history.redo(); // the engine is publishing: restore throws
-        } on StateError catch (error) {
-          errors.add(error);
-        }
-      });
-      addTearDown(subscription.cancel);
-      engine.pause();
+    test(
+      'should_keep_the_turn_when_redo_is_called_from_a_sync_listener',
+      () async {
+        // Arrange
+        final undo = UndoTestApi()
+            .givenRedoIsAllowed()
+            .givenAListenerThatRedoes()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerUndid()
+            .givenThePlayerPaused();
 
-      // Act: resuming publishes PhaseChanged when the phase already allows it
-      engine.resume();
+        // Act: resuming publishes PhaseChanged when the phase allows redo
+        await undo.whenThePlayerResumes();
 
-      // Assert
-      expect(errors, hasLength(1));
-      expect(history.canRedo, isTrue);
-    });
+        // Assert
+        undo
+          ..thenTheListenerWasRefusedEveryTime()
+          ..thenATurnCanBeRedone();
+      },
+    );
   });
 
   group('D-31', () {
-    test('should_not_undo_or_redo_when_the_game_is_paused', () {
+    test('should_not_undo_when_the_game_is_paused', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      final history = UndoHistory(engine, allowsRedo: true);
-      engine
-        ..submit(const FakeMove(a))
-        ..submit(const FakeMove(b));
-      history.undo();
-      engine.pause();
-      final paused = engine.state;
+      final undo = UndoTestApi()
+          .givenRedoIsAllowed()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1)
+          .givenThePlayerUndid()
+          .givenThePlayerPaused();
 
       // Act
-      history
-        ..undo()
-        ..redo();
+      await undo.whenThePlayerUndoes();
 
       // Assert
-      expect(history.canUndo, isFalse);
-      expect(history.canRedo, isFalse);
-      expect(identical(engine.state, paused), isTrue);
+      undo
+        ..thenNothingCanBeUndone()
+        ..thenTheStateIsUnchanged();
     });
 
-    test('should_do_nothing_when_there_is_no_turn_to_undo', () {
+    test('should_not_redo_when_the_game_is_paused', () async {
       // Arrange
-      final initial = FakeState(board3x2());
-      final engine = engineWith(FakeRules(), initial);
-      final history = UndoHistory(engine, allowsRedo: true);
-      final published = <Object>[];
-      final subscription = engine.syncEvents.listen(published.add);
-      addTearDown(subscription.cancel);
+      final undo = UndoTestApi()
+          .givenRedoIsAllowed()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1)
+          .givenThePlayerUndid()
+          .givenThePlayerPaused();
 
       // Act
-      history
-        ..undo()
-        ..redo();
+      await undo.whenThePlayerRedoes();
 
       // Assert
-      expect(identical(engine.state, initial), isTrue);
-      expect(published, isEmpty);
+      undo
+        ..thenNothingCanBeRedone()
+        ..thenTheStateIsUnchanged();
     });
 
-    test('should_keep_the_limit_when_more_turns_are_played', () {
+    test('should_do_nothing_when_there_is_no_turn_to_undo', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
-      final history = UndoHistory(engine, limit: 2);
-      engine.submit(const FakeMove(a));
-      final afterFirst = engine.state;
-      engine
-        ..submit(const FakeMove(b))
-        ..submit(const FakeMove(c));
+      final undo = UndoTestApi().givenRedoIsAllowed();
 
       // Act
-      history
-        ..undo()
-        ..undo()
-        ..undo();
+      await undo.whenThePlayerUndoes();
 
       // Assert
-      expect(identical(engine.state, afterFirst), isTrue);
+      undo
+        ..thenTheGameIsAtTheStart()
+        ..thenNothingWasPublished();
     });
 
-    test('should_throw_when_the_limit_is_below_one', () {
+    test('should_do_nothing_when_there_is_no_turn_to_redo', () async {
       // Arrange
-      final engine = engineWith(FakeRules());
+      final undo = UndoTestApi().givenRedoIsAllowed();
 
       // Act
-      UndoHistory<FakeMove, FakeState> build() => UndoHistory(engine, limit: 0);
+      await undo.whenThePlayerRedoes();
 
       // Assert
-      expect(build, throwsArgumentError);
+      undo
+        ..thenTheGameIsAtTheStart()
+        ..thenNothingWasPublished();
+    });
+
+    test('should_keep_the_limit_when_more_turns_are_played', () async {
+      // Arrange
+      final undo = UndoTestApi()
+          .givenUndoIsLimitedTo(2)
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1)
+          .givenThePlayerPlayed(2)
+          .givenThePlayerUndid()
+          .givenThePlayerUndid();
+
+      // Act
+      await undo.whenThePlayerUndoes();
+
+      // Assert
+      undo.thenTheGameIsTheOneAfterMove(1);
+    });
+
+    test('should_throw_when_the_limit_is_below_one', () async {
+      // Arrange
+      final undo = UndoTestApi().givenUndoIsLimitedTo(0);
+
+      // Act
+      await undo.whenTheHistoryIsCreated();
+
+      // Assert
+      undo.thenTheHistoryIsRefused();
     });
 
     test('should_forget_every_turn_when_the_engine_is_closed', () async {
       // Arrange
-      final engine = GameEngine(FakeRules(), FakeState(board3x2()));
-      final history = UndoHistory(engine, allowsRedo: true);
-      engine
-        ..submit(const FakeMove(a))
-        ..submit(const FakeMove(b));
-      history.undo();
+      final undo = UndoTestApi()
+          .givenRedoIsAllowed()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1)
+          .givenThePlayerUndid();
 
       // Act
-      await engine.close();
+      await undo.whenTheEngineIsClosed();
 
       // Assert
-      expect(history.canUndo, isFalse);
-      expect(history.canRedo, isFalse);
+      undo
+        ..thenNothingCanBeUndone()
+        ..thenNothingCanBeRedone();
     });
   });
 }

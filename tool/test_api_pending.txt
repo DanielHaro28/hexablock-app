@@ -1,0 +1,3 @@
+# Test files that still build a use case, a GameCubit or a GameEngine
+# instead of using a Testing API (D-176, ESTRATEGIA-PRUEBAS §5.1). The
+# migration ended with #174 and the list must stay empty: do not add files.

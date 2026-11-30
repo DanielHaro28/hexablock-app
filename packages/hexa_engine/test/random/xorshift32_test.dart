@@ -2,7 +2,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 /// The first [count] values that [generator] produces, in order.
-List<int> valuesOf(Xorshift32 generator, int count) {
+List<int> _valuesOf(Xorshift32 generator, int count) {
   final values = <int>[];
   var current = generator;
   for (var i = 0; i < count; i++) {
@@ -22,7 +22,7 @@ void main() {
       final generator = Xorshift32(12345);
 
       // Act
-      final values = valuesOf(generator, 4);
+      final values = _valuesOf(generator, 4);
 
       // Assert
       expect(values, [3336926330, 1697253807, 2816511904, 1955480042]);
@@ -31,14 +31,21 @@ void main() {
 
   group('RN-COM-43', () {
     test('should_use_a_fixed_nonzero_state_when_the_seed_is_zero', () {
+      // Act
+      final generator = Xorshift32(0);
+
+      // Assert
+      expect(generator.state, 0x9E3779B9);
+    });
+
+    test('should_produce_the_sequence_of_that_state_when_the_seed_is_zero', () {
       // Arrange
       final generator = Xorshift32(0);
 
       // Act
-      final values = valuesOf(generator, 3);
+      final values = _valuesOf(generator, 3);
 
       // Assert
-      expect(generator.state, 0x9E3779B9);
       expect(values, [1359758873, 3761132862, 2075758394]);
     });
 
@@ -47,7 +54,7 @@ void main() {
       final generator = Xorshift32(0xFFFFFFFF);
 
       // Act
-      final values = valuesOf(generator, 2);
+      final values = _valuesOf(generator, 2);
 
       // Assert
       expect(values, [253983, 4228382207]);
@@ -56,14 +63,23 @@ void main() {
     test('should_throw_when_the_seed_does_not_fit_in_32_bits', () {
       // Arrange
       const tooLarge = 0x100000000;
+
+      // Act
+      Xorshift32 build() => Xorshift32(tooLarge);
+
+      // Assert
+      expect(build, throwsArgumentError);
+    });
+
+    test('should_throw_when_the_seed_is_negative', () {
+      // Arrange
       const negative = -1;
 
       // Act
-      Xorshift32 build(int seed) => Xorshift32(seed);
+      Xorshift32 build() => Xorshift32(negative);
 
       // Assert
-      expect(() => build(tooLarge), throwsArgumentError);
-      expect(() => build(negative), throwsArgumentError);
+      expect(build, throwsArgumentError);
     });
 
     test('should_keep_every_value_in_32_bits_when_drawing_many', () {
@@ -71,7 +87,7 @@ void main() {
       final generator = Xorshift32(12345);
 
       // Act
-      final values = valuesOf(generator, 1000);
+      final values = _valuesOf(generator, 1000);
 
       // Assert
       expect(values.every((v) => v > 0 && v <= 0xFFFFFFFF), isTrue);
@@ -81,15 +97,13 @@ void main() {
   group('RN-COM-41', () {
     test('should_produce_the_same_sequence_when_the_seed_is_the_same', () {
       // Arrange
-      final first = Xorshift32(987654321);
-      final second = Xorshift32(987654321);
+      final drawnBefore = _valuesOf(Xorshift32(987654321), 50);
 
       // Act
-      final fromFirst = valuesOf(first, 50);
-      final fromSecond = valuesOf(second, 50);
+      final drawn = _valuesOf(Xorshift32(987654321), 50);
 
       // Assert
-      expect(fromFirst, fromSecond);
+      expect(drawn, drawnBefore);
     });
   });
 
@@ -97,9 +111,9 @@ void main() {
     test('should_not_change_when_a_value_is_drawn_from_it', () {
       // Arrange
       final generator = Xorshift32(12345);
+      final (first, _) = generator.next();
 
       // Act
-      final (first, _) = generator.next();
       final (again, _) = generator.next();
 
       // Assert
@@ -116,22 +130,30 @@ void main() {
 
       // Assert
       expect(restored, afterOne);
-      expect(valuesOf(restored, 3), [1697253807, 2816511904, 1955480042]);
+      expect(_valuesOf(restored, 3), [1697253807, 2816511904, 1955480042]);
     });
 
-    test('should_be_equal_only_when_the_state_is_the_same', () {
+    test('should_be_equal_when_the_state_is_the_same', () {
       // Arrange
       final generator = Xorshift32(12345);
-      final (_, after) = generator.next();
 
       // Act
-      final equalToItself = generator == Xorshift32(12345);
-      final equalToNext = generator == after;
+      final same = Xorshift32(12345);
 
       // Assert
-      expect(equalToItself, isTrue);
-      expect(generator.hashCode, Xorshift32(12345).hashCode);
-      expect(equalToNext, isFalse);
+      expect(same, generator);
+      expect(same.hashCode, generator.hashCode);
+    });
+
+    test('should_differ_when_the_state_is_not_the_same', () {
+      // Arrange
+      final generator = Xorshift32(12345);
+
+      // Act
+      final (_, after) = generator.next();
+
+      // Assert
+      expect(after, isNot(generator));
     });
   });
 
@@ -148,17 +170,27 @@ void main() {
       expect(after, generator.next().$2);
     });
 
-    test('should_succeed_only_when_the_value_mod_100_is_below_p', () {
+    test('should_succeed_when_the_value_mod_100_is_below_p', () {
       // Arrange: the first value mod 100 is 30.
       final generator = Xorshift32(12345);
 
       // Act
-      final (at31, after) = generator.chance(31);
-      final (at30, _) = generator.chance(30);
+      final (happened, after) = generator.chance(31);
 
       // Assert
-      expect(at31, isTrue);
-      expect(at30, isFalse);
+      expect(happened, isTrue);
+      expect(after, generator.next().$2);
+    });
+
+    test('should_fail_when_the_value_mod_100_is_not_below_p', () {
+      // Arrange: the first value mod 100 is 30.
+      final generator = Xorshift32(12345);
+
+      // Act
+      final (happened, after) = generator.chance(30);
+
+      // Assert
+      expect(happened, isFalse);
       expect(after, generator.next().$2);
     });
 
@@ -189,23 +221,43 @@ void main() {
       final generator = Xorshift32(12345);
 
       // Act
-      (int, Xorshift32) choose(int n) => generator.nextInt(n);
+      (int, Xorshift32) choose() => generator.nextInt(0);
 
       // Assert
-      expect(() => choose(0), throwsArgumentError);
-      expect(() => choose(-3), throwsArgumentError);
+      expect(choose, throwsArgumentError);
     });
 
-    test('should_throw_when_the_percent_is_outside_0_to_100', () {
+    test('should_throw_when_choosing_among_a_negative_number', () {
       // Arrange
       final generator = Xorshift32(12345);
 
       // Act
-      (bool, Xorshift32) tryChance(int p) => generator.chance(p);
+      (int, Xorshift32) choose() => generator.nextInt(-3);
 
       // Assert
-      expect(() => tryChance(-1), throwsArgumentError);
-      expect(() => tryChance(101), throwsArgumentError);
+      expect(choose, throwsArgumentError);
+    });
+
+    test('should_throw_when_the_percent_is_below_0', () {
+      // Arrange
+      final generator = Xorshift32(12345);
+
+      // Act
+      (bool, Xorshift32) tryChance() => generator.chance(-1);
+
+      // Assert
+      expect(tryChance, throwsArgumentError);
+    });
+
+    test('should_throw_when_the_percent_is_above_100', () {
+      // Arrange
+      final generator = Xorshift32(12345);
+
+      // Act
+      (bool, Xorshift32) tryChance() => generator.chance(101);
+
+      // Assert
+      expect(tryChance, throwsArgumentError);
     });
   });
 }

@@ -65,6 +65,19 @@ void main() {
       expect(redacted['header'], 'Bearer $mask');
     });
 
+    test('should_mask_a_jwt_when_no_bearer_comes_before_it', () {
+      // Arrange: only the JWT itself gives it away.
+      final data = {
+        'note': 'sent eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln today',
+      };
+
+      // Act
+      final redacted = redactor.redact(data);
+
+      // Assert
+      expect(redacted['note'], 'sent $mask today');
+    });
+
     test('should_redact_nested_maps_and_lists_when_they_hold_secrets', () {
       // Arrange
       final data = {

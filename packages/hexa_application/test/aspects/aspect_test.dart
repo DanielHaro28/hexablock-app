@@ -1,22 +1,11 @@
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-/// The base `Aspect` keeps the type of what it wraps and lets each kind of
-/// aspect appear once (D-160). It is seen through `AspectChain`, which is
-/// how every use case gets its aspects.
+/// The base `Aspect` lets each kind of aspect appear once (D-160); that it
+/// keeps the type of what it wraps, the compiler checks. It is seen through
+/// `AspectChain`, which is how every use case gets its aspects.
 void main() {
   group('D-160', () {
-    test('should_keep_the_service_type_when_an_aspect_wraps_it', () async {
-      // Arrange
-      final aspects = AspectsTestApi();
-
-      // Act
-      await aspects.whenTheUseCaseRuns();
-
-      // Assert
-      aspects.thenItSucceeds();
-    });
-
     test('should_chain_the_aspects_when_each_kind_appears_once', () async {
       // Arrange
       final aspects = AspectsTestApi()

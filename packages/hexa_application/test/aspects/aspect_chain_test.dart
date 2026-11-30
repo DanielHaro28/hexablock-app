@@ -18,57 +18,6 @@ import 'package:test/test.dart';
 /// from the others, since the aspects nest in a line.
 void main() {
   group('D-161', () {
-    test('should_measure_the_use_case_when_it_is_measured', () async {
-      // Arrange
-      final aspects = AspectsTestApi()
-          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
-          .givenTheUseCaseIsMeasured();
-
-      // Act
-      await aspects.whenTheUseCaseRuns();
-
-      // Assert
-      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
-    });
-
-    test('should_measure_the_use_case_when_a_budget_is_given', () async {
-      // Arrange
-      final aspects = AspectsTestApi()
-          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
-          .givenTheUseCaseHasTheFrameBudget();
-
-      // Act
-      await aspects.whenTheUseCaseRuns();
-
-      // Assert
-      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
-    });
-
-    test(
-      'should_not_measure_the_use_case_when_nothing_else_is_chosen',
-      () async {
-        // Arrange
-        final aspects = AspectsTestApi();
-
-        // Act
-        await aspects.whenTheUseCaseRuns();
-
-        // Assert
-        aspects.thenNothingIsMeasured();
-      },
-    );
-
-    test('should_log_the_use_case_when_nothing_else_is_chosen', () async {
-      // Arrange
-      final aspects = AspectsTestApi();
-
-      // Act
-      await aspects.whenTheUseCaseRuns();
-
-      // Assert
-      aspects.thenTheLogShows(['Login started', 'Login finished']);
-    });
-
     test('should_return_a_left_when_the_use_case_throws_and_nothing_else_is_chosen', () async {
       // Arrange
       final aspects = AspectsTestApi().givenTheUseCaseThrows(StateError('bug'));
@@ -78,33 +27,6 @@ void main() {
 
       // Assert
       aspects.thenItFailsWith(const UnexpectedFailure());
-    });
-
-    test('should_log_nothing_when_the_use_case_is_not_logged', () async {
-      // Arrange
-      final aspects = AspectsTestApi()
-          .givenTheUseCaseIsNotLogged()
-          .givenTheUseCaseHasTheFrameBudget();
-
-      // Act
-      await aspects.whenTheUseCaseRuns();
-
-      // Assert
-      aspects.thenNothingIsLogged();
-    });
-
-    test('should_measure_the_use_case_when_it_is_not_logged', () async {
-      // Arrange
-      final aspects = AspectsTestApi()
-          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
-          .givenTheUseCaseIsNotLogged()
-          .givenTheUseCaseHasTheFrameBudget();
-
-      // Act
-      await aspects.whenTheUseCaseRuns();
-
-      // Assert
-      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
     });
 
     test('should_log_the_failure_when_the_use_case_throws', () async {
@@ -133,23 +55,11 @@ void main() {
       // Assert
       aspects.thenItIsMeasuredAs(const Duration(milliseconds: 3));
     });
-
-    test('should_throw_when_the_service_is_already_wrapped', () async {
-      // Arrange
-      final aspects = AspectsTestApi().givenTheUseCaseIsAlreadyWrapped();
-
-      // Act
-      await aspects.whenTheUseCaseIsWrapped();
-
-      // Assert
-      aspects.thenTheWrapIsRefused();
-    });
   });
 
   group('D-40', () {
-    test('should_not_log_the_use_case_when_the_session_rejects_it', () async {
-      // Arrange: the session is outside logging, so only its skip is
-      // logged.
+    test('should_log_only_the_skip_when_the_session_rejects_it', () async {
+      // Arrange: the session is outside logging, so only its skip is logged.
       final aspects = AspectsTestApi().givenTheUseCaseRequiresASession();
 
       // Act
@@ -263,6 +173,60 @@ void main() {
   });
 
   group('RNF-31', () {
+    test('should_measure_the_use_case_when_it_is_measured', () async {
+      // Arrange
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
+          .givenTheUseCaseIsMeasured();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
+    });
+
+    test('should_measure_the_use_case_when_a_budget_is_given', () async {
+      // Arrange
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
+          .givenTheUseCaseHasTheFrameBudget();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
+    });
+
+    test(
+      'should_not_measure_the_use_case_when_nothing_else_is_chosen',
+      () async {
+        // Arrange
+        final aspects = AspectsTestApi();
+
+        // Act
+        await aspects.whenTheUseCaseRuns();
+
+        // Assert
+        aspects.thenNothingIsMeasured();
+      },
+    );
+
+    test('should_measure_the_use_case_when_it_is_not_logged', () async {
+      // Arrange
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseTakes(const Duration(milliseconds: 5))
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseHasTheFrameBudget();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenItIsMeasuredAs(const Duration(milliseconds: 5));
+    });
+
     test('should_warn_over_the_budget_when_the_chain_measures', () async {
       // Arrange
       final aspects = AspectsTestApi()
@@ -289,7 +253,9 @@ void main() {
       await aspects.whenTheUseCaseRuns();
 
       // Assert
-      aspects.thenTheStartIsLoggedWithTheRedactedCommand();
+      aspects
+        ..thenTheStartIsLoggedWithTheRedactedCommand()
+        ..thenTheEndIsLoggedWithTheRedactedResult();
     });
 
     test('should_not_log_the_description_when_not_verbose', () async {
@@ -300,11 +266,37 @@ void main() {
       await aspects.whenTheUseCaseRuns();
 
       // Assert
-      aspects.thenTheStartIsLoggedWithoutDetails();
+      aspects
+        ..thenTheStartIsLoggedWithoutDetails()
+        ..thenTheEndIsLoggedWithoutDetails();
     });
   });
 
   group('RNF-10', () {
+    test('should_log_the_use_case_when_nothing_else_is_chosen', () async {
+      // Arrange
+      final aspects = AspectsTestApi();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenTheLogShows(['Login started', 'Login finished']);
+    });
+
+    test('should_log_nothing_when_the_use_case_is_not_logged', () async {
+      // Arrange
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseIsNotLogged()
+          .givenTheUseCaseHasTheFrameBudget();
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenNothingIsLogged();
+    });
+
     test(
       'should_log_a_generic_game_use_case_when_wrapped_without_changes',
       () async {

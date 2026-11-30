@@ -202,6 +202,7 @@ final class AspectsTestApi {
   /// the other `given…` choose.
   AspectsTestApi givenTheUseCaseIsAlreadyWrapped() {
     _beforeTheWhen('givenTheUseCaseIsAlreadyWrapped');
+    _onlySignIn('givenTheUseCaseIsAlreadyWrapped');
     _alreadyWrapped = true;
     return this;
   }
@@ -213,7 +214,8 @@ final class AspectsTestApi {
     if (_returns != null ||
         _throws != null ||
         _takes != Duration.zero ||
-        _described) {
+        _described ||
+        _alreadyWrapped) {
       throw StateError(
         'givenTheUseCaseAppliesTheMovesOfAGame: the game use case does what '
         'the game says, not what a given… chose',
@@ -226,22 +228,22 @@ final class AspectsTestApi {
   /// The use case is wrapped with its aspects.
   Future<void> whenTheUseCaseIsWrapped() =>
       _when('whenTheUseCaseIsWrapped', () async {
-        _wrapTheUseCase((chain, service) => _wrap(chain, service));
+        _onlySignIn('whenTheUseCaseIsWrapped');
+        _wrapTheUseCase();
       });
 
   /// The use case is wrapped with its aspects as a service with a wider
   /// result, which Dart's covariance allows.
   Future<void> whenTheUseCaseIsWrappedAsAWiderService() =>
       _when('whenTheUseCaseIsWrappedAsAWiderService', () async {
-        _wrapTheUseCase(
-          (chain, service) => _wrap<_SignIn, Object?>(chain, service),
-        );
+        _onlySignIn('whenTheUseCaseIsWrappedAsAWiderService');
+        _wrapTheUseCase(wider: true);
       });
 
   /// The use case runs, wrapped with its aspects.
   Future<void> whenTheUseCaseRuns() => _when('whenTheUseCaseRuns', () async {
     _onlySignIn('whenTheUseCaseRuns');
-    final wrapped = _wrapTheUseCase((chain, service) => _wrap(chain, service));
+    final wrapped = _wrapTheUseCase();
     _result = await wrapped.execute(_signIn);
   });
 
@@ -259,7 +261,7 @@ final class AspectsTestApi {
       ProfileId.guest,
       GameKey('fake-game', 'fake-shape'),
     );
-    final applyMove = _wrap(
+    final applyMove = _wrap<FakeMove, MoveResult<FakeCoord, FakeState>>(
       _chain(),
       ApplyMoveUseCase(session, FakeSavedGameRepository<FakeState>(), key),
     );
@@ -315,6 +317,19 @@ final class AspectsTestApi {
     });
   }
 
+  /// The end of the use case was logged with only its duration
+  /// (SEC-MOB-05).
+  void thenTheEndIsLoggedWithoutDetails() {
+    expect(_entry('finished').data.keys, ['ms']);
+  }
+
+  /// The end of the use case was logged with its duration and the
+  /// description of its result, redacted: the token is masked (SEC-MOB-05,
+  /// SEC-WEB-06).
+  void thenTheEndIsLoggedWithTheRedactedResult() {
+    expect(_entry('finished').data, {'ms': isA<int>(), 'token': Redactor.mask});
+  }
+
   /// One run of the use case was measured, under its name (RNF-31).
   void thenItIsMeasuredOnce() {
     expect(_metrics.records.map((record) => record.$1), [_name]);
@@ -337,17 +352,15 @@ final class AspectsTestApi {
     expect(_error, isA<ArgumentError>());
   }
 
-  /// Wraps the use case of the `given…` with [wrap], after wrapping it once
-  /// more if it is already wrapped. A refused first wrap fails the test,
-  /// since the use case would not be the one the test describes.
-  ICommandService<_SignIn, Object?> _wrapTheUseCase(
-    ICommandService<_SignIn, Object?> Function(
-      AspectChain chain,
-      ICommandService<_SignIn, String> service,
-    )
-    wrap,
-  ) {
+  /// Wraps the use case of the `given…`, after wrapping it once more if it
+  /// is already wrapped; with [wider], as a service with a wider result. A
+  /// refused first wrap fails the test, since the use case would not be the
+  /// one the test describes.
+  ICommandService<_SignIn, Object?> _wrapTheUseCase({bool wider = false}) {
     final chain = _chain();
+    final describe = _described
+        ? _SignInDescriber(_clock, _describingTakes)
+        : null;
     ICommandService<_SignIn, String> service = _SignInUseCase(
       _clock,
       takes: _takes,
@@ -356,12 +369,14 @@ final class AspectsTestApi {
     );
     if (_alreadyWrapped) {
       try {
-        service = _wrap(chain, service);
+        service = _wrap<_SignIn, String>(chain, service, describe);
       } on ArgumentError catch (error) {
         fail('givenTheUseCaseIsAlreadyWrapped: the wrap was refused: $error');
       }
     }
-    return wrap(chain, service);
+    return wider
+        ? _wrap<_SignIn, Object?>(chain, service, describe)
+        : _wrap<_SignIn, String>(chain, service, describe);
   }
 
   AspectChain _chain() => AspectChain(
@@ -374,18 +389,16 @@ final class AspectsTestApi {
 
   ICommandService<TCommand, TResult> _wrap<TCommand, TResult>(
     AspectChain chain,
-    ICommandService<TCommand, TResult> service,
-  ) => chain.wrap<TCommand, TResult>(
+    ICommandService<TCommand, TResult> service, [
+    CommandDescriber<TCommand, TResult>? describe,
+  ]) => chain.wrap<TCommand, TResult>(
     service,
     name: _name,
     logged: _logged,
     measured: _measured,
     budget: _budget,
     requiresSession: _requiresSession,
-    describe: _described
-        ? _SignInDescriber(_clock, _describingTakes)
-              as CommandDescriber<TCommand, TResult>
-        : null,
+    describe: describe,
   );
 
   Future<void> _when(String name, Future<void> Function() action) async {

@@ -2,6 +2,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
+import '../application/fake_delay.dart';
 import '../application/fake_logger.dart';
 import '../application/fake_metrics.dart';
 import '../application/fake_saved_game_repository.dart';
@@ -22,23 +23,26 @@ typedef _MoveResult = MoveResult<FakeCoord, FakeState>;
 
 /// A use case wrapped with its aspects, as a test sees it (D-176,
 /// ESTRATEGIA-PRUEBAS §5.1): what it returns, what it logs, what it measures
-/// and whether it runs without a session (D-40, D-160, D-161, D-173, D-174,
-/// D-175, RNF-10, RNF-31, SEC-MOB-05, SEC-WEB-06).
+/// whether it runs without a session and how it is retried (D-40, D-160,
+/// D-161, D-162, D-173 to D-175, D-182 to D-184, RNF-10, RNF-31, SEC-MOB-05,
+/// SEC-WEB-06).
 ///
 /// A test only says what happens: `given…` chooses what the use case does
 /// and which aspects it gets, and returns this API so the calls chain; a
 /// single `when…` wraps it, and runs it or plays a move; and `then…` checks
 /// what is visible from outside: the result, what the use case did, the
-/// lines of the log, the measures, the stored session and whether the wrap
-/// was refused. Never the aspects or their order, which are its structure
-/// (Khorikov, listings 4.2 to 4.4, p. 72-75): the order of D-173 shows in
-/// what is logged and measured.
+/// lines of the log, the measures, the stored session, how many times it
+/// ran, what it waited between the runs and whether the wrap was refused.
+/// Never the aspects or their order, which are its structure (Khorikov,
+/// listings 4.2 to 4.4, p. 72-75): the order of D-173 shows in what is
+/// logged and measured.
 ///
 /// This class wraps the use case with `AspectChain`, as the composition root
 /// does, over a [FakeLogger], [FakeMetrics], a [FakeClock] that only moves
-/// when a test says so and an [InMemorySessionStore]; so no test waits for
-/// real time, and a constructor that changes is fixed here and in no test
-/// (Martin, cap. 28, p. 252).
+/// when a test says so, an [InMemorySessionStore] and a [FakeDelay] that
+/// moves the clock instead of waiting; so no test waits for real time, and a
+/// constructor that changes is fixed here and in no test (Martin, cap. 28,
+/// p. 252).
 ///
 /// The use case is `Login` unless a `given…` says otherwise: it signs in
 /// `player@example.test` with a password and returns a token, so a test can
@@ -72,9 +76,13 @@ final class AspectsTestApi {
   /// reading for the duration would fail.
   final _clock = FakeClock(startMillis: 1000);
 
+  late final _delay = FakeDelay(_clock);
+
   // What the `given…` set before the use case is wrapped.
   Duration _takes = Duration.zero;
+  final _firstReturns = <AppFailure>[];
   Either<AppFailure, String>? _returns;
+  RetryPolicy? _retry;
   Object? _throws;
   bool _logged = true;
   bool _measured = false;
@@ -124,6 +132,37 @@ final class AspectsTestApi {
   AspectsTestApi givenTheUseCaseThrows(Object error) {
     _oneOutcome('givenTheUseCaseThrows');
     _throws = error;
+    return this;
+  }
+
+  /// The first runs of the use case return [failures], one per run and in
+  /// order; the runs after them do what the other `given…` say, by default
+  /// returning the token.
+  AspectsTestApi givenTheUseCaseFailsFirstWith(List<AppFailure> failures) {
+    _beforeTheMoves('givenTheUseCaseFailsFirstWith');
+    _onlySignIn('givenTheUseCaseFailsFirstWith');
+    if (_firstReturns.isNotEmpty) {
+      throw StateError('givenTheUseCaseFailsFirstWith: say it once');
+    }
+    _firstReturns.addAll(failures);
+    return this;
+  }
+
+  /// The use case uses the network and is retried with the usual policy
+  /// (D-162).
+  AspectsTestApi givenTheUseCaseIsRetried() {
+    _retried('givenTheUseCaseIsRetried', const NetworkRetryPolicy());
+    return this;
+  }
+
+  /// The use case uses the network with a request that is not safe to
+  /// repeat, as `Register`: it is retried, but never after a timeout
+  /// (D-184).
+  AspectsTestApi givenTheUseCaseIsRetriedButNotAfterATimeout() {
+    _retried(
+      'givenTheUseCaseIsRetriedButNotAfterATimeout',
+      NetworkRetryPolicy.connectionOnly,
+    );
     return this;
   }
 
@@ -257,6 +296,7 @@ final class AspectsTestApi {
     _beforeTheMoves('givenTheUseCaseAppliesTheMovesOfAGame');
     if (_returns != null ||
         _throws != null ||
+        _firstReturns.isNotEmpty ||
         _takes != Duration.zero ||
         _described ||
         _alreadyWrapped ||
@@ -357,6 +397,19 @@ final class AspectsTestApi {
     expect(_theUseCase.signedIn, isEmpty);
   }
 
+  /// The use case ran [times] times: once, and once per retry (D-162).
+  void thenTheUseCaseRan(int times) {
+    expect(_theUseCase.signedIn, hasLength(times));
+  }
+
+  /// Between the runs it waited exactly [waits], in order (D-162, D-182).
+  void thenItWaited(List<Duration> waits) {
+    expect(_delay.waits, waits);
+  }
+
+  /// It never waited.
+  void thenItDidNotWait() => thenItWaited(const []);
+
   /// The game accepted the move (RN-COM-21).
   void thenTheMoveIsAccepted() {
     _expectNoError();
@@ -418,6 +471,13 @@ final class AspectsTestApi {
   /// (RNF-31).
   void thenTheBudgetWarningIs(Map<String, Object?> data) {
     _expectAWarning(_entry('over budget'), data);
+  }
+
+  /// The one retry was logged as a debug line with exactly [data] (D-162).
+  void thenTheRetryIsLoggedAsADebugLineWith(Map<String, Object?> data) {
+    final entry = _entry('retrying');
+    expect(entry.level, LogLevel.debug);
+    expect(entry.data, data);
   }
 
   /// What the session rejected was logged as a warning with exactly [data]
@@ -532,6 +592,14 @@ final class AspectsTestApi {
     expect(_metrics.records, [(_name, duration)]);
   }
 
+  /// Each run of the use case was measured under its name, with exactly
+  /// [durations], in order (RNF-31, D-162).
+  void thenTheRunsAreMeasuredAs(List<Duration> durations) {
+    expect(_metrics.records, [
+      for (final duration in durations) (_name, duration),
+    ]);
+  }
+
   /// Nothing was measured.
   void thenNothingIsMeasured() {
     expect(_metrics.records, isEmpty);
@@ -555,6 +623,7 @@ final class AspectsTestApi {
     ICommandService<_SignIn, String> service = _useCase = _SignInUseCase(
       _clock,
       takes: _takes,
+      firstReturns: [for (final failure in _firstReturns) Left(failure)],
       returns: _returns ?? const Right(_token),
       throws: _throws,
     );
@@ -579,6 +648,7 @@ final class AspectsTestApi {
       _metrics,
       _clock,
       verbose: _verbose,
+      delay: _delay,
       sessions: store,
     );
   }
@@ -594,6 +664,7 @@ final class AspectsTestApi {
     measured: _measured,
     budget: _budget,
     requiresSession: _requiresSession,
+    retry: _retry,
     describe: describe,
   );
 
@@ -642,6 +713,15 @@ final class AspectsTestApi {
       accessToken: _token,
       expiresAt: _clock.now().add(validFor),
     );
+  }
+
+  void _retried(String name, RetryPolicy policy) {
+    _beforeTheMoves(name);
+    _onlySignIn(name);
+    if (_retry != null) {
+      throw StateError('$name: the use case has one retry policy');
+    }
+    _retry = policy;
   }
 
   void _beforeTheMoves(String name) {
@@ -753,19 +833,22 @@ final class AspectsTestApi {
   }
 }
 
-/// A sign-in that takes [takes] on [_clock] and then returns [returns], or
-/// throws [throws]. It keeps what it signed in, so a test can tell whether
-/// it ran.
+/// A sign-in that takes [takes] on [_clock] each time it runs; its first
+/// runs return [firstReturns], one each, and the rest return [returns], or
+/// throw [throws]. It keeps what it signed in, so a test can tell whether
+/// and how many times it ran.
 final class _SignInUseCase implements ICommandService<_SignIn, String> {
   _SignInUseCase(
     this._clock, {
     required this.takes,
+    required this.firstReturns,
     required this.returns,
     this.throws,
   });
 
   final FakeClock _clock;
   final Duration takes;
+  final List<Either<AppFailure, String>> firstReturns;
   final Either<AppFailure, String> returns;
   final Object? throws;
 
@@ -774,8 +857,10 @@ final class _SignInUseCase implements ICommandService<_SignIn, String> {
 
   @override
   Future<Either<AppFailure, String>> execute(_SignIn command) async {
+    final run = signedIn.length;
     signedIn.add(command);
     _clock.advance(takes);
+    if (run < firstReturns.length) return firstReturns[run];
     if (throws case final error?) throw error;
     return returns;
   }

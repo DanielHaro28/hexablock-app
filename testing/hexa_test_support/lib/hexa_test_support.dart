@@ -39,6 +39,7 @@ export 'src/api/timer_test_api.dart';
 export 'src/api/undo_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';
 export 'src/application/either_values.dart';
+export 'src/application/fake_delay.dart';
 export 'src/application/fake_logger.dart';
 export 'src/application/fake_metrics.dart';
 export 'src/application/fake_profile_repository.dart';

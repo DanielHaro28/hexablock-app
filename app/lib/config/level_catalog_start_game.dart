@@ -1,0 +1,79 @@
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+
+/// Builds the family of a level-based variant from the levels just read,
+/// one per id (`joinLevels`, RN-COM-72).
+typedef FamilyOfLevels<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+> = VariantFamily<C, TCell, TMove, TState> Function(
+  List<LevelDefinition> levels,
+);
+
+/// Starts a game of a level-based variant with a family built from the
+/// levels its repository has now (D-188, option A).
+///
+/// Each start reads the levels of the game once and hands that same list to
+/// [StartGameUseCase], which checks the chosen level (D-167), and to the
+/// family, whose catalog is built from it (D-125). So the level the player
+/// chose is the one that is played, even if a download added it or changed
+/// its version after the app started (LVL-01). Neither the engine nor the
+/// use cases change: this is how the composition root wires them.
+final class LevelCatalogStartGame<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+>
+    implements
+        ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>> {
+  /// Starts games saved under [_key] in [_savedGames], with a family built
+  /// by [_familyOf] from the levels of [_levels].
+  const LevelCatalogStartGame(
+    this._levels,
+    this._savedGames,
+    this._key,
+    this._familyOf,
+  );
+
+  final ILevelRepository _levels;
+  final ISavedGameRepository<TState> _savedGames;
+  final SavedGameKey _key;
+  final FamilyOfLevels<C, TCell, TMove, TState> _familyOf;
+
+  @override
+  Future<Either<AppFailure, GameSession<C, TCell, TMove, TState>>> execute(
+    StartOptions command,
+  ) async {
+    final read = _ReadLevels(
+      await _levels.bundled(_key.game),
+      await _levels.downloaded(_key.game),
+    );
+    return StartGameUseCase(
+      _familyOf(read.all),
+      _savedGames,
+      _key,
+      levels: read,
+    ).execute(command);
+  }
+}
+
+/// The levels read at the start of a game, so the check of the chosen level
+/// and the family's catalog see the same ones.
+final class _ReadLevels implements ILevelRepository {
+  _ReadLevels(this._bundled, this._downloaded);
+
+  final List<LevelDefinition> _bundled;
+  final List<LevelDefinition> _downloaded;
+
+  /// One level per id, the one the level selection shows (RN-COM-72).
+  List<LevelDefinition> get all => joinLevels(_bundled, _downloaded);
+
+  @override
+  Future<List<LevelDefinition>> bundled(GameKey game) async => _bundled;
+
+  @override
+  Future<List<LevelDefinition>> downloaded(GameKey game) async => _downloaded;
+}

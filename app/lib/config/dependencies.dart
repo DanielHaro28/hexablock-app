@@ -11,6 +11,7 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 
 import '../adapters/metrics/log_metrics.dart';
 import '../frameworks/persistence/app_database.dart';
+import '../frameworks/persistence/asset_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
@@ -18,6 +19,7 @@ import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/system_clock.dart';
 import '../frameworks/ui/board/hex_layout.dart';
 import 'hexa_lines_module.dart';
+import 'hexa_sort_module.dart';
 import 'registries.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
@@ -33,9 +35,11 @@ const defaultTopology = 'hex';
 /// topologies with their layouts, the clock, the log ([logger], by default
 /// a [PlatformLogger]), the metrics and the [AspectChain] that wraps every
 /// use case (D-161, D-163), the Drift database and its repositories
-/// (`IProfileRepository`, `IProgressRepository`), the variant modules with
-/// their configuration read from [bundle], and the [newSeed] source (by
-/// default, a secure random seed).
+/// (`IProfileRepository`, `IProgressRepository`), the [levels] (by
+/// default, the ones bundled in [bundle]; LVL-01 adds the downloaded
+/// ones), the variant modules with their
+/// configuration read from [bundle], and the [newSeed] source (by default,
+/// a secure random seed).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -46,8 +50,10 @@ Future<void> registerDependencies(
   QueryExecutor? databaseExecutor,
   IClock? clock,
   ILogger? logger,
+  ILevelRepository? levels,
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
+  final sortConfig = await _json(bundle, HexaSortModule.configAsset);
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
@@ -58,6 +64,7 @@ Future<void> registerDependencies(
   final IProfileRepository profiles = DriftProfileRepository(database);
   final IProgressRepository progress = DriftProgressRepository(database);
   final IUnitOfWork unitOfWork = DriftUnitOfWork(database);
+  final ILevelRepository appLevels = levels ?? AssetLevelRepository(bundle);
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -67,33 +74,40 @@ Future<void> registerDependencies(
     ..registerSingleton<IProfileRepository>(profiles)
     ..registerSingleton<IProgressRepository>(progress)
     ..registerSingleton<IUnitOfWork>(unitOfWork)
+    ..registerSingleton<ILevelRepository>(appLevels)
     ..registerSingleton(
       TopologyRegistry()
         ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord)),
     )
     ..registerSingleton(
-      VariantRegistry()..add(
-        HexaLinesModule(
-          linesConfig,
-          progress,
-          profiles,
-          appClock,
-          unitOfWork,
-          chain,
-        ),
-      ),
+      VariantRegistry()
+        ..add(
+          HexaLinesModule(
+            linesConfig,
+            progress,
+            profiles,
+            appClock,
+            unitOfWork,
+            chain,
+          ),
+        )
+        ..add(HexaSortModule(sortConfig, appLevels, chain)),
     )
     ..registerSingleton<SeedSource>(newSeed ?? _secureSeed);
 }
 
-/// The screen of a new game of [gameId] on the default cell shape.
+/// The screen of a new game of [gameId] on the default cell shape, on the
+/// level [levelId] for a game played by levels.
 ///
 /// Until NAV-01, `main` opens Hexa Lines with it directly (D-136); then the
-/// home screen calls it from the game cards.
-Widget openGame(GetIt getIt, String gameId) {
+/// home screen calls it from the game cards, and the level selection with
+/// the level the player chose (HS-01).
+Widget openGame(GetIt getIt, String gameId, {String? levelId}) {
   final entry = getIt<TopologyRegistry>()[defaultTopology];
   final module = getIt<VariantRegistry>()[gameId];
-  final options = StartNew(NewGameOptions(seed: getIt<SeedSource>()()));
+  final options = StartNew(
+    NewGameOptions(seed: getIt<SeedSource>()(), levelId: levelId),
+  );
   return entry.accept(OpenGame(module, options));
 }
 

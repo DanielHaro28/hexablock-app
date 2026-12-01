@@ -129,9 +129,17 @@ package "Capa 2 · Casos de uso (hexa_application)" {
   }
   class RetryAspect<TCommand, TResult> <<Decorator>> <<AOP>> {
     - policy: RetryPolicy
+    - delay: IDelay
+    - logger: ILogger
   }
   interface RetryPolicy <<interface>> <<Strategy>> {
-    + shouldRetry(f: AppFailure, attempt: int): bool
+    + waitAfter(attempt: int, f: AppFailure): Duration?
+  }
+  class NetworkRetryPolicy {
+    + waits: List<Duration>
+    + maxRetryAfter: Duration
+    + retriesTimeouts: bool
+    + {static} connectionOnly: NetworkRetryPolicy
   }
   class MetricsAspect<TCommand, TResult> <<Decorator>> <<AOP>> {
     - metrics: IMetrics
@@ -205,6 +213,9 @@ package "Capa 2 · Casos de uso (hexa_application)" {
   interface IMetrics <<interface>> {
     + record(name: String, elapsed: Duration): void
   }
+  interface IDelay <<interface>> {
+    + wait(d: Duration): Future<void>
+  }
 }
 
 package "Capa 1 · hexa_engine (detalle en clases-motor)" {
@@ -261,7 +272,11 @@ MoveDescriber ..|> CommandDescriber
 ExceptionAspect --> ILogger
 RetryAspect --|> Aspect
 RetryAspect --> RetryPolicy
+RetryAspect --> IDelay
+RetryAspect --> ILogger
+NetworkRetryPolicy ..|> RetryPolicy
 AspectChain ..> RetryAspect : arma
+AspectChain --> IDelay
 
 ' ===== Casos de uso → puertos =====
 StartGameUseCase ..|> ICommandService

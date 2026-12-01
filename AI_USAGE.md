@@ -890,6 +890,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El equipo cerró todas con la opción recomendada; D-145, D-147 y D-150 siguen abiertas porque no bloquean NAV-01 |
 | Lecciones | El PR apilado #141 se integró 46 s después de #140, cuando su base (`docs/t-05-design-system`) ya estaba integrada con *squash*: su contenido quedó en esa rama y nunca llegó a `main`. Antes de integrar un PR apilado hay que cambiar su base a `main`. Se detectó al revisar `main` antes de empezar NAV-01 |
 
+### IA-89 · Tema de la app desde el sistema de diseño (NAV-01, 1/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 25-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | "/implement-story NAV-01" con contexto de la interfaz: crear la base que usarán las demás pantallas según D-144 a D-153 (tema con los *tokens* en una `ThemeExtension` y las fuentes TTF empaquetadas, i18n, navegación y get_it), los componentes VariantCard, TopBar, RoundIconButton, Icon, Menu y Abi, `HomeCubit` y la pantalla, pantallas provisionales donde falten, pruebas a 360 y 390 de ancho, verificar cada dependencia en pub.dev y pedir el `architecture-reviewer`. Después del plan: "Sí, sigue" |
+| Resultado | Issue #24, primer PR de tres (D-137; subtareas agregadas al Issue). `material_ui` y `flutter_svg` (flutter.dev, verificados en pub.dev). Fredoka y Nunito variables descargadas de `google/fonts` con su `OFL.txt` (D-146). Los SVG de iconos, juegos y Abi copiados del sistema. Cada SVG trae un manifiesto C2PA firmado por Anthropic: Claude participó en su creación junto con el sistema de diseño, en claude.ai el 13-11-2026 con Claude Opus 5.5 (`claude-opus-5-5`). Prompt (reconstruido el 30-11 a partir del resultado, no es el literal): "Crea el sistema de diseño de HexaBlock Suite, una app móvil con cuatro juegos de tablero (Hexa Lines, Fit, Sort y Merge): un tema claro en tonos pastel con sus *tokens* de color, tipografía, espaciado, radios y sombras, las guías de los componentes, los iconos y las ilustraciones en SVG, y las medidas para implementarlo en Flutter, cuidando el contraste y que el color nunca sea la única señal". Los manifiestos se conservan como evidencia de procedencia (§7.2). `HexaColors`, `HexaRadii` y `HexaShadows` (`ThemeExtension`), `HexaSpacing`, `HexaBorders`, `HexaSizes`, `HexaTypography` y `HexaTheme`; una prueba compara cada valor con `tokens.json` en las dos direcciones (D-152). `HexaBlockApp` pasa a `MaterialApp` con las traducciones de Material de `material_ui`. La partida de Hexa Lines usa los *tokens*; `AppColors` y `AppSizes` quedan solo con lo que el sistema no define |
+| Modificaciones del equipo | @dicpc aceptó el plan, la división en tres PR, las dos decisiones nuevas de Inicio (se abren en el PR 3) y la descarga de las fuentes |
+| Lecciones | (1) Con `material_ui`, los *delegates* que genera `gen-l10n` (`GlobalMaterialLocalizations` de `flutter_localizations`) ya no sirven: en español Material no encontraba sus textos y fallaron 3 pruebas; se usan los de `material_ui`. (2) Las fuentes de `google/fonts` son variables: el peso solo no elige el eje, así que cada estilo fija también `FontVariation.weight`. (3) El `architecture-reviewer` no encontró bloqueantes; se aplicaron tres mejoras (el borde discontinuo de la bandeja lee el tema, el tamaño de icono del tema usa su *token* y la prueba dice qué estilo falla). (4) Al abrir la app en un dispositivo, los textos salían en rojo con doble subrayado amarillo: las pantallas pintan el fondo sin un `Material` por encima y las pruebas no miraban el estilo. Lo vio la persona del equipo; se corrigió con un `Material` en el `builder` de `MaterialApp` y una prueba (con Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+
 ### IA-93 · Perfiles y progreso por nivel en la capa de aplicación (PRG-03, PR 1 de 2) — solo app
 
 | Campo | Contenido |
@@ -1340,6 +1351,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #53, primera parte, en un PR apilado sobre HM-04. `MergeState.targetAlreadyReached`, que `apply` marca si la ficha objetivo ya estaba antes del deslizamiento, y `evaluate`, que anuncia `Victory(canContinue: …)` solo la primera vez y después usa la derrota por defecto (RN-HM-43, 50 a 53). El objetivo se configura en `MergeConfig` (2048 por defecto) y se valida. Pruebas: E-HM-5, la derrota en un turno sobre cuadrados, la victoria con el objetivo por defecto y con otro, no volver a anunciarla, seguir jugando, deshacer la jugada ganadora y volver a ganar (D-115), y deshacer el turno siguiente sin volver a anunciarla. Documentos: D-180 y D-181 abiertas y la fila del estado de Merge en ARQ-02 |
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | (1) Anunciar la victoria una sola vez sin `carryOver` (D-109 solo admite contadores): el estado guarda si la ficha objetivo ya estaba al empezar el turno, así que deshacer la jugada ganadora la vuelve a anunciar (D-115) y deshacer el turno siguiente no. Las mutaciones de las dos mitades hicieron fallar las pruebas. (2) El revisor de arquitectura marcó dos precisiones que no estaban en DECISIONES (ganar sin poder seguir cuando no queda ningún deslizamiento, y que el objetivo sea mayor que 4): se abrieron D-180 y D-181 con su recomendación en lugar de dejarlas solo en el código |
+
+### IA-148 · Correcciones de la revisión de #144 (NAV-01, 1/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Revisa los comentarios de mi compañero de mis push recientes" y, después del resumen: "Sí, empieza por el 144" |
+| Resultado | Issue #24 (rama `feat/nav-01-theme`). `main` integrado con merge (D-137). `hexablock_app_test` pasa a una Testing API, `HexaBlockAppDriver` (D-176), y la prueba del español compara con el texto real. Los 15 roles de `TextTheme` tienen estilo, con una prueba. El panel del tablero usa `radius-board` y `space-16`, y los marcadores 12/16. La prueba de *tokens* lee valores negativos y comprueba qué sombra es interior. TODO en `LinesCellPainter`. ESTRATEGIA-PRUEBAS §5.1 al día. Procedencia de los SVG anotada en IA-89 |
+| Modificaciones del equipo | @dicpc pidió empezar por #144. ⚠️ Falta la revisión humana de las pruebas (D-59). @dicpc decidió que la paleta siga las reglas del diseño: las piezas usan los 8 pasteles y la vista previa válida el 45 % (HexCell). Dio la fecha y el modelo del sistema de diseño para IA-89 y pidió que la IA redactara el prompt |
+| Lecciones | La prueba anterior del español comparaba dos textos de Material entre sí, así que también pasaba en inglés; lo vio quien revisó el PR |
 
 ### IA-144 · Los subagentes revisores corren en Sonnet con esfuerzo alto — compartido
 

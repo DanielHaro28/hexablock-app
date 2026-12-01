@@ -247,10 +247,10 @@ Opciones consideradas: Anexo A.3.2.
 |---|---|---|---|---|
 | **`TCell`** | `PieceColor` (solo visual, RN-HL-01; fijo por familia, D-131) | `PieceId` (*extension type* sobre `int`, RN-HF-01) | `ColorStack` (lista inmutable de colores, de abajo arriba; bloque de cima, RN-HS-02) | `Tile` (valor potencia de 2) que implementa `Mergeable<Tile>` |
 | **`TMove`** | `PlacePiece<C>(trayIndex, anchor)` | *sealed* `FitMove<C>`: `PlaceFitPiece`, `MoveFitPiece`, `RemoveFitPiece`, `RotateFitPiece` (este no cuenta como movimiento, RN-HF-61) | `PlaceStack<C>(cell)` | `Slide(direction)` |
-| **`TState`** | Tablero, bandeja de 3 casillas fijas (`null` si ya se colocó, D-133), generador (`Xorshift32`), puntaje, racha `k`, semilla | Tablero (= figura), bandeja con orientaciones, piezas colocadas, movimientos | Tablero, pila de la bandeja, generador, metas cumplidas y objetivo, movimientos, puntaje, semilla | Tablero, puntaje, generador, ficha objetivo, victoria ya anunciada, semilla |
+| **`TState`** | Tablero, bandeja de 3 casillas fijas (`null` si ya se colocó, D-133), generador (`Xorshift32`), puntaje, racha `k`, semilla | Tablero (= figura), bandeja con orientaciones, piezas colocadas, movimientos | Tablero, pila de la bandeja, generador, metas cumplidas y objetivo, movimientos, puntaje, semilla | Tablero, puntaje, generador, semilla y si la ficha objetivo ya estaba antes del último turno (para anunciar la victoria una sola vez, RN-HM-51). El valor objetivo va en las reglas, que lo leen de la configuración |
 | **`TPiece`** (de `IPieceSource`) | `LinesPiece<C>` (forma + color de su familia); el catálogo es `LinesConfig<C>`, con la forma base de cada familia, y las orientaciones las da la topología (D-132) | Sin fuente: las piezas del nivel están en la bandeja desde el inicio (RN-HF-20, 21; D-97) | `ColorStack` | `Tile` (la ficha nueva: 90 % de 2, 10 % de 4; la celda la eligen las reglas con el mismo generador, RN-HM-21) |
-| **Aplicar** | Ocupar las celdas | Colocar, mover, retirar o rotar | Poner la pila | Deslizar sin fusionar |
-| **Resolver** | Vaciar las líneas completas de todos los ejes (un paso, RN-HL-43) | — (RN-HF-40) | Cascada con cola y desempate horario (RN-HS-42, 43) | Fusionar una vez por ficha desde el frente y compactar (RN-HM-41, 42) |
+| **Aplicar** | Ocupar las celdas | Colocar, mover, retirar o rotar | Poner la pila | Deslizar y fusionar en un solo paso, con `SlideMergeResolver` (RN-HM-40 a 42) |
+| **Resolver** | Vaciar las líneas completas de todos los ejes (un paso, RN-HL-43) | — (RN-HF-40) | Cascada con cola y desempate horario (RN-HS-42, 43) | — (fusionar en otro paso obligaría a guardar en el estado la dirección del deslizamiento, que la partida guardada no necesita; D-179, abierta) |
 | **Después de resolver** | Bandeja nueva si quedó vacía (RN-HL-21) | — | Pila nueva en la bandeja (RN-HS-20) | Ficha nueva (RN-HM-20, 21) |
 | **Evaluar** | Derrota si no hay movimientos válidos (*default*) | Victoria si la figura está cubierta; nunca derrota | Victoria si se cumplen las metas; si no, derrota sin movimientos válidos (*default*) | Victoria con ficha ≥ objetivo (puede seguir); derrota sin movimientos válidos (*default*) |
 
@@ -285,16 +285,16 @@ abstract interface class GameState<C extends Coord, TCell extends Object> {
 abstract interface class Mergeable<T extends Mergeable<T>> {
   bool canMergeWith(T other);
   T mergedWith(T other);
-  int get mergePoints; // RN-HM-60: value of the produced tile
+  int get mergePoints; // RN-HM-60: the points of producing this content (read on the produced tile)
 }
 
 // hexa_variants/merge
 final class Tile implements Mergeable<Tile> {
-  const Tile(this.value);
+  Tile(this.value); // throws if value is not a power of 2, ≥ 2 (RN-HM-01)
   final int value;
   @override bool canMergeWith(Tile other) => other.value == value;
   @override Tile mergedWith(Tile other) => Tile(value * 2);
-  @override int get mergePoints => value * 2;
+  @override int get mergePoints => value; // a merge that produces this tile scores its value
   // == and hashCode by value
 }
 

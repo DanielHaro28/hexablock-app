@@ -203,6 +203,42 @@ void main() {
   });
 
   group('D-183', () {
+    test(
+      'should_return_too_many_requests_when_the_server_keeps_answering_429',
+      () async {
+        // Arrange
+        const tooManyRequests = NetworkFailure(
+          retryAfter: Duration(seconds: 1),
+        );
+        final aspects = AspectsTestApi()
+            .givenTheUseCaseIsRetried()
+            .givenTheUseCaseFailsWith(tooManyRequests);
+
+        // Act
+        await aspects.whenTheUseCaseRuns();
+
+        // Assert
+        aspects
+          ..thenItFailsWith(tooManyRequests)
+          ..thenTheUseCaseRan(3);
+      },
+    );
+
+    test('should_wait_the_usual_time_when_a_429_has_no_retry_after', () async {
+      // Arrange: the gateway gives a 429 without the header a zero wait.
+      final aspects = AspectsTestApi()
+          .givenTheUseCaseIsRetried()
+          .givenTheUseCaseFailsFirstWith([
+            const NetworkFailure(retryAfter: Duration.zero),
+          ]);
+
+      // Act
+      await aspects.whenTheUseCaseRuns();
+
+      // Assert
+      aspects.thenItWaited([halfASecond]);
+    });
+
     test('should_return_too_many_requests_at_once_when_the_server_asks_for_more_than_five_seconds', () async {
       // Arrange: the login allows 5 attempts a minute (SEC-API-04).
       const tooManyRequests = NetworkFailure(retryAfter: Duration(seconds: 60));

@@ -22,9 +22,10 @@ import 'package:hexablock_app/frameworks/platform/system_delay.dart';
 /// what was logged, whether the error was handled, what the clock read and
 /// which timers the wait started. The wait runs in a zone that records its
 /// timers and fires them at once, so no test waits for real time. This
-/// class builds the logger, the metrics, the clock and the wait, installs the error
-/// handlers over a [FakeLogger] and puts back the handlers of Flutter and of
-/// the platform before the `when…` returns, so no test touches that global
+/// class builds the logger, the metrics, the clock and the wait, installs
+/// the error handlers over a [FakeLogger] and puts back the handlers of
+/// Flutter and of the platform before the `when…` returns, so no test
+/// touches that global
 /// state and a constructor that changes is fixed here and in no test
 /// (Martin, cap. 28, p. 252).
 ///

@@ -10,6 +10,9 @@ abstract interface class RetryPolicy {
   /// How long to wait before trying again, after attempt number [attempt]
   /// (the first run is 1) ended with [failure]; or `null` to stop and give
   /// [failure] to the screen.
+  ///
+  /// A policy must return `null` after some attempt: `RetryAspect` retries
+  /// for as long as it gets a wait.
   Duration? waitAfter(int attempt, AppFailure failure);
 }
 
@@ -49,14 +52,14 @@ final class NetworkRetryPolicy implements RetryPolicy {
 
   @override
   Duration? waitAfter(int attempt, AppFailure failure) {
-    if (failure is! NetworkFailure || attempt > waits.length) return null;
+    if (attempt > waits.length) return null;
     final wait = waits[attempt - 1];
-    final asked = failure.retryAfter;
-    if (asked != null) {
-      if (asked > maxRetryAfter) return null;
-      return asked > wait ? asked : wait;
-    }
-    if (failure.timeout && !retriesTimeouts) return null;
-    return wait;
+    return switch (failure) {
+      NetworkFailure(retryAfter: final asked?) =>
+        asked > maxRetryAfter ? null : (asked > wait ? asked : wait),
+      NetworkFailure(timeout: true) when !retriesTimeouts => null,
+      NetworkFailure() => wait,
+      _ => null,
+    };
   }
 }

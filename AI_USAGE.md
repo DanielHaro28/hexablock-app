@@ -1352,6 +1352,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Claude recomendó `high` para el revisor de arquitectura y `medium` para el de seguridad; el usuario preguntó por el costo y eligió `high` para los dos. Pidió el mismo cambio en `hexablock-api` y sin Issue. Queda para el equipo, de los revisores: si fijar el modelo de los revisores se registra como decisión |
 | Lecciones | Por precio, Sonnet cuesta la mitad por token que Opus, y el esfuerzo cambia cuántos tokens genera, no su precio; en los revisores casi todo el gasto es la lectura de documentos, que el esfuerzo casi no cambia, así que Sonnet en `high` sale más barato que Opus en `medium` |
 
+### IA-145 · HM-01 (parte 2): la pantalla de Hexa Merge con el gesto de deslizar (#49) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Continua con lo que falta, y mergea los PRs con lo que ya esta hecho que ya se aprobo te doy permiso. Sigue buenas practicas y continua hasta terminar sin esperar mi procede." |
+| Resultado | Issue #49, segunda parte. `assets/config/hexa-merge.json` y `MergeConfigMapper` (tablero por topología, probabilidad de un 4 y ficha objetivo), `HexaMergeModule` registrado en `VariantRegistry` (los casos de uso del juego se arman en `GameWiring`, que ahora usa también `HexaLinesModule`), `MergeGameScreen` sobre `GamePage` sin bandeja, `SwipeDirection` (el gesto a la dirección de la topología más cercana a su ángulo, para cualquier figura de celda), `MergeCellPainter` con la escala de colores del diseño y el anillo desde 512, y el título en es y en. Pruebas: el mapper con su Mother, el gesto, los colores y la pantalla con `HexaMergeScreenDriver` (E-HM-1, E-HM-4, RN-HM-11 al abrirla desde la app, RN-HM-20, el récord y los textos) |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El gesto se resuelve sin geometría particular: cada dirección se dibuja como el paso de la celda central del tablero a su vecina (`GridTopology.step` y `TopologyLayout.centerOf`). En hexágonos y cuadrados todas las celdas ven a sus vecinas en los mismos ángulos; en triángulos dependen de la celda, y eso se decide cuando exista esa topología. El revisor de arquitectura marcó que la primera versión medía desde una esquina del tablero. (3) El revisor también marcó que el cableado de los casos de uso de `HexaMergeModule` copiaba el de `HexaLinesModule`: quedó en `GameWiring`, que usan los dos, para que Sort y Fit no lo copien otra vez. (2) Probar la igualdad exacta entre dos direcciones depende del redondeo del ángulo; se quitó esa prueba y la promesa del comentario en lugar de dejar una prueba que acepta cualquiera de las dos |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

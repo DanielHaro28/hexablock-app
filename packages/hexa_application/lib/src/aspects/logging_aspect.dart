@@ -95,7 +95,11 @@ final class LoggingAspect<TCommand, TResult> extends Aspect<TCommand, TResult> {
 
   /// What a failure is, without user data, so it is logged in release too.
   static Map<String, Object?> _failure(AppFailure failure) => switch (failure) {
-    NetworkFailure() => {'failure': 'network'},
+    NetworkFailure(:final timeout, :final retryAfter) => {
+      'failure': 'network',
+      'timeout': timeout,
+      if (retryAfter != null) 'retryAfterMs': retryAfter.inMilliseconds,
+    },
     SessionFailure(:final expired) => {
       'failure': 'session',
       'expired': expired,

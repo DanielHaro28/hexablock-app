@@ -1,30 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/adapters/mappers/sort_level_mapper.dart';
 
 import '../../support/level_json_mother.dart';
+import '../../support/lines_config_json_mother.dart';
+
+const _null = LevelJsonMother.explicitNull;
 
 /// `SortLevelMapper.fromDefinition` reads the section of a Hexa Sort level
 /// and directs the domain's builder (ARQ-02 §11): a pure function, so it is
-/// called directly with the examples of [LevelJsonMother] (D-176, D-23).
-const _null = LevelJsonMother.explicitNull;
-
+/// called directly with the examples of [LevelJsonMother] (D-176, D-23), on
+/// the hexagons and the radius-2 board of [SortLevelMother] (RN-HS-10). The
+/// cells are read as strictly as the app reads them, `[q, r]` only.
 void main() {
   const levels = LevelMapper();
   const mapper = SortLevelMapper();
-  const topology = HexTopology();
-  final radius2 = ShapeSpec(HexTopology.hexagon, const [2]);
-  // As strict as the reader the app registers for hexagons: `[q, r]` only.
-  HexCoord hexCell(List<int> cell) => switch (cell) {
-    [final q, final r] => HexCoord(q, r),
-    _ => throw const FormatException('expected [q, r]'),
-  };
 
-  SortLevel<HexCoord> read(Map<String, Object?> json) =>
-      mapper.fromDefinition(levels.fromJson(json), topology, radius2, hexCell);
+  SortLevel<HexCoord> read(Map<String, Object?> json) => mapper.fromDefinition(
+    levels.fromJson(json),
+    SortLevelMother.topology,
+    SortLevelMother.board,
+    LinesConfigJsonMother.hexCell,
+  );
 
   group('RN-HS-11', () {
     test('should_read_goals_palette_seed_and_generation_when_the_level_is_'

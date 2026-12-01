@@ -65,6 +65,60 @@ void main() {
     });
   });
 
+  group('SEC-MOB-06', () {
+    test('should_fail_when_a_file_in_the_folder_is_of_another_game', () async {
+      // Arrange: a Fit level shipped in the folder of Sort.
+      final levels = BundledLevelsTestApi().givenTheShippedFiles({
+        'assets/levels/hexa-sort/sort-any-001.json':
+            BundledLevelsTestApi.sortLevel(),
+        'assets/levels/hexa-sort/fit-hex-001.json':
+            BundledLevelsTestApi.sortLevel({
+              'id': 'fit-hex-001',
+              'gameId': 'hexa-fit',
+              'topology': 'hex',
+            }),
+      });
+
+      // Act
+      await levels.whenTheBundledLevelsAreRead('hexa-sort', 'hex');
+
+      // Assert
+      levels.thenReadingFails();
+    });
+
+    test('should_fail_when_a_file_is_not_a_json_object', () async {
+      // Arrange
+      final levels = BundledLevelsTestApi().givenTheShippedFiles({
+        'assets/levels/hexa-sort/sort-any-001.json': '[1, 2, 3]',
+      });
+
+      // Act
+      await levels.whenTheBundledLevelsAreRead('hexa-sort', 'hex');
+
+      // Assert
+      levels.thenReadingFails();
+    });
+
+    test(
+      'should_skip_the_files_of_other_games_and_other_kinds_when_reading',
+      () async {
+        // Arrange
+        final levels = BundledLevelsTestApi().givenTheShippedFiles({
+          'assets/levels/hexa-sort/sort-any-001.json':
+              BundledLevelsTestApi.sortLevel(),
+          'assets/levels/hexa-sort/README.txt': 'not a level',
+          'assets/config/hexa-lines.json': '{}',
+        });
+
+        // Act
+        await levels.whenTheBundledLevelsAreRead('hexa-sort', 'hex');
+
+        // Assert
+        levels.thenTheLevelsAre(['sort-any-001']);
+      },
+    );
+  });
+
   group('RN-HS-12', () {
     test('should_be_valid_levels_when_hexa_sort_ships_them', () async {
       // Arrange

@@ -79,9 +79,17 @@ final class LevelSelectCubitTestApi {
     expect((_ready.completed, _ready.levels.length), (completed, total));
   }
 
-  /// The screen says the levels could not be read.
+  /// The screen says the levels could not be read from the device
+  /// (RNF-35), with the text of a [PersistenceFailure].
   void thenTheLevelsCouldNotBeShown() {
-    expect(_cubit?.state, isA<LevelsNotShown>());
+    expect(
+      _cubit?.state,
+      isA<LevelsNotShown>().having(
+        (state) => state.failure,
+        'failure',
+        const PersistenceFailure(),
+      ),
+    );
   }
 
   LevelsShown get _ready => switch (_cubit?.state) {

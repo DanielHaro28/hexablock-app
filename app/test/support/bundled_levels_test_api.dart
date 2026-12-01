@@ -1,10 +1,15 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/sort_level_mapper.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart';
+
+import 'fake_asset_bundle.dart';
+import 'level_json_mother.dart';
+import 'lines_config_json_mother.dart';
 
 /// The levels the app ships, as a test sees them (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1): what `AssetLevelRepository` reads from the app's assets.
@@ -15,7 +20,19 @@ import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart
 /// repository on the app's real asset bundle, so the tests check the files
 /// that ship (D-53).
 final class BundledLevelsTestApi {
+  AssetBundle? _bundle;
   List<LevelDefinition>? _read;
+  Object? _error;
+
+  /// The app ships only [files] (path → text) instead of its real assets.
+  BundledLevelsTestApi givenTheShippedFiles(Map<String, String> files) {
+    _bundle = FakeAssetBundle(files);
+    return this;
+  }
+
+  /// The text of the contract example `sort-any-001`, with [changes].
+  static String sortLevel([Map<String, Object?> changes = const {}]) =>
+      jsonEncode({...LevelJsonMother.sortAny001(), ...changes});
 
   /// The bundled levels of [gameId] on the cell shape [topologyId] are read.
   Future<void> whenTheBundledLevelsAreRead(
@@ -23,8 +40,24 @@ final class BundledLevelsTestApi {
     String topologyId,
   ) async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    _read = await AssetLevelRepository(rootBundle)
-        .bundled(GameKey(gameId, topologyId));
+    try {
+      _read = await AssetLevelRepository(_bundle ?? rootBundle)
+          .bundled(GameKey(gameId, topologyId));
+    } on FormatException catch (error) {
+      _error = error;
+    }
+  }
+
+  /// Reading failed: a shipped file is not a level of that game, a broken
+  /// build that `ExceptionAspect` reports.
+  void thenReadingFails() {
+    expect(_read, isNull, reason: 'the levels were read');
+    expect(_error, isFormatException);
+  }
+
+  /// The levels that came are [ids].
+  void thenTheLevelsAre(List<String> ids) {
+    expect([for (final level in _levels) level.id], ids);
   }
 
   /// [count] levels came.
@@ -53,7 +86,7 @@ final class BundledLevelsTestApi {
           level,
           SortLevelMother.topology,
           SortLevelMother.board,
-          (cell) => HexCoord(cell[0], cell[1]),
+          LinesConfigJsonMother.hexCell,
         ),
         returnsNormally,
         reason: level.id,

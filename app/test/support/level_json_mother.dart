@@ -28,8 +28,13 @@ abstract final class LevelJsonMother {
   static Map<String, Object?> sortAny001With(String key, Object? value) =>
       _with(sortAny001(), key, value);
 
+  /// [sortAny001] declared as a Hexa Fit level for any shape, which the
+  /// contract forbids (`allOf` of `level.schema.json`).
+  static Map<String, Object?> fitAny() =>
+      sortAny001()..addAll({'id': 'fit-any-001', 'gameId': 'hexa-fit'});
+
   /// [sortAny001] whose variant section has [key] set to [value] (removed
-  /// when [value] is `null`).
+  /// when [value] is `null`; written as `null` with [explicitNull]).
   static Map<String, Object?> sortAny001WithVariant(String key, Object? value) {
     final json = sortAny001();
     json['variant'] = _with(_map(json['variant']), key, value);
@@ -37,7 +42,7 @@ abstract final class LevelJsonMother {
   }
 
   /// [sortHex007] whose variant section has [key] set to [value] (removed
-  /// when [value] is `null`).
+  /// when [value] is `null`; written as `null` with [explicitNull]).
   static Map<String, Object?> sortHex007WithVariant(String key, Object? value) {
     final json = sortHex007();
     json['variant'] = _with(_map(json['variant']), key, value);
@@ -66,11 +71,13 @@ abstract final class LevelJsonMother {
     _ => json..[key] = value,
   };
 
-  static Map<String, Object?> _map(Object? json) =>
-      Map<String, Object?>.of(json! as Map<String, Object?>);
+  static Map<String, Object?> _map(Object? json) => switch (json) {
+    final Map<String, Object?> map => Map.of(map),
+    _ => throw StateError('expected a JSON object'),
+  };
 
   static Map<String, Object?> _read(String path) =>
-      jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>;
+      _map(jsonDecode(File(path).readAsStringSync()));
 }
 
 /// Marks a key written as `null` in the JSON (`"board": null`).

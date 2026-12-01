@@ -17,7 +17,9 @@ import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/system_clock.dart';
 import '../frameworks/ui/board/hex_layout.dart';
+import 'game_wiring.dart';
 import 'hexa_lines_module.dart';
+import 'hexa_merge_module.dart';
 import 'registries.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
@@ -48,6 +50,7 @@ Future<void> registerDependencies(
   ILogger? logger,
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
+  final mergeConfig = await _json(bundle, HexaMergeModule.configAsset);
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
@@ -58,6 +61,13 @@ Future<void> registerDependencies(
   final IProfileRepository profiles = DriftProfileRepository(database);
   final IProgressRepository progress = DriftProgressRepository(database);
   final IUnitOfWork unitOfWork = DriftUnitOfWork(database);
+  final wiring = GameWiring(
+    progress: progress,
+    profiles: profiles,
+    clock: appClock,
+    unitOfWork: unitOfWork,
+    chain: chain,
+  );
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -72,16 +82,9 @@ Future<void> registerDependencies(
         ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord)),
     )
     ..registerSingleton(
-      VariantRegistry()..add(
-        HexaLinesModule(
-          linesConfig,
-          progress,
-          profiles,
-          appClock,
-          unitOfWork,
-          chain,
-        ),
-      ),
+      VariantRegistry()
+        ..add(HexaLinesModule(linesConfig, wiring))
+        ..add(HexaMergeModule(mergeConfig, wiring)),
     )
     ..registerSingleton<SeedSource>(newSeed ?? _secureSeed);
 }

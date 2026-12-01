@@ -2,6 +2,7 @@
   "@@locale": "en",
   "appTitle": "HexaBlock Suite",
   "gameTitleHexaLines": "Hexa Lines",
+  "gameTitleHexaMerge": "Hexa Merge",
   "scoreLabel": "SCORE",
   "recordLabel": "BEST",
   "gameLoading": "Getting the game ready…",

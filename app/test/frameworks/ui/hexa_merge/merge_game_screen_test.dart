@@ -1,0 +1,166 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+
+import '../../../support/hexa_merge_screen_driver.dart';
+
+/// The Hexa Merge screen (HM-01): a swipe slides the board towards the
+/// nearest direction, and the screen shows what the use case returns.
+void main() {
+  group('E-HM-1', () {
+    testWidgets('should_slide_and_fuse_the_row_when_the_player_swipes_east', (
+      tester,
+    ) async {
+      // Arrange: the row r = 0 is 2 . 2 4 4
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.exampleHm1());
+
+      // Act
+      await screen.whenThePlayerSwipes(degrees: 0);
+
+      // Assert: 4 8 at the east end, and 8 + 4 points
+      screen
+        ..thenTheCellShows(const HexCoord(1, 0), 4)
+        ..thenTheCellShows(const HexCoord(2, 0), 8)
+        ..thenTheScoreReads('12');
+    });
+  });
+
+  group('E-HM-4', () {
+    testWidgets(
+      'should_leave_the_board_as_it_was_when_the_swipe_changes_nothing',
+      (tester) async {
+        // Arrange: every tile is against the east border of its row
+        final screen = HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.exampleHm4());
+
+        // Act
+        await screen.whenThePlayerSwipes(degrees: 0);
+
+        // Assert: no slide, so no new tile (RN-HM-31)
+        screen
+          ..thenTheBoardIsUnchanged()
+          ..thenTheScoreReads('0');
+      },
+    );
+  });
+
+  group('HM-01', () {
+    testWidgets(
+      'should_slide_east_when_the_swipe_is_closer_to_east_than_to_south_east',
+      (tester) async {
+        // Arrange
+        final screen = HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.exampleHm1());
+
+        // Act: 20 degrees below east; south-east is at 60
+        await screen.whenThePlayerSwipes(degrees: 20);
+
+        // Assert
+        screen.thenTheCellShows(const HexCoord(2, 0), 8);
+      },
+    );
+
+    testWidgets('should_slide_west_when_the_player_swipes_west', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.exampleHm1());
+
+      // Act
+      await screen.whenThePlayerSwipes(degrees: 180);
+
+      // Assert: from the west front, 2 2 4 4 gives 4 8 on the west end
+      screen
+        ..thenTheCellShows(const HexCoord(-2, 0), 4)
+        ..thenTheCellShows(const HexCoord(-1, 0), 8);
+    });
+
+    testWidgets('should_play_nothing_when_the_player_only_taps_the_board', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.exampleHm1());
+
+      // Act
+      await screen.whenThePlayerTapsTheBoard();
+
+      // Assert
+      screen.thenTheBoardIsUnchanged();
+    });
+  });
+
+  group('RN-HM-20', () {
+    testWidgets('should_show_one_new_tile_when_the_swipe_is_valid', (
+      tester,
+    ) async {
+      // Arrange: four tiles, two fusions
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.exampleHm1());
+
+      // Act
+      await screen.whenThePlayerSwipes(degrees: 0);
+
+      // Assert: the 4 and the 8, and the new tile
+      screen.thenTheNumberOfTilesIs(3);
+    });
+  });
+
+  group('RN-HM-11', () {
+    testWidgets(
+      'should_show_the_radius_2_board_with_two_tiles_when_the_app_opens_it',
+      (tester) async {
+        // Arrange
+        final screen = HexaMergeScreenDriver(tester);
+
+        // Act
+        await screen.whenTheAppOpensHexaMerge();
+
+        // Assert: the shipped configuration (RN-HM-10)
+        screen
+          ..thenTheBoardHasCells(19)
+          ..thenTheNumberOfTilesIs(2)
+          ..thenTheScoreReads('0');
+      },
+    );
+  });
+
+  group('RN-HM-70', () {
+    testWidgets('should_show_the_record_beside_the_score_when_there_is_one', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = HexaMergeScreenDriver(tester).givenTheRecord(2048);
+
+      // Act
+      await screen.whenTheScreenOpens();
+
+      // Assert
+      screen.thenTheRecordReads('2048');
+    });
+  });
+
+  // The name of the game is the same in both languages; the test checks
+  // that the screen takes it from the texts of each one.
+  group('RNF-50', () {
+    for (final (language, title) in [
+      ('es', 'Hexa Merge'),
+      ('en', 'Hexa Merge'),
+    ]) {
+      testWidgets('should_show_the_title_when_the_language_is_$language', (
+        tester,
+      ) async {
+        // Arrange
+        final screen = HexaMergeScreenDriver(tester).givenTheLanguage(language);
+
+        // Act
+        await screen.whenTheScreenOpens();
+
+        // Assert
+        screen.thenItShows(title);
+      });
+    }
+  });
+}

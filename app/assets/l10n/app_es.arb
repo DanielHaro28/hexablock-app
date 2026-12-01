@@ -8,6 +8,10 @@
   "@gameTitleHexaLines": {
     "description": "Name of the Hexa Lines game, shown in the top bar of the game screen."
   },
+  "gameTitleHexaMerge": "Hexa Merge",
+  "@gameTitleHexaMerge": {
+    "description": "Name of the Hexa Merge game, shown in the top bar of the game screen."
+  },
   "scoreLabel": "PUNTAJE",
   "@scoreLabel": {
     "description": "Label of the score marker on the game screen."

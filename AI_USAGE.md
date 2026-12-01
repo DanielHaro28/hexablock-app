@@ -1319,6 +1319,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | (1) Con la ficha nueva en `afterResolve`, las pruebas de HM-01 que comparaban el tablero entero habrían fallado: los ejemplos de deslizamiento no la incluyen (RN-HM §13), así que la Testing API la separa en lugar de buscar una semilla que la ponga lejos. (2) El revisor de arquitectura pidió validar en el constructor que el tablero tenga lugar para las dos fichas iniciales, en vez de fallar tarde con un `StateError` |
 
+### IA-135 · HM-04: deshacer el último movimiento (#52) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #52, en un PR apilado sobre HM-03. La fábrica arma la sesión con `UndoHistory(engine, limit: 1)`, sin rehacer y sin `carryOver` (D-33, D-109), tanto en una partida nueva como en una continuada (`from: saved.undo`, D-107). Pruebas: E-HM-7 (vuelven el tablero, el puntaje y el generador; deshacer queda deshabilitado; repetir el deslizamiento da la misma ficha nueva), RN-HM-80 y 81. La Testing API juega con la sesión de la fábrica (`continueSession` y `resume`) para probar el deshacer como lo usa la pantalla |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El generador vive en el estado (RN-COM-42), así que deshacer no necesitó ningún código propio de Merge: solo componer el historial con el límite de la variante. El botón y el caso de uso de deshacer de la app (`UndoMoveUseCase`, ARQ-03) quedan para la parte de la app |
+
 ### IA-144 · Los subagentes revisores corren en Sonnet con esfuerzo alto — compartido
 
 | Campo | Contenido |

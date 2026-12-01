@@ -52,6 +52,7 @@ final class HexaSortTestApi<C extends Coord> {
   GameSession<C, ColorStack, PlaceStack<C>, SortState<C>>? _session;
   SavedGame<SortState<C>>? _saved;
   MoveResult<C, SortState<C>>? _move;
+  SortState<C>? _stateBeforeTheMove;
   Object? _startError;
 
   /// The family with the catalog as it is now: what a module registers
@@ -60,7 +61,16 @@ final class HexaSortTestApi<C extends Coord> {
 
   /// The levels of the cell shape are [levels] (D-125).
   HexaSortTestApi<C> givenTheCatalog(Iterable<SortLevel<C>> levels) {
-    _catalog = {for (final level in levels) level.id: level};
+    _catalog = SortLevelMother.catalog(levels);
+    return this;
+  }
+
+  /// The catalog files [level] under [key], which is not its id.
+  HexaSortTestApi<C> givenTheCatalogFilesALevelUnder(
+    String key,
+    SortLevel<C> level,
+  ) {
+    _catalog = {key: level};
     return this;
   }
 
@@ -202,7 +212,17 @@ final class HexaSortTestApi<C extends Coord> {
 
   /// The player puts the stack of the tray on [cell] (RN-HS-30).
   void whenThePlayerPlacesTheStackOn(C cell) {
+    _stateBeforeTheMove = _state;
     _move = _game.engine.submit(PlaceStack(cell));
+  }
+
+  /// The factory is registered with the catalog as it is now (D-125).
+  void whenTheVariantIsConfigured() {
+    try {
+      variant();
+    } on ArgumentError catch (error) {
+      _configurationError = error;
+    }
   }
 
   void _start(NewGameOptions options) {
@@ -306,6 +326,12 @@ final class HexaSortTestApi<C extends Coord> {
   /// The move was rejected and nothing changed (RN-COM-21).
   void thenTheMoveIsRejected() {
     expect(_move, isA<RejectedMove<C, SortState<C>>>());
+    expect(_state, _stateBeforeTheMove);
+  }
+
+  /// The game measures no time (D-33).
+  void thenTheGameIsNotTimed() {
+    expect(_game.timer, isNull);
   }
 
   SortLevel<C> get _acceptedLevel {

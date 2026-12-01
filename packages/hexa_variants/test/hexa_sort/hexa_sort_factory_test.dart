@@ -134,6 +134,20 @@ void main() {
       game.thenTheGameIsRefused();
     });
 
+    test('should_reject_the_catalog_when_a_key_is_not_the_id_of_its_level', () {
+      // Arrange: the progress would be kept under another id (RN-COM-74).
+      final game = HexaSortTestApi.onHexagons().givenTheCatalogFilesALevelUnder(
+        'sort-any-002',
+        SortLevelMother.level(),
+      );
+
+      // Act
+      game.whenTheVariantIsConfigured();
+
+      // Assert
+      game.thenTheConfigurationIsRejected();
+    });
+
     test('should_refuse_to_start_when_no_level_is_given', () {
       // Arrange
       final game = HexaSortTestApi.onHexagons().givenTheCatalog([
@@ -167,6 +181,21 @@ void main() {
     });
   });
 
+  group('D-33', () {
+    test('should_measure_no_time_when_the_level_opens', () {
+      // Arrange
+      final game = HexaSortTestApi.onHexagons().givenTheCatalog([
+        SortLevelMother.level(),
+      ]);
+
+      // Act
+      game.whenTheLevelOpens(SortLevelMother.id);
+
+      // Assert
+      game.thenTheGameIsNotTimed();
+    });
+  });
+
   group('RN-HS-80', () {
     test('should_have_no_undo_when_the_level_opens', () {
       // Arrange
@@ -184,6 +213,7 @@ void main() {
 
   group('HS-01', () {
     // Placing a stack comes with HS-02: until then a level is only seen.
+    // HS-02 replaces this test with RN-HS-30 and E-HS-6.
     test('should_reject_a_stack_on_an_empty_cell_when_placing_is_not_yet_'
         'played', () {
       // Arrange

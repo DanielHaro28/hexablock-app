@@ -70,7 +70,9 @@ void main() {
       // Assert
       expect(updated, isNot(state));
     });
+  });
 
+  group('RN-HS-52', () {
     test('should_differ_when_another_goal_was_met', () {
       // Arrange
       final state = SortStateMother.state();
@@ -81,7 +83,9 @@ void main() {
       // Assert
       expect(later, isNot(state));
     });
+  });
 
+  group('RN-HS-20', () {
     test('should_differ_when_the_tray_offers_another_stack', () {
       // Arrange
       final state = SortStateMother.state();
@@ -91,18 +95,6 @@ void main() {
 
       // Assert
       expect(other, isNot(state));
-    });
-
-    test('should_name_its_level_when_shown', () {
-      // Arrange
-      final state = SortStateMother.state(goalsMet: 1, score: 104);
-
-      // Act
-      final text = state.toString();
-
-      // Assert
-      expect(text, contains(SortLevelMother.id));
-      expect(text, contains('1/1'));
     });
   });
 

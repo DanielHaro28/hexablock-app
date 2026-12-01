@@ -62,6 +62,7 @@ Comprobación de arquitectura de D-36 (`_checkPlayTurn` en `tool/check_architect
 | `ISyncOutbox` | `InMemorySyncOutbox` (marca y revisión, como ARQ-04-APP §4) | *Fake* |
 | `ILevelGateway`, `IProgressGateway`, `IAuthGateway`, `ILeaderboardGateway` | `Contract…Gateway`: responden con `docs/contracts/examples/` | *Stub* |
 | `IClock`, `IMonotonicClock` | `FakeClock` (se adelanta a mano) | *Fake* |
+| `IDelay` | `FakeDelay`: no espera, guarda lo que esperó y adelanta el `FakeClock` (D-162) | *Fake* |
 | `IRandomSeeded`, `Xorshift32` | El **xorshift32 real** con semilla fija (RN-COM-43) | Real |
 | `IPieceSource` | En las pruebas del motor, `FakePieceSource` (elige entre etiquetas con el xorshift32 real, D-97); en las de cada variante, su fuente real con semilla fija | *Fake* / Real |
 | `IScoringPolicy` | En las pruebas del motor, `FakeScoring` (puntos por etiqueta de evento, D-98); en las de cada variante, su política real | *Fake* / Real |
@@ -81,7 +82,7 @@ Comprobación de arquitectura de D-36 (`_checkPlayTurn` en `tool/check_architect
 - **AAA:** cada prueba tiene los bloques `// Arrange`, `// Act`, `// Assert`, en ese orden y una sola vez.
 - **Un comportamiento por prueba.** Si el nombre necesita "and", son dos pruebas.
 - **Ejemplos de las reglas:** el `group` lleva el ID del ejemplo (`group('E-HS-3', …)`), así cada `E-*` se encuentra con una búsqueda (§6).
-- **Sin esperas reales ni azar:** el tiempo sale de `FakeClock` y el azar de una semilla fija. Si una prueba falla una vez de cada diez, se arregla o se borra.
+- **Sin esperas reales ni azar:** el tiempo sale de `FakeClock`, las esperas de `FakeDelay`, y el azar de una semilla fija. Si una prueba falla una vez de cada diez, se arregla o se borra.
 - **Comportamiento, no detalles:** se comprueba el estado, los eventos o lo que ve la pantalla; no qué métodos privados se llamaron ni en qué orden interno.
 - **Sin *golden tests*** (comparar capturas de pantalla): cambian con la fuente y la plataforma, y son frágiles.
 

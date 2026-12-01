@@ -13,3 +13,4 @@ export 'src/hexa_lines/lines_state_mother.dart';
 export 'src/hexa_merge/merge_state_mother.dart';
 export 'src/hexa_sort/color_stack_mother.dart';
 export 'src/hexa_sort/sort_level_mother.dart';
+export 'src/hexa_sort/sort_state_mother.dart';

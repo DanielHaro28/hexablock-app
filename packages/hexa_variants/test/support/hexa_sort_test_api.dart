@@ -5,14 +5,16 @@ import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
 
-/// Hexa Sort as a test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1): its
-/// levels.
+/// Hexa Sort as a test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1): its levels
+/// and its games.
 ///
 /// A test only says what happens: `given…` changes one piece of a valid
-/// level and returns this API so the calls chain, `when…` builds the level,
-/// and `then…` checks whether it was accepted and what it holds. This
-/// class drives the [SortLevelBuilder], so a builder that changes is fixed
-/// here and in no test (Martin, cap. 28, p. 252).
+/// level or sets the catalog up and returns this API so the calls chain,
+/// `when…` builds the level, opens a game or plays a move, and `then…`
+/// checks what is visible afterwards. This class drives the
+/// [SortLevelBuilder] and builds the factory and its sessions, so a
+/// constructor that changes is fixed here and in no test (Martin, cap. 28,
+/// p. 252). A session is closed when the test ends.
 ///
 /// The level starts as the default one of [SortLevelMother]: valid, on the
 /// radius-2 board of RN-HS-10, without initial stacks.
@@ -45,6 +47,48 @@ final class HexaSortTestApi<C extends Coord> {
   SortLevel<C>? _level;
   InvalidSortLevel? _rejection;
   ArgumentError? _configurationError;
+
+  Map<String, SortLevel<C>> _catalog = const {};
+  GameSession<C, ColorStack, PlaceStack<C>, SortState<C>>? _session;
+  SavedGame<SortState<C>>? _saved;
+  MoveResult<C, SortState<C>>? _move;
+  SortState<C>? _stateBeforeTheMove;
+  Object? _startError;
+
+  /// The family with the catalog as it is now: what a module registers
+  /// (D-125).
+  HexaSortFactory<C> variant() => HexaSortFactory(_catalog);
+
+  /// The levels of the cell shape are [levels] (D-125).
+  HexaSortTestApi<C> givenTheCatalog(Iterable<SortLevel<C>> levels) {
+    _catalog = SortLevelMother.catalog(levels);
+    return this;
+  }
+
+  /// The catalog files [level] under [key], which is not its id.
+  HexaSortTestApi<C> givenTheCatalogFilesALevelUnder(
+    String key,
+    SortLevel<C> level,
+  ) {
+    _catalog = {key: level};
+    return this;
+  }
+
+  /// The level [levelId] of the catalog was opened.
+  HexaSortTestApi<C> givenTheLevelIsOpen(String levelId) {
+    whenTheLevelOpens(levelId);
+    return this;
+  }
+
+  /// A game of the level [levelId] of the current catalog was saved
+  /// (RN-COM-33).
+  HexaSortTestApi<C> givenASavedGameOfTheLevel(String levelId) {
+    final session = _track(
+      variant().createSession(NewGameOptions(seed: 0, levelId: levelId)),
+    );
+    _saved = session.snapshot();
+    return this;
+  }
 
   /// The level is won with [goals] goals.
   HexaSortTestApi<C> givenTheGoals(int goals) {
@@ -152,6 +196,50 @@ final class HexaSortTestApi<C extends Coord> {
     return builder.build();
   }
 
+  /// The level [levelId] opens in a new game started with [seed]
+  /// (RN-HS-72, D-125).
+  void whenTheLevelOpens(String levelId, {int seed = 0}) =>
+      _start(NewGameOptions(seed: seed, levelId: levelId));
+
+  /// A new game starts without naming a level.
+  void whenAGameStartsWithoutALevel() => _start(NewGameOptions(seed: 0));
+
+  /// The saved game continues (RN-COM-34, D-165).
+  void whenTheSavedGameContinues() {
+    final saved = _saved ?? (throw StateError('no saved game was given'));
+    _session = _track(variant().continueSession(saved));
+  }
+
+  /// The player puts the stack of the tray on [cell] (RN-HS-30).
+  void whenThePlayerPlacesTheStackOn(C cell) {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(PlaceStack(cell));
+  }
+
+  /// The factory is registered with the catalog as it is now (D-125).
+  void whenTheVariantIsConfigured() {
+    try {
+      variant();
+    } on ArgumentError catch (error) {
+      _configurationError = error;
+    }
+  }
+
+  void _start(NewGameOptions options) {
+    try {
+      _session = _track(variant().createSession(options));
+    } on ArgumentError catch (error) {
+      _startError = error;
+    }
+  }
+
+  GameSession<C, ColorStack, PlaceStack<C>, SortState<C>> _track(
+    GameSession<C, ColorStack, PlaceStack<C>, SortState<C>> session,
+  ) {
+    addTearDown(session.engine.close);
+    return session;
+  }
+
   /// The level was accepted.
   void thenTheLevelIsAccepted() {
     expect(_rejection, isNull, reason: 'the level was rejected');
@@ -171,9 +259,10 @@ final class HexaSortTestApi<C extends Coord> {
     expect(_rejection?.problem, problem);
   }
 
-  /// The level's board has [count] cells.
+  /// The board has [count] cells: the one of the open game or, before a
+  /// game opens, the one of the built level.
   void thenTheBoardHasCells(int count) {
-    expect(_acceptedLevel.board.cells, hasLength(count));
+    expect(_shownBoard.cells, hasLength(count));
   }
 
   /// The level starts with [stack] on [cell].
@@ -181,13 +270,80 @@ final class HexaSortTestApi<C extends Coord> {
     expect(_acceptedLevel.board.cell(cell), stack);
   }
 
-  /// The level starts with [count] empty cells.
+  /// The board has [count] empty cells: the one of the open game or, before
+  /// a game opens, the one of the built level.
   void thenTheNumberOfEmptyCellsIs(int count) {
-    expect(_acceptedLevel.board.emptyCells, hasLength(count));
+    expect(_shownBoard.emptyCells, hasLength(count));
+  }
+
+  /// The game shows [stack] on [cell].
+  void thenTheBoardHasTheStack(C cell, ColorStack stack) {
+    expect(_state.board.cell(cell), stack);
+  }
+
+  /// The game shows [met] goals met out of the [of] of the level
+  /// (RN-HS-52, 72).
+  void thenTheGoalsAre({required int met, required int of}) {
+    expect((_state.goalsMet, _state.goals), (met, of));
+  }
+
+  /// The tray offers [stack] (RN-HS-20).
+  void thenTheTrayOffers(ColorStack stack) {
+    expect(_state.tray, stack);
+  }
+
+  /// The score is [score].
+  void thenTheScoreIs(int score) {
+    expect(_state.score, score);
+  }
+
+  /// The state records [seed] as the seed of the game (RN-COM-45).
+  void thenTheRecordedSeedIs(int seed) {
+    expect(_state.seed, seed);
+  }
+
+  /// The game is the one of the level [levelId] (D-104).
+  void thenThePlayedLevelIs(String levelId) {
+    expect(_state.levelId, levelId);
+  }
+
+  /// The game did not start: the factory threw an [ArgumentError] (D-125).
+  void thenTheGameIsRefused() {
+    expect(_session, isNull, reason: 'a game started');
+    expect(_startError, isArgumentError);
+  }
+
+  /// The game is paused (RN-COM-34, D-111).
+  void thenTheGameIsPaused() {
+    expect(_game.engine.phase, isA<PausedPhase>());
+  }
+
+  /// The game has no undo (RN-HS-80, D-33).
+  void thenTheGameCannotBeUndone() {
+    expect(_game.undo, isNull);
+  }
+
+  /// The move was rejected and nothing changed (RN-COM-21).
+  void thenTheMoveIsRejected() {
+    expect(_move, isA<RejectedMove<C, SortState<C>>>());
+    expect(_state, _stateBeforeTheMove);
+  }
+
+  /// The game measures no time (D-33).
+  void thenTheGameIsNotTimed() {
+    expect(_game.timer, isNull);
   }
 
   SortLevel<C> get _acceptedLevel {
     thenTheLevelIsAccepted();
     return _level!;
   }
+
+  GameSession<C, ColorStack, PlaceStack<C>, SortState<C>> get _game =>
+      _session ?? (throw StateError('no game was opened'));
+
+  SortState<C> get _state => _game.engine.state;
+
+  Board<C, ColorStack> get _shownBoard =>
+      _session?.engine.state.board ?? _acceptedLevel.board;
 }

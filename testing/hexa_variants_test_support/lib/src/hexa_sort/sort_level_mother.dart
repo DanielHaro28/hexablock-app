@@ -75,8 +75,20 @@ abstract final class SortLevelMother {
     return builder.build();
   }
 
+  /// A level of topology `any` on [twoCellTypes] (RN-COM-75, RNF-04), with
+  /// the defaults of [level].
+  static SortLevel<FakeCoord> onTwoCellTypes({int goals = goals}) =>
+      (SortLevelBuilder(twoCellTypes)
+            ..withId(id)
+            ..withGoals(goals)
+            ..withPalette(palette)
+            ..withSeed(seed)
+            ..withGeneration(generation)
+            ..withBoardShape(twoCellTypesBoard))
+          .build();
+
   /// The levels [levels] by id: the catalog a factory receives (D-125).
-  static Map<String, SortLevel<HexCoord>> catalog(
-    Iterable<SortLevel<HexCoord>> levels,
+  static Map<String, SortLevel<C>> catalog<C extends Coord>(
+    Iterable<SortLevel<C>> levels,
   ) => {for (final level in levels) level.id: level};
 }

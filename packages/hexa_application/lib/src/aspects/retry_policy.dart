@@ -26,8 +26,8 @@ abstract interface class RetryPolicy {
 ///   default, it does not retry: the screen says there were too many
 ///   attempts instead of keeping the player waiting (D-183).
 /// - A request that timed out may have reached the server, so it is only
-///   retried if [retriesTimeouts]. A request that is not safe to repeat,
-///   as `Register`, uses [connectionOnly] (D-184).
+///   retried if [retriesTimeouts]. `Register` and `Login` use
+///   [connectionOnly] (D-184).
 final class NetworkRetryPolicy implements RetryPolicy {
   /// A policy that waits [waits] between the attempts and at most
   /// [maxRetryAfter] for a 429, retrying a timeout if [retriesTimeouts].
@@ -37,8 +37,10 @@ final class NetworkRetryPolicy implements RetryPolicy {
     this.retriesTimeouts = true,
   });
 
-  /// The policy of a request that is not safe to repeat, as `Register`: it
-  /// never retries a timeout (D-184).
+  /// The policy of `Register` and `Login`: it never retries a timeout
+  /// (D-184). A sign-up that timed out may have created the account, and a
+  /// sign-in that timed out still counts towards the server's limit of
+  /// about 5 a minute (SEC-API-04).
   static const connectionOnly = NetworkRetryPolicy(retriesTimeouts: false);
 
   /// The wait before each retry, in order; there is one retry per wait.

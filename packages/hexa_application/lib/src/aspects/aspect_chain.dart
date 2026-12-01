@@ -73,8 +73,8 @@ final class AspectChain {
   ///   (`SyncProgress` and `ImportGuestProgress`, D-40). What the session
   ///   rejects is logged even when the service is not [logged] (D-175).
   /// - It is tried again as its [retry] policy says, if it has one: only
-  ///   the use cases that use the network (D-162). `Register` gets
-  ///   `NetworkRetryPolicy.connectionOnly` (D-184) and the others a
+  ///   the use cases that use the network (D-162). `Register` and `Login`
+  ///   get `NetworkRetryPolicy.connectionOnly` (D-184) and the others a
   ///   `NetworkRetryPolicy`.
   ///
   /// Throws an [ArgumentError] if [service] already has one of these

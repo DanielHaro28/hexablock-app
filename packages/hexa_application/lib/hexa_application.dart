@@ -33,3 +33,4 @@ export 'src/use_cases/check_move_use_case.dart';
 export 'src/use_cases/get_progress_use_case.dart';
 export 'src/use_cases/save_progress_use_case.dart';
 export 'src/use_cases/start_game_use_case.dart';
+export 'src/use_cases/undo_move_use_case.dart';

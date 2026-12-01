@@ -1,0 +1,53 @@
+import '../command_service.dart';
+import '../either.dart';
+import '../errors.dart';
+import '../game_keys.dart';
+import '../level.dart';
+import '../ports/level_repository.dart';
+import '../ports/profile_repository.dart';
+import '../ports/progress_repository.dart';
+import '../progress.dart';
+
+/// The list of the level selection of a game (RF-02, RN-HS-72, RN-HF-72):
+/// its levels in order, each with where it stands for the active profile.
+///
+/// It joins the bundled and the downloaded levels (RN-COM-72) and marks as
+/// completed the ones the active profile completed, by id, whatever their
+/// version (RN-COM-74). It knows no variant: it never reads a level's
+/// section (RNF-07, D-185).
+final class LoadLevelsUseCase
+    implements ICommandService<GameKey, List<LevelSummary>> {
+  /// Reads the levels from [_levels] and the progress of the active profile
+  /// of [_profiles] from [_progress].
+  LoadLevelsUseCase(this._levels, this._progress, this._profiles);
+
+  final ILevelRepository _levels;
+  final IProgressRepository _progress;
+  final IProfileRepository _profiles;
+
+  @override
+  Future<Either<AppFailure, List<LevelSummary>>> execute(
+    GameKey command,
+  ) async {
+    final levels = joinLevels(
+      await _levels.bundled(command),
+      await _levels.downloaded(command),
+    );
+    final profile = await _profiles.active();
+    final completed = switch (await _progress.load(profile.id, command)) {
+      LevelsProgress(:final levels) => levels.keys.toSet(),
+      _ => const <String>{},
+    };
+    return Right(
+      List.unmodifiable([
+        for (final level in levels)
+          LevelSummary(
+            level,
+            completed.contains(level.id)
+                ? LevelStatus.completed
+                : LevelStatus.available,
+          ),
+      ]),
+    );
+  }
+}

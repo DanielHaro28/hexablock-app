@@ -3,11 +3,13 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../application/either_values.dart';
+import '../application/fake_level_repository.dart';
 import '../application/fake_saved_game_repository.dart';
 import '../engine/fake_cell.dart';
 import '../engine/fake_coord.dart';
 import '../engine/fake_rules.dart';
 import '../engine/fake_variant_family.dart';
+import '../mothers/level_mother.dart';
 
 /// The game use cases as a test sees them (D-176, ESTRATEGIA-PRUEBAS §5.1).
 ///
@@ -33,6 +35,8 @@ final class GameUseCasesTestApi {
   int _cells = 3;
   FakeRules _rules = FakeRules();
   Map<String, int>? _levels;
+  final Set<String> _withdrawn = {};
+  final Set<String> _downloadedOnly = {};
   bool _newGamesFail = false;
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _session;
   SavedGame<FakeState>? _earlierSave;
@@ -63,6 +67,21 @@ final class GameUseCasesTestApi {
   GameUseCasesTestApi givenTheLevels(Map<String, int> levels) {
     _notBoth();
     _levels = levels;
+    return this;
+  }
+
+  /// The level [id] of [givenTheLevels] is still in the factory's catalog
+  /// but no longer among the bundled or downloaded levels: the server
+  /// withdrew it after the list was shown (D-167).
+  GameUseCasesTestApi givenTheLevelIsNoLongerAvailable(String id) {
+    _withdrawn.add(id);
+    return this;
+  }
+
+  /// The level [id] of [givenTheLevels] was downloaded, not bundled
+  /// (LVL-01).
+  GameUseCasesTestApi givenTheLevelWasDownloaded(String id) {
+    _downloadedOnly.add(id);
     return this;
   }
 
@@ -188,6 +207,19 @@ final class GameUseCasesTestApi {
     expect(_error, isA<ArgumentError>());
   }
 
+  /// The game did not start because its level is no longer there
+  /// (D-167).
+  void thenTheLevelIsNotFound() {
+    expect(
+      _start,
+      isA<Left<AppFailure, Object?>>().having(
+        (left) => left.value,
+        'failure',
+        const RuleFailure(StartGameUseCase.levelNotFound),
+      ),
+    );
+  }
+
   /// The game could not be continued because none was saved (RN-COM-34).
   void thenThereIsNoGameToContinue() {
     expect(
@@ -233,7 +265,12 @@ final class GameUseCasesTestApi {
       levels: _levels,
       rules: () => _rules,
     );
-    final startGame = StartGameUseCase(family, _savedGames, _key);
+    final startGame = StartGameUseCase(
+      family,
+      _savedGames,
+      _key,
+      levels: _levelRepository(),
+    );
     try {
       final start = await startGame.execute(options);
       _start = start;
@@ -241,6 +278,28 @@ final class GameUseCasesTestApi {
     } on Object catch (error) {
       _error = error;
     }
+  }
+
+  /// The levels of [givenTheLevels] as the device has them, or `null` if
+  /// the game is not played by levels.
+  FakeLevelRepository? _levelRepository() {
+    final levels = _levels;
+    if (levels == null) return null;
+    final present = [
+      for (final (index, id) in levels.keys.indexed)
+        if (!_withdrawn.contains(id))
+          (id, LevelMother.level(id: id, order: index + 1)),
+    ];
+    return FakeLevelRepository(
+      bundled: [
+        for (final (id, level) in present)
+          if (!_downloadedOnly.contains(id)) level,
+      ],
+      downloaded: [
+        for (final (id, level) in present)
+          if (_downloadedOnly.contains(id)) level,
+      ],
+    );
   }
 
   /// The session the last start or continue returned; the test fails if it

@@ -4,7 +4,7 @@
 /// The Testing APIs (`src/api/`) let a test say only what happens, with
 /// `given…`, `when…` and `then…`: `GameEngineTestApi` for the engine and
 /// its rules, `GameUseCasesTestApi` for the game use cases,
-/// `ProgressTestApi` for reading and saving the progress,
+/// `LevelsTestApi` for the level selection, `ProgressTestApi` for reading and saving the progress,
 /// `UnitOfWorkTestApi` for a unit whose work returns an `Either`,
 /// `UndoTestApi` for undo and redo, `TimerTestApi` for the active time,
 /// `SessionTestApi` for a game session and what it saves and
@@ -13,11 +13,11 @@
 /// `GameCubit` or a `GameEngine`; the doubles that start a game
 /// (`StubStartGame`, `FakeVariantFamily`) build one too. The Object Mothers
 /// (`src/mothers/`) build valid domain objects in one place:
-/// `ProgressMother`, `ProfileMother`, `BoardMother`, `ShapeMother` and
+/// `ProgressMother`, `ProfileMother`, `LevelMother`, `BoardMother`, `ShapeMother` and
 /// `SnapshotMother`.
 ///
 /// In-memory repositories (`FakeSavedGameRepository`,
-/// `FakeProgressRepository`, `FakeProfileRepository`) and unit of work
+/// `FakeProgressRepository`, `FakeProfileRepository`, `FakeLevelRepository`) and unit of work
 /// (`FakeUnitOfWork`), a session store (`InMemorySessionStore`), `.right`
 /// to read a service that succeeded, a logger and metrics that keep what
 /// they get (`FakeLogger`, `FakeMetrics`), a fake clock, seeded randomness,

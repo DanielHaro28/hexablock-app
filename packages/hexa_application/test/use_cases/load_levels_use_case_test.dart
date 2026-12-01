@@ -100,7 +100,7 @@ void main() {
         // Assert
         levels
           ..thenTheStatusOf('lvl-001', LevelStatus.completed)
-          ..thenTheStatusOf('lvl-002', isNot(LevelStatus.completed));
+          ..thenTheLevelIsNotCompleted('lvl-002');
       },
     );
 
@@ -116,7 +116,7 @@ void main() {
         await levels.whenTheLevelsAreLoaded();
 
         // Assert
-        levels.thenTheStatusOf('lvl-001', isNot(LevelStatus.completed));
+        levels.thenTheLevelIsNotCompleted('lvl-001');
       },
     );
   });

@@ -74,6 +74,7 @@ final class GameUseCasesTestApi {
   /// but no longer among the bundled or downloaded levels: the server
   /// withdrew it after the list was shown (D-167).
   GameUseCasesTestApi givenTheLevelIsNoLongerAvailable(String id) {
+    _checkLevel(id);
     _withdrawn.add(id);
     return this;
   }
@@ -81,6 +82,7 @@ final class GameUseCasesTestApi {
   /// The level [id] of [givenTheLevels] was downloaded, not bundled
   /// (LVL-01).
   GameUseCasesTestApi givenTheLevelWasDownloaded(String id) {
+    _checkLevel(id);
     _downloadedOnly.add(id);
     return this;
   }
@@ -312,6 +314,12 @@ final class GameUseCasesTestApi {
       Right(:final value) => value,
       _ => null,
     };
+  }
+
+  void _checkLevel(String id) {
+    if (!(_levels?.containsKey(id) ?? false)) {
+      throw StateError('$id is not one of givenTheLevels');
+    }
   }
 
   void _notBoth() {

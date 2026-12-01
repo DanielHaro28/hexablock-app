@@ -5,6 +5,7 @@ import '../application/either_values.dart';
 import '../application/fake_level_repository.dart';
 import '../application/fake_profile_repository.dart';
 import '../application/fake_progress_repository.dart';
+import '../mothers/level_mother.dart';
 import '../mothers/progress_mother.dart';
 
 /// The level selection as a test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1).
@@ -19,7 +20,7 @@ import '../mothers/progress_mother.dart';
 /// Everything happens in one game and cell shape, and the guest is the
 /// active profile.
 final class LevelsTestApi {
-  static const _game = GameKey('fake-game', 'fake-shape');
+  static const _game = GameKey(LevelMother.gameId, LevelMother.topology);
   static const _otherProfile = ProfileId('someone');
 
   List<LevelDefinition> _bundled = const [];
@@ -75,10 +76,14 @@ final class LevelsTestApi {
     expect(_summaryOf(id).level.version, version);
   }
 
-  /// The level [id] stands as [status]: a [LevelStatus] or a matcher of
-  /// one (RN-HS-72).
-  void thenTheStatusOf(String id, Object status) {
+  /// The level [id] stands as [status] (RN-HS-72).
+  void thenTheStatusOf(String id, LevelStatus status) {
     expect(_summaryOf(id).status, status);
+  }
+
+  /// The active profile has not completed the level [id] (RN-HS-72).
+  void thenTheLevelIsNotCompleted(String id) {
+    expect(_summaryOf(id).status, isNot(LevelStatus.completed));
   }
 
   List<LevelSummary> get _list =>

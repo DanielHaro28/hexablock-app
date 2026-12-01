@@ -7,7 +7,8 @@ import 'tile.dart';
 /// The rules of Hexa Merge: only the steps of the turn (D-36).
 ///
 /// A turn slides every tile towards the chosen direction and fuses the
-/// equal ones (`apply`, RN-HM-40 to 42). A slide that changes nothing is
+/// equal ones (`apply`, RN-HM-40 to 42), scored by the injected policy
+/// (RN-HM-60, D-98). A slide that changes nothing is
 /// not a move (RN-HM-31). The end of the game is the default `evaluate`: a
 /// defeat when no direction changes the board (RN-HM-52).
 ///
@@ -18,11 +19,14 @@ import 'tile.dart';
 /// boards of RN-TOP-12 that is a few dozen cells, so nothing is cached.
 final class HexaMergeRules<C extends Coord>
     extends GameRules<C, Tile, Slide, MergeState<C>> {
-  /// The rules of Hexa Merge.
+  /// The rules of Hexa Merge, scored by [scoring] (D-100: the factory
+  /// chooses it).
   ///
   /// Not `const`: the resolver is generic in `C`, which a constant cannot
   /// use.
-  HexaMergeRules() : _resolver = SlideMergeResolver<C, Tile>();
+  HexaMergeRules(this._scoring) : _resolver = SlideMergeResolver<C, Tile>();
+
+  final IScoringPolicy<MergeState<C>, MergeEvent<C>> _scoring;
 
   final SlideMergeResolver<C, Tile> _resolver;
 
@@ -52,14 +56,19 @@ final class HexaMergeRules<C extends Coord>
         : const InvalidMove();
   }
 
-  /// Slides and fuses (RN-HM-40 to 42), and announces the slide and then
-  /// each fusion (RN-HM §11).
+  /// Slides and fuses (RN-HM-40 to 42), announces the slide and then each
+  /// fusion (RN-HM §11) and adds their points (RN-HM-60).
   @override
   Step<C, MergeState<C>> apply(MergeState<C> state, Slide move) {
     final outcome = _resolver.slide(state.board, move.direction);
-    return Step(state.copyWith(board: outcome.board), [
+    final slid = state.copyWith(board: outcome.board);
+    final events = <MergeEvent<C>>[
       TilesSlid<C>(move.direction, outcome.moves),
       for (final (cell, tile) in outcome.merges) TilesMerged<C>(cell, tile),
-    ]);
+    ];
+    return Step(
+      slid.copyWith(score: slid.score + _scoring.pointsFor(slid, events)),
+      events,
+    );
   }
 }

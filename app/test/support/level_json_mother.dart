@@ -1,0 +1,67 @@
+import 'dart:convert';
+import 'dart:io';
+
+/// Levels as the contract writes them, built in one place (D-176;
+/// Khorikov, p. 45): the examples of `docs/contracts/examples/` (D-23) and
+/// the broken versions of them that the mappers must refuse (RN-COM-71,
+/// SEC-MOB-06).
+///
+/// Each broken version changes one thing of an example, so a test shows
+/// that the mapper refuses that thing and not another. Each method gives a
+/// new map, so a test can change it without touching another one. The
+/// files are read from the folder the tests run in, `app/`.
+abstract final class LevelJsonMother {
+  static const _examples = '../docs/contracts/examples';
+
+  /// `sort-any-001`: a level of Hexa Sort for any cell shape, without
+  /// initial stacks.
+  static Map<String, Object?> sortAny001() =>
+      _read('$_examples/sort-any-001.level.json');
+
+  /// `sort-hex-007`: a level of Hexa Sort on hexagons with two initial
+  /// stacks.
+  static Map<String, Object?> sortHex007() =>
+      _read('$_examples/sort-hex-007.level.json');
+
+  /// [sortAny001] with [key] set to [value] (removed when [value] is
+  /// `null`).
+  static Map<String, Object?> sortAny001With(String key, Object? value) =>
+      _with(sortAny001(), key, value);
+
+  /// [sortAny001] whose variant section has [key] set to [value] (removed
+  /// when [value] is `null`).
+  static Map<String, Object?> sortAny001WithVariant(String key, Object? value) {
+    final json = sortAny001();
+    json['variant'] = _with(_map(json['variant']), key, value);
+    return json;
+  }
+
+  /// [sortHex007] whose variant section has [key] set to [value] (removed
+  /// when [value] is `null`).
+  static Map<String, Object?> sortHex007WithVariant(String key, Object? value) {
+    final json = sortHex007();
+    json['variant'] = _with(_map(json['variant']), key, value);
+    return json;
+  }
+
+  /// [sortAny001] whose generation has [key] set to [value].
+  static Map<String, Object?> sortAny001WithGeneration(String key, int value) {
+    final json = sortAny001();
+    final variant = _map(json['variant']);
+    variant['generation'] = {..._map(variant['generation']), key: value};
+    json['variant'] = variant;
+    return json;
+  }
+
+  static Map<String, Object?> _with(
+    Map<String, Object?> json,
+    String key,
+    Object? value,
+  ) => value == null ? (json..remove(key)) : (json..[key] = value);
+
+  static Map<String, Object?> _map(Object? json) =>
+      Map<String, Object?>.of(json! as Map<String, Object?>);
+
+  static Map<String, Object?> _read(String path) =>
+      jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>;
+}

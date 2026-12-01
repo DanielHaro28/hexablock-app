@@ -1275,6 +1275,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aceptó todas las recomendaciones de las preguntas abiertas: en los aspectos, nada cambia; en la persistencia, la fecha de un intento sí es un cambio (D-156), las pruebas de perfiles pasan a `RN-COM-89` y `RNF-35` y la de la cascada se queda; en la plataforma, se borra la prueba de la fábrica del *mapper*, el lector de celdas sigue privado, la fecha en UTC va en `D-46` y tres nombres ganan `_when_`. Pidió fusionar los 10 PR aunque ninguno tenía revisión de otra área (D-62): el ruleset de `main` no exige aprobaciones. Las casillas de cambios sensibles de #186 y de este PR quedan para el usuario, después de avisarle al equipo. @DanielHaro28 revisó las pruebas que Claude escribió en la sesión (D-59); el PR de documentos no tiene pruebas |
 | Lecciones | Revisar la pila entera encontró lo que cada subtarea por separado no vio: las pruebas de tabla eran de antes de la migración y la 6b las había dejado. Comprobar que existe cada archivo que citan los documentos encontró un error viejo de ESTRATEGIA. Al integrar PR apilados con *squash*, `AI_USAGE.md` choca siempre, porque `main` y la rama agregan entradas en el mismo lugar: la solución segura fue exigir que cada rama contenga a la anterior y que el árbol no cambie al traer `main`. El primer script se detuvo bien en los dos casos que no había previsto: el conflicto y una rama anterior que ya tenía un merge de `main` |
 
+### IA-144 · Los subagentes revisores corren en Sonnet con esfuerzo alto — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`); subagente `security-reviewer` |
+| Prompt | Literal, en orden: "quiero que los sub agentes que lanzar architecture y seguridad sean sonnet lo que no se si medium o high"; "sonnet en high gasta mas que opus en medium?"; "entonces pon las 2 en high"; "sí, aplícalo en la api sin issue"; y "sí, hazlo en los dos repos" |
+| Resultado | Sin Issue, a pedido del usuario. En los dos repos, el frontmatter de `.claude/agents/architecture-reviewer.md` y `security-reviewer.md` pasa de `model: inherit` a `model: sonnet` con `effort: high`; las herramientas (`Read, Glob, Grep`) y las instrucciones no cambian. Desde este cambio, las revisiones de estos subagentes corren en Sonnet y no en el modelo de la sesión. `security-reviewer` revisó el cambio en cada repo antes del PR: sin bloqueantes; APPROVED-TOOLS aprueba la herramienta, no el modelo |
+| Modificaciones del equipo | Claude recomendó `high` para el revisor de arquitectura y `medium` para el de seguridad; el usuario preguntó por el costo y eligió `high` para los dos. Pidió el mismo cambio en `hexablock-api` y sin Issue. Queda para el equipo, de los revisores: si fijar el modelo de los revisores se registra como decisión |
+| Lecciones | Por precio, Sonnet cuesta la mitad por token que Opus, y el esfuerzo cambia cuántos tokens genera, no su precio; en los revisores casi todo el gasto es la lectura de documentos, que el esfuerzo casi no cambia, así que Sonnet en `high` sale más barato que Opus en `medium` |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

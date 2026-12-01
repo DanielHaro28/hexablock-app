@@ -57,6 +57,7 @@ final class GameCubitTestApi {
   bool _recordIsUnreadable = false;
   bool _recordIsUnsaved = false;
   bool _savingWaits = false;
+  int? _undoLimit;
 
   // What the `given…` do on the presenter once it is built, in order.
   final _steps = <_Step>[];
@@ -157,6 +158,18 @@ final class GameCubitTestApi {
     return this;
   }
 
+  /// The game can undo its last turn, like Hexa Merge (RN-HM-80); without
+  /// this step it cannot undo, like Hexa Lines (D-33).
+  GameCubitTestApi givenTheGameCanUndoOneTurn() {
+    _beforeTheWhen('givenTheGameCanUndoOneTurn');
+    _undoLimit = 1;
+    return this;
+  }
+
+  /// The player undid the last turn.
+  GameCubitTestApi givenThePlayerUndid() =>
+      _step('givenThePlayerUndid', (cubit) => _await(cubit.undo()));
+
   /// The game started and is on screen.
   GameCubitTestApi givenTheGameStarted() =>
       _step('givenTheGameStarted', (cubit) => cubit.start());
@@ -198,6 +211,10 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerPreviews(int cell) =>
       _when('whenThePlayerPreviews', (cubit) => cubit.preview(_on(cell)));
 
+  /// The player undoes the last turn (RN-COM-60).
+  Future<void> whenThePlayerUndoes() =>
+      _when('whenThePlayerUndoes', (cubit) => cubit.undo());
+
   /// The player lets go of the piece off the board, or takes it away.
   Future<void> whenThePreviewIsCleared() =>
       _when('whenThePreviewIsCleared', (cubit) => cubit.clearPreview());
@@ -208,6 +225,21 @@ final class GameCubitTestApi {
         _heldSave ?? fail('No save is waiting: use givenSavingTheRecordWaits');
     save.release();
   });
+
+  /// The screen shows the undo button, enabled (RN-COM-60).
+  void thenUndoIsAvailable() {
+    expect(_ready.canUndo, isTrue);
+  }
+
+  /// The screen shows the undo button, disabled (RN-HM-81).
+  void thenUndoIsDisabled() {
+    expect(_ready.canUndo, isFalse);
+  }
+
+  /// The screen shows no undo button: the game cannot undo (D-33).
+  void thenThereIsNoUndoButton() {
+    expect(_ready.canUndo, isNull);
+  }
 
   /// The game is still loading: it has not started.
   void thenTheGameIsLoading() {
@@ -384,6 +416,7 @@ final class GameCubitTestApi {
     final savedGames = FakeSavedGameRepository<FakeState>();
     final family = FakeVariantFamily(
       width: _cells,
+      undoLimit: _undoLimit,
       rules: () => FakeRules(
         pointsPerTurn: _pointsPerTurn,
         victoryWhen: _everyMoveWins ? (_) => true : null,
@@ -417,6 +450,8 @@ final class GameCubitTestApi {
             ? _Throwing(StateError('broken'))
             : CheckMoveUseCase(session),
       ),
+      undoMoveFor: (session) =>
+          _guarded(UndoMoveUseCase(session, savedGames, _key)),
       record: _keepsARecord
           ? RecordUseCases(
               game: _key.game,

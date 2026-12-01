@@ -389,6 +389,98 @@ void main() {
     });
   });
 
+  group('RN-COM-60', () {
+    test('should_show_no_undo_button_when_the_game_cannot_undo', () async {
+      // Arrange: like Hexa Lines (D-33)
+      final game = GameCubitTestApi();
+
+      // Act
+      await game.whenTheGameStarts();
+
+      // Assert
+      game.thenThereIsNoUndoButton();
+    });
+
+    test('should_enable_undo_when_the_player_played_a_move', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheGameCanUndoOneTurn()
+          .givenTheGameStarted();
+
+      // Act
+      await game.whenThePlayerPlays(1);
+
+      // Assert
+      game.thenUndoIsAvailable();
+    });
+
+    test(
+      'should_show_the_board_before_the_move_when_the_player_undoes',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1);
+
+        // Act
+        await game.whenThePlayerUndoes();
+
+        // Assert
+        game.thenNoCellIsTaken();
+      },
+    );
+  });
+
+  group('RN-HM-81', () {
+    test('should_disable_undo_when_the_game_has_just_started', () async {
+      // Arrange
+      final game = GameCubitTestApi().givenTheGameCanUndoOneTurn();
+
+      // Act
+      await game.whenTheGameStarts();
+
+      // Assert
+      game.thenUndoIsDisabled();
+    });
+
+    test('should_disable_undo_when_the_last_move_was_just_undone', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheGameCanUndoOneTurn()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(1);
+
+      // Act
+      await game.whenThePlayerUndoes();
+
+      // Assert
+      game.thenUndoIsDisabled();
+    });
+
+    test(
+      'should_show_the_failure_when_the_player_undoes_with_nothing_to_undo',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1)
+            .givenThePlayerUndid();
+
+        // Act
+        await game.whenThePlayerUndoes();
+
+        // Assert: the game stays as it is (RNF-35)
+        game
+          ..thenTheFailureShownIs(
+            const RuleFailure(UndoMoveUseCase.nothingToUndo),
+          )
+          ..thenNoCellIsTaken();
+      },
+    );
+  });
+
   group('RN-HL-70', () {
     test('should_show_the_saved_record_when_the_game_starts', () async {
       // Arrange

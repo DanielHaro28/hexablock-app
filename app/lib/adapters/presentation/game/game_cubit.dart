@@ -25,6 +25,17 @@ typedef CheckMoveFor<
   GameSession<C, TCell, TMove, TState> session,
 );
 
+/// Builds the undo use case of a session (RN-COM-60), already wrapped by
+/// its aspects.
+typedef UndoMoveFor<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+> = ICommandService<(), TState> Function(
+  GameSession<C, TCell, TMove, TState> session,
+);
+
 /// The use cases of the record of a [game] (RN-HL-70, 71), for a variant
 /// that keeps one (D-142).
 final class RecordUseCases {
@@ -69,6 +80,7 @@ final class GameCubit<
     required this._options,
     required this._applyMoveFor,
     required this._checkMoveFor,
+    this._undoMoveFor,
     RecordUseCases? record,
   }) : _recordUseCases = record,
        super(GameLoading<C, TMove, TState>());
@@ -78,11 +90,13 @@ final class GameCubit<
   final StartOptions _options;
   final ApplyMoveFor<C, TCell, TMove, TState> _applyMoveFor;
   final CheckMoveFor<C, TCell, TMove, TState> _checkMoveFor;
+  final UndoMoveFor<C, TCell, TMove, TState>? _undoMoveFor;
   final RecordUseCases? _recordUseCases;
 
   GameSession<C, TCell, TMove, TState>? _session;
   ICommandService<TMove, MoveResult<C, TState>>? _applyMove;
   ICommandService<TMove, RejectionReason?>? _checkMove;
+  ICommandService<(), TState>? _undoMove;
 
   /// The saved record, as the screen shows it (RN-HL-70).
   int? _record;
@@ -112,12 +126,15 @@ final class GameCubit<
         _session = session;
         _applyMove = _applyMoveFor(session);
         _checkMove = _checkMoveFor(session);
+        // Only a game that can undo gets the use case and the button (D-33).
+        if (session.undo != null) _undoMove = _undoMoveFor?.call(session);
         emit(
           GameReady(
             session.engine.state,
             session.engine.phase,
             failure: failure,
             record: _record,
+            canUndo: _canUndo,
           ),
         );
       case Left(value: final error):
@@ -145,6 +162,7 @@ final class GameCubit<
         engine.phase,
         events: events,
         record: _record,
+        canUndo: _canUndo,
       ),
       Right(value: RejectedMove(:final reason, :final events)) => GameReady(
         engine.state,
@@ -152,12 +170,14 @@ final class GameCubit<
         events: events,
         rejection: reason,
         record: _record,
+        canUndo: _canUndo,
       ),
       Left(value: final error) => GameReady(
         engine.state,
         engine.phase,
         failure: error,
         record: _record,
+        canUndo: _canUndo,
       ),
     });
     if (result case Right(
@@ -168,6 +188,36 @@ final class GameCubit<
     )) {
       await _keepRecord(state);
     }
+  }
+
+  /// Undoes the last turn (RN-COM-60, 61). Does nothing before the game
+  /// started or if the game cannot undo.
+  ///
+  /// The restored game is shown; if there was nothing to undo, the game
+  /// stays as it is and the failure is shown (RNF-35).
+  Future<void> undo() async {
+    final session = _session;
+    final undoMove = _undoMove;
+    if (session == null || undoMove == null) return;
+    _previewVersion++;
+    final result = await undoMove.execute(());
+    if (isClosed) return;
+    final engine = session.engine;
+    emit(switch (result) {
+      Right(value: final state) => GameReady(
+        state,
+        engine.phase,
+        record: _record,
+        canUndo: _canUndo,
+      ),
+      Left(value: final error) => GameReady(
+        engine.state,
+        engine.phase,
+        failure: error,
+        record: _record,
+        canUndo: _canUndo,
+      ),
+    });
   }
 
   /// Shows whether [move] would be played, without playing it (D-138). It
@@ -199,12 +249,14 @@ final class GameCubit<
         screen.phase,
         preview: MovePreview(move, rejection: rejection),
         record: screen.record,
+        canUndo: _canUndo,
       ),
       Left(value: final error) => GameReady(
         screen.state,
         screen.phase,
         failure: error,
         record: screen.record,
+        canUndo: _canUndo,
       ),
     });
   }
@@ -217,7 +269,14 @@ final class GameCubit<
     if (screen is! GameReady<C, TMove, TState> || screen.preview == null) {
       return;
     }
-    emit(GameReady(screen.state, screen.phase, record: screen.record));
+    emit(
+      GameReady(
+        screen.state,
+        screen.phase,
+        record: screen.record,
+        canUndo: _canUndo,
+      ),
+    );
   }
 
   /// Reads the saved record into [_record]; returns why it could not, or
@@ -260,6 +319,7 @@ final class GameCubit<
             screen.phase,
             preview: screen.preview,
             record: record,
+            canUndo: _canUndo,
           ),
         );
       case Left(value: final error):
@@ -270,10 +330,18 @@ final class GameCubit<
             failure: error,
             preview: screen.preview,
             record: _record,
+            canUndo: _canUndo,
           ),
         );
     }
   }
+
+  /// Whether the last turn can be undone now, or `null` if the game cannot
+  /// undo at all (D-33).
+  bool? get _canUndo => switch ((_undoMove, _session?.undo)) {
+    (_?, final undo?) => undo.canUndo,
+    _ => null,
+  };
 
   static int? _scoreOf(VariantProgress? progress) => switch (progress) {
     HighScoreProgress(:final score) => score,

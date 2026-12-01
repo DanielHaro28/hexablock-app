@@ -47,6 +47,9 @@ void main() {
           LevelJsonMother.sortAny001With('id', 'fit-any-001'),
       'the game is not played by levels': () =>
           LevelJsonMother.sortAny001With('gameId', 'hexa-lines'),
+      'a fit level is for any shape': () =>
+          LevelJsonMother.sortAny001With('gameId', 'hexa-fit')
+            ..['id'] = 'fit-any-001',
       'the topology is unknown': () =>
           LevelJsonMother.sortAny001With('topology', 'circle'),
       'the order is 0': () => LevelJsonMother.sortAny001With('order', 0),

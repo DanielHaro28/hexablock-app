@@ -10,12 +10,18 @@ import '../../support/level_json_mother.dart';
 /// `SortLevelMapper.fromDefinition` reads the section of a Hexa Sort level
 /// and directs the domain's builder (ARQ-02 §11): a pure function, so it is
 /// called directly with the examples of [LevelJsonMother] (D-176, D-23).
+const _null = LevelJsonMother.explicitNull;
+
 void main() {
   const levels = LevelMapper();
   const mapper = SortLevelMapper();
   const topology = HexTopology();
   final radius2 = ShapeSpec(HexTopology.hexagon, const [2]);
-  HexCoord hexCell(List<int> cell) => HexCoord(cell[0], cell[1]);
+  // As strict as the reader the app registers for hexagons: `[q, r]` only.
+  HexCoord hexCell(List<int> cell) => switch (cell) {
+    [final q, final r] => HexCoord(q, r),
+    _ => throw const FormatException('expected [q, r]'),
+  };
 
   SortLevel<HexCoord> read(Map<String, Object?> json) =>
       mapper.fromDefinition(levels.fromJson(json), topology, radius2, hexCell);
@@ -167,6 +173,32 @@ void main() {
           ]),
       'it has a field the contract does not know': () =>
           LevelJsonMother.sortAny001WithVariant('timeLimit', 60),
+      'a level for any shape writes its board as null': () =>
+          LevelJsonMother.sortAny001WithVariant('board', _null),
+      'the board is written as null': () =>
+          LevelJsonMother.sortHex007WithVariant('board', _null),
+      'the initial stacks are written as null': () =>
+          LevelJsonMother.sortHex007WithVariant('initialStacks', _null),
+      'the board repeats a cell': () =>
+          LevelJsonMother.sortHex007WithVariant('board', [
+            [0, 0],
+            [0, 0],
+            [1, 0],
+          ]),
+      'a coordinate is beyond 64': () =>
+          LevelJsonMother.sortHex007WithVariant('initialStacks', [
+            {
+              'cell': [65, 0],
+              'stack': ['red'],
+            },
+          ]),
+      'a cell has three numbers on hexagons': () =>
+          LevelJsonMother.sortHex007WithVariant('initialStacks', [
+            {
+              'cell': [1, 0, 5],
+              'stack': ['red'],
+            },
+          ]),
     };
     for (final MapEntry(key: condition, value: json) in broken.entries) {
       test(

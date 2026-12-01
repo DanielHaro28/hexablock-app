@@ -24,7 +24,7 @@ abstract final class LevelJsonMother {
       _read('$_examples/sort-hex-007.level.json');
 
   /// [sortAny001] with [key] set to [value] (removed when [value] is
-  /// `null`).
+  /// `null`; written as `null` with [explicitNull]).
   static Map<String, Object?> sortAny001With(String key, Object? value) =>
       _with(sortAny001(), key, value);
 
@@ -53,15 +53,27 @@ abstract final class LevelJsonMother {
     return json;
   }
 
+  /// The value that writes `null` explicitly, instead of removing the key.
+  static const explicitNull = _ExplicitNull();
+
   static Map<String, Object?> _with(
     Map<String, Object?> json,
     String key,
     Object? value,
-  ) => value == null ? (json..remove(key)) : (json..[key] = value);
+  ) => switch (value) {
+    null => json..remove(key),
+    _ExplicitNull() => json..[key] = null,
+    _ => json..[key] = value,
+  };
 
   static Map<String, Object?> _map(Object? json) =>
       Map<String, Object?>.of(json! as Map<String, Object?>);
 
   static Map<String, Object?> _read(String path) =>
       jsonDecode(File(path).readAsStringSync()) as Map<String, Object?>;
+}
+
+/// Marks a key written as `null` in the JSON (`"board": null`).
+final class _ExplicitNull {
+  const _ExplicitNull();
 }

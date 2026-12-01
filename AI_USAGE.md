@@ -1330,6 +1330,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario pidió pausar la sesión a mitad de la subtarea y retomarla; dijo que revisó las pruebas (D-59). De las revisiones se aplicó: los límites del contrato en las celdas (−64 a 64), las celdas repetidas del tablero, `null` explícito en `board` e `initialStacks`, Fit con topología `any` rechazado, un archivo de otro juego en la carpeta falla, las pruebas leen las celdas tan estricto como la app y el repositorio se prueba también con un *bundle* en memoria. Se dejó privado el lector de celdas hexagonales de la app, como el equipo decidió en IA-128, aunque el revisor proponía hacerlo público. Las pantallas (5/6 y 6/6) esperan el tema, los componentes y la navegación de NAV-01, que están en PR abiertos de otro integrante |
 | Lecciones | Claude cambió de rama mientras el revisor de arquitectura leía los archivos y el revisor no alcanzó a ver las pruebas; hubo que lanzarlo de nuevo sin tocar el *checkout*. La segunda pasada encontró que las pruebas leían las celdas con más permiso que la app, así que un nivel con celdas de tres números habría pasado la prueba |
 
+### IA-144 · La partida de Hexa Sort en pantalla: módulo, configuración, catálogo al empezar (D-188) y pantalla con metas, tablero y bandeja (#44, HS-01 subtarea 6/6) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | "hola , que me falta por hacer", "hagamos la 6/6 de HS-01" y, tras la explicación de D-188, "A, ciérrala y sigue con la 6/6" |
+| Resultado | Issue #44, subtarea 6/6, apilada sobre la 4/6 (#205) y adelantada a la 5/6, que espera NAV-01. **Código:** `assets/config/hexa-sort.json` con el tablero por figura (RN-TOP-11) y `BoardConfigMapper` (capa 3); `LevelCatalogStartGame` (capa 4) lee los niveles una vez por partida y le da los mismos a la fábrica y a la comprobación de D-167 (D-188, opción A); `HexaSortModule` registrado en `registerDependencies`, que recibe además el repositorio de niveles; `openGame` con `levelId`; `SortGameScreen`, `SortTray` y `SortCellPainter` sobre `GamePage`, que gana el espacio `statusOf` (las metas) y el texto «Este nivel ya no está disponible»; textos en es y en. **Pruebas:** `HexaSortScreenDriver` abre un nivel como lo hace la app (metas, pilas iniciales, bandeja, tablero por defecto, textos, nivel que ya no está y nivel descargado después de abrir la app); `board_config_mapper_test` con `BoardConfigJsonMother`; `FakeLevelRepository.download`. **Documentos:** D-188 cerrada (`DECISIONES.md`, `PENDIENTES.md`), ARQ-03, EXTENSIBILITY, trazabilidad y Hexa Sort en `clases-variantes.puml`. `architecture-reviewer` y `security-reviewer` revisaron el cambio |
+| Modificaciones del equipo | El usuario pidió una explicación a fondo de D-188 antes de elegir y eligió A; decidió que la partida se vea solo en pruebas hasta la 5/6 (`main` sigue abriendo Hexa Lines, D-136) y que cierre el Issue la 5/6. De las revisiones se aplicó: el *driver* lee los niveles antes de abrir la pantalla, sin esperas reales; el doble de niveles pasó a `testing/`; un Mother para la configuración; los tamaños del pintor en `AppSizes`; errores sin valores en `BoardConfigMapper` (SEC-MOB-06). Quedan para el equipo: que un nivel descargado inválido no impida jugar los demás (LVL-01) y si `LevelCatalogStartGame` debería pasar a la capa 2. ⚠️ Revisión humana de las pruebas (D-59) |
+| Lecciones | Las pruebas de widget que leían los niveles con `rootBundle` pasaban solas y fallaban juntas: la caché del *bundle* guardaba una lectura hecha bajo el reloj falso de la prueba anterior, que nunca termina. La primera solución, esperar en tiempo real, rompía la regla de pruebas; el revisor propuso leer los niveles antes de abrir la pantalla |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1435,6 +1446,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Una prueba de RN-HS-21 («dos bloques seguidos nunca tienen el mismo color») que no podía fallar, porque calculaba los bloques como tramos del mismo color (IA-139) | Claude, al releer la prueba antes del commit | Se borró; E-HS-GEN prueba la regla con un valor exacto, y una mutación lo confirmó |
 | `SortLevelBuilder` atrapaba `ArgumentError` y convertía un error de configuración en un nivel inválido (IA-139) | `architecture-reviewer` | El tablero vacío se comprueba sin atrapar nada y la forma desconocida lanza su error |
 | Las pruebas de los niveles leían las celdas con un lector más permisivo que el de la app, así que aceptaban `[1, 0, 5]` en hexágonos (IA-143) | `architecture-reviewer`, segunda pasada | Las pruebas usan la copia estricta del lector de las pruebas, y una prueba nueva lo comprueba |
+| Las pruebas de widget de Hexa Sort esperaban en tiempo real a que se leyeran los niveles, contra la regla de pruebas (IA-144) | `architecture-reviewer` | El *driver* lee los niveles incluidos antes de abrir la pantalla y los sirve desde memoria |
 
 ### 4.3 Reflexión del equipo
 

@@ -1286,7 +1286,73 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aceptó todas las recomendaciones de las preguntas abiertas: en los aspectos, nada cambia; en la persistencia, la fecha de un intento sí es un cambio (D-156), las pruebas de perfiles pasan a `RN-COM-89` y `RNF-35` y la de la cascada se queda; en la plataforma, se borra la prueba de la fábrica del *mapper*, el lector de celdas sigue privado, la fecha en UTC va en `D-46` y tres nombres ganan `_when_`. Pidió fusionar los 10 PR aunque ninguno tenía revisión de otra área (D-62): el ruleset de `main` no exige aprobaciones. Las casillas de cambios sensibles de #186 y de este PR quedan para el usuario, después de avisarle al equipo. @DanielHaro28 revisó las pruebas que Claude escribió en la sesión (D-59); el PR de documentos no tiene pruebas |
 | Lecciones | Revisar la pila entera encontró lo que cada subtarea por separado no vio: las pruebas de tabla eran de antes de la migración y la 6b las había dejado. Comprobar que existe cada archivo que citan los documentos encontró un error viejo de ESTRATEGIA. Al integrar PR apilados con *squash*, `AI_USAGE.md` choca siempre, porque `main` y la rama agregan entradas en el mismo lugar: la solución segura fue exigir que cada rama contenga a la anterior y que el árbol no cambie al traer `main`. El primer script se detuvo bien en los dos casos que no había previsto: el conflicto y una rama anterior que ya tenía un merge de `main` |
 
-### IA-137 · Correcciones de la revisión de #144 (NAV-01, 1/3) — solo app
+### IA-131 · Seed de niveles: publicar al desplegar los niveles incluidos en la app (D-61) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | "prosigue con las tareas, arranca con cada una, lo que falte [...] respetar las reglas, normas, instrucciones que tiene el proyecto [...] arquitectura clean, principios SOLID [...] los patrones de diseño", después de proponer como siguiente paso el *seed* de niveles de D-61, que no tenía Issue |
+| Resultado | Issue hexablock-api#72, creado en esta sesión. **API:** la copia `prisma/seed/levels/` (los 25 niveles de `app/assets/levels/`, el mismo árbol de git), el puerto `IBundledLevelSource` y su adaptador `FileBundledLevelSource`, `PublishBundledLevelsUseCase` (valida todo con el `LevelValidator` de LVL-02 antes de escribir, crea lo que falta y solo actualiza con una versión mayor), la raíz de composición `src/seed.ts` y `seed.module.ts`, y el paso del `Dockerfile` que lo corre entre `prisma migrate deploy` y la API. Pruebas unitarias del caso de uso y del adaptador (incluida una que valida los 25 niveles reales) e integración con PostgreSQL (publica 25, la segunda vez no cambia ni el `change_seq`, respeta una versión mayor). ARQ-01, ARQ-03, ARQ-04 §5 y la trazabilidad. **App:** `tools/docs-check/check_shared.py` compara la copia de la API con la de la app (D-61) y su README |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El admin inicial que SEC-API-05 pone en el *seed* quedó fuera: no está decidido de dónde salen su correo y su contraseña en producción, y eso lo decide el equipo (regla 5 de `CLAUDE.md`). (2) La comprobación de la copia se probó a mano en los dos sentidos: un byte de más en un nivel y un archivo que falta hacen fallar `check_shared.py`. (3) El PR de la app debe integrarse después del de la API: si entra antes, el CI de `main` de la app falla porque `main` de la API todavía no tiene la copia. (4) El *seed* compilado se corrió dos veces contra una base nueva: 25 creados y luego 25 sin cambios. (5) Las revisiones de los subagentes `architecture-reviewer` y `security-reviewer` no encontraron nada bloqueante. Por ellas se agregó una prueba que arranca el `SeedModule` real (ninguna cubría su inyección ni la ruta de la copia), el cableado pasó a `LevelsSeedModule` para no ampliar lo que exporta `LevelsModule`, la prueba de los 25 niveles quedó en su propio archivo y `check_shared.py` rechaza los enlaces simbólicos en lugar de seguirlos |
+
+### IA-132 · HM-01 (parte 1): deslizar y fusionar en las seis direcciones, dominio (#49) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" |
+| Resultado | Issue #49, primera de dos partes apiladas (D-137); el resto de Merge (HM-02 a HM-05) va en PR apilados encima. **Motor:** `Mergeable<T extends Mergeable<T>>`, donde lo ubica ARQ-02 §4 (D-30). **Variante:** `Tile`, `MergeState` (con el generador y la semilla, `IRandomSeeded`), `Slide`, los eventos `TilesSlid` y `TilesMerged`, `SlideMergeResolver<C, T extends Mergeable<T>>` (RN-HM-40 a 42, genérico en la figura y en el contenido) y `HexaMergeRules` (`validMoves`, `rejectionOf` y `apply`; el fin de partida es el `evaluate` por defecto). **Pruebas:** `HexaMergeTestApi` y `MergeStateMother` (D-176, D-177); E-HM-1, E-HM-3 y E-HM-4, RN-HM-30, 41 y 52, la ficha como objeto de valor y la misma regla sobre cuadrados (RNF-04). **Documentos:** la trazabilidad de RF-50, la tabla y el esbozo de `Mergeable` de ARQ-02 y D-179 abierta en `PENDIENTES.md` |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-179) |
+| Lecciones | (1) La tabla de ARQ-02 ponía la fusión en `resolve`, pero `resolve` no recibe el movimiento: seguirla obligaba a guardar la dirección en el estado. Se dejó en `apply` y se abrió D-179 en lugar de decidirlo solo. (2) El revisor de arquitectura notó que el esbozo de ARQ-02 leía `mergePoints` en la ficha que se fusiona (`value * 2`) y el código en la ficha producida (`value`): las dos dan RN-HM-60, pero mezclarlas duplica o parte el puntaje, así que se alineó el esbozo antes de HM-02. (3) Dart no admite mapas `const` con claves que redefinen `==` (`HexCoord`), así que los tableros de las pruebas son mapas sin `const`. (4) La máquina no tenía el SDK: se instaló Flutter 3.50.0, la versión que fija el CI |
+
+### IA-133 · HM-02: fusionar fichas iguales y el puntaje (#50) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #50, en un PR apilado sobre la parte 1 de HM-01 (D-137). `MergeScoring` (RN-HM-60, 61, D-98): cada fusión suma el valor de la ficha producida, leído con `mergePoints`; las reglas la reciben inyectada (D-100). Pruebas: E-HM-2 (tres filas, con sus puntos), los puntos de E-HM-1 y E-HM-3 y RN-HM-60; la Testing API pasó a armar las reglas con la puntuación |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | La regla de una fusión por ficha (RN-HM-42) ya la cumplía el algoritmo de HM-01, porque recorre cada línea una sola vez desde el frente; aquí se prueba con E-HM-2. El esbozo de ARQ-02 se había alineado antes, así que la puntuación lee `mergePoints` en la ficha producida sin duplicar ni partir el puntaje |
+
+### IA-134 · HM-03: la ficha nueva y la fábrica de una partida nueva (#51) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #51, en un PR apilado sobre HM-02. `TileSpawned`, `RandomTileSource` (90 % de 2 y 10 % de 4, D-13) y `spawnTile` (primero la celda y después el valor, con el mismo generador, RN-HM-21), `afterResolve` de las reglas, y `HexaMergeFactory` con `MergeConfig` (tablero, probabilidad de un 4): partida nueva con 2 fichas (RN-HM-11) y continuada en pausa (D-111). Pruebas: E-HM-6 (las dos fichas exactas de la semilla 12345), RN-HM-11, 20 a 22 y 61, la configuración y el contrato de la fábrica (`checkVariantFamilyContract`, D-116). La Testing API deja fuera la ficha nueva al comparar los ejemplos de deslizamiento, como dice §13 de las reglas |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) Con la ficha nueva en `afterResolve`, las pruebas de HM-01 que comparaban el tablero entero habrían fallado: los ejemplos de deslizamiento no la incluyen (RN-HM §13), así que la Testing API la separa en lugar de buscar una semilla que la ponga lejos. (2) El revisor de arquitectura pidió validar en el constructor que el tablero tenga lugar para las dos fichas iniciales, en vez de fallar tarde con un `StateError` |
+
+### IA-135 · HM-04: deshacer el último movimiento (#52) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #52, en un PR apilado sobre HM-03. La fábrica arma la sesión con `UndoHistory(engine, limit: 1)`, sin rehacer y sin `carryOver` (D-33, D-109), tanto en una partida nueva como en una continuada (`from: saved.undo`, D-107). Pruebas: E-HM-7 (vuelven el tablero, el puntaje y el generador; deshacer queda deshabilitado; repetir el deslizamiento da la misma ficha nueva), RN-HM-80 y 81. La Testing API juega con la sesión de la fábrica (`continueSession` y `resume`) para probar el deshacer como lo usa la pantalla |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El generador vive en el estado (RN-COM-42), así que deshacer no necesitó ningún código propio de Merge: solo componer el historial con el límite de la variante. El botón y el caso de uso de deshacer de la app (`UndoMoveUseCase`, ARQ-03) quedan para la parte de la app |
+
+### IA-136 · HM-05: ganar una vez con la ficha objetivo y perder sin deslizamientos, dominio (#53) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #53, primera parte, en un PR apilado sobre HM-04. `MergeState.targetAlreadyReached`, que `apply` marca si la ficha objetivo ya estaba antes del deslizamiento, y `evaluate`, que anuncia `Victory(canContinue: …)` solo la primera vez y después usa la derrota por defecto (RN-HM-43, 50 a 53). El objetivo se configura en `MergeConfig` (2048 por defecto) y se valida. Pruebas: E-HM-5, la derrota en un turno sobre cuadrados, la victoria con el objetivo por defecto y con otro, no volver a anunciarla, seguir jugando, deshacer la jugada ganadora y volver a ganar (D-115), y deshacer el turno siguiente sin volver a anunciarla. Documentos: D-180 y D-181 abiertas y la fila del estado de Merge en ARQ-02 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) Anunciar la victoria una sola vez sin `carryOver` (D-109 solo admite contadores): el estado guarda si la ficha objetivo ya estaba al empezar el turno, así que deshacer la jugada ganadora la vuelve a anunciar (D-115) y deshacer el turno siguiente no. Las mutaciones de las dos mitades hicieron fallar las pruebas. (2) El revisor de arquitectura marcó dos precisiones que no estaban en DECISIONES (ganar sin poder seguir cuando no queda ningún deslizamiento, y que el objetivo sea mayor que 4): se abrieron D-180 y D-181 con su recomendación en lugar de dejarlas solo en el código |
+
+### IA-148 · Correcciones de la revisión de #144 (NAV-01, 1/3) — solo app
 
 | Campo | Contenido |
 |---|---|
@@ -1296,6 +1362,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #24 (rama `feat/nav-01-theme`). `main` integrado con merge (D-137). `hexablock_app_test` pasa a una Testing API, `HexaBlockAppDriver` (D-176), y la prueba del español compara con el texto real. Los 15 roles de `TextTheme` tienen estilo, con una prueba. El panel del tablero usa `radius-board` y `space-16`, y los marcadores 12/16. La prueba de *tokens* lee valores negativos y comprueba qué sombra es interior. TODO en `LinesCellPainter`. ESTRATEGIA-PRUEBAS §5.1 al día. Procedencia de los SVG anotada en IA-89 |
 | Modificaciones del equipo | @dicpc pidió empezar por #144. ⚠️ Falta la revisión humana de las pruebas (D-59). @dicpc decidió que la paleta siga las reglas del diseño: las piezas usan los 8 pasteles y la vista previa válida el 45 % (HexCell). Dio la fecha y el modelo del sistema de diseño para IA-89 y pidió que la IA redactara el prompt |
 | Lecciones | La prueba anterior del español comparaba dos textos de Material entre sí, así que también pasaba en inglés; lo vio quien revisó el PR |
+
+### IA-144 · Los subagentes revisores corren en Sonnet con esfuerzo alto — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`); subagente `security-reviewer` |
+| Prompt | Literal, en orden: "quiero que los sub agentes que lanzar architecture y seguridad sean sonnet lo que no se si medium o high"; "sonnet en high gasta mas que opus en medium?"; "entonces pon las 2 en high"; "sí, aplícalo en la api sin issue"; y "sí, hazlo en los dos repos" |
+| Resultado | Sin Issue, a pedido del usuario. En los dos repos, el frontmatter de `.claude/agents/architecture-reviewer.md` y `security-reviewer.md` pasa de `model: inherit` a `model: sonnet` con `effort: high`; las herramientas (`Read, Glob, Grep`) y las instrucciones no cambian. Desde este cambio, las revisiones de estos subagentes corren en Sonnet y no en el modelo de la sesión. `security-reviewer` revisó el cambio en cada repo antes del PR: sin bloqueantes; APPROVED-TOOLS aprueba la herramienta, no el modelo |
+| Modificaciones del equipo | Claude recomendó `high` para el revisor de arquitectura y `medium` para el de seguridad; el usuario preguntó por el costo y eligió `high` para los dos. Pidió el mismo cambio en `hexablock-api` y sin Issue. Queda para el equipo, de los revisores: si fijar el modelo de los revisores se registra como decisión |
+| Lecciones | Por precio, Sonnet cuesta la mitad por token que Opus, y el esfuerzo cambia cuántos tokens genera, no su precio; en los revisores casi todo el gasto es la lectura de documentos, que el esfuerzo casi no cambia, así que Sonnet en `high` sale más barato que Opus en `medium` |
 
 ## 4. Evaluación crítica
 

@@ -35,6 +35,10 @@ final class ColorStack {
     }
   }
 
+  /// The size of a top block that meets a goal (RN-HS-50). No initial stack
+  /// may have one (RN-HS-12), and no new stack is that tall (RN-HS-22).
+  static const goalBlockSize = 10;
+
   /// The tiles, from bottom to top.
   final List<TileColor> tiles;
 

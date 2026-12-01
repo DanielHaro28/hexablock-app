@@ -37,7 +37,9 @@ final class SortLevelMapper {
     'initialStacks',
   };
   // The bounds of `sortVariant` in `level.schema.json` and of `cell` in
-  // `common.schema.json`: the contract, not the rules of RN-HS-12.
+  // `common.schema.json`. The palette uses the domain's bounds, which are
+  // the same 3 to 6 of the contract today; if a rule change moves them,
+  // the contract changes with `/paired-change`.
   static const _maxGoals = 50, _minHeight = 2, _maxHeight = 6, _maxBlocks = 3;
   static const _maxStacks = 64, _maxTiles = 20;
   static const _minBoard = 2, _maxBoard = 100;

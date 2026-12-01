@@ -7,7 +7,8 @@ import '../adapters/repositories/memory_saved_game_repository.dart';
 /// What every variant module needs to build the presenter of its game
 /// (ARQ-03 §4, §6): the progress repository and the active profile for the
 /// record, the clock that dates it, the unit of work around each save
-/// (D-158) and the [AspectChain] that wraps every use case (ARQ-03 §5.3).
+/// (D-158), the [AspectChain] that wraps every use case (ARQ-03 §5.3) and
+/// the seed of each new game the player asks for (RN-COM-45).
 ///
 /// A module gives only what is its own (the configuration, the factory and
 /// the screen); the use cases of the game are wired here once for every
@@ -21,6 +22,7 @@ final class GameWiring {
     required this.clock,
     required this.unitOfWork,
     required this.chain,
+    required this.newSeed,
   });
 
   /// Where the records are kept (RN-HL-70, RN-HM-70).
@@ -37,6 +39,9 @@ final class GameWiring {
 
   /// Wraps every use case with the aspects of ARQ-03 §5.3.
   final AspectChain chain;
+
+  /// Draws the seed of a new game started from the game screen (RN-COM-45).
+  final int Function() newSeed;
 
   /// The presenter of a game of [family], saved under [key], started with
   /// [options], that keeps its record (a high score, D-142).
@@ -79,6 +84,13 @@ final class GameWiring {
         name: 'Undo',
         budget: AspectChain.frameBudget,
       ),
+      continuePlayingFor: (session) => chain.wrap(
+        ContinuePlayingUseCase(session, savedGames, key),
+        name: 'ContinuePlaying',
+      ),
+      // A game by levels will also need its level (D-125) when Fit and Sort
+      // offer a new game from their screen.
+      newGameOptions: () => StartNew(NewGameOptions(seed: newSeed())),
       record: RecordUseCases(
         game: key.game,
         getProgress: chain.wrap(

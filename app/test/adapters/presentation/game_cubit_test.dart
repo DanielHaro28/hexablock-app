@@ -481,6 +481,109 @@ void main() {
     );
   });
 
+  group('RN-HM-51', () {
+    test(
+      'should_play_again_when_the_player_keeps_playing_after_the_victory',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerKeepsPlaying();
+
+        // Assert
+        game.thenTheGameGoesOn();
+      },
+    );
+
+    test(
+      'should_show_a_new_game_when_the_player_asks_for_one_after_the_victory',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerStartsANewGame();
+
+        // Assert
+        game.thenTheNewGameIsShown();
+      },
+    );
+
+    test(
+      'should_show_the_failure_when_the_player_keeps_playing_without_a_victory',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi().givenTheGameStarted();
+
+        // Act
+        await game.whenThePlayerKeepsPlaying();
+
+        // Assert
+        game.thenTheFailureShownIs(
+          const RuleFailure(ContinuePlayingUseCase.cannotContinue),
+        );
+      },
+    );
+  });
+
+  group('RN-HM-70', () {
+    test(
+      'should_save_the_record_when_the_player_leaves_a_game_for_a_new_one',
+      () async {
+        // Arrange: the game goes on with 5 points
+        final game = GameCubitTestApi()
+            .givenEveryTurnScores(5)
+            .givenTheGameKeepsARecord()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerStartsANewGame();
+
+        // Assert
+        game.thenTheSavedRecordIs(5);
+      },
+    );
+
+    test('should_save_the_record_when_a_new_game_follows_a_victory_that_lets_go_on', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenEveryTurnScores(5)
+          .givenEveryMoveWins(canKeepPlaying: true)
+          .givenTheGameKeepsARecord()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerStartsANewGame();
+
+      // Assert
+      game.thenTheSavedRecordIs(5);
+    });
+
+    test('should_keep_the_record_shown_when_the_new_game_starts', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenEveryTurnScores(5)
+          .givenTheGameKeepsARecord()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerStartsANewGame();
+
+      // Assert
+      game.thenTheRecordShownIs(5);
+    });
+  });
+
   group('RN-HL-70', () {
     test('should_show_the_saved_record_when_the_game_starts', () async {
       // Arrange

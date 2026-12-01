@@ -67,6 +67,7 @@ Future<void> registerDependencies(
     clock: appClock,
     unitOfWork: unitOfWork,
     chain: chain,
+    newSeed: newSeed ?? _secureSeed,
   );
   getIt
     ..registerSingleton<IClock>(appClock)

@@ -211,6 +211,14 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerPreviews(int cell) =>
       _when('whenThePlayerPreviews', (cubit) => cubit.preview(_on(cell)));
 
+  /// The player keeps playing after the victory (RN-COM-31).
+  Future<void> whenThePlayerKeepsPlaying() =>
+      _when('whenThePlayerKeepsPlaying', (cubit) => cubit.continuePlaying());
+
+  /// The player ends this game and starts a new one (RN-HM-51).
+  Future<void> whenThePlayerStartsANewGame() =>
+      _when('whenThePlayerStartsANewGame', (cubit) => cubit.newGame());
+
   /// The player undoes the last turn (RN-COM-60).
   Future<void> whenThePlayerUndoes() =>
       _when('whenThePlayerUndoes', (cubit) => cubit.undo());
@@ -452,6 +460,9 @@ final class GameCubitTestApi {
       ),
       undoMoveFor: (session) =>
           _guarded(UndoMoveUseCase(session, savedGames, _key)),
+      continuePlayingFor: (session) =>
+          _guarded(ContinuePlayingUseCase(session, savedGames, _key)),
+      newGameOptions: () => StartNew(NewGameOptions(seed: 2)),
       record: _keepsARecord
           ? RecordUseCases(
               game: _key.game,

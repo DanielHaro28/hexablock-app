@@ -17,3 +17,6 @@ export 'src/hexa_merge/merge_state.dart';
 export 'src/hexa_merge/merge_tile_source.dart';
 export 'src/hexa_merge/slide_merge_resolver.dart';
 export 'src/hexa_merge/tile.dart';
+export 'src/hexa_sort/color_stack.dart';
+export 'src/hexa_sort/random_stack_source.dart';
+export 'src/hexa_sort/sort_level.dart';

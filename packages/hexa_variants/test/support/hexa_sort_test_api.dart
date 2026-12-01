@@ -1,4 +1,5 @@
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
@@ -23,11 +24,19 @@ final class HexaSortTestApi<C extends Coord> {
   static HexaSortTestApi<HexCoord> onHexagons() =>
       HexaSortTestApi._(SortLevelMother.topology, SortLevelMother.board);
 
+  /// Hexa Sort on a 4 × 4 board with two cell types (like triangles ▲ and
+  /// ▼): a level of topology `any` is played on whatever cell shape the
+  /// player chose (RN-COM-75, RNF-04, D-25).
+  static HexaSortTestApi<FakeCoord> onTwoCellTypes() => HexaSortTestApi._(
+    SortLevelMother.twoCellTypes,
+    SortLevelMother.twoCellTypesBoard,
+  );
+
   final GridTopology<C> _topology;
   ShapeSpec _board;
-  Iterable<C>? _boardCells;
-  final String _id = SortLevelMother.id;
-  int? _goals = 1;
+  List<C>? _boardCells;
+  String? _id = SortLevelMother.id;
+  int? _goals = SortLevelMother.goals;
   List<TileColor>? _palette = SortLevelMother.palette;
   int? _seed = SortLevelMother.seed;
   SortGeneration? _generation = SortLevelMother.generation;
@@ -35,6 +44,7 @@ final class HexaSortTestApi<C extends Coord> {
 
   SortLevel<C>? _level;
   InvalidSortLevel? _rejection;
+  ArgumentError? _configurationError;
 
   /// The level is won with [goals] goals.
   HexaSortTestApi<C> givenTheGoals(int goals) {
@@ -56,15 +66,17 @@ final class HexaSortTestApi<C extends Coord> {
 
   /// The random stacks have [minHeight] to [maxHeight] tiles in up to
   /// [maxBlocks] blocks.
+  /// The ones not given are those of [SortLevelMother.generation].
   HexaSortTestApi<C> givenTheGeneration({
-    int minHeight = 2,
-    int maxHeight = 6,
-    int maxBlocks = 3,
+    int? minHeight,
+    int? maxHeight,
+    int? maxBlocks,
   }) {
+    const defaults = SortLevelMother.generation;
     _generation = SortGeneration(
-      minHeight: minHeight,
-      maxHeight: maxHeight,
-      maxBlocks: maxBlocks,
+      minHeight: minHeight ?? defaults.minHeight,
+      maxHeight: maxHeight ?? defaults.maxHeight,
+      maxBlocks: maxBlocks ?? defaults.maxBlocks,
     );
     return this;
   }
@@ -77,7 +89,7 @@ final class HexaSortTestApi<C extends Coord> {
 
   /// The board has exactly [cells]: the `board` of a level.
   HexaSortTestApi<C> givenTheBoardCells(Iterable<C> cells) {
-    _boardCells = cells;
+    _boardCells = List.of(cells);
     return this;
   }
 
@@ -93,7 +105,7 @@ final class HexaSortTestApi<C extends Coord> {
     Set<C> empty,
     ColorStack stack,
   ) {
-    for (final cell in _topology.cellsOf(_board)) {
+    for (final cell in _boardCells ?? _topology.cellsOf(_board)) {
       if (!empty.contains(cell)) _stacks.add((cell, stack));
     }
     return this;
@@ -105,10 +117,26 @@ final class HexaSortTestApi<C extends Coord> {
     return this;
   }
 
+  /// The level has no id.
+  HexaSortTestApi<C> givenNoId() {
+    _id = null;
+    return this;
+  }
+
   /// The level is built from what was given (RN-HS-11, 12).
   void whenTheLevelIsBuilt() {
+    try {
+      _level = _build();
+    } on InvalidSortLevel catch (rejection) {
+      _rejection = rejection;
+    } on ArgumentError catch (error) {
+      _configurationError = error;
+    }
+  }
+
+  SortLevel<C> _build() {
     final builder = SortLevelBuilder(_topology);
-    if (_id case final id) builder.withId(id);
+    if (_id case final id?) builder.withId(id);
     if (_goals case final goals?) builder.withGoals(goals);
     if (_palette case final palette?) builder.withPalette(palette);
     if (_seed case final seed?) builder.withSeed(seed);
@@ -121,17 +149,20 @@ final class HexaSortTestApi<C extends Coord> {
     for (final (cell, stack) in _stacks) {
       builder.withInitialStack(cell, stack);
     }
-    try {
-      _level = builder.build();
-    } on InvalidSortLevel catch (rejection) {
-      _rejection = rejection;
-    }
+    return builder.build();
   }
 
   /// The level was accepted.
   void thenTheLevelIsAccepted() {
     expect(_rejection, isNull, reason: 'the level was rejected');
     expect(_level, isNotNull);
+  }
+
+  /// The configuration was rejected: the topology does not know the board
+  /// shape, a programming error and not an invalid level.
+  void thenTheConfigurationIsRejected() {
+    expect(_level, isNull, reason: 'the level was accepted');
+    expect(_configurationError, isArgumentError);
   }
 
   /// The level was rejected because of [problem] (RN-HS-12).

@@ -1,4 +1,5 @@
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
@@ -18,11 +19,21 @@ abstract final class SortLevelMother {
   /// The board of RN-HS-10 for hexagons: radius 2, 19 cells.
   static final ShapeSpec board = ShapeSpec(HexTopology.hexagon, [2]);
 
-  /// How many cells [board] has (19).
-  static final int boardCells = topology.cellsOf(board).length;
+  /// A grid with two cell types (like triangles ▲ and ▼), where a level
+  /// of topology `any` is played too (RN-COM-75, RNF-04).
+  static const twoCellTypes = FakeCheckeredTopology();
+
+  /// The board on [twoCellTypes]: 4 × 4 cells.
+  static final ShapeSpec twoCellTypesBoard = ShapeSpec(
+    FakeTopology.rectangle,
+    [4, 4],
+  );
 
   /// The id of the default level.
   static const id = 'sort-any-001';
+
+  /// The goals of the default level.
+  static const goals = 1;
 
   /// The palette of E-HS-GEN: red, green and blue.
   static const palette = [
@@ -47,7 +58,7 @@ abstract final class SortLevelMother {
   /// the validations goes through `HexaSortTestApi`.
   static SortLevel<HexCoord> level({
     String id = id,
-    int goals = 1,
+    int goals = goals,
     List<TileColor> palette = palette,
     int seed = seed,
     SortGeneration generation = generation,

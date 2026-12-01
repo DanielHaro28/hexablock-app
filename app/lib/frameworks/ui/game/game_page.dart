@@ -45,6 +45,10 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// pieces onto the board also gives [previewOf] and [boardDecoratorOf]
 /// (HL-02).
 ///
+/// When the player wins, a notice takes the place of the tray and offers to
+/// keep playing, if the victory allows it, or a new game (RN-HM-51); the
+/// victory screen of the design comes with PRG-01.
+///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
 /// PRG-02.
@@ -170,7 +174,13 @@ final class GamePage<
                             ),
                           ),
                         ),
-                        if (phase is GameOverPhase) ...[
+                        if (phase case VictoryPhase(:final canContinue)) ...[
+                          const SizedBox(height: AppSizes.gapLarge),
+                          _VictoryNotice<C, TCell, TMove, TState>(
+                            canContinue: canContinue,
+                            key: GamePageKeys.victory,
+                          ),
+                        ] else if (phase is GameOverPhase) ...[
                           const SizedBox(height: AppSizes.gapLarge),
                           _GameOverNotice(
                             texts.gameOverTitle,
@@ -187,6 +197,7 @@ final class GamePage<
                           const SizedBox(height: AppSizes.gapLarge),
                           _ActionButton(
                             label: texts.undoAction,
+                            color: AppColors.primary,
                             enabled: canUndo,
                             onPressed: context
                                 .read<GameCubit<C, TCell, TMove, TState>>()
@@ -293,12 +304,16 @@ final class _Marker extends StatelessWidget {
 final class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.label,
-    required this.enabled,
+    required this.color,
     required this.onPressed,
+    this.enabled = true,
     super.key,
   });
 
   final String label;
+
+  /// `primary` (lilac) or `secondary` (peach) (PillButton).
+  final Color color;
   final bool enabled;
   final VoidCallback onPressed;
 
@@ -312,7 +327,7 @@ final class _ActionButton extends StatelessWidget {
         opacity: enabled ? 1 : AppSizes.disabledOpacity,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: color,
             borderRadius: BorderRadius.circular(AppSizes.actionHeight / 2),
             border: Border.all(
               color: AppColors.ink,
@@ -365,6 +380,57 @@ final class _GameOverNotice extends StatelessWidget {
       child: Center(child: Text(title, style: AppTextStyles.title)),
     ),
   );
+}
+
+/// Says that the player won, as soon as they do (a live region), and lets
+/// them keep playing if the victory allows it (RN-COM-31, RN-HM-51) or
+/// start a new game, if the screen offers one. It takes the place of the
+/// tray, like the game over notice.
+final class _VictoryNotice<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+>
+    extends StatelessWidget {
+  const _VictoryNotice({required this.canContinue, super.key});
+
+  final bool canContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final cubit = context.read<GameCubit<C, TCell, TMove, TState>>();
+    return Semantics(
+      liveRegion: true,
+      child: _Panel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(child: Text(texts.victoryTitle, style: AppTextStyles.title)),
+            if (canContinue) ...[
+              const SizedBox(height: AppSizes.gapMedium),
+              _ActionButton(
+                label: texts.keepPlayingAction,
+                color: AppColors.primary,
+                onPressed: cubit.continuePlaying,
+                key: GamePageKeys.keepPlaying,
+              ),
+            ],
+            if (cubit.offersNewGame) ...[
+              const SizedBox(height: AppSizes.gapMedium),
+              _ActionButton(
+                label: texts.newGameAction,
+                color: AppColors.secondary,
+                onPressed: cubit.newGame,
+                key: GamePageKeys.newGame,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 final class _Message extends StatelessWidget {

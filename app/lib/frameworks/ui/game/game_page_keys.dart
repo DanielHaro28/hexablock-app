@@ -19,4 +19,13 @@ abstract final class GamePageKeys {
 
   /// The undo button, for a game that can undo (D-33, RN-COM-60).
   static const undo = ValueKey<String>('game-undo');
+
+  /// The notice that the player won (RN-COM-31, RN-HM-51).
+  static const victory = ValueKey<String>('game-victory');
+
+  /// The button of the victory notice that keeps playing (RN-HM-51).
+  static const keepPlaying = ValueKey<String>('game-keep-playing');
+
+  /// The button of the victory notice that starts a new game (RN-HM-51).
+  static const newGame = ValueKey<String>('game-new-game');
 }

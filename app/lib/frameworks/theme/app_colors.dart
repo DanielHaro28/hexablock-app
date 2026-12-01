@@ -28,6 +28,10 @@ abstract final class AppColors {
   /// The primary action buttons (`primary`, lilac; ink on it is 6,65:1).
   static const primary = Color(0xFFD5C8F0);
 
+  /// The secondary action buttons (`secondary`, peach; ink on it is
+  /// 6,46:1).
+  static const secondary = Color(0xFFF2C29B);
+
   /// The accent of Hexa Merge (`game-merge`, lilac, design decision 2).
   static const hexaMerge = Color(0xFFD5C8F0);
 

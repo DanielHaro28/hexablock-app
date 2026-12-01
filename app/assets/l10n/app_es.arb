@@ -24,6 +24,18 @@
   "@undoAction": {
     "description": "Button of the game screen that undoes the last move, in a game that allows it (RN-COM-60)."
   },
+  "victoryTitle": "¡Ganaste!",
+  "@victoryTitle": {
+    "description": "Notice shown in place of the tray when the player wins the game (RN-COM-31)."
+  },
+  "keepPlayingAction": "Seguir jugando",
+  "@keepPlayingAction": {
+    "description": "Button of the victory notice that lets the player keep playing (RN-HM-51)."
+  },
+  "newGameAction": "Nueva partida",
+  "@newGameAction": {
+    "description": "Button that ends this game and starts a new one (RN-HM-51)."
+  },
   "gameLoading": "Preparando la partida…",
   "@gameLoading": {
     "description": "Shown while a game is being created or loaded."

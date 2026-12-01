@@ -95,7 +95,7 @@
 | RF-33 | HF-05 | RN-HF-80 a 82, RN-COM-60 a 63 | E-HF-1, E-HF-3 | RN-COM-60 a 63 (historial genérico, sin límite y con rehacer): `hexa_engine/test/undo/undo_history_test`, `game_engine_test`, `game_phase_test`; conservar la cuenta de movimientos al deshacer (D-109, para RN-HF-61): `hexa_engine/test/undo/undo_carry_over_test`. E-HF-3 y RN-HF-61 se prueban con la variante |
 | RF-34 | HF-06 | RN-HF-50 a 52, 60 a 64, 70, 71 | E-HF-1, E-HF-4 | |
 | RF-40 | HS-01 | RN-COM-03, RN-HS-10 a 12 | — | RN-HS-01, 02 (pila y bloque de cima): `hexa_variants/test/hexa_sort/color_stack_test`; RN-HS-10 a 12 (tablero, pilas iniciales y validaciones del nivel, con `SortLevelBuilder`): `sort_level_test` (HS-01 1/6). RN-HS-72 (al abrir un nivel: metas, tablero y pila de la bandeja), D-125 (el nivel del catálogo), D-165 (continuar con el nivel guardado), RN-HS-80 y la misma partida en otra figura (RNF-04): `hexa_sort_factory_test`; el estado por valor: `sort_state_test` (HS-01 2/6) |
-| RF-41 | HS-02 | RN-HS-20 a 22, 30, 31 | E-HS-6 | RN-HS-21, 22 y E-HS-GEN (generación de una pila, adelantada a HS-01 1/6 porque la bandeja se ve al abrir el nivel): `hexa_variants/test/hexa_sort/random_stack_source_test` |
+| RF-41 | HS-02 | RN-HS-20 a 22, 30, 31 | E-HS-6 | RN-HS-21, 22 y E-HS-GEN (generación de una pila, adelantada a HS-01 1/6 porque la bandeja se ve al abrir el nivel): `hexa_variants/test/hexa_sort/random_stack_source_test`; la primera pila sale de la semilla del nivel (RN-HS-21, D-187 abierta): `hexa_sort_factory_test` |
 | RF-42 | HS-03 | RN-HS-40 a 45, RN-COM-17 | E-HS-1, E-HS-2, E-HS-3, E-HS-8 | |
 | RF-43 | HS-04, HS-05 | RN-HS-50 a 54 | E-HS-4, E-HS-5, E-HS-7 | |
 | RF-44 | HS-05 | RN-HS-60, 61, 70, 71 | E-HS-4 | |

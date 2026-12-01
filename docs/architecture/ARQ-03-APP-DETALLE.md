@@ -94,7 +94,7 @@ Un **movimiento inválido no es un error**: el motor devuelve `RejectedMove` den
 
 | Caso de uso | Entrada → salida | Puertos | Requisitos |
 |---|---|---|---|
-| `StartGameUseCase<C, TCell, TMove, TState>` | `StartOptions` (continuar o nueva, con un `NewGameOptions` que lleva la semilla, D-124, y el `levelId` del nivel elegido en una variante por niveles, D-125) → `GameSession<C, TCell, TMove, TState>`, con `VariantFamily.createSession(newGame)` o `continueSession(saved)` (D-116) | `ISavedGameRepository`, `ILevelRepository` | RF-01, RF-64, RN-COM-34, 40 |
+| `StartGameUseCase<C, TCell, TMove, TState>` | `StartOptions` (continuar o nueva, con un `NewGameOptions` que lleva la semilla, D-124, y el `levelId` del nivel elegido en una variante por niveles, D-125) → `GameSession<C, TCell, TMove, TState>`, con `VariantFamily.createSession(newGame)` o `continueSession(saved)` (D-116). En una variante por niveles, el módulo lo crea en cada inicio con `LevelCatalogStartGame` (capa 4), que lee los niveles una vez y le da los mismos a la fábrica y a la comprobación del nivel (D-188) | `ISavedGameRepository`, `ILevelRepository` | RF-01, RF-64, RN-COM-34, 40 |
 | `ApplyMoveUseCase<C, TCell, TMove, TState>` | `TMove` → `MoveResult<C, TState>` | `ISavedGameRepository` (guardado tras cada turno, D-37) | RF-10, RN-COM-20 a 25, 33 |
 | `CheckMoveUseCase<C, TCell, TMove, TState>` | `TMove` → `RejectionReason?` (`null` = se jugaría), con `GameEngine.check`: no cambia la partida ni guarda nada | — | RF-21, D-138 |
 | `UndoMoveUseCase<…>` / `RedoMoveUseCase<…>` | `()` → `TState` | `ISavedGameRepository` | RF-34, 53; RN-COM-60 a 63 |

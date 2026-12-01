@@ -120,7 +120,7 @@ enum SortLevelProblem {
   /// new stack never meets a goal by itself (RN-HS-22).
   generation,
 
-  /// The topology does not know the board, or it has no cell.
+  /// The board has no cell.
   board,
 
   /// An initial stack is outside the board.
@@ -170,18 +170,13 @@ final class SortLevelBuilder<C extends Coord> {
   /// The fewest and the most colors of a palette (RN-HS-12).
   static const minPalette = 3, maxPalette = 6;
 
-  /// The size of a top block that meets a goal (RN-HS-50): no initial stack
-  /// may have one (RN-HS-12), and no stack may be generated that tall
-  /// (RN-HS-22).
-  static const goalBlock = 10;
-
   final GridTopology<C> _topology;
   String? _id;
   int? _goals;
   List<TileColor>? _palette;
   int? _seed;
   SortGeneration? _generation;
-  Iterable<C> Function()? _boardCells;
+  List<C>? _boardCells;
   final List<(C, ColorStack)> _stacks = [];
 
   /// The level is [id].
@@ -215,16 +210,19 @@ final class SortLevelBuilder<C extends Coord> {
   }
 
   /// The board has the shape [spec]: the default of the topology
-  /// (RN-TOP-11) or one from configuration.
+  /// (RN-TOP-11) from the app's configuration.
+  ///
+  /// Throws an [ArgumentError] right away if the topology does not know
+  /// [spec]: the shape comes from the configuration, not from the level, so
+  /// that is a programming error and not an invalid level.
   SortLevelBuilder<C> withBoardShape(ShapeSpec spec) {
-    _boardCells = () => _topology.cellsOf(spec);
+    _boardCells = List.of(_topology.cellsOf(spec));
     return this;
   }
 
   /// The board has exactly [cells]: the `board` of the level.
   SortLevelBuilder<C> withBoardCells(Iterable<C> cells) {
-    final copy = List.of(cells);
-    _boardCells = () => copy;
+    _boardCells = List.of(cells);
     return this;
   }
 
@@ -264,7 +262,8 @@ final class SortLevelBuilder<C extends Coord> {
     );
     _check(id, seed >= 0 && seed <= Xorshift32.maxSeed, SortLevelProblem.seed);
     _check(id, _coherent(generation), SortLevelProblem.generation);
-    final board = _board(id, cells);
+    _check(id, cells.isNotEmpty, SortLevelProblem.board);
+    final board = Board<C, ColorStack>(_topology, cells);
     return SortLevel._(
       id: id,
       goals: goals,
@@ -278,17 +277,8 @@ final class SortLevelBuilder<C extends Coord> {
   static bool _coherent(SortGeneration generation) =>
       generation.minHeight >= 1 &&
       generation.minHeight <= generation.maxHeight &&
-      generation.maxHeight < goalBlock &&
+      generation.maxHeight < ColorStack.goalBlockSize &&
       generation.maxBlocks >= 1;
-
-  Board<C, ColorStack> _board(String id, Iterable<C> Function() cells) {
-    try {
-      return Board(_topology, cells());
-    } on ArgumentError {
-      // An unknown shape kind or no cell at all (Board, cellsOf).
-      throw InvalidSortLevel(id, SortLevelProblem.board);
-    }
-  }
 
   Map<C, ColorStack> _initialStacks(
     String id,
@@ -306,7 +296,7 @@ final class SortLevelBuilder<C extends Coord> {
       );
       _check(
         id,
-        stack.topBlockSize < goalBlock,
+        stack.topBlockSize < ColorStack.goalBlockSize,
         SortLevelProblem.stackTopBlock,
       );
       stacks[cell] = stack;

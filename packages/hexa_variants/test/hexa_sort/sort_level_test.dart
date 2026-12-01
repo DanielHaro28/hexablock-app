@@ -54,6 +54,76 @@ void main() {
     });
   });
 
+  group('RNF-04', () {
+    test('should_use_the_whole_grid_when_the_cells_have_two_types', () {
+      // Arrange: a level of topology `any` on another cell shape.
+      final level = HexaSortTestApi.onTwoCellTypes();
+
+      // Act
+      level.whenTheLevelIsBuilt();
+
+      // Assert
+      level.thenTheBoardHasCells(16);
+    });
+
+    test('should_place_an_initial_stack_when_the_cells_have_two_types', () {
+      // Arrange
+      final level = HexaSortTestApi.onTwoCellTypes().givenAnInitialStack(
+        const FakeCoord(1, 2),
+        grr,
+      );
+
+      // Act
+      level.whenTheLevelIsBuilt();
+
+      // Assert
+      level
+        ..thenTheLevelHasTheStack(const FakeCoord(1, 2), grr)
+        ..thenTheNumberOfEmptyCellsIs(15);
+    });
+  });
+
+  group('D-165', () {
+    // A level is a value object: the state that keeps it compares by value.
+    test('should_be_equal_when_two_levels_have_the_same_data', () {
+      // Arrange
+      final level = SortLevelMother.level(initialStacks: {center: grr});
+
+      // Act
+      final same = SortLevelMother.level(initialStacks: {center: grr});
+
+      // Assert
+      expect(same, level);
+      expect(same.hashCode, level.hashCode);
+    });
+
+    test('should_differ_when_the_palette_has_another_order', () {
+      // Arrange
+      final level = SortLevelMother.level();
+
+      // Act
+      final reordered = SortLevelMother.level(
+        palette: SortLevelMother.palette.reversed.toList(),
+      );
+
+      // Assert
+      expect(reordered, isNot(level));
+    });
+
+    test('should_differ_when_an_initial_stack_changes', () {
+      // Arrange
+      final level = SortLevelMother.level(initialStacks: {center: grr});
+
+      // Act
+      final other = SortLevelMother.level(
+        initialStacks: {center: ColorStackMother.of('B')},
+      );
+
+      // Assert
+      expect(other, isNot(level));
+    });
+  });
+
   group('RN-HS-11', () {
     test('should_place_the_initial_stacks_when_the_level_has_them', () {
       // Arrange
@@ -69,6 +139,17 @@ void main() {
         ..thenTheLevelHasTheStack(center, grr)
         ..thenTheLevelHasTheStack(east, ColorStackMother.of('B'))
         ..thenTheNumberOfEmptyCellsIs(17);
+    });
+
+    test('should_be_rejected_when_the_level_has_no_id', () {
+      // Arrange
+      final level = HexaSortTestApi.onHexagons().givenNoId();
+
+      // Act
+      level.whenTheLevelIsBuilt();
+
+      // Assert
+      level.thenTheLevelIsRejectedBecause(SortLevelProblem.incomplete);
     });
 
     test('should_be_rejected_when_a_part_of_the_level_is_missing', () {
@@ -219,8 +300,21 @@ void main() {
       level.thenTheLevelIsRejectedBecause(SortLevelProblem.generation);
     });
 
-    test('should_be_rejected_when_the_topology_does_not_know_the_board', () {
+    test('should_be_rejected_when_the_board_of_the_level_has_no_cell', () {
       // Arrange
+      final level = HexaSortTestApi.onHexagons().givenTheBoardCells([]);
+
+      // Act
+      level.whenTheLevelIsBuilt();
+
+      // Assert
+      level.thenTheLevelIsRejectedBecause(SortLevelProblem.board);
+    });
+
+    test('should_reject_the_configuration_when_the_topology_does_not_know_'
+        'the_board', () {
+      // Arrange: the default board comes from the app's configuration, so
+      // a wrong one is a programming error, not an invalid level.
       final level = HexaSortTestApi.onHexagons().givenTheBoardShape(
         ShapeSpec(FakeTopology.rectangle, [3, 3]),
       );
@@ -229,7 +323,7 @@ void main() {
       level.whenTheLevelIsBuilt();
 
       // Assert
-      level.thenTheLevelIsRejectedBecause(SortLevelProblem.board);
+      level.thenTheConfigurationIsRejected();
     });
 
     test('should_be_rejected_when_an_initial_stack_is_outside_the_board', () {

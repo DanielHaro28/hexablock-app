@@ -16,4 +16,7 @@ abstract final class GamePageKeys {
 
   /// The notice that the game is over (HL-05, D-141).
   static const gameOver = ValueKey<String>('game-over');
+
+  /// The undo button, for a game that can undo (D-33, RN-COM-60).
+  static const undo = ValueKey<String>('game-undo');
 }

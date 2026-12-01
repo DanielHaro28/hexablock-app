@@ -37,4 +37,11 @@ abstract final class AppSizes {
 
   /// The gaps between those dashes.
   static const double dashGap = 4;
+
+  /// The height of an action button (PillButton: 56, the touch minimum is
+  /// 48).
+  static const double actionHeight = 56;
+
+  /// How opaque a disabled action is, so it reads as not available.
+  static const double disabledOpacity = 0.4;
 }

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:drift/native.dart';
+import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -124,6 +125,31 @@ final class HexaMergeScreenDriver {
     await _tester.pumpAndSettle();
   }
 
+  /// The player already swiped the board at [degrees].
+  Future<HexaMergeScreenDriver> givenThePlayerSwiped({
+    required double degrees,
+  }) async {
+    await whenThePlayerSwipes(degrees: degrees);
+    return this;
+  }
+
+  /// The player taps the undo button.
+  Future<void> whenThePlayerTapsUndo() async {
+    await _openTheScreen();
+    await _tester.tap(find.byKey(GamePageKeys.undo));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The undo button is shown and can be tapped (RN-HM-80).
+  void thenUndoIsEnabled() {
+    expect(_undoButton.enabled, isTrue);
+  }
+
+  /// The undo button is shown but cannot be tapped (RN-HM-81).
+  void thenUndoIsDisabled() {
+    expect(_undoButton.enabled, isFalse);
+  }
+
   /// The board shows a tile of [value] on [cell].
   void thenTheCellShows(HexCoord cell, int value) {
     expect(_boardView.board.cell(cell), Tile(value));
@@ -159,6 +185,18 @@ final class HexaMergeScreenDriver {
     expect(find.text(text), findsOneWidget);
   }
 
+  /// What the undo button tells a screen reader: whether it is enabled.
+  SemanticsProperties get _undoButton => _tester
+      .widget<Semantics>(
+        find
+            .descendant(
+              of: find.byKey(GamePageKeys.undo),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      )
+      .properties;
+
   /// What the board is asked to paint.
   _Board get _boardView =>
       _tester.widget<_Board>(find.byKey(GamePageKeys.board));
@@ -178,7 +216,8 @@ final class HexaMergeScreenDriver {
     final saved = FakeSavedGameRepository<MergeState<HexCoord>>();
     final profiles = FakeProfileRepository();
     final cubit = _Cubit(
-      startGame: StubStartGame(_rules, _game),
+      // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
+      startGame: StubStartGame(_rules, _game, undoLimit: 1),
       options: StartNew(NewGameOptions(seed: MergeStateMother.seed)),
       applyMoveFor: (session) => ExceptionAspect(
         ApplyMoveUseCase(session, saved, _key),
@@ -187,6 +226,11 @@ final class HexaMergeScreenDriver {
       ),
       checkMoveFor: (session) => ExceptionAspect(
         CheckMoveUseCase(session),
+        FakeLogger(),
+        name: 'test',
+      ),
+      undoMoveFor: (session) => ExceptionAspect(
+        UndoMoveUseCase(session, saved, _key),
         FakeLogger(),
         name: 'test',
       ),

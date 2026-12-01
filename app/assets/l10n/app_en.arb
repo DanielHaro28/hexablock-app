@@ -5,6 +5,7 @@
   "gameTitleHexaMerge": "Hexa Merge",
   "scoreLabel": "SCORE",
   "recordLabel": "BEST",
+  "undoAction": "Undo",
   "gameLoading": "Getting the game ready…",
   "gameNotStarted": "The game could not start.",
   "boardLabel": "Board",

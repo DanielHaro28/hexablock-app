@@ -20,6 +20,10 @@
   "@recordLabel": {
     "description": "Label of the record marker on the game screen: the best score saved for this game and cell shape."
   },
+  "undoAction": "Deshacer",
+  "@undoAction": {
+    "description": "Button of the game screen that undoes the last move, in a game that allows it (RN-COM-60)."
+  },
   "gameLoading": "Preparando la partida…",
   "@gameLoading": {
     "description": "Shown while a game is being created or loaded."

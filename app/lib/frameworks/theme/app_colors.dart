@@ -25,6 +25,9 @@ abstract final class AppColors {
   /// The accent of Hexa Lines (blue, REVISION-DISENO).
   static const hexaLines = Color(0xFF9CC3EA);
 
+  /// The primary action buttons (`primary`, lilac; ink on it is 6,65:1).
+  static const primary = Color(0xFFD5C8F0);
+
   /// The accent of Hexa Merge (`game-merge`, lilac, design decision 2).
   static const hexaMerge = Color(0xFFD5C8F0);
 

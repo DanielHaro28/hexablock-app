@@ -49,6 +49,10 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
 /// PRG-02.
 ///
+/// A game that can undo (D-33) shows the undo button above the actions,
+/// enabled only when there is a turn to undo (RN-HM-81); the screen does
+/// not ask which variant it is.
+///
 /// The markers are the score and, for a variant that keeps one
 /// ([showsRecord]), the saved record beside it (RN-HL-70, page 26 of the
 /// design); with no record saved yet, it reads 0.
@@ -125,6 +129,7 @@ final class GamePage<
                     :final phase,
                     :final preview,
                     :final record,
+                    :final canUndo,
                   ) =>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -176,6 +181,17 @@ final class GamePage<
                           Semantics(
                             label: texts.trayLabel,
                             child: _Panel(child: trayOf(context, state)),
+                          ),
+                        ],
+                        if (canUndo != null) ...[
+                          const SizedBox(height: AppSizes.gapLarge),
+                          _ActionButton(
+                            label: texts.undoAction,
+                            enabled: canUndo,
+                            onPressed: context
+                                .read<GameCubit<C, TCell, TMove, TState>>()
+                                .undo,
+                            key: GamePageKeys.undo,
                           ),
                         ],
                         if (actionsOf case final actionsOf?) ...[
@@ -268,6 +284,47 @@ final class _Marker extends StatelessWidget {
         Text(label, style: AppTextStyles.markerLabel),
         Text('$value', key: valueKey, style: AppTextStyles.markerValue),
       ],
+    ),
+  );
+}
+
+/// A pill button of the actions (PillButton, page 26 of the design): it
+/// does nothing and looks faded while [enabled] is false.
+final class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.label,
+    required this.enabled,
+    required this.onPressed,
+    super.key,
+  });
+
+  final String label;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    enabled: enabled,
+    child: GestureDetector(
+      onTap: enabled ? onPressed : null,
+      child: Opacity(
+        opacity: enabled ? 1 : AppSizes.disabledOpacity,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.primary,
+            borderRadius: BorderRadius.circular(AppSizes.actionHeight / 2),
+            border: Border.all(
+              color: AppColors.ink,
+              width: AppSizes.borderWidth,
+            ),
+          ),
+          child: SizedBox(
+            height: AppSizes.actionHeight,
+            child: Center(child: Text(label, style: AppTextStyles.action)),
+          ),
+        ),
+      ),
     ),
   );
 }

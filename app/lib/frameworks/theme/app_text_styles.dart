@@ -23,4 +23,11 @@ abstract final class AppTextStyles {
     fontSize: 28,
     fontWeight: FontWeight.w800,
   );
+
+  /// The label of an action button (PillButton: `subtitle`, 22, in ink).
+  static const action = TextStyle(
+    color: AppColors.ink,
+    fontSize: 22,
+    fontWeight: FontWeight.w600,
+  );
 }

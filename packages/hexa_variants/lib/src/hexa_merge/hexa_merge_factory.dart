@@ -7,16 +7,25 @@ import 'merge_tile_source.dart';
 import 'tile.dart';
 
 /// What the configuration of Hexa Merge gives (RNF-11, D-132): the board
-/// shape (RN-HM-10) and the chance of a new 4 (RN-HM-21, D-13).
+/// shape (RN-HM-10), the chance of a new 4 (RN-HM-21, D-13) and the target
+/// tile (RN-HM-50).
 final class MergeConfig {
-  /// A configuration with the [board] shape and [percentOfFours].
-  const MergeConfig({required this.board, this.percentOfFours = 10});
+  /// A configuration with the [board] shape, [percentOfFours] and the
+  /// [target] tile.
+  const MergeConfig({
+    required this.board,
+    this.percentOfFours = 10,
+    this.target = 2048,
+  });
 
   /// The shape of the board (radius 2 on hexagons, RN-HM-10).
   final ShapeSpec board;
 
   /// The chance of a new tile being a 4, in percent (10 in D-13).
   final int percentOfFours;
+
+  /// The value of the tile that wins the game (2048 by default, RN-HM-50).
+  final int target;
 }
 
 /// The family of Hexa Merge (Abstract Factory, D-35, D-100): its rules, its
@@ -32,15 +41,28 @@ final class HexaMergeFactory<C extends Coord>
   /// The factory for [topology] with its [config].
   ///
   /// Throws an [ArgumentError] if [topology] does not know the board shape,
-  /// the board has no room for the two first tiles or the chance of a 4 is
-  /// not a percentage, so a bad configuration fails where the factory is
+  /// the board has no room for the two first tiles, the chance of a 4 is
+  /// not a percentage, or the target is not a power of two above the tiles
+  /// a game starts with, so a bad configuration fails where the factory is
   /// registered.
   HexaMergeFactory(GridTopology<C> topology, MergeConfig config)
     : _emptyBoard = _checkedBoard(Board.of(topology, config.board)),
-      _source = RandomTileSource(percentOfFours: config.percentOfFours);
+      _source = RandomTileSource(percentOfFours: config.percentOfFours),
+      _target = _checkedTarget(config.target);
 
   final Board<C, Tile> _emptyBoard;
   final IPieceSource<Tile> _source;
+  final int _target;
+
+  /// [target] if it is a tile value (RN-HM-01) above 4, the largest tile a
+  /// game can start with (RN-HM-11, 21): otherwise a game could start won
+  /// and never announce it.
+  static int _checkedTarget(int target) {
+    if (target <= 4 || target & (target - 1) != 0) {
+      throw ArgumentError.value(target, 'target', 'must be a power of 2, > 4');
+    }
+    return target;
+  }
 
   /// [board] if it has room for the tiles a game starts with (RN-HM-11).
   static Board<C, Tile> _checkedBoard<C extends Coord>(Board<C, Tile> board) {
@@ -61,7 +83,7 @@ final class HexaMergeFactory<C extends Coord>
 
   @override
   HexaMergeRules<C> createRules() =>
-      HexaMergeRules<C>(_createScoring(), _source);
+      HexaMergeRules<C>(_createScoring(), _source, target: _target);
 
   /// An empty board with the two tiles of RN-HM-11, drawn from
   /// `options.seed` with the rule of the new tile (RN-HM-21, RN-COM-41).

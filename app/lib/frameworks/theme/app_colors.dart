@@ -25,6 +25,12 @@ abstract final class AppColors {
   /// The accent of Hexa Lines (blue, REVISION-DISENO).
   static const hexaLines = Color(0xFF9CC3EA);
 
+  /// The accent of Hexa Sort (peach, `game-sort` in `sistema/tokens.json`).
+  static const hexaSort = Color(0xFFF2C29B);
+
+  /// The outline of a Hexa Sort stack (`stack-stroke`, ink at 22 %).
+  static const stackStroke = Color(0x384A3B47);
+
   /// The cells of a piece over a position where it does not fit (HL-02).
   /// The design does not draw it yet: @dicpc confirms it (D-66, D-138).
   static const invalidPreview = Color(0xB3E5675C);

@@ -8,5 +8,8 @@
   "gameNotStarted": "The game could not start.",
   "boardLabel": "Board",
   "trayLabel": "Piece tray",
-  "gameOverTitle": "No moves left"
+  "gameOverTitle": "No moves left",
+  "gameTitleHexaSort": "Hexa Sort",
+  "goalsProgress": "Goals {met}/{goals}",
+  "levelNotAvailable": "This level is no longer available."
 }

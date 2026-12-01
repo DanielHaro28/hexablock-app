@@ -35,5 +35,25 @@
   "gameOverTitle": "Sin movimientos",
   "@gameOverTitle": {
     "description": "Shown in place of the tray when the game is over because no move is left (HL-05)."
+  },
+  "gameTitleHexaSort": "Hexa Sort",
+  "goalsProgress": "Metas {met}/{goals}",
+  "levelNotAvailable": "Este nivel ya no está disponible.",
+  "@gameTitleHexaSort": {
+    "description": "Name of the Hexa Sort game, shown in the top bar of the game screen."
+  },
+  "@goalsProgress": {
+    "description": "Goals met out of the goals of the Hexa Sort level, in a chip under the markers (RN-HS-52).",
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "goals": {
+        "type": "int"
+      }
+    }
+  },
+  "@levelNotAvailable": {
+    "description": "Shown when the chosen level is no longer there when the game starts (D-167)."
   }
 }

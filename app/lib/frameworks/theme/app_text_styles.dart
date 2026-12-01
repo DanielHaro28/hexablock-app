@@ -18,6 +18,13 @@ abstract final class AppTextStyles {
     color: AppColors.inkMuted,
   );
 
+  /// The height of a Hexa Sort stack, drawn on it; the painter sets its
+  /// size from the cell's.
+  static const stackHeight = TextStyle(
+    color: AppColors.ink,
+    fontWeight: FontWeight.w800,
+  );
+
   /// The value of a marker.
   static const markerValue = TextStyle(
     fontSize: 28,

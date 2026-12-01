@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
@@ -49,6 +50,13 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
 /// PRG-02.
 ///
+/// A variant may add a line under the markers ([statusOf]), such as the
+/// goals of a Hexa Sort level.
+///
+/// If the game did not start because the chosen level is no longer there,
+/// it says so (D-167); going back to the level list comes with the level
+/// selection screen.
+///
 /// The markers are the score and, for a variant that keeps one
 /// ([showsRecord]), the saved record beside it (RN-HL-70, page 26 of the
 /// design); with no record saved yet, it reads 0.
@@ -68,6 +76,7 @@ final class GamePage<
     required this.accent,
     required this.layout,
     required this.cellPainter,
+    this.statusOf,
     this.trayOf,
     this.actionsOf,
     this.previewOf,
@@ -87,6 +96,9 @@ final class GamePage<
 
   /// What the variant draws inside a cell.
   final CellPainter<TCell> cellPainter;
+
+  /// A line under the markers, or `null` if the variant has none.
+  final SlotBuilder<TState>? statusOf;
 
   /// The tray slot, or `null` if the variant has none.
   final SlotBuilder<TState>? trayOf;
@@ -119,7 +131,14 @@ final class GamePage<
               >(
                 builder: (context, screen) => switch (screen) {
                   GameLoading() => _Message(texts.gameLoading),
-                  GameNotStarted() => _Message(texts.gameNotStarted),
+                  GameNotStarted(failure: _levelNotFound) => _Message(
+                    texts.levelNotAvailable,
+                    key: GamePageKeys.notStarted,
+                  ),
+                  GameNotStarted() => _Message(
+                    texts.gameNotStarted,
+                    key: GamePageKeys.notStarted,
+                  ),
                   GameReady(
                     :final state,
                     :final phase,
@@ -135,6 +154,10 @@ final class GamePage<
                           score: state.score,
                           record: showsRecord ? record ?? 0 : null,
                         ),
+                        if (statusOf case final statusOf?) ...[
+                          const SizedBox(height: AppSizes.gapMedium),
+                          statusOf(context, state),
+                        ],
                         const SizedBox(height: AppSizes.gapLarge),
                         Expanded(
                           child: Semantics(
@@ -191,6 +214,9 @@ final class GamePage<
     );
   }
 }
+
+/// The failure of a level that is no longer there (D-167).
+const _levelNotFound = RuleFailure(StartGameUseCase.levelNotFound);
 
 final class _TopBar extends StatelessWidget {
   const _TopBar({required this.title, required this.accent});
@@ -311,7 +337,7 @@ final class _GameOverNotice extends StatelessWidget {
 }
 
 final class _Message extends StatelessWidget {
-  const _Message(this.text);
+  const _Message(this.text, {super.key});
 
   final String text;
 

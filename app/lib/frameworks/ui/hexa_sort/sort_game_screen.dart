@@ -1,0 +1,79 @@
+import 'package:flutter/widgets.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_variants/hexa_variants.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_sizes.dart';
+import '../../theme/app_text_styles.dart';
+import '../board/topology_layout.dart';
+import '../game/game_page.dart';
+import 'sort_cell_painter.dart';
+import 'sort_keys.dart';
+import 'sort_tray.dart';
+
+/// The game screen of Hexa Sort: the common [GamePage] with the goals of
+/// the level, the board with its stacks and the stack of the tray (HS-01,
+/// page 34 of the design).
+///
+/// It reads the `GameCubit` of Hexa Sort above it. Placing a stack comes
+/// with HS-02; the moves marker, with the best attempt of the level
+/// (RN-HS-71, REVISION-DISENO DIS-09).
+final class SortGameScreen<C extends Coord> extends StatelessWidget {
+  /// The screen of a game drawn with [layout].
+  const SortGameScreen({required this.layout, super.key});
+
+  /// Where the topology draws each cell.
+  final TopologyLayout<C> layout;
+
+  @override
+  Widget build(BuildContext context) =>
+      GamePage<C, ColorStack, PlaceStack<C>, SortState<C>>(
+        titleOf: (texts) => texts.gameTitleHexaSort,
+        accent: AppColors.hexaSort,
+        layout: layout,
+        cellPainter: const SortCellPainter(),
+        statusOf: (context, state) =>
+            _Goals(met: state.goalsMet, goals: state.goals),
+        trayOf: (context, state) => SortTray<C>(
+          stack: state.tray,
+          cell: state.board.cells.first,
+          layout: layout,
+        ),
+      );
+}
+
+/// How many goals of the level are met (RN-HS-52), in a chip with the
+/// game's color.
+final class _Goals extends StatelessWidget {
+  const _Goals({required this.met, required this.goals});
+
+  final int met;
+  final int goals;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+        border: Border.all(
+          color: AppColors.hexaSort,
+          width: AppSizes.borderWidth,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSizes.gapLarge,
+          vertical: AppSizes.gapSmall,
+        ),
+        child: Text(
+          AppLocalizations.of(context).goalsProgress(met, goals),
+          key: SortKeys.goals,
+          style: AppTextStyles.body,
+        ),
+      ),
+    ),
+  );
+}

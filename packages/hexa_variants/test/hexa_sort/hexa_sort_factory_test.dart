@@ -65,6 +65,24 @@ void main() {
     });
   });
 
+  group('RNF-04', () {
+    test('should_open_the_level_when_the_cells_have_two_types', () {
+      // Arrange: a level of topology `any` on another cell shape (D-25).
+      final game = HexaSortTestApi.onTwoCellTypes().givenTheCatalog([
+        SortLevelMother.onTwoCellTypes(goals: 3),
+      ]);
+
+      // Act
+      game.whenTheLevelOpens(SortLevelMother.id);
+
+      // Assert
+      game
+        ..thenTheBoardHasCells(16)
+        ..thenTheGoalsAre(met: 0, of: 3)
+        ..thenTheTrayOffers(ColorStackMother.of('RRBG'));
+    });
+  });
+
   group('RN-HS-21', () {
     test(
       'should_draw_from_the_seed_of_the_level_when_the_game_has_another',

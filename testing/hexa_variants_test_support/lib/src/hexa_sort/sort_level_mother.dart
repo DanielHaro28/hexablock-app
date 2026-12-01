@@ -24,10 +24,10 @@ abstract final class SortLevelMother {
   static const twoCellTypes = FakeCheckeredTopology();
 
   /// The board on [twoCellTypes]: 4 × 4 cells.
-  static final ShapeSpec twoCellTypesBoard = ShapeSpec(
-    FakeTopology.rectangle,
-    [4, 4],
-  );
+  static final ShapeSpec twoCellTypesBoard = ShapeSpec(FakeTopology.rectangle, [
+    4,
+    4,
+  ]);
 
   /// The id of the default level.
   static const id = 'sort-any-001';
@@ -74,6 +74,18 @@ abstract final class SortLevelMother {
     initialStacks.forEach(builder.withInitialStack);
     return builder.build();
   }
+
+  /// A level of topology `any` on [twoCellTypes] (RN-COM-75, RNF-04), with
+  /// the defaults of [level].
+  static SortLevel<FakeCoord> onTwoCellTypes({int goals = goals}) =>
+      (SortLevelBuilder(twoCellTypes)
+            ..withId(id)
+            ..withGoals(goals)
+            ..withPalette(palette)
+            ..withSeed(seed)
+            ..withGeneration(generation)
+            ..withBoardShape(twoCellTypesBoard))
+          .build();
 
   /// The levels [levels] by id: the catalog a factory receives (D-125).
   static Map<String, SortLevel<HexCoord>> catalog(

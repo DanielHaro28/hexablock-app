@@ -1374,6 +1374,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | (1) El botón va en `GamePage` y no en la pantalla de Merge: la pantalla lo muestra según la capacidad de la sesión, sin preguntar qué variante es (D-33), así que Hexa Fit (HF-05) lo recibe sin cambios. (2) `RedoMoveUseCase` no se escribió: Merge no rehace (RN-HM-80) y queda para HF-05 |
 
+### IA-147 · HM-05 (parte 2): seguir jugando o nueva partida tras la victoria, y el récord (#53) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: el mismo pedido de IA-145 ("Continua con lo que falta, … continua hasta terminar sin esperar mi procede.") |
+| Resultado | `ContinuePlayingUseCase` genérico en la capa 2 (ARQ-03 §3): sigue jugando solo desde una victoria que lo permite y guarda la partida (D-112); si no, `RuleFailure(cannot-continue)`. `GameCubit.continuePlaying()` y `GameCubit.newGame()`, que guarda el récord de la partida que se deja si seguía en juego (RN-HM-70) y empieza otra con una semilla nueva. `GamePage` muestra en lugar de la bandeja el aviso "¡Ganaste!" / "You won!" con "Seguir jugando" y "Nueva partida". `GameWiring` recibe la fuente de semillas. Pruebas del caso de uso, del presentador y de la pantalla de Merge (ganar, seguir con el 2048 y el puntaje, nueva partida con el récord) |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) Una partida que terminó ya guardó su récord con el último movimiento; `newGame` solo lo guarda si la partida seguía en juego, para no escribirlo dos veces. (2) El aviso es genérico: lo muestra la fase `VictoryPhase` y no la variante, así que la pantalla de victoria del diseño (PRG-01) puede reemplazarlo sin tocar Merge |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

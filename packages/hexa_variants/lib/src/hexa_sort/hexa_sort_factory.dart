@@ -15,8 +15,18 @@ import 'sort_state.dart';
 final class HexaSortFactory<C extends Coord>
     implements VariantFamily<C, ColorStack, PlaceStack<C>, SortState<C>> {
   /// The factory of the levels of [catalog], by id.
+  ///
+  /// Throws an [ArgumentError] if a key is not the id of its level, so the
+  /// progress is never kept under another id (RN-COM-74): a bad catalog
+  /// fails where the factory is registered.
   HexaSortFactory(Map<String, SortLevel<C>> catalog)
-    : _catalog = Map.unmodifiable(catalog);
+    : _catalog = Map.unmodifiable(catalog) {
+    for (final MapEntry(:key, :value) in catalog.entries) {
+      if (key != value.id) {
+        throw ArgumentError.value(key, 'catalog', 'is not the id of its level');
+      }
+    }
+  }
 
   final Map<String, SortLevel<C>> _catalog;
 

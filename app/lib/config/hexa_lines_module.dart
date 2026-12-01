@@ -5,29 +5,18 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../adapters/mappers/lines_config_mapper.dart';
-import '../adapters/presentation/game/game_cubit.dart';
-import '../adapters/repositories/memory_saved_game_repository.dart';
 import '../frameworks/ui/hexa_lines/lines_game_screen.dart';
+import 'game_wiring.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
 
-/// Hexa Lines in the app: its configuration, its factory, its use cases and
-/// its screen (ARQ-02 §3.1). Its record is kept in the app's progress
-/// repository, dated by the app's clock (RN-HL-70, 71). Each use case is
-/// wrapped by the app's [AspectChain] with the aspects of ARQ-03 §5.3.
+/// Hexa Lines in the app: its configuration, its factory and its screen
+/// (ARQ-02 §3.1). The use cases of the game, with its record (RN-HL-70,
+/// 71), come from the app's [GameWiring].
 final class HexaLinesModule implements VariantModule {
-  /// The module, with the decoded `assets/config/hexa-lines.json`, keeping
-  /// its record for the active profile of [_profiles] in [_progress] with the
-  /// dates of [_clock], each save inside a unit of [_unitOfWork] (D-158),
-  /// and its use cases wrapped by [_chain].
-  const HexaLinesModule(
-    this._config,
-    this._progress,
-    this._profiles,
-    this._clock,
-    this._unitOfWork,
-    this._chain,
-  );
+  /// The module, with the decoded `assets/config/hexa-lines.json`, whose
+  /// games are wired by [_wiring].
+  const HexaLinesModule(this._config, this._wiring);
 
   /// The `gameId` of Hexa Lines in the contract.
   static const id = 'hexa-lines';
@@ -36,11 +25,7 @@ final class HexaLinesModule implements VariantModule {
   static const configAsset = 'assets/config/hexa-lines.json';
 
   final Map<String, Object?> _config;
-  final IProgressRepository _progress;
-  final IProfileRepository _profiles;
-  final IClock _clock;
-  final IUnitOfWork _unitOfWork;
-  final AspectChain _chain;
+  final GameWiring _wiring;
 
   @override
   String get gameId => id;
@@ -52,45 +37,15 @@ final class HexaLinesModule implements VariantModule {
       entry.topology.id,
       entry.coordOf,
     );
-    final family = HexaLinesFactory<C>(entry.topology, config);
     final key = SavedGameKey(
       ProfileId.guest,
       GameKey(gameId, entry.topology.id),
     );
-    // In memory until NAV-04 brings Drift saved_games + codec (D-136, D-156).
-    final savedGames = MemorySavedGameRepository<LinesState<C>>();
     return BlocProvider(
-      create: (_) => GameCubit<C, PieceColor, PlacePiece<C>, LinesState<C>>(
-        startGame: _chain.wrap(
-          StartGameUseCase(family, savedGames, key),
-          name: 'StartGame',
-          measured: true,
-        ),
-        options: options,
-        applyMoveFor: (session) => _chain.wrap(
-          ApplyMoveUseCase(session, savedGames, key),
-          name: 'ApplyMove',
-          budget: AspectChain.frameBudget,
-          describe: MoveDescriber(session),
-        ),
-        // Not logged: it runs on every step of a drag (D-138).
-        checkMoveFor: (session) => _chain.wrap(
-          CheckMoveUseCase(session),
-          name: 'CheckMove',
-          logged: false,
-          budget: AspectChain.frameBudget,
-        ),
-        record: RecordUseCases(
-          game: key.game,
-          getProgress: _chain.wrap(
-            GetProgressUseCase(_progress, _profiles),
-            name: 'GetProgress',
-          ),
-          saveProgress: _chain.wrap(
-            SaveProgressUseCase(_progress, _profiles, _clock, _unitOfWork),
-            name: 'SaveProgress',
-          ),
-        ),
+      create: (_) => _wiring.cubitFor(
+        HexaLinesFactory<C>(entry.topology, config),
+        key,
+        options,
       )..start(),
       child: LinesGameScreen<C>(layout: entry.layout),
     );

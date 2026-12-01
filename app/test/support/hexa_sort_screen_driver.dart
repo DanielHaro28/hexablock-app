@@ -37,9 +37,6 @@ final class HexaSortScreenDriver {
 
   final WidgetTester _tester;
 
-  /// How long to wait for the levels each time, and how many times.
-  static const _wait = Duration(milliseconds: 20);
-  static const _maxWaits = 250;
   final List<Map<String, Object?>> _downloadedLater = [];
 
   /// The device is in [language] (`es` or `en`, RNF-50).
@@ -61,13 +58,9 @@ final class HexaSortScreenDriver {
   /// The app starts and the player opens the Hexa Sort level [levelId], as
   /// the level selection will (HS-01).
   Future<void> whenThePlayerOpensTheLevel(String levelId) async {
-    // A bundle of its own: `rootBundle` caches what an earlier test read in
-    // its own fake clock, which never completes here.
-    final levels = _DownloadingLevels(
-      AssetLevelRepository(PlatformAssetBundle()),
-    );
-    final getIt = await _tester.runAsync(() => _appDependencies(levels));
-    levels.download([
+    final levels = await _tester.runAsync(_shippedLevels);
+    final getIt = await _tester.runAsync(() => _appDependencies(levels!));
+    levels!.download([
       for (final json in _downloadedLater) const LevelMapper().fromJson(json),
     ]);
     await _tester.pumpWidget(
@@ -79,20 +72,6 @@ final class HexaSortScreenDriver {
         ),
       ),
     );
-    await _untilTheGameShows();
-  }
-
-  /// Waits until the screen shows the game or why it did not start: the
-  /// levels are read from the asset bundle, real work outside the test's
-  /// fake clock.
-  Future<void> _untilTheGameShows() async {
-    bool shown() =>
-        find.byKey(GamePageKeys.board).evaluate().isNotEmpty ||
-        find.byKey(GamePageKeys.notStarted).evaluate().isNotEmpty;
-    for (var tries = 0; tries < _maxWaits && !shown(); tries++) {
-      await _tester.runAsync(() => Future<void>.delayed(_wait));
-      await _tester.pump();
-    }
     await _tester.pumpAndSettle();
   }
 
@@ -138,6 +117,16 @@ final class HexaSortScreenDriver {
   Board<HexCoord, ColorStack> get _board =>
       _tester.widget<_Board>(find.byKey(GamePageKeys.board)).board;
 
+  /// The Hexa Sort levels the app ships on hexagons, read before the screen
+  /// opens: reading the asset bundle is real work, which the test's fake
+  /// clock would never finish. A bundle of its own, since `rootBundle`
+  /// keeps what an earlier test read under its own fake clock.
+  static Future<FakeLevelRepository> _shippedLevels() async =>
+      FakeLevelRepository(
+        bundled: await AssetLevelRepository(PlatformAssetBundle())
+            .bundled(const GameKey(HexaSortModule.id, defaultTopology)),
+      );
+
   /// The dependencies of the app, as `main` registers them, with [levels].
   Future<GetIt> _appDependencies(ILevelRepository levels) async {
     final getIt = GetIt.asNewInstance();
@@ -152,22 +141,4 @@ final class HexaSortScreenDriver {
     );
     return getIt;
   }
-}
-
-/// The levels the app ships, and the ones a test downloads once the app
-/// started (D-188).
-final class _DownloadingLevels implements ILevelRepository {
-  _DownloadingLevels(this._shipped);
-
-  final ILevelRepository _shipped;
-  final List<LevelDefinition> _downloaded = [];
-
-  void download(Iterable<LevelDefinition> levels) => _downloaded.addAll(levels);
-
-  @override
-  Future<List<LevelDefinition>> bundled(GameKey game) => _shipped.bundled(game);
-
-  @override
-  Future<List<LevelDefinition>> downloaded(GameKey game) async =>
-      List.unmodifiable(_downloaded);
 }

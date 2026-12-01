@@ -35,6 +35,9 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
         cellPainter: const SortCellPainter(),
         statusOf: (context, state) =>
             _Goals(met: state.goalsMet, goals: state.goals),
+        // Any cell gives the board's outline: a level has at least two
+        // (RN-HS-12). On a shape with two cell outlines (triangles, TEC-07)
+        // the tray shows the first one's.
         trayOf: (context, state) => SortTray<C>(
           stack: state.tray,
           cell: state.board.cells.first,

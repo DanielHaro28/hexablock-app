@@ -7,7 +7,8 @@ import 'package:hexa_engine/hexa_engine.dart';
 /// A variant whose levels bring their own board (Hexa Sort, RN-HS-10) uses
 /// it for the levels of topology `any`. Any variant with a fixed board per
 /// cell shape can read it here; only the shape is checked, since the
-/// topology checks the kind and the size when it builds the board.
+/// topology checks the kind and the size when it builds the board. Its
+/// errors name no value, as the level mappers' (SEC-MOB-06).
 final class BoardConfigMapper {
   /// The mapper.
   const BoardConfigMapper();
@@ -25,8 +26,8 @@ final class BoardConfigMapper {
         'board': {'kind': final String kind, 'size': final List<Object?> size},
       } =>
         ShapeSpec(kind, _ints(size)),
-      null => throw FormatException('no entry for $topologyId'),
-      _ => throw FormatException('malformed board for $topologyId'),
+      null => throw const FormatException('no entry for the topology'),
+      _ => throw const FormatException('malformed board'),
     },
     _ => throw const FormatException('no topologies in the configuration'),
   };

@@ -2,6 +2,7 @@ import 'package:flutter/painting.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/app_colors.dart';
+import '../../theme/app_sizes.dart';
 import '../../theme/app_text_styles.dart';
 import '../board/cell_painter.dart';
 
@@ -13,9 +14,6 @@ import '../board/cell_painter.dart';
 final class SortCellPainter implements CellPainter<ColorStack> {
   /// The painter.
   const SortCellPainter();
-
-  /// The height text, as a share of the cell's height.
-  static const _textShare = 0.4;
 
   @override
   void paintCell(Canvas canvas, Path outline, ColorStack? content) {
@@ -32,6 +30,7 @@ final class SortCellPainter implements CellPainter<ColorStack> {
         outline,
         Paint()
           ..style = PaintingStyle.stroke
+          ..strokeWidth = AppSizes.stackStrokeWidth
           ..color = AppColors.stackStroke,
       );
     final bounds = outline.getBounds();
@@ -39,7 +38,7 @@ final class SortCellPainter implements CellPainter<ColorStack> {
       text: TextSpan(
         text: '${content.height}',
         style: AppTextStyles.stackHeight.copyWith(
-          fontSize: bounds.height * _textShare,
+          fontSize: bounds.height * AppSizes.stackHeightShare,
         ),
       ),
       textDirection: TextDirection.ltr,

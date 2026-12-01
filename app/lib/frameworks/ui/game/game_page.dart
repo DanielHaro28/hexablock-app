@@ -51,7 +51,7 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// PRG-02.
 ///
 /// A variant may add a line under the markers ([statusOf]), such as the
-/// goals of a Hexa Sort level.
+/// goals of a level.
 ///
 /// If the game did not start because the chosen level is no longer there,
 /// it says so (D-167); going back to the level list comes with the level

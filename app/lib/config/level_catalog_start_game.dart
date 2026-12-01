@@ -61,7 +61,8 @@ final class LevelCatalogStartGame<
 }
 
 /// The levels read at the start of a game, so the check of the chosen level
-/// and the family's catalog see the same ones.
+/// and the family's catalog see the same ones. They were read for the key
+/// of this game, so it gives them back for any key.
 final class _ReadLevels implements ILevelRepository {
   _ReadLevels(this._bundled, this._downloaded);
 

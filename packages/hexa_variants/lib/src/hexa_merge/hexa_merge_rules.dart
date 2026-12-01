@@ -1,0 +1,65 @@
+import 'package:hexa_engine/hexa_engine.dart';
+
+import 'merge_state.dart';
+import 'slide_merge_resolver.dart';
+import 'tile.dart';
+
+/// The rules of Hexa Merge: only the steps of the turn (D-36).
+///
+/// A turn slides every tile towards the chosen direction and fuses the
+/// equal ones (`apply`, RN-HM-40 to 42). A slide that changes nothing is
+/// not a move (RN-HM-31). The end of the game is the default `evaluate`: a
+/// defeat when no direction changes the board (RN-HM-52).
+///
+/// Sliding and merging is one step, not `apply` and then `resolve`:
+/// `resolve` does not get the move, so it would need the direction stored
+/// in the state (D-179, open). A turn slides the board in `rejectionOf`,
+/// again in `apply` and up to once per direction in `evaluate`; on the
+/// boards of RN-TOP-12 that is a few dozen cells, so nothing is cached.
+final class HexaMergeRules<C extends Coord>
+    extends GameRules<C, Tile, Slide, MergeState<C>> {
+  /// The rules of Hexa Merge.
+  ///
+  /// Not `const`: the resolver is generic in `C`, which a constant cannot
+  /// use.
+  HexaMergeRules() : _resolver = SlideMergeResolver<C, Tile>();
+
+  final SlideMergeResolver<C, Tile> _resolver;
+
+  /// Every direction of the topology whose slide changes the board, in the
+  /// topology's order (RN-HM-30, 31). Lazy, so asking whether there is one
+  /// stops at the first.
+  @override
+  Iterable<Slide> validMoves(MergeState<C> state) sync* {
+    for (final direction in state.board.topology.directions) {
+      if (_resolver.slide(state.board, direction).changedTheBoard) {
+        yield Slide(direction);
+      }
+    }
+  }
+
+  /// [InvalidMove] if the direction is not one of the topology's
+  /// (RN-HM-30) or the slide changes nothing (RN-HM-31); nothing changes
+  /// then.
+  @override
+  RejectionReason? rejectionOf(MergeState<C> state, Slide move) {
+    final board = state.board;
+    if (!board.topology.directions.contains(move.direction)) {
+      return const InvalidMove();
+    }
+    return _resolver.slide(board, move.direction).changedTheBoard
+        ? null
+        : const InvalidMove();
+  }
+
+  /// Slides and fuses (RN-HM-40 to 42), and announces the slide and then
+  /// each fusion (RN-HM §11).
+  @override
+  Step<C, MergeState<C>> apply(MergeState<C> state, Slide move) {
+    final outcome = _resolver.slide(state.board, move.direction);
+    return Step(state.copyWith(board: outcome.board), [
+      TilesSlid<C>(move.direction, outcome.moves),
+      for (final (cell, tile) in outcome.merges) TilesMerged<C>(cell, tile),
+    ]);
+  }
+}

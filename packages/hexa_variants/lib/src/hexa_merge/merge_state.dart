@@ -1,0 +1,145 @@
+import 'package:hexa_engine/hexa_engine.dart';
+
+import 'tile.dart';
+
+/// The state of a Hexa Merge game (ARQ-02 §4.2): immutable, so a turn
+/// returns a new one.
+///
+/// The generator is part of the state (RN-COM-42), so undoing a turn
+/// brings it back with the board and the score (RN-HM-80), and [seed] is
+/// the one the game started with (RN-COM-45).
+final class MergeState<C extends Coord>
+    implements GameState<C, Tile>, IRandomSeeded {
+  /// A state with [board], the generator [random], the [seed] the game
+  /// started with and [score].
+  ///
+  /// Throws an [ArgumentError] if [score] is negative (RN-COM-50).
+  MergeState({
+    required this.board,
+    required this.random,
+    required this.seed,
+    this.score = 0,
+  }) {
+    if (score < 0) {
+      throw ArgumentError.value(score, 'score', 'must not be negative');
+    }
+  }
+
+  @override
+  final Board<C, Tile> board;
+
+  /// The game's generator, after the last draw.
+  final Xorshift32 random;
+
+  @override
+  final int seed;
+
+  @override
+  final int score;
+
+  /// This state with the given changes.
+  MergeState<C> copyWith({
+    Board<C, Tile>? board,
+    Xorshift32? random,
+    int? score,
+  }) => MergeState(
+    board: board ?? this.board,
+    random: random ?? this.random,
+    seed: seed,
+    score: score ?? this.score,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is MergeState<C> &&
+      other.board == board &&
+      other.random == random &&
+      other.seed == seed &&
+      other.score == score;
+
+  @override
+  int get hashCode => Object.hash(board, random, seed, score);
+
+  @override
+  String toString() => 'MergeState(score: $score, seed: $seed, $board)';
+}
+
+/// The only Hexa Merge move: slide every tile towards [direction], one of
+/// the directions of the board's topology (RN-HM-30).
+final class Slide {
+  /// A slide towards [direction].
+  const Slide(this.direction);
+
+  /// Where the tiles go.
+  final Direction direction;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Slide && other.direction == direction;
+
+  @override
+  int get hashCode => direction.hashCode;
+
+  @override
+  String toString() => 'Slide(${direction.id})';
+}
+
+/// What a Hexa Merge turn did, for the screen, the sound and the score, in
+/// the order of RN-HM §11 (RN-COM-25).
+sealed class MergeEvent<C extends Coord> extends GameEvent<C> {
+  const MergeEvent();
+}
+
+/// The tiles slid towards [direction] (RN-HM-40, 41): each tile that moved
+/// went from a key of [moves] to its value. A tile that merged moved to the
+/// cell of the merge; a tile that stayed is not in [moves].
+final class TilesSlid<C extends Coord> extends MergeEvent<C> {
+  /// The tiles slid towards [direction], moving as [moves] says.
+  TilesSlid(this.direction, Map<C, C> moves) : moves = Map.unmodifiable(moves);
+
+  /// Where the tiles went.
+  final Direction direction;
+
+  /// From where to where each tile that moved went.
+  final Map<C, C> moves;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TilesSlid<C> &&
+      other.direction == direction &&
+      other.moves.length == moves.length &&
+      moves.entries.every((move) => other.moves[move.key] == move.value);
+
+  @override
+  int get hashCode => Object.hash(
+    direction,
+    Object.hashAllUnordered(
+      moves.entries.map((move) => Object.hash(move.key, move.value)),
+    ),
+  );
+
+  @override
+  String toString() => 'TilesSlid(${direction.id}, $moves)';
+}
+
+/// Two equal tiles fused into [tile] on [cell] (RN-HM-41, 42).
+final class TilesMerged<C extends Coord> extends MergeEvent<C> {
+  /// Two tiles fused into [tile] on [cell].
+  const TilesMerged(this.cell, this.tile);
+
+  /// Where the produced tile is.
+  final C cell;
+
+  /// The produced tile, of double value.
+  final Tile tile;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TilesMerged<C> && other.cell == cell && other.tile == tile;
+
+  @override
+  int get hashCode => Object.hash(cell, tile);
+
+  @override
+  String toString() => 'TilesMerged($cell, ${tile.value})';
+}

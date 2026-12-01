@@ -1,0 +1,100 @@
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants/hexa_variants.dart';
+
+/// Valid Hexa Merge states for the tests, built in one place (D-176;
+/// Khorikov, p. 45).
+///
+/// Every value has a default, so a test only names the data it is about:
+/// the board of RN-HM-10 for hexagons (radius 2, 19 cells), score 0 and
+/// the generator of seed [seed]. The tiles are given by their values, cell
+/// by cell, as the examples of 02-RN-HEXA-MERGE write them.
+abstract final class MergeStateMother {
+  /// The cell shape of every example of 02-RN-HEXA-MERGE.
+  static const HexTopology topology = HexTopology();
+
+  /// The board of RN-HM-10 for hexagons: radius 2, 19 cells.
+  static final ShapeSpec board = ShapeSpec(HexTopology.hexagon, [2]);
+
+  /// A 4 × 4 board of squares, to check that the rules work on another
+  /// cell shape (RNF-04, D-25).
+  static final ShapeSpec squares = ShapeSpec(FakeTopology.rectangle, [4, 4]);
+
+  /// The seed of the states, unless a test gives its own generator.
+  static const seed = 7;
+
+  /// A state on the radius-2 board with [tiles], each cell with the value
+  /// of its tile.
+  static MergeState<HexCoord> state({
+    Map<HexCoord, int> tiles = const {},
+    int score = 0,
+    Xorshift32? random,
+  }) => _on(topology, board, tiles: tiles, score: score, random: random);
+
+  /// A state on the 4 × 4 board of squares with [tiles].
+  static MergeState<FakeCoord> onSquares({
+    Map<FakeCoord, int> tiles = const {},
+    int score = 0,
+  }) => _on(const FakeTopology(), squares, tiles: tiles, score: score);
+
+  /// The row `r = 0` with [values] from west to east, `null` for an empty
+  /// cell (E-HM-2), and every other cell empty.
+  static MergeState<HexCoord> row(List<int?> values) {
+    assert(values.length == 5, 'the row r = 0 has 5 cells');
+    return state(
+      tiles: {
+        for (final (index, value) in values.indexed)
+          if (value != null) HexCoord(index - 2, 0): value,
+      },
+    );
+  }
+
+  /// The board "Antes" of E-HM-1: the row `r = 0` is `2 . 2 4 4`.
+  static MergeState<HexCoord> exampleHm1() => row([2, null, 2, 4, 4]);
+
+  /// The board "Antes" of E-HM-3: on the line `s = 0`, 4 on `(2, −2)`, 2
+  /// on `(0, 0)` and `(−1, 1)`, and 8 on `(−2, 2)`.
+  static MergeState<HexCoord> exampleHm3() => state(
+    tiles: {
+      const HexCoord(2, -2): 4,
+      const HexCoord(0, 0): 2,
+      const HexCoord(-1, 1): 2,
+      const HexCoord(-2, 2): 8,
+    },
+  );
+
+  /// The board of E-HM-4: 2 on `(2, 0)`, 4 on `(1, 1)` and 8 on
+  /// `(2, −1)`, each against the east border of its row.
+  static MergeState<HexCoord> exampleHm4() => state(
+    tiles: {
+      const HexCoord(2, 0): 2,
+      const HexCoord(1, 1): 4,
+      const HexCoord(2, -1): 8,
+    },
+  );
+
+  /// The full board of E-HM-5: `(q − r) mod 3` gives 0 → 2, 1 → 4 and
+  /// 2 → 8, so no two neighbors are equal.
+  static MergeState<HexCoord> exampleHm5() => state(
+    tiles: {
+      for (final cell in topology.cellsOf(board))
+        cell: const [2, 4, 8][(cell.q - cell.r) % 3],
+    },
+  );
+
+  static MergeState<C> _on<C extends Coord>(
+    GridTopology<C> topology,
+    ShapeSpec shape, {
+    required Map<C, int> tiles,
+    required int score,
+    Xorshift32? random,
+  }) => MergeState(
+    board: Board<C, Tile>.of(topology, shape).withCells({
+      for (final MapEntry(:key, :value) in tiles.entries) key: Tile(value),
+    }),
+    random: random ?? Xorshift32(seed),
+    seed: seed,
+    score: score,
+  );
+}

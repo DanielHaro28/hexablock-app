@@ -1286,6 +1286,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | (1) El admin inicial que SEC-API-05 pone en el *seed* quedó fuera: no está decidido de dónde salen su correo y su contraseña en producción, y eso lo decide el equipo (regla 5 de `CLAUDE.md`). (2) La comprobación de la copia se probó a mano en los dos sentidos: un byte de más en un nivel y un archivo que falta hacen fallar `check_shared.py`. (3) El PR de la app debe integrarse después del de la API: si entra antes, el CI de `main` de la app falla porque `main` de la API todavía no tiene la copia. (4) El *seed* compilado se corrió dos veces contra una base nueva: 25 creados y luego 25 sin cambios. (5) Las revisiones de los subagentes `architecture-reviewer` y `security-reviewer` no encontraron nada bloqueante. Por ellas se agregó una prueba que arranca el `SeedModule` real (ninguna cubría su inyección ni la ruta de la copia), el cableado pasó a `LevelsSeedModule` para no ampliar lo que exporta `LevelsModule`, la prueba de los 25 niveles quedó en su propio archivo y `check_shared.py` rechaza los enlaces simbólicos en lugar de seguirlos |
 
+### IA-132 · HM-01 (parte 1): deslizar y fusionar en las seis direcciones, dominio (#49) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" |
+| Resultado | Issue #49, primera de dos partes apiladas (D-137); el resto de Merge (HM-02 a HM-05) va en PR apilados encima. **Motor:** `Mergeable<T extends Mergeable<T>>`, donde lo ubica ARQ-02 §4 (D-30). **Variante:** `Tile`, `MergeState` (con el generador y la semilla, `IRandomSeeded`), `Slide`, los eventos `TilesSlid` y `TilesMerged`, `SlideMergeResolver<C, T extends Mergeable<T>>` (RN-HM-40 a 42, genérico en la figura y en el contenido) y `HexaMergeRules` (`validMoves`, `rejectionOf` y `apply`; el fin de partida es el `evaluate` por defecto). **Pruebas:** `HexaMergeTestApi` y `MergeStateMother` (D-176, D-177); E-HM-1, E-HM-3 y E-HM-4, RN-HM-30, 41 y 52, la ficha como objeto de valor y la misma regla sobre cuadrados (RNF-04). **Documentos:** la trazabilidad de RF-50, la tabla y el esbozo de `Mergeable` de ARQ-02 y D-179 abierta en `PENDIENTES.md` |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-179) |
+| Lecciones | (1) La tabla de ARQ-02 ponía la fusión en `resolve`, pero `resolve` no recibe el movimiento: seguirla obligaba a guardar la dirección en el estado. Se dejó en `apply` y se abrió D-179 en lugar de decidirlo solo. (2) El revisor de arquitectura notó que el esbozo de ARQ-02 leía `mergePoints` en la ficha que se fusiona (`value * 2`) y el código en la ficha producida (`value`): las dos dan RN-HM-60, pero mezclarlas duplica o parte el puntaje, así que se alineó el esbozo antes de HM-02. (3) Dart no admite mapas `const` con claves que redefinen `==` (`HexCoord`), así que los tableros de las pruebas son mapas sin `const`. (4) La máquina no tenía el SDK: se instaló Flutter 3.50.0, la versión que fija el CI |
+
 ### IA-144 · Los subagentes revisores corren en Sonnet con esfuerzo alto — compartido
 
 | Campo | Contenido |

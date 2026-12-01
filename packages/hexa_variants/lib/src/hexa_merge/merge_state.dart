@@ -143,3 +143,27 @@ final class TilesMerged<C extends Coord> extends MergeEvent<C> {
   @override
   String toString() => 'TilesMerged($cell, ${tile.value})';
 }
+
+/// A new [tile] appeared on the empty [cell] after a valid slide
+/// (RN-HM-20, 21). It scores nothing (RN-HM-61). The two tiles a game
+/// starts with (RN-HM-11) come with the state, not as events.
+final class TileSpawned<C extends Coord> extends MergeEvent<C> {
+  /// The new [tile] appeared on [cell].
+  const TileSpawned(this.cell, this.tile);
+
+  /// Where the new tile is.
+  final C cell;
+
+  /// The new tile: a 2 or a 4.
+  final Tile tile;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TileSpawned<C> && other.cell == cell && other.tile == tile;
+
+  @override
+  int get hashCode => Object.hash(TileSpawned, cell, tile);
+
+  @override
+  String toString() => 'TileSpawned($cell, ${tile.value})';
+}

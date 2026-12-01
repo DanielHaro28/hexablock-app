@@ -51,7 +51,7 @@ void main() {
         game.whenThePlayerSlides(HexTopology.east);
 
         // Assert: the 4 on (2, 0) does not move, so it is not in the slide
-        game.thenTheEventsAre([
+        game.thenTheSlideEventsAre([
           TilesSlid(HexTopology.east, {
             const HexCoord(1, 0): const HexCoord(2, 0),
             const HexCoord(0, 0): const HexCoord(1, 0),
@@ -62,17 +62,6 @@ void main() {
         ]);
       },
     );
-
-    test('should_draw_nothing_when_the_row_slides', () {
-      // Arrange
-      final game = example();
-
-      // Act
-      game.whenThePlayerSlides(HexTopology.east);
-
-      // Assert
-      game.thenTheGeneratorIsKept();
-    });
   });
 
   group('E-HM-3', () {

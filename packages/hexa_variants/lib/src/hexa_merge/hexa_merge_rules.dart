@@ -1,6 +1,7 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
 import 'merge_state.dart';
+import 'merge_tile_source.dart';
 import 'slide_merge_resolver.dart';
 import 'tile.dart';
 
@@ -9,7 +10,8 @@ import 'tile.dart';
 /// A turn slides every tile towards the chosen direction and fuses the
 /// equal ones (`apply`, RN-HM-40 to 42), scored by the injected policy
 /// (RN-HM-60, D-98). A slide that changes nothing is
-/// not a move (RN-HM-31). The end of the game is the default `evaluate`: a
+/// not a move (RN-HM-31). After a valid slide a new tile appears on an
+/// empty cell (`afterResolve`, RN-HM-20, 21). The end of the game is the default `evaluate`: a
 /// defeat when no direction changes the board (RN-HM-52).
 ///
 /// Sliding and merging is one step, not `apply` and then `resolve`:
@@ -19,14 +21,17 @@ import 'tile.dart';
 /// boards of RN-TOP-12 that is a few dozen cells, so nothing is cached.
 final class HexaMergeRules<C extends Coord>
     extends GameRules<C, Tile, Slide, MergeState<C>> {
-  /// The rules of Hexa Merge, scored by [scoring] (D-100: the factory
-  /// chooses it).
+  /// The rules of Hexa Merge, scored by [scoring] and drawing the value of
+  /// each new tile from [source] (D-100: the factory chooses both).
   ///
   /// Not `const`: the resolver is generic in `C`, which a constant cannot
   /// use.
-  HexaMergeRules(this._scoring) : _resolver = SlideMergeResolver<C, Tile>();
+  HexaMergeRules(this._scoring, this._source)
+    : _resolver = SlideMergeResolver<C, Tile>();
 
   final IScoringPolicy<MergeState<C>, MergeEvent<C>> _scoring;
+
+  final IPieceSource<Tile> _source;
 
   final SlideMergeResolver<C, Tile> _resolver;
 
@@ -70,5 +75,16 @@ final class HexaMergeRules<C extends Coord>
       slid.copyWith(score: slid.score + _scoring.pointsFor(slid, events)),
       events,
     );
+  }
+
+  /// A new tile on an empty cell, drawn from the game's generator: first
+  /// the cell, then the value (RN-HM-20, 21). A valid slide always empties
+  /// a cell, so there is always room.
+  @override
+  Step<C, MergeState<C>> afterResolve(MergeState<C> state) {
+    final spawned = spawnTile(_source, state);
+    if (spawned == null) return Step(state);
+    final (next, event) = spawned;
+    return Step(next, [event]);
   }
 }

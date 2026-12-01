@@ -34,10 +34,10 @@ final class LevelDefinition {
     }
   }
 
-  /// The readable id that never changes, such as `sort-any-001` (D-47).
+  /// The readable id that never changes, `<game>-<topology>-<nnn>` (D-47).
   final String id;
 
-  /// The `gameId` of the variant, such as `hexa-sort`.
+  /// The `gameId` of the variant played by levels.
   final String gameId;
 
   /// The topology id of the level, or `any` for a level played on every
@@ -62,7 +62,9 @@ final class LevelDefinition {
 
 /// The levels of [bundled] and [downloaded] in one list ordered by `order`
 /// (RN-COM-72): of two levels with the same id, the one with the higher
-/// version stays. Levels with the same order keep the order of their ids.
+/// version stays; with the same version, the bundled one (RN-COM-72 does
+/// not say, and the bundled one needs no download). Levels with the same
+/// order keep the order of their ids.
 List<LevelDefinition> joinLevels(
   Iterable<LevelDefinition> bundled,
   Iterable<LevelDefinition> downloaded,

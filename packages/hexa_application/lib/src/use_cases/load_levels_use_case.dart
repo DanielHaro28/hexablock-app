@@ -36,7 +36,7 @@ final class LoadLevelsUseCase
     final profile = await _profiles.active();
     final completed = switch (await _progress.load(profile.id, command)) {
       LevelsProgress(:final levels) => levels.keys.toSet(),
-      _ => const <String>{},
+      HighScoreProgress() || null => const <String>{},
     };
     return Right(
       List.unmodifiable([

@@ -119,11 +119,7 @@ Es la arquitectura de pruebas que el profesor presentó como la del curso (Clase
 | Motor y casos de uso | `GameUseCasesTestApi`, `LevelsTestApi`, `ProgressTestApi`, `UnitOfWorkTestApi`, `GameEngineTestApi`, `UndoTestApi`, `TimerTestApi`, `SessionTestApi`, `AspectsTestApi` | `ProgressMother`, `ProfileMother`, `LevelMother`, `BoardMother`, `ShapeMother`, `SnapshotMother` | `testing/hexa_test_support/lib/src/api/` y `mothers/`. Sigue sin depender de variantes ni de topologías |
 | Cada variante (dominio) | `HexaLinesTestApi`, `HexaSortTestApi` | `LinesStateMother`, `LinesPieceMother`, `ColorStackMother`, `SortLevelMother`, `SortStateMother` | La Testing API, en `packages/hexa_variants/test/support/`. Los Mothers, en `testing/hexa_variants_test_support/`, porque también los usa la app (D-177) |
 | Cada topología | — (sus operaciones usan la excepción) | `HexMother` | `packages/hexa_topologies/test/support/`, nunca en `hexa_test_support` (RNF-04). Si otro paquete lo necesita, pasa a `testing/` (D-177) |
-<<<<<<< C:/Users/danie/AppData/Local/Temp/o.txt
-| La app | `GameCubitTestApi`, `LevelSelectCubitTestApi`, `BundledLevelsTestApi`, `HexaLinesScreenDriver`, `BoardViewDriver`, `PersistenceTestApi`, `PlatformTestApi` | `LinesConfigJsonMother`, `LevelJsonMother`, y reusa los de arriba | `app/test/support/` |
-=======
-| La app | `GameCubitTestApi`, `HexaLinesScreenDriver`, `BoardViewDriver`, `HexaBlockAppDriver`, `PersistenceTestApi`, `PlatformTestApi` | `LinesConfigJsonMother`, y reusa los de arriba | `app/test/support/` |
->>>>>>> C:/Users/danie/AppData/Local/Temp/t.txt
+| La app | `GameCubitTestApi`, `LevelSelectCubitTestApi`, `BundledLevelsTestApi`, `HexaLinesScreenDriver`, `BoardViewDriver`, `HexaBlockAppDriver`, `PersistenceTestApi`, `PlatformTestApi` | `LinesConfigJsonMother`, `LevelJsonMother`, y reusa los de arriba | `app/test/support/` |
 
 Las pruebas de los propios dobles (`testing/hexa_test_support/test/`) no usan Testing API: lo que prueban son los dobles.
 

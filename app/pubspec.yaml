@@ -48,9 +48,7 @@ flutter:
   generate: true
   assets:
     - assets/config/
-<<<<<<< C:/Users/danie/AppData/Local/Temp/o.txt
     - assets/levels/hexa-sort/
-=======
     # Design system SVGs (D-151), copied from the design system.
     - assets/icons/
     - assets/games/
@@ -63,4 +61,3 @@ flutter:
     - family: Nunito
       fonts:
         - asset: assets/fonts/Nunito.ttf
->>>>>>> C:/Users/danie/AppData/Local/Temp/t.txt

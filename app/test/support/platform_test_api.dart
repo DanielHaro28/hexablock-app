@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -6,18 +8,21 @@ import 'package:hexablock_app/adapters/metrics/log_metrics.dart';
 import 'package:hexablock_app/frameworks/platform/error_handlers.dart';
 import 'package:hexablock_app/frameworks/platform/platform_logger.dart';
 import 'package:hexablock_app/frameworks/platform/system_clock.dart';
+import 'package:hexablock_app/frameworks/platform/system_delay.dart';
 
 /// The platform of the app as a test sees it (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1): the errors outside a use case, the console log, the metrics in the
-/// log and the clock of the device (D-163, RN-COM-52, SEC-MOB-05,
-/// SEC-WEB-06).
+/// log, the clock of the device and its wait between two attempts (D-162,
+/// D-163, RN-COM-52, SEC-MOB-05, SEC-WEB-06).
 ///
 /// A test only says what happens: `given…` sets the build up and what the
 /// app already logged, and returns this API so the calls chain; a single
-/// `when…` reports an error, logs, measures a run or reads the clock; and
-/// `then…` checks what is visible: the lines of the console, what was
-/// logged, whether the error was handled and what the clock read. This
-/// class builds the logger, the metrics and the clock, installs the error
+/// `when…` reports an error, logs, measures a run, reads the clock or
+/// waits; and `then…` checks what is visible: the lines of the console,
+/// what was logged, whether the error was handled, what the clock read and
+/// which timers the wait started. The wait runs in a zone that records its
+/// timers and fires them at once, so no test waits for real time. This
+/// class builds the logger, the metrics, the clock and the wait, installs the error
 /// handlers over a [FakeLogger] and puts back the handlers of Flutter and of
 /// the platform before the `when…` returns, so no test touches that global
 /// state and a constructor that changes is fixed here and in no test
@@ -39,6 +44,7 @@ final class PlatformTestApi {
   bool? _handled;
   (int, int)? _readings;
   DateTime? _date;
+  final _timers = <Duration>[];
 
   /// The app is a release build: it is not verbose (SEC-MOB-05).
   PlatformTestApi givenAReleaseBuild() {
@@ -108,6 +114,21 @@ final class PlatformTestApi {
     _readings = (first, clock.nowMillis());
   }
 
+  /// The device waits [duration], in a zone that records the timers it
+  /// starts and fires each one at once.
+  Future<void> whenTheDeviceWaits(Duration duration) async {
+    _when('whenTheDeviceWaits');
+    await runZoned(
+      () => const SystemDelay().wait(duration),
+      zoneSpecification: ZoneSpecification(
+        createTimer: (self, parent, zone, timerDuration, callback) {
+          _timers.add(timerDuration);
+          return parent.createTimer(zone, Duration.zero, callback);
+        },
+      ),
+    );
+  }
+
   /// The date of the device is read.
   Future<void> whenTheDateIsRead() async {
     _when('whenTheDateIsRead');
@@ -168,6 +189,11 @@ final class PlatformTestApi {
   void thenTheSecondReadingIsNotEarlier() {
     final (first, second) = _readings ?? fail('No when… read the clock');
     expect(second, greaterThanOrEqualTo(first));
+  }
+
+  /// The wait started exactly one timer, of [duration] (D-162).
+  void thenTheDeviceStartedATimerOf(Duration duration) {
+    expect(_timers, [duration]);
   }
 
   /// The date was read in UTC.

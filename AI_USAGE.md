@@ -1341,6 +1341,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario pidió una explicación a fondo de D-188 antes de elegir y eligió A; decidió que la partida se vea solo en pruebas hasta la 5/6 (`main` sigue abriendo Hexa Lines, D-136) y que cierre el Issue la 5/6. De las revisiones se aplicó: el *driver* lee los niveles antes de abrir la pantalla, sin esperas reales; el doble de niveles pasó a `testing/`; un Mother para la configuración; los tamaños del pintor en `AppSizes`; errores sin valores en `BoardConfigMapper` (SEC-MOB-06). Quedan para el equipo: que un nivel descargado inválido no impida jugar los demás (LVL-01) y si `LevelCatalogStartGame` debería pasar a la capa 2. El usuario revisó las pruebas escritas por Claude (D-59) |
 | Lecciones | Las pruebas de widget que leían los niveles con `rootBundle` pasaban solas y fallaban juntas: la caché del *bundle* guardaba una lectura hecha bajo el reloj falso de la prueba anterior, que nunca termina. La primera solución, esperar en tiempo real, rompía la regla de pruebas; el revisor propuso leer los niveles antes de abrir la pantalla |
 
+### IA-150 · Decisión de la fuente de pilas de Hexa Sort (D-186) y de la semilla del nivel frente a la de la partida (D-187) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | "decidamos D-186 y D-187"; ante el primer cuadro de opciones, "Explicame de nuevo" en las dos; después, "B y B" |
+| Resultado | Sin Issue propio: es una decisión que salió de la revisión de arquitectura de HS-01 (#44) y se aplica en HS-02 (#45); el commit va en la rama de HS-01 6/6 porque las dos decisiones solo existen en esa pila. **Documentos:** D-186 y D-187 cerradas con la opción B en `DECISIONES.md` (con las opciones descartadas y por qué), quitadas de `PENDIENTES.md`, y RF-41 en `05-TRAZABILIDAD.md` ya no dice "abierta". Sin cambios de código |
+| Modificaciones del equipo | La primera explicación (boceto de código, ventajas y desventajas, cumplimiento de D-96, D-100, D-36 y RNF-03) no le bastó al usuario, que pidió que se explicaran de nuevo las dos; la segunda, con el problema contado desde el juego, una tabla de qué pasa en la defensa con cada opción y un ejemplo de semillas concretas, sí. El usuario eligió B en las dos, las opciones recomendadas |
+| Lecciones | Una explicación correcta pero escrita en términos de firmas y reglas cerradas no alcanza para decidir: sirvió más contar primero qué falla y cuándo (la pila siguiente en HS-02, la prueba común que se rompe) y comparar las opciones por su efecto en el cambio de regla de la defensa |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -10,3 +10,6 @@ export 'src/hexa_lines/lines_piece.dart';
 export 'src/hexa_lines/lines_piece_source.dart';
 export 'src/hexa_lines/lines_scoring.dart';
 export 'src/hexa_lines/lines_state.dart';
+export 'src/hexa_sort/color_stack.dart';
+export 'src/hexa_sort/random_stack_source.dart';
+export 'src/hexa_sort/sort_level.dart';

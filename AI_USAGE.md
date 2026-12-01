@@ -1275,6 +1275,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aceptó todas las recomendaciones de las preguntas abiertas: en los aspectos, nada cambia; en la persistencia, la fecha de un intento sí es un cambio (D-156), las pruebas de perfiles pasan a `RN-COM-89` y `RNF-35` y la de la cascada se queda; en la plataforma, se borra la prueba de la fábrica del *mapper*, el lector de celdas sigue privado, la fecha en UTC va en `D-46` y tres nombres ganan `_when_`. Pidió fusionar los 10 PR aunque ninguno tenía revisión de otra área (D-62): el ruleset de `main` no exige aprobaciones. Las casillas de cambios sensibles de #186 y de este PR quedan para el usuario, después de avisarle al equipo. @DanielHaro28 revisó las pruebas que Claude escribió en la sesión (D-59); el PR de documentos no tiene pruebas |
 | Lecciones | Revisar la pila entera encontró lo que cada subtarea por separado no vio: las pruebas de tabla eran de antes de la migración y la 6b las había dejado. Comprobar que existe cada archivo que citan los documentos encontró un error viejo de ESTRATEGIA. Al integrar PR apilados con *squash*, `AI_USAGE.md` choca siempre, porque `main` y la rama agregan entradas en el mismo lugar: la solución segura fue exigir que cada rama contenga a la anterior y que el árbol no cambie al traer `main`. El primer script se detuvo bien en los dos casos que no había previsto: el conflicto y una rama anterior que ya tenía un merge de `main` |
 
+### IA-131 · Seed de niveles: publicar al desplegar los niveles incluidos en la app (D-61) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | "prosigue con las tareas, arranca con cada una, lo que falte [...] respetar las reglas, normas, instrucciones que tiene el proyecto [...] arquitectura clean, principios SOLID [...] los patrones de diseño", después de proponer como siguiente paso el *seed* de niveles de D-61, que no tenía Issue |
+| Resultado | Issue hexablock-api#72, creado en esta sesión. **API:** la copia `prisma/seed/levels/` (los 25 niveles de `app/assets/levels/`, el mismo árbol de git), el puerto `IBundledLevelSource` y su adaptador `FileBundledLevelSource`, `PublishBundledLevelsUseCase` (valida todo con el `LevelValidator` de LVL-02 antes de escribir, crea lo que falta y solo actualiza con una versión mayor), la raíz de composición `src/seed.ts` y `seed.module.ts`, y el paso del `Dockerfile` que lo corre entre `prisma migrate deploy` y la API. Pruebas unitarias del caso de uso y del adaptador (incluida una que valida los 25 niveles reales) e integración con PostgreSQL (publica 25, la segunda vez no cambia ni el `change_seq`, respeta una versión mayor). ARQ-01, ARQ-03, ARQ-04 §5 y la trazabilidad. **App:** `tools/docs-check/check_shared.py` compara la copia de la API con la de la app (D-61) y su README |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El admin inicial que SEC-API-05 pone en el *seed* quedó fuera: no está decidido de dónde salen su correo y su contraseña en producción, y eso lo decide el equipo (regla 5 de `CLAUDE.md`). (2) La comprobación de la copia se probó a mano en los dos sentidos: un byte de más en un nivel y un archivo que falta hacen fallar `check_shared.py`. (3) El PR de la app debe integrarse después del de la API: si entra antes, el CI de `main` de la app falla porque `main` de la API todavía no tiene la copia. (4) El *seed* compilado se corrió dos veces contra una base nueva: 25 creados y luego 25 sin cambios. (5) Las revisiones de los subagentes `architecture-reviewer` y `security-reviewer` no encontraron nada bloqueante. Por ellas se agregó una prueba que arranca el `SeedModule` real (ninguna cubría su inyección ni la ruta de la copia), el cableado pasó a `LevelsSeedModule` para no ampliar lo que exporta `LevelsModule`, la prueba de los 25 niveles quedó en su propio archivo y `check_shared.py` rechaza los enlaces simbólicos en lugar de seguirlos |
+
 ### IA-132 · HM-01 (parte 1): deslizar y fusionar en las seis direcciones, dominio (#49) — solo app
 
 | Campo | Contenido |
@@ -1296,6 +1307,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #50, en un PR apilado sobre la parte 1 de HM-01 (D-137). `MergeScoring` (RN-HM-60, 61, D-98): cada fusión suma el valor de la ficha producida, leído con `mergePoints`; las reglas la reciben inyectada (D-100). Pruebas: E-HM-2 (tres filas, con sus puntos), los puntos de E-HM-1 y E-HM-3 y RN-HM-60; la Testing API pasó a armar las reglas con la puntuación |
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | La regla de una fusión por ficha (RN-HM-42) ya la cumplía el algoritmo de HM-01, porque recorre cada línea una sola vez desde el frente; aquí se prueba con E-HM-2. El esbozo de ARQ-02 se había alineado antes, así que la puntuación lee `mergePoints` en la ficha producida sin duplicar ni partir el puntaje |
+
+### IA-144 · Los subagentes revisores corren en Sonnet con esfuerzo alto — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`); subagente `security-reviewer` |
+| Prompt | Literal, en orden: "quiero que los sub agentes que lanzar architecture y seguridad sean sonnet lo que no se si medium o high"; "sonnet en high gasta mas que opus en medium?"; "entonces pon las 2 en high"; "sí, aplícalo en la api sin issue"; y "sí, hazlo en los dos repos" |
+| Resultado | Sin Issue, a pedido del usuario. En los dos repos, el frontmatter de `.claude/agents/architecture-reviewer.md` y `security-reviewer.md` pasa de `model: inherit` a `model: sonnet` con `effort: high`; las herramientas (`Read, Glob, Grep`) y las instrucciones no cambian. Desde este cambio, las revisiones de estos subagentes corren en Sonnet y no en el modelo de la sesión. `security-reviewer` revisó el cambio en cada repo antes del PR: sin bloqueantes; APPROVED-TOOLS aprueba la herramienta, no el modelo |
+| Modificaciones del equipo | Claude recomendó `high` para el revisor de arquitectura y `medium` para el de seguridad; el usuario preguntó por el costo y eligió `high` para los dos. Pidió el mismo cambio en `hexablock-api` y sin Issue. Queda para el equipo, de los revisores: si fijar el modelo de los revisores se registra como decisión |
+| Lecciones | Por precio, Sonnet cuesta la mitad por token que Opus, y el esfuerzo cambia cuántos tokens genera, no su precio; en los revisores casi todo el gasto es la lectura de documentos, que el esfuerzo casi no cambia, así que Sonnet en `high` sale más barato que Opus en `medium` |
 
 ## 4. Evaluación crítica
 

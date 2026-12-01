@@ -13,8 +13,11 @@ import '../progress.dart';
 ///
 /// It joins the bundled and the downloaded levels (RN-COM-72) and marks as
 /// completed the ones the active profile completed, by id, whatever their
-/// version (RN-COM-74). It knows no variant: it never reads a level's
-/// section (RNF-07, D-185).
+/// version (RN-COM-74). The first level by order is always available, and
+/// so is the one after a completed level; the rest are locked (RN-COM-73).
+/// A completed level is never locked again, since progress is never
+/// deleted. The same rule serves every variant played by levels: it knows
+/// no variant and never reads a level's section (RNF-07, D-185).
 final class LoadLevelsUseCase
     implements ICommandService<GameKey, List<LevelSummary>> {
   /// Reads the levels from [_levels] and the progress of the active profile
@@ -40,13 +43,13 @@ final class LoadLevelsUseCase
     };
     return Right(
       List.unmodifiable([
-        for (final level in levels)
-          LevelSummary(
-            level,
-            completed.contains(level.id)
-                ? LevelStatus.completed
-                : LevelStatus.available,
-          ),
+        for (final (index, level) in levels.indexed)
+          LevelSummary(level, switch (level.id) {
+            final id when completed.contains(id) => LevelStatus.completed,
+            _ when index == 0 || completed.contains(levels[index - 1].id) =>
+              LevelStatus.available,
+            _ => LevelStatus.locked,
+          }),
       ]),
     );
   }

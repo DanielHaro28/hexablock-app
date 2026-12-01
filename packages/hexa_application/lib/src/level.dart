@@ -34,6 +34,9 @@ final class LevelDefinition {
     }
   }
 
+  /// The topology of a level played on every cell shape (RN-COM-75).
+  static const anyTopology = 'any';
+
   /// The readable id that never changes, `<game>-<topology>-<nnn>` (D-47).
   final String id;
 

@@ -12,11 +12,26 @@ final class LevelMapper {
   /// The mapper.
   const LevelMapper();
 
-  static final _id = RegExp(
-    r'^(fit|sort)-(hex|square|tri|cube|any)-[0-9]{3,4}$',
-  );
+  /// The `gameId` of each game played by levels and the prefix of its ids
+  /// (`levelGameId` and `levelId` of `common.schema.json`).
   static const _games = {'hexa-fit': 'fit', 'hexa-sort': 'sort'};
-  static const _topologies = {'hex', 'square', 'tri', 'cube', 'any'};
+
+  /// The topologies a level may declare (`levelTopology`).
+  static const _topologies = {
+    'hex',
+    'square',
+    'tri',
+    'cube',
+    LevelDefinition.anyTopology,
+  };
+
+  /// The games whose levels belong to one topology (`allOf` of
+  /// `level.schema.json`): Hexa Fit, whose figure is drawn in cells.
+  static const _noAnyTopology = {'hexa-fit'};
+
+  static final _id = RegExp(
+    '^(${_games.values.join('|')})-(${_topologies.join('|')})-[0-9]{3,4}\$',
+  );
   static const _fields = {
     'id',
     'gameId',
@@ -47,9 +62,7 @@ final class LevelMapper {
         LevelDefinition(
           id: _checkedId(id, gameId),
           gameId: gameId,
-          topology: _topologies.contains(topology)
-              ? topology
-              : throw const FormatException('unknown level topology'),
+          topology: _checkedTopology(topology, gameId),
           order: order >= 1 && order <= _maxOrder
               ? order
               : throw const FormatException('level order out of range'),
@@ -70,6 +83,17 @@ final class LevelMapper {
       throw const FormatException('level id does not follow the contract');
     }
     return id;
+  }
+
+  static String _checkedTopology(String topology, String gameId) {
+    if (!_topologies.contains(topology)) {
+      throw const FormatException('unknown level topology');
+    }
+    if (topology == LevelDefinition.anyTopology &&
+        _noAnyTopology.contains(gameId)) {
+      throw const FormatException('this game has no levels for any shape');
+    }
+    return topology;
   }
 
   static Map<String, String> _name(Map<String, Object?> json) => switch (json) {

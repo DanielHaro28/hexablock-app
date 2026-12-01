@@ -36,8 +36,11 @@ final class AssetLevelRepository implements ILevelRepository {
     for (final path in manifest.listAssets()) {
       if (!path.startsWith(prefix) || !path.endsWith('.json')) continue;
       final level = _mapper.fromJson(await _json(path));
-      if (level.gameId == game.gameId &&
-          (level.topology == game.topologyId || level.topology == 'any')) {
+      if (level.gameId != game.gameId) {
+        throw const FormatException('a level in the folder of another game');
+      }
+      if (level.topology == game.topologyId ||
+          level.topology == LevelDefinition.anyTopology) {
         levels.add(level);
       }
     }

@@ -36,9 +36,12 @@ final class SortLevelMapper {
     'board',
     'initialStacks',
   };
+  // The bounds of `sortVariant` in `level.schema.json` and of `cell` in
+  // `common.schema.json`: the contract, not the rules of RN-HS-12.
   static const _maxGoals = 50, _minHeight = 2, _maxHeight = 6, _maxBlocks = 3;
   static const _maxStacks = 64, _maxTiles = 20;
   static const _minBoard = 2, _maxBoard = 100;
+  static const _maxCoordinate = 64;
 
   /// The Sort level of [level] on [topology], whose board is [defaultBoard]
   /// unless the level brings its own, with cells read by [coordOf].
@@ -55,8 +58,8 @@ final class SortLevelMapper {
     if (json.keys.any((key) => !_fields.contains(key))) {
       throw const FormatException('unknown Hexa Sort field');
     }
-    final anyShape = level.topology == 'any';
-    if (anyShape && (json['board'] != null || _hasStacks(json))) {
+    final anyShape = level.topology == LevelDefinition.anyTopology;
+    if (anyShape && (json.containsKey('board') || _hasStacks(json))) {
       throw const FormatException('a level for any shape has its own cells');
     }
     final builder = SortLevelBuilder(topology)
@@ -65,18 +68,17 @@ final class SortLevelMapper {
       ..withPalette(_palette(json['palette']))
       ..withSeed(_int(json['seed'], 0, Xorshift32.maxSeed, 'seed'))
       ..withGeneration(_generation(json['generation']));
-    switch (json['board']) {
-      case null:
-        builder.withBoardShape(defaultBoard);
-      case final List<Object?> cells
-          when cells.length >= _minBoard && cells.length <= _maxBoard:
-        builder.withBoardCells([
-          for (final cell in cells) coordOf(_cell(cell)),
-        ]);
-      case _:
-        throw const FormatException('malformed Hexa Sort board');
+    if (!json.containsKey('board')) {
+      builder.withBoardShape(defaultBoard);
+    } else {
+      builder.withBoardCells([
+        for (final cell in _boardCells(json['board'])) coordOf(cell),
+      ]);
     }
-    for (final (cell, stack) in _stacks(json['initialStacks'])) {
+    final stacks = json.containsKey('initialStacks')
+        ? _stacks(json['initialStacks'])
+        : const <(List<int>, ColorStack)>[];
+    for (final (cell, stack) in stacks) {
       builder.withInitialStack(coordOf(cell), stack);
     }
     return builder.build();
@@ -88,6 +90,20 @@ final class SortLevelMapper {
         _ => false,
       };
 
+  static List<List<int>> _boardCells(Object? json) {
+    final cells = switch (json) {
+      final List<Object?> cells
+          when cells.length >= _minBoard && cells.length <= _maxBoard =>
+        [for (final cell in cells) _cell(cell)],
+      _ => throw const FormatException('malformed Hexa Sort board'),
+    };
+    // `uniqueItems` of `cellList`: a repeated cell would shrink the board.
+    if ({for (final cell in cells) cell.join(',')}.length != cells.length) {
+      throw const FormatException('repeated cell in the Hexa Sort board');
+    }
+    return cells;
+  }
+
   static int _int(Object? json, int min, int max, String field) =>
       switch (json) {
         final int value when value >= min && value <= max => value,
@@ -96,8 +112,8 @@ final class SortLevelMapper {
 
   static List<TileColor> _palette(Object? json) => switch (json) {
     final List<Object?> names
-        when names.length >= 3 &&
-            names.length <= 6 &&
+        when names.length >= SortLevelBuilder.minPalette &&
+            names.length <= SortLevelBuilder.maxPalette &&
             names.toSet().length == names.length =>
       [for (final name in names) _color(name)],
     _ => throw const FormatException('malformed Hexa Sort palette'),
@@ -124,7 +140,6 @@ final class SortLevelMapper {
   };
 
   static List<(List<int>, ColorStack)> _stacks(Object? json) => switch (json) {
-    null => const [],
     final List<Object?> stacks when stacks.length <= _maxStacks => [
       for (final stack in stacks) _stack(stack),
     ],
@@ -143,7 +158,10 @@ final class SortLevelMapper {
   static List<int> _cell(Object? json) {
     final values = json is List<Object?> ? json : const <Object?>[];
     final ints = values.whereType<int>().toList();
-    if (ints.length != values.length || ints.length < 2 || ints.length > 3) {
+    if (ints.length != values.length ||
+        ints.length < 2 ||
+        ints.length > 3 ||
+        ints.any((value) => value.abs() > _maxCoordinate)) {
       throw const FormatException('malformed cell');
     }
     return ints;

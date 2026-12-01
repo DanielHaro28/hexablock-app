@@ -44,8 +44,10 @@ final class LevelsShown extends LevelSelectState {
 ///
 /// It applies no rule: the status of each level comes from the use case
 /// (RN-COM-73). The level to play starts as the first one not completed
-/// that can be played, or the last one when every level is completed; the
-/// player can choose any level that is not locked.
+/// that can be played, or the last one when every level is completed, as
+/// the agreed design shows it ("Play level 3" after two completed,
+/// `niveles-sort`, D-66); the player can choose any level that is not
+/// locked.
 final class LevelSelectCubit extends Cubit<LevelSelectState> {
   /// The presenter of the levels of the game, read with its load use case.
   LevelSelectCubit({required this._game, required this._loadLevels})
@@ -72,6 +74,7 @@ final class LevelSelectCubit extends Cubit<LevelSelectState> {
         if (summary.level.id == levelId &&
             summary.status != LevelStatus.locked) {
           emit(LevelsShown(levels, summary));
+          return;
         }
       }
     }

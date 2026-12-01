@@ -155,9 +155,9 @@ final class AspectsTestApi {
     return this;
   }
 
-  /// The use case uses the network with a request that is not safe to
-  /// repeat, as `Register`: it is retried, but never after a timeout
-  /// (D-184).
+  /// The use case uses the network with a request that must not be
+  /// repeated after a timeout, as `Register` and `Login`: it is retried,
+  /// but never after a timeout (D-184).
   AspectsTestApi givenTheUseCaseIsRetriedButNotAfterATimeout() {
     _retried(
       'givenTheUseCaseIsRetriedButNotAfterATimeout',

@@ -124,41 +124,75 @@ final class GameCubit<
   /// that was overtaken is dropped.
   int _previewVersion = 0;
 
+  /// Whether a new game is on its way, so a second tap does not start
+  /// another one.
+  bool _startingANewGame = false;
+
   /// Starts or continues the game, with its saved record if it keeps one
   /// (RN-HL-70).
   ///
   /// A record that cannot be read does not stop the game: it starts without
   /// it and shows the failure (RNF-35).
-  Future<void> start() => _startWith(_options);
+  Future<void> start() async {
+    final result = await _startGame.execute(_options);
+    if (isClosed) {
+      if (result case Right(:final value)) await value.engine.close();
+      return;
+    }
+    switch (result) {
+      case Right(value: final session):
+        await _show(session);
+      case Left(value: final error):
+        emit(GameNotStarted(error));
+    }
+  }
 
   /// Whether the player can ask for a new game from the screen.
   bool get offersNewGame => _newGameOptions != null;
 
   /// Ends this game and starts a new one (RN-HM-51). Does nothing if the
-  /// screen offers no new game.
+  /// screen offers no new game, or while a new game is already on its way
+  /// (a second tap).
   ///
-  /// A game that was still going on ends here: its score is kept as the
-  /// record if it beats it (RN-HM-70), before the new game is shown. A game
-  /// that had already ended kept it then.
+  /// The new game is created first: if it cannot start, the player stays in
+  /// this game and the failure is shown (RNF-35). Once it exists, this game
+  /// ends: its score is kept as the record if it beats it (RN-HM-70; a game
+  /// that had already ended kept it with its last move), and the new game is
+  /// shown with the record, or with why it could not be saved. An answer of
+  /// this game that arrives after that is dropped.
   Future<void> newGame() async {
     final newGameOptions = _newGameOptions;
-    if (newGameOptions == null) return;
-    final session = _session;
-    if (session != null) {
-      if (!_ended(session.engine.phase)) {
-        await _keepRecord(session.engine.state);
+    if (newGameOptions == null || _startingANewGame) return;
+    _startingANewGame = true;
+    try {
+      final result = await _startGame.execute(newGameOptions());
+      if (isClosed) {
+        if (result case Right(:final value)) await value.engine.close();
+        return;
       }
-      if (isClosed) return;
-      _session = null;
-      _applyMove = null;
-      _checkMove = null;
-      _undoMove = null;
-      _continuePlaying = null;
-      _previewVersion++;
-      await session.engine.close();
+      switch (result) {
+        case Right(value: final session):
+          final old = _session;
+          _leave();
+          emit(GameLoading<C, TMove, TState>());
+          AppFailure? failure;
+          if (old != null) {
+            if (!_ended(old.engine.phase)) {
+              failure = await _saveRecord(old.engine.state);
+            }
+            await old.engine.close();
+          }
+          if (isClosed) {
+            await session.engine.close();
+            return;
+          }
+          await _show(session, failure: failure);
+        case Left(value: final error):
+          _showFailure(error);
+      }
+    } finally {
+      _startingANewGame = false;
     }
-    emit(GameLoading<C, TMove, TState>());
-    await _startWith(newGameOptions());
   }
 
   /// Keeps playing after a victory that allows it (RN-COM-31, RN-HM-51).
@@ -168,7 +202,7 @@ final class GameCubit<
     final continuePlaying = _continuePlaying;
     if (session == null || continuePlaying == null) return;
     final result = await continuePlaying.execute(());
-    if (isClosed) return;
+    if (isClosed || !identical(_session, session)) return;
     final engine = session.engine;
     emit(switch (result) {
       Right(value: final phase) => GameReady(
@@ -187,37 +221,61 @@ final class GameCubit<
     });
   }
 
-  Future<void> _startWith(StartOptions options) async {
-    final result = await _startGame.execute(options);
+  /// Shows [session], with its saved record (RN-HL-70) and [failure], if
+  /// something before it failed.
+  ///
+  /// A record that cannot be read does not stop the game: it starts without
+  /// it and shows the failure (RNF-35).
+  Future<void> _show(
+    GameSession<C, TCell, TMove, TState> session, {
+    AppFailure? failure,
+  }) async {
+    final readFailure = await _readRecord();
     if (isClosed) {
-      if (result case Right(:final value)) await value.engine.close();
+      await session.engine.close();
       return;
     }
-    switch (result) {
-      case Right(value: final session):
-        final failure = await _readRecord();
-        if (isClosed) {
-          await session.engine.close();
-          return;
-        }
-        _session = session;
-        _applyMove = _applyMoveFor(session);
-        _checkMove = _checkMoveFor(session);
-        // Only a game that can undo gets the use case and the button (D-33).
-        if (session.undo != null) _undoMove = _undoMoveFor?.call(session);
-        _continuePlaying = _continuePlayingFor?.call(session);
-        emit(
-          GameReady(
-            session.engine.state,
-            session.engine.phase,
-            failure: failure,
-            record: _record,
-            canUndo: _canUndo,
-          ),
-        );
-      case Left(value: final error):
-        emit(GameNotStarted(error));
-    }
+    _session = session;
+    _applyMove = _applyMoveFor(session);
+    _checkMove = _checkMoveFor(session);
+    // Only a game that can undo gets the use case and the button (D-33).
+    if (session.undo != null) _undoMove = _undoMoveFor?.call(session);
+    _continuePlaying = _continuePlayingFor?.call(session);
+    emit(
+      GameReady(
+        session.engine.state,
+        session.engine.phase,
+        failure: failure ?? readFailure,
+        record: _record,
+        canUndo: _canUndo,
+      ),
+    );
+  }
+
+  /// Lets go of the game on screen: its use cases and its previews.
+  void _leave() {
+    _session = null;
+    _applyMove = null;
+    _checkMove = null;
+    _undoMove = null;
+    _continuePlaying = null;
+    _previewVersion++;
+  }
+
+  /// Shows [failure] on the game on screen, which goes on, or as the reason
+  /// no game started.
+  void _showFailure(AppFailure failure) {
+    final screen = state;
+    emit(switch (screen) {
+      GameReady() => GameReady(
+        screen.state,
+        screen.phase,
+        failure: failure,
+        record: screen.record,
+        canUndo: _canUndo,
+      ),
+      _ => GameNotStarted(failure),
+    });
   }
 
   /// Plays [move]. Does nothing before the game started.
@@ -232,7 +290,7 @@ final class GameCubit<
     if (session == null || applyMove == null) return;
     _previewVersion++;
     final result = await applyMove.execute(move);
-    if (isClosed) return;
+    if (isClosed || !identical(_session, session)) return;
     final engine = session.engine;
     emit(switch (result) {
       Right(value: AcceptedMove(:final state, :final events)) => GameReady(
@@ -264,7 +322,7 @@ final class GameCubit<
         outcome: Defeat() || Victory(canContinue: false),
       ),
     )) {
-      await _keepRecord(state);
+      await _keepRecord(session, state);
     }
   }
 
@@ -279,7 +337,7 @@ final class GameCubit<
     if (session == null || undoMove == null) return;
     _previewVersion++;
     final result = await undoMove.execute(());
-    if (isClosed) return;
+    if (isClosed || !identical(_session, session)) return;
     final engine = session.engine;
     emit(switch (result) {
       Right(value: final state) => GameReady(
@@ -371,46 +429,51 @@ final class GameCubit<
     }
   }
 
-  /// Keeps the final score of [finished] as the record if it beats it, and
-  /// shows the record that is kept, or why it could not be saved (RNF-35).
+  /// Keeps the final score of [finished], the last state of [session], as
+  /// the record if it beats it, and shows the record that is kept, or why it
+  /// could not be saved (RNF-35). Nothing is shown if the screen moved on to
+  /// another game meanwhile.
   ///
   /// It is shown on the last state emitted, which a [preview] may have
   /// changed while saving: its preview stays, and the events, the rejection
   /// and the failure already shown are not shown again.
-  Future<void> _keepRecord(TState finished) async {
+  Future<void> _keepRecord(
+    GameSession<C, TCell, TMove, TState> session,
+    TState finished,
+  ) async {
+    final before = _record;
+    final failure = await _saveRecord(finished);
+    if (isClosed || !identical(_session, session)) return;
+    final screen = state;
+    if (screen is! GameReady<C, TMove, TState>) return;
+    if (failure == null && _record == before) return;
+    emit(
+      GameReady(
+        screen.state,
+        screen.phase,
+        failure: failure,
+        preview: screen.preview,
+        record: _record,
+        canUndo: _canUndo,
+      ),
+    );
+  }
+
+  /// Saves the score of [finished] as the record if it beats it, and keeps
+  /// the record that is saved in [_record]; returns why it could not, or
+  /// `null`.
+  Future<AppFailure?> _saveRecord(TState finished) async {
     final useCases = _recordUseCases;
-    if (useCases == null) return;
+    if (useCases == null) return null;
     final result = await useCases.saveProgress.execute(
       HighScoreResult(useCases.game, finished.score),
     );
-    if (isClosed) return;
-    final screen = state;
-    if (screen is! GameReady<C, TMove, TState>) return;
     switch (result) {
       case Right(value: final progress):
-        final record = _scoreOf(progress);
-        if (record == _record) return;
-        _record = record;
-        emit(
-          GameReady(
-            screen.state,
-            screen.phase,
-            preview: screen.preview,
-            record: record,
-            canUndo: _canUndo,
-          ),
-        );
+        _record = _scoreOf(progress);
+        return null;
       case Left(value: final error):
-        emit(
-          GameReady(
-            screen.state,
-            screen.phase,
-            failure: error,
-            preview: screen.preview,
-            record: _record,
-            canUndo: _canUndo,
-          ),
-        );
+        return error;
     }
   }
 

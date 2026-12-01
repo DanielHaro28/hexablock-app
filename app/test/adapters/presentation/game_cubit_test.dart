@@ -533,6 +533,57 @@ void main() {
     );
   });
 
+  group('RN-HM-51 (new game)', () {
+    test('should_start_only_one_new_game_when_the_player_taps_twice', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenEveryMoveWins(canKeepPlaying: true)
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerAsksForTwoNewGamesAtOnce();
+
+      // Assert
+      game
+        ..thenOnlyOneNewGameWasStarted()
+        ..thenTheNewGameIsShown();
+    });
+
+    test(
+      'should_show_the_new_game_when_a_move_of_the_old_one_answers_late',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenMovesAnswerLate()
+            .givenTheGameStarted()
+            .givenAMoveIsOnItsWay(1);
+
+        // Act
+        await game.whenThePlayerStartsANewGameBeforeTheMoveAnswers();
+
+        // Assert: the answer of the old game is not shown over the new one
+        game.thenTheNewGameIsShown();
+      },
+    );
+
+    test('should_stay_in_the_game_when_the_new_game_cannot_start', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenNewGamesCannotStart()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(1);
+
+      // Act
+      await game.whenThePlayerStartsANewGame();
+
+      // Assert (RNF-35)
+      game
+        ..thenTheFailureShownIs(const PersistenceFailure())
+        ..thenTheCellIsTaken(1);
+    });
+  });
+
   group('RN-HM-70', () {
     test(
       'should_save_the_record_when_the_player_leaves_a_game_for_a_new_one',

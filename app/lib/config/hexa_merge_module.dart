@@ -46,6 +46,8 @@ final class HexaMergeModule implements VariantModule {
         HexaMergeFactory<C>(entry.topology, config),
         key,
         options,
+        // Keep playing or a new game after the victory (RN-HM-51).
+        offersNewGame: true,
       )..start(),
       child: MergeGameScreen<C>(layout: entry.layout),
     );

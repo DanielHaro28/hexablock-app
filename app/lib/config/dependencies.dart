@@ -24,8 +24,7 @@ import 'registries.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
 
-/// Draws the seed of a new game when the player gives none (RN-COM-45).
-typedef SeedSource = int Function();
+export 'game_wiring.dart' show SeedSource;
 
 /// The cell shape of a new game until NAV-08 lets the player choose one:
 /// hexagons (RN-TOP-30).

@@ -4,6 +4,9 @@ import 'package:hexa_engine/hexa_engine.dart';
 import '../adapters/presentation/game/game_cubit.dart';
 import '../adapters/repositories/memory_saved_game_repository.dart';
 
+/// Draws the seed of a new game when the player gives none (RN-COM-45).
+typedef SeedSource = int Function();
+
 /// What every variant module needs to build the presenter of its game
 /// (ARQ-03 §4, §6): the progress repository and the active profile for the
 /// record, the clock that dates it, the unit of work around each save
@@ -41,10 +44,14 @@ final class GameWiring {
   final AspectChain chain;
 
   /// Draws the seed of a new game started from the game screen (RN-COM-45).
-  final int Function() newSeed;
+  final SeedSource newSeed;
 
   /// The presenter of a game of [family], saved under [key], started with
   /// [options], that keeps its record (a high score, D-142).
+  ///
+  /// With [offersNewGame], the screen offers a new game with a new seed
+  /// (RN-HM-51). A variant by levels will also need its level (D-125),
+  /// so it does not offer one this way.
   GameCubit<C, TCell, TMove, TState> cubitFor<
     C extends Coord,
     TCell extends Object,
@@ -53,8 +60,9 @@ final class GameWiring {
   >(
     VariantFamily<C, TCell, TMove, TState> family,
     SavedGameKey key,
-    StartOptions options,
-  ) {
+    StartOptions options, {
+    bool offersNewGame = false,
+  }) {
     // In memory until NAV-04 brings Drift saved_games + codec (D-136, D-156).
     final savedGames = MemorySavedGameRepository<TState>();
     return GameCubit<C, TCell, TMove, TState>(
@@ -88,9 +96,9 @@ final class GameWiring {
         ContinuePlayingUseCase(session, savedGames, key),
         name: 'ContinuePlaying',
       ),
-      // A game by levels will also need its level (D-125) when Fit and Sort
-      // offer a new game from their screen.
-      newGameOptions: () => StartNew(NewGameOptions(seed: newSeed())),
+      newGameOptions: offersNewGame
+          ? () => StartNew(NewGameOptions(seed: newSeed()))
+          : null,
       record: RecordUseCases(
         game: key.game,
         getProgress: chain.wrap(

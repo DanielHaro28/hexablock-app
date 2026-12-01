@@ -58,6 +58,10 @@ final class GameCubitTestApi {
   bool _recordIsUnsaved = false;
   bool _savingWaits = false;
   int? _undoLimit;
+  bool _newGamesFail = false;
+  bool _movesAnswerLate = false;
+  _HeldMove? _heldMove;
+  int _gamesStarted = 0;
 
   // What the `given…` do on the presenter once it is built, in order.
   final _steps = <_Step>[];
@@ -115,6 +119,22 @@ final class GameCubitTestApi {
   GameCubitTestApi givenTheGameCannotStart() {
     _beforeTheWhen('givenTheGameCannotStart');
     _startFails = true;
+    return this;
+  }
+
+  /// A move is not answered until the `when…` lets it, as a slow aspect
+  /// would.
+  GameCubitTestApi givenMovesAnswerLate() {
+    _beforeTheWhen('givenMovesAnswerLate');
+    _movesAnswerLate = true;
+    return this;
+  }
+
+  /// The first game starts, but a new one asked for from the screen
+  /// fails with an exception that nothing handled (RNF-35).
+  GameCubitTestApi givenNewGamesCannotStart() {
+    _beforeTheWhen('givenNewGamesCannotStart');
+    _newGamesFail = true;
     return this;
   }
 
@@ -219,6 +239,20 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerStartsANewGame() =>
       _when('whenThePlayerStartsANewGame', (cubit) => cubit.newGame());
 
+  /// The player starts a new game, and only then the move on its way
+  /// answers (see [givenMovesAnswerLate]).
+  Future<void> whenThePlayerStartsANewGameBeforeTheMoveAnswers() =>
+      _when('whenThePlayerStartsANewGameBeforeTheMoveAnswers', (cubit) async {
+        await cubit.newGame();
+        (_heldMove ?? fail('Use givenMovesAnswerLate')).release();
+      });
+
+  /// The player taps "new game" twice before the first one answers.
+  Future<void> whenThePlayerAsksForTwoNewGamesAtOnce() =>
+      _when('whenThePlayerAsksForTwoNewGamesAtOnce', (cubit) async {
+        await Future.wait([cubit.newGame(), cubit.newGame()]);
+      });
+
   /// The player undoes the last turn (RN-COM-60).
   Future<void> whenThePlayerUndoes() =>
       _when('whenThePlayerUndoes', (cubit) => cubit.undo());
@@ -233,6 +267,11 @@ final class GameCubitTestApi {
         _heldSave ?? fail('No save is waiting: use givenSavingTheRecordWaits');
     save.release();
   });
+
+  /// Only one new game was started after the first one.
+  void thenOnlyOneNewGameWasStarted() {
+    expect(_gamesStarted, 2);
+  }
 
   /// The screen shows the undo button, enabled (RN-COM-60).
   void thenUndoIsAvailable() {
@@ -443,16 +482,25 @@ final class GameCubitTestApi {
     if (_savingWaits) saveProgress = _heldSave = _HeldSave(saveProgress);
     final cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>(
       startGame: _guarded(
-        _startFails
-            ? _Throwing(const PersistenceException())
-            : StartGameUseCase(family, savedGames, _key),
+        _Counted(
+          _startFails
+              ? _Throwing(const PersistenceException())
+              : StartGameUseCase(family, savedGames, _key),
+          onCall: () => _gamesStarted++,
+          failAfterFirst: _newGamesFail,
+        ),
       ),
       options: StartNew(NewGameOptions(seed: 1)),
-      applyMoveFor: (session) => _guarded<FakeMove, _MoveResult>(
-        _movesFail
+      applyMoveFor: (session) {
+        ICommandService<FakeMove, _MoveResult> move = _movesFail
             ? _Throwing(const PersistenceException())
-            : ApplyMoveUseCase(session, savedGames, _key),
-      ),
+            : ApplyMoveUseCase(session, savedGames, _key);
+        // Only the move of the first game waits.
+        if (_movesAnswerLate && _heldMove == null) {
+          move = _heldMove = _HeldMove(move);
+        }
+        return _guarded(move);
+      },
       checkMoveFor: (session) => _guarded<FakeMove, RejectionReason?>(
         _checksFail
             ? _Throwing(StateError('broken'))
@@ -568,6 +616,46 @@ final class _HeldSave implements ICommandService<GameResult, VariantProgress> {
   ) async {
     await _released.future;
     return _save.execute(command);
+  }
+}
+
+/// Counts the games asked for and, with [failAfterFirst], fails every
+/// one after the first.
+final class _Counted<TCommand, TResult>
+    implements ICommandService<TCommand, TResult> {
+  _Counted(this._inner, {required this.onCall, this.failAfterFirst = false});
+
+  final ICommandService<TCommand, TResult> _inner;
+  final void Function() onCall;
+  final bool failAfterFirst;
+  int _calls = 0;
+
+  @override
+  Future<Either<AppFailure, TResult>> execute(TCommand command) async {
+    onCall();
+    if (failAfterFirst && _calls++ > 0) {
+      throw const PersistenceException();
+    }
+    return _inner.execute(command);
+  }
+}
+
+/// A move that waits until [release] before it is played.
+final class _HeldMove implements ICommandService<FakeMove, _MoveResult> {
+  _HeldMove(this._move);
+
+  final ICommandService<FakeMove, _MoveResult> _move;
+  final _released = Completer<void>();
+
+  /// Lets the move go on.
+  void release() {
+    if (!_released.isCompleted) _released.complete();
+  }
+
+  @override
+  Future<Either<AppFailure, _MoveResult>> execute(FakeMove command) async {
+    await _released.future;
+    return _move.execute(command);
   }
 }
 

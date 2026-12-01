@@ -1407,6 +1407,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió que HS-01 traiga las reglas sin movimientos para no mezclar HS-02 en el PR, y dijo que revisó las pruebas (D-59). De la revisión de arquitectura se aplicaron las sugerencias (claves del catálogo, la prueba sin cronómetro, un movimiento rechazado no cambia el estado, los `group` de cada regla) y quedaron abiertas, para decidir antes de HS-02, cómo reciben las reglas la fuente de pilas y si el contrato de la fábrica acepta la semilla del nivel en lugar de la de `NewGameOptions` |
 | Lecciones | `checkVariantFamilyContract` no se puede usar todavía: necesita dos turnos jugables, y además comprueba que el estado registre `options.seed`, que choca con RN-HS-21 (el nivel trae su semilla). El revisor encontró que la fuente de pilas depende del nivel, así que `createRules()` no puede inyectarla como dice el diagrama de clases |
 
+### IA-141 · Los niveles en los casos de uso: `LevelDefinition`, `ILevelRepository`, `LoadLevelsUseCase` y el nivel que ya no está (#44, HS-01 subtarea 3/6) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | El mismo de IA-139: `/implement-story HS-01`, la respuesta "Cabecera + sección como datos" y "ok, dale con ese orden- > y sigue las tareas hasta que termines todas /ai-usage yo revise las pruebas." |
+| Resultado | Issue #44, subtarea 3/6, apilada sobre la 2/6. **Código (capa 2):** `LevelDefinition` (la parte común del nivel y la sección de la variante como datos, D-185), `joinLevels` (RN-COM-72), `LevelStatus` y `LevelSummary`; el puerto `ILevelRepository` (`bundled`, `downloaded`); `LoadLevelsUseCase`, que junta, ordena y marca completados los niveles del perfil activo (RN-COM-74, RN-HS-72); y en `StartGameUseCase`, el nivel elegido que ya no está devuelve `RuleFailure('level-not-found')` y conserva la partida guardada (D-167). **Pruebas:** `LevelsTestApi`, `FakeLevelRepository` y `LevelMother` en `hexa_test_support`; `load_levels_use_case_test` y el grupo D-167 de `start_game_use_case_test`, con sus `given…` en `GameUseCasesTestApi`. **Documentos:** D-185 en DECISIONES, ARQ-01 y ARQ-03 §3 y §4, ESTRATEGIA-PRUEBAS §5.1, trazabilidad (RF-02) y una decisión abierta para LVL-01. `architecture-reviewer` revisó el cambio |
+| Modificaciones del equipo | El usuario eligió la opción A de D-185 (cabecera y sección como datos) frente a un nivel tipado o dos puertos, y que estas piezas sean genéricas para que HF-01 las reutilice; dijo que revisó las pruebas (D-59). De la revisión se aplicó: el `switch` sobre el progreso es exhaustivo, la capa 2 no nombra ninguna variante ni en los comentarios, `then…` sin *matchers* en las pruebas y un id de nivel desconocido en la Testing API falla. Se mantuvo opcional el repositorio de niveles en `StartGameUseCase`, para no tocar el módulo de Lines antes de tener el repositorio real; la 6/6 agrega una prueba de composición. Quedó abierta, para antes de LVL-01, que el catálogo de la fábrica y el repositorio no se separen tras una descarga |
+| Lecciones | El cierre de D-167 está en un PR abierto de otra tarea (#200), así que este PR depende de que ese entre primero. El revisor notó que, como los niveles no se borran (RN-COM-77), el caso real de D-167 es el contrario del que se probó: un nivel nuevo que la fábrica no conoce |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

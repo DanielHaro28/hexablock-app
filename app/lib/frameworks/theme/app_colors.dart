@@ -25,6 +25,35 @@ abstract final class AppColors {
   /// The accent of Hexa Lines (blue, REVISION-DISENO).
   static const hexaLines = Color(0xFF9CC3EA);
 
+  /// The accent of Hexa Merge (`game-merge`, lilac, design decision 2).
+  static const hexaMerge = Color(0xFFD5C8F0);
+
+  /// The tiles of Hexa Merge from 2 to 256, in order (`merge-2` …
+  /// `merge-256`, design decision 6): butter, peach, rose, coral, lilac,
+  /// sky, mint and sage. From 512 the colors repeat with a ring
+  /// ([mergeRingFrom]).
+  static const List<Color> mergeTiles = [
+    Color(0xFFF7D774),
+    Color(0xFFF2C29B),
+    Color(0xFFF4B6C2),
+    Color(0xFFEE9B8F),
+    Color(0xFFD5C8F0),
+    Color(0xFFA9CDEB),
+    Color(0xFFB8E0C8),
+    Color(0xFFB5C39B),
+  ];
+
+  /// The first Hexa Merge value whose tile has an ink ring: the colors of
+  /// [mergeTiles] start again there (design decision 6): the value after
+  /// the 8 colors, 2^(8 + 1).
+  static const mergeRingFrom = 1 << (8 + 1);
+
+  /// The color of a Hexa Merge tile of [value], a power of 2 from 2 up
+  /// (RN-HM-01; `Tile` refuses any other value): 2 is the first color, and
+  /// each doubling takes the next one.
+  static Color mergeTile(int value) =>
+      mergeTiles[(value.bitLength - 2) % mergeTiles.length];
+
   /// The cells of a piece over a position where it does not fit (HL-02).
   /// The design does not draw it yet: @dicpc confirms it (D-66, D-138).
   static const invalidPreview = Color(0xB3E5675C);

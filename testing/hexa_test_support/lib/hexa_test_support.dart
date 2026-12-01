@@ -19,7 +19,8 @@
 /// In-memory repositories (`FakeSavedGameRepository`,
 /// `FakeProgressRepository`, `FakeProfileRepository`) and unit of work
 /// (`FakeUnitOfWork`), a session store (`InMemorySessionStore`), `.right`
-/// to read a service that succeeded, a logger and metrics that keep what
+/// to read a service that succeeded, a wait that only moves the clock
+/// (`FakeDelay`), a logger and metrics that keep what
 /// they get (`FakeLogger`, `FakeMetrics`), a fake clock, seeded randomness,
 /// a start use case on a given state (`StubStartGame`), a piece source that
 /// hands out given pieces (`StubPieceSource`), a gateway that answers with
@@ -39,6 +40,7 @@ export 'src/api/timer_test_api.dart';
 export 'src/api/undo_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';
 export 'src/application/either_values.dart';
+export 'src/application/fake_delay.dart';
 export 'src/application/fake_logger.dart';
 export 'src/application/fake_metrics.dart';
 export 'src/application/fake_profile_repository.dart';

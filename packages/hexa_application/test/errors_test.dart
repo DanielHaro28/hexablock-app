@@ -44,6 +44,14 @@ void main() {
     }
 
     final different = <String, (AppFailure, AppFailure)>{
+      'network_timeout': (
+        const NetworkFailure(timeout: true),
+        const NetworkFailure(),
+      ),
+      'network_retry_after': (
+        const NetworkFailure(retryAfter: Duration(seconds: 1)),
+        const NetworkFailure(retryAfter: Duration(seconds: 2)),
+      ),
       'session': (
         const SessionFailure(expired: true),
         const SessionFailure(expired: false),
@@ -73,5 +81,29 @@ void main() {
         expect(equal, isFalse);
       });
     }
+  });
+
+  group('D-183', () {
+    test('should_be_too_many_requests_when_the_server_asked_to_wait', () {
+      // Arrange
+      const failure = NetworkFailure(retryAfter: Duration(seconds: 60));
+
+      // Act
+      final tooManyRequests = failure.tooManyRequests;
+
+      // Assert
+      expect(tooManyRequests, isTrue);
+    });
+
+    test('should_not_be_too_many_requests_when_there_is_no_connection', () {
+      // Arrange
+      const failure = NetworkFailure(timeout: true);
+
+      // Act
+      final tooManyRequests = failure.tooManyRequests;
+
+      // Assert
+      expect(tooManyRequests, isFalse);
+    });
   });
 }

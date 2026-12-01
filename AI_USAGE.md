@@ -1429,6 +1429,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario no sabía dónde calcular el estado, porque otras variantes también desbloquean niveles, y pidió una recomendación; aceptó la de Claude: calcularlo una sola vez y de forma genérica en el caso de uso, en un PR propio de PRG-04 para no mezclar Issues. Dijo que revisó las pruebas (D-59) |
 | Lecciones | El cálculo a partir del progreso cumple «nunca se vuelve a bloquear» para los niveles completados, pero no para uno disponible y sin completar si una descarga mete un nivel nuevo antes que él; ese caso queda para LVL-01 (#63) |
 
+### IA-143 · Los adaptadores de los niveles: mappers del contrato y de Hexa Sort, niveles incluidos y presentador de la selección (#44, HS-01 subtarea 4/6) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | El mismo de IA-139, y después "pausa", "ahora si sigue" y "sí a los dos, sigue" |
+| Resultado | Issue #44, subtarea 4/6, apilada sobre el PR de PRG-04. **Código:** `LevelMapper` (capa 3) lee la parte común del contrato y `SortLevelMapper` la sección de Hexa Sort como director de `SortLevelBuilder`; los dos comprueban el contrato en el borde (SEC-MOB-06), con errores que no muestran valores. `AssetLevelRepository` (capa 4) lee los niveles incluidos de un juego y una figura (RN-COM-75); `LevelSelectCubit` (capa 3) muestra la lista con el estado de cada nivel y el que abre el botón de jugar, como en el diseño `niveles-sort`. `app/pubspec.yaml` declara los niveles de Sort. **Pruebas:** `LevelJsonMother` sobre los ejemplos del contrato, `LevelSelectCubitTestApi`, `BundledLevelsTestApi` y `FakeAssetBundle`; `level_mapper_test`, `sort_level_mapper_test`, `level_select_cubit_test` y `asset_level_repository_test`, que comprueba que la app trae al menos 10 niveles de Sort en hexágonos y que todos cumplen RN-HS-12. **Documentos:** ARQ-03 §4, ESTRATEGIA-PRUEBAS §5.1, trazabilidad y EXTENSIBILITY (el *mapper* de niveles en el Paso 4). `architecture-reviewer` (dos pasadas) y `security-reviewer` revisaron el cambio |
+| Modificaciones del equipo | El usuario pidió pausar la sesión a mitad de la subtarea y retomarla; dijo que revisó las pruebas (D-59). De las revisiones se aplicó: los límites del contrato en las celdas (−64 a 64), las celdas repetidas del tablero, `null` explícito en `board` e `initialStacks`, Fit con topología `any` rechazado, un archivo de otro juego en la carpeta falla, las pruebas leen las celdas tan estricto como la app y el repositorio se prueba también con un *bundle* en memoria. Se dejó privado el lector de celdas hexagonales de la app, como el equipo decidió en IA-128, aunque el revisor proponía hacerlo público. Las pantallas (5/6 y 6/6) esperan el tema, los componentes y la navegación de NAV-01, que están en PR abiertos de otro integrante |
+| Lecciones | Claude cambió de rama mientras el revisor de arquitectura leía los archivos y el revisor no alcanzó a ver las pruebas; hubo que lanzarlo de nuevo sin tocar el *checkout*. La segunda pasada encontró que las pruebas leían las celdas con más permiso que la app, así que un nivel con celdas de tres números habría pasado la prueba |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1534,6 +1545,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El aspecto de reintentos (IA-138): (1) `Login` reintentaba un tiempo agotado, que gasta intentos del límite de login del servidor (SEC-API-04); (2) faltaban pruebas de un 429 que se repite hasta el final y de uno sin `Retry-After`; (3) `NetworkRetryPolicy` usaba `is!` en lugar del `switch` con patrones de los otros aspectos, y faltaba nombrar `IDelay` y `FakeDelay` en ESTRATEGIA-PRUEBAS y en `capas.mmd`; (4) una edición con `sed` dejó una línea repetida en un comentario | Subagentes `security-reviewer` (1) y `architecture-reviewer` (2, 3), y el control de formato antes del push (4) | El equipo eligió `connectionOnly` también para `Login`; dos pruebas nuevas; el `switch` con patrones y los documentos al día; la línea borrada |
 | Una prueba de RN-HS-21 («dos bloques seguidos nunca tienen el mismo color») que no podía fallar, porque calculaba los bloques como tramos del mismo color (IA-139) | Claude, al releer la prueba antes del commit | Se borró; E-HS-GEN prueba la regla con un valor exacto, y una mutación lo confirmó |
 | `SortLevelBuilder` atrapaba `ArgumentError` y convertía un error de configuración en un nivel inválido (IA-139) | `architecture-reviewer` | El tablero vacío se comprueba sin atrapar nada y la forma desconocida lanza su error |
+| Las pruebas de los niveles leían las celdas con un lector más permisivo que el de la app, así que aceptaban `[1, 0, 5]` en hexágonos (IA-143) | `architecture-reviewer`, segunda pasada | Las pruebas usan la copia estricta del lector de las pruebas, y una prueba nueva lo comprueba |
 
 ### 4.3 Reflexión del equipo
 

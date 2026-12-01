@@ -110,9 +110,12 @@ Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>
       _ => throw FormatException('expected a JSON object', asset),
     };
 
+/// Reads a cell of a configuration or level file on hexagons: `[q, r]`
+/// only (D-47). The error names no value, since a level may come from
+/// outside the app (SEC-MOB-06).
 HexCoord _hexCoord(List<int> cell) => switch (cell) {
   [final q, final r] => HexCoord(q, r),
-  _ => throw FormatException('expected [q, r]', cell),
+  _ => throw const FormatException('expected [q, r]'),
 };
 
 int _secureSeed() => Random.secure().nextInt(Xorshift32.maxSeed + 1);

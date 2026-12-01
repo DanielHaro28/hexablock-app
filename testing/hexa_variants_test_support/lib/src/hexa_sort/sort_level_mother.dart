@@ -24,10 +24,10 @@ abstract final class SortLevelMother {
   static const twoCellTypes = FakeCheckeredTopology();
 
   /// The board on [twoCellTypes]: 4 × 4 cells.
-  static final ShapeSpec twoCellTypesBoard = ShapeSpec(
-    FakeTopology.rectangle,
-    [4, 4],
-  );
+  static final ShapeSpec twoCellTypesBoard = ShapeSpec(FakeTopology.rectangle, [
+    4,
+    4,
+  ]);
 
   /// The id of the default level.
   static const id = 'sort-any-001';

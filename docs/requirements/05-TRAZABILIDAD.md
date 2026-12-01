@@ -73,7 +73,7 @@
 | RF | Historias | Reglas | Ejemplos (→ pruebas) | Pruebas |
 |---|---|---|---|---|
 | RF-01 | NAV-01 | RN-COM-01, 02 | — | |
-| RF-02 | HF-01, HS-01 | RN-COM-73, RN-HF-72, RN-HS-72 | — | |
+| RF-02 | HF-01, HS-01 | RN-COM-73, RN-HF-72, RN-HS-72 | — | RN-COM-72 (juntar y ordenar), RN-COM-74 y el estado completado (RN-HS-72), por perfil: `hexa_application/test/use_cases/load_levels_use_case_test`; el nivel que ya no está (D-167): `start_game_use_case_test` (HS-01 3/6) |
 | RF-03 | NAV-03 | RN-COM-110, 112 | — | |
 | RF-04 | NAV-02 | RN-COM-111 | — | |
 | RF-05 | NAV-04 | RN-COM-24, 30 a 35, 52 | — | RN-COM-24, 30 y 31 (fases del motor): `hexa_engine/test/game/game_phase_test`, `game_engine_test`; RN-COM-52 (tiempo activo, D-106): `hexa_engine/test/time/active_timer_test`, `game_phase_test`; RN-COM-34 (continuar en pausa, D-111): `hexa_engine/test/game/game_engine_test`, `hexa_engine/test/time/active_timer_test` |

@@ -88,7 +88,7 @@ abstract final class SortLevelMother {
           .build();
 
   /// The levels [levels] by id: the catalog a factory receives (D-125).
-  static Map<String, SortLevel<HexCoord>> catalog(
-    Iterable<SortLevel<HexCoord>> levels,
+  static Map<String, SortLevel<C>> catalog<C extends Coord>(
+    Iterable<SortLevel<C>> levels,
   ) => {for (final level in levels) level.id: level};
 }

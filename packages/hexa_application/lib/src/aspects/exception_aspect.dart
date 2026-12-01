@@ -47,7 +47,10 @@ final class ExceptionAspect<TCommand, TResult>
   }
 
   static AppFailure _failureOf(AppException error) => switch (error) {
-    NetworkException() => const NetworkFailure(),
+    NetworkException(:final timeout, :final retryAfter) => NetworkFailure(
+      timeout: timeout,
+      retryAfter: retryAfter,
+    ),
     SessionExpiredException() => const SessionFailure(expired: true),
     ConflictException(:final code) => ConflictFailure(code),
     ValidationException(:final fields) => ValidationFailure(fields),

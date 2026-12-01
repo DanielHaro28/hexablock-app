@@ -14,13 +14,20 @@ sealed class AppException implements Exception {
   const AppException();
 }
 
-/// No network, or the request timed out.
+/// No network, the request timed out, or the API answered 429: too many
+/// requests.
 final class NetworkException extends AppException {
-  /// A network error; [timeout] says whether the request timed out.
-  const NetworkException({this.timeout = false});
+  /// A network error; [timeout] says whether the request timed out, and
+  /// [retryAfter] what a 429 asked to wait (D-182).
+  const NetworkException({this.timeout = false, this.retryAfter});
 
-  /// Whether the request timed out.
+  /// Whether the request timed out: it may have reached the server (D-184).
   final bool timeout;
+
+  /// What the API asked to wait in `Retry-After` when it answered 429, and
+  /// `null` for any other network error. The gateway gives every 429 one:
+  /// [Duration.zero] if the header is missing or cannot be read (D-183).
+  final Duration? retryAfter;
 }
 
 /// The API answered 401: the session expired.
@@ -58,16 +65,35 @@ sealed class AppFailure {
   const AppFailure();
 }
 
-/// No connection, after the retries.
+/// No connection, or too many requests, after the retries.
+///
+/// The screen tells the two apart with [tooManyRequests] (D-183): "no
+/// connection; it will sync later", or "too many attempts; try again in a
+/// moment".
 final class NetworkFailure extends AppFailure {
-  /// No connection.
-  const NetworkFailure();
+  /// A network failure; [timeout] says whether the request timed out, and
+  /// [retryAfter] what a 429 asked to wait (D-182).
+  const NetworkFailure({this.timeout = false, this.retryAfter});
+
+  /// Whether the request timed out: it may have reached the server, so a
+  /// request that is not safe to repeat is not retried (D-184).
+  final bool timeout;
+
+  /// What the API asked to wait when it answered 429, and `null` for any
+  /// other network failure (D-182).
+  final Duration? retryAfter;
+
+  /// Whether the API answered 429: too many requests (D-183).
+  bool get tooManyRequests => retryAfter != null;
 
   @override
-  bool operator ==(Object other) => other is NetworkFailure;
+  bool operator ==(Object other) =>
+      other is NetworkFailure &&
+      other.timeout == timeout &&
+      other.retryAfter == retryAfter;
 
   @override
-  int get hashCode => (NetworkFailure).hashCode;
+  int get hashCode => Object.hash(NetworkFailure, timeout, retryAfter);
 }
 
 /// The player must log in: the session [expired] or there was none.

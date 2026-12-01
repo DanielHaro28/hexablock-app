@@ -16,6 +16,7 @@ import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/system_clock.dart';
+import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/board/hex_layout.dart';
 import 'hexa_lines_module.dart';
 import 'registries.dart';
@@ -51,7 +52,13 @@ Future<void> registerDependencies(
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
-  final chain = AspectChain(appLogger, metrics, appClock, verbose: kDebugMode);
+  final chain = AspectChain(
+    appLogger,
+    metrics,
+    appClock,
+    verbose: kDebugMode,
+    delay: const SystemDelay(),
+  );
   final database = databaseExecutor == null
       ? AppDatabase.open(clock: appClock)
       : AppDatabase(databaseExecutor, clock: appClock);

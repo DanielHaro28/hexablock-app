@@ -1308,6 +1308,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió la opción A de D-185 (cabecera y sección como datos) frente a un nivel tipado o dos puertos, y que estas piezas sean genéricas para que HF-01 las reutilice; dijo que revisó las pruebas (D-59). De la revisión se aplicó: el `switch` sobre el progreso es exhaustivo, la capa 2 no nombra ninguna variante ni en los comentarios, `then…` sin *matchers* en las pruebas y un id de nivel desconocido en la Testing API falla. Se mantuvo opcional el repositorio de niveles en `StartGameUseCase`, para no tocar el módulo de Lines antes de tener el repositorio real; la 6/6 agrega una prueba de composición. Quedó abierta, para antes de LVL-01, que el catálogo de la fábrica y el repositorio no se separen tras una descarga |
 | Lecciones | El cierre de D-167 está en un PR abierto de otra tarea (#200), así que este PR depende de que ese entre primero. El revisor notó que, como los niveles no se borran (RN-COM-77), el caso real de D-167 es el contrario del que se probó: un nivel nuevo que la fábrica no conoce |
 
+### IA-142 · Desbloquear los niveles en orden para todas las variantes por niveles (#57, PRG-04) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Al planear HS-01, sobre dónde calcular el estado de cada nivel, literal: "aqui no se que decidir por que hay otros modos de juegos que tambien vas debloqueando niveles entonces no sabria, recomiendame algo."; y, tras la recomendación, "ok, dale con ese orden- > y sigue las tareas hasta que termines todas /ai-usage yo revise las pruebas." |
+| Resultado | Issue #57 (PRG-04), en su propio PR dentro de la pila de HS-01 (#44), con base en la subtarea 3/6. **Código (capa 2):** `LoadLevelsUseCase` marca disponible el primer nivel por `order` y el siguiente a uno completado, y bloquea los demás (RN-COM-73); un completado nunca se vuelve a bloquear, porque el progreso no se borra. No conoce ninguna variante, así que sirve igual a Fit, a Sort y a una quinta. **Pruebas:** cuatro en el grupo RN-COM-73 de `load_levels_use_case_test`, con `LevelsTestApi`; tres fallaron antes de implementarlo, por la razón esperada. **Documentos:** ARQ-03 §3 y trazabilidad (RF-61) |
+| Modificaciones del equipo | El usuario no sabía dónde calcular el estado, porque otras variantes también desbloquean niveles, y pidió una recomendación; aceptó la de Claude: calcularlo una sola vez y de forma genérica en el caso de uso, en un PR propio de PRG-04 para no mezclar Issues. Dijo que revisó las pruebas (D-59) |
+| Lecciones | El cálculo a partir del progreso cumple «nunca se vuelve a bloquear» para los niveles completados, pero no para uno disponible y sin completar si una descarga mete un nivel nuevo antes que él; ese caso queda para LVL-01 (#63) |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

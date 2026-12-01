@@ -5,6 +5,7 @@ import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_shadows.dart';
 import '../../theme/hexa_typography.dart';
+import 'component_keys.dart';
 import 'hexa_icon.dart';
 import 'hexa_round_icon_button.dart';
 
@@ -105,48 +106,64 @@ class HexaMenu extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [for (final item in items) _item(item, colors)],
+                  children: [
+                    for (final (index, item) in items.indexed)
+                      _item(index, item, colors),
+                  ],
                 ),
               ),
             ),
           ),
         ],
-        builder: (context, controller, _) => Directionality(
-          textDirection: direction,
-          child: HexaRoundIconButton(
-            icon: HexaIconName.more,
-            label: label,
-            size: HexaRoundIconButton.compactSize,
-            elevated: elevated,
-            onPressed: () =>
-                controller.isOpen ? controller.close() : controller.open(),
+        // An open menu takes the system's Back: it closes instead of leaving
+        // the screen.
+        builder: (context, controller, _) => PopScope(
+          canPop: !controller.isOpen,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && controller.isOpen) controller.close();
+          },
+          child: Directionality(
+            textDirection: direction,
+            child: HexaRoundIconButton(
+              key: ComponentKeys.menuButton,
+              icon: HexaIconName.more,
+              label: label,
+              size: HexaRoundIconButton.compactSize,
+              elevated: elevated,
+              expanded: controller.isOpen,
+              onPressed: () =>
+                  controller.isOpen ? controller.close() : controller.open(),
+            ),
           ),
         ),
       ),
     );
   }
 
-  Widget _item(HexaMenuItem item, HexaColors colors) => MenuItemButton(
-    onPressed: item.onSelected,
-    leadingIcon: switch (item.icon) {
-      null => null,
-      final icon => HexaIcon(
-        icon,
-        color: item.onSelected == null ? colors.inkSoft : colors.ink,
-      ),
-    },
-    style: ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(Size(0, HexaSizes.touch)),
-      padding: const WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: HexaSpacing.s16),
-      ),
-      textStyle: const WidgetStatePropertyAll(HexaTypography.bodyStrong),
-      foregroundColor: WidgetStateProperty.resolveWith(
-        (states) =>
-            states.contains(WidgetState.disabled) ? colors.inkSoft : colors.ink,
-      ),
-      overlayColor: WidgetStatePropertyAll(colors.cellEmpty),
-    ),
-    child: Text(item.label),
-  );
+  Widget _item(int index, HexaMenuItem item, HexaColors colors) =>
+      MenuItemButton(
+        key: ComponentKeys.menuItem(index),
+        onPressed: item.onSelected,
+        leadingIcon: switch (item.icon) {
+          null => null,
+          final icon => HexaIcon(
+            icon,
+            color: item.onSelected == null ? colors.inkSoft : colors.ink,
+          ),
+        },
+        style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(0, HexaSizes.touch)),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: HexaSpacing.s16),
+          ),
+          textStyle: const WidgetStatePropertyAll(HexaTypography.bodyStrong),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.disabled)
+                ? colors.inkSoft
+                : colors.ink,
+          ),
+          overlayColor: WidgetStatePropertyAll(colors.cellEmpty),
+        ),
+        child: Text(item.label),
+      );
 }

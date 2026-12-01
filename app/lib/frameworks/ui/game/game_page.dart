@@ -15,6 +15,7 @@ import '../board/board_preview.dart';
 import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
+import 'game_page_keys.dart';
 
 /// Builds the variant's own part of a slot from the state of its game.
 typedef SlotBuilder<TState> = Widget Function(
@@ -143,6 +144,7 @@ final class GamePage<
                             child: _Panel(
                               bordered: true,
                               child: BoardView<C, TCell>(
+                                key: GamePageKeys.board,
                                 board: state.board,
                                 layout: layout,
                                 painter: cellPainter,
@@ -167,7 +169,10 @@ final class GamePage<
                         ),
                         if (phase is GameOverPhase) ...[
                           const SizedBox(height: HexaSpacing.s16),
-                          _GameOverNotice(texts.gameOverTitle),
+                          _GameOverNotice(
+                            texts.gameOverTitle,
+                            key: GamePageKeys.gameOver,
+                          ),
                         ] else if (trayOf case final trayOf?) ...[
                           const SizedBox(height: HexaSpacing.s16),
                           Semantics(
@@ -219,7 +224,11 @@ final class _Markers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final scoreMarker = _Marker(label: texts.scoreLabel, value: score);
+    final scoreMarker = _Marker(
+      label: texts.scoreLabel,
+      value: score,
+      valueKey: GamePageKeys.score,
+    );
     return switch (record) {
       null => scoreMarker,
       final record => Row(
@@ -228,7 +237,11 @@ final class _Markers extends StatelessWidget {
           Expanded(child: scoreMarker),
           const SizedBox(width: HexaSpacing.s16),
           Expanded(
-            child: _Marker(label: texts.recordLabel, value: record),
+            child: _Marker(
+              label: texts.recordLabel,
+              value: record,
+              valueKey: GamePageKeys.record,
+            ),
           ),
         ],
       ),
@@ -237,13 +250,24 @@ final class _Markers extends StatelessWidget {
 }
 
 final class _Marker extends StatelessWidget {
-  const _Marker({required this.label, required this.value});
+  const _Marker({
+    required this.label,
+    required this.value,
+    required this.valueKey,
+  });
 
   final String label;
   final int value;
 
+  /// The key of the value, so a test reads it (GamePageKeys).
+  final Key valueKey;
+
   @override
   Widget build(BuildContext context) => _Panel(
+    padding: const EdgeInsets.symmetric(
+      horizontal: HexaSpacing.s16,
+      vertical: HexaSpacing.s12,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -253,31 +277,44 @@ final class _Marker extends StatelessWidget {
             color: HexaColors.of(context).inkSoft,
           ),
         ),
-        Text('$value', style: HexaTypography.title),
+        Text('$value', key: valueKey, style: HexaTypography.title),
       ],
     ),
   );
 }
 
 final class _Panel extends StatelessWidget {
-  const _Panel({required this.child, this.bordered = false});
+  const _Panel({
+    required this.child,
+    this.bordered = false,
+    this.padding = const EdgeInsets.all(HexaSpacing.s12),
+  });
 
   final Widget child;
+
+  /// Whether it is the board's panel: ink outline, `radius-board` and its
+  /// own padding (HexBoard).
   final bool bordered;
+
+  /// The padding of a panel that is not the board's.
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
     final colors = HexaColors.of(context);
+    final radii = HexaRadii.of(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
+        borderRadius: BorderRadius.circular(
+          bordered ? radii.board : radii.card,
+        ),
         border: bordered
             ? Border.all(color: colors.ink, width: HexaBorders.board)
             : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(HexaSpacing.s12),
+        padding: bordered ? const EdgeInsets.all(HexaSpacing.s16) : padding,
         child: child,
       ),
     );
@@ -287,7 +324,7 @@ final class _Panel extends StatelessWidget {
 /// Says that the game is over, as soon as it is (a live region, so a screen
 /// reader announces it).
 final class _GameOverNotice extends StatelessWidget {
-  const _GameOverNotice(this.title);
+  const _GameOverNotice(this.title, {super.key});
 
   final String title;
 

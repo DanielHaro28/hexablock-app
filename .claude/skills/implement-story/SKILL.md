@@ -22,7 +22,7 @@ Implementa la historia **$ARGUMENTS** de `hexablock-app`. Responde en español; 
 ## 3. Pruebas primero
 
 - Una prueba por cada ejemplo `E-*` de la historia, con el ID en el `group`, y una por cada criterio de aceptación que no cubran los ejemplos.
-- Convenciones de `.claude/rules/tests.md`. Corre las pruebas y confirma que **fallan por la razón esperada**.
+- Convenciones de `.claude/rules/tests.md`, incluida la arquitectura de pruebas (D-176, ESTRATEGIA-PRUEBAS §5.1): la prueba solo llama a la Testing API de su área y a los Mothers. Corre las pruebas y confirma que **fallan por la razón esperada**.
 
 ## 4. Implementar
 
@@ -40,5 +40,5 @@ Implementa la historia **$ARGUMENTS** de `hexablock-app`. Responde en español; 
 
 1. Corre `/ai-usage`.
 2. `git push -u origin <rama>` (te va a pedir permiso).
-3. `gh pr create` con la plantilla completa: `Closes #<issue>`, historia, reglas y la autorrevisión marcada de verdad. Si la IA escribió las pruebas, dilo para que una persona las revise (D-59).
+3. `gh pr create` con la plantilla completa: `Closes #<issue>`, historia, reglas y la autorrevisión marcada de verdad. Si la IA escribió las pruebas, dilo para que una persona las revise (D-59). Pregúntale a la persona si quiere anotar cuántas horas le llevó este PR, contando la sesión con la IA y la revisión de las pruebas, y escribe en `- Real hours:` el número que te dé; es opcional (D-169). No lo estimes tú.
 4. Muestra al usuario el enlace del PR y lo que falta de la Definition of Done (D-64), por ejemplo la revisión de otra persona.

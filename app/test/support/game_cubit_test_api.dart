@@ -1,0 +1,539 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/game/game_screen_state.dart';
+
+typedef _Cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>;
+typedef _Screen = GameScreenState<FakeCoord, FakeMove, FakeState>;
+typedef _Ready = GameReady<FakeCoord, FakeMove, FakeState>;
+typedef _MoveResult = MoveResult<FakeCoord, FakeState>;
+
+/// A step that a `given…` runs on the presenter, before the `when…`.
+typedef _Step = FutureOr<void> Function(_Cubit cubit);
+
+/// The presenter of the game screen as a test sees it (D-176,
+/// ESTRATEGIA-PRUEBAS §5.1; #174, H5).
+///
+/// A test only says what happens: `given…` sets the game up and leaves the
+/// presenter in the state the test needs, and returns this API so the calls
+/// chain; a single `when…` does what the screen does (start the game, play,
+/// preview or clear a move); and `then…` checks what the screen shows. This
+/// class builds the presenter, its use cases, their aspects and doubles
+/// (D-56), as the composition root does, so a constructor that changes is
+/// fixed here and in no test (Martin, cap. 28, p. 252).
+///
+/// The game is a row of cells played with [FakeRules]: a move puts a piece
+/// on an empty cell, a full board ends the game, a turn scores what
+/// [givenEveryTurnScores] says (nothing if no test says so), and a cell is
+/// named by its index in the row.
+///
+/// The `when…` builds the presenter, runs what the `given…` left for it,
+/// and then does its action. Almost every `then…` checks the last state
+/// shown, so a test does not depend on how many states the presenter emits
+/// on the way (Khorikov, p. 37). [thenOnlyThePreviewOfWasShown] and
+/// [thenNoPreviewWasShown] are the exception (D-178): they check every state
+/// shown since the action, because a preview that was overtaken must not
+/// flash on the screen, and the last state does not show it (D-138).
+final class GameCubitTestApi {
+  static const _key = SavedGameKey(
+    ProfileId.guest,
+    GameKey('fake-game', 'fake-shape'),
+  );
+
+  // What the `given…` set before the presenter is built.
+  int _pointsPerTurn = 0;
+  int _cells = 3;
+  bool _everyMoveWins = false;
+  bool _canKeepPlaying = false;
+  bool _keepsARecord = false;
+  VariantProgress? _savedRecord;
+  bool _startFails = false;
+  bool _movesFail = false;
+  bool _checksFail = false;
+  bool _recordIsUnreadable = false;
+  bool _recordIsUnsaved = false;
+  bool _savingWaits = false;
+
+  // What the `given…` do on the presenter once it is built, in order.
+  final _steps = <_Step>[];
+  bool _somethingIsOnItsWay = false;
+
+  final _clock = FakeClock(startDate: ProgressMother.now);
+  FakeProgressRepository? _progress;
+  _Cubit? _cubit;
+  _HeldSave? _heldSave;
+  final _inFlight = <Future<void>>[];
+  final _shown = <_Screen>[];
+  StreamSubscription<_Screen>? _watching;
+
+  /// The game is a row of [cells] empty cells (3 if no test says otherwise).
+  /// With one cell, the first move ends the game.
+  GameCubitTestApi givenAGameOf(int cells) {
+    _beforeTheWhen('givenAGameOf');
+    _cells = cells;
+    return this;
+  }
+
+  /// Every turn adds [points] to the score.
+  GameCubitTestApi givenEveryTurnScores(int points) {
+    _beforeTheWhen('givenEveryTurnScores');
+    _pointsPerTurn = points;
+    return this;
+  }
+
+  /// Every move wins the game; with [canKeepPlaying], the victory lets the
+  /// player go on (RN-COM-31, D-112).
+  GameCubitTestApi givenEveryMoveWins({bool canKeepPlaying = false}) {
+    _beforeTheWhen('givenEveryMoveWins');
+    _everyMoveWins = true;
+    _canKeepPlaying = canKeepPlaying;
+    return this;
+  }
+
+  /// The game keeps a record (D-142), and the player has none yet.
+  GameCubitTestApi givenTheGameKeepsARecord() {
+    _beforeTheWhen('givenTheGameKeepsARecord');
+    _keepsARecord = true;
+    return this;
+  }
+
+  /// The game keeps a record (D-142), and the player's is [score]
+  /// (RN-HL-70).
+  GameCubitTestApi givenTheRecord(int score) {
+    _beforeTheWhen('givenTheRecord');
+    _keepsARecord = true;
+    _savedRecord = ProgressMother.record(score: score);
+    return this;
+  }
+
+  /// The game cannot start: the device cannot read or save it.
+  GameCubitTestApi givenTheGameCannotStart() {
+    _beforeTheWhen('givenTheGameCannotStart');
+    _startFails = true;
+    return this;
+  }
+
+  /// Playing a move fails with an exception that nothing handled, so the
+  /// game is left as it was.
+  GameCubitTestApi givenPlayingAMoveFails() {
+    _beforeTheWhen('givenPlayingAMoveFails');
+    _movesFail = true;
+    return this;
+  }
+
+  /// Checking a move fails with an error nobody expected.
+  GameCubitTestApi givenCheckingAMoveFails() {
+    _beforeTheWhen('givenCheckingAMoveFails');
+    _checksFail = true;
+    return this;
+  }
+
+  /// The device cannot read the record (RNF-35).
+  GameCubitTestApi givenTheRecordCannotBeRead() {
+    _beforeTheWhen('givenTheRecordCannotBeRead');
+    _keepsARecord = true;
+    _recordIsUnreadable = true;
+    return this;
+  }
+
+  /// The device cannot save the record (RNF-35).
+  GameCubitTestApi givenTheRecordCannotBeSaved() {
+    _beforeTheWhen('givenTheRecordCannotBeSaved');
+    _keepsARecord = true;
+    _recordIsUnsaved = true;
+    return this;
+  }
+
+  /// Saving the record takes until [whenTheRecordIsSaved]; if no test says
+  /// so, it ends when the test does.
+  GameCubitTestApi givenSavingTheRecordWaits() {
+    _beforeTheWhen('givenSavingTheRecordWaits');
+    _keepsARecord = true;
+    _savingWaits = true;
+    return this;
+  }
+
+  /// The game started and is on screen.
+  GameCubitTestApi givenTheGameStarted() =>
+      _step('givenTheGameStarted', (cubit) => cubit.start());
+
+  /// The player put a piece on [cell].
+  GameCubitTestApi givenThePlayerPlayed(int cell) =>
+      _step('givenThePlayerPlayed', (cubit) => _await(cubit.submit(_on(cell))));
+
+  /// The player is dragging a piece over [cell], and the screen shows its
+  /// preview (D-138).
+  GameCubitTestApi givenThePlayerIsPreviewing(int cell) => _step(
+    'givenThePlayerIsPreviewing',
+    (cubit) => _await(cubit.preview(_on(cell))),
+  );
+
+  /// The player put a piece on [cell], and the answer has not arrived yet.
+  /// It must be the last `given…`.
+  GameCubitTestApi givenAMoveIsOnItsWay(int cell) =>
+      _onItsWay('givenAMoveIsOnItsWay', (cubit) => cubit.submit(_on(cell)));
+
+  /// The player dragged a piece over [cell], and the answer of its preview
+  /// has not arrived yet (D-138). It must be the last `given…`.
+  GameCubitTestApi givenAPreviewIsOnItsWay(int cell) =>
+      _onItsWay('givenAPreviewIsOnItsWay', (cubit) => cubit.preview(_on(cell)));
+
+  /// The screen creates its presenter, which does not start the game yet.
+  Future<void> whenTheScreenIsCreated() =>
+      _when('whenTheScreenIsCreated', (_) {});
+
+  /// The game starts, or does not (ARQ-A-08).
+  Future<void> whenTheGameStarts() =>
+      _when('whenTheGameStarts', (cubit) => cubit.start());
+
+  /// The player puts a piece on [cell].
+  Future<void> whenThePlayerPlays(int cell) =>
+      _when('whenThePlayerPlays', (cubit) => cubit.submit(_on(cell)));
+
+  /// The player drags a piece over [cell], without letting it go (D-138).
+  Future<void> whenThePlayerPreviews(int cell) =>
+      _when('whenThePlayerPreviews', (cubit) => cubit.preview(_on(cell)));
+
+  /// The player lets go of the piece off the board, or takes it away.
+  Future<void> whenThePreviewIsCleared() =>
+      _when('whenThePreviewIsCleared', (cubit) => cubit.clearPreview());
+
+  /// The record that [givenSavingTheRecordWaits] held is saved.
+  Future<void> whenTheRecordIsSaved() => _when('whenTheRecordIsSaved', (_) {
+    final save =
+        _heldSave ?? fail('No save is waiting: use givenSavingTheRecordWaits');
+    save.release();
+  });
+
+  /// The game is still loading: it has not started.
+  void thenTheGameIsLoading() {
+    expect(_screen, const GameLoading<FakeCoord, FakeMove, FakeState>());
+  }
+
+  /// The game did not start, and the screen shows [failure].
+  void thenTheGameDidNotStart(AppFailure failure) {
+    expect(_screen, GameNotStarted<FakeCoord, FakeMove, FakeState>(failure));
+  }
+
+  /// The screen shows a new game and nothing else: an empty board being
+  /// played, with no events, preview, failure or record.
+  void thenTheNewGameIsShown() {
+    expect(_screen, _Ready(FakeState(_emptyBoard), const PlayingPhase()));
+  }
+
+  /// The board shows a piece on [cell].
+  void thenTheCellIsTaken(int cell) {
+    expect(_ready.state.board.cell(_at(cell)), const FakeCell('x'));
+  }
+
+  /// The board shows no piece.
+  void thenNoCellIsTaken() {
+    expect(_ready.state.board, _emptyBoard);
+  }
+
+  /// The board has a piece on every cell.
+  void thenTheBoardIsFull() {
+    expect(_ready.state.board.emptyCells, isEmpty);
+  }
+
+  /// The game goes on (RN-COM-31).
+  void thenTheGameGoesOn() {
+    expect(_ready.phase, const PlayingPhase());
+  }
+
+  /// The game is over (RN-COM-31).
+  void thenTheGameIsOver() {
+    expect(_ready.phase, const GameOverPhase());
+  }
+
+  /// The score marker reads [score].
+  void thenTheScoreIs(int score) {
+    expect(_ready.state.score, score);
+  }
+
+  /// The screen shows the events of the move, for its animations (D-32).
+  void thenTheEventsOfTheMoveAreShown() {
+    expect(_ready.events, contains(const FakeEvent('apply')));
+  }
+
+  /// The screen shows no event, so it replays no animation.
+  void thenNoEventIsShown() {
+    expect(_ready.events, isEmpty);
+  }
+
+  /// The screen shows that the move was rejected because [cell] is taken
+  /// (D-95).
+  void thenTheMoveIsRejectedBecauseTheCellIsTaken(int cell) {
+    expect(_ready.rejection, CellOccupied(_at(cell)));
+  }
+
+  /// The screen shows no rejection.
+  void thenNoRejectionIsShown() {
+    expect(_ready.rejection, isNull);
+  }
+
+  /// The screen shows [failure] (RNF-35).
+  void thenTheFailureShownIs(AppFailure failure) {
+    expect(_ready.failure, failure);
+  }
+
+  /// The screen previews a move on [cell] that would be played (D-138).
+  void thenThePreviewFits(int cell) {
+    final preview = _ready.preview;
+    expect(preview, MovePreview(_on(cell)));
+    expect(preview?.isValid, isTrue);
+  }
+
+  /// The screen previews a move on [cell] that would be rejected because
+  /// the cell is taken (D-138).
+  void thenThePreviewDoesNotFitBecauseTheCellIsTaken(int cell) {
+    final preview = _ready.preview;
+    expect(preview, MovePreview(_on(cell), rejection: CellOccupied(_at(cell))));
+    expect(preview?.isValid, isFalse);
+  }
+
+  /// The screen previews a move on [cell], whether it fits or not.
+  void thenThePreviewIsOf(int cell) {
+    expect(_ready.preview?.move, _on(cell));
+  }
+
+  /// The screen previews no move.
+  void thenThereIsNoPreview() {
+    expect(_ready.preview, isNull);
+  }
+
+  /// The screen shows a record of [score] (RN-HL-70).
+  void thenTheRecordShownIs(int score) {
+    expect(_ready.record, score);
+  }
+
+  /// The screen shows no record.
+  void thenNoRecordIsShown() {
+    expect(_ready.record, isNull);
+  }
+
+  /// The device keeps a record of [score], achieved now (RN-HL-71).
+  void thenTheSavedRecordIs(int score) {
+    expect(
+      _savedProgress,
+      ProgressMother.record(score: score, at: _clock.now()),
+    );
+  }
+
+  /// The device keeps the record of [score] that it had before.
+  void thenTheSavedRecordIsStill(int score) {
+    expect(_savedProgress, ProgressMother.record(score: score));
+  }
+
+  /// The device keeps no record.
+  void thenNoRecordIsSaved() {
+    expect(_savedProgress, isNull);
+  }
+
+  /// Since the `when…`, the screen previewed only the move on [cell]: the
+  /// answer of a preview that was overtaken never flashed on it (D-138,
+  /// D-178).
+  void thenOnlyThePreviewOfWasShown(int cell) {
+    final previews = [
+      for (final screen in _shown)
+        if (screen case _Ready(:final preview?)) preview.move,
+    ];
+    expect(previews, isNotEmpty);
+    expect(previews, everyElement(_on(cell)));
+  }
+
+  /// Since the `when…`, the screen previewed no move: the answer of a
+  /// preview that a move overtook never flashed on it (D-138, D-178).
+  void thenNoPreviewWasShown() {
+    final previews = [
+      for (final screen in _shown)
+        if (screen case _Ready(:final preview?)) preview,
+    ];
+    expect(previews, isEmpty);
+  }
+
+  /// Builds the presenter, runs the steps of the `given…`, then [action],
+  /// and waits until the screen has nothing left to show.
+  Future<void> _when(
+    String name,
+    FutureOr<void> Function(_Cubit) action,
+  ) async {
+    if (_cubit != null) {
+      throw StateError('$name: a test has a single when… (Khorikov, p. 43-44)');
+    }
+    final cubit = _cubit = _build();
+    for (final step in _steps) {
+      final done = step(cubit);
+      if (done is Future<void>) await done;
+    }
+    // No `await` between the last step and the action: an answer that a
+    // `given…` left on its way must arrive after this, so the states it
+    // shows are recorded and the emitted `then…` can see them (D-178).
+    _watching = cubit.stream.listen(_shown.add);
+    final done = action(cubit);
+    if (done is Future<void>) _inFlight.add(done);
+    await _settle();
+  }
+
+  /// The presenter, wired as the composition root does (ARQ-03 §4).
+  _Cubit _build() {
+    final savedGames = FakeSavedGameRepository<FakeState>();
+    final family = FakeVariantFamily(
+      width: _cells,
+      rules: () => FakeRules(
+        pointsPerTurn: _pointsPerTurn,
+        victoryWhen: _everyMoveWins ? (_) => true : null,
+        canContinue: _canKeepPlaying,
+      ),
+    );
+    final progress = _progress = FakeProgressRepository({
+      if (_savedRecord case final record?) (ProfileId.guest, _key.game): record,
+    });
+    final profiles = FakeProfileRepository(
+      guestCreatedAt: ProfileMother.createdAt,
+    );
+    ICommandService<GameResult, VariantProgress> saveProgress = _recordIsUnsaved
+        ? _Throwing(const PersistenceException())
+        : SaveProgressUseCase(progress, profiles, _clock, FakeUnitOfWork());
+    if (_savingWaits) saveProgress = _heldSave = _HeldSave(saveProgress);
+    final cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>(
+      startGame: _guarded(
+        _startFails
+            ? _Throwing(const PersistenceException())
+            : StartGameUseCase(family, savedGames, _key),
+      ),
+      options: StartNew(NewGameOptions(seed: 1)),
+      applyMoveFor: (session) => _guarded<FakeMove, _MoveResult>(
+        _movesFail
+            ? _Throwing(const PersistenceException())
+            : ApplyMoveUseCase(session, savedGames, _key),
+      ),
+      checkMoveFor: (session) => _guarded<FakeMove, RejectionReason?>(
+        _checksFail
+            ? _Throwing(StateError('broken'))
+            : CheckMoveUseCase(session),
+      ),
+      record: _keepsARecord
+          ? RecordUseCases(
+              game: _key.game,
+              getProgress: _guarded(
+                _recordIsUnreadable
+                    ? _Throwing(const PersistenceException())
+                    : GetProgressUseCase(progress, profiles),
+              ),
+              saveProgress: _guarded(saveProgress),
+            )
+          : null,
+    );
+    addTearDown(() async {
+      _heldSave?.release();
+      await Future.wait(_inFlight);
+      await _watching?.cancel();
+      await cubit.close();
+    });
+    return cubit;
+  }
+
+  /// [service] wrapped by the aspect that turns an exception into a
+  /// failure, as every use case of the screen is (RNF-35).
+  static ICommandService<TCommand, TResult> _guarded<TCommand, TResult>(
+    ICommandService<TCommand, TResult> service,
+  ) => ExceptionAspect(service, FakeLogger(), name: 'game-cubit-test');
+
+  /// Waits for [action] and everything still on its way.
+  Future<void> _await(Future<void> action) {
+    _inFlight.add(action);
+    return _settle();
+  }
+
+  /// Waits until the screen has nothing left to show. A save that
+  /// [givenSavingTheRecordWaits] holds cannot end, so then it only lets
+  /// everything else run.
+  Future<void> _settle() async {
+    if (!(_heldSave?.isHeld ?? false)) {
+      final pending = [..._inFlight];
+      _inFlight.clear();
+      await Future.wait(pending);
+    }
+    await pumpEventQueue();
+  }
+
+  GameCubitTestApi _step(String name, _Step step) {
+    _beforeTheWhen(name);
+    if (_somethingIsOnItsWay) {
+      throw StateError('$name: it goes before the answer that is on its way');
+    }
+    _steps.add(step);
+    return this;
+  }
+
+  GameCubitTestApi _onItsWay(String name, Future<void> Function(_Cubit) send) {
+    _step(name, (cubit) => _inFlight.add(send(cubit)));
+    _somethingIsOnItsWay = true;
+    return this;
+  }
+
+  void _beforeTheWhen(String name) {
+    if (_cubit != null) throw StateError('$name: it goes before the when…');
+  }
+
+  _Cubit get _built => _cubit ?? fail('No when… ran yet');
+
+  _Screen get _screen => _built.state;
+
+  _Ready get _ready => switch (_screen) {
+    final _Ready ready => ready,
+    final other => fail('The game is not on screen: $other'),
+  };
+
+  VariantProgress? get _savedProgress => (_progress ?? fail('No when… ran yet'))
+      .savedAt(ProfileId.guest, _key.game);
+
+  Board<FakeCoord, FakeCell> get _emptyBoard =>
+      Board.of(const FakeTopology(), ShapeSpec('rectangle', [_cells, 1]));
+
+  static FakeCoord _at(int cell) => FakeCoord(cell, 0);
+
+  static FakeMove _on(int cell) => FakeMove(_at(cell));
+}
+
+/// A save that waits until the test lets it go, and then saves.
+final class _HeldSave implements ICommandService<GameResult, VariantProgress> {
+  _HeldSave(this._save);
+
+  final ICommandService<GameResult, VariantProgress> _save;
+  final _released = Completer<void>();
+
+  /// Whether the save is still waiting.
+  bool get isHeld => !_released.isCompleted;
+
+  /// Lets the save go on.
+  void release() {
+    if (isHeld) _released.complete();
+  }
+
+  @override
+  Future<Either<AppFailure, VariantProgress>> execute(
+    GameResult command,
+  ) async {
+    await _released.future;
+    return _save.execute(command);
+  }
+}
+
+/// A use case that always throws [error], as a broken device or a bug
+/// would.
+final class _Throwing<TCommand, TResult>
+    implements ICommandService<TCommand, TResult> {
+  _Throwing(this.error);
+
+  final Object error;
+
+  @override
+  Future<Either<AppFailure, TResult>> execute(TCommand command) async =>
+      throw error;
+}

@@ -1,6 +1,8 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'component_keys.dart';
+
 /// The poses of Abi, the mascot (component Abi).
 enum AbiPose {
   /// Waving: home and tutorial, on a `sky` blob.
@@ -50,6 +52,7 @@ class HexaAbi extends StatelessWidget {
     image: true,
     child: SvgPicture.asset(
       pose.asset,
+      key: ComponentKeys.abi,
       width: size,
       height: size,
       excludeFromSemantics: true,

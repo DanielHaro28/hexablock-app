@@ -15,6 +15,7 @@ final class LinesCellPainter implements CellPainter<PieceColor> {
   @override
   void paintCell(Canvas canvas, Path outline, PieceColor? content) {
     final color = switch (content) {
+      // TODO(NAV-01): read it from the theme once there is more than one.
       null => HexaColors.crema.cellEmpty,
       PieceColor(:final name) => AppColors.piece(name),
     };

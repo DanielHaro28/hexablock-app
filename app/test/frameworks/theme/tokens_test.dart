@@ -180,7 +180,7 @@ void main() {
       // Arrange
       final json = valuesOf('shadow');
       BoxShadow parse(String value) {
-        final numbers = RegExp(r'[\d.]+')
+        final numbers = RegExp(r'-?[\d.]+')
             .allMatches(value)
             .map((m) => double.parse(m[0]!))
             .toList();
@@ -206,6 +206,17 @@ void main() {
 
       // Assert
       expect(dart, {for (final e in json.entries) e.key: parse(e.value)});
+    });
+
+    test('should_mark_only_the_pressed_shadow_as_inset_in_tokens_json', () {
+      // Arrange
+      final json = valuesOf('shadow');
+
+      // Act
+      final inset = json.keys.where((name) => json[name]!.startsWith('inset'));
+
+      // Assert
+      expect(inset, ['shadow-pressed']);
     });
 
     test('should_match_every_text_style_when_compared_with_tokens_json', () {

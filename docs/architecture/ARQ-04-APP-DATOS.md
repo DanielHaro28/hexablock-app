@@ -62,6 +62,8 @@ En **una transacción**:
 3. Si el resultado mejoró, se escribe la fila con `pending = true` y `revision + 1`. Si no mejoró, no se toca nada y no hay nada que enviar.
 4. Se borra la partida guardada de esa variante y figura (RN-COM-35).
 
+La transacción es `IUnitOfWork.run` (D-158) y solo se deshace si algo lanza. Si un caso de uso que escribe en ella puede devolver un `Left` (una regla que lo detiene después de escribir), usa `runEither`, que deshace la transacción y devuelve el `Left` sin cambios (D-171).
+
 ## 4. Sincronizar (`SyncProgressUseCase`, RN-COM-86, D-49)
 
 1. Por cada `gameId` con filas `pending`, se arma el cuerpo de `PUT /v1/me/progress/{gameId}`. Las filas se agrupan por figura, con la forma de `progressUpdate`: el mapa `levels` lleva **solo** los niveles pendientes.
@@ -88,7 +90,7 @@ Una actualización del APK no puede perder el progreso. Cada cambio de tablas:
 - trae su paso de migración;
 - trae una prueba que migra una base de la versión anterior (con los volcados de esquema de Drift).
 
-La versión 1 es la de este documento.
+La versión 1 es la de este documento. Su volcado está en `app/drift_schemas/drift_schema_v1.json` (PRG-03); cada versión nueva agrega el suyo con `dart run drift_dev schema dump lib/frameworks/persistence/app_database.dart drift_schemas/`, desde `app/`. El CI regenera el código de Drift y falla si `app_database.g.dart` no coincide con las tablas (#149), así un cambio de tablas no pasa sin regenerar.
 
 ## 7. Seguridad
 

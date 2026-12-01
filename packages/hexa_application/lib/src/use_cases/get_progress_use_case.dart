@@ -1,20 +1,24 @@
+import '../command_service.dart';
+import '../either.dart';
+import '../errors.dart';
 import '../game_keys.dart';
+import '../ports/profile_repository.dart';
 import '../ports/progress_repository.dart';
 import '../progress.dart';
-import '../use_case.dart';
 
-/// Reads the progress of the profile in a game, so the game screen shows
-/// the record (RN-HL-70).
-///
-/// The profile is the guest until the profile repository arrives (D-142).
-final class GetProgressUseCase implements UseCase<GameKey, VariantProgress?> {
-  /// Reads the progress of [_profile] from [_progress].
-  GetProgressUseCase(this._progress, this._profile);
+/// Reads the progress of the active profile in a game, so the game screen
+/// shows the record or completed levels (RN-COM-80, RN-HL-70).
+final class GetProgressUseCase
+    implements ICommandService<GameKey, VariantProgress?> {
+  /// Reads the progress of the active profile from [_profiles] and [_progress].
+  GetProgressUseCase(this._progress, this._profiles);
 
   final IProgressRepository _progress;
-  final ProfileId _profile;
+  final IProfileRepository _profiles;
 
   @override
-  Future<VariantProgress?> execute(GameKey input) =>
-      _progress.load(_profile, input);
+  Future<Either<AppFailure, VariantProgress?>> execute(GameKey command) async {
+    final profile = await _profiles.active();
+    return Right(await _progress.load(profile.id, command));
+  }
 }

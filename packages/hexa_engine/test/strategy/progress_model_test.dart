@@ -16,7 +16,18 @@ void main() {
 
       // Assert
       expect(order, isNegative);
-      expect(model.compare(worse, better), isPositive);
+    });
+
+    test('should_put_fewer_points_after_when_the_points_differ', () {
+      // Arrange
+      const worse = FakeAttempt(points: 20, moves: 1);
+      const better = FakeAttempt(points: 30, moves: 9);
+
+      // Act
+      final order = model.compare(worse, better);
+
+      // Assert
+      expect(order, isPositive);
     });
 
     test('should_prefer_fewer_moves_when_the_points_are_equal', () {

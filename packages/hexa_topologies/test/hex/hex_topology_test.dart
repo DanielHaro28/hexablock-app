@@ -3,14 +3,17 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:test/test.dart';
 
+import '../support/hex_mother.dart';
+
 void main() {
-  const topology = HexTopology();
+  const topology = HexMother.topology;
 
-  /// Default board of Hexa Sort and Hexa Merge (RN-TOP-11, 12).
-  final radius2 = ShapeSpec(HexTopology.hexagon, [2]);
-
-  /// Default board of Hexa Lines (RN-TOP-10).
-  final radius4 = ShapeSpec(HexTopology.hexagon, [4]);
+  /// Each axis with the coordinate that stays constant along its lines.
+  final constantOf = {
+    HexTopology.axisR: (HexCoord c) => c.r,
+    HexTopology.axisQ: (HexCoord c) => c.q,
+    HexTopology.axisS: (HexCoord c) => c.s,
+  };
 
   List<int> lengths(Iterable<List<HexCoord>> lines) => [
     for (final line in lines) line.length,
@@ -69,7 +72,7 @@ void main() {
   group('RN-HEX-03', () {
     test('should_list_six_neighbors_when_the_cell_is_inside_the_board', () {
       // Arrange
-      final board = Board<HexCoord, FakeCell>.of(topology, radius2);
+      final board = HexMother.board(radius: 2);
 
       // Act
       final neighbors = board.neighbors(const HexCoord(0, 0));
@@ -80,7 +83,7 @@ void main() {
 
     test('should_list_four_neighbors_when_the_cell_is_on_an_edge', () {
       // Arrange
-      final board = Board<HexCoord, FakeCell>.of(topology, radius2);
+      final board = HexMother.board(radius: 2);
 
       // Act
       final neighbors = board.neighbors(const HexCoord(1, -2));
@@ -96,7 +99,7 @@ void main() {
 
     test('should_list_three_neighbors_when_the_cell_is_a_corner', () {
       // Arrange
-      final board = Board<HexCoord, FakeCell>.of(topology, radius2);
+      final board = HexMother.board(radius: 2);
 
       // Act
       final neighbors = board.neighbors(const HexCoord(2, -2));
@@ -125,7 +128,7 @@ void main() {
 
     test('should_read_rows_west_to_east_when_listing_lines_of_axis_r', () {
       // Arrange
-      final cells = topology.cellsOf(radius2);
+      final cells = HexMother.cells(radius: 2);
 
       // Act
       final first = topology.lines(cells, HexTopology.axisR).first;
@@ -136,7 +139,7 @@ void main() {
 
     test('should_read_northwest_to_southeast_when_listing_lines_of_axis_q', () {
       // Arrange
-      final cells = topology.cellsOf(radius2);
+      final cells = HexMother.cells(radius: 2);
 
       // Act
       final first = topology.lines(cells, HexTopology.axisQ).first;
@@ -147,7 +150,7 @@ void main() {
 
     test('should_read_northeast_to_southwest_when_listing_lines_of_axis_s', () {
       // Arrange
-      final cells = topology.cellsOf(radius2);
+      final cells = HexMother.cells(radius: 2);
 
       // Act
       final first = topology.lines(cells, HexTopology.axisS).first;
@@ -156,126 +159,128 @@ void main() {
       expect(first, const [HexCoord(2, 0), HexCoord(1, 1), HexCoord(0, 2)]);
     });
 
-    test('should_keep_one_coordinate_constant_when_listing_a_line', () {
-      // Arrange
-      final cells = topology.cellsOf(radius2);
-      final keys = {
-        HexTopology.axisR: (HexCoord c) => c.r,
-        HexTopology.axisQ: (HexCoord c) => c.q,
-        HexTopology.axisS: (HexCoord c) => c.s,
-      };
+    for (final MapEntry(key: axis, value: constant) in constantOf.entries) {
+      test(
+        'should_keep_${axis.id}_constant_when_listing_the_lines_of_axis_${axis.id}',
+        () {
+          // Arrange
+          final cells = HexMother.cells(radius: 2);
 
-      for (final MapEntry(key: axis, value: key) in keys.entries) {
-        // Act
-        final lines = topology.lines(cells, axis);
+          // Act
+          final lines = topology.lines(cells, axis);
 
-        // Assert
-        for (final line in lines) {
-          expect(line.map(key).toSet(), hasLength(1), reason: '$axis $line');
-        }
-      }
-    });
+          // Assert
+          expect([
+            for (final line in lines) line.map(constant).toSet().length,
+          ], everyElement(1));
+        },
+      );
+    }
   });
 
   group('RN-HEX-05', () {
-    test('should_have_3R_times_R_plus_1_plus_1_cells_when_the_radius_is_R', () {
-      // Arrange
-      const radii = [0, 1, 2, 3, 4];
+    // 3R(R + 1) + 1 cells for radius R.
+    for (final (radius, count) in const [
+      (0, 1),
+      (1, 7),
+      (2, 19),
+      (3, 37),
+      (4, 61),
+    ]) {
+      test('should_have_${count}_cells_when_the_radius_is_$radius', () {
+        // Arrange
+        final spec = HexMother.spec(radius: radius);
 
-      // Act
-      final counts = [
-        for (final r in radii)
-          topology.cellsOf(ShapeSpec(HexTopology.hexagon, [r])).length,
-      ];
+        // Act
+        final cells = topology.cellsOf(spec);
 
-      // Assert
-      expect(counts, const [1, 7, 19, 37, 61]);
-    });
+        // Assert
+        expect(cells, hasLength(count));
+      });
+    }
 
     test(
       'should_keep_every_cell_within_the_radius_when_building_a_hexagon',
       () {
+        // Arrange
+        const radius = 4;
+        final spec = HexMother.spec(radius: radius);
+
         // Act
-        final cells = topology.cellsOf(radius4);
+        final cells = topology.cellsOf(spec);
 
         // Assert
-        for (final c in cells) {
-          expect([c.q.abs(), c.r.abs(), c.s.abs()], everyElement(lessThan(5)));
-        }
+        expect(
+          cells,
+          everyElement(
+            predicate<HexCoord>(
+              (c) =>
+                  [c.q.abs(), c.r.abs(), c.s.abs()].every((v) => v <= radius),
+              'within radius $radius',
+            ),
+          ),
+        );
       },
     );
 
-    test(
-      'should_have_lines_of_3_4_5_4_3_on_every_axis_when_the_radius_is_2',
-      () {
-        // Arrange
-        final cells = topology.cellsOf(radius2);
+    for (final axis in topology.axes) {
+      test(
+        'should_have_lines_of_3_4_5_4_3_on_axis_${axis.id}_when_the_radius_is_2',
+        () {
+          // Arrange
+          final cells = HexMother.cells(radius: 2);
 
-        for (final axis in topology.axes) {
           // Act
           final lines = topology.lines(cells, axis);
 
           // Assert
-          expect(lengths(lines), const [3, 4, 5, 4, 3], reason: '$axis');
-        }
-      },
-    );
+          expect(lengths(lines), const [3, 4, 5, 4, 3]);
+        },
+      );
 
-    test(
-      'should_have_lines_of_5_to_9_and_back_on_every_axis_when_the_radius_is_4',
-      () {
-        // Arrange
-        final cells = topology.cellsOf(radius4);
+      test(
+        'should_have_lines_of_5_to_9_and_back_on_axis_${axis.id}_when_the_radius_is_4',
+        () {
+          // Arrange
+          final cells = HexMother.cells(radius: 4);
 
-        for (final axis in topology.axes) {
           // Act
           final lines = topology.lines(cells, axis);
 
           // Assert
-          expect(lengths(lines), const [
-            5,
-            6,
-            7,
-            8,
-            9,
-            8,
-            7,
-            6,
-            5,
-          ], reason: '$axis');
-        }
-      },
-    );
+          expect(lengths(lines), const [5, 6, 7, 8, 9, 8, 7, 6, 5]);
+        },
+      );
+    }
 
-    test('should_have_15_and_27_lines_when_the_radius_is_2_and_4', () {
-      // Arrange
-      final small = Board<HexCoord, FakeCell>.of(topology, radius2);
-      final large = Board<HexCoord, FakeCell>.of(topology, radius4);
+    for (final (radius, count) in const [(2, 15), (4, 27)]) {
+      test('should_have_${count}_lines_when_the_radius_is_$radius', () {
+        // Arrange
+        final board = HexMother.board(radius: radius);
 
-      // Act
-      final counts = [small.lines().length, large.lines().length];
+        // Act
+        final lines = board.lines();
 
-      // Assert
-      expect(counts, const [15, 27]);
-    });
+        // Assert
+        expect(lines, hasLength(count));
+      });
+    }
 
-    test('should_throw_when_the_shape_is_not_a_hexagon_with_one_radius', () {
-      // Arrange
-      final invalid = [
-        ShapeSpec('rectangle', [2]),
-        ShapeSpec(HexTopology.hexagon, []),
-        ShapeSpec(HexTopology.hexagon, [2, 2]),
-        ShapeSpec(HexTopology.hexagon, [-1]),
-      ];
-
-      for (final spec in invalid) {
+    final invalid = {
+      'the_shape_is_not_a_hexagon': ShapeSpec('rectangle', [2]),
+      'the_hexagon_has_no_radius': ShapeSpec(HexTopology.hexagon, []),
+      'the_hexagon_has_two_radii': ShapeSpec(HexTopology.hexagon, [2, 2]),
+      'the_radius_is_negative': ShapeSpec(HexTopology.hexagon, [-1]),
+    };
+    for (final MapEntry(key: condition, value: spec) in invalid.entries) {
+      test('should_throw_when_$condition', () {
         // Act
         Set<HexCoord> act() => topology.cellsOf(spec);
 
         // Assert
-        expect(act, throwsArgumentError, reason: '$spec');
-      }
-    });
+        expect(act, throwsArgumentError);
+      });
+    }
   });
 
   group('RN-HEX-06', () {
@@ -294,17 +299,14 @@ void main() {
     );
 
     test('should_turn_east_into_southeast_when_rotating_clockwise', () {
-      // Arrange
-      final east = topology.step(const HexCoord(0, 0), HexTopology.east);
+      // Arrange: the east neighbor of (0, 0); its southeast one is (0, 1)
+      const east = HexCoord(1, 0);
 
       // Act
       final turned = topology.rotateCell(east, HexTopology.clockwise);
 
       // Assert
-      expect(
-        turned,
-        topology.step(const HexCoord(0, 0), HexTopology.southEast),
-      );
+      expect(turned, const HexCoord(0, 1));
     });
 
     test('should_return_the_cell_when_rotating_six_times', () {
@@ -410,13 +412,10 @@ void main() {
   });
 
   group('E-HEX-1', () {
-    final arc = Shape.fromCells(const [
-      HexCoord(0, 0),
-      HexCoord(1, 0),
-      HexCoord(1, 1),
-    ]);
-
     test('should_give_the_arc_0_0_0_1_minus1_2_when_rotating_it_once', () {
+      // Arrange
+      final arc = HexMother.arc();
+
       // Act
       final turned = topology.rotate(arc, HexTopology.clockwise);
 
@@ -430,6 +429,7 @@ void main() {
 
     test('should_return_the_arc_when_rotating_it_six_times', () {
       // Arrange
+      final arc = HexMother.arc();
       var shape = arc;
 
       // Act
@@ -442,6 +442,9 @@ void main() {
     });
 
     test('should_find_six_orientations_when_the_arc_has_no_symmetry', () {
+      // Arrange
+      final arc = HexMother.arc();
+
       // Act
       final orientations = topology.orientations(arc);
 
@@ -466,7 +469,7 @@ void main() {
         const GridTopology<Coord> stored = HexTopology();
 
         // Act
-        final board = stored.accept(_BoardBuilder(radius2));
+        final board = stored.accept(_BoardBuilder(HexMother.spec(radius: 2)));
 
         // Assert
         expect(board, isA<HexBoard<FakeCell>>());
@@ -476,11 +479,11 @@ void main() {
   });
 
   group('contract (RN-COM-10 to 17), radius 2', () {
-    checkTopologyContract(topology, radius2);
+    checkTopologyContract(topology, HexMother.spec(radius: 2));
   });
 
   group('contract (RN-COM-10 to 17), radius 4', () {
-    checkTopologyContract(topology, radius4);
+    checkTopologyContract(topology, HexMother.spec(radius: 4));
   });
 }
 

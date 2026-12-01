@@ -7,13 +7,6 @@ import 'package:test/test.dart';
 void main() {
   const topology = FakeTopology();
 
-  /// The "L of 3" used across the rotation tests.
-  final ell = Shape.fromCells(const [
-    FakeCoord(0, 0),
-    FakeCoord(0, 1),
-    FakeCoord(1, 1),
-  ]);
-
   group('RN-COM-16', () {
     test(
       'should_sort_by_row_then_column_when_putting_cells_in_reading_order',
@@ -56,7 +49,7 @@ void main() {
 
     test('should_return_an_equal_shape_when_shape_is_already_normalized', () {
       // Arrange
-      final shape = ell;
+      final shape = ShapeMother.ell();
 
       // Act
       final normalized = topology.normalize(shape);
@@ -76,7 +69,14 @@ void main() {
       final normalized = topology.normalize(shape);
 
       // Assert
-      expect((normalized as CompositeShape<FakeCoord>).parts, hasLength(2));
+      expect(
+        normalized,
+        isA<CompositeShape<FakeCoord>>().having(
+          (s) => s.parts,
+          'parts',
+          hasLength(2),
+        ),
+      );
     });
   });
 
@@ -86,7 +86,7 @@ void main() {
       const turn = FakeTopology.quarterTurn;
 
       // Act
-      final rotated = topology.rotate(ell, turn);
+      final rotated = topology.rotate(ShapeMother.ell(), turn);
 
       // Assert: (x, y) → (−y, x) gives {(0,0), (−1,0), (−1,1)}, then the first
       // cell in reading order, (−1, 0), moves to the origin.
@@ -102,18 +102,18 @@ void main() {
       const turn = FakeTopology.quarterTurn;
 
       // Act
-      var shape = ell;
+      var shape = ShapeMother.ell();
       for (var i = 0; i < 4; i++) {
         shape = topology.rotate(shape, turn);
       }
 
       // Assert
-      expect(shape, ell);
+      expect(shape, ShapeMother.ell());
     });
 
     test('should_find_four_orientations_when_shape_is_an_ell', () {
       // Arrange
-      final shape = ell;
+      final shape = ShapeMother.ell();
 
       // Act
       final orientations = topology.orientations(shape);
@@ -125,7 +125,7 @@ void main() {
 
     test('should_find_two_orientations_when_shape_is_a_straight_line', () {
       // Arrange
-      final line = Shape.fromCells(const [FakeCoord(0, 0), FakeCoord(1, 0)]);
+      final line = ShapeMother.domino();
 
       // Act
       final orientations = topology.orientations(line);
@@ -136,12 +136,7 @@ void main() {
 
     test('should_find_one_orientation_when_every_rotation_looks_the_same', () {
       // Arrange
-      final block = Shape.fromCells(const [
-        FakeCoord(0, 0),
-        FakeCoord(1, 0),
-        FakeCoord(0, 1),
-        FakeCoord(1, 1),
-      ]);
+      final block = ShapeMother.block();
 
       // Act
       final orientations = topology.orientations(block);
@@ -154,17 +149,13 @@ void main() {
       'should_start_with_the_normalized_shape_when_listing_orientations',
       () {
         // Arrange
-        final shifted = Shape.fromCells(const [
-          FakeCoord(7, 7),
-          FakeCoord(7, 8),
-          FakeCoord(8, 8),
-        ]);
+        final shifted = ShapeMother.ell(dx: 7, dy: 7);
 
         // Act
         final orientations = topology.orientations(shifted);
 
         // Assert
-        expect(orientations.first, ell);
+        expect(orientations.first, ShapeMother.ell());
       },
     );
   });
@@ -203,7 +194,7 @@ void main() {
 
     test('should_use_the_second_basic_rotation_when_turning_half_a_circle', () {
       // Arrange: (x, y) → (−x, −y), then normalized.
-      final shape = ell;
+      final shape = ShapeMother.ell();
 
       // Act
       final turned = checkered.rotate(shape, FakeCheckeredTopology.halfTurn);
@@ -218,7 +209,7 @@ void main() {
   });
 
   group('RN-COM-13', () {
-    final cells = topology.cellsOf(ShapeSpec('rectangle', const [4, 1]));
+    final cells = topology.cellsOf(BoardMother.spec(width: 4));
 
     test('should_follow_the_direction_until_the_border_when_casting_a_ray', () {
       // Arrange
@@ -249,7 +240,7 @@ void main() {
       const anchor = FakeCoord(3, 2);
 
       // Act
-      final placed = topology.place(ell, anchor);
+      final placed = topology.place(ShapeMother.ell(), anchor);
 
       // Assert
       expect(placed, {
@@ -261,17 +252,13 @@ void main() {
 
     test('should_place_the_same_cells_when_the_shape_is_not_normalized', () {
       // Arrange
-      final shifted = Shape.fromCells(const [
-        FakeCoord(5, 5),
-        FakeCoord(5, 6),
-        FakeCoord(6, 6),
-      ]);
+      final shifted = ShapeMother.ell(dx: 5, dy: 5);
 
       // Act
       final placed = topology.place(shifted, const FakeCoord(3, 2));
 
       // Assert
-      expect(placed, topology.place(ell, const FakeCoord(3, 2)));
+      expect(placed, topology.place(ShapeMother.ell(), const FakeCoord(3, 2)));
     });
 
     test(
@@ -300,7 +287,7 @@ void main() {
       const anchor = FakeCoord(-1, -1);
 
       // Act
-      final placed = topology.place(ell, anchor);
+      final placed = topology.place(ShapeMother.ell(), anchor);
 
       // Assert
       expect(placed, {
@@ -312,7 +299,7 @@ void main() {
 
     test('should_refuse_changes_when_editing_the_placed_cells', () {
       // Arrange
-      final placed = topology.place(ell, const FakeCoord(0, 0))!;
+      final placed = topology.place(ShapeMother.ell(), const FakeCoord(0, 0))!;
 
       // Act
       void act() => placed.add(const FakeCoord(9, 9));
@@ -326,7 +313,7 @@ void main() {
       const checkered = FakeCheckeredTopology();
 
       // Act
-      final placed = checkered.place(ell, const FakeCoord(1, 0));
+      final placed = checkered.place(ShapeMother.ell(), const FakeCoord(1, 0));
 
       // Assert
       expect(placed, isNull);
@@ -360,7 +347,7 @@ void main() {
     test('should_build_a_typed_board_when_visiting_a_stored_topology', () {
       // Arrange
       const GridTopology<Coord> stored = FakeTopology();
-      final spec = ShapeSpec('rectangle', const [2, 2]);
+      final spec = BoardMother.spec(width: 2, height: 2);
 
       // Act
       final board = stored.accept(_EmptyBoardVisitor(spec));

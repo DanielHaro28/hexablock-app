@@ -5,6 +5,7 @@ import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
+import 'component_keys.dart';
 import 'hexa_icon.dart';
 import 'hexa_menu.dart';
 import 'hexa_tappable.dart';
@@ -100,10 +101,15 @@ class HexaVariantCard extends StatelessWidget {
           excludeFromSemantics: true,
         ),
         const SizedBox(height: HexaSpacing.s8),
-        Text(title, style: HexaTypography.subtitle),
+        Text(
+          title,
+          key: ComponentKeys.cardTitle,
+          style: HexaTypography.subtitle,
+        ),
         const SizedBox(height: HexaSpacing.s8),
         Text(
           description,
+          key: ComponentKeys.cardDescription,
           style: HexaTypography.note.copyWith(color: colors.inkSoft),
         ),
       ],
@@ -111,6 +117,7 @@ class HexaVariantCard extends StatelessWidget {
     final bottom = switch (footer) {
       null => null,
       final HexaCardMeta meta => Row(
+        key: ComponentKeys.cardFooter,
         children: [
           if (meta.icon case final icon?) ...[
             HexaIcon(icon, size: _footerIconSize, color: colors.ink),
@@ -120,6 +127,7 @@ class HexaVariantCard extends StatelessWidget {
         ],
       ),
       final HexaCardNew badge => Align(
+        key: ComponentKeys.cardFooter,
         alignment: AlignmentDirectional.centerStart,
         child: Container(
           constraints: const BoxConstraints(minHeight: HexaSizes.badge),
@@ -143,21 +151,19 @@ class HexaVariantCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
         child: Padding(
           padding: const EdgeInsets.all(HexaSpacing.s16),
-          child: LayoutBuilder(
-            builder: (context, constraints) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: constraints.hasBoundedHeight
-                  ? MainAxisSize.max
-                  : MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                top,
-                if (bottom != null) ...[
-                  const SizedBox(height: HexaSpacing.s8),
-                  bottom,
-                ],
+          // As tall as its content, never under [minHeight]; a taller parent,
+          // such as a row of the grid, still pushes the footer to the bottom.
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              top,
+              if (bottom != null) ...[
+                const SizedBox(height: HexaSpacing.s8),
+                bottom,
               ],
-            ),
+            ],
           ),
         ),
       ),

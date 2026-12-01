@@ -1,29 +1,33 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexablock_app/frameworks/platform/system_clock.dart';
 
+import '../../support/platform_test_api.dart';
+
+/// `SystemClock` is the clock of the device: a monotonic time that never
+/// goes back (RN-COM-52) and the date in UTC (D-46, ARQ-04 §2).
 void main() {
   group('RN-COM-52', () {
-    test('should_never_go_back_when_read_twice', () {
+    test('should_never_go_back_when_read_twice', () async {
       // Arrange
-      final clock = SystemClock();
+      final platform = PlatformTestApi();
 
       // Act
-      final first = clock.nowMillis();
-      final second = clock.nowMillis();
+      await platform.whenTheClockIsReadTwice();
 
       // Assert
-      expect(second, greaterThanOrEqualTo(first));
+      platform.thenTheSecondReadingIsNotEarlier();
     });
+  });
 
-    test('should_give_the_date_in_utc_when_asked_for_now', () {
+  group('D-46', () {
+    test('should_give_the_date_in_utc_when_asked_for_now', () async {
       // Arrange
-      final clock = SystemClock();
+      final platform = PlatformTestApi();
 
       // Act
-      final now = clock.now();
+      await platform.whenTheDateIsRead();
 
       // Assert
-      expect(now.isUtc, isTrue);
+      platform.thenTheDateIsInUtc();
     });
   });
 }

@@ -1,102 +1,120 @@
-import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
 void main() {
-  const game = GameKey('fake-game', 'fake-shape');
-  const otherShape = GameKey('fake-game', 'other-shape');
-  const profile = ProfileId.guest;
-  final earlier = DateTime.utc(2026, 11, 20, 9);
+  final earlier = ProgressMother.earlier;
+  final now = ProgressMother.now;
 
-  /// The use case over [progress], dated by [clock].
-  SaveProgressUseCase useCaseOf(
-    FakeProgressRepository progress, [
-    FakeClock? clock,
-  ]) => SaveProgressUseCase(progress, clock ?? FakeClock(), profile);
+  group('D-158', () {
+    test(
+      'should_not_lose_a_better_record_saved_meanwhile_when_a_result_arrives',
+      () async {
+        // Arrange: outside one unit, both would read 80 and 90 would win
+        final progress = ProgressTestApi().givenTheGuestHas(
+          ProgressMother.record(score: 80),
+        );
+
+        // Act: neither waits for the other
+        await progress.whenTwoScoresAreSavedAtOnce(100, 90);
+
+        // Assert
+        progress.thenTheActiveProfileHas(
+          ProgressMother.record(score: 100, at: now),
+        );
+      },
+    );
+
+    test(
+      'should_keep_the_best_record_when_two_results_are_saved_at_once',
+      () async {
+        // Arrange: one use case for both, as the app shares its repository
+        final progress = ProgressTestApi();
+
+        // Act: neither waits for the other
+        await progress.whenTwoScoresAreSavedAtOnce(100, 50);
+
+        // Assert
+        progress.thenTheActiveProfileHas(
+          ProgressMother.record(score: 100, at: now),
+        );
+      },
+    );
+  });
 
   group('RN-HL-71', () {
     test(
       'should_save_the_score_as_the_record_when_it_beats_the_record',
       () async {
         // Arrange
-        final progress = FakeProgressRepository({
-          (profile, game): HighScoreProgress(100, earlier),
-        });
-        final clock = FakeClock();
+        final progress = ProgressTestApi().givenTheGuestHas(
+          ProgressMother.record(score: 100),
+        );
 
         // Act
-        final kept = await useCaseOf(
-          progress,
-          clock,
-        ).execute(const GameResult(game, 101));
+        await progress.whenAScoreIsSaved(101);
 
         // Assert
-        final record = HighScoreProgress(101, clock.now());
-        expect(kept, record);
-        expect(progress.savedAt(profile, game), record);
+        progress.thenTheNewRecordIs(101);
       },
     );
 
     test('should_keep_the_record_when_the_score_equals_it', () async {
       // Arrange
-      final record = HighScoreProgress(100, earlier);
-      final progress = FakeProgressRepository({(profile, game): record});
+      final record = ProgressMother.record(score: 100);
+      final progress = ProgressTestApi().givenTheGuestHas(record);
 
       // Act
-      final kept = await useCaseOf(progress)
-          .execute(const GameResult(game, 100));
+      await progress.whenAScoreIsSaved(100);
 
       // Assert
-      expect(kept, record);
-      expect(progress.saves, 0);
+      progress
+        ..thenTheKeptProgressIs(record)
+        ..thenTheActiveProfileHas(record);
     });
 
     test('should_keep_the_record_when_the_score_is_lower', () async {
       // Arrange
-      final record = HighScoreProgress(100, earlier);
-      final progress = FakeProgressRepository({(profile, game): record});
+      final record = ProgressMother.record(score: 100);
+      final progress = ProgressTestApi().givenTheGuestHas(record);
 
       // Act
-      final kept = await useCaseOf(progress)
-          .execute(const GameResult(game, 40));
+      await progress.whenAScoreIsSaved(40);
 
       // Assert
-      expect(kept, record);
-      expect(progress.saves, 0);
+      progress
+        ..thenTheKeptProgressIs(record)
+        ..thenTheActiveProfileHas(record);
     });
 
     test(
       'should_save_the_first_score_as_the_record_when_there_is_none',
       () async {
         // Arrange
-        final progress = FakeProgressRepository();
-        final clock = FakeClock();
+        final progress = ProgressTestApi();
 
         // Act
-        final kept = await useCaseOf(
-          progress,
-          clock,
-        ).execute(const GameResult(game, 0));
+        await progress.whenAScoreIsSaved(0);
 
         // Assert
-        expect(kept, HighScoreProgress(0, clock.now()));
-        expect(progress.saves, 1);
+        progress.thenTheNewRecordIs(0);
       },
     );
 
     test('should_date_the_record_with_the_clock_when_it_is_saved', () async {
       // Arrange
-      final progress = FakeProgressRepository();
-      final clock = FakeClock(startDate: DateTime.utc(2026, 11, 24, 18, 30))
-        ..advance(const Duration(seconds: 5));
+      final progress = ProgressTestApi()
+          .givenTheTimeIs(DateTime.utc(2026, 11, 24, 18, 30))
+          .givenTimePasses(const Duration(seconds: 5));
 
       // Act
-      await useCaseOf(progress, clock).execute(const GameResult(game, 10));
+      await progress.whenAScoreIsSaved(10);
 
       // Assert
-      expect(
-        progress.savedAt(profile, game),
-        HighScoreProgress(10, DateTime.utc(2026, 11, 24, 18, 30, 5)),
+      progress.thenTheActiveProfileHas(
+        ProgressMother.record(
+          score: 10,
+          at: DateTime.utc(2026, 11, 24, 18, 30, 5),
+        ),
       );
     });
   });
@@ -106,23 +124,251 @@ void main() {
       'should_keep_each_cell_shape_apart_when_another_one_has_a_record',
       () async {
         // Arrange
-        final progress = FakeProgressRepository({
-          (profile, otherShape): HighScoreProgress(500, earlier),
-        });
-        final clock = FakeClock();
+        final otherShape = ProgressMother.record(score: 500);
+        final progress = ProgressTestApi().givenTheGuestHasOnAnotherShape(
+          otherShape,
+        );
 
         // Act
-        final kept = await useCaseOf(
-          progress,
-          clock,
-        ).execute(const GameResult(game, 20));
+        await progress.whenAScoreIsSaved(20);
 
         // Assert
-        expect(kept, HighScoreProgress(20, clock.now()));
-        expect(
-          progress.savedAt(profile, otherShape),
-          HighScoreProgress(500, earlier),
+        progress
+          ..thenTheNewRecordIs(20)
+          ..thenTheGuestStillHasOnAnotherShape(otherShape);
+      },
+    );
+
+    test(
+      'should_save_under_active_profile_when_an_account_is_active',
+      () async {
+        // Arrange
+        final guestRecord = ProgressMother.record(score: 500);
+        final progress = ProgressTestApi()
+            .givenTheGuestHas(guestRecord)
+            .givenAnActiveAccount();
+
+        // Act
+        await progress.whenAScoreIsSaved(120);
+
+        // Assert
+        progress
+          ..thenTheNewRecordIs(120)
+          ..thenTheGuestStillHas(guestRecord);
+      },
+    );
+  });
+
+  group('RN-COM-83', () {
+    test('should_save_first_level_attempt_when_there_is_none', () async {
+      // Arrange
+      final progress = ProgressTestApi();
+
+      // Act
+      await progress.whenALevelIsCompleted(
+        'lvl-001',
+        moves: 4,
+        stars: 2,
+        timeMs: 30000,
+      );
+
+      // Assert
+      final expected = ProgressMother.levels({
+        'lvl-001': ProgressMother.attempt(
+          moves: 4,
+          stars: 2,
+          timeMs: 30000,
+          at: now,
+        ),
+      });
+      progress
+        ..thenTheKeptProgressIs(expected)
+        ..thenTheActiveProfileHas(expected);
+    });
+
+    test(
+      'should_preserve_other_levels_when_completing_another_level',
+      () async {
+        // Arrange
+        final first = ProgressMother.attempt(moves: 3, stars: 3, timeMs: 28000);
+        final progress = ProgressTestApi().givenTheGuestHas(
+          ProgressMother.levels({'lvl-001': first}),
         );
+
+        // Act
+        await progress.whenALevelIsCompleted('lvl-002', moves: 5, score: 210);
+
+        // Assert
+        final expected = ProgressMother.levels({
+          'lvl-001': first,
+          'lvl-002': ProgressMother.attempt(moves: 5, score: 210, at: now),
+        });
+        progress
+          ..thenTheKeptProgressIs(expected)
+          ..thenTheActiveProfileHas(expected);
+      },
+    );
+
+    test('should_replace_level_attempt_when_new_attempt_is_better', () async {
+      // Arrange
+      final progress = ProgressTestApi().givenTheGuestHas(
+        ProgressMother.levels({
+          'lvl-001': ProgressMother.attempt(moves: 4, stars: 2, timeMs: 30000),
+        }),
+      );
+
+      // Act
+      await progress.whenALevelIsCompleted(
+        'lvl-001',
+        moves: 3,
+        stars: 3,
+        timeMs: 38000,
+      );
+
+      // Assert
+      final expected = ProgressMother.levels({
+        'lvl-001': ProgressMother.attempt(
+          moves: 3,
+          stars: 3,
+          timeMs: 38000,
+          at: now,
+        ),
+      });
+      progress
+        ..thenTheKeptProgressIs(expected)
+        ..thenTheActiveProfileHas(expected);
+    });
+
+    test(
+      'should_keep_existing_level_attempt_when_new_attempt_is_worse',
+      () async {
+        // Arrange
+        final existing = ProgressMother.levels({
+          'lvl-001': ProgressMother.attempt(moves: 3, stars: 3, timeMs: 28000),
+        });
+        final progress = ProgressTestApi().givenTheGuestHas(existing);
+
+        // Act
+        await progress.whenALevelIsCompleted(
+          'lvl-001',
+          moves: 5,
+          stars: 2,
+          timeMs: 15000,
+        );
+
+        // Assert
+        progress
+          ..thenTheKeptProgressIs(existing)
+          ..thenTheActiveProfileHas(existing);
+      },
+    );
+
+    test(
+      'should_keep_existing_level_attempt_when_tied_and_achieved_later',
+      () async {
+        // Arrange
+        final existing = ProgressMother.levels({
+          'lvl-001': ProgressMother.attempt(moves: 3, stars: 3, timeMs: 28000),
+        });
+        final progress = ProgressTestApi()
+            .givenTheGuestHas(existing)
+            .givenTheTimeIs(earlier.add(const Duration(minutes: 5)));
+
+        // Act
+        await progress.whenALevelIsCompleted(
+          'lvl-001',
+          moves: 3,
+          stars: 3,
+          timeMs: 28000,
+        );
+
+        // Assert
+        progress
+          ..thenTheKeptProgressIs(existing)
+          ..thenTheActiveProfileHas(existing);
+      },
+    );
+
+    test('should_keep_existing_level_attempt_when_tied_and_achieved_at_the_same_time', () async {
+      // Arrange
+      final existing = ProgressMother.levels({
+        'lvl-001': ProgressMother.attempt(moves: 3, stars: 3, timeMs: 28000),
+      });
+      final progress = ProgressTestApi()
+          .givenTheGuestHas(existing)
+          .givenTheTimeIs(earlier);
+
+      // Act
+      await progress.whenALevelIsCompleted(
+        'lvl-001',
+        moves: 3,
+        stars: 3,
+        timeMs: 28000,
+      );
+
+      // Assert: the new attempt equals the saved one, so rewriting it would
+      // not show today. When API-03 adds the sync outbox, check here that
+      // nothing was queued.
+      progress
+        ..thenTheKeptProgressIs(existing)
+        ..thenTheActiveProfileHas(existing);
+    });
+
+    test(
+      'should_replace_level_attempt_when_tied_and_achieved_earlier',
+      () async {
+        // Arrange
+        final progress = ProgressTestApi()
+            .givenTheGuestHas(
+              ProgressMother.levels({
+                'lvl-001': ProgressMother.attempt(
+                  moves: 3,
+                  stars: 3,
+                  timeMs: 28000,
+                  at: earlier.add(const Duration(minutes: 5)),
+                ),
+              }),
+            )
+            .givenTheTimeIs(earlier);
+
+        // Act
+        await progress.whenALevelIsCompleted(
+          'lvl-001',
+          moves: 3,
+          stars: 3,
+          timeMs: 28000,
+        );
+
+        // Assert
+        final expected = ProgressMother.levels({
+          'lvl-001': ProgressMother.attempt(
+            moves: 3,
+            stars: 3,
+            timeMs: 28000,
+            at: earlier,
+          ),
+        });
+        progress
+          ..thenTheKeptProgressIs(expected)
+          ..thenTheActiveProfileHas(expected);
+      },
+    );
+
+    test(
+      'should_throw_state_error_when_result_shape_mismatches_saved_progress',
+      () async {
+        // Arrange
+        final record = ProgressMother.record(score: 100);
+        final progress = ProgressTestApi().givenTheGuestHas(record);
+
+        // Act
+        await progress.whenALevelIsCompleted('lvl-001', moves: 3);
+
+        // Assert
+        progress
+          ..thenSavingFailsBecauseTheProgressHasAnotherShape()
+          ..thenTheActiveProfileHas(record)
+          ..thenTheUnitOfWorkIsUndone();
       },
     );
   });

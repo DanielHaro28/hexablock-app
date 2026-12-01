@@ -121,6 +121,93 @@ void main() {
     );
   });
 
+  group('RN-COM-73', () {
+    test(
+      'should_lock_every_level_but_the_first_when_the_player_is_new',
+      () async {
+        // Arrange
+        final levels = LevelsTestApi().givenTheBundledLevels([
+          LevelMother.level(id: 'lvl-001', order: 1),
+          LevelMother.level(id: 'lvl-002', order: 2),
+          LevelMother.level(id: 'lvl-003', order: 3),
+        ]);
+
+        // Act
+        await levels.whenTheLevelsAreLoaded();
+
+        // Assert
+        levels
+          ..thenTheStatusOf('lvl-001', LevelStatus.available)
+          ..thenTheStatusOf('lvl-002', LevelStatus.locked)
+          ..thenTheStatusOf('lvl-003', LevelStatus.locked);
+      },
+    );
+
+    test('should_unlock_the_next_level_when_level_n_is_completed', () async {
+      // Arrange
+      final levels = LevelsTestApi()
+          .givenTheBundledLevels([
+            LevelMother.level(id: 'lvl-001', order: 1),
+            LevelMother.level(id: 'lvl-002', order: 2),
+            LevelMother.level(id: 'lvl-003', order: 3),
+          ])
+          .givenTheActiveProfileCompleted({'lvl-001'});
+
+      // Act
+      await levels.whenTheLevelsAreLoaded();
+
+      // Assert
+      levels
+        ..thenTheStatusOf('lvl-001', LevelStatus.completed)
+        ..thenTheStatusOf('lvl-002', LevelStatus.available)
+        ..thenTheStatusOf('lvl-003', LevelStatus.locked);
+    });
+
+    test(
+      'should_unlock_the_first_level_by_order_when_the_ids_disagree',
+      () async {
+        // Arrange: the order decides, not the id or the file order.
+        final levels = LevelsTestApi().givenTheBundledLevels([
+          LevelMother.level(id: 'lvl-001', order: 2),
+          LevelMother.level(id: 'lvl-002', order: 1),
+        ]);
+
+        // Act
+        await levels.whenTheLevelsAreLoaded();
+
+        // Assert
+        levels
+          ..thenTheStatusOf('lvl-002', LevelStatus.available)
+          ..thenTheStatusOf('lvl-001', LevelStatus.locked);
+      },
+    );
+
+    test(
+      'should_never_lock_a_completed_level_when_the_one_before_is_new',
+      () async {
+        // Arrange: a new level appeared before one already completed.
+        final levels = LevelsTestApi()
+            .givenTheBundledLevels([
+              LevelMother.level(id: 'lvl-001', order: 1),
+              LevelMother.level(id: 'lvl-003', order: 3),
+              LevelMother.level(id: 'lvl-004', order: 4),
+            ])
+            .givenTheDownloadedLevels([
+              LevelMother.level(id: 'lvl-002', order: 2),
+            ])
+            .givenTheActiveProfileCompleted({'lvl-003'});
+
+        // Act
+        await levels.whenTheLevelsAreLoaded();
+
+        // Assert
+        levels
+          ..thenTheStatusOf('lvl-003', LevelStatus.completed)
+          ..thenTheStatusOf('lvl-004', LevelStatus.available);
+      },
+    );
+  });
+
   group('RN-COM-74', () {
     test('should_stay_completed_when_the_level_has_a_new_version', () async {
       // Arrange: completed on version 1, the device now has version 2.

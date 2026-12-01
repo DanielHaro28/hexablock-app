@@ -46,3 +46,4 @@ flutter:
   generate: true
   assets:
     - assets/config/
+    - assets/levels/hexa-sort/

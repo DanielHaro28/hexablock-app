@@ -151,8 +151,8 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HS-1 | RN-HEXA-SORT | Transferencia simple | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-2 | RN-HEXA-SORT | Empate → pila colocada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-3 | RN-HEXA-SORT | Cascada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
-| E-HS-4 | RN-HEXA-SORT | Meta, 104 puntos | Dominio || `hexa_variants/test/hexa_sort/hexa_sort_goal_test.dart` |
-| E-HS-5 | RN-HEXA-SORT | Meta antes de procesar todos los orígenes | Dominio || `hexa_variants/test/hexa_sort/hexa_sort_goal_test.dart` |
+| E-HS-4 | RN-HEXA-SORT | Meta, 104 puntos | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_goal_test.dart` |
+| E-HS-5 | RN-HEXA-SORT | Meta antes de procesar todos los orígenes | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_goal_test.dart` |
 | E-HS-6 | RN-HEXA-SORT | Celda ocupada | Dominio y widget | `hexa_variants/test/hexa_sort/hexa_sort_place_test.dart`; al tocar la celda: `app/test/frameworks/ui/hexa_sort_game_test.dart` |
 | E-HS-8 | RN-HEXA-SORT | Empate entre vecinas → orden horario | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-7 | RN-HEXA-SORT | Victoria y derrota | Dominio | |

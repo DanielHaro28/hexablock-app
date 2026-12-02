@@ -265,9 +265,69 @@ void main() {
         ..thenTheTrayOffers(_of('BBYY'));
     });
   });
+
+  group('RN-HS-50', () {
+    testWidgets(
+      'should_remove_the_block_after_its_last_tile_when_it_reaches_10',
+      (tester) async {
+        // Arrange: sort-hex-007 offers GGGYYY first; on (1,-1) its YYY go
+        // to the 7 yellows of (2,-2), the 10 leave the board and the green
+        // left on (2,-2) joins (1,-1) (RN-HS-51).
+        final app = await HexaSortScreenDriver(tester)
+            .givenALevelDownloadedAfterTheAppStarted(_sevenYellows())
+            .givenTheLevelIsOpen('sort-hex-901');
+
+        // Act
+        await app.whenThePlayerTapsAndWatchesTheCascade(const HexCoord(1, -1));
+
+        // Assert
+        app.thenTheBoardShowedInOrder([
+          _goalFrame(null, 'GYYYYYYY'),
+          _goalFrame('GGGYYY', 'GYYYYYYY'),
+          _goalFrame('GGGYY', 'GYYYYYYYY'),
+          _goalFrame('GGGY', 'GYYYYYYYYY'),
+          _goalFrame('GGG', 'GYYYYYYYYYY'),
+          _goalFrame('GGG', 'G'),
+          _goalFrame('GGGG', null),
+        ]);
+      },
+    );
+
+    testWidgets('should_count_the_goal_when_the_block_leaves_the_board', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(_sevenYellows())
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert
+      app.thenTheGoalsRead('Metas 1/8');
+    });
+  });
 }
 
 ColorStack _of(String tiles) => ColorStackMother.of(tiles);
+
+/// sort-hex-007 as `sort-hex-901`, with a green under seven yellows on
+/// (2,-2) instead of its two initial stacks.
+Map<String, Object?> _sevenYellows() =>
+    LevelJsonMother.sortHex007WithVariant('initialStacks', [
+      {
+        'cell': [2, -2],
+        'stack': ['green', for (var i = 0; i < 7; i++) 'yellow'],
+      },
+    ])..['id'] = 'sort-hex-901';
+
+/// What (1,-1) and (2,-2) of [_sevenYellows] hold, `null` if empty.
+Map<HexCoord, ColorStack?> _goalFrame(String? placed, String? yellows) => {
+  const HexCoord(1, -1): placed == null ? null : _of(placed),
+  const HexCoord(2, -2): yellows == null ? null : _of(yellows),
+};
 
 /// What (0,-1), (1,-1) and (-1,-1) of sort-hex-007 hold, `null` if empty.
 Map<HexCoord, ColorStack?> _frame(String? placed, String yellow, String blue) =>

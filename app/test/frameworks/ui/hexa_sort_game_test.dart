@@ -206,6 +206,23 @@ void main() {
       },
     );
 
+    testWidgets('should_show_the_placed_stack_at_once_when_no_block_moves', (
+      tester,
+    ) async {
+      // Arrange: sort-any-001 offers BR first, on an empty board.
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLevelIsOpen('sort-any-001');
+
+      // Act
+      await app.whenThePlayerTapsAndWatchesTheCascade(const HexCoord(0, 0));
+
+      // Assert
+      app.thenTheBoardShowedInOrder([
+        {const HexCoord(0, 0): null},
+        {const HexCoord(0, 0): _of('BR')},
+      ]);
+    });
+
     testWidgets('should_show_each_transfer_in_order_when_the_cascade_has_two', (
       tester,
     ) async {

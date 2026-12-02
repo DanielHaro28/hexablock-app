@@ -12,6 +12,7 @@ import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart';
+import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
@@ -197,10 +198,11 @@ final class HexaSortScreenDriver {
   /// Pumps one short frame at a time until the screen stops drawing, and
   /// keeps every board it draws.
   Future<void> _watchTheBoard() async {
+    var frames = 0;
     do {
       await _tester.pump(_aFrame);
       _drawn.add(_board);
-    } while (_tester.binding.hasScheduledFrame);
+    } while (_tester.binding.hasScheduledFrame && ++frames < _maxFrames);
   }
 
   static bool _sameFrame(
@@ -209,7 +211,11 @@ final class HexaSortScreenDriver {
   ) => one.keys.every((cell) => one[cell] == other[cell]);
 
   /// Shorter than any step of an animation, so the driver sees each one.
-  static const _aFrame = Duration(milliseconds: 10);
+  static final _aFrame = AppMotion.tileInterval ~/ 4;
+
+  /// More than any cascade needs, so a screen that never stops drawing
+  /// fails the test instead of hanging it.
+  static const _maxFrames = 2000;
 
   Board<HexCoord, ColorStack> get _board =>
       _tester.widget<_Board>(find.byKey(GamePageKeys.board)).board;

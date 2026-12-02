@@ -35,11 +35,12 @@ typedef AnimatedBoardBuilder<C extends Coord, TCell extends Object> =
 /// Plays the [frames] of each new move, one after the other, and then
 /// draws the [board] of the game (D-190, ARQ-02 §6).
 ///
-/// A move is new when its [events] are a new list: the game screen state
-/// keeps the same list until the next move, so drawing the screen again,
-/// for a preview or a record, does not play the move again. While the
-/// frames play, [builder] gets `playing: true`, so the screen ignores the
-/// taps on the board until the animation ends.
+/// A move is new when its [events] are a new list with [frames] to play.
+/// The game screen state also changes with no move (a preview, a saved
+/// record), with no events: that does not cut the animation short, unless
+/// the [board] changed too (a new game), which ends it. While the frames
+/// play, [builder] gets `playing: true`, so the screen ignores the taps on
+/// the cells until the animation ends.
 final class MoveAnimation<C extends Coord, TCell extends Object>
     extends StatefulWidget {
   /// The animation of the move of [events], drawn by [builder].
@@ -77,6 +78,9 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
 
   List<BoardFrame<C, TCell>> _frames = const [];
 
+  /// How long all the frames of the move last.
+  Duration _length = Duration.zero;
+
   /// The index of the frame shown now, or `null` once the move is over.
   int? _shown;
 
@@ -89,7 +93,10 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   @override
   void didUpdateWidget(MoveAnimation<C, TCell> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.events, widget.events)) _play(widget.frames);
+    if (identical(oldWidget.events, widget.events)) return;
+    if (widget.frames.isNotEmpty || oldWidget.board != widget.board) {
+      _play(widget.frames);
+    }
   }
 
   @override
@@ -99,24 +106,21 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   }
 
   void _play(List<BoardFrame<C, TCell>> frames) {
-    final length = frames.fold(
-      Duration.zero,
-      (sum, frame) => sum + frame.duration,
-    );
+    _length = frames.fold(Duration.zero, (sum, frame) => sum + frame.duration);
     _frames = frames;
-    if (length == Duration.zero) {
+    if (_length == Duration.zero) {
       _clock.stop();
       _shown = null;
       return;
     }
     _shown = 0;
     _clock
-      ..duration = length
+      ..duration = _length
       ..forward(from: 0);
   }
 
   void _showFrameOfNow() {
-    final now = _clock.duration! * _clock.value;
+    final now = _length * _clock.value;
     var end = Duration.zero;
     for (var index = 0; index < _frames.length; index++) {
       end += _frames[index].duration;

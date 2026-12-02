@@ -30,15 +30,12 @@ abstract final class SortTransferFrames {
     }
     final frames = [BoardFrame(board, AppMotion.place)];
     for (final transfer in transfers) {
-      final origin = board.cell(transfer.origin)!.tiles;
-      final destination = board.cell(transfer.destination)!.tiles;
+      final origin = board.cell(transfer.origin)?.tiles ?? const [];
+      final destination = board.cell(transfer.destination);
       for (var moved = 1; moved <= transfer.count; moved++) {
         board = board.withCells({
           transfer.origin: _stack(origin.take(origin.length - moved)),
-          transfer.destination: _stack([
-            ...destination,
-            for (var tile = 0; tile < moved; tile++) transfer.color,
-          ]),
+          transfer.destination: _withBlock(destination, transfer.color, moved),
         });
         frames.add(
           BoardFrame(
@@ -66,15 +63,21 @@ abstract final class SortTransferFrames {
         destination.skip(below).any((tile) => tile != transfer.color)) {
       return null;
     }
-    final origin = board.cell(transfer.origin)?.tiles ?? const <TileColor>[];
     return board.withCells({
       transfer.destination: _stack(destination.take(below)),
-      transfer.origin: _stack([
-        ...origin,
-        for (var tile = 0; tile < transfer.count; tile++) transfer.color,
-      ]),
+      transfer.origin: _withBlock(
+        board.cell(transfer.origin),
+        transfer.color,
+        transfer.count,
+      ),
     });
   }
+
+  /// [stack] with [count] tiles of [color] on top, or only those tiles if
+  /// the cell was empty.
+  static ColorStack _withBlock(ColorStack? stack, TileColor color, int count) =>
+      stack?.withBlockOnTop(color, count) ??
+      ColorStack(List.filled(count, color));
 
   static ColorStack? _stack(Iterable<TileColor> tiles) =>
       tiles.isEmpty ? null : ColorStack(tiles);

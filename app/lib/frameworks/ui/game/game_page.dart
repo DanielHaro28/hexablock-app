@@ -47,7 +47,9 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// pieces onto the board also gives [previewOf] and [boardDecoratorOf]
 /// (HL-02); one that plays by tapping a cell gives [onCellTap] (HS-02).
 /// A variant that animates the steps of a move gives [framesOf]: the board
-/// plays them in order and ignores the taps until they end (HS-03, D-190).
+/// plays them in order and ignores the taps on its cells until they end
+/// (HS-03, D-190). A variant that drags pieces and animates its moves
+/// would also have to stop the drags meanwhile.
 ///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with

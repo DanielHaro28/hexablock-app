@@ -19,7 +19,6 @@ E-HS-2
 E-HS-3
 E-HS-4
 E-HS-5
-E-HS-6
 E-HS-7
 E-HS-8
 E-SQR-1

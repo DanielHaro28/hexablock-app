@@ -171,7 +171,7 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
 
 | Componente | Responsabilidad |
 |---|---|
-| `GameCubit<C, TCell, TMove, TState>` | Uno para las 4 variantes. Recibe el `Either<AppFailure, MoveResult>` de `ApplyMoveUseCase`, convierte los eventos en animaciones y expone un estado de pantalla. Muestra deshacer solo si `session.undo != null` (D-33). Mientras se arrastra una pieza, `preview(move)` pide a `CheckMoveUseCase` si se jugaría y deja en `GameReady` un `MovePreview`; `clearPreview()` y jugar el movimiento la quitan, y una respuesta adelantada por otra llamada se descarta (D-138) |
+| `GameCubit<C, TCell, TMove, TState>` | Uno para las 4 variantes. Recibe el `Either<AppFailure, MoveResult>` de `ApplyMoveUseCase` y expone un estado de pantalla con los eventos del último movimiento, en orden; la pantalla los anima: la variante los convierte en cuadros del tablero (`framesOf`) y `MoveAnimation` los muestra uno tras otro, sin aceptar toques mientras tanto (D-190). Muestra deshacer solo si `session.undo != null` (D-33). Mientras se arrastra una pieza, `preview(move)` pide a `CheckMoveUseCase` si se jugaría y deja en `GameReady` un `MovePreview`; `clearPreview()` y jugar el movimiento la quitan, y una respuesta adelantada por otra llamada se descarta (D-138) |
 | `HomeCubit`, `LevelSelectCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit` | Una por tipo de pantalla |
 | `IGameStateCodec<TState>` (uno por variante: `LinesStateCodec`, …) | Serializa y deserializa el estado inmutable para la partida guardada (D-37). Es un puerto de la capa 2 que implementa cada variante en la capa 3 |
 | Mappers | Dominio ↔ DTO de la API (con los ejemplos de `docs/contracts/`, D-23) y dominio ↔ filas de Drift |

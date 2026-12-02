@@ -22,11 +22,7 @@ abstract final class SortTransferFrames {
     SortState<C> state,
     List<GameEvent<C>> events,
   ) {
-    final steps = [
-      for (final event in events.whereType<SortEvent<C>>())
-        if (event is StackTransferred<C> || event is GoalCompleted<C>) event,
-    ];
-    if (steps.isEmpty) return const [];
+    final steps = events.whereType<SortEvent<C>>().toList();
     var board = state.board;
     for (final step in steps.reversed) {
       final before = switch (step) {
@@ -45,6 +41,7 @@ abstract final class SortTransferFrames {
         StackPlaced<C>() || StackOffered<C>() => const [],
       });
     }
+    if (frames.length == 1) return const [];
     return frames;
   }
 
@@ -94,7 +91,8 @@ abstract final class SortTransferFrames {
     final destination =
         board.cell(transfer.destination)?.tiles ?? const <TileColor>[];
     final below = destination.length - transfer.count;
-    if (below <= 0 ||
+    if (transfer.count <= 0 ||
+        below <= 0 ||
         destination.skip(below).any((tile) => tile != transfer.color)) {
       return null;
     }
@@ -108,13 +106,19 @@ abstract final class SortTransferFrames {
     });
   }
 
-  /// [board] as it was before [goal]: its block back on its cell.
-  static Board<C, ColorStack> _beforeGoal<C extends Coord>(
+  /// [board] as it was before [goal], with its block back on its cell, or
+  /// `null` if [board] could not have lost that whole block: then the move
+  /// is drawn with no animation.
+  static Board<C, ColorStack>? _beforeGoal<C extends Coord>(
     Board<C, ColorStack> board,
     GoalCompleted<C> goal,
-  ) => board.withCells({
-    goal.cell: _withBlock(board.cell(goal.cell), goal.color, goal.count),
-  });
+  ) {
+    final left = board.cell(goal.cell);
+    if (goal.count <= 0 || left?.topColor == goal.color) return null;
+    return board.withCells({
+      goal.cell: _withBlock(left, goal.color, goal.count),
+    });
+  }
 
   /// [stack] with [count] tiles of [color] on top, or only those tiles if
   /// the cell was empty.

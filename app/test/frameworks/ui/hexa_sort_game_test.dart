@@ -274,7 +274,9 @@ void main() {
         // to the 7 yellows of (2,-2), the 10 leave the board and the green
         // left on (2,-2) joins (1,-1) (RN-HS-51).
         final app = await HexaSortScreenDriver(tester)
-            .givenALevelDownloadedAfterTheAppStarted(_sevenYellows())
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortHex901SevenYellows(),
+            )
             .givenTheLevelIsOpen('sort-hex-901');
 
         // Act
@@ -299,7 +301,9 @@ void main() {
       // Arrange
       final app = await HexaSortScreenDriver(tester)
           .givenTheLanguage('es')
-          .givenALevelDownloadedAfterTheAppStarted(_sevenYellows())
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901SevenYellows(),
+          )
           .givenTheLevelIsOpen('sort-hex-901');
 
       // Act
@@ -313,17 +317,7 @@ void main() {
 
 ColorStack _of(String tiles) => ColorStackMother.of(tiles);
 
-/// sort-hex-007 as `sort-hex-901`, with a green under seven yellows on
-/// (2,-2) instead of its two initial stacks.
-Map<String, Object?> _sevenYellows() =>
-    LevelJsonMother.sortHex007WithVariant('initialStacks', [
-      {
-        'cell': [2, -2],
-        'stack': ['green', for (var i = 0; i < 7; i++) 'yellow'],
-      },
-    ])..['id'] = 'sort-hex-901';
-
-/// What (1,-1) and (2,-2) of [_sevenYellows] hold, `null` if empty.
+/// What (1,-1) and (2,-2) of `sort-hex-901` hold, `null` if empty.
 Map<HexCoord, ColorStack?> _goalFrame(String? placed, String? yellows) => {
   const HexCoord(1, -1): placed == null ? null : _of(placed),
   const HexCoord(2, -2): yellows == null ? null : _of(yellows),

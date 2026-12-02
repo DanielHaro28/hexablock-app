@@ -901,6 +901,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc aceptó el plan, la división en tres PR, las dos decisiones nuevas de Inicio (se abren en el PR 3) y la descarga de las fuentes |
 | Lecciones | (1) Con `material_ui`, los *delegates* que genera `gen-l10n` (`GlobalMaterialLocalizations` de `flutter_localizations`) ya no sirven: en español Material no encontraba sus textos y fallaron 3 pruebas; se usan los de `material_ui`. (2) Las fuentes de `google/fonts` son variables: el peso solo no elige el eje, así que cada estilo fija también `FontVariation.weight`. (3) El `architecture-reviewer` no encontró bloqueantes; se aplicaron tres mejoras (el borde discontinuo de la bandeja lee el tema, el tamaño de icono del tema usa su *token* y la prueba dice qué estilo falla). (4) Al abrir la app en un dispositivo, los textos salían en rojo con doble subrayado amarillo: las pantallas pintan el fondo sin un `Material` por encima y las pruebas no miraban el estilo. Lo vio la persona del equipo; se corrigió con un `Material` en el `builder` de `MaterialApp` y una prueba (con Claude Sonnet 5.5, `claude-sonnet-5-5`) |
 
+### IA-90 · Componentes del sistema de diseño (NAV-01, 2/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 25-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | El mismo de IA-89 ("/implement-story NAV-01" con el contexto de la interfaz y "Sí, sigue"); después del PR 1: "Continua" |
+| Resultado | Issue #24, segundo PR de tres. En `app/lib/frameworks/ui/components/` (D-153): `HexaIcon` (los 23 iconos), `HexaAbi` (3 poses), `HexaTappable` (reposo, presionado con la sombra interior, desactivado con borde discontinuo y anillo de foco, sobre `InkWell` de Material sin onda, D-148), `HexaRoundIconButton` (56 o 48, insignia con su lectura), `HexaTopBar`, `HexaMenu` (sobre `MenuAnchor`, se abre hacia el lado con espacio) y `HexaVariantCard` (pie sellado: texto con icono o «Nuevo»; menú opcional). Ningún componente conoce un juego: la tarjeta recibe textos, ilustración y acciones. 34 pruebas de widget |
+| Modificaciones del equipo | Pendiente de la revisión de las pruebas por una persona (D-59) |
+| Lecciones | (1) `MenuAnchor` siempre abre el menú hacia el final de la línea desde su punto de anclaje; con `bottomEnd` quedaba en pantalla solo porque Flutter lo reacomodaba. Lo vio el `architecture-reviewer`, una prueba lo confirmó y se corrigió anclando en la dirección inversa. (2) `addTearDown(handle.dispose)` no sirve en `testWidgets`: la verificación de los *handles* de semántica corre antes. (3) Los SVG del sistema traen metadatos C2PA que `flutter_svg` ignora con un aviso; se copiaron sin tocar |
+
 ### IA-93 · Perfiles y progreso por nivel en la capa de aplicación (PRG-03, PR 1 de 2) — solo app
 
 | Campo | Contenido |
@@ -1373,6 +1384,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Sin Issue, a pedido del usuario. En los dos repos, el frontmatter de `.claude/agents/architecture-reviewer.md` y `security-reviewer.md` pasa de `model: inherit` a `model: sonnet` con `effort: high`; las herramientas (`Read, Glob, Grep`) y las instrucciones no cambian. Desde este cambio, las revisiones de estos subagentes corren en Sonnet y no en el modelo de la sesión. `security-reviewer` revisó el cambio en cada repo antes del PR: sin bloqueantes; APPROVED-TOOLS aprueba la herramienta, no el modelo |
 | Modificaciones del equipo | Claude recomendó `high` para el revisor de arquitectura y `medium` para el de seguridad; el usuario preguntó por el costo y eligió `high` para los dos. Pidió el mismo cambio en `hexablock-api` y sin Issue. Queda para el equipo, de los revisores: si fijar el modelo de los revisores se registra como decisión |
 | Lecciones | Por precio, Sonnet cuesta la mitad por token que Opus, y el esfuerzo cambia cuántos tokens genera, no su precio; en los revisores casi todo el gasto es la lectura de documentos, que el esfuerzo casi no cambia, así que Sonnet en `high` sale más barato que Opus en `medium` |
+
+### IA-149 · Correcciones de la revisión de #145 (NAV-01, 2/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Ahora sigue con el 145" |
+| Resultado | Issue #24 (rama `feat/nav-01-components`). Integrada la rama del tema (D-137). `HexaRoundIconButton` exige `badgeLabel` cuando hay `badge`; el botón de `HexaMenu` anuncia si está abierto y el menú se cierra con Atrás; `HexaVariantCard` mide su contenido, sin bajar de 212; comentario de `HexaIcon` precisado. Las pruebas de los componentes pasan a *drivers* en `app/test/support/` (D-176) y buscan por `ComponentKeys`. Pruebas nuevas: estados desactivado, presionado y con foco de `HexaTappable`, cierre del menú con Escape y Atrás, estado expandido y la etiqueta obligatoria del contador |
+| Modificaciones del equipo | @dicpc pidió seguir con #145. ⚠️ Falta la revisión humana de las pruebas (D-59) |
+| Lecciones | La prueba nueva de Atrás mostró que el menú no se cerraba, aunque su comentario lo prometía. La prueba de altura de la tarjeta no podía fallar porque la tarjeta se estiraba al alto disponible; lo vio quien revisó el PR |
 
 ## 4. Evaluación crítica
 

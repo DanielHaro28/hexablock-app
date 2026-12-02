@@ -1,0 +1,271 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+
+import '../../../support/settings_screen_driver.dart';
+
+void main() {
+  group('RN-COM-110', () {
+    testWidgets('should_open_in_spanish_when_the_device_is_in_spanish', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings
+        ..thenTheTitleIs('Ajustes')
+        ..thenTheSelectedLanguageIs(AppLanguage.es);
+    });
+
+    testWidgets('should_open_in_english_when_the_device_is_in_english', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings
+        ..thenTheTitleIs('Settings')
+        ..thenTheSelectedLanguageIs(AppLanguage.en);
+    });
+
+    testWidgets('should_open_in_english_when_the_device_is_in_french', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('fr');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings
+        ..thenTheTitleIs('Settings')
+        ..thenTheSelectedLanguageIs(AppLanguage.en);
+    });
+
+    testWidgets('should_change_every_text_when_the_player_picks_english', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+      await settings.whenTheAppOpens();
+
+      // Act
+      await settings.whenThePlayerTapsTheChipOf(AppLanguage.en);
+
+      // Assert
+      settings
+        ..thenTheAppSpeaks('en')
+        ..thenTheTitleIs('Settings')
+        ..thenTheSelectedLanguageIs(AppLanguage.en)
+        ..thenTheSectionsAre(
+          sound: 'SOUND',
+          language: 'LANGUAGE',
+          account: 'ACCOUNT',
+        )
+        ..thenTheAccountInvitesToSignIn(
+          'Play without an account, or create one to save your progress in the cloud',
+          'Sign in',
+        )
+        ..thenTheFooterSays('Version 1.0')
+        ..thenNoSaveFailureIsShown();
+    });
+
+    testWidgets('should_change_every_text_when_the_player_picks_spanish', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en');
+      await settings.whenTheAppOpens();
+
+      // Act
+      await settings.whenThePlayerTapsTheChipOf(AppLanguage.es);
+
+      // Assert
+      settings
+        ..thenTheAppSpeaks('es')
+        ..thenTheTitleIs('Ajustes')
+        ..thenTheSelectedLanguageIs(AppLanguage.es)
+        ..thenTheSectionsAre(
+          sound: 'SONIDO',
+          language: 'IDIOMA',
+          account: 'CUENTA',
+        )
+        ..thenTheFooterSays('Versión 1.0');
+    });
+
+    testWidgets('should_keep_the_chosen_language_when_the_app_opens_again', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+      await settings.whenTheAppOpens();
+      await settings.whenThePlayerTapsTheChipOf(AppLanguage.en);
+
+      // Act
+      await settings.whenTheAppOpensAgain();
+
+      // Assert
+      settings
+        ..thenTheTitleIs('Settings')
+        ..thenTheSelectedLanguageIs(AppLanguage.en);
+    });
+
+    testWidgets(
+      'should_prefer_the_chosen_language_when_the_device_speaks_another',
+      (tester) async {
+        // Arrange
+        final settings = SettingsScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('en')
+          ..givenThePlayerChose(AppLanguage.es);
+
+        // Act
+        await settings.whenTheAppOpens();
+
+        // Assert
+        settings
+          ..thenTheTitleIs('Ajustes')
+          ..thenTheSelectedLanguageIs(AppLanguage.es);
+      },
+    );
+
+    testWidgets(
+      'should_keep_the_language_and_say_it_when_the_change_cannot_be_saved',
+      (tester) async {
+        // Arrange
+        final settings = SettingsScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es');
+        await settings.whenTheAppOpens();
+        settings.givenTheStorageFails();
+
+        // Act
+        await settings.whenThePlayerTapsTheChipOf(AppLanguage.en);
+
+        // Assert
+        settings
+          ..thenTheTitleIs('Ajustes')
+          ..thenTheSelectedLanguageIs(AppLanguage.es)
+          ..thenTheSaveFailureIsShown(
+            'No pudimos guardar el cambio. Prueba de nuevo.',
+          );
+      },
+    );
+
+    testWidgets('should_name_each_language_in_its_own_language', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenEachLanguageIsNamedInItsOwnLanguage();
+    });
+  });
+
+  group('RN-COM-112', () {
+    testWidgets('should_show_the_spanish_texts_of_the_screen_when_in_spanish', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings
+        ..thenTheSectionsAre(
+          sound: 'SONIDO',
+          language: 'IDIOMA',
+          account: 'CUENTA',
+        )
+        ..thenTheAccountInvitesToSignIn(
+          'Juega sin cuenta o crea una para guardar tu progreso en la nube',
+          'Iniciar sesión',
+        )
+        ..thenTheFooterSays('Versión 1.0');
+    });
+  });
+
+  group('NAV-03', () {
+    testWidgets('should_draw_the_sound_switches_off_when_audio_is_not_built', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheSoundSwitchesAreDisabled('Efectos de sonido', 'Música');
+    });
+
+    testWidgets('should_leave_out_what_no_rule_asks_for_when_it_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenOnlyWhatHasARuleIsShown([
+        'Figura de las celdas',
+        'FIGURA DE LAS CELDAS',
+        'Hexágonos',
+        'Reducir movimiento',
+        'Volumen de la música',
+        'Símbolos en las fichas',
+      ]);
+    });
+
+    testWidgets('should_go_back_when_the_player_taps_back', (tester) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+      await settings.whenTheAppOpens();
+
+      // Act
+      await settings.whenThePlayerTapsBack();
+
+      // Assert
+      settings.thenTheScreenWentBack(1);
+    });
+
+    testWidgets('should_fit_the_base_width_when_the_texts_are_longest', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenNothingOverflows();
+    });
+  });
+}

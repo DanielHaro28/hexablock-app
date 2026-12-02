@@ -901,6 +901,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc aceptó el plan, la división en tres PR, las dos decisiones nuevas de Inicio (se abren en el PR 3) y la descarga de las fuentes |
 | Lecciones | (1) Con `material_ui`, los *delegates* que genera `gen-l10n` (`GlobalMaterialLocalizations` de `flutter_localizations`) ya no sirven: en español Material no encontraba sus textos y fallaron 3 pruebas; se usan los de `material_ui`. (2) Las fuentes de `google/fonts` son variables: el peso solo no elige el eje, así que cada estilo fija también `FontVariation.weight`. (3) El `architecture-reviewer` no encontró bloqueantes; se aplicaron tres mejoras (el borde discontinuo de la bandeja lee el tema, el tamaño de icono del tema usa su *token* y la prueba dice qué estilo falla). (4) Al abrir la app en un dispositivo, los textos salían en rojo con doble subrayado amarillo: las pantallas pintan el fondo sin un `Material` por encima y las pruebas no miraban el estilo. Lo vio la persona del equipo; se corrigió con un `Material` en el `builder` de `MaterialApp` y una prueba (con Claude Sonnet 5.5, `claude-sonnet-5-5`) |
 
+### IA-90 · Componentes del sistema de diseño (NAV-01, 2/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 25-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | El mismo de IA-89 ("/implement-story NAV-01" con el contexto de la interfaz y "Sí, sigue"); después del PR 1: "Continua" |
+| Resultado | Issue #24, segundo PR de tres. En `app/lib/frameworks/ui/components/` (D-153): `HexaIcon` (los 23 iconos), `HexaAbi` (3 poses), `HexaTappable` (reposo, presionado con la sombra interior, desactivado con borde discontinuo y anillo de foco, sobre `InkWell` de Material sin onda, D-148), `HexaRoundIconButton` (56 o 48, insignia con su lectura), `HexaTopBar`, `HexaMenu` (sobre `MenuAnchor`, se abre hacia el lado con espacio) y `HexaVariantCard` (pie sellado: texto con icono o «Nuevo»; menú opcional). Ningún componente conoce un juego: la tarjeta recibe textos, ilustración y acciones. 34 pruebas de widget |
+| Modificaciones del equipo | Pendiente de la revisión de las pruebas por una persona (D-59) |
+| Lecciones | (1) `MenuAnchor` siempre abre el menú hacia el final de la línea desde su punto de anclaje; con `bottomEnd` quedaba en pantalla solo porque Flutter lo reacomodaba. Lo vio el `architecture-reviewer`, una prueba lo confirmó y se corrigió anclando en la dirección inversa. (2) `addTearDown(handle.dispose)` no sirve en `testWidgets`: la verificación de los *handles* de semántica corre antes. (3) Los SVG del sistema traen metadatos C2PA que `flutter_svg` ignora con un aviso; se copiaron sin tocar |
+
 ### IA-93 · Perfiles y progreso por nivel en la capa de aplicación (PRG-03, PR 1 de 2) — solo app
 
 | Campo | Contenido |
@@ -1483,6 +1494,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #24 (rama `feat/nav-01-home`). Integradas la rama de los componentes y `main` (D-137). `HomeCubit` usa `GetProgressUseCase` envuelto en `AspectChain`, y el progreso de niveles no muestra estado hasta HF-01 y HS-01. La pantalla busca por `HomeKeys` y evita el doble toque sobre una tarjeta. D-154 y D-155 quedan abiertas en `PENDIENTES.md`. Las pruebas pasan a `HomeCubitTestApi`, `HomeScreenDriver` y `HomeViewDriver` (D-176), con base de datos en memoria. Pruebas nuevas: doble toque, agrupación de miles en español e inglés (0, 999, 1 000 y 1 000 000) y vuelta a la pantalla de inicio con un récord nuevo |
 | Modificaciones del equipo | @dicpc pidió seguir con #146. ⚠️ Falta la revisión humana de las pruebas (D-59). D-154 y D-155 las decide el equipo |
 | Lecciones | El separador de miles en español es un espacio duro (U+00A0), así que una prueba con espacio normal falla sin que se vea la diferencia. La base de datos real exige `runAsync` en las pruebas de widgets, o la prueba no termina |
+
+### IA-151 · Cambiar el idioma y la pantalla de Ajustes (NAV-03) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "/implement-story NAV-03", con el contexto de las pantallas Ajustes y AjustesIngles, ChoiceChips para el idioma, `GetSettingsUseCase` y `UpdateSettingsUseCase`, `SettingsCubit` y el adaptador de `shared_preferences`. Luego "Sí, adelante" al plan |
+| Resultado | Issue #26, en tres PR apilados (D-137): `feat/nav-03-settings-data`, `feat/nav-03-settings-controls` y `feat/nav-03-settings-screen`. Capa 2: `Settings`, `AppLanguage`, `ISettingsRepository` y los dos casos de uso. Capa 4: `PrefsSettingsRepository` (`SharedPreferencesAsync`, verificado en pub.dev: publicador flutter.dev, repositorio flutter/packages, SEC-AGT-04), `HexaChoiceChips`, `SettingsScreen` y el idioma de `HexaBlockApp` sin reiniciar. Capa 3: `SettingsCubit`. Pruebas con Testing API en `testing/hexa_test_support` y `app/test/support/`. D-191 cerrada y D-192 abierta. Con NAV-01 ya en `main`, la ruta de Ajustes abre la pantalla desde el inicio y muestra la versión de `pubspec.yaml` |
+| Modificaciones del equipo | @dicpc eligió ChoiceChips para el idioma y aceptó las cinco decisiones del plan (D-191). Se aplicaron las sugerencias de la revisión de arquitectura (cierre del Cubit, lista vacía de idiomas, código muerto). ⚠️ Falta la revisión humana de las pruebas (D-59) |
+| Lecciones | La capa 2 no estaba vacía y el código de prueba compartido vive en `testing/`, no en `packages/`. El prototipo difería del sistema de diseño (control del idioma, título). Un `sed` mío borró una fila de `ESTRATEGIA-PRUEBAS.md` y se vio al releer el archivo. Al integrar `main` hubo conflictos en los ARB, el composition root y los documentos |
 
 ## 4. Evaluación crítica
 

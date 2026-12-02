@@ -17,6 +17,12 @@ import 'hex_coord.dart';
 /// The order of the axes, of the lines and of the cells inside each line is
 /// the one of the reference simulator (`tools/reference-sim/hexsim.py`), which
 /// the rule examples were checked with.
+///
+/// Source of the neighbors, the hexagonal range of cells and the 60°
+/// rotation: A. Patel, "Hexagonal Grids", Red Blob Games (sections
+/// "Neighbors", "Movement Range" and "Rotation"),
+/// https://www.redblobgames.com/grids/hexagons/. The axes, the lines and the
+/// reading order are the project's own rules (RN-HEX-04, RN-COM-16).
 final class HexTopology extends GridTopology<HexCoord> {
   const HexTopology();
 

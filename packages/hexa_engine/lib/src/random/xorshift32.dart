@@ -10,6 +10,12 @@
 /// part of the game state (RN-COM-42): saving it is saving [state], a single
 /// integer, and undoing a turn restores it with the rest of the state, so
 /// undo never "rolls the dice again".
+///
+/// Source: G. Marsaglia, "Xorshift RNGs", *Journal of Statistical Software*
+/// 8(14), 1-6, 2003, https://doi.org/10.18637/jss.v008.i14. The paper lists
+/// (13, 17, 5) among the triples of period 2^32 - 1, over every state but 0.
+/// Its 32-bit sample prints the second step as `y=(y>>17)`, a misprint: the
+/// general form in the same paper, used here, is `y^=y>>b`.
 final class Xorshift32 {
   /// A generator seeded with [seed], an integer that fits in 32 bits
   /// (0 to 4294967295, the range of `seed` in the level contract).

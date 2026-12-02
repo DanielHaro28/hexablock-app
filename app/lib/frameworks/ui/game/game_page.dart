@@ -53,7 +53,10 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 ///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
-/// PRG-02.
+/// PRG-02. A level won the same way says that it is cleared (HS-05, D-192);
+/// the victory sheet comes with PRG-01. A victory the player may play on
+/// from (RN-COM-31) leaves the screen as it is. Once the game is over, the
+/// board ignores the taps on its cells.
 ///
 /// A variant may add a line under the markers ([statusOf]), such as the
 /// goals of a level.
@@ -64,7 +67,8 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 ///
 /// The markers are the score and, for a variant that keeps one
 /// ([showsRecord]), the saved record beside it (RN-HL-70, page 26 of the
-/// design); with no record saved yet, it reads 0.
+/// design); with no record saved yet, it reads 0. A variant that counts its
+/// moves ([movesOf]) shows them before the score (DIS-09, D-192).
 ///
 /// It reads the [GameCubit] above it. Pause and "how to play" (NAV-04,
 /// NAV-05) come with their stories.
@@ -89,6 +93,7 @@ final class GamePage<
     this.onCellTap,
     this.framesOf,
     this.showsRecord = false,
+    this.movesOf,
     super.key,
   });
 
@@ -131,6 +136,10 @@ final class GamePage<
   /// Whether the variant keeps a record, shown beside the score.
   final bool showsRecord;
 
+  /// The moves of the game, shown before the score, or `null` if the
+  /// variant shows none.
+  final int Function(TState state)? movesOf;
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
@@ -167,6 +176,7 @@ final class GamePage<
                         _TopBar(title: titleOf(texts), accent: accent),
                         const SizedBox(height: AppSizes.gapLarge),
                         _Markers(
+                          moves: movesOf?.call(state),
                           score: state.score,
                           record: showsRecord ? record ?? 0 : null,
                         ),
@@ -191,7 +201,9 @@ final class GamePage<
                                       board: board,
                                       layout: layout,
                                       painter: cellPainter,
-                                      onCellTap: playing ? null : onCellTap,
+                                      onCellTap: playing || !phase.acceptsMoves
+                                          ? null
+                                          : onCellTap,
                                       preview: switch ((preview, previewOf)) {
                                         (final preview?, final previewOf?) =>
                                           previewOf(state, preview),
@@ -212,12 +224,9 @@ final class GamePage<
                             ),
                           ),
                         ),
-                        if (phase is GameOverPhase) ...[
+                        if (_endNotice(texts, phase) case final notice?) ...[
                           const SizedBox(height: AppSizes.gapLarge),
-                          _GameOverNotice(
-                            texts.gameOverTitle,
-                            key: GamePageKeys.gameOver,
-                          ),
+                          notice,
                         ] else if (trayOf case final trayOf?) ...[
                           const SizedBox(height: AppSizes.gapLarge),
                           Semantics(
@@ -238,6 +247,20 @@ final class GamePage<
     );
   }
 }
+
+/// The notice that takes the place of the tray once the game is over, or
+/// `null` while it goes on (D-141, D-192).
+Widget? _endNotice(AppLocalizations texts, GamePhase phase) => switch (phase) {
+  GameOverPhase() => _EndNotice(
+    texts.gameOverTitle,
+    key: GamePageKeys.gameOver,
+  ),
+  VictoryPhase(canContinue: false) => _EndNotice(
+    texts.levelClearedTitle,
+    key: GamePageKeys.levelCleared,
+  ),
+  _ => null,
+};
 
 /// The failure of a level that is no longer there (D-167).
 const _levelNotFound = RuleFailure(StartGameUseCase.levelNotFound);
@@ -262,38 +285,51 @@ final class _TopBar extends StatelessWidget {
   );
 }
 
-/// The score and, if [record] is not `null`, the record beside it.
+/// The score, with the [moves] before it and the [record] after it when
+/// they are not `null`, side by side.
 final class _Markers extends StatelessWidget {
-  const _Markers({required this.score, required this.record});
+  const _Markers({
+    required this.moves,
+    required this.score,
+    required this.record,
+  });
 
+  final int? moves;
   final int score;
   final int? record;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final scoreMarker = _Marker(
-      label: texts.scoreLabel,
-      value: score,
-      valueKey: GamePageKeys.score,
-    );
-    return switch (record) {
-      null => scoreMarker,
-      final record => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: scoreMarker),
-          const SizedBox(width: AppSizes.gapLarge),
-          Expanded(
-            child: _Marker(
-              label: texts.recordLabel,
-              value: record,
-              valueKey: GamePageKeys.record,
-            ),
-          ),
-        ],
+    final markers = [
+      if (moves case final moves?)
+        _Marker(
+          label: texts.movesLabel,
+          value: moves,
+          valueKey: GamePageKeys.moves,
+        ),
+      _Marker(
+        label: texts.scoreLabel,
+        value: score,
+        valueKey: GamePageKeys.score,
       ),
-    };
+      if (record case final record?)
+        _Marker(
+          label: texts.recordLabel,
+          value: record,
+          valueKey: GamePageKeys.record,
+        ),
+    ];
+    if (markers case [final only]) return only;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (index, marker) in markers.indexed) ...[
+          if (index > 0) const SizedBox(width: AppSizes.gapLarge),
+          Expanded(child: marker),
+        ],
+      ],
+    );
   }
 }
 
@@ -344,10 +380,10 @@ final class _Panel extends StatelessWidget {
   );
 }
 
-/// Says that the game is over, as soon as it is (a live region, so a screen
-/// reader announces it).
-final class _GameOverNotice extends StatelessWidget {
-  const _GameOverNotice(this.title, {super.key});
+/// Says that the game is over, or that the level is cleared, as soon as it
+/// is (a live region, so a screen reader announces it).
+final class _EndNotice extends StatelessWidget {
+  const _EndNotice(this.title, {super.key});
 
   final String title;
 

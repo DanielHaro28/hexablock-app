@@ -4,11 +4,13 @@
   "gameTitleHexaLines": "Hexa Lines",
   "scoreLabel": "SCORE",
   "recordLabel": "BEST",
+  "movesLabel": "MOVES",
   "gameLoading": "Getting the game ready…",
   "gameNotStarted": "The game could not start.",
   "boardLabel": "Board",
   "trayLabel": "Piece tray",
   "gameOverTitle": "No moves left",
+  "levelClearedTitle": "Level cleared!",
   "gameTitleHexaSort": "Hexa Sort",
   "goalsProgress": "Goals {met}/{goals}",
   "levelNotAvailable": "This level is no longer available."

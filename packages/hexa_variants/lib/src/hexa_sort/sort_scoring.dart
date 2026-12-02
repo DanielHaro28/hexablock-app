@@ -41,9 +41,9 @@ final class SortScoringConfig {
 /// per goal met.
 ///
 /// The rules call it once per step with that step's events (D-98): placing
-/// a stack or drawing the next one scores nothing, so only the cascade of
-/// `resolve` adds points. Another formula is another policy, wired in the
-/// factory (ARQ-02 §10).
+/// a stack (`apply`) or drawing the next one (`afterResolve`) scores
+/// nothing, so only the cascade of `resolve` adds points. Another formula
+/// is another policy, wired in the factory (ARQ-02 §10).
 final class SortScoring<C extends Coord>
     implements IScoringPolicy<SortState<C>, SortEvent<C>> {
   /// The scoring with the configured [_values] (RNF-11, D-191).

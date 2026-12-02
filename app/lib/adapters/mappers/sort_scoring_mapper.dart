@@ -6,10 +6,9 @@ import 'package:hexa_variants/hexa_variants.dart';
 /// D-12).
 ///
 /// A section that does not have this shape fails with a
-/// [FormatException], and a value out of range with the [ArgumentError] of
-/// the domain, so a bad configuration fails when the game opens and not in
-/// the middle of it. Its errors name no value, as the level mappers'
-/// (SEC-MOB-06).
+/// [FormatException], which names no value, and a value out of range with
+/// the [ArgumentError] of the domain, which names the number, so a bad
+/// configuration fails when the game opens and not in the middle of it.
 final class SortScoringMapper {
   /// The mapper.
   const SortScoringMapper();

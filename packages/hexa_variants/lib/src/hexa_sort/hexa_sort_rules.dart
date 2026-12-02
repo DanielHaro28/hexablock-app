@@ -156,7 +156,7 @@ final class HexaSortRules<C extends Coord>
   @override
   Step<C, SortState<C>> afterResolve(SortState<C> state) {
     final (stack, random) = _stacksOf(state.level).next(state.random);
-    return Step(state.copyWith(tray: stack, random: random), [
+    return _scored(state.copyWith(tray: stack, random: random), [
       StackOffered(stack),
     ]);
   }

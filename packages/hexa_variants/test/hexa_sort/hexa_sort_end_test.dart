@@ -1,3 +1,4 @@
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
@@ -113,7 +114,7 @@ void main() {
       game.whenThePlayerPlacesTheStackOn(west);
 
       // Assert
-      game.thenTheMoveIsRejected();
+      game.thenTheMoveIsRejectedBecauseTheGameIsOver();
     });
   });
 
@@ -146,8 +147,8 @@ void main() {
       // Act
       game.whenThePlayerPlacesTheStackOn(center);
 
-      // Assert
-      game.thenTheMoveIsRejected();
+      // Assert: every cell is taken, so only the reason tells the end.
+      game.thenTheMoveIsRejectedBecauseTheGameIsOver();
     });
   });
 
@@ -218,6 +219,33 @@ void main() {
 
       // Assert: 4 tiles × 2 + 50.
       game.thenTheScoreIs(58);
+    });
+  });
+
+  group('RNF-04', () {
+    test('should_lose_the_level_when_the_board_fills_on_two_cell_types', () {
+      // Arrange: a level of topology `any` on another cell shape (D-25).
+      const last = FakeCoord(1, 0);
+      final game = HexaSortTestApi.onTwoCellTypes()
+          .givenTheCatalog([
+            SortLevelMother.onTwoCellTypes(
+              goals: 3,
+              initialStacks: {
+                for (final cell in SortLevelMother.twoCellTypes.cellsOf(
+                  SortLevelMother.twoCellTypesBoard,
+                ))
+                  if (cell != last) cell: stack('GRR'),
+              },
+            ),
+          ])
+          .givenTheTrayOffers(stack('B'))
+          .givenTheLevelIsOpen(SortLevelMother.id);
+
+      // Act
+      game.whenThePlayerPlacesTheStackOn(last);
+
+      // Assert
+      game.thenTheLevelIsLost();
     });
   });
 

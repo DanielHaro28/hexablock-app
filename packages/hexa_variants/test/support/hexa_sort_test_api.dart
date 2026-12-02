@@ -417,6 +417,20 @@ final class HexaSortTestApi<C extends Coord> {
     expect(_state, _stateBeforeTheMove);
   }
 
+  /// The move was rejected because the game is over, not because of the
+  /// cell, and nothing changed (RN-COM-31).
+  void thenTheMoveIsRejectedBecauseTheGameIsOver() {
+    expect(
+      _move,
+      isA<RejectedMove<C, SortState<C>>>().having(
+        (move) => move.reason,
+        'reason',
+        isA<NotAcceptingMoves>(),
+      ),
+    );
+    expect(_state, _stateBeforeTheMove);
+  }
+
   /// The move was played and the game goes on.
   void thenTheMoveIsAccepted() {
     expect(

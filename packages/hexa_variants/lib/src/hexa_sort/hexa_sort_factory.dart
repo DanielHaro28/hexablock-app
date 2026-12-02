@@ -23,7 +23,7 @@ final class HexaSortFactory<C extends Coord>
   /// fails where the factory is registered.
   HexaSortFactory(Map<String, SortLevel<C>> catalog, SortScoringConfig scoring)
     : _catalog = Map.unmodifiable(catalog),
-      _scoring = SortScoring<C>(scoring) {
+      _scoring = _createScoring(scoring) {
     for (final MapEntry(:key, :value) in catalog.entries) {
       if (key != value.id) {
         throw ArgumentError.value(key, 'catalog', 'is not the id of its level');
@@ -33,9 +33,13 @@ final class HexaSortFactory<C extends Coord>
 
   final Map<String, SortLevel<C>> _catalog;
 
-  /// The scoring of RN-HS-60 with the configured values (RNF-11, D-191).
-  /// Another policy is one line here (ARQ-02 §10).
   final IScoringPolicy<SortState<C>, SortEvent<C>> _scoring;
+
+  /// The scoring of RN-HS-60 with the configured [values] (RNF-11, D-191).
+  /// Another policy is one line here (ARQ-02 §10).
+  static IScoringPolicy<SortState<C>, SortEvent<C>>
+  _createScoring<C extends Coord>(SortScoringConfig values) =>
+      SortScoring<C>(values);
 
   /// The rules, drawing the stacks with [_stacksOf] (D-186) and scored by
   /// [_scoring].

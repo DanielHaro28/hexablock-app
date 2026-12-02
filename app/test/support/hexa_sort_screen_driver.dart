@@ -166,6 +166,25 @@ final class HexaSortScreenDriver {
     expect(_tester.widget<Text>(find.byKey(GamePageKeys.score)).data, '$score');
   }
 
+  /// The moves marker reads [moves]: the stacks placed (RN-HS-61, DIS-09).
+  void thenTheMovesRead(int moves) {
+    expect(_tester.widget<Text>(find.byKey(GamePageKeys.moves)).data, '$moves');
+  }
+
+  /// The screen says that the level is cleared, in place of the tray
+  /// (HS-05).
+  void thenTheLevelIsCleared() {
+    expect(find.byKey(GamePageKeys.levelCleared), findsOneWidget);
+    expect(find.byKey(SortKeys.tray), findsNothing);
+  }
+
+  /// The screen says that the game is over, in place of the tray (HS-05,
+  /// D-141).
+  void thenTheGameIsOver() {
+    expect(find.byKey(GamePageKeys.gameOver), findsOneWidget);
+    expect(find.byKey(SortKeys.tray), findsNothing);
+  }
+
   /// The board has [count] cells in all.
   void thenTheBoardHasCells(int count) {
     expect(_board.cells, hasLength(count));

@@ -1484,6 +1484,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc pidió seguir con #146. ⚠️ Falta la revisión humana de las pruebas (D-59). D-154 y D-155 las decide el equipo |
 | Lecciones | El separador de miles en español es un espacio duro (U+00A0), así que una prueba con espacio normal falla sin que se vea la diferencia. La base de datos real exige `runAsync` en las pruebas de widgets, o la prueba no termina |
 
+### IA-158 · Citar las fuentes de xorshift32 y de la rejilla hexagonal (R-02) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | "/implement-story R-02"; tras el plan: "ok, empieza y dejale siempre los comentarios en los PR involucrados" |
+| Resultado | Issue #76 (rama `docs/r-02-cite-algorithm-sources`). Solo comentarios y documentos, sin cambios de comportamiento ni pruebas nuevas (E-COM-1 y E-HEX-1 ya cubren los algoritmos). La fuente va en el comentario de `Xorshift32`, `HexCoord` y `HexTopology`, en `tools/reference-sim/hexsim.py`, junto a RN-COM-43 y en el Anexo A de `02-RN-TOPOLOGIAS.md`; la sección 5 de este archivo agrega el DOI, la URL y las clases. Las fuentes se comprobaron antes de citarlas: el artículo de Marsaglia en el texto extraído del PDF y la página de Patel con sus secciones y fórmulas. Revisión con `architecture-reviewer` y `security-reviewer`, sin bloqueantes |
+| Modificaciones del equipo | @DanielHaro28 aprobó el plan sin cambios y pidió dejar siempre un comentario en los PR involucrados. Se comentó en #216 y #220, que usan el mismo ID de este registro |
+| Lecciones | Una cita también se comprueba: el ejemplo de 32 bits del artículo tiene una errata (`y=(y>>17)` en lugar de `y^=y>>17`), y copiarlo tal cual daría otro generador. La primera redacción del comentario de `Xorshift32` era imprecisa y la corrigió la revisión (sección 4.2) |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1590,6 +1601,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Una prueba de RN-HS-21 («dos bloques seguidos nunca tienen el mismo color») que no podía fallar, porque calculaba los bloques como tramos del mismo color (IA-139) | Claude, al releer la prueba antes del commit | Se borró; E-HS-GEN prueba la regla con un valor exacto, y una mutación lo confirmó |
 | `SortLevelBuilder` atrapaba `ArgumentError` y convertía un error de configuración en un nivel inválido (IA-139) | `architecture-reviewer` | El tablero vacío se comprueba sin atrapar nada y la forma desconocida lanza su error |
 | Las pruebas de los niveles leían las celdas con un lector más permisivo que el de la app, así que aceptaban `[1, 0, 5]` en hexágonos (IA-143) | `architecture-reviewer`, segunda pasada | Las pruebas usan la copia estricta del lector de las pruebas, y una prueba nueva lo comprueba |
+| El comentario de `Xorshift32` decía que el artículo de Marsaglia "lista" la terna (13, 17, 5); su tabla trae la inversa, (5, 17, 13), y (13, 17, 5) aparece en el texto como una de las favoritas del autor (IA-158) | `architecture-reviewer`, confirmado con el texto del PDF | El comentario dice que es una de las opciones favoritas del artículo |
 
 ### 4.3 Reflexión del equipo
 

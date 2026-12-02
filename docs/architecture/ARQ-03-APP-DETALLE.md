@@ -111,7 +111,7 @@ Un **movimiento inválido no es un error**: el motor devuelve `RejectedMove` den
 | `LogoutUseCase` | `()` → `Profile` (vuelve el invitado) | `ISessionStore`, `IProfileRepository` | RN-COM-89 (D-06) |
 | `ImportGuestProgressUseCase` | `()` → `int` (variantes consolidadas) | `IProgressRepository`, `IProfileRepository`, `ISyncOutbox` | RN-COM-88 (D-05) |
 | `GetLeaderboardUseCase` | `LeaderboardQuery` (`GameKey`, nivel, página) → `LeaderboardPage` | `ILeaderboardGateway` | RF-74, RN-COM-100 a 106 |
-| `GetSettingsUseCase` / `UpdateSettingsUseCase` | `()` → `Settings` / `SettingsChange` → `Settings` | `ISettingsRepository`, `ISavedGameRepository` (figura bloqueada si hay partida, RN-COM-113) | RF-02 a 04, RF-09 |
+| `GetSettingsUseCase` / `UpdateSettingsUseCase` | `()` → `Settings` / `SettingsChange` → `Settings` | `ISettingsRepository`. Con NAV-08 suma `ISavedGameRepository` (figura bloqueada si hay partida, RN-COM-113); hasta entonces solo conoce el idioma (D-191) | RF-02 a 04, RF-09 |
 
 ```dart
 // hexa_application/lib/src/use_cases/apply_move_use_case.dart

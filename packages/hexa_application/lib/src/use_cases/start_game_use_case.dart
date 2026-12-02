@@ -4,6 +4,8 @@ import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
 import '../game_keys.dart';
+import '../level.dart';
+import '../ports/level_repository.dart';
 import '../ports/saved_game_repository.dart';
 
 /// How a game starts: anew or from the saved one (ARQ-03 §3).
@@ -32,6 +34,13 @@ final class ContinueSaved extends StartOptions {
 /// for every game. A new game replaces the saved one (RN-COM-35); a
 /// saved game continues paused (RN-COM-34, D-111); with none to continue,
 /// it returns a [RuleFailure] with [noSavedGame] (D-161).
+///
+/// A new game of a level first looks the level up among the bundled and
+/// downloaded ones: if it is no longer there (the server withdrew or
+/// changed it after the list was shown, LVL-02, RN-COM-115), it returns a
+/// [RuleFailure] with [levelNotFound] and keeps the saved game (D-167). The
+/// factory's [ArgumentError] for an unknown level is left for programming
+/// errors (D-125).
 final class StartGameUseCase<
   C extends Coord,
   TCell extends Object,
@@ -40,15 +49,21 @@ final class StartGameUseCase<
 >
     implements
         ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>> {
-  /// Starts games of [_family] saved under [_key] in [_savedGames].
-  StartGameUseCase(this._family, this._savedGames, this._key);
+  /// Starts games of [_family] saved under [_key] in [_savedGames], with
+  /// the levels of [levels] if the game is played by levels (D-167).
+  StartGameUseCase(this._family, this._savedGames, this._key, {this._levels});
 
   /// The [RuleFailure] code when there is no saved game to continue.
   static const noSavedGame = 'no-saved-game';
 
+  /// The [RuleFailure] code when the chosen level is no longer there
+  /// (D-167).
+  static const levelNotFound = 'level-not-found';
+
   final VariantFamily<C, TCell, TMove, TState> _family;
   final ISavedGameRepository<TState> _savedGames;
   final SavedGameKey _key;
+  final ILevelRepository? _levels;
 
   @override
   Future<Either<AppFailure, GameSession<C, TCell, TMove, TState>>> execute(
@@ -56,6 +71,10 @@ final class StartGameUseCase<
   ) async {
     switch (command) {
       case StartNew(:final newGame):
+        if (newGame.levelId case final levelId?
+            when !await _levelExists(levelId)) {
+          return const Left(RuleFailure(levelNotFound));
+        }
         final session = _family.createSession(newGame);
         // After creating it, so a failure keeps the saved game (RN-COM-35).
         _savedGames.delete(_key);
@@ -65,5 +84,19 @@ final class StartGameUseCase<
         if (saved == null) return const Left(RuleFailure(noSavedGame));
         return Right(_family.continueSession(saved));
     }
+  }
+
+  /// Whether [levelId] is still among the levels of the game. Without a
+  /// level repository the game is not played by levels, so a level id is
+  /// left for the factory to reject (D-125).
+  Future<bool> _levelExists(String levelId) async {
+    final levels = _levels;
+    if (levels == null) return true;
+    final game = _key.game;
+    final all = joinLevels(
+      await levels.bundled(game),
+      await levels.downloaded(game),
+    );
+    return all.any((level) => level.id == levelId);
   }
 }

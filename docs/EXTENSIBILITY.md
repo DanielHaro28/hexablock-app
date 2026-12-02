@@ -84,6 +84,10 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | `app/lib/adapters/mappers/fill_level_mapper.dart` (si es por niveles) | Lee cada nivel en `FillLevel<C>` para el catálogo de la fábrica (D-125) |
 | El *codec* de su estado | `IGameStateCodec<FillState<C>>`, para la partida guardada (D-37); llega con NAV-04 para todas las variantes (D-156) |
 
+| Modificar (si es por niveles) | Qué cambia |
+|---|---|
+| `app/lib/adapters/mappers/level_mapper.dart` | Su `gameId` y el prefijo de sus ids en `_games` (el `enum levelGameId` del contrato, que se cambia con `/paired-change`), y en `_noAnyTopology` si sus niveles son de una sola figura (D-185, SEC-MOB-06) |
+
 ### Paso 5 · Pantalla y módulo (capa 4)
 
 | Crear | Qué implementa |

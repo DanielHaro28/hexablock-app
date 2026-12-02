@@ -16,6 +16,7 @@ import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/system_clock.dart';
+import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/board/hex_layout.dart';
 import 'hexa_lines_module.dart';
 import 'registries.dart';
@@ -51,7 +52,13 @@ Future<void> registerDependencies(
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
-  final chain = AspectChain(appLogger, metrics, appClock, verbose: kDebugMode);
+  final chain = AspectChain(
+    appLogger,
+    metrics,
+    appClock,
+    verbose: kDebugMode,
+    delay: const SystemDelay(),
+  );
   final database = databaseExecutor == null
       ? AppDatabase.open(clock: appClock)
       : AppDatabase(databaseExecutor, clock: appClock);
@@ -103,9 +110,12 @@ Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>
       _ => throw FormatException('expected a JSON object', asset),
     };
 
+/// Reads a cell of a configuration or level file on hexagons: `[q, r]`
+/// only (D-47). The error names no value, since a level may come from
+/// outside the app (SEC-MOB-06).
 HexCoord _hexCoord(List<int> cell) => switch (cell) {
   [final q, final r] => HexCoord(q, r),
-  _ => throw FormatException('expected [q, r]', cell),
+  _ => throw const FormatException('expected [q, r]'),
 };
 
 int _secureSeed() => Random.secure().nextInt(Xorshift32.maxSeed + 1);

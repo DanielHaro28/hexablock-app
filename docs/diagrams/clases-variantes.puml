@@ -101,8 +101,20 @@ package "Capa 1 · hexa_variants · hexa_sort" {
     + continueSession(s: SavedGame<SortState<C>>): GameSession
   }
   class HexaSortRules<C extends Coord> {
+    + HexaSortRules(stacksOf: SortLevel<C> -> IPieceSource<ColorStack>)
+    + validMoves(s: SortState<C>): Iterable<PlaceStack<C>>
+    + rejectionOf(s: SortState<C>, m: PlaceStack<C>): RejectionReason?
     # apply(s: SortState<C>, m: PlaceStack<C>): Step
     # resolve(s: SortState<C>): Step
+    # afterResolve(s: SortState<C>): Step
+  }
+  abstract class SortEvent<C extends Coord> <<sealed>>
+  class StackPlaced<C extends Coord> {
+    + cell: C
+    + stack: ColorStack
+  }
+  class StackOffered<C extends Coord> {
+    + stack: ColorStack
   }
   class SortState<C extends Coord> {
     + level: SortLevel<C>
@@ -212,7 +224,7 @@ SortState ..|> IRandomSeeded
 SortState ..|> ILevelBased
 HexaSortFactory ..> HexaSortRules : crea
 HexaSortFactory o--> "catálogo *" SortLevel : D-125, D-188
-HexaSortFactory ..> RandomStackSource : crea (primera pila)
+HexaSortFactory ..> RandomStackSource : crea por nivel (_stacksOf, D-186)
 SortLevelBuilder ..> SortLevel : construye (RN-HS-12)
 SortState --> SortLevel : D-165
 SortLevel --> SortGeneration
@@ -222,6 +234,9 @@ HexaSortRules --> IScoringPolicy : usa (inyectada)
 HexaSortRules --> IPieceSource : usa (inyectada, D-186)
 SortState ..> ColorStack
 RandomStackSource ..|> IPieceSource
+HexaSortRules ..> SortEvent : emite (RN-HS §11)
+StackPlaced --|> SortEvent
+StackOffered --|> SortEvent
 
 ' ===== Hexa Merge =====
 HexaMergeFactory ..|> VariantFamily : «bind» TCell = Tile, TMove = Slide, TState = MergeState

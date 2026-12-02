@@ -69,7 +69,8 @@ final class SortState<C extends Coord>
   String get levelId => level.id;
 
   /// A copy of this state with the given fields changed. The level never
-  /// changes during a game (D-165).
+  /// changes during a game (D-165). [lastPlaced] cannot go back to `null`:
+  /// a saved game is restored with the constructor (D-189).
   SortState<C> copyWith({
     Board<C, ColorStack>? board,
     ColorStack? tray,

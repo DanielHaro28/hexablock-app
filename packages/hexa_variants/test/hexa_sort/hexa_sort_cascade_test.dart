@@ -212,7 +212,8 @@ void main() {
       // Act
       game.whenThePlayerPlacesTheStackOn(center);
 
-      // Assert: the emptied cell takes a stack again (§12).
+      // Assert: the emptied cell takes a stack again (§12): 19 cells
+      // minus the 2 still occupied.
       game.thenTheStackCanGoOnCells(17, occupied: {center, east});
     });
   });

@@ -78,23 +78,25 @@ final class HexaSortRules<C extends Coord>
     final queue = Queue<C>()..add(start);
     while (queue.isNotEmpty) {
       final cell = queue.removeFirst();
-      final color = board.cell(cell)?.topColor;
-      if (color == null) continue;
-      final matching = [
+      final stack = board.cell(cell);
+      if (stack == null) continue;
+      final color = stack.topColor;
+      final group = [
+        (cell, stack),
         for (final neighbor in board.neighbors(cell))
-          if (board.cell(neighbor)?.topColor == color) neighbor,
+          if (board.cell(neighbor) case final other?
+              when other.topColor == color)
+            (neighbor, other),
       ];
-      if (matching.isEmpty) continue;
-      final destination = _destinationOf(board, cell, matching);
-      for (final origin in [cell, ...matching]) {
+      if (group.length == 1) continue;
+      final (destination, received) = _destinationOf(group);
+      var receiving = received;
+      for (final (origin, moved) in group) {
         if (origin == destination) continue;
-        final moved = board.cell(origin)!;
         final count = moved.topBlockSize;
         final rest = moved.withoutTopBlock;
-        board = board.withCells({
-          origin: rest,
-          destination: board.cell(destination)!.withBlockOnTop(color, count),
-        });
+        receiving = receiving.withBlockOnTop(color, count);
+        board = board.withCells({origin: rest, destination: receiving});
         events.add(StackTransferred(origin, destination, color, count));
         if (rest != null) queue.add(origin);
       }
@@ -103,15 +105,16 @@ final class HexaSortRules<C extends Coord>
     return Step(state.copyWith(board: board), events);
   }
 
-  /// The stack of the group of [cell] and its [matching] neighbors with
-  /// the biggest top block (RN-HS-41). On a tie, [cell] if it is tied and
-  /// otherwise the first tied neighbor in canonical order (RN-HS-43).
-  C _destinationOf(Board<C, ColorStack> board, C cell, List<C> matching) {
-    var destination = cell;
-    var biggest = board.cell(cell)!.topBlockSize;
-    for (final neighbor in matching) {
-      final size = board.cell(neighbor)!.topBlockSize;
-      if (size > biggest) (destination, biggest) = (neighbor, size);
+  /// The cell and stack of [group] with the biggest top block (RN-HS-41).
+  /// [group] starts with the evaluated cell and goes on with its neighbors
+  /// in canonical order, so on a tie the first one wins: the evaluated
+  /// cell if it is tied and otherwise the first tied neighbor (RN-HS-43).
+  (C, ColorStack) _destinationOf(List<(C, ColorStack)> group) {
+    var destination = group.first;
+    for (final candidate in group.skip(1)) {
+      if (candidate.$2.topBlockSize > destination.$2.topBlockSize) {
+        destination = candidate;
+      }
     }
     return destination;
   }

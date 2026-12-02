@@ -92,7 +92,10 @@ final class HexaSortTestApi<C extends Coord> {
   /// The game that opens offers [stack] in the tray instead of the first
   /// stack of the level's seed, RRBG; the stacks after it still come from
   /// the seed, so the next one is GGGGG (RN-HS-21). It lets a test place
-  /// the stack of an example.
+  /// the stack of an example. The game is then built on the factory's
+  /// rules and state but without its session: Hexa Sort has no optional
+  /// capability (RN-HS-80, D-33), so nothing is lost; if it ever gets
+  /// one, build it here too.
   HexaSortTestApi<C> givenTheTrayOffers(ColorStack stack) {
     _tray = stack;
     return this;

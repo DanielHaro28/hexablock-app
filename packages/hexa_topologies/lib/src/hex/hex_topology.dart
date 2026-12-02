@@ -21,8 +21,9 @@ import 'hex_coord.dart';
 /// Source of the neighbors, the hexagonal range of cells and the 60°
 /// rotation: A. Patel, "Hexagonal Grids", Red Blob Games (sections
 /// "Neighbors", "Movement Range" and "Rotation"),
-/// https://www.redblobgames.com/grids/hexagons/. The axes, the lines and the
-/// reading order are the project's own rules (RN-HEX-04, RN-COM-16).
+/// https://www.redblobgames.com/grids/hexagons/. The axes, the lines, the
+/// neighbor order and the reading order are the project's own rules
+/// (RN-HEX-04, RN-HEX-08, RN-COM-16).
 final class HexTopology extends GridTopology<HexCoord> {
   const HexTopology();
 

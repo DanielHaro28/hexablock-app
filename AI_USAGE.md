@@ -1352,6 +1352,72 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La primera explicación (boceto de código, ventajas y desventajas, cumplimiento de D-96, D-100, D-36 y RNF-03) no le bastó al usuario, que pidió que se explicaran de nuevo las dos; la segunda, con el problema contado desde el juego, una tabla de qué pasa en la defensa con cada opción y un ejemplo de semillas concretas, sí. El usuario eligió B en las dos, las opciones recomendadas |
 | Lecciones | Una explicación correcta pero escrita en términos de firmas y reglas cerradas no alcanza para decidir: sirvió más contar primero qué falla y cuándo (la pila siguiente en HS-02, la prueba común que se rompe) y comparar las opciones por su efecto en el cambio de regla de la defensa |
 
+### IA-151 · Colocar la pila de la bandeja en Hexa Sort (#45, HS-02) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`): una sesión principal y un subagente con su propio contexto para cada historia o subtarea |
+| Prompt | Literal, el mismo para IA-151 a IA-156: "Te doy permiso para que empiezes a hacer uno por uno los issue, cada issue en su sesion y si salen tareas en su issue cada uno en su sesion, te doy permiso para que lanzes los PR pero no hagas merge, tambien acepto las recomendaciones siempre que tomes en cuenta el proyecto y en que capa deberia estar todo, cuando llegues a 90% del limite de 5 horas para y realiza un informe de lo hecho, ai usage lo corro yo en la noche deja en ese informe los PR que le falte ai usage. Gasta los menos tokens posible." Después: "tambien te doy permiso que uses otros modelos como sonnet para tareas diferentes." y, con HS-05 en curso, "en lo que termines HS-05 detente" |
+| Resultado | Issue #45, PR #211, apilado sobre HS-01 6/6. **Código:** `HexaSortRules` acepta la pila en cualquier celda vacía y rechaza una ocupada o fuera del tablero sin cambiar nada (RN-HS-30, 31); la bandeja ofrece la pila siguiente del generador del nivel (RN-HS-20); eventos `StackPlaced` y `StackOffered`; `HexaSortFactory` pasa a las reglas la función que arma la fuente de pilas (D-186); `GamePage` gana `onCellTap` y la pantalla de Sort lo usa. **Pruebas:** `hexa_sort_place_test` (E-HS-6, también en una figura de dos tipos de celda, RNF-04), las pruebas de pantalla de E-HS-6 y el contrato de las variantes, que ahora repite la partida con la semilla registrada (D-187) y ya se aplica a Sort. Las pilas esperadas salen del simulador (`levelkit.tray_sequence`). **Documentos:** trazabilidad, `clases-variantes.puml` y EXTENSIBILITY. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | El usuario no intervino durante la historia: dio permiso para abrir los PR, no para integrarlos, y aceptó de antemano las recomendaciones. D-186 y D-187 ya las había elegido él mismo (IA-150). De la revisión de arquitectura se aplicó la mejora de la prueba de los movimientos válidos. ⚠️ completar: revisión de las pruebas escritas por Claude (D-59) |
+| Lecciones | Una prueba comparaba los movimientos válidos con las celdas vacías, es decir, repetía la implementación; el revisor lo notó y ahora comprueba 18 movimientos y que la celda ocupada no está. `security-reviewer` no puede ejecutar `git diff` y tuvo que deducir los archivos del cambio; desde la historia siguiente se le pasó la lista |
+
+### IA-152 · La cascada de transferencias de Hexa Sort (#46, HS-03 subtarea 1/2, D-189) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la subtarea |
+| Prompt | El mismo de IA-151. Al confirmar la decisión, el 02-12: "muestrame las mias con detalle" y "apruebo, confirmo mis desiciones" |
+| Resultado | Issue #46, subtarea 1/2, PR #212, apilado sobre HS-02. **Código (capa 1):** `HexaSortRules.resolve` resuelve la cascada desde la celda colocada (RN-HS-40 a 44), con el desempate de RN-HS-43, y cuenta cada transferencia en orden con el evento `StackTransferred` (RN-HS-45); `SortState.lastPlaced` guarda dónde empieza (D-189). **Pruebas:** `hexa_sort_cascade_test` (E-HS-1, E-HS-2, E-HS-3 y E-HS-8), con los tableros esperados comprobados con `sort_resolve` de `hexsim.py`, y casos nuevos en `color_stack_test` y `sort_state_test`; fallaron antes de implementar la cascada, por la razón esperada. **Documentos:** D-189 en DECISIONES, trazabilidad y `clases-variantes.puml`. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | Claude cerró D-189 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12 después de pedir el detalle de cada opción; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: sin `!` en la cascada, los comentarios y la redacción de D-189. ⚠️ completar: revisión de las pruebas escritas por Claude (D-59) |
+| Lecciones | La primera versión usaba cuatro `!` que dependían de una invariante y no del tipo. Era correcta, pero HS-04 iba a eliminar bloques dentro del mismo bucle y el destino podía quedar vacío: el revisor lo vio antes de que fuera un fallo. El campo nuevo del estado tiene un costo: el guardado de la partida (NAV-04) tendrá que incluirlo |
+
+### IA-153 · La animación de la cascada, paso a paso (#46, HS-03 subtarea 2/2, D-190) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la subtarea |
+| Prompt | El mismo de IA-151. Al confirmar la decisión, el 02-12: "muestrame las mias con detalle" y "apruebo, confirmo mis desiciones" |
+| Resultado | Issue #46, subtarea 2/2, PR #213, apilado sobre la 1/2. **Código (capa 4):** `GamePage` recibe de la variante un `framesOf` opcional y `MoveAnimation`, común a todas, muestra esos cuadros en orden y no acepta toques en las celdas mientras tanto; `SortTransferFrames` arma los de Sort deshaciendo los `StackTransferred` desde el tablero final, ficha por ficha, con los tiempos del diseño en `AppMotion`. El motor, los casos de uso y `GameCubit` no cambian. **Pruebas:** grupo RN-HS-45 de `hexa_sort_game_test`, con los cuadros esperados comprobados con `sort_resolve` sobre `sort-hex-007`. **Documentos:** D-190 en DECISIONES, ARQ-03 y trazabilidad. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | Claude cerró D-190 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: un redibujado sin movimiento no corta la animación, `withBlockOnTop`, sin `!`, el paso del *driver* sale de `AppMotion` y una prueba de una jugada sin transferencias. Quedan para T-05 «Reducir movimiento», saltar la animación y el vuelo de las fichas. ⚠️ completar: revisión de las pruebas escritas por Claude (D-59) |
+| Lecciones | El comentario de `MoveAnimation` prometía que volver a dibujar la pantalla no afectaba la animación, pero `GameCubit` emite las vistas previas y los récords sin eventos, y eso la cortaba. En Sort no se notaba; en Lines habría sido un fallo. Un mecanismo común hay que revisarlo pensando en las otras variantes, no solo en la que lo estrena |
+
+### IA-154 · Completar un bloque de 10 y cumplir una meta (#47, HS-04) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026; revisión del CI, 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la historia |
+| Prompt | El mismo de IA-151 y, al ver el CI, "hay un pr que no paso la prueba, revisa" |
+| Resultado | Issue #47, PR #214, apilado sobre HS-03 2/2. **Código:** después de cada transferencia, un bloque de cima de 10 fichas o más sale del tablero y cumple una meta (RN-HS-50); las pilas del grupo que no transfirieron y el destino vuelven a la cola (RN-HS-51); evento `GoalCompleted` justo después de su transferencia; `SortTransferFrames` saca el bloque en su propio cuadro (`AppMotion.clear`). **Pruebas:** `hexa_sort_goal_test` (E-HS-4 y E-HS-5, comprobados con `sort_resolve`) y el grupo RN-HS-50 de la pantalla; las de dominio fallaron antes de implementarlo, por la razón esperada. **Documentos:** trazabilidad y `clases-variantes.puml`. Sin decisiones nuevas: aplica D-189 y D-190. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | El usuario vio que el CI de un PR había fallado y pidió revisarlo: era el *job* `docs` de #214. De la revisión de arquitectura se aplicó: el `switch` recorre todos los `SortEvent` sin un filtro previo, `_beforeGoal` también dibuja sin animación si el tablero no cuadra y el nivel de prueba pasó a `LevelJsonMother`. Queda para el equipo aclarar la redacción del §11 de 02-RN-HEXA-SORT: el código avisa cada meta justo después de su transferencia (RN-HS-42, RN-HS-45). ⚠️ completar: revisión de las pruebas escritas por Claude (D-59) |
+| Lecciones | Claude corrió `check_ids.py` pero no `check_tables.py`, y dos filas de la trazabilidad quedaron con una celda de más; lo detectó el CI. El arreglo está en HS-05 1/2 (#215). Antes de un PR hay que correr todos los chequeos de documentos del CI, no solo el de los IDs |
+
+### IA-155 · Puntaje, movimientos, victoria y derrota de Hexa Sort (#48, HS-05 subtarea 1/2, D-191) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la subtarea |
+| Prompt | El mismo de IA-151. Al confirmar la decisión, el 02-12: "muestrame las mias con detalle" y "apruebo, confirmo mis desiciones" |
+| Resultado | Issue #48, subtarea 1/2, PR #215, apilado sobre HS-04. **Código:** la política `SortScoring` (RN-HS-60: 1 punto por ficha transferida y 100 por meta), con sus valores en la sección `scoring` de `hexa-sort.json` (RNF-11, D-191), que lee `SortScoringMapper` (capa 3); `SortState.moves` cuenta las pilas colocadas (RN-HS-61); `HexaSortRules.evaluate` da la victoria al alcanzar las metas, aunque el tablero esté lleno, y si no, la derrota por defecto (RN-HS-52 a 54). **Pruebas:** `hexa_sort_end_test` (E-HS-7), `sort_scoring_test`, `sort_scoring_mapper_test`, los 104 puntos de E-HS-4 y el puntaje en pantalla. **Documentos:** D-191 en DECISIONES, ARQ-02, `clases-variantes.puml`, trazabilidad y las dos filas que hacían fallar `check_tables.py` en la rama base. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | Claude cerró D-191 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: las pruebas del final comprueban el motivo `NotAcceptingMoves`, la derrota se prueba en una figura de dos tipos de celda (RNF-04), `_createScoring` en la fábrica como en Lines y `afterResolve` puntúa como los demás pasos (D-98). No se aplicaron dos sugerencias de limpieza de las pruebas: compartir `openLevel` y un Mother para los valores de D-12. ⚠️ completar: revisión de las pruebas escritas por Claude (D-59) |
+| Lecciones | La prueba de que no se puede colocar después de perder pasaba aunque la regla no existiera, porque con el tablero lleno la celda ya estaba ocupada: un rechazo se comprueba con su motivo. El PR agrega 870 líneas, más de las 600 de D-137; la mayoría son pruebas, pero la subtarea debió partirse |
+
+### IA-156 · El aviso de nivel superado y el marcador de movimientos (#48, HS-05 subtarea 2/2, D-192) y la confirmación de D-189 a D-192 — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 y 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la subtarea |
+| Prompt | El mismo de IA-151. El 02-12, literal y en orden: "muestrame las desiciones que se tomaron en los PR abiertos"; "muestrame las mias con detalle" y, sobre el choque de los avisos, "no deberia haber problemas por que ese mensaje de victoria deberia servir para los dos por que deberia ser generico no? o abstraer ese mensaje de victoria ya que lo usan 2 distintos."; "apruebo, confirmo mis desiciones, deja el mensaje a david en su PR respectivo y por ahora deja el merge asi"; "registra mi aprobación en DECISIONES.md en #216"; y, para las entradas IA-151 a IA-156, "haz /ai-usage en el ultimo con todos los cambios que hubo de los anteriores PR, es decir una entrada por cada PR" |
+| Resultado | Issue #48, subtarea 2/2, PR #216, apilado sobre la 1/2. **Código (capa 4):** `GamePage` muestra «¡Nivel superado!» / «Level cleared!» en lugar de la bandeja cuando la victoria no deja seguir (RN-HS-52), el tablero ignora los toques con la partida terminada y `movesOf` agrega el marcador de movimientos antes del puntaje (DIS-09); textos en es y en. **Pruebas:** grupos DIS-09, RN-HS-52, RN-HS-53 y HS-05 de `hexa_sort_game_test`, con los niveles `sort-hex-902` y `sort-hex-903` en `LevelJsonMother`. **Documentos:** D-192 en DECISIONES, trazabilidad y, el 02-12, la confirmación de D-189 a D-192 y la precisión de D-192. Las seis entradas de esta pila van en este PR, a pedido del usuario. `architecture-reviewer` y `security-reviewer` revisaron el cambio de código, sin bloqueantes |
+| Modificaciones del equipo | El usuario confirmó D-189 a D-192 y corrigió D-192: el aviso de victoria debe ser uno solo y genérico, porque lo usan Sort y Merge. La precisión (el título lo da cada variante con `victoryTitleOf`, sobre el aviso de #209) quedó en DECISIONES; falta aplicarla en el código y el acuerdo de DavidCR20, a quien Claude le escribió en #209 y #207 a pedido del usuario. El usuario decidió dejar las integraciones para después. De la revisión de arquitectura se aplicó: se quitó la prueba de tocar después de perder y se completaron los nombres de las pruebas. ⚠️ completar: revisión de las pruebas escritas por Claude (D-59) |
+| Lecciones | Claude cerró D-192 mirando solo su pila, y otro PR abierto (#209) agrega su propio aviso de victoria a la misma pantalla: antes de decidir algo de una pantalla común hay que mirar los PR abiertos de los demás. Al explicar D-190, Claude leyó en el código que el aviso final, el puntaje y las metas están fuera de `MoveAnimation` y aparecerían antes de que termine la cascada; falta comprobarlo en ejecución y corregirlo |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1458,6 +1524,12 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | `SortLevelBuilder` atrapaba `ArgumentError` y convertía un error de configuración en un nivel inválido (IA-139) | `architecture-reviewer` | El tablero vacío se comprueba sin atrapar nada y la forma desconocida lanza su error |
 | Las pruebas de los niveles leían las celdas con un lector más permisivo que el de la app, así que aceptaban `[1, 0, 5]` en hexágonos (IA-143) | `architecture-reviewer`, segunda pasada | Las pruebas usan la copia estricta del lector de las pruebas, y una prueba nueva lo comprueba |
 | Las pruebas de widget de Hexa Sort esperaban en tiempo real a que se leyeran los niveles, contra la regla de pruebas (IA-149) | `architecture-reviewer` | El *driver* lee los niveles incluidos antes de abrir la pantalla y los sirve desde memoria |
+| La prueba de los movimientos válidos de Hexa Sort repetía la implementación: comparaba `validMoves` con las celdas vacías (IA-151) | `architecture-reviewer` | Comprueba 18 movimientos y que la celda ocupada no está |
+| La cascada de Hexa Sort usaba cuatro `!` que dependían de una invariante y no del tipo (IA-152) | `architecture-reviewer` | La cascada trabaja con las pilas del grupo, sin `!` |
+| `MoveAnimation` cortaba la animación cuando la pantalla se redibujaba sin un movimiento, al revés de lo que decía su comentario (IA-153) | `architecture-reviewer` | Un estado sin eventos ya no corta la animación, salvo que cambie el tablero |
+| Dos filas de la trazabilidad con una celda de más (IA-154) | `check_tables.py`: en el *job* `docs` del CI de #214 y al hacer HS-05 1/2 | Las dos filas corregidas en HS-05 1/2 (IA-155) |
+| Dos pruebas de que no se puede jugar después de perder en Hexa Sort no podían fallar por esa razón, porque la celda ya estaba ocupada: una del dominio (IA-155) y otra de la pantalla (IA-156) | `architecture-reviewer` | La del dominio comprueba el motivo `NotAcceptingMoves`; la de la pantalla se quitó |
+| D-192 daba a la pantalla común un aviso de victoria distinto del que agrega el PR abierto #209 (IA-156) | Revisión de las decisiones de los PR abiertos, a pedido del usuario, que pidió un aviso genérico | D-192 precisada con un solo aviso y `victoryTitleOf`; el código está pendiente |
 
 ### 4.3 Reflexión del equipo
 

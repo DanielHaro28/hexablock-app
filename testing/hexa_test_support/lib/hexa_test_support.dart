@@ -7,19 +7,22 @@
 /// `LevelsTestApi` for the level selection, `ProgressTestApi` for reading and saving the progress,
 /// `UnitOfWorkTestApi` for a unit whose work returns an `Either`,
 /// `UndoTestApi` for undo and redo, `TimerTestApi` for the active time,
-/// `SessionTestApi` for a game session and what it saves and
+/// `SessionTestApi` for a game session and what it saves,
+/// `SettingsTestApi` for reading and changing the settings and
 /// `AspectsTestApi` for a use case wrapped with its aspects. They are, with
 /// each package's `test/support/`, where a test builds a use case, a
 /// `GameCubit` or a `GameEngine`; the doubles that start a game
 /// (`StubStartGame`, `FakeVariantFamily`) build one too. The Object Mothers
 /// (`src/mothers/`) build valid domain objects in one place:
-/// `ProgressMother`, `ProfileMother`, `LevelMother`, `BoardMother`, `ShapeMother` and
-/// `SnapshotMother`.
+/// `ProgressMother`, `ProfileMother`, `SettingsMother`, `LevelMother`,
+/// `BoardMother`, `ShapeMother` and `SnapshotMother`.
 ///
 /// In-memory repositories (`FakeSavedGameRepository`,
-/// `FakeProgressRepository`, `FakeProfileRepository`, `FakeLevelRepository`) and unit of work
-/// (`FakeUnitOfWork`), a session store (`InMemorySessionStore`), `.right`
-/// to read a service that succeeded, a wait that only moves the clock
+/// `FakeProgressRepository`, `FakeProfileRepository`,
+/// `FakeLevelRepository`) and unit of work (`FakeUnitOfWork`), a session
+/// store (`InMemorySessionStore`), a settings repository
+/// (`InMemorySettingsRepository`), `.right` to read a service that
+/// succeeded, a wait that only moves the clock
 /// (`FakeDelay`), a logger and metrics that keep what
 /// they get (`FakeLogger`, `FakeMetrics`), a fake clock, seeded randomness,
 /// a start use case on a given state (`StubStartGame`), a piece source that
@@ -37,6 +40,7 @@ export 'src/api/game_use_cases_test_api.dart';
 export 'src/api/levels_test_api.dart';
 export 'src/api/progress_test_api.dart';
 export 'src/api/session_test_api.dart';
+export 'src/api/settings_test_api.dart';
 export 'src/api/timer_test_api.dart';
 export 'src/api/undo_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';
@@ -50,6 +54,7 @@ export 'src/application/fake_progress_repository.dart';
 export 'src/application/fake_saved_game_repository.dart';
 export 'src/application/fake_unit_of_work.dart';
 export 'src/application/in_memory_session_store.dart';
+export 'src/application/in_memory_settings_repository.dart';
 export 'src/application/stub_start_game.dart';
 export 'src/engine/fake_cell.dart';
 export 'src/engine/fake_clock.dart';
@@ -66,5 +71,6 @@ export 'src/mothers/board_mother.dart';
 export 'src/mothers/level_mother.dart';
 export 'src/mothers/profile_mother.dart';
 export 'src/mothers/progress_mother.dart';
+export 'src/mothers/settings_mother.dart';
 export 'src/mothers/shape_mother.dart';
 export 'src/mothers/snapshot_mother.dart';

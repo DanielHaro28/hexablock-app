@@ -1,0 +1,44 @@
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('RN-COM-110', () {
+    test('should_save_the_language_when_the_player_chooses_it', () async {
+      // Arrange
+      final settings = SettingsTestApi();
+
+      // Act
+      await settings.whenTheLanguageIsChosen(AppLanguage.es);
+
+      // Assert
+      settings.thenTheSavedSettingsAre(
+        SettingsMother.inLanguage(AppLanguage.es),
+      );
+    });
+
+    test('should_answer_the_new_settings_when_the_language_changes', () async {
+      // Arrange
+      final settings = SettingsTestApi().givenTheDeviceKeeps(
+        SettingsMother.inLanguage(AppLanguage.es),
+      );
+
+      // Act
+      await settings.whenTheLanguageIsChosen(AppLanguage.en);
+
+      // Assert
+      settings.thenTheSettingsAre(SettingsMother.inLanguage(AppLanguage.en));
+    });
+
+    test('should_let_the_storage_error_through_when_saving_fails', () async {
+      // Arrange
+      final settings = SettingsTestApi().givenTheStorageFails();
+
+      // Act
+      await settings.whenTheLanguageIsChosen(AppLanguage.es);
+
+      // Assert
+      settings.thenTheStorageErrorComesThrough();
+    });
+  });
+}

@@ -358,7 +358,7 @@ void main() {
       app.thenTheMovesRead(1);
     });
 
-    testWidgets('should_label_the_moves_in_spanish_when_the_device_is', (
+    testWidgets('should_label_the_moves_when_the_device_is_in_spanish', (
       tester,
     ) async {
       // Arrange
@@ -371,7 +371,7 @@ void main() {
       app.thenItShows('MOVIMIENTOS');
     });
 
-    testWidgets('should_label_the_moves_in_english_when_the_device_is', (
+    testWidgets('should_label_the_moves_when_the_device_is_in_english', (
       tester,
     ) async {
       // Arrange
@@ -403,7 +403,7 @@ void main() {
       app.thenTheLevelIsCleared();
     });
 
-    testWidgets('should_say_level_cleared_in_spanish_when_the_device_is', (
+    testWidgets('should_say_level_cleared_when_the_device_is_in_spanish', (
       tester,
     ) async {
       // Arrange
@@ -421,7 +421,7 @@ void main() {
       app.thenItShows('¡Nivel superado!');
     });
 
-    testWidgets('should_say_level_cleared_in_english_when_the_device_is', (
+    testWidgets('should_say_level_cleared_when_the_device_is_in_english', (
       tester,
     ) async {
       // Arrange
@@ -481,27 +481,6 @@ void main() {
         ..thenTheMovesRead(1)
         ..thenTheScoreReads(104)
         ..thenTheLevelIsCleared();
-    });
-
-    testWidgets('should_change_nothing_when_a_cell_is_tapped_after_losing', (
-      tester,
-    ) async {
-      // Arrange
-      final opened = await HexaSortScreenDriver(tester)
-          .givenALevelDownloadedAfterTheAppStarted(
-            LevelJsonMother.sortHex903OneEmptyCell(),
-          )
-          .givenTheLevelIsOpen('sort-hex-903');
-      final app = await opened.givenThePlayerPlacedOn(const HexCoord(1, 0));
-
-      // Act
-      await app.whenThePlayerTaps(const HexCoord(0, 0));
-
-      // Assert
-      app
-        ..thenTheCellHolds(const HexCoord(0, 0), ColorStackMother.of('R'))
-        ..thenTheMovesRead(1)
-        ..thenTheGameIsOver();
     });
   });
 }

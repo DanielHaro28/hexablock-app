@@ -1599,8 +1599,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 
 | Tema | Fuente | Dónde se usa |
 |---|---|---|
-| Generador xorshift32 | G. Marsaglia, "Xorshift RNGs", *Journal of Statistical Software* 8(14), 2003 | RN-COM-43, E-COM-1 (D-14) |
-| Coordenadas axiales y cúbicas de hexágonos, vecindad, rotación y distancia; conversión entre píxeles y celdas *pointy-top* y redondeo cúbico | A. Patel, "Hexagonal Grids", Red Blob Games | `02-RN-TOPOLOGIAS.md` (RN-HEX-*); `app/lib/frameworks/ui/board/hex_layout.dart` |
+| Generador xorshift32 | G. Marsaglia, "Xorshift RNGs", *Journal of Statistical Software* 8(14), 1–6, 2003, <https://doi.org/10.18637/jss.v008.i14> | RN-COM-43, E-COM-1 (D-14); `hexa_engine/lib/src/random/xorshift32.dart`; `tools/reference-sim/hexsim.py` |
+| Coordenadas axiales y cúbicas de hexágonos, vecindad, rotación y distancia; conversión entre píxeles y celdas *pointy-top* y redondeo cúbico | A. Patel, "Hexagonal Grids", Red Blob Games, <https://www.redblobgames.com/grids/hexagons/> | `02-RN-TOPOLOGIAS.md` (RN-HEX-*); `hexa_topologies/lib/src/hex/` (`hex_coord.dart`, `hex_topology.dart`); `tools/reference-sim/hexsim.py`; `app/lib/frameworks/ui/board/hex_layout.dart` |
 | Riesgos de seguridad | OWASP API Security Top 10 (2023), OWASP Top 10:2025, OWASP MASVS, OWASP Top 10 for Agentic Applications (2026) | `docs/security/SECURITY-BASELINE.md` |
 | Formato de commits | Conventional Commits 1.0.0 | Enunciado §6.2, ADR-001 §2.4 |
 | Aspectos como decoradores de una abstracción genérica de un método (`ICommandService<TCommand>`) y su composición en el *Composition Root* | M. Seemann y S. van Deursen, *Dependency Injection Principles, Practices, and Patterns*, Manning, 2019, cap. 10 (§10.3) | D-160; `hexa_application/lib/src/command_service.dart`, `aspects/` |

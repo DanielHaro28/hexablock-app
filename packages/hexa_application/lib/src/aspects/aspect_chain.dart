@@ -1,5 +1,6 @@
 import '../command_service.dart';
 import '../ports/clock.dart';
+import '../ports/delay.dart';
 import '../ports/logger.dart';
 import '../ports/metrics.dart';
 import '../ports/session_store.dart';
@@ -7,6 +8,8 @@ import 'command_describer.dart';
 import 'exception_aspect.dart';
 import 'logging_aspect.dart';
 import 'metrics_aspect.dart';
+import 'retry_aspect.dart';
+import 'retry_policy.dart';
 import 'session_aspect.dart';
 
 /// Wraps a use case with its aspects, always in the same order (D-41,
@@ -16,22 +19,24 @@ import 'session_aspect.dart';
 /// The composition root calls [wrap] once per use case and chooses which
 /// aspects it gets; the order is not a choice. From the outside in:
 ///
-/// session → logging → metrics → exceptions → use case
+/// session → retries → logging → metrics → exceptions → use case
 ///
 /// - Exceptions are innermost, so every other aspect gets an `Either`.
 /// - Metrics are right outside them, so they measure the use case and not
 ///   the describing and redacting that logging does in development (D-173).
-/// - Logging is outside metrics; it still logs each attempt.
+/// - Logging is outside metrics.
+/// - Retries are outside logging and metrics, so each attempt is logged and
+///   measured alone, and the wait between two attempts is not measured.
 /// - The session is outermost: without an account there is nothing to
 ///   retry or log, so it logs what it rejects itself (D-175).
 ///
-/// The retry aspect comes with the first story that needs it, between the
-/// session and logging (D-162, D-173). Each aspect appears at most once
-/// (`Aspect`), so a service that is already wrapped cannot be wrapped again.
+/// Each aspect appears at most once (`Aspect`), so a service that is
+/// already wrapped cannot be wrapped again.
 final class AspectChain {
-  /// A chain that logs in [_logger], measures in [_metrics] with [_clock]
-  /// and, when [verbose] (development builds), logs the details of each
-  /// command and result (SEC-MOB-05).
+  /// A chain that logs in [_logger], measures in [_metrics] with [_clock],
+  /// waits between two attempts with [_delay] and, when [verbose]
+  /// (development builds), logs the details of each command and result
+  /// (SEC-MOB-05).
   ///
   /// The use cases that need an account check it in [_sessions]; a chain
   /// without one cannot wrap them.
@@ -40,6 +45,7 @@ final class AspectChain {
     this._metrics,
     this._clock, {
     required this.verbose,
+    required this._delay,
     this._sessions,
   });
 
@@ -53,6 +59,7 @@ final class AspectChain {
   final ILogger _logger;
   final IMetrics _metrics;
   final IClock _clock;
+  final IDelay _delay;
   final ISessionStore? _sessions;
 
   /// [service] wrapped with its aspects, as [name] in the log.
@@ -65,6 +72,10 @@ final class AspectChain {
   /// - It only runs with a valid account session if it [requiresSession]
   ///   (`SyncProgress` and `ImportGuestProgress`, D-40). What the session
   ///   rejects is logged even when the service is not [logged] (D-175).
+  /// - It is tried again as its [retry] policy says, if it has one: only
+  ///   the use cases that use the network (D-162). `Register` and `Login`
+  ///   get `NetworkRetryPolicy.connectionOnly` (D-184) and the others a
+  ///   `NetworkRetryPolicy`.
   ///
   /// Throws an [ArgumentError] if [service] already has one of these
   /// aspects, or if it [requiresSession] and the chain has no session
@@ -76,6 +87,7 @@ final class AspectChain {
     bool measured = false,
     Duration? budget,
     bool requiresSession = false,
+    RetryPolicy? retry,
     CommandDescriber<TCommand, TResult>? describe,
   }) {
     assert(logged || describe == null, 'describe is only used when logged');
@@ -111,6 +123,9 @@ final class AspectChain {
         describe: describe,
         verbose: verbose,
       );
+    }
+    if (retry != null) {
+      wrapped = RetryAspect(wrapped, retry, _delay, _logger, name: name);
     }
     if (sessions != null && requiresSession) {
       wrapped = SessionAspect(wrapped, sessions, _clock, _logger, name: name);

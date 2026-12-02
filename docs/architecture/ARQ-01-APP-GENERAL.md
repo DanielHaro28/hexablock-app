@@ -164,7 +164,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `PauseGameUseCase` / `ResumeGameUseCase` | Pausa y reanuda; al pausar, guarda la partida (RN-COM-33) | `ISavedGameRepository` |
 | `SaveProgressUseCase` | Guarda el resultado en el perfil activo y lo marca como pendiente de enviar | `IProgressRepository`, `ISyncOutbox` |
 | `SyncProgressUseCase` | Envía los resultados pendientes y consolida las respuestas (D-49) | `IProgressGateway`, `IProgressRepository`, `ISyncOutbox`, `ISessionStore` |
-| `LoadLevelsUseCase` | Junta los niveles incluidos y los descargados, valida y ordena | `ILevelRepository`, `ILevelGateway` |
+| `LoadLevelsUseCase` | Junta los niveles incluidos y los descargados, los ordena y marca el estado de cada uno para el perfil activo (los valida el *mapper* al leerlos, SEC-MOB-06; D-185) | `ILevelRepository`, `IProgressRepository`, `IProfileRepository` |
 | `RegisterUseCase` / `LoginUseCase` / `LogoutUseCase` | Cuenta y sesión | `IAuthGateway`, `ISessionStore`, `IProfileRepository` |
 | `ImportGuestProgressUseCase` | Consolida el progreso de invitado en la cuenta | `IProgressRepository`, `IProfileRepository` |
 | `GetLeaderboardUseCase` | Consulta el ranking | `ILeaderboardGateway` |

@@ -1,122 +1,104 @@
-import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_test_support/hexa_test_support.dart';
-import 'package:hexablock_app/adapters/presentation/home/home_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/home/home_state.dart';
 
-/// A progress reader that always fails, as a broken local database would.
-final class _FailingProgress
-    implements UseCase<GameKey, Result<VariantProgress?>> {
-  const _FailingProgress();
-
-  @override
-  Future<Result<VariantProgress?>> execute(GameKey input) async =>
-      const Failure(UnexpectedFailure());
-}
+import '../../support/home_cubit_test_api.dart';
 
 void main() {
-  const shape = 'fake-shape';
-  const endless = 'fake-endless';
-  const byLevels = 'fake-levels';
-  final reachedAt = DateTime.utc(2026, 11, 24);
-
-  HomeCubit cubitOver(FakeProgressRepository repository) => HomeCubit(
-    gameIds: const [endless, byLevels],
-    topologyId: shape,
-    getProgress: ErrorHandlingAspect(
-      GetProgressUseCase(repository, ProfileId.guest),
-    ),
-  );
-
   group('NAV-01', () {
-    test('should_start_loading_when_created', () {
+    test('should_start_loading_when_created', () async {
       // Arrange
-      final cubit = cubitOver(FakeProgressRepository());
-      addTearDown(cubit.close);
+      final home = HomeCubitTestApi();
 
       // Act
-      final state = cubit.state;
+      await home.whenTheHomeIsCreated();
 
       // Assert
-      expect(state, const HomeLoading());
+      home.thenTheHomeIsLoading();
     });
 
-    blocTest<HomeCubit, HomeState>(
-      'should_say_new_for_every_game_when_nothing_was_played',
-      build: () => cubitOver(FakeProgressRepository()),
-      act: (cubit) => cubit.load(),
-      expect: () => [
-        const HomeReady({endless: HomeNewGame(), byLevels: HomeNewGame()}),
-      ],
+    test('should_say_new_for_every_game_when_nothing_was_played', () async {
+      // Arrange
+      final home = HomeCubitTestApi();
+
+      // Act
+      await home.whenTheHomeLoads();
+
+      // Assert
+      home.thenTheCardsShow(const HomeNewGame(), const HomeNewGame());
+    });
+
+    test('should_show_the_record_when_a_game_keeps_one', () async {
+      // Arrange
+      final home = HomeCubitTestApi()..givenARecordOf(12850);
+
+      // Act
+      await home.whenTheHomeLoads();
+
+      // Assert
+      home.thenTheCardsShow(const HomeRecord(12850), const HomeNewGame());
+    });
+
+    test(
+      'should_ignore_the_record_of_another_cell_shape_when_reading',
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()..givenARecordOnAnotherShape(500);
+
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(const HomeNewGame(), const HomeNewGame());
+      },
     );
 
-    blocTest<HomeCubit, HomeState>(
-      'should_show_the_record_when_a_game_keeps_one',
-      build: () => cubitOver(
-        FakeProgressRepository({
-          (ProfileId.guest, const GameKey(endless, shape)): HighScoreProgress(
-            12850,
-            reachedAt,
-          ),
-        }),
-      ),
-      act: (cubit) => cubit.load(),
-      expect: () => [
-        const HomeReady({endless: HomeRecord(12850), byLevels: HomeNewGame()}),
-      ],
-    );
+    test(
+      'should_leave_a_level_game_empty_when_it_has_completed_levels',
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()
+          ..givenCompletedLevelsIn(HomeCubitTestApi.byLevels);
 
-    blocTest<HomeCubit, HomeState>(
-      'should_ignore_the_record_of_another_cell_shape_when_reading_progress',
-      build: () => cubitOver(
-        FakeProgressRepository({
-          (ProfileId.guest, const GameKey(endless, 'other-shape')):
-              HighScoreProgress(500, reachedAt),
-        }),
-      ),
-      act: (cubit) => cubit.load(),
-      expect: () => [
-        const HomeReady({endless: HomeNewGame(), byLevels: HomeNewGame()}),
-      ],
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(const HomeNewGame(), const HomeUnknownStatus());
+      },
     );
   });
 
   group('RNF-35', () {
-    blocTest<HomeCubit, HomeState>(
+    test(
       'should_leave_the_footer_empty_when_the_progress_cannot_be_read',
-      build: () => HomeCubit(
-        gameIds: const [endless],
-        topologyId: shape,
-        getProgress: const _FailingProgress(),
-      ),
-      act: (cubit) => cubit.load(),
-      expect: () => [
-        const HomeReady({endless: HomeUnknownStatus()}),
-      ],
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()..givenTheProgressCannotBeRead();
+
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(
+          const HomeUnknownStatus(),
+          const HomeUnknownStatus(),
+        );
+      },
     );
   });
 
   group('D-155', () {
-    late FakeProgressRepository repository;
+    test('should_show_the_new_record_when_loaded_again_after_a_game', () async {
+      // Arrange
+      final home = HomeCubitTestApi()
+        ..givenTheHomeWasLoaded()
+        ..givenARecordWasSavedMeanwhile(320);
 
-    blocTest<HomeCubit, HomeState>(
-      'should_show_the_new_record_when_loaded_again_after_a_game',
-      setUp: () => repository = FakeProgressRepository(),
-      build: () => cubitOver(repository),
-      act: (cubit) async {
-        await cubit.load();
-        await repository.save(
-          ProfileId.guest,
-          const GameKey(endless, shape),
-          HighScoreProgress(320, reachedAt),
-        );
-        await cubit.load();
-      },
-      expect: () => [
-        const HomeReady({endless: HomeNewGame(), byLevels: HomeNewGame()}),
-        const HomeReady({endless: HomeRecord(320), byLevels: HomeNewGame()}),
-      ],
-    );
+      // Act
+      await home.whenTheHomeLoads();
+
+      // Assert
+      home.thenTheCardsShow(const HomeRecord(320), const HomeNewGame());
+    });
   });
 }

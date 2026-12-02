@@ -1,223 +1,163 @@
-import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:get_it/get_it.dart';
-import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_topologies/hexa_topologies.dart';
-import 'package:hexa_variants/hexa_variants.dart';
-import 'package:hexablock_app/adapters/presentation/home/home_state.dart';
-import 'package:hexablock_app/config/dependencies.dart';
-import 'package:hexablock_app/config/game_catalog.dart';
-import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
-import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
-import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
-import 'package:hexablock_app/frameworks/ui/components/hexa_variant_card.dart';
-import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
-import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
-import 'package:hexablock_app/frameworks/ui/screens/home/home_game.dart';
-import 'package:hexablock_app/frameworks/ui/screens/home/home_screen.dart';
-import 'package:hexablock_app/frameworks/ui/screens/placeholder/placeholder_screen.dart';
-import 'package:material_ui/material_ui.dart';
 
-/// The base size of the design system, and the narrowest one it supports.
-const _base = Size(390, 844);
-const _narrow = Size(360, 640);
+import '../../../support/home_screen_driver.dart';
+import '../../../support/home_view_driver.dart';
 
 void main() {
-  late GetIt getIt;
-
-  setUp(() async {
-    getIt = GetIt.asNewInstance();
-    await registerDependencies(getIt, rootBundle, newSeed: () => 1);
-  });
-
-  tearDown(() => getIt.reset());
-
-  /// Opens the app the way `main` does, in [locale] on a screen of [size].
-  Future<void> openApp(
-    WidgetTester tester, {
-    Locale locale = const Locale('es'),
-    Size size = _base,
-  }) async {
-    tester.platformDispatcher.localesTestValue = [locale];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    tester.view
-      ..physicalSize = size
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(HexaBlockApp(home: getIt<AppNavigator>().home));
-    await tester.pumpAndSettle();
-  }
-
-  /// Taps the card titled [title], scrolling to it first.
-  Future<void> tapCard(WidgetTester tester, String title) async {
-    final card = find.widgetWithText(HexaVariantCard, title);
-    await tester.ensureVisible(card);
-    await tester.tap(card);
-    await tester.pumpAndSettle();
-  }
-
   group('NAV-01', () {
     testWidgets('should_show_the_suite_settings_and_four_cards_when_it_loads', (
       tester,
     ) async {
       // Arrange
-      const titles = ['Hexa Lines', 'Hexa Fit', 'Hexa Sort', 'Hexa Merge'];
+      final home = HomeScreenDriver(tester);
 
       // Act
-      await openApp(tester);
+      await home.whenTheAppOpens();
 
       // Assert
-      expect(find.text('HexaBlock Suite'), findsOneWidget);
-      expect(find.bySemanticsLabel('Ajustes'), findsOneWidget);
-      expect(find.byType(HexaVariantCard), findsNWidgets(4));
-      for (final title in titles) {
-        expect(find.text(title), findsOneWidget);
-      }
+      home.thenTheHomeShows([
+        'Hexa Lines',
+        'Hexa Fit',
+        'Hexa Sort',
+        'Hexa Merge',
+      ]);
     });
 
     testWidgets('should_start_a_new_game_when_hexa_lines_is_tapped', (
       tester,
     ) async {
       // Arrange
-      await openApp(tester);
+      final home = HomeScreenDriver(tester);
 
       // Act
-      await tapCard(tester, 'Hexa Lines');
+      await home.whenThePlayerTapsHexaLines();
 
       // Assert
-      expect(find.byType(BoardView<HexCoord, PieceColor>), findsOneWidget);
+      home.thenANewHexaLinesGameIsShown();
     });
 
     testWidgets('should_open_a_temporary_game_when_hexa_merge_is_tapped', (
       tester,
     ) async {
       // Arrange
-      await openApp(tester);
+      final home = HomeScreenDriver(tester);
 
       // Act
-      await tapCard(tester, 'Hexa Merge');
+      await home.whenThePlayerTapsHexaMerge();
 
       // Assert
-      final screen = tester.widget<PlaceholderScreen>(
-        find.byType(PlaceholderScreen),
-      );
-      expect(screen.title, 'Hexa Merge');
+      home.thenATemporaryScreenIsTitled('Hexa Merge');
     });
 
     testWidgets('should_open_the_level_selection_when_hexa_fit_is_tapped', (
       tester,
     ) async {
       // Arrange
-      await openApp(tester);
+      final home = HomeScreenDriver(tester);
 
       // Act
-      await tapCard(tester, 'Hexa Fit');
+      await home.whenThePlayerTapsHexaFit();
 
       // Assert
-      final screen = tester.widget<PlaceholderScreen>(
-        find.byType(PlaceholderScreen),
-      );
-      expect(screen.title, 'Hexa Fit');
+      home.thenATemporaryScreenIsTitled('Hexa Fit');
     });
 
     testWidgets('should_open_the_level_selection_when_hexa_sort_is_tapped', (
       tester,
     ) async {
       // Arrange
-      await openApp(tester);
+      final home = HomeScreenDriver(tester);
 
       // Act
-      await tapCard(tester, 'Hexa Sort');
+      await home.whenThePlayerTapsHexaSort();
 
       // Assert
-      final screen = tester.widget<PlaceholderScreen>(
-        find.byType(PlaceholderScreen),
-      );
-      expect(screen.title, 'Hexa Sort');
+      home.thenATemporaryScreenIsTitled('Hexa Sort');
     });
 
     testWidgets('should_open_the_settings_when_its_button_is_tapped', (
       tester,
     ) async {
       // Arrange
-      await openApp(tester);
+      final home = HomeScreenDriver(tester);
 
       // Act
-      await tester.tap(find.bySemanticsLabel('Ajustes'));
-      await tester.pumpAndSettle();
+      await home.whenThePlayerTapsSettings();
 
       // Assert
-      final screen = tester.widget<PlaceholderScreen>(
-        find.byType(PlaceholderScreen),
-      );
-      expect(screen.title, 'Ajustes');
+      home.thenATemporaryScreenIsTitled('Ajustes');
     });
 
     testWidgets('should_come_back_home_when_back_is_tapped_on_a_placeholder', (
       tester,
     ) async {
       // Arrange
-      await openApp(tester);
-      await tapCard(tester, 'Hexa Fit');
+      final home = HomeScreenDriver(tester)..givenThePlayerOpenedHexaFit();
 
       // Act
-      await tester.tap(find.bySemanticsLabel('Volver'));
-      await tester.pumpAndSettle();
+      await home.whenThePlayerGoesBack();
 
       // Assert
-      expect(find.byType(PlaceholderScreen), findsNothing);
-      expect(find.byType(HexaVariantCard), findsNWidgets(4));
+      home
+        ..thenNoTemporaryScreenIsShown()
+        ..thenTheHomeIsShown();
+    });
+
+    testWidgets('should_open_one_game_when_a_card_is_tapped_twice_in_a_row', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsHexaLinesTwiceInARow();
+
+      // Assert
+      home.thenOnlyOneGameWasOpened();
     });
 
     testWidgets('should_say_new_on_every_card_when_nothing_was_played', (
       tester,
     ) async {
       // Arrange
-      const newBadge = 'Nuevo';
+      final home = HomeScreenDriver(tester);
 
       // Act
-      await openApp(tester);
+      await home.whenTheAppOpens();
 
       // Assert
-      expect(find.text(newBadge), findsNWidgets(4));
+      home.thenEveryFooterSays('Nuevo');
     });
 
     testWidgets('should_show_the_record_grouped_when_hexa_lines_has_one', (
       tester,
     ) async {
       // Arrange
-      await getIt<IProgressRepository>().save(
-        ProfileId.guest,
-        const GameKey('hexa-lines', defaultTopology),
-        HighScoreProgress(12850, DateTime.utc(2026, 11, 24)),
-      );
+      final home = HomeScreenDriver(tester)..givenARecordOf(12850);
 
       // Act
-      await openApp(tester);
+      await home.whenTheAppOpens();
 
       // Assert
-      expect(find.text('Récord 12 850'), findsOneWidget);
-      expect(find.text('Nuevo'), findsNWidgets(3));
+      home.thenTheRecordIsShown('Récord 12\u00A0850', others: 'Nuevo');
     });
 
     testWidgets(
       'should_show_the_texts_in_english_when_the_device_is_in_english',
       (tester) async {
         // Arrange
-        await getIt<IProgressRepository>().save(
-          ProfileId.guest,
-          const GameKey('hexa-lines', defaultTopology),
-          HighScoreProgress(12850, DateTime.utc(2026, 11, 24)),
-        );
+        final home = HomeScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('en')
+          ..givenARecordOf(12850);
 
         // Act
-        await openApp(tester, locale: const Locale('en'));
+        await home.whenTheAppOpens();
 
         // Assert
-        expect(find.text('Puzzles for a quiet afternoon'), findsOneWidget);
-        expect(find.text('CHOOSE A GAME'), findsOneWidget);
-        expect(find.text('Best 12,850'), findsOneWidget);
-        expect(find.bySemanticsLabel('Settings'), findsOneWidget);
+        home
+          ..thenTheHomeIsInEnglish()
+          ..thenTheRecordIsShown('Best 12,850', others: 'New');
       },
     );
   });
@@ -227,47 +167,73 @@ void main() {
       tester,
     ) async {
       // Arrange
-      await openApp(tester);
-      await tapCard(tester, 'Hexa Fit');
-      await getIt<IProgressRepository>().save(
-        ProfileId.guest,
-        const GameKey('hexa-lines', defaultTopology),
-        HighScoreProgress(320, DateTime.utc(2026, 11, 24)),
-      );
+      final home = HomeScreenDriver(tester)
+        ..givenThePlayerOpenedHexaFit()
+        ..givenARecordWasSavedMeanwhile(320);
 
       // Act
-      await tester.tap(find.bySemanticsLabel('Volver'));
-      await tester.pumpAndSettle();
+      await home.whenThePlayerGoesBack();
 
       // Assert
-      expect(find.text('Récord 320'), findsOneWidget);
+      home.thenTheRecordIsShown('Récord 320', others: 'Nuevo');
     });
+
+    for (final (score, grouped) in [
+      (0, '0'),
+      (999, '999'),
+      (1000, '1\u00A0000'),
+      (1000000, '1\u00A0000\u00A0000'),
+    ]) {
+      testWidgets('should_group_the_thousands_in_spanish_when_the_record_is_'
+          '$score', (tester) async {
+        // Arrange
+        final home = HomeViewDriver(tester)..givenARecordOf(score);
+
+        // Act
+        await home.whenItIsShown();
+
+        // Assert
+        home.thenTheFooterSays('Récord $grouped');
+      });
+    }
+
+    for (final (score, grouped) in [
+      (0, '0'),
+      (999, '999'),
+      (1000, '1,000'),
+      (1000000, '1,000,000'),
+    ]) {
+      testWidgets('should_group_the_thousands_in_english_when_the_record_is_'
+          '$score', (tester) async {
+        // Arrange
+        final home = HomeViewDriver(tester)
+          ..givenTheDeviceLanguageIs('en')
+          ..givenARecordOf(score);
+
+        // Act
+        await home.whenItIsShown();
+
+        // Assert
+        home.thenTheFooterSays('Best $grouped');
+      });
+    }
   });
 
   group('NAV-01 · 360 dp', () {
-    for (final locale in const [Locale('es'), Locale('en')]) {
+    for (final code in const ['es', 'en']) {
       testWidgets(
-        'should_fit_without_overflow_when_the_screen_is_360_wide_in_$locale',
+        'should_fit_without_overflow_when_the_screen_is_360_wide_in_$code',
         (tester) async {
           // Arrange
-          const size = _narrow;
+          final home = HomeScreenDriver(tester)
+            ..givenTheDeviceLanguageIs(code)
+            ..givenAScreenOf(const Size(360, 640));
 
           // Act
-          await openApp(tester, locale: locale, size: size);
-          await tester.drag(
-            find.byType(SingleChildScrollView),
-            const Offset(0, -2000),
-          );
-          await tester.pumpAndSettle();
+          await home.whenThePlayerScrollsToTheEnd();
 
           // Assert
-          expect(tester.takeException(), isNull);
-          final cards = find.byType(HexaVariantCard);
-          for (final element in cards.evaluate()) {
-            final rect = tester.getRect(find.byWidget(element.widget));
-            expect(rect.left, greaterThanOrEqualTo(0));
-            expect(rect.right, lessThanOrEqualTo(size.width));
-          }
+          home.thenEveryCardFitsTheWidth();
         },
       );
     }
@@ -276,76 +242,41 @@ void main() {
       tester,
     ) async {
       // Arrange
-      const size = _narrow;
+      final home = HomeScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en')
+        ..givenAScreenOf(const Size(360, 640));
 
       // Act
-      await openApp(tester, locale: const Locale('en'), size: size);
+      await home.whenTheAppOpens();
 
       // Assert
-      final lines = tester.getSize(
-        find.widgetWithText(HexaVariantCard, 'Hexa Lines'),
-      );
-      final fit = tester.getSize(
-        find.widgetWithText(HexaVariantCard, 'Hexa Fit'),
-      );
-      expect(lines.height, fit.height);
-      expect(lines.height, greaterThanOrEqualTo(HexaVariantCard.minHeight));
+      home.thenTheCardsOfARowAreEquallyTall();
     });
   });
 
   group('DIS-11', () {
-    /// The home view with Hexa Lines saved, as NAV-04 will show it.
-    Future<List<String>> openSaved(WidgetTester tester) async {
-      final actions = <String>[];
-      tester.view
-        ..physicalSize = _base
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: HexaTheme.crema(),
-          locale: const Locale('es'),
-          localizationsDelegates: HexaBlockApp.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: HomeView(
-            games: gameCatalog,
-            state: const HomeReady({'hexa-lines': HomeSavedGame()}),
-            onSettings: () {},
-            onPlay: (HomeGame game) => actions.add('new ${game.gameId}'),
-            onContinue: (HomeGame game) =>
-                actions.add('continue ${game.gameId}'),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      return actions;
-    }
-
     testWidgets('should_say_continue_when_the_game_is_saved', (tester) async {
       // Arrange
-      final actions = await openSaved(tester);
+      final home = HomeViewDriver(tester)..givenASavedGame();
 
       // Act
-      await tester.tap(find.text('Continuar'));
+      await home.whenThePlayerTapsTheCard();
 
       // Assert
-      expect(actions, ['continue hexa-lines']);
+      home.thenItAsked(['continue hexa-lines']);
     });
 
     testWidgets('should_offer_a_new_game_in_the_menu_when_the_game_is_saved', (
       tester,
     ) async {
       // Arrange
-      final actions = await openSaved(tester);
-      await tester.tap(find.bySemanticsLabel('Más opciones de Hexa Lines'));
-      await tester.pumpAndSettle();
+      final home = HomeViewDriver(tester)..givenASavedGame();
 
       // Act
-      await tester.tap(find.text('Nueva partida'));
-      await tester.pumpAndSettle();
+      await home.whenThePlayerChoosesANewGame();
 
       // Assert
-      expect(actions, ['new hexa-lines']);
+      home.thenItAsked(['new hexa-lines']);
     });
   });
 }

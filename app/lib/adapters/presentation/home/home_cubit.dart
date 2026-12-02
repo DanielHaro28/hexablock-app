@@ -41,11 +41,12 @@ final class HomeCubit extends Cubit<HomeState> {
 
   /// The footer of a game by what was read (D-155). A game played by levels
   /// says nothing until its cards show «Nivel 7 de 15» (HF-01, HS-01).
-  static HomeCardStatus _statusOf(Either<AppFailure, VariantProgress?> result) =>
-      switch (result) {
-        Right(value: HighScoreProgress(:final score)) => HomeRecord(score),
-        Right(value: null) => const HomeNewGame(),
-        Right(value: LevelsProgress()) => const HomeUnknownStatus(),
-        Left() => const HomeUnknownStatus(),
-      };
+  static HomeCardStatus _statusOf(
+    Either<AppFailure, VariantProgress?> result,
+  ) => switch (result) {
+    Right(value: HighScoreProgress(:final score)) => HomeRecord(score),
+    Right(value: null) => const HomeNewGame(),
+    Right(value: LevelsProgress()) => const HomeUnknownStatus(),
+    Left() => const HomeUnknownStatus(),
+  };
 }

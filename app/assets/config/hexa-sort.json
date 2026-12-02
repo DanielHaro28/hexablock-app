@@ -1,5 +1,6 @@
 {
   "gameId": "hexa-sort",
+  "scoring": { "pointsPerTile": 1, "pointsPerGoal": 100 },
   "topologies": {
     "hex": {
       "board": { "kind": "hexagon", "size": [2] }

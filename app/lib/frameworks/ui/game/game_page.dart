@@ -44,7 +44,7 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// topology's [layout]. Nothing moves when a slot is empty: Hexa Merge has
 /// no tray and its board grows down to the actions. A variant that drags
 /// pieces onto the board also gives [previewOf] and [boardDecoratorOf]
-/// (HL-02).
+/// (HL-02); one that plays by tapping a cell gives [onCellTap] (HS-02).
 ///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
@@ -81,6 +81,7 @@ final class GamePage<
     this.actionsOf,
     this.previewOf,
     this.boardDecoratorOf,
+    this.onCellTap,
     this.showsRecord = false,
     super.key,
   });
@@ -112,6 +113,10 @@ final class GamePage<
 
   /// What wraps the drawn board, or `null` if nothing does.
   final BoardDecoratorBuilder<C, TState>? boardDecoratorOf;
+
+  /// What tapping a cell of the board does, or `null` if the variant plays
+  /// no move with a tap (for example, Hexa Sort places its stack there).
+  final ValueChanged<C>? onCellTap;
 
   /// Whether the variant keeps a record, shown beside the score.
   final bool showsRecord;
@@ -169,6 +174,7 @@ final class GamePage<
                                 board: state.board,
                                 layout: layout,
                                 painter: cellPainter,
+                                onCellTap: onCellTap,
                                 preview: switch ((preview, previewOf)) {
                                   (final preview?, final previewOf?) =>
                                     previewOf(state, preview),

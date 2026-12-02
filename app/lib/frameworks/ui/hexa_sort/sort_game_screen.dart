@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
@@ -16,9 +18,10 @@ import 'sort_tray.dart';
 /// the level, the board with its stacks and the stack of the tray (HS-01,
 /// page 34 of the design).
 ///
-/// It reads the `GameCubit` of Hexa Sort above it. Placing a stack comes
-/// with HS-02; the moves marker, with the best attempt of the level
-/// (RN-HS-71, REVISION-DISENO DIS-09).
+/// It reads the [GameCubit] of Hexa Sort above it: tapping a cell places
+/// the stack of the tray there (HS-02, RN-HS-30); on an occupied cell the
+/// move is rejected and nothing changes (RN-HS-31). The moves marker comes
+/// with the best attempt of the level (RN-HS-71, REVISION-DISENO DIS-09).
 final class SortGameScreen<C extends Coord> extends StatelessWidget {
   /// The screen of a game drawn with [layout].
   const SortGameScreen({required this.layout, super.key});
@@ -27,23 +30,27 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
   final TopologyLayout<C> layout;
 
   @override
-  Widget build(BuildContext context) =>
-      GamePage<C, ColorStack, PlaceStack<C>, SortState<C>>(
-        titleOf: (texts) => texts.gameTitleHexaSort,
-        accent: AppColors.hexaSort,
+  Widget build(BuildContext context) {
+    final cubit = context
+        .read<GameCubit<C, ColorStack, PlaceStack<C>, SortState<C>>>();
+    return GamePage<C, ColorStack, PlaceStack<C>, SortState<C>>(
+      titleOf: (texts) => texts.gameTitleHexaSort,
+      accent: AppColors.hexaSort,
+      layout: layout,
+      cellPainter: const SortCellPainter(),
+      onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
+      statusOf: (context, state) =>
+          _Goals(met: state.goalsMet, goals: state.goals),
+      // Any cell gives the board's outline: a level has at least two
+      // (RN-HS-12). On a shape with two cell outlines (triangles, TEC-07)
+      // the tray shows the first one's.
+      trayOf: (context, state) => SortTray<C>(
+        stack: state.tray,
+        cell: state.board.cells.first,
         layout: layout,
-        cellPainter: const SortCellPainter(),
-        statusOf: (context, state) =>
-            _Goals(met: state.goalsMet, goals: state.goals),
-        // Any cell gives the board's outline: a level has at least two
-        // (RN-HS-12). On a shape with two cell outlines (triangles, TEC-07)
-        // the tray shows the first one's.
-        trayOf: (context, state) => SortTray<C>(
-          stack: state.tray,
-          cell: state.board.cells.first,
-          layout: layout,
-        ),
-      );
+      ),
+    );
+  }
 }
 
 /// How many goals of the level are met (RN-HS-52), in a chip with the

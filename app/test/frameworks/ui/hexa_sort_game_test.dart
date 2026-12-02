@@ -6,7 +6,11 @@ import '../../support/hexa_sort_screen_driver.dart';
 import '../../support/level_json_mother.dart';
 
 /// A Hexa Sort level opened the way the app opens it, with the app's own
-/// dependencies and the levels it ships (HS-01).
+/// dependencies and the levels it ships (HS-01), and played by tapping its
+/// cells (HS-02).
+///
+/// The stacks of each level come from its seed; the ones below were
+/// computed with `tools/reference-sim/levelkit.py` (`tray_sequence`).
 void main() {
   group('HS-01', () {
     testWidgets('should_show_the_goals_of_the_level_when_it_opens', (
@@ -130,5 +134,43 @@ void main() {
           ..thenTheGoalsRead('Metas 0/1');
       },
     );
+  });
+
+  group('RN-HS-30', () {
+    testWidgets('should_place_the_stack_of_the_tray_when_a_cell_is_tapped', (
+      tester,
+    ) async {
+      // Arrange: sort-any-001 offers BR first and BGR next.
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLevelIsOpen('sort-any-001');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(0, 0));
+
+      // Assert
+      app
+        ..thenTheCellHolds(const HexCoord(0, 0), ColorStackMother.of('BR'))
+        ..thenTheNumberOfEmptyCellsIs(18)
+        ..thenTheTrayOffers(ColorStackMother.of('BGR'));
+    });
+  });
+
+  group('E-HS-6', () {
+    testWidgets('should_change_nothing_when_an_occupied_cell_is_tapped', (
+      tester,
+    ) async {
+      // Arrange: sort-hex-007 has GGYY on (2,-2) and offers GGGYYY first.
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLevelIsOpen('sort-hex-007');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(2, -2));
+
+      // Assert
+      app
+        ..thenTheCellHolds(const HexCoord(2, -2), ColorStackMother.of('GGYY'))
+        ..thenTheNumberOfEmptyCellsIs(17)
+        ..thenTheTrayOffers(ColorStackMother.of('GGGYYY'));
+    });
   });
 }

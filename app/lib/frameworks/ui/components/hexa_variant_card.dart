@@ -5,6 +5,7 @@ import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
+import 'component_keys.dart';
 import 'hexa_icon.dart';
 import 'hexa_menu.dart';
 import 'hexa_tappable.dart';
@@ -43,9 +44,7 @@ final class HexaCardNew extends HexaVariantCardFooter {
 /// colored blob included. Title in `subtitle`, description in `note`
 /// `ink-soft`, footer at the bottom. With a [menu], a 48 dp «more» button
 /// sits in the top-right corner. The card grows taller when its texts need
-/// more lines (up to 30 % longer in English): it never cuts them. It fills
-/// the height its parent gives, with the footer at the bottom, so the cards
-/// of a row in an `IntrinsicHeight` match the tallest one.
+/// more lines (up to 30 % longer in English): it never cuts them.
 ///
 /// It knows no game: the screen passes the texts, the artwork and what a
 /// tap does.
@@ -102,10 +101,15 @@ class HexaVariantCard extends StatelessWidget {
           excludeFromSemantics: true,
         ),
         const SizedBox(height: HexaSpacing.s8),
-        Text(title, style: HexaTypography.subtitle),
+        Text(
+          title,
+          key: ComponentKeys.cardTitle,
+          style: HexaTypography.subtitle,
+        ),
         const SizedBox(height: HexaSpacing.s8),
         Text(
           description,
+          key: ComponentKeys.cardDescription,
           style: HexaTypography.note.copyWith(color: colors.inkSoft),
         ),
       ],
@@ -113,6 +117,7 @@ class HexaVariantCard extends StatelessWidget {
     final bottom = switch (footer) {
       null => null,
       final HexaCardMeta meta => Row(
+        key: ComponentKeys.cardFooter,
         children: [
           if (meta.icon case final icon?) ...[
             HexaIcon(icon, size: _footerIconSize, color: colors.ink),
@@ -122,6 +127,7 @@ class HexaVariantCard extends StatelessWidget {
         ],
       ),
       final HexaCardNew badge => Align(
+        key: ComponentKeys.cardFooter,
         alignment: AlignmentDirectional.centerStart,
         child: Container(
           constraints: const BoxConstraints(minHeight: HexaSizes.badge),
@@ -145,7 +151,10 @@ class HexaVariantCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
         child: Padding(
           padding: const EdgeInsets.all(HexaSpacing.s16),
+          // As tall as its content, never under [minHeight]; a taller parent,
+          // such as a row of the grid, still pushes the footer to the bottom.
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

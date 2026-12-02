@@ -16,8 +16,7 @@ final class _Doubled<TState, TEvent> implements IScoringPolicy<TState, TEvent> {
 }
 
 void main() {
-  const topology = FakeTopology();
-  final state = FakeState(Board.of(topology, ShapeSpec('rectangle', [2, 1])));
+  final state = FakeState(BoardMother.empty(width: 2));
   const scoring = FakeScoring({'apply': 1, 'resolve': 10});
 
   group('D-98', () {

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_typography.dart';
+import 'component_keys.dart';
 import 'hexa_icon.dart';
 import 'hexa_tappable.dart';
 
@@ -23,8 +24,13 @@ class HexaRoundIconButton extends StatelessWidget {
     this.badgeLabel,
     this.size = HexaSizes.button,
     this.elevated = true,
+    this.expanded,
     super.key,
-  }) : assert(size >= HexaSizes.touch, 'smaller than the 48 dp touch area');
+  }) : assert(size >= HexaSizes.touch, 'smaller than the 48 dp touch area'),
+       assert(
+         badge == null || badgeLabel != null,
+         'a badge needs a spoken label',
+       );
 
   /// The size in a top bar or tray.
   static const double compactSize = HexaSizes.touch;
@@ -42,7 +48,7 @@ class HexaRoundIconButton extends StatelessWidget {
   final int? badge;
 
   /// What a screen reader says for the badge, such as «5 pasos para
-  /// deshacer», translated by the caller. Without it the count is only seen.
+  /// deshacer», translated by the caller. Required with a [badge].
   final String? badgeLabel;
 
   /// 56 by default, [compactSize] in a top bar or tray.
@@ -51,6 +57,9 @@ class HexaRoundIconButton extends StatelessWidget {
   /// Whether it is a raised circle or a flat icon, such as the «more»
   /// button inside a card.
   final bool elevated;
+
+  /// Whether the menu it opens is open, or `null` if it opens none.
+  final bool? expanded;
 
   /// The badge's distance outside the button's corner.
   static const double _badgeOffset = -4;
@@ -67,6 +76,7 @@ class HexaRoundIconButton extends StatelessWidget {
         elevated: elevated,
         label: label,
         value: badge == null ? null : badgeLabel,
+        expanded: expanded,
         child: Center(
           child: HexaIcon(icon, color: enabled ? colors.ink : colors.inkSoft),
         ),
@@ -81,7 +91,7 @@ class HexaRoundIconButton extends StatelessWidget {
           Positioned(
             top: _badgeOffset,
             right: _badgeOffset,
-            child: _Badge(count),
+            child: _Badge(count, key: ComponentKeys.badge),
           ),
         ],
       ),
@@ -90,7 +100,7 @@ class HexaRoundIconButton extends StatelessWidget {
 }
 
 final class _Badge extends StatelessWidget {
-  const _Badge(this.count);
+  const _Badge(this.count, {super.key});
 
   final int count;
 

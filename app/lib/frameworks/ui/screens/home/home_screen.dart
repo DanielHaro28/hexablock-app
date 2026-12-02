@@ -15,6 +15,7 @@ import '../../components/hexa_variant_card.dart';
 import '../../navigation/app_navigator.dart';
 import '../../navigation/app_route.dart';
 import 'home_game.dart';
+import 'home_keys.dart';
 
 /// The home screen (NAV-01): the suite's name, settings and one card per
 /// game of the catalog. A game without levels opens a new game; one with
@@ -34,6 +35,9 @@ class HomeScreen extends StatelessWidget {
   final AppNavigator navigator;
 
   Future<void> _open(BuildContext context, AppRoute route) async {
+    // A second tap before the transition ends would open a second screen,
+    // and Back would return to the first one instead of the home.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final cubit = context.read<HomeCubit>();
     await navigator.push(context, route);
     if (!cubit.isClosed) await cubit.load();
@@ -102,6 +106,7 @@ class HomeView extends StatelessWidget {
             ),
             Expanded(
               child: SingleChildScrollView(
+                key: HomeKeys.scroll,
                 padding: const EdgeInsets.fromLTRB(
                   HexaSpacing.s16,
                   0,
@@ -122,6 +127,7 @@ class HomeView extends StatelessWidget {
                       header: true,
                       child: Text(
                         texts.appTitle,
+                        key: HomeKeys.title,
                         textAlign: TextAlign.center,
                         style: HexaTypography.display,
                       ),
@@ -166,6 +172,7 @@ class HomeView extends StatelessWidget {
     };
     final saved = status is HomeSavedGame;
     return HexaVariantCard(
+      key: HomeKeys.card(game.gameId),
       title: title,
       description: game.descriptionOf(texts),
       artwork: game.artwork,

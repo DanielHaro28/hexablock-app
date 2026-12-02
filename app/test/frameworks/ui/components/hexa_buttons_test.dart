@@ -1,257 +1,232 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexablock_app/frameworks/theme/hexa_colors.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_metrics.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_round_icon_button.dart';
-import 'package:hexablock_app/frameworks/ui/components/hexa_top_bar.dart';
-import 'package:material_ui/material_ui.dart';
 
-import 'themed.dart';
+import '../../../support/round_button_driver.dart';
+import '../../../support/top_bar_driver.dart';
 
 void main() {
   group('HexaRoundIconButton', () {
     testWidgets('should_call_its_action_when_tapped', (tester) async {
       // Arrange
-      var taps = 0;
-      await pumpThemed(
-        tester,
-        HexaRoundIconButton(
-          icon: HexaIconName.settings,
-          label: 'Ajustes',
-          onPressed: () => taps++,
-        ),
-      );
+      final button = RoundButtonDriver(tester);
 
       // Act
-      await tester.tap(find.byType(HexaRoundIconButton));
+      await button.whenThePlayerTapsIt();
 
       // Assert
-      expect(taps, 1);
+      button.thenItsActionRan(1);
     });
 
     testWidgets('should_be_announced_as_a_button_with_its_label_when_shown', (
       tester,
     ) async {
       // Arrange
-      final handle = tester.ensureSemantics();
+      final button = RoundButtonDriver(tester);
 
       // Act
-      await pumpThemed(
-        tester,
-        HexaRoundIconButton(
-          icon: HexaIconName.settings,
-          label: 'Ajustes',
-          onPressed: () {},
-        ),
-      );
+      await button.whenItIsShown();
 
       // Assert
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Ajustes')),
-        matchesSemantics(
-          label: 'Ajustes',
-          isButton: true,
-          hasEnabledState: true,
-          isEnabled: true,
-          isFocusable: true,
-          hasTapAction: true,
-          hasFocusAction: true,
-        ),
-      );
-      handle.dispose();
+      await button.thenItIsReadAsAnEnabledButton();
     });
 
     testWidgets('should_measure_56_when_no_size_is_given', (tester) async {
       // Arrange
-      final button = HexaRoundIconButton(
-        icon: HexaIconName.undo,
-        label: 'Deshacer',
-        onPressed: () {},
-      );
+      final button = RoundButtonDriver(tester);
 
       // Act
-      await pumpThemed(tester, button);
+      await button.whenItIsShown();
 
       // Assert
-      expect(
-        tester.getSize(find.byType(HexaRoundIconButton)),
-        const Size.square(HexaSizes.button),
-      );
+      button.thenItMeasures(HexaSizes.button);
     });
 
     testWidgets('should_measure_48_when_it_is_compact', (tester) async {
       // Arrange
-      final button = HexaRoundIconButton(
-        icon: HexaIconName.back,
-        label: 'Volver',
-        onPressed: () {},
-        size: HexaRoundIconButton.compactSize,
-      );
+      final button = RoundButtonDriver(tester)..givenItIsCompact();
 
       // Act
-      await pumpThemed(tester, button);
+      await button.whenItIsShown();
 
       // Assert
-      expect(
-        tester.getSize(find.byType(HexaRoundIconButton)),
-        const Size.square(HexaSizes.touch),
-      );
+      button.thenItMeasures(HexaSizes.touch);
     });
 
     testWidgets('should_show_an_ink_soft_icon_when_disabled', (tester) async {
       // Arrange
-      const button = HexaRoundIconButton(
-        icon: HexaIconName.undo,
-        label: 'Deshacer',
-        onPressed: null,
-      );
+      final button = RoundButtonDriver(tester)..givenItIsDisabled();
 
       // Act
-      await pumpThemed(tester, button);
+      await button.whenItIsShown();
 
       // Assert
-      final icon = tester.widget<HexaIcon>(find.byType(HexaIcon));
-      expect(icon.color, HexaColors.crema.inkSoft);
+      button.thenItsIconIsInkSoft();
     });
 
     testWidgets('should_be_announced_as_disabled_when_it_has_no_action', (
       tester,
     ) async {
       // Arrange
-      final handle = tester.ensureSemantics();
+      final button = RoundButtonDriver(tester)..givenItIsDisabled();
 
       // Act
-      await pumpThemed(
-        tester,
-        const HexaRoundIconButton(
-          icon: HexaIconName.undo,
-          label: 'Deshacer',
-          onPressed: null,
-        ),
-      );
+      await button.whenItIsShown();
 
       // Assert
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Deshacer')),
-        matchesSemantics(
-          label: 'Deshacer',
-          isButton: true,
-          hasEnabledState: true,
-        ),
-      );
-      handle.dispose();
+      await button.thenItIsReadAsADisabledButton();
     });
 
     testWidgets('should_show_the_count_when_it_has_a_badge', (tester) async {
       // Arrange
-      final button = HexaRoundIconButton(
-        icon: HexaIconName.undo,
-        label: 'Deshacer',
-        onPressed: () {},
-        badge: 5,
-      );
+      final button = RoundButtonDriver(tester)
+        ..givenABadge(5, label: '5 pasos');
 
       // Act
-      await pumpThemed(tester, button);
+      await button.whenItIsShown();
 
       // Assert
-      expect(find.text('5'), findsOneWidget);
+      button.thenTheBadgeShows('5');
     });
 
-    testWidgets('should_announce_the_badge_when_its_label_is_given', (
+    testWidgets('should_announce_the_badge_when_it_has_one', (tester) async {
+      // Arrange
+      final button = RoundButtonDriver(tester)
+        ..givenABadge(5, label: '5 pasos');
+
+      // Act
+      await button.whenItIsShown();
+
+      // Assert
+      await button.thenTheBadgeIsRead('5 pasos');
+    });
+
+    test('should_refuse_a_badge_when_it_has_no_spoken_label', () {
+      // Arrange
+      const count = 5;
+
+      // Act
+      HexaRoundIconButton build() => HexaRoundIconButton(
+        icon: HexaIconName.undo,
+        label: 'Deshacer',
+        onPressed: null,
+        badge: count,
+      );
+
+      // Assert
+      expect(build, throwsAssertionError);
+    });
+  });
+
+  group('HexaTappable', () {
+    testWidgets('should_draw_bg_with_a_dashed_border_when_disabled', (
       tester,
     ) async {
       // Arrange
-      final handle = tester.ensureSemantics();
+      final button = RoundButtonDriver(tester)..givenItIsDisabled();
 
       // Act
-      await pumpThemed(
-        tester,
-        HexaRoundIconButton(
-          icon: HexaIconName.undo,
-          label: 'Deshacer',
-          onPressed: () {},
-          badge: 5,
-          badgeLabel: '5 pasos',
-        ),
-      );
+      await button.whenItIsShown();
 
       // Assert
-      final node = tester.getSemantics(find.bySemanticsLabel('Deshacer'));
-      expect(node.value, '5 pasos');
-      handle.dispose();
+      button.thenItLooksDisabled();
+    });
+
+    testWidgets('should_sink_with_an_inner_shadow_when_pressed', (
+      tester,
+    ) async {
+      // Arrange
+      final button = RoundButtonDriver(tester);
+
+      // Act
+      await button.whenThePlayerHoldsItDown();
+
+      // Assert
+      button.thenItLooksPressed();
+    });
+
+    testWidgets('should_show_a_ring_when_focused_with_the_keyboard', (
+      tester,
+    ) async {
+      // Arrange
+      final button = RoundButtonDriver(tester);
+
+      // Act
+      await button.whenThePlayerFocusesItWithTab();
+
+      // Assert
+      button.thenItShowsTheFocusRing();
     });
   });
 
   group('HexaTopBar', () {
-    HexaTopBarAction action(String label, List<String> tapped) =>
-        HexaTopBarAction(
-          icon: HexaIconName.back,
-          label: label,
-          onPressed: () => tapped.add(label),
-        );
-
-    testWidgets('should_call_each_button_when_tapped', (tester) async {
+    testWidgets('should_go_back_when_the_leading_button_is_tapped', (
+      tester,
+    ) async {
       // Arrange
-      final tapped = <String>[];
-      await pumpThemed(
-        tester,
-        HexaTopBar(
-          title: 'Hexa Sort · Nivel 6',
-          leading: action('Volver', tapped),
-          help: action('Cómo jugar', tapped),
-          trailing: action('Ajustes', tapped),
-        ),
-      );
+      final bar = TopBarDriver(tester)..givenItsThreeButtons();
 
       // Act
-      await tester.tap(find.bySemanticsLabel('Volver'));
-      await tester.tap(find.bySemanticsLabel('Cómo jugar'));
-      await tester.tap(find.bySemanticsLabel('Ajustes'));
+      await bar.whenThePlayerTapsTheLeadingButton();
 
       // Assert
-      expect(tapped, ['Volver', 'Cómo jugar', 'Ajustes']);
+      bar.thenTheActionsRunAre(['back']);
+    });
+
+    testWidgets('should_open_the_help_when_its_button_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final bar = TopBarDriver(tester)..givenItsThreeButtons();
+
+      // Act
+      await bar.whenThePlayerTapsTheHelpButton();
+
+      // Assert
+      bar.thenTheActionsRunAre(['help']);
+    });
+
+    testWidgets('should_open_the_settings_when_the_trailing_button_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final bar = TopBarDriver(tester)..givenItsThreeButtons();
+
+      // Act
+      await bar.whenThePlayerTapsTheTrailingButton();
+
+      // Assert
+      bar.thenTheActionsRunAre(['settings']);
     });
 
     testWidgets('should_measure_72_high_when_the_title_fits_one_line', (
       tester,
     ) async {
       // Arrange
-      const bar = HexaTopBar(title: 'Ajustes');
+      final bar = TopBarDriver(tester)..givenTheTitle('Ajustes');
 
       // Act
-      await pumpThemed(tester, const SizedBox(width: 390, child: bar));
+      await bar.whenItIsShown();
 
       // Assert
-      expect(tester.getSize(find.byType(HexaTopBar)).height, HexaSizes.topBar);
+      bar.thenItHasTheDesignHeight();
     });
 
     testWidgets('should_wrap_instead_of_cutting_when_the_title_is_long', (
       tester,
     ) async {
       // Arrange
-      final tapped = <String>[];
-      HexaTopBar bar(String title) => HexaTopBar(
-        title: title,
-        leading: action('Back', tapped),
-        help: action('How to play', tapped),
-        trailing: action('Settings', tapped),
-      );
-      await pumpThemed(tester, SizedBox(width: 360, child: bar('Best')));
-      final oneLine = tester.getSize(find.text('Best')).height;
+      final bar = TopBarDriver(tester)
+        ..givenItsThreeButtons()
+        ..givenAWidthOf(360)
+        ..givenTheTitle('Leaderboard · Hexagons');
 
       // Act
-      await pumpThemed(
-        tester,
-        SizedBox(width: 360, child: bar('Leaderboard · Hexagons')),
-      );
+      await bar.whenItIsShown();
 
       // Assert
-      expect(tester.takeException(), isNull);
-      expect(
-        tester.getSize(find.text('Leaderboard · Hexagons')).height,
-        greaterThan(oneLine),
-      );
+      bar.thenTheTitleWraps();
     });
   });
 }

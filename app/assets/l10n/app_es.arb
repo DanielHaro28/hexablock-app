@@ -124,7 +124,7 @@
   "@settingsTitle": {
     "description": "Title of the settings screen."
   },
-  "placeholderComingSoon": "Esta pantalla llega pronto. Vuelve atrás para elegir otro juego.",
+  "placeholderComingSoon": "Esta pantalla llega pronto.",
   "@placeholderComingSoon": {
     "description": "Body of a temporary screen for a part of the app that is not ready yet."
   }

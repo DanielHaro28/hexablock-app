@@ -13,11 +13,21 @@ import 'variant_module.dart';
 
 /// Hexa Lines in the app: its configuration, its factory, its use cases and
 /// its screen (ARQ-02 §3.1). Its record is kept in the app's progress
-/// repository, dated by the app's clock (RN-HL-70, 71).
+/// repository, dated by the app's clock (RN-HL-70, 71). Each use case is
+/// wrapped by the app's [AspectChain] with the aspects of ARQ-03 §5.3.
 final class HexaLinesModule implements VariantModule {
   /// The module, with the decoded `assets/config/hexa-lines.json`, keeping
-  /// its record in [_progress] with the dates of [_clock].
-  const HexaLinesModule(this._config, this._progress, this._clock);
+  /// its record for the active profile of [_profiles] in [_progress] with the
+  /// dates of [_clock], each save inside a unit of [_unitOfWork] (D-158),
+  /// and its use cases wrapped by [_chain].
+  const HexaLinesModule(
+    this._config,
+    this._progress,
+    this._profiles,
+    this._clock,
+    this._unitOfWork,
+    this._chain,
+  );
 
   /// The `gameId` of Hexa Lines in the contract.
   static const id = 'hexa-lines';
@@ -27,7 +37,10 @@ final class HexaLinesModule implements VariantModule {
 
   final Map<String, Object?> _config;
   final IProgressRepository _progress;
+  final IProfileRepository _profiles;
   final IClock _clock;
+  final IUnitOfWork _unitOfWork;
+  final AspectChain _chain;
 
   @override
   String get gameId => id;
@@ -44,26 +57,38 @@ final class HexaLinesModule implements VariantModule {
       ProfileId.guest,
       GameKey(gameId, entry.topology.id),
     );
-    // In memory until PRG-03 brings Drift (D-136).
+    // In memory until NAV-04 brings Drift saved_games + codec (D-136, D-156).
     final savedGames = MemorySavedGameRepository<LinesState<C>>();
     return BlocProvider(
       create: (_) => GameCubit<C, PieceColor, PlacePiece<C>, LinesState<C>>(
-        startGame: ErrorHandlingAspect(
+        startGame: _chain.wrap(
           StartGameUseCase(family, savedGames, key),
+          name: 'StartGame',
+          measured: true,
         ),
         options: options,
-        applyMoveFor: (session) =>
-            ErrorHandlingAspect(ApplyMoveUseCase(session, savedGames, key)),
-        checkMoveFor: (session) =>
-            ErrorHandlingAspect(CheckMoveUseCase(session)),
-        // The guest until PRG-03 brings the profiles (D-142).
+        applyMoveFor: (session) => _chain.wrap(
+          ApplyMoveUseCase(session, savedGames, key),
+          name: 'ApplyMove',
+          budget: AspectChain.frameBudget,
+          describe: MoveDescriber(session),
+        ),
+        // Not logged: it runs on every step of a drag (D-138).
+        checkMoveFor: (session) => _chain.wrap(
+          CheckMoveUseCase(session),
+          name: 'CheckMove',
+          logged: false,
+          budget: AspectChain.frameBudget,
+        ),
         record: RecordUseCases(
           game: key.game,
-          getProgress: ErrorHandlingAspect(
-            GetProgressUseCase(_progress, key.profile),
+          getProgress: _chain.wrap(
+            GetProgressUseCase(_progress, _profiles),
+            name: 'GetProgress',
           ),
-          saveProgress: ErrorHandlingAspect(
-            SaveProgressUseCase(_progress, _clock, key.profile),
+          saveProgress: _chain.wrap(
+            SaveProgressUseCase(_progress, _profiles, _clock, _unitOfWork),
+            name: 'SaveProgress',
           ),
         ),
       )..start(),

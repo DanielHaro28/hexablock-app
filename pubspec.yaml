@@ -12,5 +12,7 @@ workspace:
   - packages/hexa_topologies
   - packages/hexa_variants
   - packages/hexa_application
-  - packages/hexa_test_support
+  # Test code only (D-177): never compiled into the app.
+  - testing/hexa_test_support
+  - testing/hexa_variants_test_support
   - app

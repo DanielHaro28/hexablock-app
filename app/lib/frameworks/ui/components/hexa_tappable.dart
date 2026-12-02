@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_shadows.dart';
+import 'component_keys.dart';
 
 /// The touch behavior shared by the tappable components of the design
 /// system (README: «Espaciado, radios, sombra» and «Interacción»).
@@ -23,6 +24,7 @@ class HexaTappable extends StatefulWidget {
     this.elevated = true,
     this.label,
     this.value,
+    this.expanded,
     super.key,
   });
 
@@ -48,6 +50,9 @@ class HexaTappable extends StatefulWidget {
   /// A value a screen reader says after [label], such as a badge count.
   final String? value;
 
+  /// Whether what it opens is open, or `null` if it opens nothing.
+  final bool? expanded;
+
   @override
   State<HexaTappable> createState() => _HexaTappableState();
 }
@@ -72,6 +77,7 @@ class _HexaTappableState extends State<HexaTappable> {
     };
     final shape = RoundedRectangleBorder(borderRadius: widget.borderRadius);
     Widget body = DecoratedBox(
+      key: ComponentKeys.surface,
       decoration: BoxDecoration(
         color: fill,
         borderRadius: widget.borderRadius,
@@ -113,6 +119,7 @@ class _HexaTappableState extends State<HexaTappable> {
       enabled: enabled,
       label: widget.label,
       value: widget.value,
+      expanded: widget.expanded,
       child: Transform.translate(
         offset: Offset(0, pressed ? _pressDepth : 0),
         child: CustomPaint(

@@ -21,7 +21,7 @@ final class HomeCubit extends Cubit<HomeState> {
 
   final List<String> _gameIds;
   final String _topologyId;
-  final UseCase<GameKey, Result<VariantProgress?>> _getProgress;
+  final ICommandService<GameKey, VariantProgress?> _getProgress;
 
   /// Reads the progress of every game again, such as when the player comes
   /// back from a game that may have a new record.
@@ -39,10 +39,13 @@ final class HomeCubit extends Cubit<HomeState> {
     );
   }
 
-  static HomeCardStatus _statusOf(Result<VariantProgress?> result) =>
+  /// The footer of a game by what was read (D-155). A game played by levels
+  /// says nothing until its cards show «Nivel 7 de 15» (HF-01, HS-01).
+  static HomeCardStatus _statusOf(Either<AppFailure, VariantProgress?> result) =>
       switch (result) {
-        Success(value: HighScoreProgress(:final score)) => HomeRecord(score),
-        Success(value: null) => const HomeNewGame(),
-        Failure() => const HomeUnknownStatus(),
+        Right(value: HighScoreProgress(:final score)) => HomeRecord(score),
+        Right(value: null) => const HomeNewGame(),
+        Right(value: LevelsProgress()) => const HomeUnknownStatus(),
+        Left() => const HomeUnknownStatus(),
       };
 }

@@ -28,12 +28,23 @@ abstract final class HexaTheme {
         onError: colors.ink,
       ),
       textTheme: const TextTheme(
+        // All 15 roles: with a variable font, a role without its own style
+        // would not set the `wght` axis. The design has fewer styles, so each
+        // role takes the closest one.
         displayLarge: HexaTypography.display,
+        displayMedium: HexaTypography.display,
+        displaySmall: HexaTypography.title,
+        headlineLarge: HexaTypography.title,
+        headlineMedium: HexaTypography.title,
+        headlineSmall: HexaTypography.subtitle,
         titleLarge: HexaTypography.title,
         titleMedium: HexaTypography.subtitle,
+        titleSmall: HexaTypography.numberSm,
         bodyLarge: HexaTypography.bodyStrong,
         bodyMedium: HexaTypography.body,
         bodySmall: HexaTypography.note,
+        labelLarge: HexaTypography.bodyStrong,
+        labelMedium: HexaTypography.noteStrong,
         labelSmall: HexaTypography.label,
       ).apply(bodyColor: colors.ink, displayColor: colors.ink),
       iconTheme: IconThemeData(color: colors.ink, size: HexaSizes.icon),

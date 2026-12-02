@@ -1,13 +1,10 @@
 import 'dart:io';
 
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexablock_app/frameworks/theme/hexa_colors.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_abi.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
-import 'package:material_ui/material_ui.dart';
 
-import 'themed.dart';
+import '../../../support/picture_driver.dart';
 
 void main() {
   group('HexaIcon', () {
@@ -40,45 +37,39 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final handle = tester.ensureSemantics();
+      final picture = PictureDriver(tester);
 
       // Act
-      await pumpThemed(tester, const HexaIcon(HexaIconName.play));
+      await picture.whenItIsShown();
 
       // Assert
-      expect(find.bySemanticsLabel(RegExp('.+')), findsNothing);
-      handle.dispose();
+      await picture.thenNothingIsReadAloud();
     });
 
     testWidgets('should_be_announced_when_it_stands_alone_with_a_label', (
       tester,
     ) async {
       // Arrange
-      final handle = tester.ensureSemantics();
+      final picture = PictureDriver(tester)..givenAnIconLabelled('Error');
 
       // Act
-      await pumpThemed(
-        tester,
-        const HexaIcon(HexaIconName.alert, label: 'Error'),
-      );
+      await picture.whenItIsShown();
 
       // Assert
-      expect(find.bySemanticsLabel('Error'), findsOneWidget);
-      handle.dispose();
+      await picture.thenItIsReadAs('Error');
     });
 
     testWidgets('should_tint_the_strokes_when_a_disabled_color_is_given', (
       tester,
     ) async {
       // Arrange
-      final inkSoft = HexaColors.crema.inkSoft;
+      final picture = PictureDriver(tester)..givenADisabledIcon();
 
       // Act
-      await pumpThemed(tester, HexaIcon(HexaIconName.lock, color: inkSoft));
+      await picture.whenItIsShown();
 
       // Assert
-      final picture = tester.widget<SvgPicture>(find.byType(SvgPicture));
-      expect(picture.colorFilter, ColorFilter.mode(inkSoft, BlendMode.srcIn));
+      picture.thenTheStrokesAreInkSoft();
     });
   });
 
@@ -97,23 +88,28 @@ void main() {
       expect(missing, isEmpty);
     });
 
-    testWidgets('should_draw_the_waving_pose_with_its_label_when_on_home', (
+    testWidgets('should_draw_the_waving_pose_in_its_size_when_on_home', (
       tester,
     ) async {
       // Arrange
-      final handle = tester.ensureSemantics();
+      final picture = PictureDriver(tester)..givenAbiWaving('Abi saludando');
 
       // Act
-      await pumpThemed(
-        tester,
-        const HexaAbi(pose: AbiPose.wave, label: 'Abi saludando'),
-      );
+      await picture.whenItIsShown();
 
       // Assert
-      final picture = tester.widget<SvgPicture>(find.byType(SvgPicture));
-      expect(picture.width, HexaAbi.defaultSize);
-      expect(find.bySemanticsLabel('Abi saludando'), findsOneWidget);
-      handle.dispose();
+      picture.thenAbiHasTheDefaultSize();
+    });
+
+    testWidgets('should_describe_abi_when_read_aloud', (tester) async {
+      // Arrange
+      final picture = PictureDriver(tester)..givenAbiWaving('Abi saludando');
+
+      // Act
+      await picture.whenItIsShown();
+
+      // Assert
+      await picture.thenItIsReadAs('Abi saludando');
     });
   });
 }

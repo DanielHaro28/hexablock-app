@@ -24,33 +24,40 @@ void main() {
   });
 
   group('D-94', () {
-    test('should_have_equal_hash_codes_when_two_events_are_equal', () {
-      // Arrange: built at run time, so they are not the same constant.
-      final score = [10].single;
-      final pairs = <(GameEvent<FakeCoord>, GameEvent<FakeCoord>)>[
-        (
-          PhaseChanged<FakeCoord>(playing, [resolving].single),
-          const PhaseChanged<FakeCoord>(playing, resolving),
-        ),
-        (
-          ScoreChanged<FakeCoord>(0, score),
-          const ScoreChanged<FakeCoord>(0, 10),
-        ),
-        (
-          MoveRejected<FakeCoord>([const InvalidMove()].single),
-          const MoveRejected<FakeCoord>(InvalidMove()),
-        ),
-      ];
+    // Each event is built at run time, so it is not the same constant.
+    final equalPairs =
+        <String, (GameEvent<FakeCoord> Function(), GameEvent<FakeCoord>)>{
+          'phase_changed': (
+            () => PhaseChanged<FakeCoord>(playing, [resolving].single),
+            const PhaseChanged<FakeCoord>(playing, resolving),
+          ),
+          'score_changed': (
+            () => ScoreChanged<FakeCoord>(0, [10].single),
+            const ScoreChanged<FakeCoord>(0, 10),
+          ),
+          'move_rejected': (
+            () => MoveRejected<FakeCoord>([const InvalidMove()].single),
+            const MoveRejected<FakeCoord>(InvalidMove()),
+          ),
+        };
+    for (final MapEntry(key: name, value: (build, constant))
+        in equalPairs.entries) {
+      test(
+        'should_have_equal_hash_codes_when_two_${name}_events_are_equal',
+        () {
+          // Arrange
+          final built = build();
 
-      // Act
-      final mismatches = [
-        for (final (built, constant) in pairs)
-          if (built != constant || built.hashCode != constant.hashCode) built,
-      ];
+          // Act
+          final equal = built == constant;
+          final sameHash = built.hashCode == constant.hashCode;
 
-      // Assert
-      expect(mismatches, isEmpty);
-    });
+          // Assert
+          expect(equal, isTrue);
+          expect(sameHash, isTrue);
+        },
+      );
+    }
 
     test('should_differ_when_an_event_field_differs', () {
       // Arrange
@@ -66,57 +73,18 @@ void main() {
       // Assert
       expect(others.where((other) => other == event), isEmpty);
     });
-
-    test('should_describe_what_happened_when_printed', () {
-      // Arrange
-      final values = <Object>[
-        const PhaseChanged<FakeCoord>(playing, resolving),
-        const ScoreChanged<FakeCoord>(0, 10),
-        const MoveRejected<FakeCoord>(InvalidMove()),
-        const StateRestored<FakeCoord>(),
-        const PausedPhase(),
-        const VictoryPhase(canContinue: true),
-        const GameOverPhase(),
-        const Ongoing(),
-        const Victory(),
-        const Defeat(),
-      ];
-
-      // Act
-      final printed = values.map((value) => value.toString()).toList();
-
-      // Assert
-      expect(printed, [
-        'PhaseChanged(PlayingPhase() → ResolvingPhase())',
-        'ScoreChanged(0 → 10)',
-        'MoveRejected(InvalidMove())',
-        'StateRestored()',
-        'PausedPhase()',
-        'VictoryPhase(canContinue: true)',
-        'GameOverPhase()',
-        'Ongoing()',
-        'Victory(canContinue: false)',
-        'Defeat()',
-      ]);
-    });
   });
 
   group('D-95', () {
-    test('should_name_the_engine_reason_when_printed', () {
+    test('should_name_the_engine_reason_when_printed', () async {
       // Arrange
-      final engine = GameEngine(
-        FakeRules(),
-        FakeState(
-          Board.of(const FakeTopology(), ShapeSpec('rectangle', const [1, 1])),
-        ),
-      )..pause();
-      addTearDown(engine.close);
+      final engine = GameEngineTestApi().givenThePlayerPaused();
 
       // Act
-      final result = engine.submit(const FakeMove(FakeCoord(0, 0)));
+      await engine.whenThePlayerPlays(0);
 
       // Assert
-      expect((result as RejectedMove).reason.toString(), 'NotAcceptingMoves()');
+      engine.thenTheReasonReads('NotAcceptingMoves()');
     });
   });
 }

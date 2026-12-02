@@ -3,22 +3,33 @@
 //
 // The dependency rule itself is enforced by pub (each package can only import
 // what its pubspec declares). This script adds what pub cannot see:
-// identifiers in code, forbidden platform APIs, `playTurn` overrides and the
-// logger outside the aspects.
+// identifiers in code, forbidden platform APIs, `playTurn` overrides, the
+// logger outside the aspects, imports from layer 3 into layer 4, tests that
+// build what they test instead of using a Testing API (D-176) and test
+// helpers that could reach production (Martin, cap. 28, p. 253).
 import 'dart:convert';
 import 'dart:io';
 
-/// Identifiers that only a variant may use (RNF-02, RNF-07).
-const _variantIds = [
-  'HexaLines',
-  'HexaFit',
-  'HexaSort',
-  'HexaMerge',
+/// The variants the team's tools know (D-130): one entry per variant, with
+/// its `gameId`, the prefix of its classes (`dart`), its `folder` in
+/// `packages/hexa_variants/lib/src/` and its bundled `levels` (or null).
+const _registry = 'tools/variants.json';
+
+final _variants = [
+  for (final variant
+      in (jsonDecode(File(_registry).readAsStringSync())
+              as Map<String, Object?>)['variants']!
+          as List<Object?>)
+    variant! as Map<String, Object?>,
+];
+
+/// Identifiers that only a variant may use (RNF-02, RNF-07). They come from
+/// [_registry], so a variant registered there is forbidden in the engine and
+/// the use cases without anyone listing it here.
+final _variantIds = [
   'hexa_variants',
-  'hexa-lines',
-  'hexa-fit',
-  'hexa-sort',
-  'hexa-merge',
+  for (final variant in _variants)
+    for (final key in ['dart', 'gameId', 'folder']) variant[key]! as String,
 ];
 
 /// Identifiers that only a topology may use (RNF-04).
@@ -50,6 +61,17 @@ const _allowedDependencies = <String, Set<String>>{
   'hexa_topologies': {'hexa_engine'},
   'hexa_variants': {'hexa_engine'},
   'hexa_application': {'hexa_engine'},
+  // The shared doubles and Testing APIs (D-56, D-176): never a variant nor a
+  // topology, or they would leak into the engine tests (RNF-02, RNF-04).
+  'hexa_test_support': {'hexa_engine', 'hexa_application', 'test'},
+  // The Mothers of the variants (D-177): they build variant states on real
+  // and fake topologies, so they may see both.
+  'hexa_variants_test_support': {
+    'hexa_engine',
+    'hexa_test_support',
+    'hexa_topologies',
+    'hexa_variants',
+  },
 };
 
 /// Development dependencies allowed in layers 1 and 2: `test`, the shared
@@ -57,16 +79,93 @@ const _allowedDependencies = <String, Set<String>>{
 const _allowedDevDependencies = <String, Set<String>>{
   'hexa_engine': {'test', 'hexa_test_support'},
   'hexa_topologies': {'test', 'hexa_test_support'},
-  'hexa_variants': {'test', 'hexa_test_support', 'hexa_topologies'},
+  'hexa_variants': {
+    'test',
+    'hexa_test_support',
+    'hexa_topologies',
+    'hexa_variants_test_support',
+  },
   'hexa_application': {'test', 'hexa_test_support'},
+  'hexa_test_support': {},
+  'hexa_variants_test_support': {},
 };
+
+/// D-177: all the shared test code (doubles, Testing APIs and Mothers) lives
+/// in `testing/`, apart from the production code of `packages/`.
+const _testingFolder = 'testing';
+
+/// The packages only tests may depend on (Martin, cap. 28, p. 253).
+final _testOnlyPackages = _testOnlyFolders.keys.toSet();
+
+/// The folder of [package]: `testing/` for the shared test code (D-177),
+/// `packages/` for the rest.
+String _dirOf(String package) =>
+    _testOnlyFolders[package] ?? 'packages/$package';
+
+/// The packages of [_testingFolder], with their folder (D-177).
+const _testOnlyFolders = {
+  _sharedDoubles: '$_testingFolder/$_sharedDoubles',
+  'hexa_variants_test_support': '$_testingFolder/hexa_variants_test_support',
+};
+
+/// The shared doubles and Testing APIs (D-56, D-176): the one `lib/` of
+/// `testing/` that may build what a test exercises, and use `package:test`.
+const _sharedDoubles = 'hexa_test_support';
+
+/// D-176: only a Testing API builds what a test exercises. A test that builds
+/// a use case, a `GameCubit` or a `GameEngine` (also `GameEngine.paused` and
+/// the `.new` tear-offs) is coupled to their constructors (Martin, cap. 28,
+/// p. 252). Type arguments may nest one level (`GameEngine<A, B<C>>(`), and a
+/// type inside another one's arguments (`isA<GameEngine<A, B>>()`) is not a
+/// construction.
+final _builtByTestApis = RegExp(
+  r'(?<![A-Za-z0-9_$])(\w*UseCase|GameCubit|GameEngine)'
+  r'(\s*<[^()<>]*(<[^()<>]*>[^()<>]*)*>)?\s*(\(|\.\s*(paused|new)\b)',
+);
+
+/// Where the Testing APIs of each package and of the app live (D-176). The
+/// shared ones, in `testing/hexa_test_support/lib/src/api/`, are in the
+/// `lib/` of [_sharedDoubles], which the rule skips.
+const _testApiFolder = '/test/support/';
+
+/// The test files that still build what they test (D-176). The list may only
+/// shrink, and it must be empty at delivery (#174).
+const _testApiPending = 'tool/test_api_pending.txt';
+
+/// Imports that only tests may have (Martin, cap. 28, p. 253): the shared
+/// doubles, the test libraries, or a relative path into a `test/` folder,
+/// anywhere in the directive (a conditional import names several URIs).
+/// pub does not stop these: in the workspace, every dev dependency is in the
+/// package config, so a `lib/` that imports one still compiles.
+/// The test-only packages come from [_testOnlyFolders], so a new one of
+/// `testing/` is caught as soon as it is registered.
+final _testOnlyImport = RegExp(
+  r'''^\s*(import|export|part)\b.*?['"]'''
+  '''(package:(${_testOnlyFolders.keys.join('|')}|'''
+  r'''test|test_api|matcher|flutter_test|bloc_test|mocktail|fake_async)/|'''
+  r'''(\.\./)+([^'"]*/)?(test|testing)/|file:[^'"]*/(test|testing)/)''',
+);
 
 final _failures = <String>[];
 
 void main() {
+  // D-177: `packages/` is production code only, and each package of it has
+  // its allowed dependencies here, so a new one cannot skip the check and a
+  // test-only one cannot come back.
+  for (final dir in _packageDirs('')) {
+    final name = dir.split('/').last;
+    if (_testOnlyPackages.contains(name)) {
+      _failures.add('$dir: test code lives in $_testingFolder/ (D-177)');
+    } else if (!_allowedDependencies.containsKey(name)) {
+      _failures.add(
+        '$dir: add it to the allowed dependencies of '
+        'tool/check_architecture.dart (ARQ-01-APP §3.1)',
+      );
+    }
+  }
   for (final package in _allowedDependencies.keys) {
     _checkPubspec(package);
-    for (final file in _dartFiles('packages/$package/lib')) {
+    for (final file in _dartFiles('${_dirOf(package)}/lib')) {
       _checkForbiddenApis(file);
     }
   }
@@ -83,7 +182,19 @@ void main() {
   for (final file in _dartFiles('packages/hexa_variants/lib')) {
     _checkPlayTurn(file);
   }
+  for (final file in _dartFiles('app/lib/adapters')) {
+    _checkAdapterImports(file);
+    // RNF-10: presenters and gateways do not log either; only the adapter
+    // that implements IMetrics may use ILogger.
+    if (!_slash(file.path).contains('/adapters/metrics/')) _checkLogger(file);
+  }
+  for (final file in _dartFiles('${_dirOf(_sharedDoubles)}/lib')) {
+    _checkIdentifiers(file, [..._variantIds, ..._shapeIds], 'RNF-02/RNF-04');
+  }
+  _checkTestApis();
+  _checkTestHelpersStayInTests();
   _checkArbParity();
+  _checkVariantRegistry();
 
   if (_failures.isEmpty) {
     stdout.writeln('OK: architecture rules hold (ARQ-01-APP §8, D-36)');
@@ -131,24 +242,40 @@ void _checkPlayTurn(File file) {
   }
 }
 
-/// RNF-10: only the aspects log. `ILogger` is declared among the ports and
-/// used by the aspects; a use case that mentions it is logging by itself.
+/// RNF-10: only the aspects log and measure. `ILogger` and `IMetrics` are
+/// declared among the ports and used by the aspects; a use case that
+/// mentions either is logging or measuring by itself.
 void _checkLogger(File file) {
   final path = _slash(file.path);
   if (path.contains('/lib/src/aspects/') || path.contains('/lib/src/ports/')) {
     return;
   }
-  final logger = RegExp(r'(?<![A-Za-z0-9_])ILogger(?![A-Za-z0-9_])');
+  final port = RegExp(r'(?<![A-Za-z0-9_])(ILogger|IMetrics)(?![A-Za-z0-9_])');
   for (final (number, line) in _codeLines(file).indexed) {
-    if (logger.hasMatch(line)) {
-      _fail(file, number, 'only the aspects may use `ILogger` (RNF-10)');
+    if (port.firstMatch(line) case final match?) {
+      _fail(file, number, 'only the aspects may use `${match[1]}` (RNF-10)');
+    }
+  }
+}
+
+/// D-156: layer 3 cannot import layer 4. A repository that needs Drift (or
+/// another framework) lives in `app/lib/frameworks/` and implements the
+/// layer 2 port there, so the adapters never see `frameworks/` nor Drift.
+void _checkAdapterImports(File file) {
+  final forbidden = RegExp(
+    r'''^\s*(import|export)\s+['"]([^'"]*/)?frameworks/|'''
+    r'''^\s*(import|export)\s+['"]package:drift''',
+  );
+  for (final (number, line) in _codeLines(file).indexed) {
+    if (forbidden.hasMatch(line)) {
+      _fail(file, number, 'layer 3 cannot import layer 4 or Drift (D-156)');
     }
   }
 }
 
 /// Every layer 1 and 2 pubspec only declares the packages it may import.
 void _checkPubspec(String package) {
-  final pubspec = File('packages/$package/pubspec.yaml');
+  final pubspec = File('${_dirOf(package)}/pubspec.yaml');
   final sections = _topLevelKeys(pubspec.readAsLinesSync());
   for (final (section, allowed) in [
     ('dependencies', _allowedDependencies[package]!),
@@ -164,6 +291,109 @@ void _checkPubspec(String package) {
     }
   }
 }
+
+/// D-176: a test says what happens; building what it tests is the job of its
+/// Testing API. Every Dart file of a `test/` folder counts, helpers included,
+/// except the Testing APIs in `test/support/`. The files in [_testApiPending]
+/// are the ones the migration of #174 has not reached yet: one that already
+/// follows the rule must leave the list, so the list can only shrink.
+void _checkTestApis() {
+  final pending = {
+    for (final line in File(_testApiPending).readAsLinesSync())
+      if (line.trim().isNotEmpty && !line.trimLeft().startsWith('#'))
+        line.trim(),
+  };
+  final tests = <String>{};
+  // The shared test code of `testing/` builds nothing a test exercises
+  // either: only the Testing APIs do (D-176, D-177).
+  for (final dir in [
+    ..._packageDirs('test'),
+    'app/test',
+    for (final MapEntry(key: package, value: folder)
+        in _testOnlyFolders.entries) ...[
+      '$folder/test',
+      if (package != _sharedDoubles) '$folder/lib',
+    ],
+  ]) {
+    for (final file in _dartFiles(dir)) {
+      final path = _slash(file.path);
+      if (path.contains(_testApiFolder)) continue;
+      tests.add(path);
+      if (pending.contains(path)) continue;
+      for (final (number, line) in _codeLines(file).indexed) {
+        if (_builtByTestApis.firstMatch(line) case final match?) {
+          _fail(
+            file,
+            number,
+            'a test cannot build `${match[1]}`: use its Testing API (D-176)',
+          );
+        }
+      }
+    }
+  }
+  for (final path in pending) {
+    if (!tests.contains(path)) {
+      _failures.add('$_testApiPending: $path is not in a test folder (D-176)');
+    } else if (!_codeLines(File(path)).any(_builtByTestApis.hasMatch)) {
+      _failures.add(
+        '$path follows the Testing API rule now: remove it from '
+        '$_testApiPending (D-176)',
+      );
+    }
+  }
+}
+
+/// Martin (cap. 28, p. 253): test code never reaches production. No `lib/`
+/// of the app or of `packages/` imports a test helper, and the test-only
+/// packages of `testing/` are only ever a `dev_dependency` of the app and of
+/// `packages/` (D-177).
+void _checkTestHelpersStayInTests() {
+  for (final dir in ['app/lib', ..._packageDirs('lib')]) {
+    for (final file in _dartFiles(dir)) {
+      for (final (number, line) in _codeLines(file).indexed) {
+        if (!_testOnlyImport.hasMatch(line)) continue;
+        _fail(file, number, 'production code cannot import test code');
+      }
+    }
+  }
+  for (final dir in ['.', 'app', ..._packageDirs('')]) {
+    final pubspec = File('$dir/pubspec.yaml');
+    if (!pubspec.existsSync()) continue;
+    final sections = _topLevelKeys(pubspec.readAsLinesSync());
+    for (final section in ['dependencies', 'dependency_overrides']) {
+      for (final package in _testOnlyPackages) {
+        if (sections[section]?.contains(package) ?? false) {
+          _failures.add(
+            '${_slash(pubspec.path)}: `$package` can only be a '
+            'dev_dependency (Martin, cap. 28, p. 253)',
+          );
+        }
+      }
+    }
+  }
+  // Every package of `testing/` is test code with its own allowed
+  // dependencies, so a new one cannot skip the pubspec check (D-177).
+  final testing = Directory(_testingFolder);
+  if (!testing.existsSync()) return;
+  for (final package in testing.listSync().whereType<Directory>()) {
+    final name = package.uri.pathSegments.lastWhere((s) => s.isNotEmpty);
+    if (!_testOnlyPackages.contains(name) ||
+        !_allowedDependencies.containsKey(name)) {
+      _failures.add(
+        '$_testingFolder/$name: add it to the test-only packages and to the '
+        'allowed dependencies of tool/check_architecture.dart (D-177)',
+      );
+    }
+  }
+}
+
+/// The [subfolder] of every package in `packages/` (the package itself when
+/// it is empty).
+List<String> _packageDirs(String subfolder) => [
+  for (final package in Directory('packages').listSync())
+    if (package is Directory)
+      [_slash(package.path), if (subfolder.isNotEmpty) subfolder].join('/'),
+];
 
 /// RNF-50: every ARB file of a folder has the same keys.
 void _checkArbParity() {
@@ -281,3 +511,62 @@ void _fail(File file, int index, String message) {
 }
 
 String _slash(String path) => path.replaceAll(r'\', '/');
+
+/// The registry of variants matches the variant folders, the folders of
+/// bundled levels and the closed list of the contract (D-130, SEC-API-06), so
+/// a new variant cannot be left out of the checks above or of the contract.
+void _checkVariantRegistry() {
+  String field(Map<String, Object?> variant, String key) =>
+      variant[key]! as String;
+  final folders = {for (final v in _variants) field(v, 'folder')};
+  final games = {for (final v in _variants) field(v, 'gameId')};
+  final byLevels = {
+    for (final v in _variants)
+      if (v['levels'] != null) field(v, 'gameId'),
+  };
+  _sameSet(
+    'folders of packages/hexa_variants/lib/src/',
+    _subdirectories('packages/hexa_variants/lib/src'),
+    folders,
+  );
+  _sameSet(
+    'folders of app/assets/levels/',
+    _subdirectories('app/assets/levels'),
+    byLevels,
+  );
+  final schema = jsonDecode(
+    File('docs/contracts/schemas/common.schema.json').readAsStringSync(),
+  ) as Map<String, Object?>;
+  final defs = schema[r'$defs']! as Map<String, Object?>;
+  _sameSet('gameId enum of the contract', _enumOf(defs, 'gameId'), games);
+  _sameSet(
+    'levelGameId enum of the contract',
+    _enumOf(defs, 'levelGameId'),
+    byLevels,
+  );
+}
+
+Set<String> _subdirectories(String path) => {
+  for (final entity in Directory(path).listSync())
+    if (entity is Directory) _slash(entity.path).split('/').last,
+};
+
+Set<String> _enumOf(Map<String, Object?> defs, String name) => {
+  ...((defs[name]! as Map<String, Object?>)['enum']! as List<Object?>)
+      .cast<String>(),
+};
+
+void _sameSet(String what, Set<String> found, Set<String> registered) {
+  final unregistered = found.difference(registered);
+  final missing = registered.difference(found);
+  if (unregistered.isNotEmpty) {
+    _failures.add(
+      '$what: ${unregistered.join(', ')} not in $_registry (D-130)',
+    );
+  }
+  if (missing.isNotEmpty) {
+    _failures.add(
+      '$what: ${missing.join(', ')} of $_registry not found (D-130)',
+    );
+  }
+}

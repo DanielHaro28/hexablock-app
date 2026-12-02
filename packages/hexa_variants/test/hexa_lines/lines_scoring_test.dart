@@ -1,20 +1,12 @@
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
 
-import 'hex_catalog.dart';
-
+/// The scoring policies are pure functions of the state and the events
+/// (RN-HL-60 to 64), so they are called directly, with the states of
+/// [LinesStateMother] (D-176: no Testing API for pure functions).
 void main() {
-  /// A state whose streak is [streak]; the policies read nothing else.
-  LinesState<HexCoord> stateWith({int streak = 0}) => LinesState(
-    board: Board<HexCoord, PieceColor>.of(hexTopology, hexRadius4),
-    tray: [null, null, null],
-    random: Xorshift32(7),
-    seed: 7,
-    streak: streak,
-  );
-
   /// A line of [length] cells; the policies only read its length.
   List<HexCoord> lineOf(int length) => [
     for (var q = 0; q < length; q++) HexCoord(q, 0),
@@ -35,7 +27,7 @@ void main() {
       const policy = LineBonus<HexCoord>(5);
 
       // Act
-      final points = policy.pointsFor(stateWith(), [
+      final points = policy.pointsFor(LinesStateMother.state(), [
         cleared([5]),
       ]);
 
@@ -48,7 +40,7 @@ void main() {
       const policy = LineBonus<HexCoord>(5);
 
       // Act
-      final points = policy.pointsFor(stateWith(), [placed]);
+      final points = policy.pointsFor(LinesStateMother.state(), [placed]);
 
       // Assert
       expect(points, 0);
@@ -61,7 +53,7 @@ void main() {
       const policy = LineBonus<HexCoord>(5);
 
       // Act: (25 + 30 + 45) × 3.
-      final points = policy.pointsFor(stateWith(), [
+      final points = policy.pointsFor(LinesStateMother.state(), [
         cleared([5, 6, 9]),
       ]);
 
@@ -82,9 +74,12 @@ void main() {
         );
 
         // Act
-        final points = policy.pointsFor(stateWith(streak: streak), [
-          cleared([5], streak: streak),
-        ]);
+        final points = policy.pointsFor(
+          LinesStateMother.state(streak: streak),
+          [
+            cleared([5], streak: streak),
+          ],
+        );
 
         // Assert
         expect(points, expected);
@@ -96,7 +91,9 @@ void main() {
       const policy = StreakMultiplier<HexCoord>(LineBonus(5), maxMultiplier: 3);
 
       // Act
-      final points = policy.pointsFor(stateWith(streak: 3), [placed]);
+      final points = policy.pointsFor(LinesStateMother.state(streak: 3), [
+        placed,
+      ]);
 
       // Assert
       expect(points, 0);
@@ -109,7 +106,7 @@ void main() {
       const policy = StreakMultiplier<HexCoord>(LineBonus(5), maxMultiplier: 3);
 
       // Act
-      final points = policy.pointsFor(stateWith(streak: 2), [
+      final points = policy.pointsFor(LinesStateMother.state(streak: 2), [
         cleared([5, 6], streak: 2),
       ]);
 
@@ -129,7 +126,7 @@ void main() {
       });
 
       // Act
-      final points = policy.pointsFor(stateWith(), [piece]);
+      final points = policy.pointsFor(LinesStateMother.state(), [piece]);
 
       // Assert
       expect(points, 3);
@@ -140,7 +137,7 @@ void main() {
       const policy = LinesScoring<HexCoord>(LineBonus(5));
 
       // Act
-      final points = policy.pointsFor(stateWith(), [
+      final points = policy.pointsFor(LinesStateMother.state(), [
         cleared([5]),
       ]);
 
@@ -155,7 +152,7 @@ void main() {
       const policy = LineBonus<HexCoord>(7);
 
       // Act
-      final points = policy.pointsFor(stateWith(), [
+      final points = policy.pointsFor(LinesStateMother.state(), [
         cleared([5]),
       ]);
 
@@ -168,7 +165,7 @@ void main() {
       const policy = StreakMultiplier<HexCoord>(LineBonus(5), maxMultiplier: 2);
 
       // Act
-      final points = policy.pointsFor(stateWith(streak: 9), [
+      final points = policy.pointsFor(LinesStateMother.state(streak: 9), [
         cleared([5], streak: 9),
       ]);
 

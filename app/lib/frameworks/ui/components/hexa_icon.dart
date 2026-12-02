@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
+import 'component_keys.dart';
 
 /// The line icons of the design system (component Icon): a 24 grid with
 /// 2.2 px round strokes in `ink`.
@@ -41,8 +42,8 @@ enum HexaIconName {
 /// One icon of the design system (component Icon).
 ///
 /// The SVGs are drawn in `ink`. Another [color] (`ink-soft` when disabled)
-/// tints the strokes; `star-filled` keeps its butter fill unless a color is
-/// given. With a [label] the icon is announced on its own; without one it is
+/// tints the strokes; `star-filled` keeps its butter fill unless a color other
+/// than `ink` is given. With a [label] the icon is announced on its own; without one it is
 /// decorative and screen readers skip it.
 class HexaIcon extends StatelessWidget {
   /// The icon [name] at [size].
@@ -71,6 +72,7 @@ class HexaIcon extends StatelessWidget {
     final tint = color;
     final picture = SvgPicture.asset(
       name.asset,
+      key: ComponentKeys.icon,
       width: size,
       height: size,
       colorFilter: switch (tint) {

@@ -27,9 +27,12 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       create: (_) => HomeCubit(
         gameIds: [for (final game in gameCatalog) game.gameId],
         topologyId: defaultTopology,
-        // The guest until PRG-03 brings the profiles (D-142).
-        getProgress: ErrorHandlingAspect(
-          GetProgressUseCase(getIt<IProgressRepository>(), ProfileId.guest),
+        getProgress: getIt<AspectChain>().wrap(
+          GetProgressUseCase(
+            getIt<IProgressRepository>(),
+            getIt<IProfileRepository>(),
+          ),
+          name: 'GetProgress',
         ),
       )..load(),
       child: HomeScreen(games: gameCatalog, navigator: navigator),

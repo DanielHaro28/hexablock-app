@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_typography.dart';
+import 'component_keys.dart';
 import 'hexa_icon.dart';
 import 'hexa_round_icon_button.dart';
 
@@ -54,9 +55,10 @@ class HexaTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget button(HexaTopBarAction? action) => switch (action) {
+    Widget button(HexaTopBarAction? action, Key key) => switch (action) {
       null => const SizedBox.square(dimension: HexaSizes.touch),
       final action => HexaRoundIconButton(
+        key: key,
         icon: action.icon,
         label: action.label,
         onPressed: action.onPressed,
@@ -65,10 +67,10 @@ class HexaTopBar extends StatelessWidget {
     };
     final right = [
       if (help != null) ...[
-        button(help),
+        button(help, ComponentKeys.topBarHelp),
         const SizedBox(width: HexaSpacing.s8),
       ],
-      button(trailing),
+      button(trailing, ComponentKeys.topBarTrailing),
     ];
     // The title stays centred: the left side reserves as much room as the
     // right one takes.
@@ -86,7 +88,7 @@ class HexaTopBar extends StatelessWidget {
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 heightFactor: 1,
-                child: button(leading),
+                child: button(leading, ComponentKeys.topBarLeading),
               ),
             ),
             const SizedBox(width: HexaSpacing.s8),
@@ -97,6 +99,7 @@ class HexaTopBar extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
+                    key: ComponentKeys.topBarTitle,
                     textAlign: TextAlign.center,
                     style: HexaTypography.subtitle,
                   ),

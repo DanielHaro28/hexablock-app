@@ -92,4 +92,39 @@ void main() {
       expect(size, 9);
     });
   });
+
+  group('RN-HS-40', () {
+    test('should_leave_the_tiles_below_when_the_top_block_leaves', () {
+      // Arrange
+      final stack = ColorStackMother.of('GBRR');
+
+      // Act
+      final rest = stack.withoutTopBlock;
+
+      // Assert
+      expect(rest, ColorStackMother.of('GB'));
+    });
+
+    test('should_leave_nothing_when_the_top_block_is_the_whole_stack', () {
+      // Arrange
+      final stack = ColorStackMother.of('RRR');
+
+      // Act
+      final rest = stack.withoutTopBlock;
+
+      // Assert
+      expect(rest, isNull);
+    });
+
+    test('should_put_the_block_on_top_when_a_block_arrives', () {
+      // Arrange
+      final stack = ColorStackMother.of('GR');
+
+      // Act
+      final received = stack.withBlockOnTop(ColorStackMother.red, 2);
+
+      // Assert
+      expect(received, ColorStackMother.of('GRRR'));
+    });
+  });
 }

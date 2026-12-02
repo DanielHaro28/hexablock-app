@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:hexa_engine/hexa_engine.dart';
 
 import 'color_stack.dart';
@@ -14,11 +16,12 @@ typedef StackSourceOf<C extends Coord> = IPieceSource<ColorStack> Function(
 /// [GameRules.playTurn] runs in order (D-36).
 ///
 /// A turn places the stack of the tray on an empty cell (`apply`,
-/// RN-HS-30, 31) and then draws the next stack with the game's generator
-/// (`afterResolve`, RN-HS-20, 21). The end of the game is, for now, the
-/// default `evaluate`: a defeat when no cell is empty. The cascade
-/// (RN-HS-40 to 45) comes with HS-03, the goals (RN-HS-50, 51) with HS-04
-/// and the victory (RN-HS-52 to 54) with HS-05.
+/// RN-HS-30, 31), transfers the blocks in cascade from that cell
+/// (`resolve`, RN-HS-40 to 45) and then draws the next stack with the
+/// game's generator (`afterResolve`, RN-HS-20, 21). The end of the game is,
+/// for now, the default `evaluate`: a defeat when no cell is empty. The
+/// goals (RN-HS-50, 51) come with HS-04, and the points and the victory
+/// (RN-HS-52 to 54, 60) with HS-05.
 final class HexaSortRules<C extends Coord>
     extends GameRules<C, ColorStack, PlaceStack<C>, SortState<C>> {
   /// The rules of Hexa Sort, drawing the stacks of a level from the source
@@ -43,13 +46,75 @@ final class HexaSortRules<C extends Coord>
         : const InvalidMove();
   }
 
-  /// Puts the stack of the tray on the cell (RN-HS-30). Placing scores
-  /// nothing: only transfers and goals do (RN-HS-60).
+  /// Puts the stack of the tray on the cell (RN-HS-30) and records it as
+  /// the cell where the cascade starts (D-189). Placing scores nothing:
+  /// only transfers and goals do (RN-HS-60).
   @override
   Step<C, SortState<C>> apply(SortState<C> state, PlaceStack<C> move) => Step(
-    state.copyWith(board: state.board.withCells({move.cell: state.tray})),
+    state.copyWith(
+      board: state.board.withCells({move.cell: state.tray}),
+      lastPlaced: move.cell,
+    ),
     [StackPlaced(move.cell, state.tray)],
   );
+
+  /// The cascade of RN-HS-42, from the cell of the placed stack: a queue
+  /// of cells to evaluate. Each cell `c` with neighbors of its top color
+  /// forms a group with them; the stack of the group with the biggest top
+  /// block (RN-HS-41, ties as RN-HS-43) receives the top block of every
+  /// other one, first `c` and then the neighbors in the canonical order of
+  /// the topology (RN-COM-17), with one [StackTransferred] each, in order
+  /// (RN-HS-45). An origin that keeps tiles and, at the end, the
+  /// destination go back to the queue.
+  ///
+  /// It always ends: each transfer joins two blocks, so the board has one
+  /// block less (RN-HS-44).
+  @override
+  Step<C, SortState<C>> resolve(SortState<C> state) {
+    final start = state.lastPlaced;
+    if (start == null) return Step(state);
+    var board = state.board;
+    final events = <SortEvent<C>>[];
+    final queue = Queue<C>()..add(start);
+    while (queue.isNotEmpty) {
+      final cell = queue.removeFirst();
+      final color = board.cell(cell)?.topColor;
+      if (color == null) continue;
+      final matching = [
+        for (final neighbor in board.neighbors(cell))
+          if (board.cell(neighbor)?.topColor == color) neighbor,
+      ];
+      if (matching.isEmpty) continue;
+      final destination = _destinationOf(board, cell, matching);
+      for (final origin in [cell, ...matching]) {
+        if (origin == destination) continue;
+        final moved = board.cell(origin)!;
+        final count = moved.topBlockSize;
+        final rest = moved.withoutTopBlock;
+        board = board.withCells({
+          origin: rest,
+          destination: board.cell(destination)!.withBlockOnTop(color, count),
+        });
+        events.add(StackTransferred(origin, destination, color, count));
+        if (rest != null) queue.add(origin);
+      }
+      queue.add(destination);
+    }
+    return Step(state.copyWith(board: board), events);
+  }
+
+  /// The stack of the group of [cell] and its [matching] neighbors with
+  /// the biggest top block (RN-HS-41). On a tie, [cell] if it is tied and
+  /// otherwise the first tied neighbor in canonical order (RN-HS-43).
+  C _destinationOf(Board<C, ColorStack> board, C cell, List<C> matching) {
+    var destination = cell;
+    var biggest = board.cell(cell)!.topBlockSize;
+    for (final neighbor in matching) {
+      final size = board.cell(neighbor)!.topBlockSize;
+      if (size > biggest) (destination, biggest) = (neighbor, size);
+    }
+    return destination;
+  }
 
   /// Draws the next stack of the tray from the game's generator, with the
   /// source of the level, and keeps the generator after the draw

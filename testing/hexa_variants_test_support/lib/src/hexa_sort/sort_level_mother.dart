@@ -76,16 +76,21 @@ abstract final class SortLevelMother {
   }
 
   /// A level of topology `any` on [twoCellTypes] (RN-COM-75, RNF-04), with
-  /// the defaults of [level].
-  static SortLevel<FakeCoord> onTwoCellTypes({int goals = goals}) =>
-      (SortLevelBuilder(twoCellTypes)
-            ..withId(id)
-            ..withGoals(goals)
-            ..withPalette(palette)
-            ..withSeed(seed)
-            ..withGeneration(generation)
-            ..withBoardShape(twoCellTypesBoard))
-          .build();
+  /// [initialStacks] in place and the defaults of [level].
+  static SortLevel<FakeCoord> onTwoCellTypes({
+    int goals = goals,
+    Map<FakeCoord, ColorStack> initialStacks = const {},
+  }) {
+    final builder = SortLevelBuilder(twoCellTypes)
+      ..withId(id)
+      ..withGoals(goals)
+      ..withPalette(palette)
+      ..withSeed(seed)
+      ..withGeneration(generation)
+      ..withBoardShape(twoCellTypesBoard);
+    initialStacks.forEach(builder.withInitialStack);
+    return builder.build();
+  }
 
   /// The levels [levels] by id: the catalog a factory receives (D-125).
   static Map<String, SortLevel<C>> catalog<C extends Coord>(

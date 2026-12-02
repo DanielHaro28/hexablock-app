@@ -54,6 +54,7 @@ final class HexaSortTestApi<C extends Coord> {
   MoveResult<C, SortState<C>>? _move;
   SortState<C>? _stateBeforeTheMove;
   Object? _startError;
+  ColorStack? _tray;
 
   /// The family with the catalog as it is now: what a module registers
   /// (D-125).
@@ -85,6 +86,15 @@ final class HexaSortTestApi<C extends Coord> {
   HexaSortTestApi<C> givenAStackPlacedOn(C cell) {
     whenThePlayerPlacesTheStackOn(cell);
     expect(_move, isA<AcceptedMove<C, SortState<C>>>());
+    return this;
+  }
+
+  /// The game that opens offers [stack] in the tray instead of the first
+  /// stack of the level's seed, RRBG; the stacks after it still come from
+  /// the seed, so the next one is GGGGG (RN-HS-21). It lets a test place
+  /// the stack of an example.
+  HexaSortTestApi<C> givenTheTrayOffers(ColorStack stack) {
+    _tray = stack;
     return this;
   }
 
@@ -235,7 +245,19 @@ final class HexaSortTestApi<C extends Coord> {
 
   void _start(NewGameOptions options) {
     try {
-      _session = _track(variant().createSession(options));
+      final session = variant().createSession(options);
+      final tray = _tray;
+      _session = _track(
+        tray == null
+            ? session
+            : GameSession(
+                GameEngine(
+                  variant().createRules(),
+                  session.engine.state.copyWith(tray: tray),
+                ),
+              ),
+      );
+      if (tray != null) session.engine.close();
     } on ArgumentError catch (error) {
       _startError = error;
     }
@@ -287,6 +309,11 @@ final class HexaSortTestApi<C extends Coord> {
   /// The game shows [stack] on [cell].
   void thenTheBoardHasTheStack(C cell, ColorStack stack) {
     expect(_state.board.cell(cell), stack);
+  }
+
+  /// The game shows [cell] empty: no stack stands on it.
+  void thenTheCellIsEmpty(C cell) {
+    expect(_state.board.cell(cell), isNull);
   }
 
   /// The game shows [met] goals met out of the [of] of the level

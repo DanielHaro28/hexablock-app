@@ -10,11 +10,14 @@ import 'sort_level.dart';
 /// parameters, so a saved game goes on with that version even if the
 /// server updates the level (D-165, RN-COM-115). The generator is part of
 /// the state (RN-COM-42); the game's seed is the level's (RN-HS-21,
-/// RN-COM-45).
+/// RN-COM-45). It also keeps the cell of the last placed stack, where the
+/// cascade starts (RN-HS-42, D-189).
 final class SortState<C extends Coord>
     implements GameState<C, ColorStack>, IRandomSeeded, ILevelBased {
   /// A state of [level] with [board], the stack the [tray] offers, the
-  /// generator [random] after drawing it, [goalsMet] goals and [score].
+  /// generator [random] after drawing it, [goalsMet] goals, [score] and
+  /// the cell of the last placed stack, [lastPlaced] (`null` before the
+  /// first one).
   ///
   /// Throws an [ArgumentError] if [goalsMet] or [score] is negative.
   SortState({
@@ -24,6 +27,7 @@ final class SortState<C extends Coord>
     required this.random,
     this.goalsMet = 0,
     this.score = 0,
+    this.lastPlaced,
   }) {
     if (goalsMet < 0) {
       throw ArgumentError.value(goalsMet, 'goalsMet', 'must not be negative');
@@ -51,6 +55,10 @@ final class SortState<C extends Coord>
   @override
   final int score;
 
+  /// The cell where the last stack was placed, or `null` if none was
+  /// placed yet: the first cell of the cascade (RN-HS-42, D-189).
+  final C? lastPlaced;
+
   /// How many goals win the level (RN-HS-52).
   int get goals => level.goals;
 
@@ -68,6 +76,7 @@ final class SortState<C extends Coord>
     Xorshift32? random,
     int? goalsMet,
     int? score,
+    C? lastPlaced,
   }) => SortState(
     level: level,
     board: board ?? this.board,
@@ -75,6 +84,7 @@ final class SortState<C extends Coord>
     random: random ?? this.random,
     goalsMet: goalsMet ?? this.goalsMet,
     score: score ?? this.score,
+    lastPlaced: lastPlaced ?? this.lastPlaced,
   );
 
   @override
@@ -85,15 +95,17 @@ final class SortState<C extends Coord>
       other.tray == tray &&
       other.random == random &&
       other.goalsMet == goalsMet &&
-      other.score == score;
+      other.score == score &&
+      other.lastPlaced == lastPlaced;
 
   @override
-  int get hashCode => Object.hash(level, board, tray, random, goalsMet, score);
+  int get hashCode =>
+      Object.hash(level, board, tray, random, goalsMet, score, lastPlaced);
 
   @override
   String toString() =>
       'SortState(${level.id}, goals: $goalsMet/$goals, score: $score, '
-      'tray: $tray, $board)';
+      'tray: $tray, last placed: $lastPlaced, $board)';
 }
 
 /// The only Hexa Sort move: put the stack of the tray on [cell]
@@ -162,4 +174,39 @@ final class StackOffered<C extends Coord> extends SortEvent<C> {
 
   @override
   String toString() => 'StackOffered($stack)';
+}
+
+/// The top block of the stack on [origin], [count] tiles of [color], moved
+/// onto the stack on [destination] (RN-HS-40). One event per transfer, in
+/// the order of the cascade (RN-HS-45).
+final class StackTransferred<C extends Coord> extends SortEvent<C> {
+  /// [count] tiles of [color] went from [origin] to [destination].
+  const StackTransferred(this.origin, this.destination, this.color, this.count);
+
+  /// The cell the block left.
+  final C origin;
+
+  /// The cell the block went to.
+  final C destination;
+
+  /// The color of the block.
+  final TileColor color;
+
+  /// How many tiles the block had.
+  final int count;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StackTransferred<C> &&
+      other.origin == origin &&
+      other.destination == destination &&
+      other.color == color &&
+      other.count == count;
+
+  @override
+  int get hashCode => Object.hash(origin, destination, color, count);
+
+  @override
+  String toString() =>
+      'StackTransferred($origin -> $destination, $count x $color)';
 }

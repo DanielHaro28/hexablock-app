@@ -72,7 +72,7 @@
 
 | RF | Historias | Reglas | Ejemplos (→ pruebas) | Pruebas |
 |---|---|---|---|---|
-| RF-01 | NAV-01 | RN-COM-01, 02 | — | |
+| RF-01 | NAV-01 | RN-COM-01, 02 | — | Inicio con las 4 variantes, Lines y Merge abren partida, Fit y Sort sus niveles: `app/test/frameworks/ui/screens/home_screen_test`; pie de cada tarjeta (D-155): `app/test/adapters/presentation/home_cubit_test` |
 | RF-02 | HF-01, HS-01 | RN-COM-73, RN-HF-72, RN-HS-72 | — | RN-COM-72 (juntar y ordenar), RN-COM-74 y el estado completado (RN-HS-72), por perfil: `hexa_application/test/use_cases/load_levels_use_case_test`; el nivel que ya no está (D-167): `start_game_use_case_test` (HS-01 3/6). La lista en pantalla con su estado y el nivel a jugar: `app/test/adapters/presentation/level_select_cubit_test`; al menos 10 niveles de Sort en hexágonos y solo los de la figura o `any` (RN-COM-75): `app/test/frameworks/persistence/asset_level_repository_test` (HS-01 4/6) |
 | RF-03 | NAV-03 | RN-COM-110, 112 | — | |
 | RF-04 | NAV-02 | RN-COM-111 | — | |

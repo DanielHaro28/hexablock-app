@@ -912,6 +912,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aceptó las 3 recomendaciones de alcance y el plan en 2 PR apilados. Las pruebas fueron revisadas y aprobadas por @DanielHaro28 (D-59). |
 | Lecciones | (1) El `switch ((input, saved))` sobre una tupla en Dart 3 requiere enlazar la variable del patrón (`final HighScoreProgress current`) para promover el tipo no anulable del campo en el `return`. (2) El `architecture-reviewer` señaló como mejora futura alinear `SavedGameKey` con el perfil activo al conectar `saved_games` en Drift y considerar atomicidad en `SyncProgressUseCase` cuando consolide en paralelo. (3) Al verificar `next_id.py` tras `git fetch`, se detectaron IDs ya usados en ramas remotas no integradas, evitando colisiones. |
 
+### IA-90 · Componentes del sistema de diseño (NAV-01, 2/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 25-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | El mismo de IA-89 ("/implement-story NAV-01" con el contexto de la interfaz y "Sí, sigue"); después del PR 1: "Continua" |
+| Resultado | Issue #24, segundo PR de tres. En `app/lib/frameworks/ui/components/` (D-153): `HexaIcon` (los 23 iconos), `HexaAbi` (3 poses), `HexaTappable` (reposo, presionado con la sombra interior, desactivado con borde discontinuo y anillo de foco, sobre `InkWell` de Material sin onda, D-148), `HexaRoundIconButton` (56 o 48, insignia con su lectura), `HexaTopBar`, `HexaMenu` (sobre `MenuAnchor`, se abre hacia el lado con espacio) y `HexaVariantCard` (pie sellado: texto con icono o «Nuevo»; menú opcional). Ningún componente conoce un juego: la tarjeta recibe textos, ilustración y acciones. 34 pruebas de widget |
+| Modificaciones del equipo | Pendiente de la revisión de las pruebas por una persona (D-59) |
+| Lecciones | (1) `MenuAnchor` siempre abre el menú hacia el final de la línea desde su punto de anclaje; con `bottomEnd` quedaba en pantalla solo porque Flutter lo reacomodaba. Lo vio el `architecture-reviewer`, una prueba lo confirmó y se corrigió anclando en la dirección inversa. (2) `addTearDown(handle.dispose)` no sirve en `testWidgets`: la verificación de los *handles* de semántica corre antes. (3) Los SVG del sistema traen metadatos C2PA que `flutter_svg` ignora con un aviso; se copiaron sin tocar |
+
+### IA-91 · Pantalla de inicio y navegación (NAV-01, 3/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 25-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | El mismo de IA-89 ("/implement-story NAV-01" con el contexto de la interfaz y "Sí, sigue"); después del PR 1: "Continua" |
+| Resultado | Issue #24, último PR de tres. Navegación con `AppRoute` sellada y `AppNavigator` sobre `Navigator`; `pageFor` en `config/` construye cada pantalla con un `switch` exhaustivo (D-149). `HomeCubit` (capa 3) lee el progreso de cada juego con `GetProgressUseCase` y dice qué muestra cada pie (D-155); no conoce ningún juego. `HomeScreen` y `HomeView` (capa 4) recorren el catálogo de `config/game_catalog.dart` (RN-COM-01, 02): Lines y Merge abren partida, Fit y Sort sus niveles. Pantalla provisional para los niveles, Merge y Ajustes. 20 claves nuevas en es y en. `main` abre el inicio. D-154 y D-155 abiertas en PENDIENTES con la opción aplicada; trazabilidad de RF-01 al día. `HexaVariantCard` deja `LayoutBuilder` para que las tarjetas de una fila midan lo mismo |
+| Modificaciones del equipo | Pendiente de la revisión de las pruebas por una persona (D-59) |
+| Lecciones | (1) `LayoutBuilder` no da medidas intrínsecas, así que la tarjeta no podía ir en una fila con `IntrinsicHeight`; las pruebas de la tarjeta sola no lo mostraban. (2) En una prueba, `IntrinsicHeight` por fuera de un `SizedBox(width)` mide el texto con todo el ancho de la pantalla: el ancho va por fuera. (3) Con Abi de 240 dp, como pide el sistema, Inicio no cabe en 844 dp y las tarjetas de abajo quedan bajo el pliegue; el prototipo la ponía de 120 al lado del título. Queda para @dicpc. (4) El `architecture-reviewer` no encontró bloqueantes; se aplicaron sus mejoras: el ciclo de imports entre `dependencies.dart` y `app_pages.dart` (ahora `game_launcher.dart`), las 2 columnas en una constante, un `group` que citaba una regla ajena (RN-HL-70) y la prueba de que Inicio relee el récord al volver |
+
 ### IA-92 · Persistencia local con Drift para perfiles y progreso (PRG-03, PR 2 de 2, D-156) — solo app
 
 | Campo | Contenido |
@@ -1439,6 +1461,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #44, subtarea 4/6, apilada sobre el PR de PRG-04. **Código:** `LevelMapper` (capa 3) lee la parte común del contrato y `SortLevelMapper` la sección de Hexa Sort como director de `SortLevelBuilder`; los dos comprueban el contrato en el borde (SEC-MOB-06), con errores que no muestran valores. `AssetLevelRepository` (capa 4) lee los niveles incluidos de un juego y una figura (RN-COM-75); `LevelSelectCubit` (capa 3) muestra la lista con el estado de cada nivel y el que abre el botón de jugar, como en el diseño `niveles-sort`. `app/pubspec.yaml` declara los niveles de Sort. **Pruebas:** `LevelJsonMother` sobre los ejemplos del contrato, `LevelSelectCubitTestApi`, `BundledLevelsTestApi` y `FakeAssetBundle`; `level_mapper_test`, `sort_level_mapper_test`, `level_select_cubit_test` y `asset_level_repository_test`, que comprueba que la app trae al menos 10 niveles de Sort en hexágonos y que todos cumplen RN-HS-12. **Documentos:** ARQ-03 §4, ESTRATEGIA-PRUEBAS §5.1, trazabilidad y EXTENSIBILITY (el *mapper* de niveles en el Paso 4). `architecture-reviewer` (dos pasadas) y `security-reviewer` revisaron el cambio |
 | Modificaciones del equipo | El usuario pidió pausar la sesión a mitad de la subtarea y retomarla; dijo que revisó las pruebas (D-59). De las revisiones se aplicó: los límites del contrato en las celdas (−64 a 64), las celdas repetidas del tablero, `null` explícito en `board` e `initialStacks`, Fit con topología `any` rechazado, un archivo de otro juego en la carpeta falla, las pruebas leen las celdas tan estricto como la app y el repositorio se prueba también con un *bundle* en memoria. Se dejó privado el lector de celdas hexagonales de la app, como el equipo decidió en IA-128, aunque el revisor proponía hacerlo público. Las pantallas (5/6 y 6/6) esperan el tema, los componentes y la navegación de NAV-01, que están en PR abiertos de otro integrante |
 | Lecciones | Claude cambió de rama mientras el revisor de arquitectura leía los archivos y el revisor no alcanzó a ver las pruebas; hubo que lanzarlo de nuevo sin tocar el *checkout*. La segunda pasada encontró que las pruebas leían las celdas con más permiso que la app, así que un nivel con celdas de tres números habría pasado la prueba |
+
+### IA-149 · Correcciones de la revisión de #145 (NAV-01, 2/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Ahora sigue con el 145" |
+| Resultado | Issue #24 (rama `feat/nav-01-components`). Integrada la rama del tema (D-137). `HexaRoundIconButton` exige `badgeLabel` cuando hay `badge`; el botón de `HexaMenu` anuncia si está abierto y el menú se cierra con Atrás; `HexaVariantCard` mide su contenido, sin bajar de 212; comentario de `HexaIcon` precisado. Las pruebas de los componentes pasan a *drivers* en `app/test/support/` (D-176) y buscan por `ComponentKeys`. Pruebas nuevas: estados desactivado, presionado y con foco de `HexaTappable`, cierre del menú con Escape y Atrás, estado expandido y la etiqueta obligatoria del contador |
+| Modificaciones del equipo | @dicpc pidió seguir con #145. ⚠️ Falta la revisión humana de las pruebas (D-59) |
+| Lecciones | La prueba nueva de Atrás mostró que el menú no se cerraba, aunque su comentario lo prometía. La prueba de altura de la tarjeta no podía fallar porque la tarjeta se estiraba al alto disponible; lo vio quien revisó el PR |
+
+### IA-150 · Correcciones de la revisión de #146 (NAV-01, 3/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Sí, sigue con el 146" |
+| Resultado | Issue #24 (rama `feat/nav-01-home`). Integradas la rama de los componentes y `main` (D-137). `HomeCubit` usa `GetProgressUseCase` envuelto en `AspectChain`, y el progreso de niveles no muestra estado hasta HF-01 y HS-01. La pantalla busca por `HomeKeys` y evita el doble toque sobre una tarjeta. D-154 y D-155 quedan abiertas en `PENDIENTES.md`. Las pruebas pasan a `HomeCubitTestApi`, `HomeScreenDriver` y `HomeViewDriver` (D-176), con base de datos en memoria. Pruebas nuevas: doble toque, agrupación de miles en español e inglés (0, 999, 1 000 y 1 000 000) y vuelta a la pantalla de inicio con un récord nuevo |
+| Modificaciones del equipo | @dicpc pidió seguir con #146. ⚠️ Falta la revisión humana de las pruebas (D-59). D-154 y D-155 las decide el equipo |
+| Lecciones | El separador de miles en español es un espacio duro (U+00A0), así que una prueba con espacio normal falla sin que se vea la diferencia. La base de datos real exige `runAsync` en las pruebas de widgets, o la prueba no termina |
 
 ## 4. Evaluación crítica
 

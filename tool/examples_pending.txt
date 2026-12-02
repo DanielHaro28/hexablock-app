@@ -14,8 +14,6 @@ E-HM-4
 E-HM-5
 E-HM-6
 E-HM-7
-E-HS-4
-E-HS-5
 E-HS-7
 E-SQR-1
 E-TRI-1

@@ -15,4 +15,5 @@ export 'src/hexa_sort/hexa_sort_factory.dart';
 export 'src/hexa_sort/hexa_sort_rules.dart';
 export 'src/hexa_sort/random_stack_source.dart';
 export 'src/hexa_sort/sort_level.dart';
+export 'src/hexa_sort/sort_scoring.dart';
 export 'src/hexa_sort/sort_state.dart';

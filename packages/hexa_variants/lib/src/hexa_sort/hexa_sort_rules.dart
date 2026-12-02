@@ -19,16 +19,21 @@ typedef StackSourceOf<C extends Coord> = IPieceSource<ColorStack> Function(
 /// RN-HS-30, 31), transfers the blocks in cascade from that cell
 /// (`resolve`, RN-HS-40 to 45) and then draws the next stack with the
 /// game's generator (`afterResolve`, RN-HS-20, 21). The cascade also meets
-/// the goals (RN-HS-50, 51). The end of the game is, for now, the default
-/// `evaluate`: a defeat when no cell is empty. The points and the victory
-/// (RN-HS-52 to 54, 60) come with HS-05.
+/// the goals (RN-HS-50, 51). Each step adds the points of its own events
+/// with the injected scoring (RN-HS-60, D-98). After the turn, the level is
+/// won when the goals met reach those of the level, even on a full board;
+/// otherwise the default `evaluate` loses it when no cell is empty
+/// (`evaluate`, RN-HS-52 to 54).
 final class HexaSortRules<C extends Coord>
     extends GameRules<C, ColorStack, PlaceStack<C>, SortState<C>> {
   /// The rules of Hexa Sort, drawing the stacks of a level from the source
-  /// that [stacksOf] gives for it (D-100, D-186: the factory chooses it).
-  const HexaSortRules(this._stacksOf);
+  /// that [stacksOf] gives for it and scored by [scoring] (D-100, D-186:
+  /// the factory chooses both).
+  const HexaSortRules(this._stacksOf, this._scoring);
 
   final StackSourceOf<C> _stacksOf;
+
+  final IScoringPolicy<SortState<C>, SortEvent<C>> _scoring;
 
   /// A stack on every empty cell, in reading order (RN-HS-30). Lazy, so
   /// asking whether there is one stops at the first.
@@ -46,17 +51,20 @@ final class HexaSortRules<C extends Coord>
         : const InvalidMove();
   }
 
-  /// Puts the stack of the tray on the cell (RN-HS-30) and records it as
-  /// the cell where the cascade starts (D-189). Placing scores nothing:
-  /// only transfers and goals do (RN-HS-60).
+  /// Puts the stack of the tray on the cell (RN-HS-30), records it as the
+  /// cell where the cascade starts (D-189) and counts one move (RN-HS-61).
+  /// It is scored like every step, though placing scores nothing with the
+  /// formula of RN-HS-60.
   @override
-  Step<C, SortState<C>> apply(SortState<C> state, PlaceStack<C> move) => Step(
-    state.copyWith(
-      board: state.board.withCells({move.cell: state.tray}),
-      lastPlaced: move.cell,
-    ),
-    [StackPlaced(move.cell, state.tray)],
-  );
+  Step<C, SortState<C>> apply(SortState<C> state, PlaceStack<C> move) =>
+      _scored(
+        state.copyWith(
+          board: state.board.withCells({move.cell: state.tray}),
+          lastPlaced: move.cell,
+          moves: state.moves + 1,
+        ),
+        [StackPlaced(move.cell, state.tray)],
+      );
 
   /// The cascade of RN-HS-42, from the cell of the placed stack: a queue
   /// of cells to evaluate. Each cell `c` with neighbors of its top color
@@ -74,7 +82,9 @@ final class HexaSortRules<C extends Coord>
   /// queue instead, and the destination after them (RN-HS-51).
   ///
   /// It always ends: each transfer joins two blocks and each goal removes
-  /// one, so the board has one block less (RN-HS-44).
+  /// one, so the board has one block less (RN-HS-44). The transferred tiles
+  /// and the goals are scored at the end, with the events of the whole
+  /// cascade (RN-HS-60).
   @override
   Step<C, SortState<C>> resolve(SortState<C> state) {
     final start = state.lastPlaced;
@@ -120,7 +130,7 @@ final class HexaSortRules<C extends Coord>
       }
       queue.add(destination);
     }
-    return Step(
+    return _scored(
       state.copyWith(board: board, goalsMet: state.goalsMet + goals),
       events,
     );
@@ -150,4 +160,21 @@ final class HexaSortRules<C extends Coord>
       StackOffered(stack),
     ]);
   }
+
+  /// A victory when the goals met reach those of the level (RN-HS-52), even
+  /// if no cell is empty: the victory wins (RN-HS-54, RN-COM-23). Otherwise
+  /// the default: a defeat when no cell is empty, the only move being to
+  /// place on one (RN-HS-53). A level is over once won (RN-COM-31).
+  @override
+  GameOutcome evaluate(SortState<C> state) =>
+      state.goalsMet >= state.goals ? const Victory() : super.evaluate(state);
+
+  /// A step that leaves [state] with [events] and their points added.
+  Step<C, SortState<C>> _scored(
+    SortState<C> state,
+    List<SortEvent<C>> events,
+  ) => Step(
+    state.copyWith(score: state.score + _scoring.pointsFor(state, events)),
+    events,
+  );
 }

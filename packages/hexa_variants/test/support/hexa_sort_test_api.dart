@@ -17,7 +17,8 @@ import 'package:test/test.dart';
 /// p. 252). A session is closed when the test ends.
 ///
 /// The level starts as the default one of [SortLevelMother]: valid, on the
-/// radius-2 board of RN-HS-10, without initial stacks.
+/// radius-2 board of RN-HS-10, without initial stacks. The game is scored
+/// with the values of D-12: 1 point per transferred tile and 100 per goal.
 final class HexaSortTestApi<C extends Coord> {
   HexaSortTestApi._(this._topology, this._board);
 
@@ -43,6 +44,10 @@ final class HexaSortTestApi<C extends Coord> {
   int? _seed = SortLevelMother.seed;
   SortGeneration? _generation = SortLevelMother.generation;
   final List<(C, ColorStack)> _stacks = [];
+  SortScoringConfig _scoring = SortScoringConfig(
+    pointsPerTile: 1,
+    pointsPerGoal: 100,
+  );
 
   SortLevel<C>? _level;
   InvalidSortLevel? _rejection;
@@ -58,7 +63,20 @@ final class HexaSortTestApi<C extends Coord> {
 
   /// The family with the catalog as it is now: what a module registers
   /// (D-125).
-  HexaSortFactory<C> variant() => HexaSortFactory(_catalog);
+  HexaSortFactory<C> variant() => HexaSortFactory(_catalog, _scoring);
+
+  /// The configuration scores [pointsPerTile] per transferred tile and
+  /// [pointsPerGoal] per goal (RNF-11, D-191).
+  HexaSortTestApi<C> givenTheScoring({
+    required int pointsPerTile,
+    required int pointsPerGoal,
+  }) {
+    _scoring = SortScoringConfig(
+      pointsPerTile: pointsPerTile,
+      pointsPerGoal: pointsPerGoal,
+    );
+    return this;
+  }
 
   /// The levels of the cell shape are [levels] (D-125).
   HexaSortTestApi<C> givenTheCatalog(Iterable<SortLevel<C>> levels) {
@@ -333,6 +351,38 @@ final class HexaSortTestApi<C extends Coord> {
   /// The score is [score].
   void thenTheScoreIs(int score) {
     expect(_state.score, score);
+  }
+
+  /// The player placed [moves] stacks (RN-HS-61, 71).
+  void thenTheMovesAre(int moves) {
+    expect(_state.moves, moves);
+  }
+
+  /// The move won the level: the game is over and cannot go on (RN-HS-52,
+  /// RN-COM-31).
+  void thenTheLevelIsWon() {
+    expect(
+      _move,
+      isA<AcceptedMove<C, SortState<C>>>().having(
+        (move) => move.outcome,
+        'outcome',
+        const Victory(),
+      ),
+    );
+    expect(_game.engine.phase, const VictoryPhase(canContinue: false));
+  }
+
+  /// The move lost the level: the game is over (RN-HS-53, RN-COM-31).
+  void thenTheLevelIsLost() {
+    expect(
+      _move,
+      isA<AcceptedMove<C, SortState<C>>>().having(
+        (move) => move.outcome,
+        'outcome',
+        const Defeat(),
+      ),
+    );
+    expect(_game.engine.phase, const GameOverPhase());
   }
 
   /// The state records [seed] as the seed of the game (RN-COM-45).

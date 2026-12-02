@@ -89,6 +89,19 @@ void main() {
       // Assert
       game.thenTheScoreIs(0);
     });
+
+    test('should_start_with_no_moves_when_the_level_opens', () {
+      // Arrange
+      final game = HexaSortTestApi.onHexagons().givenTheCatalog([
+        SortLevelMother.level(),
+      ]);
+
+      // Act
+      game.whenTheLevelOpens(SortLevelMother.id);
+
+      // Assert: RN-HS-61, 71.
+      game.thenTheMovesAre(0);
+    });
   });
 
   group('RNF-04', () {

@@ -1605,6 +1605,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc avisó que ya había fusionado NAV-03, pidió abrir el PR y revisarlo, y aceptó la recomendación de corregir el duplicado, la descripción y el aviso de lectura. No pidió cambiar los otros hallazgos. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
 | Lecciones | (1) «Merged» en un PR apilado no significa que esté en `main`: hay que mirar la rama base. (2) La IA escribió en la descripción del PR que IA-90 faltaba en `main` sin comprobarlo; lo detectó su propia revisión. (3) Una fusión sin conflictos no basta: dejó dos entradas con el mismo ID y 7 pruebas de Hexa Sort fallando, que solo se vieron al comprobar los IDs y correr las pruebas |
 
+### IA-168 · Sonidos del juego e interruptores de audio de Ajustes (NAV-02, subtarea 1/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 (búsqueda de sonidos); 03-12-2026 (historia) |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`), con subagentes para leer páginas web y los revisores `architecture-reviewer` y `security-reviewer` |
+| Prompt | "busca opciones CC0 para los sonidos"; "Para la musica https://opengameart.org/content/blueberries me gusta esta. Usa los Kenney para los efectos"; "Mantener con crédito"; `/implement-story NAV-02` con contexto extra (pantallas `Ajustes` y `AjustesSilenciado`, mandan el sistema y los DIS, audio detrás de un `AudioFacade` con la librería ya decidida, silencio por separado con el mismo `ISettingsRepository`, efectos de colocar, eliminar y fusionar, detenerse si faltan los audios y no descargar sonidos sin confirmar la licencia); "Sí, empieza el PR 1"; `/ai-usage` |
+| Resultado | Issue #25, subtarea 1/2 (D-137). **Código:** `Settings` guarda los efectos y la música, encendidos por defecto, con `SoundEffectsChange` y `MusicChange`; `PrefsSettingsRepository` los escribe en las preferencias; `SettingsCubit` hace los cambios uno tras otro; los dos interruptores de Ajustes funcionan y el icono `sound-off` sale del prototipo. **Pruebas:** casos de uso, repositorio de preferencias, presentador y pantalla (RN-COM-111). **Documentos:** D-192 cerrada y D-199 nueva (qué suena, la música y Hexa Merge), DIS-27, trazabilidad de RF-04 y ARQ-03. Todavía no suena nada: la reproducción es la subtarea 2/2 y espera los archivos de audio |
+| Modificaciones del equipo | @dicpc eligió Blueberries para la música, en lugar de la pista CC0 que propuso la IA, y la mantuvo con crédito al saber que el buscador la da como CC BY 3.0; la licencia falta confirmarla en la página. Eligió los paquetes de Kenney para los efectos, no quiso todavía publicar las elecciones en el Issue y aprobó el plan con las recomendaciones de la IA (D-192 y D-199). ⚠️ completar: falta la revisión humana de las pruebas (D-59) y probar los interruptores en un celular |
+| Lecciones | (1) OpenGameArt e itch.io bloquean la lectura automática, así que las licencias de la música quedaron sin comprobar y se dijo. (2) La pista que le gustó al usuario no era CC0: hay que mirar la licencia de cada archivo, no la del sitio. (3) El revisor de arquitectura encontró dos errores que las pruebas en verde no veían (colores fuera de los tokens y un cambio perdido al apagar los dos sonidos a la vez); después se agregó la prueba que lo reproduce |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1722,6 +1733,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Dos pruebas de que no se puede jugar después de perder en Hexa Sort no podían fallar por esa razón, porque la celda ya estaba ocupada: una del dominio (IA-155) y otra de la pantalla (#216) | `architecture-reviewer` | La del dominio comprueba el motivo `NotAcceptingMoves`; la de la pantalla se quitó |
 | La IA afirmó en la descripción de un PR que una entrada de `AI_USAGE.md` faltaba en `main`; ya estaba y el PR la duplicaba (IA-163) | La revisión del PR pedida por el usuario | Se quitó la copia y se corrigió la descripción |
 | Un fallo al leer los ajustes mostraba «No pudimos guardar el cambio», aunque el jugador no había cambiado nada, y una prueba escrita por la IA daba ese comportamiento por bueno (IA-162) | La revisión del PR (IA-163) | `load` no deja el fallo visible; se corrigió la prueba y se agregó otra de la pantalla |
+| Al apagar los efectos y la música casi a la vez, un cambio se perdía: cada uno leía y escribía todos los ajustes (IA-168) | El revisor `architecture-reviewer` | `SettingsCubit` hace los cambios uno tras otro; prueba que apaga los dos sin esperar |
+| La IA escribió colores con opacidad en el widget cuando ya había tokens del tema para eso, y uno no coincidía con el del sistema (IA-168) | El revisor `architecture-reviewer` | Se usan `track`, `cellEmpty` y `tileStroke` |
 
 ### 4.3 Reflexión del equipo
 

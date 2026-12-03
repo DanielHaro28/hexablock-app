@@ -1605,6 +1605,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc avisó que ya había fusionado NAV-03, pidió abrir el PR y revisarlo, y aceptó la recomendación de corregir el duplicado, la descripción y el aviso de lectura. No pidió cambiar los otros hallazgos. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
 | Lecciones | (1) «Merged» en un PR apilado no significa que esté en `main`: hay que mirar la rama base. (2) La IA escribió en la descripción del PR que IA-90 faltaba en `main` sin comprobarlo; lo detectó su propia revisión. (3) Una fusión sin conflictos no basta: dejó dos entradas con el mismo ID y 7 pruebas de Hexa Sort fallando, que solo se vieron al comprobar los IDs y correr las pruebas |
 
+### IA-169 · Descargar los niveles publicados desde el último cursor (LVL-01 1/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 03-12-2026 |
+| Herramienta | Claude Code (CLI, sesión de agente) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel: implementar el Issue #63 LVL-01 con `/implement-story`, sin esperar el "ok": aceptar de antemano la recomendación de cada decisión y registrarla cerrada; si la historia pasa de ~600 líneas, dividirla en subtareas (D-137), hacer solo la primera y dejar el relevo en el Issue; resolver cómo se descarta un nivel descargado inválido sin detener cada inicio de Hexa Sort (RN-COM-76, SEC-MOB-06); correr los revisores de arquitectura y seguridad y abrir el PR |
+| Resultado | Issue #63, subtarea 1/4. Capa 2: puertos `ILevelGateway` (con `LevelPage`) e `ILevelValidator`, `cursor` y `store` en `ILevelRepository`, `LevelDefinition.isFor` y `DownloadLevelsUseCase` con su resultado `LevelDownload`. `hexa_test_support`: `LevelDownloadTestApi`, `FakeLevelGateway`, `FakeLevelValidator`, `FakeLevelRepository` con `store` y `cursor`, y `LevelMother` con juego y figura. App: `AssetLevelRepository` guarda en memoria los descargados hasta las tablas de Drift (2/4). 18 pruebas nuevas de la capa 2 (13 del caso de uso, 5 de `LevelPage`) y una de la app. Decisiones D-200 (un nivel inválido se descarta solo al descargarlo y la descarga sigue) y D-201 (cada página se guarda con su cursor, hasta 20 páginas). ARQ-03, ARQ-04 §5, 05-TRAZABILIDAD y ESTRATEGIA-PRUEBAS al día |
+| Modificaciones del equipo | @DanielHaro28 aceptó de antemano la recomendación de cada decisión (D-200, D-201) y el reparto en subtareas. ⚠️ completar: falta la revisión humana de las pruebas, que escribió la IA (D-59) |
+| Lecciones | (1) El subagente `architecture-reviewer` detectó que `isLast` no tenía una prueba con una página llena de niveles rechazados, que la comprobación de juego y figura estaba repetida en dos clases y que las pruebas tenían a mano 100, 101 y 2000; se corrigió en el mismo PR. (2) `security-reviewer` pidió acotar el cursor por el contrato (200 caracteres) y dejó requisitos para el *gateway* y el validador real (que nunca lance), anotados en el Issue para 3/4 y 4/4. (3) Una prueba de mutación (quitar el validador y el corte de página) confirmó que las pruebas fallan por la razón esperada |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

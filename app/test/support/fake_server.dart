@@ -24,21 +24,17 @@ final class FakeServer implements HttpClientAdapter {
   void answersJson(
     int status,
     Object? json, {
-    Map<String, String> headers = const {},
+    Map<String, List<String>> headers = const {},
   }) => answersText(status, jsonEncode(json), headers: headers);
 
   /// The server answers [status] with [text], and [headers].
   void answersText(
     int status,
     String text, {
-    Map<String, String> headers = const {},
-  }) => _answer = () async => ResponseBody.fromString(
-    text,
-    status,
-    headers: {
-      for (final MapEntry(:key, :value) in headers.entries) key: [value],
-    },
-  );
+    Map<String, List<String>> headers = const {},
+  }) =>
+      _answer = () async =>
+          ResponseBody.fromString(text, status, headers: headers);
 
   /// The server answers 200 with [pieces] pieces of 1 MiB each, declaring
   /// their length in `content-length` only if [declared].

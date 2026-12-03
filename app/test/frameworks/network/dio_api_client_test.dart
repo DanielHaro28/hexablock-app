@@ -123,7 +123,9 @@ void main() {
         final api = ApiClientTestApi().givenTheServerAnswers(
           302,
           null,
-          headers: {'location': 'http://hexablock-api.example/v1/levels'},
+          headers: {
+            'location': ['http://hexablock-api.example/v1/levels'],
+          },
         );
 
         // Act
@@ -260,7 +262,9 @@ void main() {
         final api = ApiClientTestApi().givenTheServerAnswers(
           429,
           ProblemJsonMother.tooManyRequests(),
-          headers: {'retry-after': '3'},
+          headers: {
+            'retry-after': ['3'],
+          },
         );
 
         // Act
@@ -278,7 +282,9 @@ void main() {
       final api = ApiClientTestApi().givenTheServerAnswers(
         429,
         ProblemJsonMother.tooManyRequests(),
-        headers: {'retry-after': '99999999999999'},
+        headers: {
+          'retry-after': ['99999999999999'],
+        },
       );
 
       // Act
@@ -289,9 +295,25 @@ void main() {
     });
 
     for (final (name, headers) in [
-      ('missing', const <String, String>{}),
-      ('not_a_number', const {'retry-after': 'soon'}),
-      ('zero', const {'retry-after': '0'}),
+      ('missing', const <String, List<String>>{}),
+      (
+        'not_a_number',
+        const {
+          'retry-after': ['soon'],
+        },
+      ),
+      (
+        'zero',
+        const {
+          'retry-after': ['0'],
+        },
+      ),
+      (
+        'repeated',
+        const {
+          'retry-after': ['3', '4'],
+        },
+      ),
     ]) {
       test('should_wait_zero_when_retry_after_is_$name', () async {
         // Arrange

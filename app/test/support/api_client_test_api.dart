@@ -38,7 +38,7 @@ final class ApiClientTestApi {
   ApiClientTestApi givenTheServerAnswers(
     int status,
     Object? json, {
-    Map<String, String> headers = const {},
+    Map<String, List<String>> headers = const {},
   }) => _given(() => _server.answersJson(status, json, headers: headers));
 
   /// The server answers [status] with [text], which may not be JSON.

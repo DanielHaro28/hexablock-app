@@ -186,17 +186,18 @@ final class DioApiClient implements ApiClient {
   };
 
   /// What `Retry-After` asked to wait, in whole seconds (RFC 9110) and at
-  /// most [maxRetryAfter], or [Duration.zero] if it is missing or cannot be
-  /// read (D-183).
-  static Duration _retryAfter(Headers headers) =>
-      switch (int.tryParse(headers.value('retry-after')?.trim() ?? '')) {
-        final seconds? when seconds > 0 => Duration(
-          seconds: seconds < maxRetryAfter.inSeconds
-              ? seconds
-              : maxRetryAfter.inSeconds,
-        ),
-        _ => Duration.zero,
-      };
+  /// most [maxRetryAfter], or [Duration.zero] if it is missing, repeated or
+  /// cannot be read (D-183).
+  static Duration _retryAfter(Headers headers) => switch (int.tryParse(
+    headers['retry-after']?.singleOrNull?.trim() ?? '',
+  )) {
+    final seconds? when seconds > 0 => Duration(
+      seconds: seconds < maxRetryAfter.inSeconds
+          ? seconds
+          : maxRetryAfter.inSeconds,
+    ),
+    _ => Duration.zero,
+  };
 
   static String _checkedBaseUrl(String baseUrl) {
     final url = Uri.tryParse(baseUrl);

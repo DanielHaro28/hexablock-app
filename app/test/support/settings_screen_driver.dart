@@ -3,6 +3,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
@@ -54,6 +55,19 @@ final class SettingsScreenDriver {
       soundEffectsOn: !effects,
       musicOn: !music,
     );
+    return this;
+  }
+
+  /// The app is already open on the settings screen.
+  Future<SettingsScreenDriver> givenTheAppIsOpen() async {
+    await whenTheAppOpens();
+    return this;
+  }
+
+  /// The app is open and the player already turned the music off.
+  Future<SettingsScreenDriver> givenThePlayerTurnedTheMusicOff() async {
+    await givenTheAppIsOpen();
+    await _tap(SettingsKeys.music);
     return this;
   }
 
@@ -175,8 +189,21 @@ final class SettingsScreenDriver {
           hasEnabledState: true,
           isEnabled: true,
           hasTapAction: true,
+          isFocusable: true,
         ),
         reason: label,
+      );
+      expect(
+        _tester
+            .widget<HexaIcon>(
+              find.descendant(
+                of: find.byKey(key),
+                matching: find.byType(HexaIcon),
+              ),
+            )
+            .name,
+        on ? HexaIconName.check : HexaIconName.soundOff,
+        reason: '$label knob',
       );
     }
   }
@@ -210,6 +237,14 @@ final class SettingsScreenDriver {
   /// The screen says the change could not be kept.
   void thenTheSaveFailureIsShown(String text) {
     expect(_textOf(SettingsKeys.saveFailed), text);
+  }
+
+  /// A screen reader announces the failure as soon as it shows.
+  void thenTheSaveFailureIsAnnounced() {
+    expect(
+      _tester.getSemantics(find.byKey(SettingsKeys.saveFailed)),
+      isSemantics(isLiveRegion: true),
+    );
   }
 
   /// The screen does not say that a change failed.

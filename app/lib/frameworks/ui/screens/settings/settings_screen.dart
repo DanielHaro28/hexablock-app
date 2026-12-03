@@ -22,7 +22,8 @@ import 'settings_keys.dart';
 /// effects and the music on or off separately (RN-COM-111). The chips show
 /// the language the app speaks and choosing one asks the [SettingsCubit],
 /// which the app root listens to, so every text changes at once
-/// (RN-COM-110). The account section is drawn without logic until NAV-06. The cell shape stays out while hexagons are the only shape
+/// (RN-COM-110). The account section is drawn without logic until
+/// NAV-06. The cell shape stays out while hexagons are the only shape
 /// (DIS-07), and so do «Reduce motion», the music volume (no rule asks for
 /// them) and «Symbols on tiles» (D-147).
 class SettingsScreen extends StatelessWidget {
@@ -213,8 +214,8 @@ class _SoundSwitches extends StatelessWidget {
               onChange: (on) => cubit.turnSoundEffects(on: on),
             ),
             ColoredBox(
-              color: HexaColors.of(context).ink.withValues(alpha: 0.07),
-              child: const SizedBox(height: 1),
+              color: HexaColors.of(context).track,
+              child: const SizedBox(height: _dividerHeight),
             ),
             _SwitchRow(
               key: SettingsKeys.music,
@@ -222,9 +223,7 @@ class _SoundSwitches extends StatelessWidget {
               on: settings.musicOn,
               onChange: (on) => cubit.turnMusic(on: on),
             ),
-            if (state.failedChange is SoundEffectsChange ||
-                state.failedChange is MusicChange)
-              const _SaveFailure(),
+            if (_isAboutSound(state.failedChange)) const _SaveFailure(),
           ],
         );
       },
@@ -232,17 +231,31 @@ class _SoundSwitches extends StatelessWidget {
   }
 }
 
-/// The note that a change could not be kept, under its control.
+/// The height of the line between the two switches.
+const _dividerHeight = 1.0;
+
+/// Whether [change] is made with one of the sound switches. The `switch` is
+/// exhaustive, so a new change has to say where its failure shows.
+bool _isAboutSound(SettingsChange? change) => switch (change) {
+  SoundEffectsChange() || MusicChange() => true,
+  LanguageChange() || null => false,
+};
+
+/// The note that a change could not be kept, under its control; a screen
+/// reader announces it.
 class _SaveFailure extends StatelessWidget {
   const _SaveFailure();
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: HexaSpacing.s8),
-    child: Text(
-      AppLocalizations.of(context).settingsSaveFailed,
-      key: SettingsKeys.saveFailed,
-      style: HexaTypography.noteStrong,
+    child: Semantics(
+      liveRegion: true,
+      child: Text(
+        AppLocalizations.of(context).settingsSaveFailed,
+        key: SettingsKeys.saveFailed,
+        style: HexaTypography.noteStrong,
+      ),
     ),
   );
 }
@@ -275,58 +288,60 @@ class _SwitchRow extends StatelessWidget {
     final colors = HexaColors.of(context);
     final pill = BorderRadius.circular(HexaRadii.of(context).pill);
     void toggle() => onChange(!on);
-    return Semantics(
-      container: true,
-      toggled: on,
-      enabled: true,
-      label: label,
-      onTap: toggle,
-      excludeSemantics: true,
-      child: HexaTappable(
-        onTap: toggle,
-        elevated: false,
-        borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: _minHeight),
-          child: Row(
-            children: [
-              Expanded(child: Text(label, style: HexaTypography.body)),
-              const SizedBox(width: HexaSpacing.s16),
-              Container(
-                width: _trackWidth,
-                height: _trackHeight,
-                padding: const EdgeInsets.all(
-                  (_trackHeight - _knob) / 2 - _trackBorder,
-                ),
-                alignment: on
-                    ? AlignmentDirectional.centerEnd
-                    : AlignmentDirectional.centerStart,
-                decoration: BoxDecoration(
-                  color: on ? colors.mint : colors.ink.withValues(alpha: 0.07),
-                  borderRadius: pill,
-                  border: Border.all(
-                    color: colors.ink.withValues(alpha: 0.18),
-                    width: _trackBorder,
-                  ),
-                ),
-                child: SizedBox.square(
-                  dimension: _knob,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.surface,
-                      shape: BoxShape.circle,
-                      boxShadow: HexaShadows.of(context).soft,
+    // One node for the screen reader: the state and the label from here, the
+    // tap and the keyboard focus from the control itself.
+    return MergeSemantics(
+      child: Semantics(
+        toggled: on,
+        label: label,
+        child: HexaTappable(
+          onTap: toggle,
+          elevated: false,
+          borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
+          child: ExcludeSemantics(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: _minHeight),
+              child: Row(
+                children: [
+                  Expanded(child: Text(label, style: HexaTypography.body)),
+                  const SizedBox(width: HexaSpacing.s16),
+                  Container(
+                    width: _trackWidth,
+                    height: _trackHeight,
+                    padding: const EdgeInsets.all(
+                      (_trackHeight - _knob) / 2 - _trackBorder,
                     ),
-                    child: Center(
-                      child: HexaIcon(
-                        on ? HexaIconName.check : HexaIconName.soundOff,
-                        size: _knobIcon,
+                    alignment: on
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    decoration: BoxDecoration(
+                      color: on ? colors.mint : colors.cellEmpty,
+                      borderRadius: pill,
+                      border: Border.all(
+                        color: colors.tileStroke,
+                        width: _trackBorder,
+                      ),
+                    ),
+                    child: SizedBox.square(
+                      dimension: _knob,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: colors.surface,
+                          shape: BoxShape.circle,
+                          boxShadow: HexaShadows.of(context).soft,
+                        ),
+                        child: Center(
+                          child: HexaIcon(
+                            on ? HexaIconName.check : HexaIconName.soundOff,
+                            size: _knobIcon,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

@@ -77,13 +77,29 @@ void main() {
 
       // Act
       await preferences.whenTheSettingsAreSavedAndReadAgain(
-        SettingsMother.withAudio(soundEffectsOn: false, musicOn: false),
+        SettingsMother.withAudio(soundEffectsOn: false),
       );
 
       // Assert
       preferences.thenTheSettingsReadAre(
-        SettingsMother.withAudio(soundEffectsOn: false, musicOn: false),
+        SettingsMother.withAudio(soundEffectsOn: false),
       );
     });
+
+    test(
+      'should_throw_a_persistence_error_when_a_switch_cannot_be_saved',
+      () async {
+        // Arrange
+        final preferences = SettingsRepositoryTestApi().givenThePlatformFails();
+
+        // Act
+        await preferences.whenTheSettingsAreSaved(
+          SettingsMother.withAudio(musicOn: false),
+        );
+
+        // Assert
+        preferences.thenAPersistenceErrorIsThrown();
+      },
+    );
   });
 }

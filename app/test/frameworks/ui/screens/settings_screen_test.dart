@@ -293,7 +293,7 @@ void main() {
       // Arrange
       final settings = SettingsScreenDriver(tester)
         ..givenTheDeviceLanguageIs('es');
-      await settings.whenTheAppOpens();
+      await settings.givenTheAppIsOpen();
 
       // Act
       await settings.whenThePlayerTapsTheMusic();
@@ -308,7 +308,7 @@ void main() {
       // Arrange
       final settings = SettingsScreenDriver(tester)
         ..givenTheDeviceLanguageIs('es');
-      await settings.whenTheAppOpens();
+      await settings.givenTheAppIsOpen();
 
       // Act
       await settings.whenThePlayerTapsTheSoundEffects();
@@ -323,8 +323,7 @@ void main() {
       // Arrange
       final settings = SettingsScreenDriver(tester)
         ..givenTheDeviceLanguageIs('es');
-      await settings.whenTheAppOpens();
-      await settings.whenThePlayerTapsTheMusic();
+      await settings.givenThePlayerTurnedTheMusicOff();
 
       // Act
       await settings.whenTheAppOpensAgain();
@@ -354,7 +353,7 @@ void main() {
       // Arrange
       final settings = SettingsScreenDriver(tester)
         ..givenTheDeviceLanguageIs('es');
-      await settings.whenTheAppOpens();
+      await settings.givenTheAppIsOpen();
       settings.givenTheStorageFails();
 
       // Act
@@ -365,7 +364,23 @@ void main() {
         ..thenTheSoundSwitchesAre(effectsOn: true, musicOn: true)
         ..thenTheSaveFailureIsShown(
           'No pudimos guardar el cambio. Prueba de nuevo.',
-        );
+        )
+        ..thenTheSaveFailureIsAnnounced();
+    });
+
+    testWidgets('should_turn_the_music_on_again_when_it_is_tapped_off', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+      await settings.givenThePlayerTurnedTheMusicOff();
+
+      // Act
+      await settings.whenThePlayerTapsTheMusic();
+
+      // Assert
+      settings.thenTheSoundSwitchesAre(effectsOn: true, musicOn: true);
     });
   });
 }

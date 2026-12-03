@@ -95,6 +95,19 @@ void main() {
       );
     });
 
+    test('should_keep_both_choices_when_they_are_made_at_once', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenBothSoundsAreTurnedOffAtOnce();
+
+      // Assert
+      settings.thenTheScreenShows(
+        SettingsMother.withAudio(soundEffectsOn: false, musicOn: false),
+      );
+    });
+
     test('should_keep_the_music_on_when_turning_it_off_fails', () async {
       // Arrange
       final settings = SettingsCubitTestApi().givenTheStorageFails();

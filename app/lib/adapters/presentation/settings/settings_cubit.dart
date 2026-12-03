@@ -40,9 +40,17 @@ final class SettingsCubit extends Cubit<SettingsState> {
   /// The player turns the music [on] or off (RN-COM-111).
   Future<void> turnMusic({required bool on}) => _change(MusicChange(on: on));
 
-  /// Makes [change]. If it cannot be kept, the settings stay as they were
-  /// and the state carries the failure and the change that failed.
-  Future<void> _change(SettingsChange change) async {
+  /// The last change asked for, finished or not.
+  Future<void> _lastChange = Future.value();
+
+  /// Makes [change] once the ones asked for before are done: each change
+  /// reads and writes all the settings, so two at once would lose one. If it
+  /// cannot be kept, the settings stay as they were and the state carries
+  /// the failure and the change that failed.
+  Future<void> _change(SettingsChange change) =>
+      _lastChange = _lastChange.then((_) => _make(change));
+
+  Future<void> _make(SettingsChange change) async {
     final result = await _updateSettings.execute(change);
     if (!isClosed) emit(_after(result, change));
   }

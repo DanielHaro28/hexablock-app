@@ -69,6 +69,12 @@ final class SettingsCubitTestApi {
   Future<void> whenTheMusicIsTurned({required bool on}) =>
       _cubit.turnMusic(on: on);
 
+  /// The player turns both sounds off without waiting in between.
+  Future<void> whenBothSoundsAreTurnedOffAtOnce() => Future.wait([
+    _cubit.turnSoundEffects(on: false),
+    _cubit.turnMusic(on: false),
+  ]);
+
   /// The screen shows [settings].
   void thenTheScreenShows(Settings settings) {
     expect(_cubit.state.settings, settings);

@@ -1583,6 +1583,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Claude cerró D-193 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: las pruebas del final comprueban el motivo `NotAcceptingMoves`, la derrota se prueba en una figura de dos tipos de celda (RNF-04), `_createScoring` en la fábrica como en Lines y `afterResolve` puntúa como los demás pasos (D-98). No se aplicaron dos sugerencias de limpieza de las pruebas: compartir `openLevel` y un Mother para los valores de D-12. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | La prueba de que no se puede colocar después de perder pasaba aunque la regla no existiera, porque con el tablero lleno la celda ya estaba ocupada: un rechazo se comprueba con su motivo. El PR agrega 870 líneas, más de las 600 de D-137; la mayoría son pruebas, pero la subtarea debió partirse |
 
+### IA-164 · Componentes de la selección de niveles (#44, HS-01 5/6, parte a) y decisiones D-195 a D-197 — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | `/implement-story HS-01 5/6`; ante las opciones y el plan, "ok, 1A, 2A, 3A y los dos PR, acuerdate como hacer los PR por aparte" |
+| Resultado | Issue #44. `HexaPillButton`, `HexaStatChip` y `HexaLevelBubble` según el sistema de diseño, con sus *drivers* y 21 pruebas de *widget*; D-195 a D-197 en `DECISIONES.md`; el estado `selected` en `LevelBubble.md`; el Issue #222 (guardar el nivel completado). La pantalla y la navegación van en el PR siguiente |
+| Modificaciones del equipo | DanielHaro28 eligió la opción A en las tres decisiones y dividir la 5/6 en dos PR. ⚠️ completar: la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) Antes de escribir la pantalla, Claude encontró que nadie guarda el nivel completado: las historias anteriores lo habían dejado «para PRG-03 y PRG-04», que ya estaban cerradas. (2) Claude escribió los componentes antes que sus pruebas, al revés de lo que pide la skill; después comprobó con tres cambios a propósito en la burbuja (contorno y `selected`) que las pruebas fallan. (3) `architecture-reviewer` encontró que el contorno de la burbuja usaba el mismo radio que el relleno, y se corrigió |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

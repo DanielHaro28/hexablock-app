@@ -101,7 +101,7 @@ Juego **por niveles**. Cada celda puede tener una **pila de fichas de colores**.
 
 ## 11. Notificaciones
 
-**Pila colocada** → **transferencia** (origen, destino, color, cantidad) × N → **meta cumplida** (si corresponde) → **pila nueva en la bandeja** → **puntaje actualizado** → **victoria / derrota** (si corresponde). El puntaje va después de los eventos de las reglas porque el motor lo publica una vez por turno, con el total (D-94, D-140).
+**Pila colocada** → la cascada, en orden (RN-HS-45): cada **transferencia** (origen, destino, color, cantidad) y, justo después de la que completa el bloque, su **meta cumplida** (RN-HS-42, paso 6); puede haber más transferencias y metas detrás → **pila nueva en la bandeja** → **puntaje actualizado** → **victoria / derrota** (si corresponde). El puntaje va después de los eventos de las reglas porque el motor lo publica una vez por turno, con el total (D-94, D-140).
 
 ## 12. Casos borde
 

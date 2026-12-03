@@ -55,7 +55,7 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 ///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
-/// PRG-02. A level won the same way says that it is cleared (HS-05, D-192);
+/// PRG-02. A level won the same way says that it is cleared (HS-05, D-194);
 /// the victory sheet comes with PRG-01. A victory the player may play on
 /// from (RN-COM-31) leaves the screen as it is. Once the game is over, the
 /// board ignores the taps on its cells.
@@ -70,7 +70,7 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// The markers are the score and, for a variant that keeps one
 /// ([showsRecord]), the saved record beside it (RN-HL-70, page 26 of the
 /// design); with no record saved yet, it reads 0. A variant that counts its
-/// moves ([movesOf]) shows them before the score (DIS-09, D-192).
+/// moves ([movesOf]) shows them before the score (DIS-09, D-194).
 ///
 /// It reads the [GameCubit] above it. Pause and "how to play" (NAV-04,
 /// NAV-05) come with their stories.
@@ -251,7 +251,7 @@ final class GamePage<
 }
 
 /// The notice that takes the place of the tray once the game is over, or
-/// `null` while it goes on (D-141, D-192).
+/// `null` while it goes on (D-141, D-194).
 Widget? _endNotice(AppLocalizations texts, GamePhase phase) => switch (phase) {
   GameOverPhase() => _EndNotice(
     texts.gameOverTitle,

@@ -27,7 +27,7 @@ import 'sort_tray.dart';
 /// markers are the moves and the score (RN-HS-60, 61, REVISION-DISENO
 /// DIS-09); the best attempt of the level comes with PRG-03 (RN-HS-71).
 /// When the level is won or lost, a notice takes the place of the tray and
-/// tapping the board does nothing (HS-05, D-192).
+/// tapping the board does nothing (HS-05, D-194).
 final class SortGameScreen<C extends Coord> extends StatelessWidget {
   /// The screen of a game drawn with [layout].
   const SortGameScreen({required this.layout, super.key});

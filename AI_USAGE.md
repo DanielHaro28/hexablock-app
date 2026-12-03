@@ -1594,6 +1594,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | DanielHaro28 eligió la opción A en las tres decisiones y dividir la 5/6 en dos PR. ⚠️ completar: la revisión humana de las pruebas (D-59) |
 | Lecciones | (1) Antes de escribir la pantalla, Claude encontró que nadie guarda el nivel completado: las historias anteriores lo habían dejado «para PRG-03 y PRG-04», que ya estaban cerradas. (2) Claude escribió los componentes antes que sus pruebas, al revés de lo que pide la skill; después comprobó con tres cambios a propósito en la burbuja (contorno y `selected`) que las pruebas fallan. (3) `architecture-reviewer` encontró que el contorno de la burbuja usaba el mismo radio que el relleno, y se corrigió |
 
+### IA-165 · Pantalla de selección de niveles y su navegación (#44, HS-01 5/6, parte b) y decisión D-198 — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | `/implement-story HS-01 5/6 b`; ante el plan y las opciones, "ok, 1B y 2A" |
+| Resultado | Issue #44. `LevelSelectScreen` y `LevelPath`, `GameRoute` con el nivel, la lista conectada en `app_pages.dart`, el color y el chip de cada juego en el catálogo (D-196), el botón «Volver a los niveles» (D-197), textos en es y en, 22 pruebas de pantalla con `LevelSelectScreenDriver` y 3 del presentador; D-198 en `DECISIONES.md` |
+| Modificaciones del equipo | DanielHaro28 eligió un solo PR en lugar de los dos que recomendó Claude, y que el aviso del candado dure 3 s. ⚠️ completar: la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) Las pruebas se escribieron antes que la pantalla, y una encontró que el aviso del candado se quedaba con el toque del nivel que tapaba. (2) `architecture-reviewer` encontró que la pantalla deducía qué nivel abre al bloqueado, y las medidas del camino escritas en el *widget*: pasaron al estado del presentador y al tema |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1709,6 +1720,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | `MoveAnimation` cortaba la animación cuando la pantalla se redibujaba sin un movimiento, al revés de lo que decía su comentario (IA-153) | `architecture-reviewer` | Un estado sin eventos ya no corta la animación, salvo que cambie el tablero |
 | Dos filas de la trazabilidad con una celda de más (IA-154) | `check_tables.py`: en el *job* `docs` del CI de #214 y al hacer HS-05 1/2 | Las dos filas corregidas en HS-05 1/2 (#215) y después en #214 |
 | Dos pruebas de que no se puede jugar después de perder en Hexa Sort no podían fallar por esa razón, porque la celda ya estaba ocupada: una del dominio (IA-155) y otra de la pantalla (#216) | `architecture-reviewer` | La del dominio comprueba el motivo `NotAcceptingMoves`; la de la pantalla se quitó |
+| El aviso de un nivel bloqueado se dibujaba sobre el camino y recibía los toques: el nivel que tapaba no se podía elegir durante 3 s (IA-165) | La prueba de «elegir otro nivel quita el aviso» falló | El aviso deja pasar los toques (`IgnorePointer`) |
 
 ### 4.3 Reflexión del equipo
 

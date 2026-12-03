@@ -49,6 +49,28 @@ void main() {
         aspects.thenTheFailureIsLoggedAsAWarningWith({
           'ms': 5,
           'failure': 'network',
+          'timeout': false,
+        });
+      },
+    );
+
+    test(
+      'should_log_the_wait_the_server_asked_when_there_are_too_many_requests',
+      () async {
+        // Arrange
+        final aspects = AspectsTestApi().givenTheUseCaseFailsWith(
+          const NetworkFailure(retryAfter: Duration(seconds: 2)),
+        );
+
+        // Act
+        await aspects.whenTheUseCaseRuns();
+
+        // Assert
+        aspects.thenTheFailureIsLoggedAsAWarningWith({
+          'ms': 0,
+          'failure': 'network',
+          'timeout': false,
+          'retryAfterMs': 2000,
         });
       },
     );

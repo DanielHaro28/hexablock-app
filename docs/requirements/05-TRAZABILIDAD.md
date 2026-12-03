@@ -72,7 +72,7 @@
 
 | RF | Historias | Reglas | Ejemplos (→ pruebas) | Pruebas |
 |---|---|---|---|---|
-| RF-01 | NAV-01 | RN-COM-01, 02 | — | |
+| RF-01 | NAV-01 | RN-COM-01, 02 | — | Inicio con las 4 variantes, Lines y Merge abren partida, Fit y Sort sus niveles: `app/test/frameworks/ui/screens/home_screen_test`; pie de cada tarjeta (D-155): `app/test/adapters/presentation/home_cubit_test` |
 | RF-02 | HF-01, HS-01 | RN-COM-73, RN-HF-72, RN-HS-72 | — | RN-COM-72 (juntar y ordenar), RN-COM-74 y el estado completado (RN-HS-72), por perfil: `hexa_application/test/use_cases/load_levels_use_case_test`; el nivel que ya no está (D-167): `start_game_use_case_test` (HS-01 3/6). La lista en pantalla con su estado y el nivel a jugar: `app/test/adapters/presentation/level_select_cubit_test`; al menos 10 niveles de Sort en hexágonos y solo los de la figura o `any` (RN-COM-75): `app/test/frameworks/persistence/asset_level_repository_test` (HS-01 4/6) |
 | RF-03 | NAV-03 | RN-COM-110, 112 | — | |
 | RF-04 | NAV-02 | RN-COM-111 | — | |
@@ -99,11 +99,11 @@
 | RF-42 | HS-03 | RN-HS-40 a 45, RN-COM-17 | E-HS-1, E-HS-2, E-HS-3, E-HS-8 | HS-03 1/2 (dominio): la cascada desde la celda colocada (D-189), el desempate (RN-HS-43), la cola de orígenes y del destino (RN-HS-42), sin vecinas del color de cima (RN-HS-41), la celda que queda vacía (RN-HS-40, §12), cada transferencia en orden (RN-HS-45) y otra figura (RNF-04): `hexa_variants/test/hexa_sort/hexa_sort_cascade_test`; mover el bloque de cima: `color_stack_test`; la última celda colocada en el estado: `sort_state_test`. Pendiente HS-03 2/2: la pantalla anima cada transferencia en orden (RN-HS-45) |
 | RF-43 | HS-04, HS-05 | RN-HS-50 a 54 | E-HS-4, E-HS-5, E-HS-7 | |
 | RF-44 | HS-05 | RN-HS-60, 61, 70, 71 | E-HS-4 | |
-| RF-50 | HM-01 | RN-HM-30, 31, 40, 41 | E-HM-1, E-HM-3, E-HM-4 | |
-| RF-51 | HM-02 | RN-HM-40 a 43, 60, 61 | E-HM-1, E-HM-2, E-HM-3 | |
-| RF-52 | HM-03 | RN-COM-40 a 45, RN-HM-11, 20 a 22 | E-COM-1, E-HM-6 | |
-| RF-53 | HM-04 | RN-HM-80 a 83, RN-COM-60 a 63 | E-HM-7 | RN-COM-60 a 63 (límite 1, sin rehacer; restaura el generador, RN-COM-61): `hexa_engine/test/undo/undo_history_test`. E-HM-7 se prueba con la variante |
-| RF-54 | HM-05 | RN-HM-50 a 53, 70 | E-HM-5 | |
+| RF-50 | HM-01 | RN-HM-30, 31, 40, 41 | E-HM-1, E-HM-3, E-HM-4 | `hexa_variants/test/hexa_merge/hexa_merge_slide_test`, `hexa_merge_any_shape_test` y `tile_test` |
+| RF-51 | HM-02 | RN-HM-40 a 43, 60, 61 | E-HM-1, E-HM-2, E-HM-3 | `hexa_variants/test/hexa_merge/hexa_merge_score_test` (E-HM-2, los puntos de E-HM-1 y E-HM-3, RN-HM-60); RN-HM-42 también en `hexa_merge_slide_test` (E-HM-3) |
+| RF-52 | HM-03 | RN-COM-40 a 45, RN-HM-11, 20 a 22 | E-COM-1, E-HM-6 | `hexa_variants/test/hexa_merge/hexa_merge_new_tile_test` (E-HM-6, RN-HM-11, 20 a 22 y 61, y el contrato de la fábrica, `checkVariantFamilyContract`, D-116); E-COM-1: `hexa_engine/test/random/` |
+| RF-53 | HM-04 | RN-HM-80 a 83, RN-COM-60 a 63 | E-HM-7 | RN-COM-60 a 63 (límite 1, sin rehacer; restaura el generador, RN-COM-61): `hexa_engine/test/undo/undo_history_test`. E-HM-7 y RN-HM-80 a 82 con la variante: `hexa_variants/test/hexa_merge/hexa_merge_undo_test` |
+| RF-54 | HM-05 | RN-HM-50 a 53, 70 | E-HM-5 | E-HM-5, RN-HM-43, 50 a 52, RN-HM-83 y D-115: `hexa_variants/test/hexa_merge/hexa_merge_end_test`. RN-HM-70 (el récord) llega con la parte de la app |
 | RF-60 | PRG-03, PRG-05 | RN-COM-80, 114 | — | Perfil y formas de progreso en capa 2 (`Profile`, `LevelsProgress`, `GetProgressUseCase`, `SaveProgressUseCase`): `hexa_application/test/profile_test`, `progress_test`, `use_cases/get_progress_use_case_test`, `use_cases/save_progress_use_case_test`; persistencia Drift por perfil, variante y figura (`RN-COM-80`, `RN-COM-89`, `D-49`, `D-156`, `RNF-35`, `D-39`) con `NativeDatabase.memory()` y reapertura de archivo SQLite sin conexión: `app/test/frameworks/persistence/drift_profile_repository_test`, `drift_progress_repository_test`; récord persistido en pantalla tras reiniciar sin conexión: `app/test/frameworks/ui/hexa_lines_game_test`. Consolidar dentro de una unidad de trabajo (ARQ-04 §3, D-158): `hexa_application/test/use_cases/save_progress_use_case_test` (dos resultados a la vez conservan el mejor), `hexa_test_support/test/fake_unit_of_work_test` y, sobre la base real, `app/test/frameworks/persistence/drift_unit_of_work_test` (reversión y guardados simultáneos). Esquema v1 para las migraciones (ARQ-04 §6): `app/drift_schemas/drift_schema_v1.json` |
 | RF-61 | PRG-04 | RN-COM-73 | — | Solo el primer nivel por `order` disponible al empezar, el N + 1 al completar el N y un completado que nunca se vuelve a bloquear, común a Fit y Sort: `hexa_application/test/use_cases/load_levels_use_case_test` (group RN-COM-73) |
 | RF-62 | API-05 | RN-COM-81, 107 | — | |

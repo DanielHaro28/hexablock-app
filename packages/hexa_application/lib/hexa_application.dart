@@ -8,6 +8,7 @@ export 'src/aspects/aspect.dart';
 export 'src/aspects/aspect_chain.dart';
 export 'src/aspects/command_describer.dart';
 export 'src/aspects/exception_aspect.dart';
+export 'src/aspects/level_download_describer.dart';
 export 'src/aspects/logging_aspect.dart';
 export 'src/aspects/metrics_aspect.dart';
 export 'src/aspects/move_describer.dart';

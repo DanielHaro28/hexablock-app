@@ -94,7 +94,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 |---|---|
 | `app/lib/frameworks/ui/hexa_fill/` | Su pantalla y su *painter* de celda, como `lines_game_screen.dart` y `lines_cell_painter.dart`: cómo se dibuja una `FillColor` en una celda de **cualquier** figura (el *layout* lo pone la topología) |
 | `app/lib/frameworks/ui/hexa_fill/fill_event_sounds.dart` | `FillEventSounds implements EventSounds`: qué sonido toca cada `FillEvent`; los del motor los cubre `CommonEventSounds` (D-166; `EventSounds` llega con NAV-02) |
-| `app/lib/config/hexa_fill_module.dart` | `HexaFillModule implements VariantModule`: su `gameId`, sus `sounds` y `open<C>()`, que crea `HexaFillFactory<C>`, envuelve los casos de uso con `AspectChain` y arma el `GameCubit` (ARQ-02 §3.1), como `hexa_lines_module.dart` |
+| `app/lib/config/hexa_fill_module.dart` | `HexaFillModule implements VariantModule`: su `gameId`, sus `sounds` y `open<C>()`, que crea `HexaFillFactory<C>`, envuelve los casos de uso con `AspectChain` y arma el `GameCubit` (ARQ-02 §3.1), como `hexa_lines_module.dart`. Si es por niveles, su inicio es `LevelCatalogStartGame` con una función que arma la fábrica con el catálogo de los niveles leídos (D-188), como `hexa_sort_module.dart` |
 
 | Modificar | Cambio |
 |---|---|

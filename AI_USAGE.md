@@ -16,7 +16,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 |---|---|---|---|
 | **Claude** (claude.ai, conversación con herramientas de agente: archivos, terminal, git) | **Claude Opus 5.5** (`claude-opus-5-5`) desde el 12-11-2026. Conversaciones anteriores: ⚠️ completar el modelo | Planificación: propone opciones con ventajas y desventajas, redacta los documentos de `docs/`, verifica los ejemplos de reglas con código, revisa la coherencia entre documentos y sube los cambios por rama y PR | DanielHaro28 |
 | **Claude Code** | Extensión de VS Code con **Claude Opus 5.5** (`claude-opus-5-5`) desde el 21-11-2026 (IA-43). ⚠️ completar la versión de la extensión | Herramienta principal de implementación (ADR-001 §2.6), con los permisos de `.claude/settings.json` | Todo el equipo |
-| **Antigravity** (Google) | Gemini 4 Neon (High), usada en app #142 y #147. ⚠️ completar la versión | Segunda herramienta de agente, con las condiciones de `docs/ai/APPROVED-TOOLS.md` (D-159) | DanielHaro28 |
+| **Antigravity** (Google) | Gemini 4 Neon (High), usada en app #142 y #147 y en el informe de revisión de #210 a #216 (IA-161). ⚠️ completar la versión | Segunda herramienta de agente, con las condiciones de `docs/ai/APPROVED-TOOLS.md` (D-159) | DanielHaro28 |
 
 ## 2. Cómo aplicamos las buenas prácticas (§7.3)
 
@@ -1495,6 +1495,39 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 aprobó el plan sin cambios y pidió dejar siempre un comentario en los PR involucrados. Se comentó en #216 y #220, que usan el mismo ID de este registro |
 | Lecciones | Una cita también se comprueba: el ejemplo de 32 bits del artículo tiene una errata (`y=(y>>17)` en lugar de `y^=y>>17`), y copiarlo tal cual daría otro generador. La primera redacción del comentario de `Xorshift32` era imprecisa y la corrigió la revisión (sección 4.2) |
 
+### IA-159 · La partida de Hexa Sort en pantalla: módulo, configuración, catálogo al empezar (D-188) y pantalla con metas, tablero y bandeja (#44, HS-01 subtarea 6/6) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | "hola , que me falta por hacer", "hagamos la 6/6 de HS-01" y, tras la explicación de D-188, "A, ciérrala y sigue con la 6/6" |
+| Resultado | Issue #44, subtarea 6/6, apilada sobre la 4/6 (#205) y adelantada a la 5/6, que espera NAV-01. **Código:** `assets/config/hexa-sort.json` con el tablero por figura (RN-TOP-11) y `BoardConfigMapper` (capa 3); `LevelCatalogStartGame` (capa 4) lee los niveles una vez por partida y le da los mismos a la fábrica y a la comprobación de D-167 (D-188, opción A); `HexaSortModule` registrado en `registerDependencies`, que recibe además el repositorio de niveles; `openGame` con `levelId`; `SortGameScreen`, `SortTray` y `SortCellPainter` sobre `GamePage`, que gana el espacio `statusOf` (las metas) y el texto «Este nivel ya no está disponible»; textos en es y en. **Pruebas:** `HexaSortScreenDriver` abre un nivel como lo hace la app (metas, pilas iniciales, bandeja, tablero por defecto, textos, nivel que ya no está y nivel descargado después de abrir la app); `board_config_mapper_test` con `BoardConfigJsonMother`; `FakeLevelRepository.download`. **Documentos:** D-188 cerrada (`DECISIONES.md`, `PENDIENTES.md`), ARQ-03, EXTENSIBILITY, trazabilidad y Hexa Sort en `clases-variantes.puml`. `architecture-reviewer` y `security-reviewer` revisaron el cambio |
+| Modificaciones del equipo | El usuario pidió una explicación a fondo de D-188 antes de elegir y eligió A; decidió que la partida se vea solo en pruebas hasta la 5/6 (`main` sigue abriendo Hexa Lines, D-136) y que cierre el Issue la 5/6. De las revisiones se aplicó: el *driver* lee los niveles antes de abrir la pantalla, sin esperas reales; el doble de niveles pasó a `testing/`; un Mother para la configuración; los tamaños del pintor en `AppSizes`; errores sin valores en `BoardConfigMapper` (SEC-MOB-06). Quedan para el equipo: que un nivel descargado inválido no impida jugar los demás (LVL-01) y si `LevelCatalogStartGame` debería pasar a la capa 2. El usuario revisó las pruebas escritas por Claude (D-59) |
+| Lecciones | Las pruebas de widget que leían los niveles con `rootBundle` pasaban solas y fallaban juntas: la caché del *bundle* guardaba una lectura hecha bajo el reloj falso de la prueba anterior, que nunca termina. La primera solución, esperar en tiempo real, rompía la regla de pruebas; el revisor propuso leer los niveles antes de abrir la pantalla |
+
+### IA-160 · Decisión de la fuente de pilas de Hexa Sort (D-186) y de la semilla del nivel frente a la de la partida (D-187) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | "decidamos D-186 y D-187"; ante el primer cuadro de opciones, "Explicame de nuevo" en las dos; después, "B y B" |
+| Resultado | Sin Issue propio: es una decisión que salió de la revisión de arquitectura de HS-01 (#44) y se aplica en HS-02 (#45); el commit va en la rama de HS-01 6/6 porque las dos decisiones solo existen en esa pila. **Documentos:** D-186 y D-187 cerradas con la opción B en `DECISIONES.md` (con las opciones descartadas y por qué), quitadas de `PENDIENTES.md`, y RF-41 en `05-TRAZABILIDAD.md` ya no dice "abierta". Sin cambios de código |
+| Modificaciones del equipo | La primera explicación (boceto de código, ventajas y desventajas, cumplimiento de D-96, D-100, D-36 y RNF-03) no le bastó al usuario, que pidió que se explicaran de nuevo las dos; la segunda, con el problema contado desde el juego, una tabla de qué pasa en la defensa con cada opción y un ejemplo de semillas concretas, sí. El usuario eligió B en las dos, las opciones recomendadas |
+| Lecciones | Una explicación correcta pero escrita en términos de firmas y reglas cerradas no alcanza para decidir: sirvió más contar primero qué falla y cuándo (la pila siguiente en HS-02, la prueba común que se rompe) y comparar las opciones por su efecto en el cambio de regla de la defensa |
+
+### IA-161 · Respuesta al informe de revisión de la pila de Hexa Sort (#210 a #216): integrar `main`, IDs repetidos y el aviso de fin — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal: "tengo esas Observaciones.", con un informe de revisión de los siete PR adjunto (`revision_prs_hexablock_app.md`), hecho con Antigravity y Gemini Neon, según dijo el usuario; después "haz /ai-usage de esta sesión", "muéstrame las dos pruebas nuevas con detalle" y "haz ese cambio y corre el caso en el simulador, informe gemini neon" |
+| Resultado | Issues #44 a #48, PR #210 a #216. Claude comprobó cada observación contra el repo antes de cambiar nada. **#210:** `main` integrado con la base real de la rama (10 conflictos en vez de los 18 que aparecían por el historial sin *squash*), la pantalla de Sort con el tema nuevo de NAV-01 y las entradas IA-149 e IA-150, ya usadas en `main`, como IA-159 e IA-160. **#211 a #216:** el *merge* hacia arriba, sin reescribir ramas, y la entrada de `AI_USAGE.md` de cada PR en su propia rama. **#214:** §11 de las reglas de Hexa Sort dice dónde va el evento de cada meta. **#215 y #216:** las dos decisiones de Sort que repetían D-191 y D-192 toman los dos IDs libres siguientes. **#215:** la prueba del caso borde de §12 (las metas se cumplen a mitad de la cascada). **#216:** el aviso de fin espera a que termine la animación, con su prueba; el PR pasa a borrador hasta que se integren #207 a #209. Se actualizaron los cuerpos de los siete PR |
+| Modificaciones del equipo | DanielHaro28 eligió entre las opciones que propuso Claude: integrar `main` ahora con *merge* (no con el *rebase* y el *force push* que pedía el informe, ni esperar a #207 a #209, que era su plan anterior); repartir las entradas de `AI_USAGE.md`, una por PR (antes había pedido dejarlas todas en #216); y que a la animación la espere solo el aviso de fin, no el puntaje ni las metas. Revisó con detalle las dos pruebas nuevas, la de §12 en #215 y la del aviso en #216 (D-59), y pidió que la primera comprobara también el tablero final y que el caso se corriera en el simulador de referencia: da el mismo tablero, 2 metas y 203 puntos. La del aviso quedó sin cambios |
+| Lecciones | (1) Un informe de revisión también se comprueba: pedía renumerar ocho entradas de este archivo y solo chocaban tres, y pedía solicitar revisiones que ya estaban solicitadas. (2) Los primeros reemplazos de Claude para resolver los conflictos fallaron sin avisar en varios archivos, porque la copia de trabajo usa CRLF; los repitió con un script que se detiene si no encuentra el texto. (3) Al repartir las entradas quedaron citas a IDs de PR posteriores, y `check_ids.py` las marcó. (4) `architecture-reviewer` dijo que los cuadros se recalculan en cada fotograma; al leer el código no es así, y no se cambió nada. (5) Los permisos rechazaron un comando que, además del commit, borraba una carpeta temporal y extraía una copia del repo de la API; Claude descartó esa parte y repitió solo el commit, y la comparación con la API la hizo el CI. (6) El encabezado del archivo de la prueba de §12 dice que sus valores salen del simulador, y Claude la había agregado sin correrlo; lo dijo al explicar la prueba |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1602,6 +1635,9 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | `SortLevelBuilder` atrapaba `ArgumentError` y convertía un error de configuración en un nivel inválido (IA-139) | `architecture-reviewer` | El tablero vacío se comprueba sin atrapar nada y la forma desconocida lanza su error |
 | Las pruebas de los niveles leían las celdas con un lector más permisivo que el de la app, así que aceptaban `[1, 0, 5]` en hexágonos (IA-143) | `architecture-reviewer`, segunda pasada | Las pruebas usan la copia estricta del lector de las pruebas, y una prueba nueva lo comprueba |
 | El comentario de `Xorshift32` decía que el artículo de Marsaglia "lista" la terna (13, 17, 5); su tabla trae la inversa, (5, 17, 13), y (13, 17, 5) aparece en el texto como una de las favoritas del autor (IA-158) | `architecture-reviewer`, confirmado con el texto del PDF | El comentario dice que es una de las opciones favoritas del artículo |
+| Las pruebas de widget de Hexa Sort esperaban en tiempo real a que se leyeran los niveles, contra la regla de pruebas (IA-159) | `architecture-reviewer` | El *driver* lee los niveles incluidos antes de abrir la pantalla y los sirve desde memoria |
+| Dos decisiones de Hexa Sort (en #215 y #216) y dos entradas de `AI_USAGE.md` (en #210) tenían IDs que `main` ya usaba con otro significado (IA-161) | El informe de revisión que trajo el usuario, comprobado contra `main` | Renumeradas con los IDs libres siguientes en las ramas de la pila |
+| La pantalla de Hexa Sort decía «¡Nivel superado!» antes de que la cascada terminara de moverse (IA-161) | Claude lo había leído en el código al explicar la animación y el informe de revisión lo repitió | El aviso espera al final de la animación, con una prueba que antes fallaba (#216) |
 
 ### 4.3 Reflexión del equipo
 

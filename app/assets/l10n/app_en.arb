@@ -9,6 +9,8 @@
   "boardLabel": "Board",
   "trayLabel": "Piece tray",
   "gameOverTitle": "No moves left",
+  "goalsProgress": "Goals {met}/{goals}",
+  "levelNotAvailable": "This level is no longer available.",
   "gameTitleHexaFit": "Hexa Fit",
   "gameTitleHexaSort": "Hexa Sort",
   "gameTitleHexaMerge": "Hexa Merge",

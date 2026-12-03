@@ -19,7 +19,10 @@ import 'package:test/test.dart';
 ///
 /// It checks what `StartGameUseCase` relies on but the types cannot
 /// enforce: a new game starts playing and is the same for the same options
-/// (RN-COM-41) and records its seed if it uses chance (RN-COM-45); a saved
+/// (RN-COM-41) and, if it uses chance, records the seed that replays it
+/// (RN-COM-45). That seed may come from the level instead of
+/// `options.seed` (D-187): whether a variant uses `options.seed` is tested
+/// by its own factory tests. A saved
 /// game continues paused (D-111) with the same capabilities, plays again
 /// once resumed, and gives back with `snapshot()` exactly what was saved,
 /// undo and redo history and active time included (RN-COM-34, D-113). The
@@ -110,15 +113,21 @@ void checkVariantFamilyContract<
   });
 
   if (usesChance) {
-    test('should_record_the_seed_when_the_game_uses_chance', () {
-      // Act
+    test('should_replay_the_game_when_it_starts_from_the_recorded_seed', () {
+      // Arrange: the recorded seed may be the level's, not options.seed
+      // (D-187).
       final state = track(family().createSession(options)).engine.state;
+      final seed = switch (state) {
+        IRandomSeeded(:final seed) => seed,
+        _ => fail('a game that uses chance must record its seed'),
+      };
+      final replay = NewGameOptions(seed: seed, levelId: options.levelId);
+
+      // Act
+      final again = track(family().createSession(replay)).engine.state;
 
       // Assert
-      expect(
-        state,
-        isA<IRandomSeeded>().having((s) => s.seed, 'seed', options.seed),
-      );
+      expect(again, state);
     });
   } else {
     test('should_record_no_seed_when_the_game_uses_no_chance', () {

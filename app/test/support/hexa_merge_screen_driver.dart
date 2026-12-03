@@ -22,6 +22,9 @@ import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
 import 'merge_config_json_mother.dart';
 
 typedef _Cubit = GameCubit<HexCoord, Tile, Slide, MergeState<HexCoord>>;
@@ -237,6 +240,10 @@ final class HexaMergeScreenDriver {
   static Future<GetIt> _appDependencies() async {
     final getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
+    // The settings are not what these tests look at: the preferences of the
+    // plugin, in memory.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     await registerDependencies(
       getIt,
       rootBundle,

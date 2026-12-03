@@ -1,6 +1,6 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+
+import '../../support/hexablock_app_driver.dart';
 
 void main() {
   group('HexaBlockApp', () {
@@ -8,14 +8,69 @@ void main() {
       tester,
     ) async {
       // Arrange
-      const app = HexaBlockApp(home: SizedBox.expand());
+      final app = HexaBlockAppDriver(tester);
 
       // Act
-      await tester.pumpWidget(app);
+      await app.whenTheAppStarts();
 
       // Assert
-      expect(find.byType(WidgetsApp), findsOneWidget);
-      expect(find.byType(SizedBox), findsOneWidget);
+      app.thenTheFirstScreenIsShown();
+    });
+  });
+
+  group('D-152', () {
+    testWidgets('should_give_the_screens_the_design_tokens_when_it_starts', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaBlockAppDriver(tester);
+
+      // Act
+      await app.whenTheAppStarts();
+
+      // Assert
+      app.thenTheScreenHasTheDesignTokens();
+    });
+
+    testWidgets('should_set_the_weight_of_every_text_role_when_it_starts', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaBlockAppDriver(tester);
+
+      // Act
+      await app.whenTheAppStarts();
+
+      // Assert
+      app.thenEveryTextRoleSetsItsWeight();
+    });
+
+    testWidgets(
+      'should_load_the_material_texts_in_spanish_when_the_device_is_in_spanish',
+      (tester) async {
+        // Arrange
+        final app = HexaBlockAppDriver(tester)..givenTheDeviceLanguageIs('es');
+
+        // Act
+        await app.whenTheAppStarts();
+
+        // Assert
+        app.thenTheTextsAreIn('es', back: 'Atrás');
+      },
+    );
+  });
+
+  group('D-148', () {
+    testWidgets('should_write_in_ink_without_underline_when_a_screen_has_'
+        'no_material', (tester) async {
+      // Arrange
+      final app = HexaBlockAppDriver(tester);
+
+      // Act
+      await app.whenTheAppStarts();
+
+      // Assert
+      app.thenTheTextIsInkWithoutUnderline();
     });
   });
 }

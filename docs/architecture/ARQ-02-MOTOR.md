@@ -654,7 +654,7 @@ El dominio son los paquetes `hexa_engine`, `hexa_topologies` y `hexa_variants` (
 | Patrón | Dónde | Qué problema resuelve | Enunciado |
 |---|---|---|---|
 | **Strategy** (obligatorio) | `IGameRules` (el motor la usa sin saber cuál es), `IScoringPolicy<TState, TEvent>`, `IPieceSource<TPiece>` (`WeightedRandomPieceSource`, `RandomStackSource`, `RandomTileSource`) e `IProgressModel<TAttempt>` (el criterio del mejor intento: récord, o estrellas, tiempo y movimientos por nivel). Esbozo en §9.7 | Todo lo que varía entre variantes se intercambia sin tocar el motor | §3.3 ("patrón central") |
-| **Template Method** | `GameRules<…>` (abstracta): `playTurn` fija el orden validar → aplicar → resolver → después de resolver → evaluar. Los pasos son *hooks*: `resolve` y `afterResolve` no hacen nada por defecto (Fit) y `evaluate`, por defecto, es "derrota si no hay movimientos válidos" (Lines, Sort y Merge) | Ninguna variante puede saltarse ni reordenar pasos (RN-COM-20, 23) | §3.3 (el ejemplo es el mismo) |
+| **Template Method** | `GameRules<…>` (abstracta): `playTurn` fija el orden validar → aplicar → resolver → después de resolver → evaluar. Los pasos son *hooks*: `resolve` y `afterResolve` no hacen nada por defecto (Fit) y `evaluate`, por defecto, es "derrota si no hay movimientos válidos" (Lines y Merge; Sort comprueba antes la victoria y después llama a `super.evaluate`, HS-05) | Ninguna variante puede saltarse ni reordenar pasos (RN-COM-20, 23) | §3.3 (el ejemplo es el mismo) |
 | **State** | `GamePhase` y sus 5 fases (§8) | Ciclo de vida sin `if` repartidos | §3.3 |
 | **Observer** | Los *streams* del motor: `ActiveTimer` escucha `syncEvents` y `UndoHistory`, `committedTurns` (síncronos); la analítica, `events`. La pantalla no se suscribe: recibe el `MoveResult` como retorno de `submit` (D-32) y, al animar cada evento, toca su sonido (D-166) | Notifica cada paso en orden sin que el motor conozca a sus oyentes | §3.3 |
 | **Command** | `MoveCommand<TMove, TState>` con `undo` y `redo`; `UndoHistory` es el invocador | Historial de deshacer y rehacer genérico | §3.3 |
@@ -723,7 +723,7 @@ abstract base class GameRules<C extends Coord, TCell extends Object, TMove,
 // hexa_variants/sort: victory first, then the default defeat check (RN-COM-23, RN-HS-54)
 @override
 GameOutcome evaluate(SortState<C> state) =>
-    state.goalsDone >= state.goalsTarget ? const Victory() : super.evaluate(state);
+    state.goalsMet >= state.goals ? const Victory() : super.evaluate(state);
 ```
 
 `TurnResult` es *sealed*: `PlayedTurn` (estado nuevo, eventos y resultado) o `RejectedTurn` (el mismo estado y el motivo, RN-COM-21). Cada `Step` es un estado más los eventos de ese paso.
@@ -824,7 +824,7 @@ final class LinesScoring<C extends Coord> implements IScoringPolicy<LinesState<C
 |---|---|---|
 | Otro tamaño de tablero | Configuración (`assets/config/<gameId>.json`) → `GridTopology.cellsOf` | Sin cambios |
 | Otra política de puntuación | Una clase `IScoringPolicy` nueva o un decorador, conectado en la fábrica de la variante | Sin cambios |
-| Otros valores del puntaje (p. ej., puntos por celda de línea) | Configuración (`hexa-lines.json`, sección `scoring`, D-139) | Sin cambios |
+| Otros valores del puntaje (p. ej., puntos por celda de línea) | Configuración (`hexa-lines.json` y `hexa-sort.json`, sección `scoring`, D-139, D-193) | Sin cambios |
 | Una forma de pieza nueva | El catálogo en configuración (Lines) o el nivel (Fit) | Sin cambios |
 | Un cambio de regla (p. ej., límite de movimientos) | Un decorador que extiende `GameRules` (D-96, §9.6), conectado en `createRules()` de la fábrica | Sin cambios |
 | Una 5ª variante | Una carpeta en `hexa_variants` (`VariantFamily` + reglas + eventos) y su `VariantModule` registrado en `app/lib/config/` | Sin cambios |

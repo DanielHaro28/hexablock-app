@@ -23,6 +23,55 @@ void main() {
     );
   });
 
+  group('D-167', () {
+    test(
+      'should_return_level_not_found_when_the_level_is_no_longer_there',
+      () async {
+        // Arrange: the server withdrew the level after the list was shown.
+        final game = GameUseCasesTestApi()
+            .givenTheLevels({'lvl-001': 3, 'lvl-002': 5})
+            .givenTheLevelIsNoLongerAvailable('lvl-002');
+
+        // Act
+        await game.whenANewGameStarts(level: 'lvl-002');
+
+        // Assert
+        game.thenTheLevelIsNotFound();
+      },
+    );
+
+    test(
+      'should_keep_the_saved_game_when_the_level_is_no_longer_there',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi()
+            .givenTheLevels({'lvl-001': 3, 'lvl-002': 5})
+            .givenTheCellIsTaken(0)
+            .givenAnEarlierSavedGame()
+            .givenTheLevelIsNoLongerAvailable('lvl-002');
+
+        // Act
+        await game.whenANewGameStarts(level: 'lvl-002');
+
+        // Assert
+        game.thenTheSavedGameIsTheEarlierOne();
+      },
+    );
+
+    test('should_start_the_level_when_it_was_only_downloaded', () async {
+      // Arrange
+      final game = GameUseCasesTestApi()
+          .givenTheLevels({'lvl-001': 3, 'lvl-002': 5})
+          .givenTheLevelWasDownloaded('lvl-002');
+
+      // Act
+      await game.whenANewGameStarts(level: 'lvl-002');
+
+      // Assert
+      game.thenTheGameIsAtLevel('lvl-002');
+    });
+  });
+
   group('RN-COM-35', () {
     test('should_delete_the_saved_game_when_a_new_game_starts', () async {
       // Arrange: a game one move in was saved

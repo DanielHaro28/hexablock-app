@@ -1,0 +1,93 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_variants/hexa_variants.dart';
+
+import '../../../adapters/presentation/game/game_cubit.dart';
+import '../../l10n/app_localizations.dart';
+import '../../theme/hexa_colors.dart';
+import '../../theme/hexa_metrics.dart';
+import '../../theme/hexa_radii.dart';
+import '../../theme/hexa_typography.dart';
+import '../board/topology_layout.dart';
+import '../game/game_page.dart';
+import 'sort_cell_painter.dart';
+import 'sort_keys.dart';
+import 'sort_transfer_frames.dart';
+import 'sort_tray.dart';
+
+/// The game screen of Hexa Sort: the common [GamePage] with the goals of
+/// the level, the board with its stacks and the stack of the tray (HS-01,
+/// page 34 of the design).
+///
+/// It reads the [GameCubit] of Hexa Sort above it: tapping a cell places
+/// the stack of the tray there (HS-02, RN-HS-30); on an occupied cell the
+/// move is rejected and nothing changes (RN-HS-31). The board then shows
+/// the cascade, one transfer after the other (HS-03, RN-HS-45). The moves
+/// marker comes with the best attempt of the level (RN-HS-71, REVISION-DISENO DIS-09).
+final class SortGameScreen<C extends Coord> extends StatelessWidget {
+  /// The screen of a game drawn with [layout].
+  const SortGameScreen({required this.layout, super.key});
+
+  /// Where the topology draws each cell.
+  final TopologyLayout<C> layout;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context
+        .read<GameCubit<C, ColorStack, PlaceStack<C>, SortState<C>>>();
+    return GamePage<C, ColorStack, PlaceStack<C>, SortState<C>>(
+      titleOf: (texts) => texts.gameTitleHexaSort,
+      accent: HexaColors.of(context).gameSort,
+      layout: layout,
+      cellPainter: const SortCellPainter(),
+      onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
+      framesOf: SortTransferFrames.of,
+      statusOf: (context, state) =>
+          _Goals(met: state.goalsMet, goals: state.goals),
+      // Any cell gives the board's outline: a level has at least two
+      // (RN-HS-12). On a shape with two cell outlines (triangles, TEC-07)
+      // the tray shows the first one's.
+      trayOf: (context, state) => SortTray<C>(
+        stack: state.tray,
+        cell: state.board.cells.first,
+        layout: layout,
+      ),
+    );
+  }
+}
+
+/// How many goals of the level are met (RN-HS-52), in a chip with the
+/// game's color.
+final class _Goals extends StatelessWidget {
+  const _Goals({required this.met, required this.goals});
+
+  final int met;
+  final int goals;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: AlignmentDirectional.centerStart,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: HexaColors.of(context).surface,
+        borderRadius: BorderRadius.circular(HexaRadii.of(context).chip),
+        border: Border.all(
+          color: HexaColors.of(context).gameSort,
+          width: HexaBorders.chip,
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: HexaSpacing.s16,
+          vertical: HexaSpacing.s8,
+        ),
+        child: Text(
+          AppLocalizations.of(context).goalsProgress(met, goals),
+          key: SortKeys.goals,
+          style: HexaTypography.bodyStrong,
+        ),
+      ),
+    ),
+  );
+}

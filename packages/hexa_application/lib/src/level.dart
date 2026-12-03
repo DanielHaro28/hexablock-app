@@ -1,0 +1,113 @@
+/// The levels of the variants played by levels, as the use cases see them
+/// (ARQ-03 §3, D-185, RN-COM-70).
+library;
+
+/// A level as the contract writes it (RN-COM-70, D-47): the common part
+/// that every variant shares, and its [variant] section as plain data
+/// (D-185).
+///
+/// The use cases never read [variant]: they only list, order and find the
+/// levels (RNF-07). The module of the variant turns the section into its
+/// own level with its builder, which validates it (RN-COM-71, ARQ-02 §11).
+/// The same data is what a downloaded level keeps on the device (LVL-01).
+final class LevelDefinition {
+  /// The level [id] of [gameId] for [topology], in place [order], at
+  /// [version], called [name] in each language, with its [variant] section.
+  ///
+  /// Throws an [ArgumentError] if [id] is empty or [order] or [version] is
+  /// below 1: the mapper checks the contract first (SEC-MOB-06), so that is
+  /// a programming error.
+  LevelDefinition({
+    required this.id,
+    required this.gameId,
+    required this.topology,
+    required this.order,
+    required this.version,
+    required Map<String, String> name,
+    required Map<String, Object?> variant,
+  }) : name = Map.unmodifiable(name),
+       variant = Map.unmodifiable(variant) {
+    if (id.isEmpty) throw ArgumentError.value(id, 'id', 'must not be empty');
+    if (order < 1) throw ArgumentError.value(order, 'order', 'must be ≥ 1');
+    if (version < 1) {
+      throw ArgumentError.value(version, 'version', 'must be ≥ 1');
+    }
+  }
+
+  /// The topology of a level played on every cell shape (RN-COM-75).
+  static const anyTopology = 'any';
+
+  /// The readable id that never changes, `<game>-<topology>-<nnn>` (D-47).
+  final String id;
+
+  /// The `gameId` of the variant played by levels.
+  final String gameId;
+
+  /// The topology id of the level, or `any` for a level played on every
+  /// cell shape (RN-COM-75).
+  final String topology;
+
+  /// Its place in the list of its variant (RN-COM-72), from 1.
+  final int order;
+
+  /// Its version: a newer one replaces it (RN-COM-72, 77).
+  final int version;
+
+  /// Its name in each language, by language code (`es`, `en`).
+  final Map<String, String> name;
+
+  /// The section of its variant, as decoded from JSON (D-185).
+  final Map<String, Object?> variant;
+
+  @override
+  String toString() => 'LevelDefinition($id, v$version, order $order)';
+}
+
+/// The levels of [bundled] and [downloaded] in one list ordered by `order`
+/// (RN-COM-72): of two levels with the same id, the one with the higher
+/// version stays; with the same version, the bundled one (RN-COM-72 does
+/// not say, and the bundled one needs no download). Levels with the same
+/// order keep the order of their ids.
+List<LevelDefinition> joinLevels(
+  Iterable<LevelDefinition> bundled,
+  Iterable<LevelDefinition> downloaded,
+) {
+  final byId = <String, LevelDefinition>{};
+  for (final level in [...bundled, ...downloaded]) {
+    final kept = byId[level.id];
+    if (kept == null || level.version > kept.version) byId[level.id] = level;
+  }
+  return List.unmodifiable(
+    byId.values.toList()..sort((a, b) {
+      final byOrder = a.order.compareTo(b.order);
+      return byOrder != 0 ? byOrder : a.id.compareTo(b.id);
+    }),
+  );
+}
+
+/// Where a level stands for the active profile (RN-HS-72, RN-HF-72).
+enum LevelStatus {
+  /// It cannot be opened yet (RN-COM-73).
+  locked,
+
+  /// It can be played.
+  available,
+
+  /// The profile already completed it (RN-COM-74).
+  completed,
+}
+
+/// A level in the list of the level selection: the level and its [status].
+final class LevelSummary {
+  /// The [level] with its [status].
+  const LevelSummary(this.level, this.status);
+
+  /// The level.
+  final LevelDefinition level;
+
+  /// Where it stands for the active profile.
+  final LevelStatus status;
+
+  @override
+  String toString() => 'LevelSummary(${level.id}, ${status.name})';
+}

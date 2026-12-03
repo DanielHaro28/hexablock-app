@@ -129,9 +129,7 @@ void main() {
         await download.thenTheCursorIs('p${DownloadLevelsUseCase.maxPages}');
       },
     );
-  });
 
-  group('D-201', () {
     test('should_stop_when_the_server_gives_back_the_same_cursor', () async {
       // Arrange
       final download = LevelDownloadTestApi()

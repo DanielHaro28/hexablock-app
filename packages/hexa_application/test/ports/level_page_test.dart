@@ -46,17 +46,23 @@ void main() {
       expect(build, throwsArgumentError);
     });
 
-    test('should_throw_when_the_cursor_is_empty_or_too_long', () {
+    test('should_throw_when_the_cursor_is_empty', () {
       // Arrange
-      LevelPage build(String cursor) =>
-          LevelPage(levels: const [], nextCursor: cursor);
+      LevelPage build() => LevelPage(levels: const [], nextCursor: '');
 
       // Act / Assert
-      expect(() => build(''), throwsArgumentError);
-      expect(
-        () => build('c' * (LevelPage.maxCursorLength + 1)),
-        throwsArgumentError,
+      expect(build, throwsArgumentError);
+    });
+
+    test('should_throw_when_the_cursor_is_longer_than_the_contract', () {
+      // Arrange
+      LevelPage build() => LevelPage(
+        levels: const [],
+        nextCursor: 'c' * (LevelPage.maxCursorLength + 1),
       );
+
+      // Act / Assert
+      expect(build, throwsArgumentError);
     });
 
     test('should_throw_when_the_rejected_count_is_negative', () {

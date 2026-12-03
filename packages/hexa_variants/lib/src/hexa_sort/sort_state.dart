@@ -11,15 +11,18 @@ import 'sort_level.dart';
 /// server updates the level (D-165, RN-COM-115). The generator is part of
 /// the state (RN-COM-42); the game's seed is the level's (RN-HS-21,
 /// RN-COM-45). It also keeps the cell of the last placed stack, where the
-/// cascade starts (RN-HS-42, D-189).
+/// cascade starts (RN-HS-42, D-189), and how many stacks were placed: the
+/// moves of the attempt (RN-HS-61, 71). Hexa Sort has no undo, so the count
+/// lives in the state as D-109 says.
 final class SortState<C extends Coord>
     implements GameState<C, ColorStack>, IRandomSeeded, ILevelBased {
   /// A state of [level] with [board], the stack the [tray] offers, the
-  /// generator [random] after drawing it, [goalsMet] goals, [score] and
-  /// the cell of the last placed stack, [lastPlaced] (`null` before the
-  /// first one).
+  /// generator [random] after drawing it, [goalsMet] goals, [score],
+  /// [moves] placed stacks and the cell of the last placed stack,
+  /// [lastPlaced] (`null` before the first one).
   ///
-  /// Throws an [ArgumentError] if [goalsMet] or [score] is negative.
+  /// Throws an [ArgumentError] if [goalsMet], [score] or [moves] is
+  /// negative.
   SortState({
     required this.level,
     required this.board,
@@ -27,6 +30,7 @@ final class SortState<C extends Coord>
     required this.random,
     this.goalsMet = 0,
     this.score = 0,
+    this.moves = 0,
     this.lastPlaced,
   }) {
     if (goalsMet < 0) {
@@ -34,6 +38,9 @@ final class SortState<C extends Coord>
     }
     if (score < 0) {
       throw ArgumentError.value(score, 'score', 'must not be negative');
+    }
+    if (moves < 0) {
+      throw ArgumentError.value(moves, 'moves', 'must not be negative');
     }
   }
 
@@ -54,6 +61,9 @@ final class SortState<C extends Coord>
 
   @override
   final int score;
+
+  /// How many stacks were placed: the moves of the attempt (RN-HS-61, 71).
+  final int moves;
 
   /// The cell where the last stack was placed, or `null` if none was
   /// placed yet: the first cell of the cascade (RN-HS-42, D-189).
@@ -77,6 +87,7 @@ final class SortState<C extends Coord>
     Xorshift32? random,
     int? goalsMet,
     int? score,
+    int? moves,
     C? lastPlaced,
   }) => SortState(
     level: level,
@@ -85,6 +96,7 @@ final class SortState<C extends Coord>
     random: random ?? this.random,
     goalsMet: goalsMet ?? this.goalsMet,
     score: score ?? this.score,
+    moves: moves ?? this.moves,
     lastPlaced: lastPlaced ?? this.lastPlaced,
   );
 
@@ -97,16 +109,25 @@ final class SortState<C extends Coord>
       other.random == random &&
       other.goalsMet == goalsMet &&
       other.score == score &&
+      other.moves == moves &&
       other.lastPlaced == lastPlaced;
 
   @override
-  int get hashCode =>
-      Object.hash(level, board, tray, random, goalsMet, score, lastPlaced);
+  int get hashCode => Object.hash(
+    level,
+    board,
+    tray,
+    random,
+    goalsMet,
+    score,
+    moves,
+    lastPlaced,
+  );
 
   @override
   String toString() =>
       'SortState(${level.id}, goals: $goalsMet/$goals, score: $score, '
-      'tray: $tray, last placed: $lastPlaced, $board)';
+      'moves: $moves, tray: $tray, last placed: $lastPlaced, $board)';
 }
 
 /// The only Hexa Sort move: put the stack of the tray on [cell]

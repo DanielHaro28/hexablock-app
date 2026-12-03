@@ -95,18 +95,27 @@ package "Capa 1 · hexa_variants · hexa_fit" {
 
 package "Capa 1 · hexa_variants · hexa_sort" {
   class HexaSortFactory<C extends Coord> {
-    + HexaSortFactory(catalog: Map<String, SortLevel<C>>)
+    + HexaSortFactory(catalog: Map<String, SortLevel<C>>, scoring: SortScoringConfig)
     + createRules(): HexaSortRules<C>
     + createSession(o: NewGameOptions): GameSession
     + continueSession(s: SavedGame<SortState<C>>): GameSession
   }
   class HexaSortRules<C extends Coord> {
-    + HexaSortRules(stacksOf: SortLevel<C> -> IPieceSource<ColorStack>)
+    + HexaSortRules(stacksOf: SortLevel<C> -> IPieceSource<ColorStack>, scoring: IScoringPolicy)
     + validMoves(s: SortState<C>): Iterable<PlaceStack<C>>
     + rejectionOf(s: SortState<C>, m: PlaceStack<C>): RejectionReason?
     # apply(s: SortState<C>, m: PlaceStack<C>): Step
     # resolve(s: SortState<C>): Step
     # afterResolve(s: SortState<C>): Step
+    # evaluate(s: SortState<C>): GameOutcome
+  }
+  class SortScoring<C extends Coord> {
+    + SortScoring(values: SortScoringConfig)
+    + pointsFor(s: SortState<C>, e: Iterable<SortEvent<C>>): int
+  }
+  class SortScoringConfig {
+    + pointsPerTile: int
+    + pointsPerGoal: int
   }
   abstract class SortEvent<C extends Coord> <<sealed>>
   class StackPlaced<C extends Coord> {
@@ -134,6 +143,7 @@ package "Capa 1 · hexa_variants · hexa_sort" {
     + random: Xorshift32
     + goalsMet: int
     + score: int
+    + moves: int
     + lastPlaced: C?
     + goals: int
     + seed: int
@@ -245,6 +255,9 @@ SortLevel --> SortGeneration
 ColorStack --> TileColor
 HexaSortRules ..> PlaceStack
 HexaSortRules --> IScoringPolicy : usa (inyectada)
+HexaSortFactory ..> SortScoring : crea (RNF-11, D-193)
+SortScoring ..|> IScoringPolicy
+SortScoring --> SortScoringConfig
 HexaSortRules --> IPieceSource : usa (inyectada, D-186)
 SortState ..> ColorStack
 RandomStackSource ..|> IPieceSource

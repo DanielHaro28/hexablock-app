@@ -11,7 +11,7 @@ import 'sort_level_mother.dart';
 /// Every value has a default, so a test only names the data it is about:
 /// the default level of [SortLevelMother] with its board, the stack `RRBG`
 /// in the tray (the first of E-HS-GEN), the generator of the level's seed,
-/// no goal met, score 0 and no stack placed yet.
+/// no goal met, score 0, no move and no stack placed yet.
 abstract final class SortStateMother {
   /// A state of [level] (by default, [SortLevelMother.level]) with [stacks]
   /// added to its board.
@@ -22,6 +22,7 @@ abstract final class SortStateMother {
     Xorshift32? random,
     int goalsMet = 0,
     int score = 0,
+    int moves = 0,
     HexCoord? lastPlaced,
   }) {
     final played = level ?? SortLevelMother.level();
@@ -32,6 +33,7 @@ abstract final class SortStateMother {
       random: random ?? Xorshift32(played.seed),
       goalsMet: goalsMet,
       score: score,
+      moves: moves,
       lastPlaced: lastPlaced,
     );
   }

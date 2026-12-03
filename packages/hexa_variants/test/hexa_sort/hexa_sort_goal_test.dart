@@ -8,8 +8,8 @@ import '../support/hexa_sort_test_api.dart';
 /// A block of 10 or more tiles leaves the board inside the cascade and
 /// meets a goal (HS-04, RN-HS-50, 51). Every expected board was computed
 /// with `sort_resolve` of `tools/reference-sim/hexsim.py`. Stacks are
-/// written from bottom to top. The points of E-HS-4 come with HS-05
-/// (RN-HS-60).
+/// written from bottom to top. The points of E-HS-4 follow RN-HS-60 with
+/// the values of D-12 (HS-05).
 void main() {
   const center = HexCoord(0, 0);
   const east = HexCoord(1, 0);
@@ -58,6 +58,20 @@ void main() {
 
       // Assert
       game.thenTheGoalsAre(met: 1, of: 1);
+    });
+
+    test('should_score_104_when_4_tiles_are_transferred_and_a_goal_is_met', () {
+      // Arrange
+      final game = openLevel(stack('BRRR'), {
+        east: stack('GRRRRRR'),
+        southEast: stack('R'),
+      });
+
+      // Act
+      game.whenThePlayerPlacesTheStackOn(center);
+
+      // Assert: 4 transferred tiles + 100 (RN-HS-60).
+      game.thenTheScoreIs(104);
     });
 
     test('should_tell_the_goal_right_after_the_transfer_that_met_it', () {

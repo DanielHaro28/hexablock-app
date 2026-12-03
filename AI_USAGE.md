@@ -1616,6 +1616,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 aceptó de antemano la recomendación de cada decisión (D-200, D-201) y el reparto en subtareas. ⚠️ completar: falta la revisión humana de las pruebas, que escribió la IA (D-59) |
 | Lecciones | (1) El subagente `architecture-reviewer` detectó que `isLast` no tenía una prueba con una página llena de niveles rechazados, que la comprobación de juego y figura estaba repetida en dos clases y que las pruebas tenían a mano 100, 101 y 2000; se corrigió en el mismo PR. (2) `security-reviewer` pidió acotar el cursor por el contrato (200 caracteres) y dejó requisitos para el *gateway* y el validador real (que nunca lance), anotados en el Issue para 3/4 y 4/4. (3) Una revisión independiente del PR pidió quitar `withdraw` del doble (contradecía RN-COM-77), cortar ante un cursor repetido, separar una prueba con dos comportamientos y aclarar que el registro de lo descartado llega en 4/4; se corrigió. (4) Una prueba de mutación (quitar el validador y el corte de página) confirmó que las pruebas fallan por la razón esperada |
 
+### IA-170 · Guardar los niveles descargados en Drift (LVL-01 2/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 03-12-2026 |
+| Herramienta | Claude Code (CLI, sesión de agente) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel: hacer la subtarea 2/4 (Drift) del Issue #63 LVL-01 según el relevo del Issue: tablas, migración a la versión 2 del esquema y `DriftLevelRepository` en lugar de la memoria interina de `AssetLevelRepository`, con la clave `(gameId, id)` que pidió `security-reviewer`; rama apilada sobre la de 1/4; leer D-200, D-201 y ARQ-04 §5 antes de diseñar, probar la migración desde la versión 1, aceptar de antemano la recomendación de cada decisión y dejar el relevo para 3/4 |
+| Resultado | Issue #63, subtarea 2/4. `DriftLevelRepository` (capa 4) da los incluidos con `AssetLevelReader` (la parte de lectura de `AssetLevelRepository`, renombrada) y guarda los descargados y el cursor en Drift, en una transacción por página; `LevelMapper.toJson` escribe el JSON del contrato que se vuelve a leer con `fromJson`. Esquema versión 2: la clave de `downloaded_levels` pasa a `(gameId, id)`, con su volcado, los pasos de `drift_dev schema steps` y el esquema de cada versión para las pruebas (`schema generate`). **Pruebas:** `DownloadedLevelsTestApi` y `DatabaseMigrationTestApi`; 12 de `drift_level_repository_test`, 3 de `app_database_migration_test` (esquema, progreso y descargados al migrar desde la versión 1) y 1 de `level_mapper_test`. Decisión D-202. ARQ-03 §4, ARQ-04 §2, §5, §6 y §7, `datos.mmd`, 05-TRAZABILIDAD y ESTRATEGIA-PRUEBAS al día |
+| Modificaciones del equipo | @DanielHaro28 aceptó de antemano la recomendación de D-202. ⚠️ completar: falta la revisión humana de las pruebas, que escribió la IA (D-59) |
+| Lecciones | (1) La primera versión daba `PersistenceException` ante una fila descargada rota: `security-reviewer` y `architecture-reviewer` vieron que una sola fila dejaría sin lista a toda la variante, incluidos los niveles de la app, sin forma de repararla porque el cursor ya avanzó; ahora la fila rota se omite (SEC-MOB-06) y se corrigió D-202 antes del PR. (2) `architecture-reviewer` pidió sacar de la Testing API la fábrica del nivel del contrato (va a `LevelJsonMother`), no fijar la versión 2 en la prueba de migración y no nombrar el nivel entero en el `ArgumentError`. (3) Se comprobó que la prueba de migración falla si se quita el paso 1 → 2 (la clave no coincide con el volcado) |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1733,6 +1744,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Dos pruebas de que no se puede jugar después de perder en Hexa Sort no podían fallar por esa razón, porque la celda ya estaba ocupada: una del dominio (IA-155) y otra de la pantalla (#216) | `architecture-reviewer` | La del dominio comprueba el motivo `NotAcceptingMoves`; la de la pantalla se quitó |
 | La IA afirmó en la descripción de un PR que una entrada de `AI_USAGE.md` faltaba en `main`; ya estaba y el PR la duplicaba (IA-163) | La revisión del PR pedida por el usuario | Se quitó la copia y se corrigió la descripción |
 | Un fallo al leer los ajustes mostraba «No pudimos guardar el cambio», aunque el jugador no había cambiado nada, y una prueba escrita por la IA daba ese comportamiento por bueno (IA-162) | La revisión del PR (IA-163) | `load` no deja el fallo visible; se corrigió la prueba y se agregó otra de la pantalla |
+| La IA guardó los niveles descargados de forma que una sola fila rota hacía fallar la lista de niveles de toda la variante, incluidos los de la app (IA-170) | `security-reviewer` y `architecture-reviewer` antes del PR | La fila rota se omite al leer (SEC-MOB-06) y se corrigió D-202 |
 
 ### 4.3 Reflexión del equipo
 

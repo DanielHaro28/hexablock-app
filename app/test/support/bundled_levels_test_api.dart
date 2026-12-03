@@ -18,11 +18,14 @@ import 'lines_config_json_mother.dart';
 /// of a game and a cell shape, and `then…` checks which ones came and that
 /// each one is a valid level of its variant. This class builds the
 /// repository on the app's real asset bundle, so the tests check the files
-/// that ship (D-53).
+/// that ship (D-53). Until the Drift tables of LVL-01 (2/4), the same
+/// repository keeps the downloaded levels in memory.
 final class BundledLevelsTestApi {
   AssetBundle? _bundle;
   List<LevelDefinition>? _read;
   Object? _error;
+  final _downloads = <(GameKey, List<LevelDefinition>, String)>[];
+  String? _cursor;
 
   /// The app ships only [files] (path → text) instead of its real assets.
   BundledLevelsTestApi givenTheShippedFiles(Map<String, String> files) {
@@ -33,6 +36,38 @@ final class BundledLevelsTestApi {
   /// The text of the contract example `sort-any-001`, with [changes].
   static String sortLevel([Map<String, Object?> changes = const {}]) =>
       jsonEncode({...LevelJsonMother.sortAny001(), ...changes});
+
+  /// A download for [gameId] on [topologyId] kept [levels] and [cursor].
+  BundledLevelsTestApi givenADownloadKept(
+    String gameId,
+    String topologyId,
+    List<LevelDefinition> levels, {
+    required String cursor,
+  }) {
+    _downloads.add((GameKey(gameId, topologyId), levels, cursor));
+    return this;
+  }
+
+  /// The downloaded levels of [gameId] on [topologyId] and its cursor are
+  /// read.
+  Future<void> whenTheDownloadedLevelsAreRead(
+    String gameId,
+    String topologyId,
+  ) async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final repository = AssetLevelRepository(_bundle ?? rootBundle);
+    for (final (game, levels, cursor) in _downloads) {
+      await repository.store(game, levels, cursor: cursor);
+    }
+    final game = GameKey(gameId, topologyId);
+    _read = await repository.downloaded(game);
+    _cursor = await repository.cursor(game);
+  }
+
+  /// The cursor read is [cursor] (RN-COM-77).
+  void thenTheCursorIs(String? cursor) {
+    expect(_cursor, cursor);
+  }
 
   /// The bundled levels of [gameId] on the cell shape [topologyId] are read.
   Future<void> whenTheBundledLevelsAreRead(

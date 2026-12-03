@@ -98,9 +98,8 @@ final class LevelSelectCubitTestApi {
   };
 
   Future<LevelSelectCubit> _build() async {
-    final repository = _readingFails
-        ? _FailingLevelRepository()
-        : FakeLevelRepository(bundled: _levels);
+    final repository = FakeLevelRepository(bundled: _levels)
+      ..fails = _readingFails;
     final cubit = LevelSelectCubit(
       game: _game,
       loadLevels: ExceptionAspect(
@@ -118,14 +117,4 @@ final class LevelSelectCubitTestApi {
     await cubit.load();
     return cubit;
   }
-}
-
-/// A repository that cannot read the device (RNF-35).
-final class _FailingLevelRepository implements ILevelRepository {
-  @override
-  Future<List<LevelDefinition>> bundled(GameKey game) =>
-      Future.error(const PersistenceException());
-
-  @override
-  Future<List<LevelDefinition>> downloaded(GameKey game) async => const [];
 }

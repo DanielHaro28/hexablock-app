@@ -48,6 +48,7 @@ final class LevelCatalogStartGame<
     StartOptions command,
   ) async {
     final read = _ReadLevels(
+      _levels,
       await _levels.bundled(_key.game),
       await _levels.downloaded(_key.game),
     );
@@ -62,10 +63,12 @@ final class LevelCatalogStartGame<
 
 /// The levels read at the start of a game, so the check of the chosen level
 /// and the family's catalog see the same ones. They were read for the key
-/// of this game, so it gives them back for any key.
+/// of this game, so it gives them back for any key. A download goes on to
+/// the repository they were read from (LVL-01).
 final class _ReadLevels implements ILevelRepository {
-  _ReadLevels(this._bundled, this._downloaded);
+  _ReadLevels(this._repository, this._bundled, this._downloaded);
 
+  final ILevelRepository _repository;
   final List<LevelDefinition> _bundled;
   final List<LevelDefinition> _downloaded;
 
@@ -77,4 +80,14 @@ final class _ReadLevels implements ILevelRepository {
 
   @override
   Future<List<LevelDefinition>> downloaded(GameKey game) async => _downloaded;
+
+  @override
+  Future<String?> cursor(GameKey game) => _repository.cursor(game);
+
+  @override
+  Future<void> store(
+    GameKey game,
+    List<LevelDefinition> levels, {
+    required String cursor,
+  }) => _repository.store(game, levels, cursor: cursor);
 }

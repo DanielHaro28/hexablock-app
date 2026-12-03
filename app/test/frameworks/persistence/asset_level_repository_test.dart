@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 
 import '../../support/bundled_levels_test_api.dart';
 
@@ -52,6 +53,38 @@ void main() {
           ..thenEveryLevelIsFor({'any'});
       },
     );
+
+    test('should_give_the_downloaded_levels_of_the_shape_when_a_download_kept_them', () async {
+      // Arrange
+      final levels = BundledLevelsTestApi()
+          .givenADownloadKept('hexa-sort', 'hex', [
+            LevelMother.level(
+              id: 'sort-hex-101',
+              game: 'hexa-sort',
+              shape: 'hex',
+            ),
+            LevelMother.level(
+              id: 'sort-any-101',
+              game: 'hexa-sort',
+              shape: 'any',
+            ),
+          ], cursor: 'c1')
+          .givenADownloadKept('hexa-sort', 'square', [
+            LevelMother.level(
+              id: 'sort-square-101',
+              game: 'hexa-sort',
+              shape: 'square',
+            ),
+          ], cursor: 'c2');
+
+      // Act
+      await levels.whenTheDownloadedLevelsAreRead('hexa-sort', 'hex');
+
+      // Assert
+      levels
+        ..thenTheLevelsAre(['sort-hex-101', 'sort-any-101'])
+        ..thenTheCursorIs('c1');
+    });
 
     test('should_give_no_level_when_the_game_has_none_bundled', () async {
       // Arrange

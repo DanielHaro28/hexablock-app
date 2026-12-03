@@ -60,6 +60,23 @@ final class SortState<C extends Coord>
   @override
   String get levelId => level.id;
 
+  /// A copy of this state with the given fields changed. The level never
+  /// changes during a game (D-165).
+  SortState<C> copyWith({
+    Board<C, ColorStack>? board,
+    ColorStack? tray,
+    Xorshift32? random,
+    int? goalsMet,
+    int? score,
+  }) => SortState(
+    level: level,
+    board: board ?? this.board,
+    tray: tray ?? this.tray,
+    random: random ?? this.random,
+    goalsMet: goalsMet ?? this.goalsMet,
+    score: score ?? this.score,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is SortState<C> &&
@@ -97,4 +114,52 @@ final class PlaceStack<C extends Coord> {
 
   @override
   String toString() => 'PlaceStack($cell)';
+}
+
+/// What a Hexa Sort turn did, for the screen, the sound and the analytics,
+/// in the order of RN-HS §11 (RN-COM-25).
+sealed class SortEvent<C extends Coord> extends GameEvent<C> {
+  const SortEvent();
+}
+
+/// The stack of the tray, [stack], now stands on [cell] (RN-HS-30).
+final class StackPlaced<C extends Coord> extends SortEvent<C> {
+  /// [stack] was placed on [cell].
+  const StackPlaced(this.cell, this.stack);
+
+  /// Where the stack went.
+  final C cell;
+
+  /// The stack that was placed.
+  final ColorStack stack;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StackPlaced<C> && other.cell == cell && other.stack == stack;
+
+  @override
+  int get hashCode => Object.hash(cell, stack);
+
+  @override
+  String toString() => 'StackPlaced($cell, $stack)';
+}
+
+/// The tray offers a new [stack], drawn after the last one was placed
+/// (RN-HS-20, 21).
+final class StackOffered<C extends Coord> extends SortEvent<C> {
+  /// The tray now offers [stack].
+  const StackOffered(this.stack);
+
+  /// The new stack of the tray.
+  final ColorStack stack;
+
+  @override
+  bool operator ==(Object other) =>
+      other is StackOffered<C> && other.stack == stack;
+
+  @override
+  int get hashCode => Object.hash(StackOffered, stack);
+
+  @override
+  String toString() => 'StackOffered($stack)';
 }

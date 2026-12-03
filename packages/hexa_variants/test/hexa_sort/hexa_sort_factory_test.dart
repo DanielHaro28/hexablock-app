@@ -1,3 +1,5 @@
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
@@ -7,6 +9,30 @@ import '../support/hexa_sort_test_api.dart';
 void main() {
   final center = const HexCoord(0, 0);
   final grr = ColorStackMother.of('GRR');
+
+  group('D-116', () {
+    // A seed other than the level's: the game is replayed from the one it
+    // records (D-187).
+    checkVariantFamilyContract(
+      HexaSortTestApi.onHexagons().givenTheCatalog([
+        SortLevelMother.level(),
+      ]).variant,
+      NewGameOptions(seed: 77, levelId: SortLevelMother.id),
+      usesChance: true,
+      levelBased: true,
+    );
+  });
+
+  group('D-116, RNF-04', () {
+    checkVariantFamilyContract(
+      HexaSortTestApi.onTwoCellTypes().givenTheCatalog([
+        SortLevelMother.onTwoCellTypes(),
+      ]).variant,
+      NewGameOptions(seed: 77, levelId: SortLevelMother.id),
+      usesChance: true,
+      levelBased: true,
+    );
+  });
 
   group('RN-HS-72', () {
     test('should_show_the_goals_of_the_level_when_it_opens', () {
@@ -208,24 +234,6 @@ void main() {
 
       // Assert
       game.thenTheGameCannotBeUndone();
-    });
-  });
-
-  group('HS-01', () {
-    // Placing a stack comes with HS-02: until then a level is only seen.
-    // HS-02 replaces this test with RN-HS-30 and E-HS-6.
-    test('should_reject_a_stack_on_an_empty_cell_when_placing_is_not_yet_'
-        'played', () {
-      // Arrange
-      final game = HexaSortTestApi.onHexagons()
-          .givenTheCatalog([SortLevelMother.level()])
-          .givenTheLevelIsOpen(SortLevelMother.id);
-
-      // Act
-      game.whenThePlayerPlacesTheStackOn(center);
-
-      // Assert
-      game.thenTheMoveIsRejected();
     });
   });
 }

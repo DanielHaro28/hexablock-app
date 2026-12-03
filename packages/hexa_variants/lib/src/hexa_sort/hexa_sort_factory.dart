@@ -30,10 +30,16 @@ final class HexaSortFactory<C extends Coord>
 
   final Map<String, SortLevel<C>> _catalog;
 
-  /// Not `const`: a constant cannot use the type variable `C`, so Dart
-  /// would infer `HexaSortRules<Never>`.
+  /// The rules, drawing the stacks with [_stacksOf] (D-186).
   @override
-  HexaSortRules<C> createRules() => HexaSortRules<C>();
+  HexaSortRules<C> createRules() => HexaSortRules<C>(_stacksOf);
+
+  /// The strategy that draws the stacks of [level]: random, with its
+  /// palette and its heights (RN-HS-21). The rules draw every next stack
+  /// with it and [createSession] the first one, so it changes only here
+  /// (D-186).
+  IPieceSource<ColorStack> _stacksOf(SortLevel<C> level) =>
+      RandomStackSource(level.palette, level.generation);
 
   /// The level `options.levelId` of the catalog: its board with its initial
   /// stacks, no goal met and the first stack of its generator in the tray
@@ -41,7 +47,8 @@ final class HexaSortFactory<C extends Coord>
   ///
   /// The stacks come from the level's seed, not from `options.seed`: a
   /// level is played as it was designed and checked (RN-HS-21, D-55), and
-  /// the state records that seed (RN-COM-45).
+  /// the state records that seed, so the game is replayed from it
+  /// (RN-COM-45, D-187).
   ///
   /// Throws an [ArgumentError] if `options.levelId` is `null` or not in the
   /// catalog (D-125): `StartGameUseCase` checks first that the level still
@@ -55,8 +62,7 @@ final class HexaSortFactory<C extends Coord>
         ? throw ArgumentError.value(id, 'options.levelId', 'needs a level')
         : _catalog[id] ??
               (throw ArgumentError.value(id, 'options.levelId', 'unknown'));
-    final source = RandomStackSource(level.palette, level.generation);
-    final (tray, random) = source.next(Xorshift32(level.seed));
+    final (tray, random) = _stacksOf(level).next(Xorshift32(level.seed));
     final state = SortState(
       level: level,
       board: level.board,

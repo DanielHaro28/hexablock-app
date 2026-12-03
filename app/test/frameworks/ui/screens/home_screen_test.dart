@@ -1,0 +1,282 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../support/home_screen_driver.dart';
+import '../../../support/home_view_driver.dart';
+
+void main() {
+  group('NAV-01', () {
+    testWidgets('should_show_the_suite_settings_and_four_cards_when_it_loads', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenTheAppOpens();
+
+      // Assert
+      home.thenTheHomeShows([
+        'Hexa Lines',
+        'Hexa Fit',
+        'Hexa Sort',
+        'Hexa Merge',
+      ]);
+    });
+
+    testWidgets('should_start_a_new_game_when_hexa_lines_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsHexaLines();
+
+      // Assert
+      home.thenANewHexaLinesGameIsShown();
+    });
+
+    testWidgets('should_open_a_temporary_game_when_hexa_merge_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsHexaMerge();
+
+      // Assert
+      home.thenATemporaryScreenIsTitled('Hexa Merge');
+    });
+
+    testWidgets('should_open_the_level_selection_when_hexa_fit_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsHexaFit();
+
+      // Assert
+      home.thenATemporaryScreenIsTitled('Hexa Fit');
+    });
+
+    testWidgets('should_open_the_level_selection_when_hexa_sort_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsHexaSort();
+
+      // Assert
+      home.thenATemporaryScreenIsTitled('Hexa Sort');
+    });
+
+    testWidgets('should_open_the_settings_when_its_button_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsSettings();
+
+      // Assert
+      home.thenATemporaryScreenIsTitled('Ajustes');
+    });
+
+    testWidgets('should_come_back_home_when_back_is_tapped_on_a_placeholder', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)..givenThePlayerOpenedHexaFit();
+
+      // Act
+      await home.whenThePlayerGoesBack();
+
+      // Assert
+      home
+        ..thenNoTemporaryScreenIsShown()
+        ..thenTheHomeIsShown();
+    });
+
+    testWidgets('should_open_one_game_when_a_card_is_tapped_twice_in_a_row', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsHexaLinesTwiceInARow();
+
+      // Assert
+      home.thenOnlyOneGameWasOpened();
+    });
+
+    testWidgets('should_say_new_on_every_card_when_nothing_was_played', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenTheAppOpens();
+
+      // Assert
+      home.thenEveryFooterSays('Nuevo');
+    });
+
+    testWidgets('should_show_the_record_grouped_when_hexa_lines_has_one', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)..givenARecordOf(12850);
+
+      // Act
+      await home.whenTheAppOpens();
+
+      // Assert
+      home.thenTheRecordIsShown('Récord 12\u00A0850', others: 'Nuevo');
+    });
+
+    testWidgets(
+      'should_show_the_texts_in_english_when_the_device_is_in_english',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('en')
+          ..givenARecordOf(12850);
+
+        // Act
+        await home.whenTheAppOpens();
+
+        // Assert
+        home
+          ..thenTheHomeIsInEnglish()
+          ..thenTheRecordIsShown('Best 12,850', others: 'New');
+      },
+    );
+  });
+
+  group('D-155', () {
+    testWidgets('should_show_a_new_record_when_the_player_comes_back_home', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)
+        ..givenThePlayerOpenedHexaFit()
+        ..givenARecordWasSavedMeanwhile(320);
+
+      // Act
+      await home.whenThePlayerGoesBack();
+
+      // Assert
+      home.thenTheRecordIsShown('Récord 320', others: 'Nuevo');
+    });
+
+    for (final (score, grouped) in [
+      (0, '0'),
+      (999, '999'),
+      (1000, '1\u00A0000'),
+      (1000000, '1\u00A0000\u00A0000'),
+    ]) {
+      testWidgets('should_group_the_thousands_in_spanish_when_the_record_is_'
+          '$score', (tester) async {
+        // Arrange
+        final home = HomeViewDriver(tester)..givenARecordOf(score);
+
+        // Act
+        await home.whenItIsShown();
+
+        // Assert
+        home.thenTheFooterSays('Récord $grouped');
+      });
+    }
+
+    for (final (score, grouped) in [
+      (0, '0'),
+      (999, '999'),
+      (1000, '1,000'),
+      (1000000, '1,000,000'),
+    ]) {
+      testWidgets('should_group_the_thousands_in_english_when_the_record_is_'
+          '$score', (tester) async {
+        // Arrange
+        final home = HomeViewDriver(tester)
+          ..givenTheDeviceLanguageIs('en')
+          ..givenARecordOf(score);
+
+        // Act
+        await home.whenItIsShown();
+
+        // Assert
+        home.thenTheFooterSays('Best $grouped');
+      });
+    }
+  });
+
+  group('NAV-01 · 360 dp', () {
+    for (final code in const ['es', 'en']) {
+      testWidgets(
+        'should_fit_without_overflow_when_the_screen_is_360_wide_in_$code',
+        (tester) async {
+          // Arrange
+          final home = HomeScreenDriver(tester)
+            ..givenTheDeviceLanguageIs(code)
+            ..givenAScreenOf(const Size(360, 640));
+
+          // Act
+          await home.whenThePlayerScrollsToTheEnd();
+
+          // Assert
+          home.thenEveryCardFitsTheWidth();
+        },
+      );
+    }
+
+    testWidgets('should_give_both_cards_of_a_row_the_same_height_when_shown', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en')
+        ..givenAScreenOf(const Size(360, 640));
+
+      // Act
+      await home.whenTheAppOpens();
+
+      // Assert
+      home.thenTheCardsOfARowAreEquallyTall();
+    });
+  });
+
+  group('DIS-11', () {
+    testWidgets('should_say_continue_when_the_game_is_saved', (tester) async {
+      // Arrange
+      final home = HomeViewDriver(tester)..givenASavedGame();
+
+      // Act
+      await home.whenThePlayerTapsTheCard();
+
+      // Assert
+      home.thenItAsked(['continue hexa-lines']);
+    });
+
+    testWidgets('should_offer_a_new_game_in_the_menu_when_the_game_is_saved', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester)..givenASavedGame();
+
+      // Act
+      await home.whenThePlayerChoosesANewGame();
+
+      // Assert
+      home.thenItAsked(['new hexa-lines']);
+    });
+  });
+}

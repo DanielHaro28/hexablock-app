@@ -2,9 +2,11 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-/// The order of D-173, from the outside in, is session → logging → metrics
-/// → exceptions → use case. It is checked by what is visible, never by the
-/// aspects themselves (Khorikov, listings 4.2 to 4.4, p. 72-75):
+/// The order of D-173, from the outside in, is session → retries → logging
+/// → metrics → exceptions → use case. It is checked by what is visible,
+/// never by the aspects themselves (Khorikov, listings 4.2 to 4.4, p.
+/// 72-75); the place of the retries is checked in `retry_aspect_test.dart`,
+/// by what each attempt logs and measures:
 ///
 /// - session outside logging and metrics: what it rejects logs only the
 ///   skip and is not measured (D-40);

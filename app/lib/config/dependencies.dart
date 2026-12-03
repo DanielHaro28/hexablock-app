@@ -17,19 +17,17 @@ import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/system_clock.dart';
+import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/board/hex_layout.dart';
+import '../frameworks/ui/navigation/app_navigator.dart';
+import 'app_pages.dart';
+import 'game_launcher.dart';
 import 'hexa_lines_module.dart';
 import 'hexa_sort_module.dart';
 import 'registries.dart';
 import 'topology_entry.dart';
-import 'variant_module.dart';
 
-/// Draws the seed of a new game when the player gives none (RN-COM-45).
-typedef SeedSource = int Function();
-
-/// The cell shape of a new game until NAV-08 lets the player choose one:
-/// hexagons (RN-TOP-30).
-const defaultTopology = 'hex';
+export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 
 /// Registers what the app needs at startup in [getIt] (ARQ-03 §6): the
 /// topologies with their layouts, the clock, the log ([logger], by default
@@ -37,9 +35,9 @@ const defaultTopology = 'hex';
 /// use case (D-161, D-163), the Drift database and its repositories
 /// (`IProfileRepository`, `IProgressRepository`), the [levels] (by
 /// default, the ones bundled in [bundle]; LVL-01 adds the downloaded
-/// ones), the variant modules with their
-/// configuration read from [bundle], and the [newSeed] source (by default,
-/// a secure random seed).
+/// ones), the variant modules with their configuration read from [bundle],
+/// the [newSeed] source (by default, a secure random seed) and the
+/// [AppNavigator], which builds each screen with `pageFor` (D-149).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -57,7 +55,13 @@ Future<void> registerDependencies(
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
-  final chain = AspectChain(appLogger, metrics, appClock, verbose: kDebugMode);
+  final chain = AspectChain(
+    appLogger,
+    metrics,
+    appClock,
+    verbose: kDebugMode,
+    delay: const SystemDelay(),
+  );
   final database = databaseExecutor == null
       ? AppDatabase.open(clock: appClock)
       : AppDatabase(databaseExecutor, clock: appClock);
@@ -93,22 +97,8 @@ Future<void> registerDependencies(
         )
         ..add(HexaSortModule(sortConfig, appLevels, chain)),
     )
-    ..registerSingleton<SeedSource>(newSeed ?? _secureSeed);
-}
-
-/// The screen of a new game of [gameId] on the default cell shape, on the
-/// level [levelId] for a game played by levels.
-///
-/// Until NAV-01, `main` opens Hexa Lines with it directly (D-136); then the
-/// home screen calls it from the game cards, and the level selection with
-/// the level the player chose (HS-01).
-Widget openGame(GetIt getIt, String gameId, {String? levelId}) {
-  final entry = getIt<TopologyRegistry>()[defaultTopology];
-  final module = getIt<VariantRegistry>()[gameId];
-  final options = StartNew(
-    NewGameOptions(seed: getIt<SeedSource>()(), levelId: levelId),
-  );
-  return entry.accept(OpenGame(module, options));
+    ..registerSingleton<SeedSource>(newSeed ?? _secureSeed)
+    ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));
 }
 
 Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>

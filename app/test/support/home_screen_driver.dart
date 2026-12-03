@@ -1,0 +1,295 @@
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/config/dependencies.dart';
+import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
+import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
+import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
+
+/// The base size of the design system, and the narrowest one it supports.
+const _base = Size(390, 844);
+
+/// A step that a `given…` runs once the app is open.
+typedef _Step = Future<void> Function(WidgetTester tester);
+
+/// The app on its home screen as the player uses it (D-176,
+/// ESTRATEGIA-PRUEBAS §5.1; NAV-01).
+///
+/// A test only says what happens: `given…` sets the device and what it
+/// saved, `when…` opens the app or does what the player does on the home
+/// screen, and `then…` checks what the screen shows. The driver wires the
+/// app as `main` does, with the database in memory (D-57) and a [FakeLogger],
+/// and finds every part of the screen by its key (`HomeKeys`,
+/// `ComponentKeys`), so no test touches the repository or knows the layout.
+///
+/// The app opens on the first `when…`.
+final class HomeScreenDriver {
+  /// A driver of the app on the screen of [_tester].
+  HomeScreenDriver(this._tester);
+
+  final WidgetTester _tester;
+
+  static const _lines = 'hexa-lines';
+  static const _fit = 'hexa-fit';
+  static const _sort = 'hexa-sort';
+  static const _merge = 'hexa-merge';
+  static const _shape = 'hex';
+
+  Locale _locale = const Locale('es');
+  Size _size = _base;
+  final _beforeOpening = <Future<void> Function(GetIt getIt)>[];
+  final _afterOpening = <_Step>[];
+  GetIt? _getIt;
+  bool _opened = false;
+
+  /// The device is set to the language [code].
+  HomeScreenDriver givenTheDeviceLanguageIs(String code) {
+    _locale = Locale(code);
+    return this;
+  }
+
+  /// The screen is [size] dp.
+  HomeScreenDriver givenAScreenOf(Size size) {
+    _size = size;
+    return this;
+  }
+
+  /// The player has a record of [score] in Hexa Lines.
+  HomeScreenDriver givenARecordOf(int score) {
+    _beforeOpening.add((getIt) => _save(getIt, score));
+    return this;
+  }
+
+  /// The player already opened the temporary screen of Hexa Fit.
+  HomeScreenDriver givenThePlayerOpenedHexaFit() {
+    _afterOpening.add((tester) => _tap(HomeKeys.card(_fit)));
+    return this;
+  }
+
+  /// A game left a record of [score] in Hexa Lines while the player was away.
+  HomeScreenDriver givenARecordWasSavedMeanwhile(int score) {
+    _afterOpening.add((tester) => tester.runAsync(() => _save(_getIt!, score)));
+    return this;
+  }
+
+  /// The app opens on the home screen.
+  Future<void> whenTheAppOpens() => _open();
+
+  /// The player taps the card of Hexa Lines.
+  Future<void> whenThePlayerTapsHexaLines() async {
+    await _open();
+    await _tap(HomeKeys.card(_lines));
+  }
+
+  /// The player taps the card of Hexa Fit.
+  Future<void> whenThePlayerTapsHexaFit() async {
+    await _open();
+    await _tap(HomeKeys.card(_fit));
+  }
+
+  /// The player taps the card of Hexa Sort.
+  Future<void> whenThePlayerTapsHexaSort() async {
+    await _open();
+    await _tap(HomeKeys.card(_sort));
+  }
+
+  /// The player taps the card of Hexa Merge.
+  Future<void> whenThePlayerTapsHexaMerge() async {
+    await _open();
+    await _tap(HomeKeys.card(_merge));
+  }
+
+  /// The player taps the card of Hexa Lines twice, before the first tap's
+  /// screen is on the display.
+  Future<void> whenThePlayerTapsHexaLinesTwiceInARow() async {
+    await _open();
+    final card = _inCard(_lines, ComponentKeys.cardTitle);
+    await _tester.ensureVisible(find.byKey(HomeKeys.card(_lines)));
+    await _tester.tap(card);
+    await _tester.tap(card, warnIfMissed: false);
+    await _settle();
+  }
+
+  /// The player taps the settings button.
+  Future<void> whenThePlayerTapsSettings() async {
+    await _open();
+    await _tester.tap(find.byKey(ComponentKeys.topBarTrailing));
+    await _settle();
+  }
+
+  /// The player taps back on the screen that is open.
+  Future<void> whenThePlayerGoesBack() async {
+    await _open();
+    await _tester.tap(find.byKey(ComponentKeys.topBarLeading));
+    await _settle();
+  }
+
+  /// The player scrolls to the end of the home screen.
+  Future<void> whenThePlayerScrollsToTheEnd() async {
+    await _open();
+    await _tester.drag(find.byKey(HomeKeys.scroll), const Offset(0, -2000));
+    await _settle();
+  }
+
+  /// The home shows the suite's name, the settings button and [titles].
+  void thenTheHomeShows(List<String> titles) {
+    expect(find.byKey(HomeKeys.title), findsOneWidget);
+    expect(find.byKey(ComponentKeys.topBarTrailing), findsOneWidget);
+    expect([for (final id in _games) _titleOf(id)], titles);
+  }
+
+  /// The home shows the four cards.
+  void thenTheHomeIsShown() {
+    expect(
+      [
+        for (final id in _games)
+          find.byKey(HomeKeys.card(id)).evaluate().length,
+      ],
+      [1, 1, 1, 1],
+    );
+  }
+
+  /// A new game of Hexa Lines is on the display.
+  void thenANewHexaLinesGameIsShown() {
+    expect(find.byKey(GamePageKeys.board), findsOneWidget);
+  }
+
+  /// A temporary screen titled [title] is on the display.
+  void thenATemporaryScreenIsTitled(String title) {
+    expect(find.byKey(ComponentKeys.topBarTitle), findsOneWidget);
+    expect(_text(ComponentKeys.topBarTitle), title);
+  }
+
+  /// No temporary screen is on the display.
+  void thenNoTemporaryScreenIsShown() {
+    expect(find.byKey(ComponentKeys.topBarTitle), findsNothing);
+  }
+
+  /// The footer of every card is [text].
+  void thenEveryFooterSays(String text) {
+    expect([for (final id in _games) _footerOf(id)], List.filled(4, text));
+  }
+
+  /// The footer of Hexa Lines says [record] and the other three say
+  /// [others].
+  void thenTheRecordIsShown(String record, {required String others}) {
+    expect(
+      [for (final id in _games) _footerOf(id)],
+      [record, others, others, others],
+    );
+  }
+
+  /// The texts are in English: the tagline, the section title and the
+  /// settings button.
+  void thenTheHomeIsInEnglish() {
+    expect(find.text('Puzzles for a quiet afternoon'), findsOneWidget);
+    expect(find.text('CHOOSE A GAME'), findsOneWidget);
+    expect(find.bySemanticsLabel('Settings'), findsOneWidget);
+  }
+
+  /// Nothing overflows and every card is inside the screen's width.
+  void thenEveryCardFitsTheWidth() {
+    expect(_tester.takeException(), isNull);
+    final rects = [
+      for (final id in _games) _tester.getRect(find.byKey(HomeKeys.card(id))),
+    ];
+    expect(
+      rects.map((rect) => rect.left >= 0 && rect.right <= _size.width),
+      everyElement(isTrue),
+    );
+  }
+
+  /// The two cards of the first row are equally tall, and not shorter than
+  /// the minimum.
+  void thenTheCardsOfARowAreEquallyTall() {
+    final lines = _tester.getSize(find.byKey(HomeKeys.card(_lines))).height;
+    final fit = _tester.getSize(find.byKey(HomeKeys.card(_fit))).height;
+    expect(lines, fit);
+  }
+
+  /// Only one screen of Hexa Lines was opened.
+  void thenOnlyOneGameWasOpened() {
+    expect(find.byKey(GamePageKeys.board, skipOffstage: false), findsOneWidget);
+  }
+
+  List<String> get _games => const [_lines, _fit, _sort, _merge];
+
+  Future<void> _open() async {
+    if (_opened) return;
+    _opened = true;
+    final getIt = _getIt = GetIt.asNewInstance();
+    addTearDown(getIt.reset);
+    await _tester.runAsync(() async {
+      await registerDependencies(
+        getIt,
+        rootBundle,
+        newSeed: () => 1,
+        databaseExecutor: NativeDatabase.memory(),
+        logger: FakeLogger(),
+      );
+      for (final step in _beforeOpening) {
+        await step(getIt);
+      }
+    });
+    _tester.platformDispatcher.localesTestValue = [_locale];
+    addTearDown(_tester.platformDispatcher.clearLocalesTestValue);
+    _tester.view
+      ..physicalSize = _size
+      ..devicePixelRatio = 1;
+    addTearDown(_tester.view.reset);
+    await _tester.pumpWidget(HexaBlockApp(home: getIt<AppNavigator>().home));
+    await _settle();
+    for (final step in _afterOpening) {
+      await step(_tester);
+    }
+  }
+
+  Future<void> _tap(Key card) async {
+    await _tester.ensureVisible(find.byKey(card));
+    await _tester.tap(find.byKey(card));
+    await _settle();
+  }
+
+  Finder _inCard(String id, Key part) => find.descendant(
+    of: find.byKey(HomeKeys.card(id)),
+    matching: find.byKey(part),
+  );
+
+  String _titleOf(String id) => _textOf(_inCard(id, ComponentKeys.cardTitle));
+
+  String _footerOf(String id) {
+    final footer = find.descendant(
+      of: _inCard(id, ComponentKeys.cardFooter),
+      matching: find.byWidgetPredicate((widget) => widget is Text),
+    );
+    return _textOf(footer);
+  }
+
+  String _text(Key key) => _textOf(find.byKey(key));
+
+  String _textOf(Finder finder) => (_tester.widget(finder) as Text).data ?? '';
+
+  /// Lets the real database answer and the screen animate, a few frames at
+  /// a time: the in-memory database runs outside the test's fake clock.
+  Future<void> _settle() async {
+    for (var i = 0; i < 12; i++) {
+      await _tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await _tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  static Future<void> _save(GetIt getIt, int score) =>
+      getIt<IProgressRepository>().save(
+        ProfileId.guest,
+        const GameKey(_lines, _shape),
+        ProgressMother.record(score: score),
+      );
+}

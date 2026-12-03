@@ -16,6 +16,9 @@ abstract final class ComponentKeys {
   /// The picture of Abi.
   static const abi = ValueKey<String>('hexa-abi');
 
+  /// The painted hexagon of a level bubble.
+  static const hexagon = ValueKey<String>('hexa-hexagon');
+
   /// The count badge of a round button.
   static const badge = ValueKey<String>('hexa-badge');
 

@@ -98,6 +98,30 @@ void main() {
     });
   });
 
+  group('RN-HS-42', () {
+    test('should_differ_when_the_last_stack_was_placed_on_another_cell', () {
+      // Arrange
+      final state = SortStateMother.state(lastPlaced: center);
+
+      // Act
+      final other = SortStateMother.state(lastPlaced: const HexCoord(1, 0));
+
+      // Assert
+      expect(other, isNot(state));
+    });
+
+    test('should_keep_the_last_placed_cell_when_another_field_changes', () {
+      // Arrange
+      final state = SortStateMother.state(lastPlaced: center);
+
+      // Act
+      final copy = state.copyWith(score: 4);
+
+      // Assert
+      expect(copy.lastPlaced, center);
+    });
+  });
+
   group('RN-HS-30', () {
     test('should_be_equal_when_two_moves_place_on_the_same_cell', () {
       // Arrange

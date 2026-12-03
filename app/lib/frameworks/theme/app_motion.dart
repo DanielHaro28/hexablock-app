@@ -1,0 +1,13 @@
+/// The motion tokens of the design (D-66, `docs/design/sistema/README.md`,
+/// "Movimiento"). Like the colors and the sizes, they live in the theme so
+/// the interface stories (T-05) adjust them in one place.
+abstract final class AppMotion {
+  /// How long a placed piece takes to land: 180 ms.
+  static const place = Duration(milliseconds: 180);
+
+  /// How long a transfer or a slide takes: 200 ms.
+  static const transfer = Duration(milliseconds: 200);
+
+  /// Between two tiles of the same transfer, which move one by one: 40 ms.
+  static const tileInterval = Duration(milliseconds: 40);
+}

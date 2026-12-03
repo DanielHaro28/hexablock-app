@@ -73,6 +73,14 @@ void main() {
 
     final thrown = <String, (Object, AppFailure)>{
       'network': (const NetworkException(), const NetworkFailure()),
+      'network_timeout': (
+        const NetworkException(timeout: true),
+        const NetworkFailure(timeout: true),
+      ),
+      'too_many_requests': (
+        const NetworkException(retryAfter: Duration(seconds: 2)),
+        const NetworkFailure(retryAfter: Duration(seconds: 2)),
+      ),
       'session_expired': (
         const SessionExpiredException(),
         const SessionFailure(expired: true),

@@ -890,6 +890,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El equipo cerró todas con la opción recomendada; D-145, D-147 y D-150 siguen abiertas porque no bloquean NAV-01 |
 | Lecciones | El PR apilado #141 se integró 46 s después de #140, cuando su base (`docs/t-05-design-system`) ya estaba integrada con *squash*: su contenido quedó en esa rama y nunca llegó a `main`. Antes de integrar un PR apilado hay que cambiar su base a `main`. Se detectó al revisar `main` antes de empezar NAV-01 |
 
+### IA-89 · Tema de la app desde el sistema de diseño (NAV-01, 1/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 25-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | "/implement-story NAV-01" con contexto de la interfaz: crear la base que usarán las demás pantallas según D-144 a D-153 (tema con los *tokens* en una `ThemeExtension` y las fuentes TTF empaquetadas, i18n, navegación y get_it), los componentes VariantCard, TopBar, RoundIconButton, Icon, Menu y Abi, `HomeCubit` y la pantalla, pantallas provisionales donde falten, pruebas a 360 y 390 de ancho, verificar cada dependencia en pub.dev y pedir el `architecture-reviewer`. Después del plan: "Sí, sigue" |
+| Resultado | Issue #24, primer PR de tres (D-137; subtareas agregadas al Issue). `material_ui` y `flutter_svg` (flutter.dev, verificados en pub.dev). Fredoka y Nunito variables descargadas de `google/fonts` con su `OFL.txt` (D-146). Los SVG de iconos, juegos y Abi copiados del sistema. Cada SVG trae un manifiesto C2PA firmado por Anthropic: Claude participó en su creación junto con el sistema de diseño, en claude.ai el 13-11-2026 con Claude Opus 5.5 (`claude-opus-5-5`). Prompt (reconstruido el 30-11 a partir del resultado, no es el literal): "Crea el sistema de diseño de HexaBlock Suite, una app móvil con cuatro juegos de tablero (Hexa Lines, Fit, Sort y Merge): un tema claro en tonos pastel con sus *tokens* de color, tipografía, espaciado, radios y sombras, las guías de los componentes, los iconos y las ilustraciones en SVG, y las medidas para implementarlo en Flutter, cuidando el contraste y que el color nunca sea la única señal". Los manifiestos se conservan como evidencia de procedencia (§7.2). `HexaColors`, `HexaRadii` y `HexaShadows` (`ThemeExtension`), `HexaSpacing`, `HexaBorders`, `HexaSizes`, `HexaTypography` y `HexaTheme`; una prueba compara cada valor con `tokens.json` en las dos direcciones (D-152). `HexaBlockApp` pasa a `MaterialApp` con las traducciones de Material de `material_ui`. La partida de Hexa Lines usa los *tokens*; `AppColors` y `AppSizes` quedan solo con lo que el sistema no define |
+| Modificaciones del equipo | @dicpc aceptó el plan, la división en tres PR, las dos decisiones nuevas de Inicio (se abren en el PR 3) y la descarga de las fuentes |
+| Lecciones | (1) Con `material_ui`, los *delegates* que genera `gen-l10n` (`GlobalMaterialLocalizations` de `flutter_localizations`) ya no sirven: en español Material no encontraba sus textos y fallaron 3 pruebas; se usan los de `material_ui`. (2) Las fuentes de `google/fonts` son variables: el peso solo no elige el eje, así que cada estilo fija también `FontVariation.weight`. (3) El `architecture-reviewer` no encontró bloqueantes; se aplicaron tres mejoras (el borde discontinuo de la bandeja lee el tema, el tamaño de icono del tema usa su *token* y la prueba dice qué estilo falla). (4) Al abrir la app en un dispositivo, los textos salían en rojo con doble subrayado amarillo: las pantallas pintan el fondo sin un `Material` por encima y las pruebas no miraban el estilo. Lo vio la persona del equipo; se corrigió con un `Material` en el `builder` de `MaterialApp` y una prueba (con Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+
 ### IA-93 · Perfiles y progreso por nivel en la capa de aplicación (PRG-03, PR 1 de 2) — solo app
 
 | Campo | Contenido |
@@ -900,6 +911,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #56 (PR 1/2, rama `feat/prg-03-progress-application`). En `packages/hexa_application`: `Profile`, `ProfileKind` y `IProfileRepository` (`active`, `activate`, `guest`); `LevelAttempt`, `LevelsProgress`, `GameResult` sellado en `HighScoreResult` y `LevelCompletedResult`; actualización de `GetProgressUseCase` y `SaveProgressUseCase` para usar el perfil activo vía `IProfileRepository` y consolidar intentos de nivel con `IProgressModel<LevelAttempt>` (desempate por `achievedAt` más antiguo, ARQ-04 §3). En `packages/hexa_test_support`: `FakeProfileRepository` y sus pruebas. En `app/`: `MemoryProfileRepository` temporal y cableado de `GameCubit`, `dependencies.dart` y `HexaLinesModule`. Pruebas unitarias en `profile_test.dart`, `progress_test.dart`, `get_progress_use_case_test.dart` y `save_progress_use_case_test.dart`. |
 | Modificaciones del equipo | El usuario aceptó las 3 recomendaciones de alcance y el plan en 2 PR apilados. Las pruebas fueron revisadas y aprobadas por @DanielHaro28 (D-59). |
 | Lecciones | (1) El `switch ((input, saved))` sobre una tupla en Dart 3 requiere enlazar la variable del patrón (`final HighScoreProgress current`) para promover el tipo no anulable del campo en el `return`. (2) El `architecture-reviewer` señaló como mejora futura alinear `SavedGameKey` con el perfil activo al conectar `saved_games` en Drift y considerar atomicidad en `SyncProgressUseCase` cuando consolide en paralelo. (3) Al verificar `next_id.py` tras `git fetch`, se detectaron IDs ya usados en ramas remotas no integradas, evitando colisiones. |
+
+### IA-90 · Componentes del sistema de diseño (NAV-01, 2/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 25-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | El mismo de IA-89 ("/implement-story NAV-01" con el contexto de la interfaz y "Sí, sigue"); después del PR 1: "Continua" |
+| Resultado | Issue #24, segundo PR de tres. En `app/lib/frameworks/ui/components/` (D-153): `HexaIcon` (los 23 iconos), `HexaAbi` (3 poses), `HexaTappable` (reposo, presionado con la sombra interior, desactivado con borde discontinuo y anillo de foco, sobre `InkWell` de Material sin onda, D-148), `HexaRoundIconButton` (56 o 48, insignia con su lectura), `HexaTopBar`, `HexaMenu` (sobre `MenuAnchor`, se abre hacia el lado con espacio) y `HexaVariantCard` (pie sellado: texto con icono o «Nuevo»; menú opcional). Ningún componente conoce un juego: la tarjeta recibe textos, ilustración y acciones. 34 pruebas de widget |
+| Modificaciones del equipo | Pendiente de la revisión de las pruebas por una persona (D-59) |
+| Lecciones | (1) `MenuAnchor` siempre abre el menú hacia el final de la línea desde su punto de anclaje; con `bottomEnd` quedaba en pantalla solo porque Flutter lo reacomodaba. Lo vio el `architecture-reviewer`, una prueba lo confirmó y se corrigió anclando en la dirección inversa. (2) `addTearDown(handle.dispose)` no sirve en `testWidgets`: la verificación de los *handles* de semántica corre antes. (3) Los SVG del sistema traen metadatos C2PA que `flutter_svg` ignora con un aviso; se copiaron sin tocar |
+
+### IA-91 · Pantalla de inicio y navegación (NAV-01, 3/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 25-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | El mismo de IA-89 ("/implement-story NAV-01" con el contexto de la interfaz y "Sí, sigue"); después del PR 1: "Continua" |
+| Resultado | Issue #24, último PR de tres. Navegación con `AppRoute` sellada y `AppNavigator` sobre `Navigator`; `pageFor` en `config/` construye cada pantalla con un `switch` exhaustivo (D-149). `HomeCubit` (capa 3) lee el progreso de cada juego con `GetProgressUseCase` y dice qué muestra cada pie (D-155); no conoce ningún juego. `HomeScreen` y `HomeView` (capa 4) recorren el catálogo de `config/game_catalog.dart` (RN-COM-01, 02): Lines y Merge abren partida, Fit y Sort sus niveles. Pantalla provisional para los niveles, Merge y Ajustes. 20 claves nuevas en es y en. `main` abre el inicio. D-154 y D-155 abiertas en PENDIENTES con la opción aplicada; trazabilidad de RF-01 al día. `HexaVariantCard` deja `LayoutBuilder` para que las tarjetas de una fila midan lo mismo |
+| Modificaciones del equipo | Pendiente de la revisión de las pruebas por una persona (D-59) |
+| Lecciones | (1) `LayoutBuilder` no da medidas intrínsecas, así que la tarjeta no podía ir en una fila con `IntrinsicHeight`; las pruebas de la tarjeta sola no lo mostraban. (2) En una prueba, `IntrinsicHeight` por fuera de un `SizedBox(width)` mide el texto con todo el ancho de la pantalla: el ancho va por fuera. (3) Con Abi de 240 dp, como pide el sistema, Inicio no cabe en 844 dp y las tarjetas de abajo quedan bajo el pliegue; el prototipo la ponía de 120 al lado del título. Queda para @dicpc. (4) El `architecture-reviewer` no encontró bloqueantes; se aplicaron sus mejoras: el ciclo de imports entre `dependencies.dart` y `app_pages.dart` (ahora `game_launcher.dart`), las 2 columnas en una constante, un `group` que citaba una regla ajena (RN-HL-70) y la prueba de que Inicio relee el récord al volver |
 
 ### IA-92 · Persistencia local con Drift para perfiles y progreso (PRG-03, PR 2 de 2, D-156) — solo app
 
@@ -1275,6 +1308,105 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aceptó todas las recomendaciones de las preguntas abiertas: en los aspectos, nada cambia; en la persistencia, la fecha de un intento sí es un cambio (D-156), las pruebas de perfiles pasan a `RN-COM-89` y `RNF-35` y la de la cascada se queda; en la plataforma, se borra la prueba de la fábrica del *mapper*, el lector de celdas sigue privado, la fecha en UTC va en `D-46` y tres nombres ganan `_when_`. Pidió fusionar los 10 PR aunque ninguno tenía revisión de otra área (D-62): el ruleset de `main` no exige aprobaciones. Las casillas de cambios sensibles de #186 y de este PR quedan para el usuario, después de avisarle al equipo. @DanielHaro28 revisó las pruebas que Claude escribió en la sesión (D-59); el PR de documentos no tiene pruebas |
 | Lecciones | Revisar la pila entera encontró lo que cada subtarea por separado no vio: las pruebas de tabla eran de antes de la migración y la 6b las había dejado. Comprobar que existe cada archivo que citan los documentos encontró un error viejo de ESTRATEGIA. Al integrar PR apilados con *squash*, `AI_USAGE.md` choca siempre, porque `main` y la rama agregan entradas en el mismo lugar: la solución segura fue exigir que cada rama contenga a la anterior y que el árbol no cambie al traer `main`. El primer script se detuvo bien en los dos casos que no había previsto: el conflicto y una rama anterior que ya tenía un merge de `main` |
 
+### IA-131 · Seed de niveles: publicar al desplegar los niveles incluidos en la app (D-61) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | "prosigue con las tareas, arranca con cada una, lo que falte [...] respetar las reglas, normas, instrucciones que tiene el proyecto [...] arquitectura clean, principios SOLID [...] los patrones de diseño", después de proponer como siguiente paso el *seed* de niveles de D-61, que no tenía Issue |
+| Resultado | Issue hexablock-api#72, creado en esta sesión. **API:** la copia `prisma/seed/levels/` (los 25 niveles de `app/assets/levels/`, el mismo árbol de git), el puerto `IBundledLevelSource` y su adaptador `FileBundledLevelSource`, `PublishBundledLevelsUseCase` (valida todo con el `LevelValidator` de LVL-02 antes de escribir, crea lo que falta y solo actualiza con una versión mayor), la raíz de composición `src/seed.ts` y `seed.module.ts`, y el paso del `Dockerfile` que lo corre entre `prisma migrate deploy` y la API. Pruebas unitarias del caso de uso y del adaptador (incluida una que valida los 25 niveles reales) e integración con PostgreSQL (publica 25, la segunda vez no cambia ni el `change_seq`, respeta una versión mayor). ARQ-01, ARQ-03, ARQ-04 §5 y la trazabilidad. **App:** `tools/docs-check/check_shared.py` compara la copia de la API con la de la app (D-61) y su README |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El admin inicial que SEC-API-05 pone en el *seed* quedó fuera: no está decidido de dónde salen su correo y su contraseña en producción, y eso lo decide el equipo (regla 5 de `CLAUDE.md`). (2) La comprobación de la copia se probó a mano en los dos sentidos: un byte de más en un nivel y un archivo que falta hacen fallar `check_shared.py`. (3) El PR de la app debe integrarse después del de la API: si entra antes, el CI de `main` de la app falla porque `main` de la API todavía no tiene la copia. (4) El *seed* compilado se corrió dos veces contra una base nueva: 25 creados y luego 25 sin cambios. (5) Las revisiones de los subagentes `architecture-reviewer` y `security-reviewer` no encontraron nada bloqueante. Por ellas se agregó una prueba que arranca el `SeedModule` real (ninguna cubría su inyección ni la ruta de la copia), el cableado pasó a `LevelsSeedModule` para no ampliar lo que exporta `LevelsModule`, la prueba de los 25 niveles quedó en su propio archivo y `check_shared.py` rechaza los enlaces simbólicos en lugar de seguirlos |
+
+### IA-132 · HM-01 (parte 1): deslizar y fusionar en las seis direcciones, dominio (#49) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" |
+| Resultado | Issue #49, primera de dos partes apiladas (D-137); el resto de Merge (HM-02 a HM-05) va en PR apilados encima. **Motor:** `Mergeable<T extends Mergeable<T>>`, donde lo ubica ARQ-02 §4 (D-30). **Variante:** `Tile`, `MergeState` (con el generador y la semilla, `IRandomSeeded`), `Slide`, los eventos `TilesSlid` y `TilesMerged`, `SlideMergeResolver<C, T extends Mergeable<T>>` (RN-HM-40 a 42, genérico en la figura y en el contenido) y `HexaMergeRules` (`validMoves`, `rejectionOf` y `apply`; el fin de partida es el `evaluate` por defecto). **Pruebas:** `HexaMergeTestApi` y `MergeStateMother` (D-176, D-177); E-HM-1, E-HM-3 y E-HM-4, RN-HM-30, 41 y 52, la ficha como objeto de valor y la misma regla sobre cuadrados (RNF-04). **Documentos:** la trazabilidad de RF-50, la tabla y el esbozo de `Mergeable` de ARQ-02 y D-179 abierta en `PENDIENTES.md` |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-179) |
+| Lecciones | (1) La tabla de ARQ-02 ponía la fusión en `resolve`, pero `resolve` no recibe el movimiento: seguirla obligaba a guardar la dirección en el estado. Se dejó en `apply` y se abrió D-179 en lugar de decidirlo solo. (2) El revisor de arquitectura notó que el esbozo de ARQ-02 leía `mergePoints` en la ficha que se fusiona (`value * 2`) y el código en la ficha producida (`value`): las dos dan RN-HM-60, pero mezclarlas duplica o parte el puntaje, así que se alineó el esbozo antes de HM-02. (3) Dart no admite mapas `const` con claves que redefinen `==` (`HexCoord`), así que los tableros de las pruebas son mapas sin `const`. (4) La máquina no tenía el SDK: se instaló Flutter 3.50.0, la versión que fija el CI |
+
+### IA-133 · HM-02: fusionar fichas iguales y el puntaje (#50) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #50, en un PR apilado sobre la parte 1 de HM-01 (D-137). `MergeScoring` (RN-HM-60, 61, D-98): cada fusión suma el valor de la ficha producida, leído con `mergePoints`; las reglas la reciben inyectada (D-100). Pruebas: E-HM-2 (tres filas, con sus puntos), los puntos de E-HM-1 y E-HM-3 y RN-HM-60; la Testing API pasó a armar las reglas con la puntuación |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | La regla de una fusión por ficha (RN-HM-42) ya la cumplía el algoritmo de HM-01, porque recorre cada línea una sola vez desde el frente; aquí se prueba con E-HM-2. El esbozo de ARQ-02 se había alineado antes, así que la puntuación lee `mergePoints` en la ficha producida sin duplicar ni partir el puntaje |
+
+### IA-134 · HM-03: la ficha nueva y la fábrica de una partida nueva (#51) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #51, en un PR apilado sobre HM-02. `TileSpawned`, `RandomTileSource` (90 % de 2 y 10 % de 4, D-13) y `spawnTile` (primero la celda y después el valor, con el mismo generador, RN-HM-21), `afterResolve` de las reglas, y `HexaMergeFactory` con `MergeConfig` (tablero, probabilidad de un 4): partida nueva con 2 fichas (RN-HM-11) y continuada en pausa (D-111). Pruebas: E-HM-6 (las dos fichas exactas de la semilla 12345), RN-HM-11, 20 a 22 y 61, la configuración y el contrato de la fábrica (`checkVariantFamilyContract`, D-116). La Testing API deja fuera la ficha nueva al comparar los ejemplos de deslizamiento, como dice §13 de las reglas |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) Con la ficha nueva en `afterResolve`, las pruebas de HM-01 que comparaban el tablero entero habrían fallado: los ejemplos de deslizamiento no la incluyen (RN-HM §13), así que la Testing API la separa en lugar de buscar una semilla que la ponga lejos. (2) El revisor de arquitectura pidió validar en el constructor que el tablero tenga lugar para las dos fichas iniciales, en vez de fallar tarde con un `StateError` |
+
+### IA-135 · HM-04: deshacer el último movimiento (#52) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #52, en un PR apilado sobre HM-03. La fábrica arma la sesión con `UndoHistory(engine, limit: 1)`, sin rehacer y sin `carryOver` (D-33, D-109), tanto en una partida nueva como en una continuada (`from: saved.undo`, D-107). Pruebas: E-HM-7 (vuelven el tablero, el puntaje y el generador; deshacer queda deshabilitado; repetir el deslizamiento da la misma ficha nueva), RN-HM-80 y 81. La Testing API juega con la sesión de la fábrica (`continueSession` y `resume`) para probar el deshacer como lo usa la pantalla |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El generador vive en el estado (RN-COM-42), así que deshacer no necesitó ningún código propio de Merge: solo componer el historial con el límite de la variante. El botón y el caso de uso de deshacer de la app (`UndoMoveUseCase`, ARQ-03) quedan para la parte de la app |
+
+### IA-136 · HM-05: ganar una vez con la ficha objetivo y perder sin deslizamientos, dominio (#53) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Empecemos con lo de hexa merge si lo recomiendas, revisa como funciona en las instrucciones y vamos iterando el juego. No esperes mi procede" (el mismo pedido de IA-132) |
+| Resultado | Issue #53, primera parte, en un PR apilado sobre HM-04. `MergeState.targetAlreadyReached`, que `apply` marca si la ficha objetivo ya estaba antes del deslizamiento, y `evaluate`, que anuncia `Victory(canContinue: …)` solo la primera vez y después usa la derrota por defecto (RN-HM-43, 50 a 53). El objetivo se configura en `MergeConfig` (2048 por defecto) y se valida. Pruebas: E-HM-5, la derrota en un turno sobre cuadrados, la victoria con el objetivo por defecto y con otro, no volver a anunciarla, seguir jugando, deshacer la jugada ganadora y volver a ganar (D-115), y deshacer el turno siguiente sin volver a anunciarla. Documentos: D-180 y D-181 abiertas y la fila del estado de Merge en ARQ-02 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) Anunciar la victoria una sola vez sin `carryOver` (D-109 solo admite contadores): el estado guarda si la ficha objetivo ya estaba al empezar el turno, así que deshacer la jugada ganadora la vuelve a anunciar (D-115) y deshacer el turno siguiente no. Las mutaciones de las dos mitades hicieron fallar las pruebas. (2) El revisor de arquitectura marcó dos precisiones que no estaban en DECISIONES (ganar sin poder seguir cuando no queda ningún deslizamiento, y que el objetivo sea mayor que 4): se abrieron D-180 y D-181 con su recomendación en lugar de dejarlas solo en el código |
+
+### IA-148 · Correcciones de la revisión de #144 (NAV-01, 1/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Revisa los comentarios de mi compañero de mis push recientes" y, después del resumen: "Sí, empieza por el 144" |
+| Resultado | Issue #24 (rama `feat/nav-01-theme`). `main` integrado con merge (D-137). `hexablock_app_test` pasa a una Testing API, `HexaBlockAppDriver` (D-176), y la prueba del español compara con el texto real. Los 15 roles de `TextTheme` tienen estilo, con una prueba. El panel del tablero usa `radius-board` y `space-16`, y los marcadores 12/16. La prueba de *tokens* lee valores negativos y comprueba qué sombra es interior. TODO en `LinesCellPainter`. ESTRATEGIA-PRUEBAS §5.1 al día. Procedencia de los SVG anotada en IA-89 |
+| Modificaciones del equipo | @dicpc pidió empezar por #144. ⚠️ Falta la revisión humana de las pruebas (D-59). @dicpc decidió que la paleta siga las reglas del diseño: las piezas usan los 8 pasteles y la vista previa válida el 45 % (HexCell). Dio la fecha y el modelo del sistema de diseño para IA-89 y pidió que la IA redactara el prompt |
+| Lecciones | La prueba anterior del español comparaba dos textos de Material entre sí, así que también pasaba en inglés; lo vio quien revisó el PR |
+
+### IA-144 · Los subagentes revisores corren en Sonnet con esfuerzo alto — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`); subagente `security-reviewer` |
+| Prompt | Literal, en orden: "quiero que los sub agentes que lanzar architecture y seguridad sean sonnet lo que no se si medium o high"; "sonnet en high gasta mas que opus en medium?"; "entonces pon las 2 en high"; "sí, aplícalo en la api sin issue"; y "sí, hazlo en los dos repos" |
+| Resultado | Sin Issue, a pedido del usuario. En los dos repos, el frontmatter de `.claude/agents/architecture-reviewer.md` y `security-reviewer.md` pasa de `model: inherit` a `model: sonnet` con `effort: high`; las herramientas (`Read, Glob, Grep`) y las instrucciones no cambian. Desde este cambio, las revisiones de estos subagentes corren en Sonnet y no en el modelo de la sesión. `security-reviewer` revisó el cambio en cada repo antes del PR: sin bloqueantes; APPROVED-TOOLS aprueba la herramienta, no el modelo |
+| Modificaciones del equipo | Claude recomendó `high` para el revisor de arquitectura y `medium` para el de seguridad; el usuario preguntó por el costo y eligió `high` para los dos. Pidió el mismo cambio en `hexablock-api` y sin Issue. Queda para el equipo, de los revisores: si fijar el modelo de los revisores se registra como decisión |
+| Lecciones | Por precio, Sonnet cuesta la mitad por token que Opus, y el esfuerzo cambia cuántos tokens genera, no su precio; en los revisores casi todo el gasto es la lectura de documentos, que el esfuerzo casi no cambia, así que Sonnet en `high` sale más barato que Opus en `medium` |
+
+### IA-138 · El aspecto de reintentos para los casos de uso con red (T-09, #152) y el cierre de D-167 — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 30-11-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Literal, en orden: "Hola, que issue deberia hacer hoy"; "D-167 opción B, empecemos con t9 y despues g07"; "sí, 1A, 2B aunque aqui deberia mostrar el error por intentos y 3C, y unelo aqui D-167"; "1B y 2A"; y `/ai-usage yo revise las pruebas` |
+| Resultado | Issue #152 (T-09). **Código:** `RetryAspect` (Decorator) reintenta un `Left` según una `RetryPolicy` (Strategy) y espera con el puerto nuevo `IDelay`. `NetworkRetryPolicy` solo reintenta un `NetworkFailure`: 2 reintentos tras 0,5 s y 1 s; en un 429 espera lo que pide `Retry-After`, y como mínimo la espera de siempre; si pide más de 5 s, no reintenta. `NetworkRetryPolicy.connectionOnly` no reintenta un tiempo agotado. `NetworkException` y `NetworkFailure` llevan `timeout` y `retryAfter`, `ExceptionAspect` los copia, `LoggingAspect` los registra y `NetworkFailure.tooManyRequests` le dice a la pantalla que muestre el error de demasiados intentos. `AspectChain` recibe el `IDelay` y `wrap(retry:)`, y pone los reintentos entre la sesión y el registro (D-173). En la app, `SystemDelay` (un `Future.delayed`) se conecta en `dependencies.dart`. **Pruebas:** `retry_aspect_test` (20 pruebas, por `AspectsTestApi` con un `FakeDelay` que adelanta el `FakeClock`), casos nuevos en `errors_test`, `exception_aspect_test` y `logging_aspect_test`, y `system_delay_test`, que comprueba el temporizador en una *zone* sin esperar de verdad. `hexa_application` pasa de 153 a 180 pruebas y la app, de 153 a 154. **Documentos:** D-167 (opción B) y D-182 a D-184 en DECISIONES; D-167 sale de PENDIENTES; ARQ-03 §2 a §5 y §10, ESTRATEGIA-PRUEBAS, `clases-aplicacion.puml` y `capas.mmd`. `architecture-reviewer` y `security-reviewer` revisaron el cambio antes del PR |
+| Modificaciones del equipo | El usuario eligió las opciones de cada decisión que Claude propuso con ventajas, desventajas y recomendación: D-167 opción B (el caso de uso devuelve un `RuleFailure` si el nivel ya no está); el `Retry-After` dentro del `NetworkFailure` (A); el tope de 5 s (B), pero **cambió la propuesta**: la pantalla no dice "sin conexión", sino que hubo demasiados intentos, y de ahí sale `tooManyRequests`; y `Register` sin reintentar un tiempo agotado (C). Pidió que D-167 fuera en este PR y no en uno aparte, aunque es de HF-01 y HS-01. Después de las revisiones, eligió que `Login` también use `connectionOnly` (1B) y aceptar unos 10 s de espera con dos 429 seguidos (2A). @DanielHaro28 revisó las pruebas que Claude escribió (D-59) |
+| Lecciones | Claude dejó `Login` con la política de siempre porque repetirlo no cambia datos; `security-reviewer` notó que un tiempo agotado igual gasta un intento del límite de 5 por minuto (SEC-API-04), y el equipo lo cambió. `architecture-reviewer` encontró dos casos de D-183 sin prueba (un 429 que se repite hasta el final y uno sin `Retry-After`). El orden fijo de la cadena obligó a llevar el dato del 429 en el `Left`: `RetryAspect` nunca ve la excepción. Un `sed` por número de línea dejó una línea repetida en un comentario, y el control de formato lo detectó antes del push |
+
 ### IA-139 · El dominio de los niveles de Hexa Sort: pila, nivel con su builder y generador de pilas (#44, HS-01 subtarea 1/6) — solo app
 
 | Campo | Contenido |
@@ -1330,7 +1462,29 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario pidió pausar la sesión a mitad de la subtarea y retomarla; dijo que revisó las pruebas (D-59). De las revisiones se aplicó: los límites del contrato en las celdas (−64 a 64), las celdas repetidas del tablero, `null` explícito en `board` e `initialStacks`, Fit con topología `any` rechazado, un archivo de otro juego en la carpeta falla, las pruebas leen las celdas tan estricto como la app y el repositorio se prueba también con un *bundle* en memoria. Se dejó privado el lector de celdas hexagonales de la app, como el equipo decidió en IA-128, aunque el revisor proponía hacerlo público. Las pantallas (5/6 y 6/6) esperan el tema, los componentes y la navegación de NAV-01, que están en PR abiertos de otro integrante |
 | Lecciones | Claude cambió de rama mientras el revisor de arquitectura leía los archivos y el revisor no alcanzó a ver las pruebas; hubo que lanzarlo de nuevo sin tocar el *checkout*. La segunda pasada encontró que las pruebas leían las celdas con más permiso que la app, así que un nivel con celdas de tres números habría pasado la prueba |
 
-### IA-149 · La partida de Hexa Sort en pantalla: módulo, configuración, catálogo al empezar (D-188) y pantalla con metas, tablero y bandeja (#44, HS-01 subtarea 6/6) — solo app
+### IA-149 · Correcciones de la revisión de #145 (NAV-01, 2/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Ahora sigue con el 145" |
+| Resultado | Issue #24 (rama `feat/nav-01-components`). Integrada la rama del tema (D-137). `HexaRoundIconButton` exige `badgeLabel` cuando hay `badge`; el botón de `HexaMenu` anuncia si está abierto y el menú se cierra con Atrás; `HexaVariantCard` mide su contenido, sin bajar de 212; comentario de `HexaIcon` precisado. Las pruebas de los componentes pasan a *drivers* en `app/test/support/` (D-176) y buscan por `ComponentKeys`. Pruebas nuevas: estados desactivado, presionado y con foco de `HexaTappable`, cierre del menú con Escape y Atrás, estado expandido y la etiqueta obligatoria del contador |
+| Modificaciones del equipo | @dicpc pidió seguir con #145. ⚠️ Falta la revisión humana de las pruebas (D-59) |
+| Lecciones | La prueba nueva de Atrás mostró que el menú no se cerraba, aunque su comentario lo prometía. La prueba de altura de la tarjeta no podía fallar porque la tarjeta se estiraba al alto disponible; lo vio quien revisó el PR |
+
+### IA-150 · Correcciones de la revisión de #146 (NAV-01, 3/3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Sí, sigue con el 146" |
+| Resultado | Issue #24 (rama `feat/nav-01-home`). Integradas la rama de los componentes y `main` (D-137). `HomeCubit` usa `GetProgressUseCase` envuelto en `AspectChain`, y el progreso de niveles no muestra estado hasta HF-01 y HS-01. La pantalla busca por `HomeKeys` y evita el doble toque sobre una tarjeta. D-154 y D-155 quedan abiertas en `PENDIENTES.md`. Las pruebas pasan a `HomeCubitTestApi`, `HomeScreenDriver` y `HomeViewDriver` (D-176), con base de datos en memoria. Pruebas nuevas: doble toque, agrupación de miles en español e inglés (0, 999, 1 000 y 1 000 000) y vuelta a la pantalla de inicio con un récord nuevo |
+| Modificaciones del equipo | @dicpc pidió seguir con #146. ⚠️ Falta la revisión humana de las pruebas (D-59). D-154 y D-155 las decide el equipo |
+| Lecciones | El separador de miles en español es un espacio duro (U+00A0), así que una prueba con espacio normal falla sin que se vea la diferencia. La base de datos real exige `runAsync` en las pruebas de widgets, o la prueba no termina |
+
+### IA-159 · La partida de Hexa Sort en pantalla: módulo, configuración, catálogo al empezar (D-188) y pantalla con metas, tablero y bandeja (#44, HS-01 subtarea 6/6) — solo app
 
 | Campo | Contenido |
 |---|---|
@@ -1341,7 +1495,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario pidió una explicación a fondo de D-188 antes de elegir y eligió A; decidió que la partida se vea solo en pruebas hasta la 5/6 (`main` sigue abriendo Hexa Lines, D-136) y que cierre el Issue la 5/6. De las revisiones se aplicó: el *driver* lee los niveles antes de abrir la pantalla, sin esperas reales; el doble de niveles pasó a `testing/`; un Mother para la configuración; los tamaños del pintor en `AppSizes`; errores sin valores en `BoardConfigMapper` (SEC-MOB-06). Quedan para el equipo: que un nivel descargado inválido no impida jugar los demás (LVL-01) y si `LevelCatalogStartGame` debería pasar a la capa 2. El usuario revisó las pruebas escritas por Claude (D-59) |
 | Lecciones | Las pruebas de widget que leían los niveles con `rootBundle` pasaban solas y fallaban juntas: la caché del *bundle* guardaba una lectura hecha bajo el reloj falso de la prueba anterior, que nunca termina. La primera solución, esperar en tiempo real, rompía la regla de pruebas; el revisor propuso leer los niveles antes de abrir la pantalla |
 
-### IA-150 · Decisión de la fuente de pilas de Hexa Sort (D-186) y de la semilla del nivel frente a la de la partida (D-187) — solo app
+### IA-160 · Decisión de la fuente de pilas de Hexa Sort (D-186) y de la semilla del nivel frente a la de la partida (D-187) — solo app
 
 | Campo | Contenido |
 |---|---|
@@ -1351,6 +1505,50 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Sin Issue propio: es una decisión que salió de la revisión de arquitectura de HS-01 (#44) y se aplica en HS-02 (#45); el commit va en la rama de HS-01 6/6 porque las dos decisiones solo existen en esa pila. **Documentos:** D-186 y D-187 cerradas con la opción B en `DECISIONES.md` (con las opciones descartadas y por qué), quitadas de `PENDIENTES.md`, y RF-41 en `05-TRAZABILIDAD.md` ya no dice "abierta". Sin cambios de código |
 | Modificaciones del equipo | La primera explicación (boceto de código, ventajas y desventajas, cumplimiento de D-96, D-100, D-36 y RNF-03) no le bastó al usuario, que pidió que se explicaran de nuevo las dos; la segunda, con el problema contado desde el juego, una tabla de qué pasa en la defensa con cada opción y un ejemplo de semillas concretas, sí. El usuario eligió B en las dos, las opciones recomendadas |
 | Lecciones | Una explicación correcta pero escrita en términos de firmas y reglas cerradas no alcanza para decidir: sirvió más contar primero qué falla y cuándo (la pila siguiente en HS-02, la prueba común que se rompe) y comparar las opciones por su efecto en el cambio de regla de la defensa |
+
+### IA-151 · Colocar la pila de la bandeja en Hexa Sort (#45, HS-02) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`): una sesión principal y un subagente con su propio contexto para cada historia o subtarea |
+| Prompt | Literal, el mismo para las entradas de #211 a #216: "Te doy permiso para que empiezes a hacer uno por uno los issue, cada issue en su sesion y si salen tareas en su issue cada uno en su sesion, te doy permiso para que lanzes los PR pero no hagas merge, tambien acepto las recomendaciones siempre que tomes en cuenta el proyecto y en que capa deberia estar todo, cuando llegues a 90% del limite de 5 horas para y realiza un informe de lo hecho, ai usage lo corro yo en la noche deja en ese informe los PR que le falte ai usage. Gasta los menos tokens posible." Después: "tambien te doy permiso que uses otros modelos como sonnet para tareas diferentes." y, con HS-05 en curso, "en lo que termines HS-05 detente" |
+| Resultado | Issue #45, PR #211, apilado sobre HS-01 6/6. **Código:** `HexaSortRules` acepta la pila en cualquier celda vacía y rechaza una ocupada o fuera del tablero sin cambiar nada (RN-HS-30, 31); la bandeja ofrece la pila siguiente del generador del nivel (RN-HS-20); eventos `StackPlaced` y `StackOffered`; `HexaSortFactory` pasa a las reglas la función que arma la fuente de pilas (D-186); `GamePage` gana `onCellTap` y la pantalla de Sort lo usa. **Pruebas:** `hexa_sort_place_test` (E-HS-6, también en una figura de dos tipos de celda, RNF-04), las pruebas de pantalla de E-HS-6 y el contrato de las variantes, que ahora repite la partida con la semilla registrada (D-187) y ya se aplica a Sort. Las pilas esperadas salen del simulador (`levelkit.tray_sequence`). **Documentos:** trazabilidad, `clases-variantes.puml` y EXTENSIBILITY. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | El usuario no intervino durante la historia: dio permiso para abrir los PR, no para integrarlos, y aceptó de antemano las recomendaciones. D-186 y D-187 ya las había elegido él mismo (IA-160). De la revisión de arquitectura se aplicó la mejora de la prueba de los movimientos válidos. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
+| Lecciones | Una prueba comparaba los movimientos válidos con las celdas vacías, es decir, repetía la implementación; el revisor lo notó y ahora comprueba 18 movimientos y que la celda ocupada no está. `security-reviewer` no puede ejecutar `git diff` y tuvo que deducir los archivos del cambio; desde la historia siguiente se le pasó la lista |
+
+### IA-152 · La cascada de transferencias de Hexa Sort (#46, HS-03 subtarea 1/2, D-189) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la subtarea |
+| Prompt | El mismo de IA-151. Al confirmar la decisión, el 02-12: "muestrame las mias con detalle" y "apruebo, confirmo mis desiciones" |
+| Resultado | Issue #46, subtarea 1/2, PR #212, apilado sobre HS-02. **Código (capa 1):** `HexaSortRules.resolve` resuelve la cascada desde la celda colocada (RN-HS-40 a 44), con el desempate de RN-HS-43, y cuenta cada transferencia en orden con el evento `StackTransferred` (RN-HS-45); `SortState.lastPlaced` guarda dónde empieza (D-189). **Pruebas:** `hexa_sort_cascade_test` (E-HS-1, E-HS-2, E-HS-3 y E-HS-8), con los tableros esperados comprobados con `sort_resolve` de `hexsim.py`, y casos nuevos en `color_stack_test` y `sort_state_test`; fallaron antes de implementar la cascada, por la razón esperada. **Documentos:** D-189 en DECISIONES, trazabilidad y `clases-variantes.puml`. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | Claude cerró D-189 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12 después de pedir el detalle de cada opción; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: sin `!` en la cascada, los comentarios y la redacción de D-189. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
+| Lecciones | La primera versión usaba cuatro `!` que dependían de una invariante y no del tipo. Era correcta, pero HS-04 iba a eliminar bloques dentro del mismo bucle y el destino podía quedar vacío: el revisor lo vio antes de que fuera un fallo. El campo nuevo del estado tiene un costo: el guardado de la partida (NAV-04) tendrá que incluirlo |
+
+### IA-153 · La animación de la cascada, paso a paso (#46, HS-03 subtarea 2/2, D-190) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la subtarea |
+| Prompt | El mismo de IA-151. Al confirmar la decisión, el 02-12: "muestrame las mias con detalle" y "apruebo, confirmo mis desiciones" |
+| Resultado | Issue #46, subtarea 2/2, PR #213, apilado sobre la 1/2. **Código (capa 4):** `GamePage` recibe de la variante un `framesOf` opcional y `MoveAnimation`, común a todas, muestra esos cuadros en orden y no acepta toques en las celdas mientras tanto; `SortTransferFrames` arma los de Sort deshaciendo los `StackTransferred` desde el tablero final, ficha por ficha, con los tiempos del diseño en `AppMotion`. El motor, los casos de uso y `GameCubit` no cambian. **Pruebas:** grupo RN-HS-45 de `hexa_sort_game_test`, con los cuadros esperados comprobados con `sort_resolve` sobre `sort-hex-007`. **Documentos:** D-190 en DECISIONES, ARQ-03 y trazabilidad. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | Claude cerró D-190 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: un redibujado sin movimiento no corta la animación, `withBlockOnTop`, sin `!`, el paso del *driver* sale de `AppMotion` y una prueba de una jugada sin transferencias. Quedan para T-05 «Reducir movimiento», saltar la animación y el vuelo de las fichas. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
+| Lecciones | El comentario de `MoveAnimation` prometía que volver a dibujar la pantalla no afectaba la animación, pero `GameCubit` emite las vistas previas y los récords sin eventos, y eso la cortaba. En Sort no se notaba; en Lines habría sido un fallo. Un mecanismo común hay que revisarlo pensando en las otras variantes, no solo en la que lo estrena |
+
+### IA-154 · Completar un bloque de 10 y cumplir una meta (#47, HS-04) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026; revisión del CI, 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la historia |
+| Prompt | El mismo de IA-151 y, al ver el CI, "hay un pr que no paso la prueba, revisa" |
+| Resultado | Issue #47, PR #214, apilado sobre HS-03 2/2. **Código:** después de cada transferencia, un bloque de cima de 10 fichas o más sale del tablero y cumple una meta (RN-HS-50); las pilas del grupo que no transfirieron y el destino vuelven a la cola (RN-HS-51); evento `GoalCompleted` justo después de su transferencia; `SortTransferFrames` saca el bloque en su propio cuadro (`AppMotion.clear`). **Pruebas:** `hexa_sort_goal_test` (E-HS-4 y E-HS-5, comprobados con `sort_resolve`) y el grupo RN-HS-50 de la pantalla; las de dominio fallaron antes de implementarlo, por la razón esperada. **Documentos:** trazabilidad y `clases-variantes.puml`. Sin decisiones nuevas: aplica D-189 y D-190. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | El usuario vio que el CI de un PR había fallado y pidió revisarlo: era el *job* `docs` de #214. De la revisión de arquitectura se aplicó: el `switch` recorre todos los `SortEvent` sin un filtro previo, `_beforeGoal` también dibuja sin animación si el tablero no cuadra y el nivel de prueba pasó a `LevelJsonMother`. Queda para el equipo aclarar la redacción del §11 de 02-RN-HEXA-SORT: el código avisa cada meta justo después de su transferencia (RN-HS-42, RN-HS-45). El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
+| Lecciones | Claude corrió `check_ids.py` pero no `check_tables.py`, y dos filas de la trazabilidad quedaron con una celda de más; lo detectó el CI. El arreglo entró primero en HS-05 1/2 (#215) y, a pedido del usuario, también en #214; las dos ramas cambiaban las mismas filas, así que hubo que resolver el conflicto en la pila. Antes de un PR hay que correr todos los chequeos de documentos del CI, no solo el de los IDs |
 
 ## 4. Evaluación crítica
 
@@ -1454,10 +1652,15 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La primera versión de las pruebas de la persistencia (IA-127): (1) `addTearDown` corre en orden inverso, así que la API borraba el archivo de la base antes de cerrarla y una prueba dejó una carpeta en el temporal del sistema; (2) los `then…` del estado exigían que el `when…` no hubiera fallado, así que no podían comprobar lo que queda después de un rechazo esperado; (3) cuatro mutaciones sobrevivían a las pruebas viejas y a las nuevas: la revisión de un nivel, `exists` sin mirar el perfil, `load` sin mirar la clave y una `AppException` convertida en `PersistenceException`; (4) la API silenciaba el aviso de Drift sin necesidad, escribía a mano los nombres de las tablas y leía los niveles de cualquier perfil; (5) tres pruebas comprobaban dos cosas | La primera corrida de las pruebas (1, 2), mutaciones a mano contra las dos suites (3) y subagentes `architecture-reviewer` (4, 5) y `security-reviewer`, que pidió borrar la carpeta en un `finally` | La base se cierra antes de borrar el archivo, en un `finally`; los `then…` del estado no exigen un `when…` sin error, porque un error que nadie esperaba igual hace fallar la prueba; cuatro pruebas nuevas; los nombres salen del esquema y las consultas filtran por perfil; las pruebas dobles se partieron |
 | La primera versión de las pruebas de la plataforma y del resto de la app (IA-128): (1) la prueba de la familia mal formada, como la vieja, usaba una configuración sin puntuación, así que el *mapper* fallaba antes de mirar la familia; (2) una celda con un valor que no es número se aceptaba sin que ninguna prueba lo notara; (3) nada comprobaba que un *release* siga registrando el error de Flutter ni que los datos se redacten en desarrollo; (4) las líneas exactas del registro dependían del texto de `StateError`, del SDK, y el Mother repetía la ruta del archivo y navegaba el JSON con castings; (5) el API comparaba con un *record* que tenía un mapa adentro | Subagentes `architecture-reviewer` (1, 3, 4) y `security-reviewer` (3), mutaciones a mano contra las dos suites (1, 2) y la primera corrida de las pruebas (5) | Cada configuración rota cambia una sola cosa del archivo publicado, con una prueba por defecto; pruebas nuevas para la celda, el registro en *release* y la redacción en desarrollo; un error propio en las pruebas del registro; el Mother usa la ruta del módulo y un patrón; `expect` separados para el nivel, el mensaje y los datos |
 | La revisión de la pila de T-15 (IA-130): (1) tres pruebas de tabla de `game_phase_test` y `game_event_test` filtraban varios casos con un `for` y un `if` en el Act, y ninguna subtarea las había separado; (2) ESTRATEGIA-PRUEBAS citaba una prueba de arquitectura de D-36 que nunca existió; (3) la skill `new-variant` y EXTENSIBILITY no pedían la Testing API, y EXTENSIBILITY armaba la fábrica a mano en la prueba del contrato; (4) `variants.md` nombraba 4 de los 6 pasos del turno; (5) Claude escribió que `registries_test` cumplía la excepción de D-176, aunque los registros no están en esa lista, y pegó una frase nueva a la de D-59 sin punto en tres entradas | Revisión de la pila a pedido del usuario; buscar cada archivo citado en los documentos; `architecture-reviewer` y `security-reviewer`, antes del PR de documentos | Una prueba por caso; la comprobación de D-36 descrita donde está (`_checkPlayTurn`); las skills, EXTENSIBILITY y `variants.md` corregidos; "no construye nada que prohíba D-176"; el punto agregado |
+| El aspecto de reintentos (IA-138): (1) `Login` reintentaba un tiempo agotado, que gasta intentos del límite de login del servidor (SEC-API-04); (2) faltaban pruebas de un 429 que se repite hasta el final y de uno sin `Retry-After`; (3) `NetworkRetryPolicy` usaba `is!` en lugar del `switch` con patrones de los otros aspectos, y faltaba nombrar `IDelay` y `FakeDelay` en ESTRATEGIA-PRUEBAS y en `capas.mmd`; (4) una edición con `sed` dejó una línea repetida en un comentario | Subagentes `security-reviewer` (1) y `architecture-reviewer` (2, 3), y el control de formato antes del push (4) | El equipo eligió `connectionOnly` también para `Login`; dos pruebas nuevas; el `switch` con patrones y los documentos al día; la línea borrada |
 | Una prueba de RN-HS-21 («dos bloques seguidos nunca tienen el mismo color») que no podía fallar, porque calculaba los bloques como tramos del mismo color (IA-139) | Claude, al releer la prueba antes del commit | Se borró; E-HS-GEN prueba la regla con un valor exacto, y una mutación lo confirmó |
 | `SortLevelBuilder` atrapaba `ArgumentError` y convertía un error de configuración en un nivel inválido (IA-139) | `architecture-reviewer` | El tablero vacío se comprueba sin atrapar nada y la forma desconocida lanza su error |
 | Las pruebas de los niveles leían las celdas con un lector más permisivo que el de la app, así que aceptaban `[1, 0, 5]` en hexágonos (IA-143) | `architecture-reviewer`, segunda pasada | Las pruebas usan la copia estricta del lector de las pruebas, y una prueba nueva lo comprueba |
-| Las pruebas de widget de Hexa Sort esperaban en tiempo real a que se leyeran los niveles, contra la regla de pruebas (IA-149) | `architecture-reviewer` | El *driver* lee los niveles incluidos antes de abrir la pantalla y los sirve desde memoria |
+| Las pruebas de widget de Hexa Sort esperaban en tiempo real a que se leyeran los niveles, contra la regla de pruebas (IA-159) | `architecture-reviewer` | El *driver* lee los niveles incluidos antes de abrir la pantalla y los sirve desde memoria |
+| La prueba de los movimientos válidos de Hexa Sort repetía la implementación: comparaba `validMoves` con las celdas vacías (IA-151) | `architecture-reviewer` | Comprueba 18 movimientos y que la celda ocupada no está |
+| La cascada de Hexa Sort usaba cuatro `!` que dependían de una invariante y no del tipo (IA-152) | `architecture-reviewer` | La cascada trabaja con las pilas del grupo, sin `!` |
+| `MoveAnimation` cortaba la animación cuando la pantalla se redibujaba sin un movimiento, al revés de lo que decía su comentario (IA-153) | `architecture-reviewer` | Un estado sin eventos ya no corta la animación, salvo que cambie el tablero |
+| Dos filas de la trazabilidad con una celda de más (IA-154) | `check_tables.py`: en el *job* `docs` del CI de #214 y al hacer HS-05 1/2 | Las dos filas corregidas en HS-05 1/2 (#215) y después en #214 |
 
 ### 4.3 Reflexión del equipo
 

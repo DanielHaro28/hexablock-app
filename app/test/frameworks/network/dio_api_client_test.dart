@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/api_client_test_api.dart';
@@ -171,9 +170,7 @@ void main() {
       'should_fail_with_a_network_exception_when_there_is_no_connection',
       () async {
         // Arrange
-        final api = ApiClientTestApi().givenTheRequestFails(
-          DioExceptionType.connectionError,
-        );
+        final api = ApiClientTestApi().givenThereIsNoConnection();
 
         // Act
         await api.whenGetting('/v1/levels');
@@ -187,9 +184,7 @@ void main() {
       'should_fail_with_a_network_exception_when_the_certificate_is_bad',
       () async {
         // Arrange
-        final api = ApiClientTestApi().givenTheRequestFails(
-          DioExceptionType.badCertificate,
-        );
+        final api = ApiClientTestApi().givenTheCertificateIsBad();
 
         // Act
         await api.whenGetting('/v1/levels');
@@ -218,16 +213,12 @@ void main() {
   });
 
   group('D-184', () {
-    for (final failure in [
-      DioExceptionType.connectionTimeout,
-      DioExceptionType.sendTimeout,
-      DioExceptionType.receiveTimeout,
-    ]) {
+    for (final phase in RequestPhase.values) {
       test(
-        'should_say_it_timed_out_when_dio_reports_${failure.name}',
+        'should_say_it_timed_out_when_it_runs_out_of_time_${phase.name}',
         () async {
           // Arrange
-          final api = ApiClientTestApi().givenTheRequestFails(failure);
+          final api = ApiClientTestApi().givenTheRequestTimesOutWhile(phase);
 
           // Act
           await api.whenGetting('/v1/levels');
@@ -270,6 +261,21 @@ void main() {
         );
       },
     );
+
+    test('should_wait_a_day_at_most_when_retry_after_is_huge', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(
+        429,
+        ProblemJsonMother.tooManyRequests(),
+        headers: {'retry-after': '99999999999999'},
+      );
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItFailsWithANetworkException(retryAfter: const Duration(days: 1));
+    });
 
     for (final (name, headers) in [
       ('missing', const <String, String>{}),

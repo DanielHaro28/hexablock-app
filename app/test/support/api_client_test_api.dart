@@ -55,9 +55,22 @@ final class ApiClientTestApi {
     _server.answersMiB(mebibytes, declared: declared);
   });
 
-  /// The request fails the way dio reports [failure].
-  ApiClientTestApi givenTheRequestFails(DioExceptionType failure) =>
-      _given(() => _server.fails(failure));
+  /// The device has no connection.
+  ApiClientTestApi givenThereIsNoConnection() =>
+      _given(() => _server.fails(DioExceptionType.connectionError));
+
+  /// The certificate of the server is not valid.
+  ApiClientTestApi givenTheCertificateIsBad() =>
+      _given(() => _server.fails(DioExceptionType.badCertificate));
+
+  /// The request runs out of time while it [phase].
+  ApiClientTestApi givenTheRequestTimesOutWhile(RequestPhase phase) => _given(
+    () => _server.fails(switch (phase) {
+      RequestPhase.connecting => DioExceptionType.connectionTimeout,
+      RequestPhase.sending => DioExceptionType.sendTimeout,
+      RequestPhase.waitingForTheAnswer => DioExceptionType.receiveTimeout,
+    }),
+  );
 
   /// The server never answers, and the time limit of the request runs out.
   ApiClientTestApi givenTheServerNeverAnswers() => _given(() {
@@ -141,8 +154,10 @@ final class ApiClientTestApi {
 
   T _expectError<T extends AppException>() {
     _errorExpected = true;
-    expect(_error, isA<T>());
-    return _error! as T;
+    return switch (_error) {
+      final T error => error,
+      final other => fail('Expected a $T, but the when… gave $other'),
+    };
   }
 
   void _end() {
@@ -166,4 +181,16 @@ final class ApiClientTestApi {
   void _expectNoError() {
     expect(_error, isNull, reason: 'the when… failed: $_error');
   }
+}
+
+/// What a request is doing when it runs out of time.
+enum RequestPhase {
+  /// Connecting to the server.
+  connecting,
+
+  /// Sending the request.
+  sending,
+
+  /// Waiting for the answer to start.
+  waitingForTheAnswer,
 }

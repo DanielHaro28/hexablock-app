@@ -121,12 +121,14 @@ final class DriftLevelRepository implements ILevelRepository {
         final Map<String, Object?> json => _mapper.fromJson(json),
         _ => null,
       };
-      // The columns the query looks at say the same as the JSON, or the
-      // row is broken.
+      // The columns the query filters and sorts by say the same as the
+      // JSON, which `joinLevels` reads, or the row is broken.
       return level != null &&
               level.id == row.id &&
               level.gameId == row.gameId &&
-              level.topology == row.topology
+              level.topology == row.topology &&
+              level.order == row.order &&
+              level.version == row.version
           ? level
           : null;
     } on FormatException {

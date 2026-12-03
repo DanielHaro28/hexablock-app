@@ -307,6 +307,54 @@ void main() {
       // Assert
       levels.thenTheLevelsAre([]);
     });
+
+    test('should_skip_a_kept_level_when_its_columns_say_another_order_than_its_json', () async {
+      // Arrange
+      final levels = DownloadedLevelsTestApi()
+          .givenADownloadKept('hexa-sort', 'hex', [
+            LevelMother.level(
+              id: 'sort-hex-101',
+              game: 'hexa-sort',
+              shape: 'hex',
+            ),
+            LevelMother.level(
+              id: 'sort-hex-102',
+              game: 'hexa-sort',
+              shape: 'hex',
+            ),
+          ], cursor: 'c1')
+          .givenTheKeptLevelRenumbered('sort-hex-101', order: 9, version: 1);
+
+      // Act
+      await levels.whenTheDownloadedLevelsAreRead('hexa-sort', 'hex');
+
+      // Assert
+      levels.thenTheLevelsAre(['sort-hex-102']);
+    });
+
+    test('should_skip_a_kept_level_when_its_columns_say_another_version_than_its_json', () async {
+      // Arrange
+      final levels = DownloadedLevelsTestApi()
+          .givenADownloadKept('hexa-sort', 'hex', [
+            LevelMother.level(
+              id: 'sort-hex-101',
+              game: 'hexa-sort',
+              shape: 'hex',
+            ),
+            LevelMother.level(
+              id: 'sort-hex-102',
+              game: 'hexa-sort',
+              shape: 'hex',
+            ),
+          ], cursor: 'c1')
+          .givenTheKeptLevelRenumbered('sort-hex-101', order: 1, version: 3);
+
+      // Act
+      await levels.whenTheDownloadedLevelsAreRead('hexa-sort', 'hex');
+
+      // Assert
+      levels.thenTheLevelsAre(['sort-hex-102']);
+    });
   });
 
   group('D-39', () {

@@ -80,6 +80,22 @@ final class DownloadedLevelsTestApi {
     ),
   );
 
+  /// The order and version columns of the kept level [levelId] say [order]
+  /// and [version], not what its JSON says, as a row edited by hand would.
+  DownloadedLevelsTestApi givenTheKeptLevelRenumbered(
+    String levelId, {
+    required int order,
+    required int version,
+  }) => _step(
+    () => _theDb.customStatement(
+      'UPDATE ${_theDb.downloadedLevels.actualTableName} '
+      'SET "${_theDb.downloadedLevels.order.name}" = ?, '
+      '${_theDb.downloadedLevels.version.name} = ? '
+      'WHERE ${_theDb.downloadedLevels.id.name} = ?',
+      [order, version, levelId],
+    ),
+  );
+
   /// The table of the downloaded levels is gone, as a broken file would
   /// leave it.
   DownloadedLevelsTestApi givenTheDatabaseIsBroken() => _step(

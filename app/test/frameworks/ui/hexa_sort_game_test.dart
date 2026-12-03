@@ -403,6 +403,25 @@ void main() {
       app.thenTheLevelIsCleared();
     });
 
+    testWidgets('should_wait_for_the_cascade_when_it_wins_the_level', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpen('sort-hex-902');
+
+      // Act
+      await app.whenThePlayerTapsAndTheCascadeStillPlays(const HexCoord(1, -1));
+
+      // Assert: the move is already counted, its end is not said yet.
+      app
+        ..thenTheMovesRead(1)
+        ..thenTheEndIsNotShownYet();
+    });
+
     testWidgets('should_say_level_cleared_when_the_device_is_in_spanish', (
       tester,
     ) async {

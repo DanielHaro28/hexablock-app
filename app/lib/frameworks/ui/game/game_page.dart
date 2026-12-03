@@ -57,8 +57,9 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
 /// PRG-02. A level won the same way says that it is cleared (HS-05, D-194);
 /// the victory sheet comes with PRG-01. A victory the player may play on
-/// from (RN-COM-31) leaves the screen as it is. Once the game is over, the
-/// board ignores the taps on its cells.
+/// from (RN-COM-31) leaves the screen as it is. The notice waits for
+/// the animation of the last move to end. Once the game is over, the board
+/// ignores the taps on its cells.
 ///
 /// A variant may add a line under the markers ([statusOf]), such as the
 /// goals of a level.
@@ -172,75 +173,74 @@ final class GamePage<
                     :final record,
                     :final events,
                   ) =>
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _TopBar(title: titleOf(texts), accent: accent),
-                        const SizedBox(height: HexaSpacing.s16),
-                        _Markers(
-                          moves: movesOf?.call(state),
-                          score: state.score,
-                          record: showsRecord ? record ?? 0 : null,
-                        ),
-                        if (statusOf case final statusOf?) ...[
-                          const SizedBox(height: HexaSpacing.s12),
-                          statusOf(context, state),
-                        ],
-                        const SizedBox(height: HexaSpacing.s16),
-                        Expanded(
-                          child: Semantics(
-                            label: texts.boardLabel,
-                            child: _Panel(
-                              bordered: true,
-                              child: MoveAnimation<C, TCell>(
-                                events: events,
-                                frames:
-                                    framesOf?.call(state, events) ?? const [],
-                                board: state.board,
-                                builder: (context, board, {required playing}) =>
-                                    BoardView<C, TCell>(
-                                      key: GamePageKeys.board,
-                                      board: board,
-                                      layout: layout,
-                                      painter: cellPainter,
-                                      onCellTap: playing || !phase.acceptsMoves
-                                          ? null
-                                          : onCellTap,
-                                      preview: switch ((preview, previewOf)) {
-                                        (final preview?, final previewOf?) =>
-                                          previewOf(state, preview),
-                                        _ => null,
-                                      },
-                                      decorate: switch (boardDecoratorOf) {
-                                        null => null,
-                                        final decorate =>
-                                          (geometry, board) => decorate(
-                                            context,
-                                            state,
-                                            geometry,
-                                            board,
-                                          ),
-                                      },
-                                    ),
+                    MoveAnimation<C, TCell>(
+                      events: events,
+                      frames: framesOf?.call(state, events) ?? const [],
+                      board: state.board,
+                      builder: (context, board, {required playing}) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _TopBar(title: titleOf(texts), accent: accent),
+                          const SizedBox(height: HexaSpacing.s16),
+                          _Markers(
+                            moves: movesOf?.call(state),
+                            score: state.score,
+                            record: showsRecord ? record ?? 0 : null,
+                          ),
+                          if (statusOf case final statusOf?) ...[
+                            const SizedBox(height: HexaSpacing.s12),
+                            statusOf(context, state),
+                          ],
+                          const SizedBox(height: HexaSpacing.s16),
+                          Expanded(
+                            child: Semantics(
+                              label: texts.boardLabel,
+                              child: _Panel(
+                                bordered: true,
+                                child: BoardView<C, TCell>(
+                                  key: GamePageKeys.board,
+                                  board: board,
+                                  layout: layout,
+                                  painter: cellPainter,
+                                  onCellTap: playing || !phase.acceptsMoves
+                                      ? null
+                                      : onCellTap,
+                                  preview: switch ((preview, previewOf)) {
+                                    (final preview?, final previewOf?) =>
+                                      previewOf(state, preview),
+                                    _ => null,
+                                  },
+                                  decorate: switch (boardDecoratorOf) {
+                                    null => null,
+                                    final decorate =>
+                                      (geometry, board) => decorate(
+                                        context,
+                                        state,
+                                        geometry,
+                                        board,
+                                      ),
+                                  },
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        if (_endNotice(texts, phase) case final notice?) ...[
-                          const SizedBox(height: HexaSpacing.s16),
-                          notice,
-                        ] else if (trayOf case final trayOf?) ...[
-                          const SizedBox(height: HexaSpacing.s16),
-                          Semantics(
-                            label: texts.trayLabel,
-                            child: _Panel(child: trayOf(context, state)),
-                          ),
+                          if (_endNotice(texts, phase, playing: playing)
+                              case final notice?) ...[
+                            const SizedBox(height: HexaSpacing.s16),
+                            notice,
+                          ] else if (trayOf case final trayOf?) ...[
+                            const SizedBox(height: HexaSpacing.s16),
+                            Semantics(
+                              label: texts.trayLabel,
+                              child: _Panel(child: trayOf(context, state)),
+                            ),
+                          ],
+                          if (actionsOf case final actionsOf?) ...[
+                            const SizedBox(height: HexaSpacing.s16),
+                            actionsOf(context, state),
+                          ],
                         ],
-                        if (actionsOf case final actionsOf?) ...[
-                          const SizedBox(height: HexaSpacing.s16),
-                          actionsOf(context, state),
-                        ],
-                      ],
+                      ),
                     ),
                 },
               ),
@@ -251,8 +251,14 @@ final class GamePage<
 }
 
 /// The notice that takes the place of the tray once the game is over, or
-/// `null` while it goes on (D-141, D-194).
-Widget? _endNotice(AppLocalizations texts, GamePhase phase) => switch (phase) {
+/// `null` while it goes on or the last move is still [playing] (D-141,
+/// D-194).
+Widget? _endNotice(
+  AppLocalizations texts,
+  GamePhase phase, {
+  required bool playing,
+}) => switch (phase) {
+  _ when playing => null,
   GameOverPhase() => _EndNotice(
     texts.gameOverTitle,
     key: GamePageKeys.gameOver,

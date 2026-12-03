@@ -18,10 +18,10 @@ typedef StackSourceOf<C extends Coord> = IPieceSource<ColorStack> Function(
 /// A turn places the stack of the tray on an empty cell (`apply`,
 /// RN-HS-30, 31), transfers the blocks in cascade from that cell
 /// (`resolve`, RN-HS-40 to 45) and then draws the next stack with the
-/// game's generator (`afterResolve`, RN-HS-20, 21). The end of the game is,
-/// for now, the default `evaluate`: a defeat when no cell is empty. The
-/// goals (RN-HS-50, 51) come with HS-04, and the points and the victory
-/// (RN-HS-52 to 54, 60) with HS-05.
+/// game's generator (`afterResolve`, RN-HS-20, 21). The cascade also meets
+/// the goals (RN-HS-50, 51). The end of the game is, for now, the default
+/// `evaluate`: a defeat when no cell is empty. The points and the victory
+/// (RN-HS-52 to 54, 60) come with HS-05.
 final class HexaSortRules<C extends Coord>
     extends GameRules<C, ColorStack, PlaceStack<C>, SortState<C>> {
   /// The rules of Hexa Sort, drawing the stacks of a level from the source
@@ -67,14 +67,21 @@ final class HexaSortRules<C extends Coord>
   /// (RN-HS-45). An origin that keeps tiles and, at the end, the
   /// destination go back to the queue.
   ///
-  /// It always ends: each transfer joins two blocks, so the board has one
-  /// block less (RN-HS-44).
+  /// After each transfer, a top block of 10 or more tiles on the destination
+  /// leaves the board and meets a goal, with a [GoalCompleted] right after
+  /// that transfer (RN-HS-42 step 6, RN-HS-50). The destination then has
+  /// another top, so the origins that did not transfer yet go back to the
+  /// queue instead, and the destination after them (RN-HS-51).
+  ///
+  /// It always ends: each transfer joins two blocks and each goal removes
+  /// one, so the board has one block less (RN-HS-44).
   @override
   Step<C, SortState<C>> resolve(SortState<C> state) {
     final start = state.lastPlaced;
     if (start == null) return Step(state);
     var board = state.board;
     final events = <SortEvent<C>>[];
+    var goals = 0;
     final queue = Queue<C>()..add(start);
     while (queue.isNotEmpty) {
       final cell = queue.removeFirst();
@@ -90,19 +97,33 @@ final class HexaSortRules<C extends Coord>
       ];
       if (group.length == 1) continue;
       final (destination, received) = _destinationOf(group);
+      final origins = [
+        for (final member in group)
+          if (member.$1 != destination) member,
+      ];
       var receiving = received;
-      for (final (origin, moved) in group) {
-        if (origin == destination) continue;
+      for (final (index, (origin, moved)) in origins.indexed) {
         final count = moved.topBlockSize;
         final rest = moved.withoutTopBlock;
         receiving = receiving.withBlockOnTop(color, count);
         board = board.withCells({origin: rest, destination: receiving});
         events.add(StackTransferred(origin, destination, color, count));
         if (rest != null) queue.add(origin);
+        final block = receiving.topBlockSize;
+        if (block >= ColorStack.goalBlockSize) {
+          board = board.withCells({destination: receiving.withoutTopBlock});
+          events.add(GoalCompleted(destination, color, block));
+          goals++;
+          queue.addAll(origins.skip(index + 1).map((member) => member.$1));
+          break;
+        }
       }
       queue.add(destination);
     }
-    return Step(state.copyWith(board: board), events);
+    return Step(
+      state.copyWith(board: board, goalsMet: state.goalsMet + goals),
+      events,
+    );
   }
 
   /// The cell and stack of [group] with the biggest top block (RN-HS-41).

@@ -211,3 +211,34 @@ final class StackTransferred<C extends Coord> extends SortEvent<C> {
   String toString() =>
       'StackTransferred($origin -> $destination, $count x $color)';
 }
+
+/// The top block of the stack on [cell], [count] tiles of [color], reached
+/// 10 or more tiles after a transfer and left the board: one goal met
+/// (RN-HS-50). It comes right after that transfer, in the order of the
+/// cascade (RN-HS-45).
+final class GoalCompleted<C extends Coord> extends SortEvent<C> {
+  /// The block of [count] tiles of [color] on [cell] met a goal.
+  const GoalCompleted(this.cell, this.color, this.count);
+
+  /// The cell whose top block left the board.
+  final C cell;
+
+  /// The color of the block.
+  final TileColor color;
+
+  /// How many tiles the block had: 10 or more (RN-HS-50).
+  final int count;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GoalCompleted<C> &&
+      other.cell == cell &&
+      other.color == color &&
+      other.count == count;
+
+  @override
+  int get hashCode => Object.hash(GoalCompleted, cell, color, count);
+
+  @override
+  String toString() => 'GoalCompleted($cell, $count x $color)';
+}

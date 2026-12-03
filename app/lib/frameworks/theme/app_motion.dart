@@ -10,4 +10,7 @@ abstract final class AppMotion {
 
   /// Between two tiles of the same transfer, which move one by one: 40 ms.
   static const tileInterval = Duration(milliseconds: 40);
+
+  /// How long a cleared line or stack takes to leave the board: 240 ms.
+  static const clear = Duration(milliseconds: 240);
 }

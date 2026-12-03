@@ -122,6 +122,11 @@ package "Capa 1 · hexa_variants · hexa_sort" {
     + color: TileColor
     + count: int
   }
+  class GoalCompleted<C extends Coord> {
+    + cell: C
+    + color: TileColor
+    + count: int
+  }
   class SortState<C extends Coord> {
     + level: SortLevel<C>
     + board: Board<C, ColorStack>
@@ -247,6 +252,7 @@ HexaSortRules ..> SortEvent : emite (RN-HS §11)
 StackPlaced --|> SortEvent
 StackOffered --|> SortEvent
 StackTransferred --|> SortEvent
+GoalCompleted --|> SortEvent
 
 ' ===== Hexa Merge =====
 HexaMergeFactory ..|> VariantFamily : «bind» TCell = Tile, TMove = Slide, TState = MergeState

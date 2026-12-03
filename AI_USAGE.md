@@ -1602,7 +1602,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
 | Prompt | `/implement-story HS-01 5/6 b`; ante el plan y las opciones, "ok, 1B y 2A" |
 | Resultado | Issue #44. `LevelSelectScreen` y `LevelPath`, `GameRoute` con el nivel, la lista conectada en `app_pages.dart`, el color y el chip de cada juego en el catálogo (D-196), el botón «Volver a los niveles» (D-197), textos en es y en, 22 pruebas de pantalla con `LevelSelectScreenDriver` y 3 del presentador; D-198 en `DECISIONES.md` |
-| Modificaciones del equipo | DanielHaro28 eligió un solo PR en lugar de los dos que recomendó Claude, y que el aviso del candado dure 3 s. ⚠️ completar: la revisión humana de las pruebas (D-59) |
+| Modificaciones del equipo | DanielHaro28 eligió un solo PR en lugar de los dos que recomendó Claude, y que el aviso del candado dure 3 s. DanielHaro28 dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | (1) Las pruebas se escribieron antes que la pantalla, y una encontró que el aviso del candado se quedaba con el toque del nivel que tapaba. (2) `architecture-reviewer` encontró que la pantalla deducía qué nivel abre al bloqueado, y las medidas del camino escritas en el *widget*: pasaron al estado del presentador y al tema |
 
 ## 4. Evaluación crítica

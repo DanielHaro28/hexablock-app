@@ -80,8 +80,8 @@ La lista de una variante y figura es la **unión** de los niveles incluidos y de
 
 **Descarga** (`DownloadLevelsUseCase`):
 1. Pide `GET /v1/levels` con el cursor guardado, página por página.
-2. Valida cada nivel con el esquema y con el validador del dominio. Si un nivel falla, se descarta y se registra (RN-COM-71, 76).
-3. Guarda los válidos y el `nextCursor` en una sola transacción, así una descarga cortada se retoma sin huecos.
+2. Valida cada nivel con el esquema y con el validador del dominio. Si un nivel falla, se descarta solo él, nunca se guarda y se cuenta en el resultado, que registra `LoggingAspect` (RN-COM-71, 76, D-200).
+3. Guarda los válidos de cada página y su `nextCursor` en una sola transacción, así una descarga cortada se retoma sin huecos. Se detiene en la primera página que no está llena o a las 20 páginas (D-201).
 
 ## 6. Migraciones
 

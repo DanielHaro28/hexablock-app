@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 
+import 'adapters/presentation/settings/settings_cubit.dart';
 import 'config/dependencies.dart';
 import 'frameworks/platform/error_handlers.dart';
 import 'frameworks/platform/platform_logger.dart';
@@ -21,5 +22,8 @@ Future<void> main() async {
   installErrorHandlers(logger, binding.platformDispatcher, verbose: kDebugMode);
   final getIt = GetIt.instance;
   await registerDependencies(getIt, rootBundle, logger: logger);
-  runApp(HexaBlockApp(home: getIt<AppNavigator>().home));
+  // The language the player chose, before the first frame (RN-COM-110).
+  final settings = getIt<SettingsCubit>();
+  await settings.load();
+  runApp(HexaBlockApp(settings: settings, home: getIt<AppNavigator>().home));
 }

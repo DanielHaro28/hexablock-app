@@ -8,14 +8,17 @@ import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adapters/metrics/log_metrics.dart';
+import '../adapters/presentation/settings/settings_cubit.dart';
 import '../frameworks/persistence/app_database.dart';
 import '../frameworks/persistence/asset_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/platform/platform_logger.dart';
+import '../frameworks/platform/prefs_settings_repository.dart';
 import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/board/hex_layout.dart';
@@ -35,9 +38,11 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// use case (D-161, D-163), the Drift database and its repositories
 /// (`IProfileRepository`, `IProgressRepository`), the [levels] (by
 /// default, the ones bundled in [bundle]; LVL-01 adds the downloaded
-/// ones), the variant modules with their configuration read from [bundle],
-/// the [newSeed] source (by default, a secure random seed) and the
-/// [AppNavigator], which builds each screen with `pageFor` (D-149).
+/// ones), the settings in the preferences of the device ([preferences], by
+/// default the platform's) and their [SettingsCubit], the variant modules
+/// with their configuration read from [bundle], the [newSeed] source (by
+/// default, a secure random seed) and the [AppNavigator], which builds each
+/// screen with `pageFor` (D-149).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -48,6 +53,7 @@ Future<void> registerDependencies(
   QueryExecutor? databaseExecutor,
   IClock? clock,
   ILogger? logger,
+  SharedPreferencesAsync? preferences,
   ILevelRepository? levels,
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
@@ -68,6 +74,9 @@ Future<void> registerDependencies(
   final IProfileRepository profiles = DriftProfileRepository(database);
   final IProgressRepository progress = DriftProgressRepository(database);
   final IUnitOfWork unitOfWork = DriftUnitOfWork(database);
+  final ISettingsRepository settings = PrefsSettingsRepository(
+    preferences ?? SharedPreferencesAsync(),
+  );
   final ILevelRepository appLevels = levels ?? AssetLevelRepository(bundle);
   getIt
     ..registerSingleton<IClock>(appClock)
@@ -78,6 +87,20 @@ Future<void> registerDependencies(
     ..registerSingleton<IProfileRepository>(profiles)
     ..registerSingleton<IProgressRepository>(progress)
     ..registerSingleton<IUnitOfWork>(unitOfWork)
+    ..registerSingleton<ISettingsRepository>(settings)
+    ..registerSingleton(
+      SettingsCubit(
+        getSettings: chain.wrap(
+          GetSettingsUseCase(settings),
+          name: 'GetSettings',
+        ),
+        updateSettings: chain.wrap(
+          UpdateSettingsUseCase(settings),
+          name: 'UpdateSettings',
+        ),
+      ),
+      dispose: (cubit) => cubit.close(),
+    )
     ..registerSingleton<ILevelRepository>(appLevels)
     ..registerSingleton(
       TopologyRegistry()

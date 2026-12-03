@@ -46,4 +46,11 @@ abstract final class ComponentKeys {
 
   /// The footer of a variant card.
   static const cardFooter = ValueKey<String>('hexa-card-footer');
+
+  /// The chip of the choice that stands for [value].
+  static ValueKey<String> chip(Object? value) =>
+      ValueKey<String>('hexa-chip-$value');
+
+  /// The note that says why a group of chips is locked.
+  static const chipsNote = ValueKey<String>('hexa-chips-note');
 }

@@ -1,10 +1,26 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
 
 import '../../../support/home_screen_driver.dart';
 import '../../../support/home_view_driver.dart';
 
 void main() {
+  group('RN-COM-110', () {
+    testWidgets('should_show_the_home_in_english_when_chosen_in_settings', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenThePlayerChoosesInTheSettings(AppLanguage.en);
+
+      // Assert
+      home.thenTheHomeIsInEnglish();
+    });
+  });
+
   group('NAV-01', () {
     testWidgets('should_show_the_suite_settings_and_four_cards_when_it_loads', (
       tester,
@@ -86,7 +102,21 @@ void main() {
       await home.whenThePlayerTapsSettings();
 
       // Assert
-      home.thenATemporaryScreenIsTitled('Ajustes');
+      home.thenTheSettingsAreShown('Ajustes');
+    });
+
+    testWidgets('should_come_back_home_when_back_is_tapped_on_the_settings', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+      await home.whenThePlayerTapsSettings();
+
+      // Act
+      await home.whenThePlayerGoesBack();
+
+      // Assert
+      home.thenTheHomeIsShown();
     });
 
     testWidgets('should_come_back_home_when_back_is_tapped_on_a_placeholder', (

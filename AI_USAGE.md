@@ -1484,6 +1484,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc pidió seguir con #146. ⚠️ Falta la revisión humana de las pruebas (D-59). D-154 y D-155 las decide el equipo |
 | Lecciones | El separador de miles en español es un espacio duro (U+00A0), así que una prueba con espacio normal falla sin que se vea la diferencia. La base de datos real exige `runAsync` en las pruebas de widgets, o la prueba no termina |
 
+### IA-162 · Cambiar el idioma y la pantalla de Ajustes (NAV-03) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "/implement-story NAV-03", con el contexto de las pantallas Ajustes y AjustesIngles, ChoiceChips para el idioma, `GetSettingsUseCase` y `UpdateSettingsUseCase`, `SettingsCubit` y el adaptador de `shared_preferences`. Luego "Sí, adelante" al plan |
+| Resultado | Issue #26, en tres PR apilados (D-137): `feat/nav-03-settings-data`, `feat/nav-03-settings-controls` y `feat/nav-03-settings-screen`. Capa 2: `Settings`, `AppLanguage`, `ISettingsRepository` y los dos casos de uso. Capa 4: `PrefsSettingsRepository` (`SharedPreferencesAsync`, verificado en pub.dev: publicador flutter.dev, repositorio flutter/packages, SEC-AGT-04), `HexaChoiceChips`, `SettingsScreen` y el idioma de `HexaBlockApp` sin reiniciar. Capa 3: `SettingsCubit`. Pruebas con Testing API en `testing/hexa_test_support` y `app/test/support/`. D-191 cerrada y D-192 abierta. Con NAV-01 ya en `main`, la ruta de Ajustes abre la pantalla desde el inicio y muestra la versión de `pubspec.yaml` |
+| Modificaciones del equipo | @dicpc eligió ChoiceChips para el idioma y aceptó las cinco decisiones del plan (D-191). Se aplicaron las sugerencias de la revisión de arquitectura (cierre del Cubit, lista vacía de idiomas, código muerto). ⚠️ Falta la revisión humana de las pruebas (D-59) |
+| Lecciones | La capa 2 no estaba vacía y el código de prueba compartido vive en `testing/`, no en `packages/`. El prototipo difería del sistema de diseño (control del idioma, título). Un `sed` mío borró una fila de `ESTRATEGIA-PRUEBAS.md` y se vio al releer el archivo. Al integrar `main` hubo conflictos en los ARB, el composition root y los documentos |
+
 ### IA-158 · Citar las fuentes de xorshift32 y de la rejilla hexagonal (R-02) — solo app
 
 | Campo | Contenido |
@@ -1582,6 +1593,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #48, subtarea 1/2, PR #215, apilado sobre HS-04. **Código:** la política `SortScoring` (RN-HS-60: 1 punto por ficha transferida y 100 por meta), con sus valores en la sección `scoring` de `hexa-sort.json` (RNF-11, D-193), que lee `SortScoringMapper` (capa 3); `SortState.moves` cuenta las pilas colocadas (RN-HS-61); `HexaSortRules.evaluate` da la victoria al alcanzar las metas, aunque el tablero esté lleno, y si no, la derrota por defecto (RN-HS-52 a 54). **Pruebas:** `hexa_sort_end_test` (E-HS-7), `sort_scoring_test`, `sort_scoring_mapper_test`, los 104 puntos de E-HS-4 y el puntaje en pantalla. **Documentos:** D-193 en DECISIONES, ARQ-02, `clases-variantes.puml`, trazabilidad y las dos filas que hacían fallar `check_tables.py` en la rama base. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
 | Modificaciones del equipo | Claude cerró D-193 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: las pruebas del final comprueban el motivo `NotAcceptingMoves`, la derrota se prueba en una figura de dos tipos de celda (RNF-04), `_createScoring` en la fábrica como en Lines y `afterResolve` puntúa como los demás pasos (D-98). No se aplicaron dos sugerencias de limpieza de las pruebas: compartir `openLevel` y un Mother para los valores de D-12. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | La prueba de que no se puede colocar después de perder pasaba aunque la regla no existiera, porque con el tablero lleno la celda ya estaba ocupada: un rechazo se comprueba con su motivo. El PR agrega 870 líneas, más de las 600 de D-137; la mayoría son pruebas, pero la subtarea debió partirse |
+
+### IA-163 · Llevar a `main` los ajustes de NAV-03, revisar el PR y corregirlo — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Nav 03 hice merge hacia main hace poco", tras el aviso de que solo había llegado el primero de los tres PR apilados; "Sí, abre el PR"; "Revisa el pr 220"; "Sí, corrige y sube"; "/ai-usage" |
+| Resultado | Issue #26. PR #220 desde `feat/nav-03-settings-controls`, con los PR 2 y 3 de NAV-03 que se habían fusionado en sus ramas base y no en `main`. Revisión con `/code-review` (5 hallazgos). Correcciones: un fallo al leer los ajustes ya no muestra el aviso de que no se pudo guardar (`SettingsCubit`, una prueba cambiada y otra nueva), se quitó la copia repetida de IA-90, se integró `main` resolviendo conflictos en `AI_USAGE.md` y `dependencies.dart`, el driver de la pantalla de Hexa Sort prepara las preferencias en memoria, y la entrada de NAV-03 pasó de IA-151 a IA-162 porque `main` ya usaba ese ID |
+| Modificaciones del equipo | @dicpc avisó que ya había fusionado NAV-03, pidió abrir el PR y revisarlo, y aceptó la recomendación de corregir el duplicado, la descripción y el aviso de lectura. No pidió cambiar los otros hallazgos. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) «Merged» en un PR apilado no significa que esté en `main`: hay que mirar la rama base. (2) La IA escribió en la descripción del PR que IA-90 faltaba en `main` sin comprobarlo; lo detectó su propia revisión. (3) Una fusión sin conflictos no basta: dejó dos entradas con el mismo ID y 7 pruebas de Hexa Sort fallando, que solo se vieron al comprobar los IDs y correr las pruebas |
 
 ## 4. Evaluación crítica
 
@@ -1698,6 +1720,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | `MoveAnimation` cortaba la animación cuando la pantalla se redibujaba sin un movimiento, al revés de lo que decía su comentario (IA-153) | `architecture-reviewer` | Un estado sin eventos ya no corta la animación, salvo que cambie el tablero |
 | Dos filas de la trazabilidad con una celda de más (IA-154) | `check_tables.py`: en el *job* `docs` del CI de #214 y al hacer HS-05 1/2 | Las dos filas corregidas en HS-05 1/2 (#215) y después en #214 |
 | Dos pruebas de que no se puede jugar después de perder en Hexa Sort no podían fallar por esa razón, porque la celda ya estaba ocupada: una del dominio (IA-155) y otra de la pantalla (#216) | `architecture-reviewer` | La del dominio comprueba el motivo `NotAcceptingMoves`; la de la pantalla se quitó |
+| La IA afirmó en la descripción de un PR que una entrada de `AI_USAGE.md` faltaba en `main`; ya estaba y el PR la duplicaba (IA-163) | La revisión del PR pedida por el usuario | Se quitó la copia y se corrigió la descripción |
+| Un fallo al leer los ajustes mostraba «No pudimos guardar el cambio», aunque el jugador no había cambiado nada, y una prueba escrita por la IA daba ese comportamiento por bueno (IA-162) | La revisión del PR (IA-163) | `load` no deja el fallo visible; se corrigió la prueba y se agregó otra de la pantalla |
 
 ### 4.3 Reflexión del equipo
 

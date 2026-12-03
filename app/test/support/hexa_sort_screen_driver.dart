@@ -12,6 +12,7 @@ import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
@@ -27,7 +28,8 @@ typedef _Tray = ShapeView<HexCoord, ColorStack>;
 /// §5.1): the app wired as `main` does, with the levels it ships.
 ///
 /// A test only says what happens: `given…` sets the device and the levels
-/// up and returns this driver, a single `when…` opens a level, and `then…`
+/// up, or opens a level, and returns this driver, a single `when…` opens a
+/// level or taps a cell, and `then…`
 /// checks what the screen shows. The driver finds every part of the screen
 /// by its key (`GamePageKeys`, `SortKeys`), and it is the only place that
 /// knows how the board and the tray are drawn (Martin, cap. 28, p.
@@ -75,6 +77,30 @@ final class HexaSortScreenDriver {
       ),
     );
     await _tester.pumpAndSettle();
+  }
+
+  /// The player already opened the Hexa Sort level [levelId] (HS-01).
+  Future<HexaSortScreenDriver> givenTheLevelIsOpen(String levelId) async {
+    await whenThePlayerOpensTheLevel(levelId);
+    return this;
+  }
+
+  /// The player taps the center of [cell] on the board (HS-02).
+  Future<void> whenThePlayerTaps(HexCoord cell) async {
+    final board = find.byKey(GamePageKeys.board);
+    final view = _tester.widget<_Board>(board);
+    final geometry = BoardGeometry.fit(
+      view.layout,
+      view.board.cells,
+      _tester.getSize(board),
+    );
+    await _tester.tapAt(_tester.getTopLeft(board) + geometry.centerOf(cell));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The tray offers [stack] (RN-HS-20).
+  void thenTheTrayOffers(ColorStack stack) {
+    expect(_tester.widget<_Tray>(find.byKey(SortKeys.tray)).content, stack);
   }
 
   /// The goals chip reads [text] (RN-HS-52).

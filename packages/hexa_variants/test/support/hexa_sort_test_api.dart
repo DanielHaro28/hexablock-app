@@ -80,6 +80,14 @@ final class HexaSortTestApi<C extends Coord> {
     return this;
   }
 
+  /// The player already put the stack of the tray on [cell] of the open
+  /// game (RN-HS-30).
+  HexaSortTestApi<C> givenAStackPlacedOn(C cell) {
+    whenThePlayerPlacesTheStackOn(cell);
+    expect(_move, isA<AcceptedMove<C, SortState<C>>>());
+    return this;
+  }
+
   /// A game of the level [levelId] of the current catalog was saved
   /// (RN-COM-33).
   HexaSortTestApi<C> givenASavedGameOfTheLevel(String levelId) {
@@ -327,6 +335,34 @@ final class HexaSortTestApi<C extends Coord> {
   void thenTheMoveIsRejected() {
     expect(_move, isA<RejectedMove<C, SortState<C>>>());
     expect(_state, _stateBeforeTheMove);
+  }
+
+  /// The move was played and the game goes on.
+  void thenTheMoveIsAccepted() {
+    expect(
+      _move,
+      isA<AcceptedMove<C, SortState<C>>>().having(
+        (move) => move.outcome,
+        'outcome',
+        isA<Ongoing>(),
+      ),
+    );
+  }
+
+  /// The turn told, in this order, exactly [events] of the game's own
+  /// (RN-HS §11, RN-COM-25); those of the engine are left out.
+  void thenTheTurnTold(List<SortEvent<C>> events) {
+    expect(_move?.events.whereType<SortEvent<C>>(), events);
+  }
+
+  /// The stack of the tray may go on [count] cells, none of them in
+  /// [occupied] (RN-HS-30, 31).
+  void thenTheStackCanGoOnCells(int count, {Set<C> occupied = const {}}) {
+    final cells = [
+      for (final move in variant().createRules().validMoves(_state)) move.cell,
+    ];
+    expect(cells, hasLength(count));
+    expect(cells.toSet().intersection(occupied), isEmpty);
   }
 
   /// The game measures no time (D-33).

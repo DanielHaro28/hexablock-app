@@ -15,8 +15,10 @@ import 'drift_error.dart';
 ///
 /// A downloaded level is kept as the JSON of the contract, written and read
 /// back by [LevelMapper], by game and id. A row that no longer reads as a
-/// level of the contract is corrupt data: a [PersistenceException], like
-/// any other storage error (D-39).
+/// level of the contract, or whose columns do not say what its JSON says,
+/// is skipped when reading: a broken downloaded level is ignored and the
+/// other levels, the bundled ones included, stay playable (SEC-MOB-06).
+/// Any other storage error is a [PersistenceException] (D-39).
 final class DriftLevelRepository implements ILevelRepository {
   /// The levels of [_assets] and of [_db], dated by [_clock] when stored.
   DriftLevelRepository(
@@ -52,7 +54,7 @@ final class DriftLevelRepository implements ILevelRepository {
                 (row) => OrderingTerm(expression: row.id),
               ]))
             .get();
-    return List.unmodifiable(rows.map(_toLevel));
+    return List.unmodifiable(rows.map(_toLevel).nonNulls);
   });
 
   @override
@@ -78,7 +80,7 @@ final class DriftLevelRepository implements ILevelRepository {
   }) async {
     for (final level in levels) {
       if (!level.isFor(game)) {
-        throw ArgumentError.value(level, 'levels', 'not a level of $game');
+        throw ArgumentError.value(level.id, 'levels', 'not of the key');
       }
     }
     final now = _clock.now().toUtc().millisecondsSinceEpoch;
@@ -112,18 +114,23 @@ final class DriftLevelRepository implements ILevelRepository {
     );
   }
 
-  LevelDefinition _toLevel(DownloadedLevelRow row) {
-    final level = switch (jsonDecode(row.json)) {
-      final Map<String, Object?> json => _mapper.fromJson(json),
-      _ => throw const PersistenceException(),
-    };
-    // The columns the query looks at say the same as the JSON, or the row
-    // is corrupt.
-    if (level.id != row.id ||
-        level.gameId != row.gameId ||
-        level.topology != row.topology) {
-      throw const PersistenceException();
+  /// The level kept in [row], or `null` if the row is broken.
+  LevelDefinition? _toLevel(DownloadedLevelRow row) {
+    try {
+      final level = switch (jsonDecode(row.json)) {
+        final Map<String, Object?> json => _mapper.fromJson(json),
+        _ => null,
+      };
+      // The columns the query looks at say the same as the JSON, or the
+      // row is broken.
+      return level != null &&
+              level.id == row.id &&
+              level.gameId == row.gameId &&
+              level.topology == row.topology
+          ? level
+          : null;
+    } on FormatException {
+      return null;
     }
-    return level;
   }
 }

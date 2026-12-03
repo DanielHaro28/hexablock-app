@@ -5,12 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
-import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_level_repository.dart';
-
-import 'level_json_mother.dart';
 
 /// The levels a device keeps, as a test sees them (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1): what `DriftLevelRepository` gives and keeps (ARQ-04 §5, D-201,
@@ -44,11 +41,6 @@ final class DownloadedLevelsTestApi {
   Object? _error;
   bool _errorExpected = false;
 
-  /// The level `sort-hex-007` of the contract examples, with its names and
-  /// its variant section (D-23).
-  static LevelDefinition contractLevel() =>
-      const LevelMapper().fromJson(LevelJsonMother.sortHex007());
-
   /// A download for [gameId] on [topologyId] kept [levels] and [cursor].
   DownloadedLevelsTestApi givenADownloadKept(
     String gameId,
@@ -68,8 +60,17 @@ final class DownloadedLevelsTestApi {
   DownloadedLevelsTestApi givenTheKeptLevelIsBroken(String levelId) => _step(
     () => _theDb.customStatement(
       'UPDATE ${_theDb.downloadedLevels.actualTableName} '
-      "SET ${_theDb.downloadedLevels.json.name} = '{\"id\": 7}' "
-      "WHERE ${_theDb.downloadedLevels.id.name} = '$levelId'",
+      'SET ${_theDb.downloadedLevels.json.name} = ? '
+      'WHERE ${_theDb.downloadedLevels.id.name} = ?',
+      ['{"id": 7}', levelId],
+    ),
+  );
+
+  /// The table of the downloaded levels is gone, as a broken file would
+  /// leave it.
+  DownloadedLevelsTestApi givenTheDatabaseIsBroken() => _step(
+    () => _theDb.customStatement(
+      'DROP TABLE ${_theDb.downloadedLevels.actualTableName}',
     ),
   );
 

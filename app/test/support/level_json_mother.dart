@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
+
 /// Levels as the contract writes them, built in one place (D-176;
 /// Khorikov, p. 45): the examples of `docs/contracts/examples/` (D-23) and
 /// the broken versions of them that the mappers must refuse (RN-COM-71,
@@ -22,6 +25,11 @@ abstract final class LevelJsonMother {
   /// stacks.
   static Map<String, Object?> sortHex007() =>
       _read('$_examples/sort-hex-007.level.json');
+
+  /// [sortHex007] read as a level, with its names and its variant section,
+  /// as a download keeps it (D-202).
+  static LevelDefinition sortHex007Level() =>
+      const LevelMapper().fromJson(sortHex007());
 
   /// [sortHex007] as `sort-hex-901`, with a green under seven yellows on
   /// (2,-2) instead of its two initial stacks: the GGGYYY it offers first

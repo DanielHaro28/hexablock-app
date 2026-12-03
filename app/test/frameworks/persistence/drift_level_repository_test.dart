@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 
 import '../../support/downloaded_levels_test_api.dart';
+import '../../support/level_json_mother.dart';
 
 /// `DriftLevelRepository` gives the bundled levels and keeps the downloaded
 /// ones with the cursor of each game and shape (ARQ-04 §5, D-201, D-202).
@@ -215,7 +216,7 @@ void main() {
   group('D-202', () {
     test('should_read_the_level_it_kept_when_a_download_kept_it', () async {
       // Arrange
-      final kept = DownloadedLevelsTestApi.contractLevel();
+      final kept = LevelJsonMother.sortHex007Level();
       final levels = DownloadedLevelsTestApi().givenADownloadKept(
         'hexa-sort',
         'hex',
@@ -258,20 +259,38 @@ void main() {
     );
   });
 
+  group('SEC-MOB-06', () {
+    test('should_skip_a_kept_level_when_it_is_broken', () async {
+      // Arrange
+      final levels = DownloadedLevelsTestApi()
+          .givenADownloadKept('hexa-sort', 'hex', [
+            LevelMother.level(
+              id: 'sort-hex-101',
+              game: 'hexa-sort',
+              shape: 'hex',
+            ),
+            LevelMother.level(
+              id: 'sort-hex-102',
+              game: 'hexa-sort',
+              shape: 'hex',
+            ),
+          ], cursor: 'c1')
+          .givenTheKeptLevelIsBroken('sort-hex-101');
+
+      // Act
+      await levels.whenTheDownloadedLevelsAreRead('hexa-sort', 'hex');
+
+      // Assert
+      levels.thenTheLevelsAre(['sort-hex-102']);
+    });
+  });
+
   group('D-39', () {
     test(
-      'should_fail_with_a_persistence_exception_when_a_kept_level_is_broken',
+      'should_fail_with_a_persistence_exception_when_the_database_is_broken',
       () async {
         // Arrange
-        final levels = DownloadedLevelsTestApi()
-            .givenADownloadKept('hexa-sort', 'hex', [
-              LevelMother.level(
-                id: 'sort-hex-101',
-                game: 'hexa-sort',
-                shape: 'hex',
-              ),
-            ], cursor: 'c1')
-            .givenTheKeptLevelIsBroken('sort-hex-101');
+        final levels = DownloadedLevelsTestApi().givenTheDatabaseIsBroken();
 
         // Act
         await levels.whenTheDownloadedLevelsAreRead('hexa-sort', 'hex');

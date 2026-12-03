@@ -120,7 +120,7 @@ final class DatabaseMigrationTestApi {
   /// `drift_schemas/` says.
   void thenTheSchemaIsTheCurrentOne() {
     expect(_mismatch, isNull, reason: '$_mismatch');
-    expect(_theDb.schemaVersion, 2);
+    expect(_theDb.schemaVersion, GeneratedHelper.versions.last);
   }
 
   /// The guest still has its [score] record in [gameId] on [topologyId].

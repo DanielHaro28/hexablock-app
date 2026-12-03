@@ -39,8 +39,9 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// use case (D-161, D-163), the Drift database and its repositories
 /// (`IProfileRepository`, `IProgressRepository`), the [levels] (by
 /// default, the ones bundled in [bundle] and the ones downloaded into the
-/// database, D-202), the settings in the preferences of the device ([preferences], by
-/// default the platform's) and their [SettingsCubit], the variant modules
+/// database, D-202), the settings in the preferences of the device
+/// ([preferences], by default the platform's) and their [SettingsCubit],
+/// the variant modules
 /// with their configuration read from [bundle], the [newSeed] source (by
 /// default, a secure random seed) and the [AppNavigator], which builds each
 /// screen with `pageFor` (D-149).

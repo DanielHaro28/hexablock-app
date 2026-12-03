@@ -313,6 +313,26 @@ void main() {
       app.thenTheGoalsRead('Metas 1/8');
     });
   });
+
+  group('RN-HS-60', () {
+    testWidgets('should_show_the_points_of_the_cascade_when_it_ends', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901SevenYellows(),
+          )
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert: 3 yellows and 1 green transferred + 100 for the goal, with
+      // the values of `hexa-sort.json` (RNF-11, D-193).
+      app.thenTheScoreReads(104);
+    });
+  });
 }
 
 ColorStack _of(String tiles) => ColorStackMother.of(tiles);

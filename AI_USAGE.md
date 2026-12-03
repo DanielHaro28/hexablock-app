@@ -1583,6 +1583,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario vio que el CI de un PR había fallado y pidió revisarlo: era el *job* `docs` de #214. De la revisión de arquitectura se aplicó: el `switch` recorre todos los `SortEvent` sin un filtro previo, `_beforeGoal` también dibuja sin animación si el tablero no cuadra y el nivel de prueba pasó a `LevelJsonMother`. Queda para el equipo aclarar la redacción del §11 de 02-RN-HEXA-SORT: el código avisa cada meta justo después de su transferencia (RN-HS-42, RN-HS-45). El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | Claude corrió `check_ids.py` pero no `check_tables.py`, y dos filas de la trazabilidad quedaron con una celda de más; lo detectó el CI. El arreglo entró primero en HS-05 1/2 (#215) y, a pedido del usuario, también en #214; las dos ramas cambiaban las mismas filas, así que hubo que resolver el conflicto en la pila. Antes de un PR hay que correr todos los chequeos de documentos del CI, no solo el de los IDs |
 
+### IA-155 · Puntaje, movimientos, victoria y derrota de Hexa Sort (#48, HS-05 subtarea 1/2, D-193) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la subtarea |
+| Prompt | El mismo de IA-151. Al confirmar la decisión, el 02-12: "muestrame las mias con detalle" y "apruebo, confirmo mis desiciones" |
+| Resultado | Issue #48, subtarea 1/2, PR #215, apilado sobre HS-04. **Código:** la política `SortScoring` (RN-HS-60: 1 punto por ficha transferida y 100 por meta), con sus valores en la sección `scoring` de `hexa-sort.json` (RNF-11, D-193), que lee `SortScoringMapper` (capa 3); `SortState.moves` cuenta las pilas colocadas (RN-HS-61); `HexaSortRules.evaluate` da la victoria al alcanzar las metas, aunque el tablero esté lleno, y si no, la derrota por defecto (RN-HS-52 a 54). **Pruebas:** `hexa_sort_end_test` (E-HS-7), `sort_scoring_test`, `sort_scoring_mapper_test`, los 104 puntos de E-HS-4 y el puntaje en pantalla. **Documentos:** D-193 en DECISIONES, ARQ-02, `clases-variantes.puml`, trazabilidad y las dos filas que hacían fallar `check_tables.py` en la rama base. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | Claude cerró D-193 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: las pruebas del final comprueban el motivo `NotAcceptingMoves`, la derrota se prueba en una figura de dos tipos de celda (RNF-04), `_createScoring` en la fábrica como en Lines y `afterResolve` puntúa como los demás pasos (D-98). No se aplicaron dos sugerencias de limpieza de las pruebas: compartir `openLevel` y un Mother para los valores de D-12. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
+| Lecciones | La prueba de que no se puede colocar después de perder pasaba aunque la regla no existiera, porque con el tablero lleno la celda ya estaba ocupada: un rechazo se comprueba con su motivo. El PR agrega 870 líneas, más de las 600 de D-137; la mayoría son pruebas, pero la subtarea debió partirse |
+
 ### IA-163 · Llevar a `main` los ajustes de NAV-03, revisar el PR y corregirlo — solo app
 
 | Campo | Contenido |
@@ -1708,6 +1719,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La cascada de Hexa Sort usaba cuatro `!` que dependían de una invariante y no del tipo (IA-152) | `architecture-reviewer` | La cascada trabaja con las pilas del grupo, sin `!` |
 | `MoveAnimation` cortaba la animación cuando la pantalla se redibujaba sin un movimiento, al revés de lo que decía su comentario (IA-153) | `architecture-reviewer` | Un estado sin eventos ya no corta la animación, salvo que cambie el tablero |
 | Dos filas de la trazabilidad con una celda de más (IA-154) | `check_tables.py`: en el *job* `docs` del CI de #214 y al hacer HS-05 1/2 | Las dos filas corregidas en HS-05 1/2 (#215) y después en #214 |
+| Dos pruebas de que no se puede jugar después de perder en Hexa Sort no podían fallar por esa razón, porque la celda ya estaba ocupada: una del dominio (IA-155) y otra de la pantalla (#216) | `architecture-reviewer` | La del dominio comprueba el motivo `NotAcceptingMoves`; la de la pantalla se quitó |
 | La IA afirmó en la descripción de un PR que una entrada de `AI_USAGE.md` faltaba en `main`; ya estaba y el PR la duplicaba (IA-163) | La revisión del PR pedida por el usuario | Se quitó la copia y se corrigió la descripción |
 | Un fallo al leer los ajustes mostraba «No pudimos guardar el cambio», aunque el jugador no había cambiado nada, y una prueba escrita por la IA daba ese comportamiento por bueno (IA-162) | La revisión del PR (IA-163) | `load` no deja el fallo visible; se corrigió la prueba y se agregó otra de la pantalla |
 

@@ -163,6 +163,11 @@ final class HexaSortScreenDriver {
     expect(_tester.widget<Text>(find.byKey(SortKeys.goals)).data, text);
   }
 
+  /// The score marker reads [score] (RN-HS-60).
+  void thenTheScoreReads(int score) {
+    expect(_tester.widget<Text>(find.byKey(GamePageKeys.score)).data, '$score');
+  }
+
   /// The board has [count] cells in all.
   void thenTheBoardHasCells(int count) {
     expect(_board.cells, hasLength(count));

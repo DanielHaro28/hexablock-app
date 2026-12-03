@@ -6,6 +6,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../adapters/mappers/board_config_mapper.dart';
 import '../adapters/mappers/sort_level_mapper.dart';
+import '../adapters/mappers/sort_scoring_mapper.dart';
 import '../adapters/presentation/game/game_cubit.dart';
 import '../adapters/repositories/memory_saved_game_repository.dart';
 import '../frameworks/ui/hexa_sort/sort_game_screen.dart';
@@ -13,8 +14,8 @@ import 'level_catalog_start_game.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
 
-/// Hexa Sort in the app: its default board, its levels, its factory, its
-/// use cases and its screen (ARQ-02 §3.1).
+/// Hexa Sort in the app: its default board, its scoring values, its
+/// levels, its factory, its use cases and its screen (ARQ-02 §3.1).
 ///
 /// Each game builds the factory from the levels the repository has when it
 /// starts (D-188), each read by [SortLevelMapper] on the cell shape of the
@@ -28,7 +29,8 @@ final class HexaSortModule implements VariantModule {
   /// The `gameId` of Hexa Sort in the contract.
   static const id = 'hexa-sort';
 
-  /// The asset with the default board per topology (RN-TOP-11).
+  /// The asset with the scoring values (RNF-11, D-193) and the default
+  /// board per topology (RN-TOP-11).
   static const configAsset = 'assets/config/hexa-sort.json';
 
   final Map<String, Object?> _config;
@@ -41,6 +43,7 @@ final class HexaSortModule implements VariantModule {
   @override
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
     final board = const BoardConfigMapper().boardOf(_config, entry.topology.id);
+    final scoring = const SortScoringMapper().scoringOf(_config);
     final key = SavedGameKey(
       ProfileId.guest,
       GameKey(gameId, entry.topology.id),
@@ -62,7 +65,7 @@ final class HexaSortModule implements VariantModule {
                   board,
                   entry.coordOf,
                 ),
-            }),
+            }, scoring),
           ),
           name: 'StartGame',
           measured: true,

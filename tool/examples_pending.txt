@@ -7,7 +7,6 @@ E-HF-1
 E-HF-2
 E-HF-3
 E-HF-4
-E-HS-7
 E-SQR-1
 E-TRI-1
 E-TRI-2

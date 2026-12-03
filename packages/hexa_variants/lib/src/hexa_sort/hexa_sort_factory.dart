@@ -4,23 +4,26 @@ import 'color_stack.dart';
 import 'hexa_sort_rules.dart';
 import 'random_stack_source.dart';
 import 'sort_level.dart';
+import 'sort_scoring.dart';
 import 'sort_state.dart';
 
-/// The family of Hexa Sort (Abstract Factory, D-35, D-100): its rules and
-/// its sessions, for any cell shape (D-25).
+/// The family of Hexa Sort (Abstract Factory, D-35, D-100): its rules, its
+/// scoring and its sessions, for any cell shape (D-25).
 ///
 /// It is created with the catalog of the levels of one cell shape, already
 /// validated (D-125). A game has no undo (RN-HS-80) and no timer, so its
 /// session is the engine alone (D-33).
 final class HexaSortFactory<C extends Coord>
     implements VariantFamily<C, ColorStack, PlaceStack<C>, SortState<C>> {
-  /// The factory of the levels of [catalog], by id.
+  /// The factory of the levels of [catalog], by id, scored with the
+  /// configured [scoring] values (RNF-11, D-193).
   ///
   /// Throws an [ArgumentError] if a key is not the id of its level, so the
   /// progress is never kept under another id (RN-COM-74): a bad catalog
   /// fails where the factory is registered.
-  HexaSortFactory(Map<String, SortLevel<C>> catalog)
-    : _catalog = Map.unmodifiable(catalog) {
+  HexaSortFactory(Map<String, SortLevel<C>> catalog, SortScoringConfig scoring)
+    : _catalog = Map.unmodifiable(catalog),
+      _scoring = _createScoring(scoring) {
     for (final MapEntry(:key, :value) in catalog.entries) {
       if (key != value.id) {
         throw ArgumentError.value(key, 'catalog', 'is not the id of its level');
@@ -30,9 +33,18 @@ final class HexaSortFactory<C extends Coord>
 
   final Map<String, SortLevel<C>> _catalog;
 
-  /// The rules, drawing the stacks with [_stacksOf] (D-186).
+  final IScoringPolicy<SortState<C>, SortEvent<C>> _scoring;
+
+  /// The scoring of RN-HS-60 with the configured [values] (RNF-11, D-193).
+  /// Another policy is one line here (ARQ-02 §10).
+  static IScoringPolicy<SortState<C>, SortEvent<C>>
+  _createScoring<C extends Coord>(SortScoringConfig values) =>
+      SortScoring<C>(values);
+
+  /// The rules, drawing the stacks with [_stacksOf] (D-186) and scored by
+  /// [_scoring].
   @override
-  HexaSortRules<C> createRules() => HexaSortRules<C>(_stacksOf);
+  HexaSortRules<C> createRules() => HexaSortRules<C>(_stacksOf, _scoring);
 
   /// The strategy that draws the stacks of [level]: random, with its
   /// palette and its heights (RN-HS-21). The rules draw every next stack

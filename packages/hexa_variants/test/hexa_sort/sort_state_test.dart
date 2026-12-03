@@ -13,7 +13,7 @@ void main() {
   final grr = ColorStackMother.of('GRR');
 
   /// A state built with the constructor, to check what it rejects.
-  SortState<HexCoord> build({int goalsMet = 0, int score = 0}) {
+  SortState<HexCoord> build({int goalsMet = 0, int score = 0, int moves = 0}) {
     final level = SortLevelMother.level();
     return SortState(
       level: level,
@@ -22,6 +22,7 @@ void main() {
       random: Xorshift32(level.seed),
       goalsMet: goalsMet,
       score: score,
+      moves: moves,
     );
   }
 
@@ -82,6 +83,38 @@ void main() {
 
       // Assert
       expect(later, isNot(state));
+    });
+  });
+
+  group('RN-HS-61', () {
+    test('should_throw_when_the_moves_are_negative', () {
+      // Act
+      SortState<HexCoord> invalid() => build(moves: -1);
+
+      // Assert
+      expect(invalid, throwsArgumentError);
+    });
+
+    test('should_differ_when_another_stack_was_placed', () {
+      // Arrange
+      final state = SortStateMother.state(moves: 1);
+
+      // Act
+      final later = SortStateMother.state(moves: 2);
+
+      // Assert
+      expect(later, isNot(state));
+    });
+
+    test('should_keep_the_moves_when_another_field_changes', () {
+      // Arrange
+      final state = SortStateMother.state(moves: 3);
+
+      // Act
+      final copy = state.copyWith(score: 4);
+
+      // Assert
+      expect(copy.moves, 3);
     });
   });
 

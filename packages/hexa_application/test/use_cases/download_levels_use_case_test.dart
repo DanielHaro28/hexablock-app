@@ -131,6 +131,23 @@ void main() {
     );
   });
 
+  group('D-201', () {
+    test('should_stop_when_the_server_gives_back_the_same_cursor', () async {
+      // Arrange
+      final download = LevelDownloadTestApi()
+          .givenTheDeviceDownloaded(const [], cursor: 'c1')
+          .givenAFullPageAfter('c1', next: 'c1');
+
+      // Act
+      await download.whenTheLevelsAreDownloaded();
+
+      // Assert
+      download.thenTheServerWasAskedFor(1);
+      await download.thenTheNumberOfDownloadedLevelsIs(LevelPage.maxLevels);
+      await download.thenTheCursorIs('c1');
+    });
+  });
+
   group('RN-COM-72', () {
     test(
       'should_replace_the_level_when_the_server_raises_its_version',

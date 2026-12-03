@@ -13,8 +13,9 @@ import '../ports/level_validator.dart';
 /// It asks for the pages after the stored cursor (the first time, without
 /// one) and keeps each page with its next cursor in one step, so a
 /// download cut halfway goes on from there (ARQ-04 §5). It stops at the
-/// first page that is not full, or after [maxPages] pages: the rest comes
-/// in the next download (D-201).
+/// first page that is not full, at a page that gives back the cursor it
+/// was asked with (the server would answer the same again), or after
+/// [maxPages] pages: the rest comes in the next download (D-201).
 ///
 /// A level is skipped, and never kept, if the gateway rejected it, if it is
 /// of another game or cell shape (RN-COM-75), or if [ILevelValidator] says
@@ -67,8 +68,8 @@ final class DownloadLevelsUseCase
         cursor: page.nextCursor,
       );
       added.addAll(kept.keys);
+      if (page.isLast || page.nextCursor == cursor) break;
       cursor = page.nextCursor;
-      if (page.isLast) break;
     }
     return Right(LevelDownload(added: added.length, skipped: skipped));
   }

@@ -2,7 +2,9 @@ import 'package:hexa_application/hexa_application.dart';
 
 /// A server of levels in memory for the use case tests (D-56): it answers
 /// each cursor with the page it was given for it, or drops the connection
-/// after the cursors in [dropsAfter].
+/// after the cursors in [dropsAfter], and counts the pages it was asked
+/// for: the server is out of the app's hands, so how often the app calls
+/// it is part of what the app does (Khorikov, cap. 8).
 final class FakeLevelGateway implements ILevelGateway {
   /// A server with a page after each cursor of [pages] (`null`: the first
   /// page).
@@ -13,8 +15,13 @@ final class FakeLevelGateway implements ILevelGateway {
   /// The cursors after which the connection drops.
   final Set<String?> dropsAfter = {};
 
+  /// How many pages it was asked for.
+  int get requests => _requests;
+  var _requests = 0;
+
   @override
   Future<LevelPage> fetchPublished(GameKey game, {String? since}) async {
+    _requests++;
     if (dropsAfter.contains(since)) throw const NetworkException();
     return _pages[since] ?? (throw StateError('no page after $since'));
   }

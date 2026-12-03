@@ -27,6 +27,7 @@ final class LevelDownloadTestApi {
   Set<String> _invalid = const {};
 
   FakeLevelRepository? _repository;
+  FakeLevelGateway? _gateway;
   LevelDownload? _result;
   Object? _error;
 
@@ -105,7 +106,8 @@ final class LevelDownloadTestApi {
       downloaded: _downloaded,
       cursors: {if (_cursor case final cursor?) _game: cursor},
     );
-    final gateway = FakeLevelGateway(_pages)..dropsAfter.addAll(_dropsAfter);
+    final gateway = _gateway = FakeLevelGateway(_pages)
+      ..dropsAfter.addAll(_dropsAfter);
     final download = DownloadLevelsUseCase(
       gateway,
       repository,
@@ -143,6 +145,11 @@ final class LevelDownloadTestApi {
   /// The device keeps [cursor] for the next download (RN-COM-77).
   Future<void> thenTheCursorIs(String cursor) async {
     expect(await _repositoryRead.cursor(_game), cursor);
+  }
+
+  /// The device asked the server for [count] pages.
+  void thenTheServerWasAskedFor(int count) {
+    expect(_gateway?.requests, count);
   }
 
   /// The download added or updated [added] levels and skipped [skipped].

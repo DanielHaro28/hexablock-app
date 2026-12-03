@@ -1,0 +1,116 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_app/adapters/presentation/home/home_state.dart';
+import 'package:hexablock_app/config/game_catalog.dart';
+import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
+import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/screens/home/home_game.dart';
+import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
+import 'package:hexablock_app/frameworks/ui/screens/home/home_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The home view in a given state, as the player sees and touches it (D-176,
+/// ESTRATEGIA-PRUEBAS §5.1; NAV-01, DIS-11): the screen without its
+/// presenter, so each state of the cards can be shown on its own.
+///
+/// `given…` sets the language and what the cards say, `when…` shows the
+/// view or taps a card, and `then…` checks what the screen shows or what it
+/// asked to do. The view shows Hexa Lines first, so a card's footer is read
+/// from it.
+final class HomeViewDriver {
+  /// A driver of the home view on the screen of [_tester].
+  HomeViewDriver(this._tester);
+
+  final WidgetTester _tester;
+
+  static const _lines = 'hexa-lines';
+
+  Locale _locale = const Locale('es');
+  HomeState _state = const HomeLoading();
+  final _actions = <String>[];
+  bool _shown = false;
+
+  /// The device is set to the language [code].
+  HomeViewDriver givenTheDeviceLanguageIs(String code) {
+    _locale = Locale(code);
+    return this;
+  }
+
+  /// Hexa Lines keeps a record of [score].
+  HomeViewDriver givenARecordOf(int score) {
+    _state = HomeReady({_lines: HomeRecord(score)});
+    return this;
+  }
+
+  /// Hexa Lines has a saved game, as NAV-04 will show it.
+  HomeViewDriver givenASavedGame() {
+    _state = const HomeReady({_lines: HomeSavedGame()});
+    return this;
+  }
+
+  /// The view is on the display.
+  Future<void> whenItIsShown() => _show();
+
+  /// The player taps the card of Hexa Lines.
+  Future<void> whenThePlayerTapsTheCard() async {
+    await _show();
+    await _tester.tap(find.byKey(HomeKeys.card(_lines)));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player opens the menu of the card and chooses «New game».
+  Future<void> whenThePlayerChoosesANewGame() async {
+    await _show();
+    final card = find.byKey(HomeKeys.card(_lines));
+    Finder inCard(Key key) =>
+        find.descendant(of: card, matching: find.byKey(key));
+    await _tester.tap(inCard(ComponentKeys.menuButton));
+    await _tester.pumpAndSettle();
+    await _tester.tap(find.byKey(ComponentKeys.menuItem(0)));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The footer of Hexa Lines says [text].
+  void thenTheFooterSays(String text) {
+    final footer = find.descendant(
+      of: find.byKey(HomeKeys.card(_lines)),
+      matching: find.byKey(ComponentKeys.cardFooter),
+    );
+    expect(
+      find.descendant(of: footer, matching: find.text(text)),
+      findsOneWidget,
+    );
+  }
+
+  /// The view asked to do exactly [actions], in order.
+  void thenItAsked(List<String> actions) {
+    expect(_actions, actions);
+  }
+
+  Future<void> _show() async {
+    if (_shown) return;
+    _shown = true;
+    _tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(_tester.view.reset);
+    await _tester.pumpWidget(
+      MaterialApp(
+        theme: HexaTheme.crema(),
+        locale: _locale,
+        localizationsDelegates: HexaBlockApp.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: HomeView(
+          games: gameCatalog,
+          state: _state,
+          onSettings: () {},
+          onPlay: (HomeGame game) => _actions.add('new ${game.gameId}'),
+          onContinue: (HomeGame game) =>
+              _actions.add('continue ${game.gameId}'),
+        ),
+      ),
+    );
+    await _tester.pumpAndSettle();
+  }
+}

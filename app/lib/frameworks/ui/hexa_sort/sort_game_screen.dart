@@ -5,9 +5,10 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../l10n/app_localizations.dart';
-import '../../theme/app_colors.dart';
-import '../../theme/app_sizes.dart';
-import '../../theme/app_text_styles.dart';
+import '../../theme/hexa_colors.dart';
+import '../../theme/hexa_metrics.dart';
+import '../../theme/hexa_radii.dart';
+import '../../theme/hexa_typography.dart';
 import '../board/topology_layout.dart';
 import '../game/game_page.dart';
 import 'sort_cell_painter.dart';
@@ -37,7 +38,7 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
         .read<GameCubit<C, ColorStack, PlaceStack<C>, SortState<C>>>();
     return GamePage<C, ColorStack, PlaceStack<C>, SortState<C>>(
       titleOf: (texts) => texts.gameTitleHexaSort,
-      accent: AppColors.hexaSort,
+      accent: HexaColors.of(context).gameSort,
       layout: layout,
       cellPainter: const SortCellPainter(),
       onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
@@ -69,22 +70,22 @@ final class _Goals extends StatelessWidget {
     alignment: AlignmentDirectional.centerStart,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+        color: HexaColors.of(context).surface,
+        borderRadius: BorderRadius.circular(HexaRadii.of(context).chip),
         border: Border.all(
-          color: AppColors.hexaSort,
-          width: AppSizes.borderWidth,
+          color: HexaColors.of(context).gameSort,
+          width: HexaBorders.chip,
         ),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSizes.gapLarge,
-          vertical: AppSizes.gapSmall,
+          horizontal: HexaSpacing.s16,
+          vertical: HexaSpacing.s8,
         ),
         child: Text(
           AppLocalizations.of(context).goalsProgress(met, goals),
           key: SortKeys.goals,
-          style: AppTextStyles.body,
+          style: HexaTypography.bodyStrong,
         ),
       ),
     ),

@@ -69,4 +69,37 @@ void main() {
       preferences.thenAPersistenceErrorIsThrown();
     });
   });
+
+  group('RN-COM-111', () {
+    test('should_keep_the_audio_choices_when_the_app_opens_again', () async {
+      // Arrange
+      final preferences = SettingsRepositoryTestApi();
+
+      // Act
+      await preferences.whenTheSettingsAreSavedAndReadAgain(
+        SettingsMother.withAudio(soundEffectsOn: false),
+      );
+
+      // Assert
+      preferences.thenTheSettingsReadAre(
+        SettingsMother.withAudio(soundEffectsOn: false),
+      );
+    });
+
+    test(
+      'should_throw_a_persistence_error_when_a_switch_cannot_be_saved',
+      () async {
+        // Arrange
+        final preferences = SettingsRepositoryTestApi().givenThePlatformFails();
+
+        // Act
+        await preferences.whenTheSettingsAreSaved(
+          SettingsMother.withAudio(musicOn: false),
+        );
+
+        // Assert
+        preferences.thenAPersistenceErrorIsThrown();
+      },
+    );
+  });
 }

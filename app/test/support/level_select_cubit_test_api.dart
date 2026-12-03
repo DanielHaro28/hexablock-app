@@ -79,6 +79,17 @@ final class LevelSelectCubitTestApi {
     expect((_ready.completed, _ready.levels.length), (completed, total));
   }
 
+  /// Every level is completed only if [expected].
+  void thenEveryLevelIsCompleted({required bool expected}) {
+    expect(_ready.allCompleted, expected);
+  }
+
+  /// The level [opener] opens the level [id], or none does if it is `null`.
+  void thenTheLevelIsOpenedBy(String id, String? opener) {
+    final level = _ready.levels.firstWhere((summary) => summary.level.id == id);
+    expect(_ready.openerOf(level)?.level.id, opener);
+  }
+
   /// The screen says the levels could not be read from the device
   /// (RNF-35), with the text of a [PersistenceFailure].
   void thenTheLevelsCouldNotBeShown() {

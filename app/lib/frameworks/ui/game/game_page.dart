@@ -387,7 +387,8 @@ final class _GameOverNotice extends StatelessWidget {
 }
 
 /// The chosen level is no longer there: the button goes back to the level
-/// selection, under this screen in the stack (D-197).
+/// selection, under this screen in the stack (D-197). It does what
+/// `AppNavigator.back` does: a variant's module gets no navigator.
 final class _LevelNotAvailable extends StatelessWidget {
   const _LevelNotAvailable({super.key});
 

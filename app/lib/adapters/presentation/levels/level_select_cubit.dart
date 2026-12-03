@@ -37,6 +37,16 @@ final class LevelsShown extends LevelSelectState {
   /// How many levels the active profile completed.
   int get completed =>
       levels.where((level) => level.status == LevelStatus.completed).length;
+
+  /// Whether the active profile completed every level.
+  bool get allCompleted => completed == levels.length;
+
+  /// The level that opens [locked] when it is completed: the one before it
+  /// (RN-COM-73), or `null` if there is none.
+  LevelSummary? openerOf(LevelSummary locked) {
+    final index = levels.indexOf(locked);
+    return index > 0 ? levels[index - 1] : null;
+  }
 }
 
 /// The presenter of the level selection (ARQ-03 §4): it reads the levels

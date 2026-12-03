@@ -4,6 +4,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../theme/app_sizes.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
 import '../../components/hexa_abi.dart';
@@ -38,17 +39,13 @@ class LevelPath extends StatelessWidget {
   /// What tapping a level does, locked or not.
   final ValueChanged<LevelSummary> onTap;
 
-  /// From the center of a level to the center of the next one: 84 up, and
-  /// 80 to a side.
-  static const _step = Size(80, 84);
-
   /// The column of each level in turn: center, right, center, left.
   static const _columns = [0, 1, 0, -1];
 
   /// The center of the level at [index], from the bottom center of the path.
   static Offset _centerOf(int index) => Offset(
-    _columns[index % _columns.length] * _step.width,
-    HexaLevelBubble.size.height / 2 + index * _step.height,
+    _columns[index % _columns.length] * AppSizes.levelStep.width,
+    HexaLevelBubble.size.height / 2 + index * AppSizes.levelStep.height,
   );
 
   @override
@@ -81,8 +78,9 @@ class LevelPath extends StatelessWidget {
   Widget _path(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final size = Size(
-      HexaLevelBubble.size.width + 2 * _step.width,
-      HexaLevelBubble.size.height + (levels.length - 1) * _step.height,
+      HexaLevelBubble.size.width + 2 * AppSizes.levelStep.width,
+      HexaLevelBubble.size.height +
+          (levels.length - 1) * AppSizes.levelStep.height,
     );
     final centers = [
       for (var index = 0; index < levels.length; index++)
@@ -184,19 +182,19 @@ final class _DotsPainter extends CustomPainter {
   final List<Offset> centers;
   final Color color;
 
-  /// The radius of a dot, and from one dot to the next (`niveles-sort`).
-  static const _radius = 1.5;
-  static const double _gap = 9;
-
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()..color = color;
     for (var index = 1; index < centers.length; index++) {
       final from = centers[index - 1];
       final side = centers[index] - from;
-      final dots = side.distance ~/ _gap;
+      final dots = side.distance ~/ AppSizes.levelDotGap;
       for (var dot = 0; dot <= dots; dot++) {
-        canvas.drawCircle(from + side * (dot / dots), _radius, paint);
+        canvas.drawCircle(
+          from + side * (dot / dots),
+          AppSizes.levelDotRadius,
+          paint,
+        );
       }
     }
   }

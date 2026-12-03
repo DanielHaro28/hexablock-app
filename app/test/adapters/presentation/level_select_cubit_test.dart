@@ -89,6 +89,22 @@ void main() {
 
   group('RN-COM-73', () {
     test(
+      'should_say_the_level_before_opens_it_when_a_level_is_locked',
+      () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi().givenTheLevels(three);
+
+        // Act
+        await screen.whenTheLevelsAreShown();
+
+        // Assert
+        screen
+          ..thenTheLevelIsOpenedBy('lvl-003', 'lvl-002')
+          ..thenTheLevelIsOpenedBy('lvl-001', null);
+      },
+    );
+
+    test(
       'should_keep_the_level_to_play_when_the_player_taps_a_locked_one',
       () async {
         // Arrange
@@ -101,6 +117,27 @@ void main() {
         screen.thenTheLevelToPlayIs('lvl-001');
       },
     );
+  });
+
+  group('RF-02', () {
+    for (final (completed, expected) in [
+      ({'lvl-001', 'lvl-002'}, false),
+      ({'lvl-001', 'lvl-002', 'lvl-003'}, true),
+    ]) {
+      test('should_say_every_level_is_completed_$expected'
+          '_when_${completed.length}_of_three_are', () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi()
+            .givenTheLevels(three)
+            .givenTheActiveProfileCompleted(completed);
+
+        // Act
+        await screen.whenTheLevelsAreShown();
+
+        // Assert
+        screen.thenEveryLevelIsCompleted(expected: expected);
+      });
+    }
   });
 
   group('RNF-35', () {

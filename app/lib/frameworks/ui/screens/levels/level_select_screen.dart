@@ -155,8 +155,9 @@ final class _Levels extends StatefulWidget {
 }
 
 final class _LevelsState extends State<_Levels> {
-  /// The locked level whose notice is shown, or `null` for none.
-  LevelSummary? _lockedTapped;
+  /// The level that opens the locked one just tapped, which the notice
+  /// names, or `null` for no notice.
+  LevelSummary? _opener;
   Timer? _noticeEnd;
 
   @override
@@ -170,11 +171,11 @@ final class _LevelsState extends State<_Levels> {
     if (level.status == LevelStatus.locked) {
       _noticeEnd = Timer(
         AppMotion.notice,
-        () => setState(() => _lockedTapped = null),
+        () => setState(() => _opener = null),
       );
-      setState(() => _lockedTapped = level);
+      setState(() => _opener = widget.shown.openerOf(level));
     } else {
-      setState(() => _lockedTapped = null);
+      setState(() => _opener = null);
       widget.onSelect(level.level.id);
     }
   }
@@ -182,8 +183,7 @@ final class _LevelsState extends State<_Levels> {
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final LevelsShown(:levels, :completed) = widget.shown;
-    final allCompleted = completed == levels.length;
+    final LevelsShown(:levels, :completed, :allCompleted) = widget.shown;
     final color = widget.game.colorOf(HexaColors.of(context));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -222,7 +222,7 @@ final class _LevelsState extends State<_Levels> {
                 celebrating: allCompleted,
                 onTap: _tap,
               ),
-              if (_lockedTapped case final locked?)
+              if (_opener case final opener?)
                 Positioned(
                   left: HexaSpacing.s16,
                   right: HexaSpacing.s16,
@@ -237,11 +237,7 @@ final class _LevelsState extends State<_Levels> {
                           key: LevelSelectKeys.lockedNotice,
                           icon: HexaIconName.lock,
                           color: HexaColors.of(context).cellLocked,
-                          // The level before it opens it (RN-COM-73); the
-                          // first one is never locked.
-                          text: texts.levelsLockedNotice(
-                            levels[levels.indexOf(locked) - 1].level.order,
-                          ),
+                          text: texts.levelsLockedNotice(opener.level.order),
                         ),
                       ),
                     ),

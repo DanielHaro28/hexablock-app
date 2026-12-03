@@ -1506,6 +1506,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La primera explicación (boceto de código, ventajas y desventajas, cumplimiento de D-96, D-100, D-36 y RNF-03) no le bastó al usuario, que pidió que se explicaran de nuevo las dos; la segunda, con el problema contado desde el juego, una tabla de qué pasa en la defensa con cada opción y un ejemplo de semillas concretas, sí. El usuario eligió B en las dos, las opciones recomendadas |
 | Lecciones | Una explicación correcta pero escrita en términos de firmas y reglas cerradas no alcanza para decidir: sirvió más contar primero qué falla y cuándo (la pila siguiente en HS-02, la prueba común que se rompe) y comparar las opciones por su efecto en el cambio de regla de la defensa |
 
+### IA-161 · Respuesta al informe de revisión de la pila de Hexa Sort (#210 a #216): integrar `main`, IDs repetidos y el aviso de fin — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal: "tengo esas Observaciones.", con un informe de revisión de los siete PR adjunto (`revision_prs_hexablock_app.md`), y después "haz /ai-usage de esta sesión" |
+| Resultado | Issues #44 a #48, PR #210 a #216. Claude comprobó cada observación contra el repo antes de cambiar nada. **#210:** `main` integrado con la base real de la rama (10 conflictos en vez de los 18 que aparecían por el historial sin *squash*), la pantalla de Sort con el tema nuevo de NAV-01 y las entradas IA-149 e IA-150, ya usadas en `main`, como IA-159 e IA-160. **#211 a #216:** el *merge* hacia arriba, sin reescribir ramas, y la entrada de `AI_USAGE.md` de cada PR en su propia rama. **#214:** §11 de las reglas de Hexa Sort dice dónde va el evento de cada meta. **#215 y #216:** las dos decisiones de Sort que repetían D-191 y D-192 toman los dos IDs libres siguientes. **#215:** la prueba del caso borde de §12 (las metas se cumplen a mitad de la cascada). **#216:** el aviso de fin espera a que termine la animación, con su prueba; el PR pasa a borrador hasta que se integren #207 a #209. Se actualizaron los cuerpos de los siete PR |
+| Modificaciones del equipo | DanielHaro28 eligió entre las opciones que propuso Claude: integrar `main` ahora con *merge* (no con el *rebase* y el *force push* que pedía el informe, ni esperar a #207 a #209, que era su plan anterior); repartir las entradas de `AI_USAGE.md`, una por PR (antes había pedido dejarlas todas en #216); y que a la animación la espere solo el aviso de fin, no el puntaje ni las metas. ⚠️ completar: la revisión humana de las dos pruebas nuevas, la de §12 en #215 y la del aviso en #216 (D-59), y quién o qué herramienta hizo el informe |
+| Lecciones | (1) Un informe de revisión también se comprueba: pedía renumerar ocho entradas de este archivo y solo chocaban tres, y pedía solicitar revisiones que ya estaban solicitadas. (2) Los primeros reemplazos de Claude para resolver los conflictos fallaron sin avisar en varios archivos, porque la copia de trabajo usa CRLF; los repitió con un script que se detiene si no encuentra el texto. (3) Al repartir las entradas quedaron citas a IDs de PR posteriores, y `check_ids.py` las marcó. (4) `architecture-reviewer` dijo que los cuadros se recalculan en cada fotograma; al leer el código no es así, y no se cambió nada. (5) Los permisos rechazaron un comando que, además del commit, borraba una carpeta temporal y extraía una copia del repo de la API; Claude descartó esa parte y repitió solo el commit, y la comparación con la API la hizo el CI |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1613,6 +1624,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | `SortLevelBuilder` atrapaba `ArgumentError` y convertía un error de configuración en un nivel inválido (IA-139) | `architecture-reviewer` | El tablero vacío se comprueba sin atrapar nada y la forma desconocida lanza su error |
 | Las pruebas de los niveles leían las celdas con un lector más permisivo que el de la app, así que aceptaban `[1, 0, 5]` en hexágonos (IA-143) | `architecture-reviewer`, segunda pasada | Las pruebas usan la copia estricta del lector de las pruebas, y una prueba nueva lo comprueba |
 | Las pruebas de widget de Hexa Sort esperaban en tiempo real a que se leyeran los niveles, contra la regla de pruebas (IA-159) | `architecture-reviewer` | El *driver* lee los niveles incluidos antes de abrir la pantalla y los sirve desde memoria |
+| Dos decisiones de Hexa Sort (en #215 y #216) y dos entradas de `AI_USAGE.md` (en #210) tenían IDs que `main` ya usaba con otro significado (IA-161) | El informe de revisión que trajo el usuario, comprobado contra `main` | Renumeradas con los IDs libres siguientes en las ramas de la pila |
+| La pantalla de Hexa Sort decía «¡Nivel superado!» antes de que la cascada terminara de moverse (IA-161) | Claude lo había leído en el código al explicar la animación y el informe de revisión lo repitió | El aviso espera al final de la animación, con una prueba que antes fallaba (#216) |
 
 ### 4.3 Reflexión del equipo
 

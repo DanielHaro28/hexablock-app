@@ -116,6 +116,12 @@ package "Capa 1 · hexa_variants · hexa_sort" {
   class StackOffered<C extends Coord> {
     + stack: ColorStack
   }
+  class StackTransferred<C extends Coord> {
+    + origin: C
+    + destination: C
+    + color: TileColor
+    + count: int
+  }
   class SortState<C extends Coord> {
     + level: SortLevel<C>
     + board: Board<C, ColorStack>
@@ -123,6 +129,7 @@ package "Capa 1 · hexa_variants · hexa_sort" {
     + random: Xorshift32
     + goalsMet: int
     + score: int
+    + lastPlaced: C?
     + goals: int
     + seed: int
   }
@@ -134,6 +141,8 @@ package "Capa 1 · hexa_variants · hexa_sort" {
     + height: int
     + topColor: TileColor
     + topBlockSize: int
+    + withoutTopBlock: ColorStack?
+    + withBlockOnTop(color: TileColor, count: int): ColorStack
   }
   class TileColor {
     + name: String
@@ -237,6 +246,7 @@ RandomStackSource ..|> IPieceSource
 HexaSortRules ..> SortEvent : emite (RN-HS §11)
 StackPlaced --|> SortEvent
 StackOffered --|> SortEvent
+StackTransferred --|> SortEvent
 
 ' ===== Hexa Merge =====
 HexaMergeFactory ..|> VariantFamily : «bind» TCell = Tile, TMove = Slide, TState = MergeState

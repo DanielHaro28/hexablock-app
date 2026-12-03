@@ -60,6 +60,18 @@ final class ColorStack {
     return size;
   }
 
+  /// The stack left when the top block leaves it, or `null` if the top
+  /// block is the whole stack and the cell is left empty (RN-HS-40).
+  ColorStack? get withoutTopBlock {
+    final rest = tiles.sublist(0, height - topBlockSize);
+    return rest.isEmpty ? null : ColorStack(rest);
+  }
+
+  /// This stack with [count] tiles of [color] on top: the destination of a
+  /// transfer, with the tiles in their order (RN-HS-40).
+  ColorStack withBlockOnTop(TileColor color, int count) =>
+      ColorStack([...tiles, for (var i = 0; i < count; i++) color]);
+
   @override
   bool operator ==(Object other) {
     if (other is! ColorStack || other.tiles.length != tiles.length) {

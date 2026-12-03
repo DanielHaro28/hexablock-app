@@ -116,6 +116,9 @@ void main() {
 
       // Assert: 3 transferred tiles + 2 × 100.
       game
+        ..thenTheCellIsEmpty(center)
+        ..thenTheBoardHasTheStack(east, stack('B'))
+        ..thenTheBoardHasTheStack(west, stack('Y'))
         ..thenTheGoalsAre(met: 2, of: 1)
         ..thenTheScoreIs(203)
         ..thenTheLevelIsWon();

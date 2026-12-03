@@ -19,10 +19,13 @@ final class SettingsCubit extends Cubit<SettingsState> {
   final ICommandService<SettingsChange, Settings> _updateSettings;
 
   /// Reads what the player chose before. If the device cannot be read, the
-  /// app keeps following the language of the device.
+  /// app keeps following the language of the device and shows no failure:
+  /// the player did not try to change anything.
   Future<void> load() async {
     final result = await _getSettings.execute(());
-    if (!isClosed) emit(_after(result));
+    if (!isClosed && result is Right<AppFailure, Settings>) {
+      emit(_after(result));
+    }
   }
 
   /// The player chooses [language]; every text changes with the new state,

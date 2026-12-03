@@ -164,6 +164,23 @@ void main() {
       },
     );
 
+    testWidgets('should_show_no_save_failure_when_only_reading_fails', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheStorageFails();
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings
+        ..thenTheTitleIs('Ajustes')
+        ..thenNoSaveFailureIsShown();
+    });
+
     testWidgets('should_name_each_language_in_its_own_language', (
       tester,
     ) async {

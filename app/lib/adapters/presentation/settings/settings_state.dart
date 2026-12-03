@@ -8,8 +8,8 @@ final class SettingsState {
   /// What the player chose so far.
   final Settings settings;
 
-  /// Why the last read or change did not work, or `null`; its text comes
-  /// from the ARB files.
+  /// Why the last change did not work, or `null`; its text comes from the
+  /// ARB files.
   final AppFailure? failure;
 
   @override

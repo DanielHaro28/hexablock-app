@@ -31,7 +31,7 @@ void main() {
       // Assert
       settings
         ..thenTheScreenShows(SettingsMother.untouched())
-        ..thenAStorageFailureIsShown();
+        ..thenNoFailureIsShown();
     });
 
     test('should_show_the_new_language_when_it_is_chosen', () async {

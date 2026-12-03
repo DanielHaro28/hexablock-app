@@ -1,7 +1,7 @@
 import 'package:hexa_variants/hexa_variants.dart';
 
 /// Reads the scoring values of Hexa Sort from
-/// `assets/config/hexa-sort.json` (RNF-11, D-191): its `scoring` section,
+/// `assets/config/hexa-sort.json` (RNF-11, D-193): its `scoring` section,
 /// shared by every cell shape and every level (RN-HS-60; 1 and 100 in
 /// D-12).
 ///

@@ -255,7 +255,7 @@ SortLevel --> SortGeneration
 ColorStack --> TileColor
 HexaSortRules ..> PlaceStack
 HexaSortRules --> IScoringPolicy : usa (inyectada)
-HexaSortFactory ..> SortScoring : crea (RNF-11, D-191)
+HexaSortFactory ..> SortScoring : crea (RNF-11, D-193)
 SortScoring ..|> IScoringPolicy
 SortScoring --> SortScoringConfig
 HexaSortRules --> IPieceSource : usa (inyectada, D-186)

@@ -16,7 +16,7 @@ import 'sort_state.dart';
 final class HexaSortFactory<C extends Coord>
     implements VariantFamily<C, ColorStack, PlaceStack<C>, SortState<C>> {
   /// The factory of the levels of [catalog], by id, scored with the
-  /// configured [scoring] values (RNF-11, D-191).
+  /// configured [scoring] values (RNF-11, D-193).
   ///
   /// Throws an [ArgumentError] if a key is not the id of its level, so the
   /// progress is never kept under another id (RN-COM-74): a bad catalog
@@ -35,7 +35,7 @@ final class HexaSortFactory<C extends Coord>
 
   final IScoringPolicy<SortState<C>, SortEvent<C>> _scoring;
 
-  /// The scoring of RN-HS-60 with the configured [values] (RNF-11, D-191).
+  /// The scoring of RN-HS-60 with the configured [values] (RNF-11, D-193).
   /// Another policy is one line here (ARQ-02 §10).
   static IScoringPolicy<SortState<C>, SortEvent<C>>
   _createScoring<C extends Coord>(SortScoringConfig values) =>

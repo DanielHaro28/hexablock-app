@@ -29,7 +29,7 @@ final class HexaSortModule implements VariantModule {
   /// The `gameId` of Hexa Sort in the contract.
   static const id = 'hexa-sort';
 
-  /// The asset with the scoring values (RNF-11, D-191) and the default
+  /// The asset with the scoring values (RNF-11, D-193) and the default
   /// board per topology (RN-TOP-11).
   static const configAsset = 'assets/config/hexa-sort.json';
 

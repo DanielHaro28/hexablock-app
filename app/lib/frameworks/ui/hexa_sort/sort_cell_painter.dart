@@ -3,7 +3,8 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
-import '../../theme/app_text_styles.dart';
+import '../../theme/hexa_colors.dart';
+import '../../theme/hexa_typography.dart';
 import '../board/cell_painter.dart';
 
 /// Draws a Hexa Sort cell: empty, or a stack in the color of its top tile
@@ -17,8 +18,10 @@ final class SortCellPainter implements CellPainter<ColorStack> {
 
   @override
   void paintCell(Canvas canvas, Path outline, ColorStack? content) {
+    // TODO(NAV-01): read it from the theme once there is more than one.
+    const colors = HexaColors.crema;
     if (content == null) {
-      canvas.drawPath(outline, Paint()..color = AppColors.emptyCell);
+      canvas.drawPath(outline, Paint()..color = colors.cellEmpty);
       return;
     }
     canvas
@@ -31,13 +34,14 @@ final class SortCellPainter implements CellPainter<ColorStack> {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = AppSizes.stackStrokeWidth
-          ..color = AppColors.stackStroke,
+          ..color = colors.stackStroke,
       );
     final bounds = outline.getBounds();
     final height = TextPainter(
       text: TextSpan(
         text: '${content.height}',
-        style: AppTextStyles.stackHeight.copyWith(
+        style: HexaTypography.subtitle.copyWith(
+          color: colors.ink,
           fontSize: bounds.height * AppSizes.stackHeightShare,
         ),
       ),

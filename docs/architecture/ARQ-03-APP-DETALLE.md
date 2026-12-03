@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Decidido (19-11-2026)**: D-38 a D-43 (`docs/DECISIONES.md`); precisado el 26-11-2026 por D-160 a D-163, el 27-11-2026 por D-170 a D-173 y el 28-11-2026 por D-174 y D-175 |
+| Estado | **Decidido (19-11-2026)**: D-38 a D-43 (`docs/DECISIONES.md`); precisado el 26-11-2026 por D-160 a D-163, el 27-11-2026 por D-170 a D-173, el 28-11-2026 por D-174 y D-175 y el 30-11-2026 por D-167 y D-182 a D-184 |
 | Fecha | 2026-11-19 |
 | Repositorio | `hexablock-app` (`docs/architecture/ARQ-03-APP-DETALLE.md`) |
 | Parte de | `ARQ-01-APP-GENERAL.md` (dónde vive cada pieza) y `ARQ-02-MOTOR.md` (cómo es el motor por dentro) |
@@ -55,14 +55,14 @@ extension EitherOperations<L, R> on Either<L, R> {                     // D-170
 ```dart
 // hexa_application/lib/src/errors.dart
 sealed class AppException implements Exception { const AppException(); }
-final class NetworkException extends AppException { const NetworkException({this.timeout = false}); final bool timeout; }
+final class NetworkException extends AppException { const NetworkException({this.timeout = false, this.retryAfter}); final bool timeout; final Duration? retryAfter; } // retryAfter: only a 429 (D-182)
 final class SessionExpiredException extends AppException { const SessionExpiredException(); }
 final class ConflictException extends AppException { const ConflictException(this.code); final String code; }
 final class ValidationException extends AppException { const ValidationException(this.fields); final Map<String, String> fields; }
 final class PersistenceException extends AppException { const PersistenceException(); }
 
 sealed class AppFailure { const AppFailure(); }
-final class NetworkFailure extends AppFailure { const NetworkFailure(); }
+final class NetworkFailure extends AppFailure { const NetworkFailure({this.timeout = false, this.retryAfter}); final bool timeout; final Duration? retryAfter; bool get tooManyRequests => retryAfter != null; } // D-182 to D-184
 final class SessionFailure extends AppFailure { const SessionFailure({required this.expired}); final bool expired; }
 final class ConflictFailure extends AppFailure { const ConflictFailure(this.code); final String code; }
 final class ValidationFailure extends AppFailure { const ValidationFailure(this.fields); final Map<String, String> fields; }
@@ -73,15 +73,17 @@ final class UnexpectedFailure extends AppFailure { const UnexpectedFailure(); } 
 
 | Dónde nace | Excepción | `Left` que ve la pantalla | Qué muestra |
 |---|---|---|---|
-| Gateway: sin red o tiempo agotado | `NetworkException` | `NetworkFailure` (después de los reintentos) | "Sin conexión; se sincronizará después" |
+| Gateway: sin red | `NetworkException` | `NetworkFailure` (después de los reintentos) | "Sin conexión; se sincronizará después" |
+| Gateway: tiempo agotado | `NetworkException(timeout: true)` | `NetworkFailure(timeout: true)` (después de los reintentos; `Register` y `Login` no lo reintentan, D-184) | "Sin conexión; se sincronizará después" |
 | Gateway: 401 | `SessionExpiredException` | `SessionFailure(expired: true)` | Borra el token y pide iniciar sesión (SEC-MOB-04) |
 | Aspecto de sesión: no hay JWT | — | `SessionFailure(expired: false)` | "Inicia sesión para sincronizar" |
 | Aspecto de sesión: el JWT guardado venció (D-174) | — | `SessionFailure(expired: true)` | "Tu sesión expiró; inicia sesión para sincronizar" (RN-COM-87) |
 | Gateway: 409 (`email-taken`, D-03, o `display-name-taken`, RN-COM-109) | `ConflictException(code)` | `ConflictFailure` | Mensaje del formulario junto al campo |
 | Gateway: 400 con `errors` | `ValidationException` (por `pointer` y `code`) | `ValidationFailure` | Errores por campo |
-| Gateway: 429 | `NetworkException(retryAfter)` | `NetworkFailure` (si se agotan los reintentos) | El aspecto de reintentos espera lo que dice `Retry-After` |
+| Gateway: 429 | `NetworkException(retryAfter: …)`, con lo que dice `Retry-After` (`Duration.zero` si falta o no se lee, D-183) | `NetworkFailure(retryAfter: …)`, con `tooManyRequests`: si se agotan los reintentos o si `Retry-After` pide más de 5 s, que no se reintentan (D-182, D-183) | "Demasiados intentos; vuelve a intentarlo en un momento" (D-183) |
 | Repositorio: Drift falla | `PersistenceException` | `PersistenceFailure` | "No se pudo guardar"; el juego sigue (RNF-35) |
 | Caso de uso: una regla lo impide | — (lo devuelve, D-161) | `RuleFailure` | Mensaje de la regla (p. ej., RN-COM-113) |
+| `StartGame`: el nivel elegido ya no está (D-167) | — (lo devuelve) | `RuleFailure('level-not-found')` | "Este nivel ya no está disponible" y vuelve a la lista de niveles |
 | Cualquier otra excepción | (error de programación) | `UnexpectedFailure` | Mensaje genérico; nunca un *stack* |
 
 **Errores de la API (D-51).** La API responde Problem Details (RFC 9457). El gateway lee **solo `status` y `code`** (y `errors` en los 400, `Retry-After` en los 429): con eso elige la excepción de la tabla de arriba. El texto que ve el jugador sale siempre de los archivos de traducción de la app (ARB, es/en) según el `code`; **nunca** se muestran `title` ni `detail`, y la app no abre la URI de `type`. Un `code` que la app no conoce se trata como `UnexpectedFailure`.
@@ -94,7 +96,7 @@ Un **movimiento inválido no es un error**: el motor devuelve `RejectedMove` den
 
 | Caso de uso | Entrada → salida | Puertos | Requisitos |
 |---|---|---|---|
-| `StartGameUseCase<C, TCell, TMove, TState>` | `StartOptions` (continuar o nueva, con un `NewGameOptions` que lleva la semilla, D-124, y el `levelId` del nivel elegido en una variante por niveles, D-125) → `GameSession<C, TCell, TMove, TState>`, con `VariantFamily.createSession(newGame)` o `continueSession(saved)` (D-116). En una variante por niveles, el módulo lo crea en cada inicio con `LevelCatalogStartGame` (capa 4), que lee los niveles una vez y le da los mismos a la fábrica y a la comprobación del nivel (D-188) | `ISavedGameRepository`, `ILevelRepository` | RF-01, RF-64, RN-COM-34, 40 |
+| `StartGameUseCase<C, TCell, TMove, TState>` | `StartOptions` (continuar o nueva, con un `NewGameOptions` que lleva la semilla, D-124, y el `levelId` del nivel elegido en una variante por niveles, D-125) → `GameSession<C, TCell, TMove, TState>`, con `VariantFamily.createSession(newGame)` o `continueSession(saved)` (D-116). En una variante por niveles, antes de llamar a la fábrica busca el nivel en `ILevelRepository`: si ya no está, devuelve `Left(RuleFailure('level-not-found'))`, y el `ArgumentError` de la fábrica queda para los errores de programación (D-167). El módulo de esa variante lo crea en cada inicio con `LevelCatalogStartGame` (capa 4), que lee los niveles una vez y le da los mismos a la fábrica y a esa comprobación (D-188) | `ISavedGameRepository`, `ILevelRepository` | RF-01, RF-64, RN-COM-34, 40 |
 | `ApplyMoveUseCase<C, TCell, TMove, TState>` | `TMove` → `MoveResult<C, TState>` | `ISavedGameRepository` (guardado tras cada turno, D-37) | RF-10, RN-COM-20 a 25, 33 |
 | `CheckMoveUseCase<C, TCell, TMove, TState>` | `TMove` → `RejectionReason?` (`null` = se jugaría), con `GameEngine.check`: no cambia la partida ni guarda nada | — | RF-21, D-138 |
 | `UndoMoveUseCase<…>` / `RedoMoveUseCase<…>` | `()` → `TState` | `ISavedGameRepository` | RF-34, 53; RN-COM-60 a 63 |
@@ -109,7 +111,7 @@ Un **movimiento inválido no es un error**: el motor devuelve `RejectedMove` den
 | `LogoutUseCase` | `()` → `Profile` (vuelve el invitado) | `ISessionStore`, `IProfileRepository` | RN-COM-89 (D-06) |
 | `ImportGuestProgressUseCase` | `()` → `int` (variantes consolidadas) | `IProgressRepository`, `IProfileRepository`, `ISyncOutbox` | RN-COM-88 (D-05) |
 | `GetLeaderboardUseCase` | `LeaderboardQuery` (`GameKey`, nivel, página) → `LeaderboardPage` | `ILeaderboardGateway` | RF-74, RN-COM-100 a 106 |
-| `GetSettingsUseCase` / `UpdateSettingsUseCase` | `()` → `Settings` / `SettingsChange` → `Settings` | `ISettingsRepository`, `ISavedGameRepository` (figura bloqueada si hay partida, RN-COM-113) | RF-02 a 04, RF-09 |
+| `GetSettingsUseCase` / `UpdateSettingsUseCase` | `()` → `Settings` / `SettingsChange` → `Settings` | `ISettingsRepository`. Con NAV-08 suma `ISavedGameRepository` (figura bloqueada si hay partida, RN-COM-113); hasta entonces solo conoce el idioma (D-191) | RF-02 a 04, RF-09 |
 
 ```dart
 // hexa_application/lib/src/use_cases/apply_move_use_case.dart
@@ -163,6 +165,7 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
 | `ISessionStore` | `read() → Session?`, `write(Session)`, `clear()`. `Session(accessToken, expiresAt)`: el *gateway* calcula `expiresAt` con el `expiresIn` de la respuesta y `isValidAt(now)` la compara sin leer el JWT; `toString` deja afuera el token. `read()` nunca lanza: lo que no se puede leer es `null`; borra un valor que no se decodifica y no borra ante un fallo de la plataforma que puede pasar (D-174) | `SecureSessionStore` → `flutter_secure_storage` (llega con API-01) |
 | `ISettingsRepository` | `read() → Settings`, `write(Settings)` | `PrefsSettingsRepository` → `shared_preferences` |
 | `IClock` (extiende `IMonotonicClock` del dominio) | `now()` (en UTC), `nowMillis()` | `SystemClock` en `frameworks/platform/` (en pruebas, `FakeClock`) |
+| `IDelay` | `wait(Duration)`: la espera entre dos intentos de `RetryAspect`, para que las pruebas no esperen de verdad (D-162) | `SystemDelay` en `frameworks/platform/`, un `Future.delayed` (en pruebas, `FakeDelay`, que mueve el `FakeClock`) |
 | `IConnectivity` | `isOnline`, `changes` | `ConnectivityAdapter` → plugin de conectividad |
 | `ILogger` | `log(LogEntry)`. No lo usa ningún caso de uso, presentador ni *gateway* (RNF-10): en las capas 2 y 3, solo los aspectos y `LogMetrics`; en la capa 4, solo los manejadores de los errores de fuera de un caso de uso (D-163) y `DriftSavedGameRepository`, para los fallos de su cola que ningún caso de uso ve, solo con `error.runtimeType` (D-172) | `PlatformLogger` (capa 4, `frameworks/platform/`): consola de la plataforma; en *release*, solo advertencias y errores, sin datos (D-163) |
 | `IMetrics` | `record(String name, Duration elapsed)` (solo lo usan los aspectos, RNF-10) | `LogMetrics` (capa 3, `adapters/metrics/`): escribe cada medición en el registro (D-163) |
@@ -185,10 +188,10 @@ Cada aspecto implementa `ICommandService` y extiende `Aspect` (D-160): tiene el 
 
 | Aspecto | Patrón | Qué hace | A qué casos de uso |
 |---|---|---|---|
-| `LoggingAspect<TCommand, TResult>` | Decorator | Registra `<nombre> started` (debug), y después `<nombre> finished` (info) con `ms` o `<nombre> failed` (warning) con `ms`, el tipo de fallo y, en un conflicto o una regla, su código. Solo en modo desarrollo (`verbose`, SEC-MOB-05) agrega lo que dice un `CommandDescriber` (Strategy) sobre el comando y el resultado, **redactado** por `Redactor`: contraseñas, tokens y correos, por la clave o por la forma del valor, también anidados (SEC-WEB-06). `MoveDescriber` vuelca el tablero antes y después de cada movimiento (el ejemplo del enunciado §3.5) | Todos, menos `CheckMove`: se llama en cada paso de un arrastre (D-138) |
+| `LoggingAspect<TCommand, TResult>` | Decorator | Registra `<nombre> started` (debug), y después `<nombre> finished` (info) con `ms` o `<nombre> failed` (warning) con `ms`, el tipo de fallo y, en un conflicto o una regla, su código; en uno de red, si se agotó el tiempo (`timeout`) y, en un 429, la espera pedida (`retryAfterMs`). Solo en modo desarrollo (`verbose`, SEC-MOB-05) agrega lo que dice un `CommandDescriber` (Strategy) sobre el comando y el resultado, **redactado** por `Redactor`: contraseñas, tokens y correos, por la clave o por la forma del valor, también anidados (SEC-WEB-06). `MoveDescriber` vuelca el tablero antes y después de cada movimiento (el ejemplo del enunciado §3.5) | Todos, menos `CheckMove`: se llama en cada paso de un arrastre (D-138) |
 | `MetricsAspect<TCommand, TResult>` | Decorator | Mide cada intento con `IMonotonicClock` y lo entrega a `IMetrics`; si supera el presupuesto, lo registra como advertencia. Va por dentro del registro (D-173), así que no mide el volcado del tablero del modo desarrollo; aun así, en *debug* el JIT hace más lentos los tiempos, y RNF-31 se comprueba en *profile* o *release* | `ApplyMove` y `CheckMove` (16 ms, RNF-31), `StartGame`, `Undo` |
 | `ExceptionAspect<TCommand, TResult>` | Decorator | El más interno: convierte las excepciones en `Left` y deja pasar lo que devuelve el caso de uso (D-161). Registra un error inesperado con su tipo y su *stack*: es el único lugar que registra una excepción | Todos |
-| `RetryAspect<TCommand, TResult>` (T-09, D-162) | Decorator | Reintenta si recibe `Left(NetworkFailure())`, según una `RetryPolicy` (Strategy): 2 reintentos, con espera de 0,5 s y 1 s | Solo los que usan red: `SyncProgress`, `DownloadLevels`, `GetLeaderboard`, `Register`, `Login` |
+| `RetryAspect<TCommand, TResult>` (T-09, D-162, D-182 a D-184) | Decorator | Después de cada intento que termina en `Left`, pregunta a su `RetryPolicy` (Strategy) cuánto esperar: espera con `IDelay` y vuelve a ejecutar, o devuelve el `Left`. Registra cada reintento como `<nombre> retrying` (debug, con `attempt` y `waitMs`). `NetworkRetryPolicy` solo reintenta un `NetworkFailure`: 2 reintentos, con espera de 0,5 s y 1 s; en un 429 espera lo que pide `Retry-After`, y como mínimo la espera de siempre (D-182), salvo que pida más de 5 s: entonces no reintenta y la pantalla dice que hubo demasiados intentos (D-183); con dos 429 seguidos la espera total puede llegar a unos 10 s, y se acepta. `NetworkRetryPolicy.connectionOnly` no reintenta un tiempo agotado, que pudo llegar al servidor (D-184) | Solo los que usan red: `SyncProgress`, `DownloadLevels` y `GetLeaderboard` con `NetworkRetryPolicy`; `Register` y `Login` con `NetworkRetryPolicy.connectionOnly` (D-184) |
 | `SessionAspect<TCommand, TResult>` (T-10, D-162, D-174, D-175) | Proxy de protección | Antes de ejecutar, lee la `Session` de `ISessionStore` y la compara con `IClock.now()`, **en el dispositivo** y sin red. Sin sesión devuelve `Left(SessionFailure(expired: false))`; con una vencida, `Left(SessionFailure(expired: true))`. En los dos casos no llama al caso de uso ni borra el token, y registra `<nombre> skipped` (advertencia, con `failure: session` y `expired`, sin el token), porque va por fuera del registro | Solo `SyncProgress` e `ImportGuestProgress`. **Nunca** jugar, guardar progreso ni guardar la partida (RN-COM-81, 82, 85) |
 
 La caché del ranking (un Proxy de caché sobre `GetLeaderboard`) queda como opcional (*Could*).
@@ -222,12 +225,12 @@ final class LoggingAspect<TCommand, TResult> extends Aspect<TCommand, TResult> {
 De afuera hacia adentro: **sesión → reintentos → registro → métricas → excepciones → caso de uso**.
 
 - La sesión va primero: sin cuenta no tiene sentido reintentar. Por eso registra ella misma lo que rechaza (D-175).
-- Las métricas van dentro de los reintentos: miden un intento, no la suma de todos.
+- Las métricas van dentro de los reintentos: miden un intento, no la suma de todos ni la espera entre ellos.
 - El registro va dentro de los reintentos: anota cada intento con sus datos.
 - Las métricas van dentro del registro (D-173): miden el caso de uso y no lo que tarda el registro en describir y redactar en modo desarrollo (`MoveDescriber` vuelca el tablero dos veces), que con el orden anterior se sumaba al presupuesto de 16 ms y daba avisos falsos. El registro sigue anotando su propio `ms`, desde que terminó de describir el comando: sale para todo caso de uso registrado, e `IMetrics` solo para los medidos.
 - Las excepciones van pegadas al caso de uso: los demás aspectos solo ven un `Either` y ninguno necesita `try`.
 
-`AspectChain` (en `hexa_application`, porque solo usa puertos) arma la cadena. El *composition root* la usa en una línea por caso de uso: elige **qué** aspectos lleva cada uno (matriz de §5.3), y el orden no se elige. La sesión llegó con T-10: `AspectChain` recibe un `ISessionStore` opcional (hasta que API-01 traiga `SecureSessionStore`) y `wrap(requiresSession: true)` sin uno lanza `ArgumentError` (D-174). Los reintentos se agregan aquí con T-09 (D-162):
+`AspectChain` (en `hexa_application`, porque solo usa puertos) arma la cadena. El *composition root* la usa en una línea por caso de uso: elige **qué** aspectos lleva cada uno (matriz de §5.3), y el orden no se elige. La sesión llegó con T-10: `AspectChain` recibe un `ISessionStore` opcional (hasta que API-01 traiga `SecureSessionStore`) y `wrap(requiresSession: true)` sin uno lanza `ArgumentError` (D-174). Los reintentos llegaron con T-09 (D-162): `AspectChain` recibe el `IDelay` (en la app, `SystemDelay`) y `wrap(retry:)` la política de cada caso de uso con red:
 
 ```dart
 // hexa_application/lib/src/aspects/aspect_chain.dart (abridged)
@@ -238,6 +241,7 @@ ICommandService<TCommand, TResult> wrap<TCommand, TResult>(
   bool measured = false,
   Duration? budget,         // AspectChain.frameBudget = 16 ms (RNF-31)
   bool requiresSession = false, // SyncProgress, ImportGuestProgress (D-40)
+  RetryPolicy? retry,       // only the use cases that use the network (D-162)
   CommandDescriber<TCommand, TResult>? describe,
 }) {
   final sessions = _sessions;
@@ -245,6 +249,7 @@ ICommandService<TCommand, TResult> wrap<TCommand, TResult>(
   ICommandService<TCommand, TResult> wrapped = ExceptionAspect(service, _logger, name: name);
   if (measured || budget != null) wrapped = MetricsAspect(wrapped, _metrics, _clock, _logger, name: name, budget: budget);
   if (logged) wrapped = LoggingAspect(wrapped, _logger, _clock, name: name, describe: describe, verbose: verbose);
+  if (retry != null) wrapped = RetryAspect(wrapped, retry, _delay, _logger, name: name);
   if (sessions != null && requiresSession) wrapped = SessionAspect(wrapped, sessions, _clock, _logger, name: name);
   return wrapped;
 }
@@ -264,7 +269,8 @@ applyMoveFor: (session) => _chain.wrap(ApplyMoveUseCase(session, savedGames, key
 | `SaveProgress`, `Logout`, `UpdateSettings` | Escribe | — | ✓ | — | — | ✓ |
 | `GetProgress`, `LoadLevels`, `GetSettings` | Lee | — | ✓ | — | — | ✓ |
 | `SyncProgress`, `ImportGuestProgress` | Escribe | ✓ | ✓ | `SyncProgress` | — | ✓ |
-| `DownloadLevels`, `Register`, `Login` | Escribe | — | ✓ | ✓ | — | ✓ (redactado) |
+| `DownloadLevels` | Escribe | — | ✓ | ✓ | — | ✓ (redactado) |
+| `Register`, `Login` | Escribe | — | ✓ | ✓ (sin reintentar un tiempo agotado, D-184) | — | ✓ (redactado) |
 | `GetLeaderboard` | Lee | — | ✓ | ✓ | — | ✓ (redactado) |
 
 «Escribe» es cambiar el estado, en el dispositivo, en el servidor o en la partida que está en memoria; «lee» no cambia nada (CQS, §1).
@@ -335,4 +341,4 @@ El general muestra las 4 capas y las interfaces por las que se comunican; los de
 
 ## 10. Decisiones de este documento
 
-D-38 a D-41 y D-43, en `docs/DECISIONES.md` (D-67); D-160 (`ICommandService` y `Either`), D-161 (los adaptadores lanzan, los casos de uso devuelven, y las excepciones son el aspecto más interno), D-162 (alcance de TEC-03), D-163 (destino del registro), D-170 (`Either` es una mónada), D-171 (`runEither` deshace la unidad ante un `Left`), D-172 (los fallos de la cola de la partida guardada), D-173 (las métricas van dentro del registro), D-174 (cómo el aspecto de sesión comprueba la vigencia) y D-175 (el aspecto de sesión registra lo que rechaza); D-164 (los errores de producción no se envían a ningún servicio). Abierta: D-167 (qué recibe el jugador si su nivel ya no está al empezar, `PENDIENTES.md`).
+D-38 a D-41 y D-43, en `docs/DECISIONES.md` (D-67); D-160 (`ICommandService` y `Either`), D-161 (los adaptadores lanzan, los casos de uso devuelven, y las excepciones son el aspecto más interno), D-162 (alcance de TEC-03), D-163 (destino del registro), D-170 (`Either` es una mónada), D-171 (`runEither` deshace la unidad ante un `Left`), D-172 (los fallos de la cola de la partida guardada), D-173 (las métricas van dentro del registro), D-174 (cómo el aspecto de sesión comprueba la vigencia), D-175 (el aspecto de sesión registra lo que rechaza), D-182 (el `Retry-After` llega en el `NetworkFailure`), D-183 (el tope de espera de un 429 y el error de demasiados intentos) y D-184 (`Register` y `Login` no reintentan un tiempo agotado); D-164 (los errores de producción no se envían a ningún servicio); D-167 (si el nivel elegido ya no está al empezar, `StartGameUseCase` devuelve un `RuleFailure`).

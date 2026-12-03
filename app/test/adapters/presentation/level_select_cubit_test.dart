@@ -115,4 +115,88 @@ void main() {
       screen.thenTheLevelsCouldNotBeShown();
     });
   });
+
+  group('LVL-01', () {
+    test('should_show_the_new_levels_when_the_server_published_them', () async {
+      // Arrange
+      final screen = LevelSelectCubitTestApi()
+          .givenTheLevels([three[0]])
+          .givenTheServerPublishes([three[1], three[2]]);
+
+      // Act
+      await screen.whenTheLevelsAreShown();
+
+      // Assert
+      screen.thenTheScreenShowsTheLevels(['lvl-001', 'lvl-002', 'lvl-003']);
+    });
+
+    test(
+      'should_show_the_levels_on_the_device_before_the_download_ends',
+      () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi()
+            .givenTheLevels([three[0]])
+            .givenTheDeviceDownloaded([three[1]])
+            .givenTheServerPublishes([three[2]]);
+
+        // Act
+        await screen.whenTheLevelsAreShown();
+
+        // Assert
+        screen.thenTheScreenFirstShowed(['lvl-001', 'lvl-002']);
+      },
+    );
+
+    test('should_show_the_bundled_and_downloaded_levels_when_there_is_no_'
+        'connection', () async {
+      // Arrange
+      final screen = LevelSelectCubitTestApi()
+          .givenTheLevels([three[0]])
+          .givenTheDeviceDownloaded([three[1]])
+          .givenTheServerPublishes([three[2]])
+          .givenThereIsNoConnection();
+
+      // Act
+      await screen.whenTheLevelsAreShown();
+
+      // Assert
+      screen.thenTheScreenShowsTheLevels(['lvl-001', 'lvl-002']);
+    });
+
+    test(
+      'should_keep_the_level_the_player_chose_when_new_levels_arrive',
+      () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi()
+            .givenTheLevels([three[0], three[1]])
+            .givenTheActiveProfileCompleted({'lvl-001'})
+            .givenTheServerPublishes([three[2]]);
+
+        // Act
+        await screen.whenThePlayerSelectsDuringTheDownload('lvl-001');
+
+        // Assert
+        screen
+          ..thenTheScreenShowsTheLevels(['lvl-001', 'lvl-002', 'lvl-003'])
+          ..thenTheLevelToPlayIs('lvl-001');
+      },
+    );
+
+    test(
+      'should_offer_the_new_level_when_every_level_before_was_completed',
+      () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi()
+            .givenTheLevels([three[0], three[1]])
+            .givenTheActiveProfileCompleted({'lvl-001', 'lvl-002'})
+            .givenTheServerPublishes([three[2]]);
+
+        // Act
+        await screen.whenTheLevelsAreShown();
+
+        // Assert
+        screen.thenTheLevelToPlayIs('lvl-003');
+      },
+    );
+  });
 }

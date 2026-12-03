@@ -40,7 +40,15 @@ final class LevelsShown extends LevelSelectState {
 }
 
 /// The presenter of the level selection (ARQ-03 §4): it reads the levels
-/// with `LoadLevelsUseCase` and keeps which one the play button opens.
+/// with `LoadLevelsUseCase`, downloads the new ones with
+/// `DownloadLevelsUseCase` and keeps which one the play button opens.
+///
+/// It shows the bundled and the downloaded levels at once and then
+/// downloads: if the download added a level, it reads the levels again and
+/// shows them with it (LVL-01, RN-COM-72, D-206). Without connection the
+/// download fails and the levels it already shows stay, with no message:
+/// the player keeps playing the bundled and the downloaded levels, and the
+/// aspects log the failure (D-161, D-204).
 ///
 /// It applies no rule: the status of each level comes from the use case
 /// (RN-COM-73). The level to play starts as the first one not completed
@@ -49,35 +57,65 @@ final class LevelsShown extends LevelSelectState {
 /// `niveles-sort`, D-66); the player can choose any level that is not
 /// locked.
 final class LevelSelectCubit extends Cubit<LevelSelectState> {
-  /// The presenter of the levels of the game, read with its load use case.
-  LevelSelectCubit({required this._game, required this._loadLevels})
-    : super(const LevelsLoading());
+  /// The presenter of the levels of the game, read with its load use case
+  /// and, if it has one, refreshed with its download use case.
+  LevelSelectCubit({
+    required this._game,
+    required this._loadLevels,
+    this._downloadLevels,
+  }) : super(const LevelsLoading());
 
   final GameKey _game;
   final ICommandService<GameKey, List<LevelSummary>> _loadLevels;
+  final ICommandService<GameKey, LevelDownload>? _downloadLevels;
 
-  /// Reads the levels and shows them.
+  /// The level the player chose, if any.
+  String? _chosen;
+
+  /// Reads the levels and shows them; then downloads the new ones and, if
+  /// there are any, shows them too.
   Future<void> load() async {
     emit(const LevelsLoading());
-    final result = await _loadLevels.execute(_game);
-    if (isClosed) return;
-    emit(switch (result) {
-      Left(:final value) => LevelsNotShown(value),
-      Right(:final value) => LevelsShown(value, _firstToPlay(value)),
-    });
+    await _show();
+    final download = _downloadLevels;
+    if (download == null || isClosed) return;
+    if (await download.execute(_game) case Right(:final value)
+        when value.added > 0 && !isClosed) {
+      await _show();
+    }
   }
 
   /// Makes the level [levelId] the one to play, unless it is locked.
   void select(String levelId) {
     if (state case LevelsShown(:final levels)) {
-      for (final summary in levels) {
-        if (summary.level.id == levelId &&
-            summary.status != LevelStatus.locked) {
-          emit(LevelsShown(levels, summary));
-          return;
-        }
+      if (_playable(levels, levelId) case final summary?) {
+        _chosen = levelId;
+        emit(LevelsShown(levels, summary));
       }
     }
+  }
+
+  /// Reads the levels and shows them. The level the player chose stays
+  /// the one to play while it is still there and can be played.
+  Future<void> _show() async {
+    final result = await _loadLevels.execute(_game);
+    if (isClosed) return;
+    emit(switch (result) {
+      Left(:final value) => LevelsNotShown(value),
+      Right(:final value) => LevelsShown(
+        value,
+        _playable(value, _chosen) ?? _firstToPlay(value),
+      ),
+    });
+  }
+
+  static LevelSummary? _playable(List<LevelSummary> levels, String? id) {
+    for (final summary in levels) {
+      if (summary.level.id == id && summary.status != LevelStatus.locked) {
+        return summary;
+      }
+    }
+    return null;
   }
 
   static LevelSummary? _firstToPlay(List<LevelSummary> levels) {

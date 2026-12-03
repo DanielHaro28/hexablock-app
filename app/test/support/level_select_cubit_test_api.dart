@@ -10,21 +10,50 @@ import 'package:hexablock_app/adapters/presentation/levels/level_select_cubit.da
 /// up, and returns this API so the calls chain; a single `when…` does what
 /// the screen does (show the levels, select one); and `then…` checks the
 /// last state the screen shows. This class builds the presenter, the real
-/// `LoadLevelsUseCase` with its doubles (D-56) and the exception aspect, as
-/// the composition root does, so a constructor that changes is fixed here
-/// and in no test (Martin, cap. 28, p. 252).
+/// `LoadLevelsUseCase` and `DownloadLevelsUseCase` with their doubles
+/// (D-56) and the exception aspect, as the composition root does, so a
+/// constructor that changes is fixed here and in no test (Martin, cap. 28,
+/// p. 252). The server publishes nothing new unless a `given…` says so.
 final class LevelSelectCubitTestApi {
   static const _game = GameKey(LevelMother.gameId, LevelMother.topology);
 
   List<LevelDefinition> _levels = const [];
+  List<LevelDefinition> _downloaded = const [];
+  List<LevelDefinition> _published = const [];
   final _saved = <(ProfileId, GameKey), VariantProgress>{};
   bool _readingFails = false;
+  bool _offline = false;
 
   LevelSelectCubit? _cubit;
+  FakeLevelGateway? _gateway;
+  final _shown = <List<String>>[];
 
   /// The game has [levels].
   LevelSelectCubitTestApi givenTheLevels(List<LevelDefinition> levels) {
     _levels = levels;
+    return this;
+  }
+
+  /// The device downloaded [levels] before (LVL-01).
+  LevelSelectCubitTestApi givenTheDeviceDownloaded(
+    List<LevelDefinition> levels,
+  ) {
+    _downloaded = levels;
+    return this;
+  }
+
+  /// The server publishes [levels] that the device has not downloaded yet
+  /// (RN-COM-77).
+  LevelSelectCubitTestApi givenTheServerPublishes(
+    List<LevelDefinition> levels,
+  ) {
+    _published = levels;
+    return this;
+  }
+
+  /// The device has no connection: the download fails (LVL-01).
+  LevelSelectCubitTestApi givenThereIsNoConnection() {
+    _offline = true;
     return this;
   }
 
@@ -45,6 +74,18 @@ final class LevelSelectCubitTestApi {
   /// The screen opens and shows the levels (RF-02).
   Future<void> whenTheLevelsAreShown() => _build();
 
+  /// The screen opens, and the player taps the level [id] while the new
+  /// levels are being downloaded.
+  Future<void> whenThePlayerSelectsDuringTheDownload(String id) async {
+    final cubit = _create();
+    _gateway?.hold();
+    final loading = cubit.load();
+    await cubit.stream.firstWhere((state) => state is LevelsShown);
+    cubit.select(id);
+    _gateway?.release();
+    await loading;
+  }
+
   /// The player taps the level [id].
   Future<void> whenThePlayerSelects(String id) async {
     final cubit = await _build();
@@ -62,6 +103,13 @@ final class LevelSelectCubitTestApi {
       _ready.levels.firstWhere((summary) => summary.level.id == id).status,
       status,
     );
+  }
+
+  /// Before the download ended, the screen already showed the levels
+  /// [ids], in this order (D-206).
+  void thenTheScreenFirstShowed(List<String> ids) {
+    expect(_shown, isNotEmpty, reason: 'the levels were never shown');
+    expect(_shown.first, ids);
   }
 
   /// The level to play is [id] ("Play level N").
@@ -98,8 +146,21 @@ final class LevelSelectCubitTestApi {
   };
 
   Future<LevelSelectCubit> _build() async {
-    final repository = FakeLevelRepository(bundled: _levels)
-      ..fails = _readingFails;
+    final cubit = _create();
+    await cubit.load();
+    return cubit;
+  }
+
+  LevelSelectCubit _create() {
+    final repository = FakeLevelRepository(
+      bundled: _levels,
+      downloaded: _downloaded,
+    )..fails = _readingFails;
+    final gateway = _gateway = FakeLevelGateway({
+      null: LevelPage(levels: _published, nextCursor: 'c1'),
+    });
+    if (_offline) gateway.dropsAfter.add(null);
+    final logger = FakeLogger();
     final cubit = LevelSelectCubit(
       game: _game,
       loadLevels: ExceptionAspect(
@@ -108,13 +169,25 @@ final class LevelSelectCubitTestApi {
           FakeProgressRepository(_saved),
           FakeProfileRepository(),
         ),
-        FakeLogger(),
+        logger,
         name: 'level-select-test',
       ),
+      downloadLevels: ExceptionAspect(
+        DownloadLevelsUseCase(gateway, repository, const FakeLevelValidator()),
+        logger,
+        name: 'level-download-test',
+      ),
     );
-    addTearDown(cubit.close);
+    final shown = cubit.stream.listen((state) {
+      if (state case LevelsShown(:final levels)) {
+        _shown.add([for (final summary in levels) summary.level.id]);
+      }
+    });
+    addTearDown(() async {
+      await shown.cancel();
+      await cubit.close();
+    });
     _cubit = cubit;
-    await cubit.load();
     return cubit;
   }
 }

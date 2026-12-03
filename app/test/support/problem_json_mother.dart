@@ -1,0 +1,42 @@
+import 'dart:convert';
+import 'dart:io';
+
+/// Problem Details as the API writes them (RFC 9457, D-51), built in one
+/// place (D-176; Khorikov, p. 45): the examples of `docs/contracts/examples/`
+/// (D-23) and versions of them that do not follow the contract.
+///
+/// Each method gives a new map, so a test can change it without touching
+/// another one. The files are read from the folder the tests run in, `app/`.
+abstract final class ProblemJsonMother {
+  static const _examples = '../docs/contracts/examples';
+
+  /// 400 `validation-failed`: `/displayName` and `/password` are
+  /// `too-short`.
+  static Map<String, Object?> validationFailed() =>
+      _read('$_examples/validation-failed.problem.json');
+
+  /// [validationFailed] with one more entry in `errors`, [error].
+  static Map<String, Object?> validationFailedWith(Object? error) {
+    final json = validationFailed();
+    json['errors'] = [...json['errors']! as List<Object?>, error];
+    return json;
+  }
+
+  /// 409 `display-name-taken`.
+  static Map<String, Object?> displayNameTaken() =>
+      _read('$_examples/display-name-taken.problem.json');
+
+  /// [displayNameTaken] without its `code`.
+  static Map<String, Object?> displayNameTakenWithoutCode() =>
+      displayNameTaken()..remove('code');
+
+  /// 429 `too-many-requests`.
+  static Map<String, Object?> tooManyRequests() =>
+      _read('$_examples/too-many-requests.problem.json');
+
+  static Map<String, Object?> _read(String path) =>
+      switch (jsonDecode(File(path).readAsStringSync())) {
+        final Map<String, Object?> json => Map.of(json),
+        _ => throw StateError('expected a JSON object'),
+      };
+}

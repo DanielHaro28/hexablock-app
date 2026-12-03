@@ -1,0 +1,361 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/api_client_test_api.dart';
+import '../../support/problem_json_mother.dart';
+
+/// `DioApiClient` wraps dio (ADR-001, D-203): it only speaks HTTPS to the
+/// base URL, with time and size limits, and turns every error into the
+/// `AppException` of ARQ-03 §2 (D-204).
+void main() {
+  group('D-203', () {
+    test('should_give_the_json_when_the_server_answers_200', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(200, {
+        'levels': <Object?>[],
+        'nextCursor': 'c1',
+      });
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenTheJsonIs({'levels': <Object?>[], 'nextCursor': 'c1'});
+    });
+
+    test('should_ask_the_base_url_for_the_path_when_getting', () async {
+      // Arrange
+      final api = ApiClientTestApi()
+          .givenTheApiAt('https://hexablock-api.example')
+          .givenTheServerAnswers(200, <String, Object?>{});
+
+      // Act
+      await api.whenGetting(
+        '/v1/levels',
+        query: {'gameId': 'hexa-sort', 'topology': 'hex'},
+      );
+
+      // Assert
+      api.thenTheRequestWentTo(
+        'https://hexablock-api.example/v1/levels?gameId=hexa-sort&topology=hex',
+      );
+    });
+
+    test(
+      'should_give_up_before_the_end_when_the_answer_passes_2_mib',
+      () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheServerSends(5);
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert
+        api.thenItGaveUpBeforeTheEnd();
+      },
+    );
+
+    test('should_give_up_before_the_end_when_it_declares_over_2_mib', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerSends(3, declared: true);
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItGaveUpBeforeTheEnd();
+    });
+  });
+
+  group('SEC-MOB-03', () {
+    test('should_refuse_the_client_when_the_base_url_is_not_https', () async {
+      // Arrange
+      final api = ApiClientTestApi()
+          .givenTheApiAt('http://hexablock-api.example')
+          .givenTheServerAnswers(200, <String, Object?>{});
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItIsRefused();
+    });
+
+    test('should_refuse_the_client_when_the_base_url_carries_a_user', () async {
+      // Arrange
+      final api = ApiClientTestApi()
+          .givenTheApiAt('https://user@hexablock-api.example')
+          .givenTheServerAnswers(200, <String, Object?>{});
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItIsRefused();
+    });
+
+    for (final path in [
+      'https://other.example/v1/levels',
+      '//other.example/v1/levels',
+      'v1/levels',
+      '/v1/levels?limit=1',
+    ]) {
+      test('should_send_nothing_when_the_path_is_$path', () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheServerAnswers(
+          200,
+          <String, Object?>{},
+        );
+
+        // Act
+        await api.whenGetting(path);
+
+        // Assert
+        api
+          ..thenItIsRefused()
+          ..thenNothingWasSent();
+      });
+    }
+
+    test(
+      'should_fail_with_a_network_exception_when_the_server_redirects',
+      () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheServerAnswers(
+          302,
+          null,
+          headers: {'location': 'http://hexablock-api.example/v1/levels'},
+        );
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert
+        api.thenItFailsWithANetworkException();
+      },
+    );
+  });
+
+  group('D-204', () {
+    for (final status in [403, 404, 500, 503]) {
+      test(
+        'should_fail_with_a_network_exception_when_the_server_answers_$status',
+        () async {
+          // Arrange
+          final api = ApiClientTestApi().givenTheServerAnswers(status, null);
+
+          // Act
+          await api.whenGetting('/v1/levels');
+
+          // Assert
+          api.thenItFailsWithANetworkException();
+        },
+      );
+    }
+
+    test(
+      'should_fail_with_a_network_exception_when_the_answer_is_not_json',
+      () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheServerAnswersText(200, '{"le');
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert
+        api.thenItFailsWithANetworkException();
+      },
+    );
+
+    test(
+      'should_fail_with_a_network_exception_when_there_is_no_connection',
+      () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheRequestFails(
+          DioExceptionType.connectionError,
+        );
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert
+        api.thenItFailsWithANetworkException();
+      },
+    );
+
+    test(
+      'should_fail_with_a_network_exception_when_the_certificate_is_bad',
+      () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheRequestFails(
+          DioExceptionType.badCertificate,
+        );
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert
+        api.thenItFailsWithANetworkException();
+      },
+    );
+
+    test(
+      'should_fail_with_a_network_exception_when_a_conflict_has_no_code',
+      () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheServerAnswers(
+          409,
+          ProblemJsonMother.displayNameTakenWithoutCode(),
+        );
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert
+        api.thenItFailsWithANetworkException();
+      },
+    );
+  });
+
+  group('D-184', () {
+    for (final failure in [
+      DioExceptionType.connectionTimeout,
+      DioExceptionType.sendTimeout,
+      DioExceptionType.receiveTimeout,
+    ]) {
+      test(
+        'should_say_it_timed_out_when_dio_reports_${failure.name}',
+        () async {
+          // Arrange
+          final api = ApiClientTestApi().givenTheRequestFails(failure);
+
+          // Act
+          await api.whenGetting('/v1/levels');
+
+          // Assert
+          api.thenItFailsWithANetworkException(timeout: true);
+        },
+      );
+    }
+
+    test('should_say_it_timed_out_when_the_server_never_answers', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerNeverAnswers();
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItFailsWithANetworkException(timeout: true);
+    });
+  });
+
+  group('D-183', () {
+    test(
+      'should_give_what_retry_after_asks_when_the_api_answers_429',
+      () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheServerAnswers(
+          429,
+          ProblemJsonMother.tooManyRequests(),
+          headers: {'retry-after': '3'},
+        );
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert
+        api.thenItFailsWithANetworkException(
+          retryAfter: const Duration(seconds: 3),
+        );
+      },
+    );
+
+    for (final (name, headers) in [
+      ('missing', const <String, String>{}),
+      ('not_a_number', const {'retry-after': 'soon'}),
+      ('zero', const {'retry-after': '0'}),
+    ]) {
+      test('should_wait_zero_when_retry_after_is_$name', () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheServerAnswers(
+          429,
+          ProblemJsonMother.tooManyRequests(),
+          headers: headers,
+        );
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert
+        api.thenItFailsWithANetworkException(retryAfter: Duration.zero);
+      });
+    }
+  });
+
+  group('SEC-MOB-04', () {
+    test('should_say_the_session_expired_when_the_api_answers_401', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(401, null);
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItFailsWithAnExpiredSession();
+    });
+  });
+
+  group('D-51', () {
+    test('should_give_the_code_when_the_api_answers_409', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(
+        409,
+        ProblemJsonMother.displayNameTaken(),
+      );
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItFailsWithAConflict('display-name-taken');
+    });
+
+    test('should_give_each_field_when_the_api_answers_400', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(
+        400,
+        ProblemJsonMother.validationFailed(),
+      );
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItFailsWithInvalidFields({
+        '/displayName': 'too-short',
+        '/password': 'too-short',
+      });
+    });
+
+    test('should_leave_out_a_field_that_breaks_the_contract_when_the_api_answers_400', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(
+        400,
+        ProblemJsonMother.validationFailedWith({
+          'pointer': '/email',
+          'code': 'Not A Code',
+        }),
+      );
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItFailsWithInvalidFields({
+        '/displayName': 'too-short',
+        '/password': 'too-short',
+      });
+    });
+  });
+}

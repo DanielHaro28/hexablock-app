@@ -1,0 +1,169 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
+
+import 'fake_server.dart';
+import 'held_delay.dart';
+
+/// The HexaBlock API as a test sees it through `DioApiClient` (D-176,
+/// ESTRATEGIA-PRUEBAS §5.1): what a gateway gets for each answer of the
+/// server (ADR-001, ARQ-03 §2, D-203, D-204).
+///
+/// A test only says what happens: `given…` sets where the API is and how
+/// the server answers, and returns this API so the calls chain; a single
+/// `when…` asks for a path; and `then…` checks the JSON that came, the
+/// exception thrown or the request that went out. This class builds the
+/// client over a [FakeServer], so no test opens a connection, and over a
+/// [HeldDelay], so the time limit only runs out where a test says so.
+///
+/// The `AppException` or `ArgumentError` of the `when…` is kept for the
+/// `then…` that expects it; if none did, the test fails when it ends.
+final class ApiClientTestApi {
+  final _server = FakeServer();
+  final _delay = HeldDelay();
+  var _baseUrl = 'https://hexablock-api.example';
+  var _sent = 0;
+
+  bool _acted = false;
+  Object? _json;
+  Object? _error;
+  bool _errorExpected = false;
+
+  /// The build gives [baseUrl] as the URL of the API.
+  ApiClientTestApi givenTheApiAt(String baseUrl) =>
+      _given(() => _baseUrl = baseUrl);
+
+  /// The server answers [status] with [json] and [headers].
+  ApiClientTestApi givenTheServerAnswers(
+    int status,
+    Object? json, {
+    Map<String, String> headers = const {},
+  }) => _given(() => _server.answersJson(status, json, headers: headers));
+
+  /// The server answers [status] with [text], which may not be JSON.
+  ApiClientTestApi givenTheServerAnswersText(int status, String text) =>
+      _given(() => _server.answersText(status, text));
+
+  /// The server answers [mebibytes] MiB, declaring their length in
+  /// `content-length` only if [declared].
+  ApiClientTestApi givenTheServerSends(
+    int mebibytes, {
+    bool declared = false,
+  }) => _given(() {
+    _sent = mebibytes;
+    _server.answersMiB(mebibytes, declared: declared);
+  });
+
+  /// The request fails the way dio reports [failure].
+  ApiClientTestApi givenTheRequestFails(DioExceptionType failure) =>
+      _given(() => _server.fails(failure));
+
+  /// The server never answers, and the time limit of the request runs out.
+  ApiClientTestApi givenTheServerNeverAnswers() => _given(() {
+    _server.neverAnswers();
+    _delay.passes = true;
+  });
+
+  /// The client asks for [path] with [query].
+  Future<void> whenGetting(
+    String path, {
+    Map<String, String> query = const {},
+  }) async {
+    _before();
+    _acted = true;
+    addTearDown(_end);
+    try {
+      final client = DioApiClient(_baseUrl, _delay, adapter: _server);
+      addTearDown(client.close);
+      _json = await client.getJson(path, query: query);
+    } on AppException catch (error) {
+      _error = error;
+    } on ArgumentError catch (error) {
+      _error = error;
+    }
+  }
+
+  /// The JSON that came is [json].
+  void thenTheJsonIs(Object? json) {
+    _expectNoError();
+    expect(_json, json);
+  }
+
+  /// The only request went to [url].
+  void thenTheRequestWentTo(String url) {
+    expect(_server.requests, [Uri.parse(url)]);
+  }
+
+  /// No request went out.
+  void thenNothingWasSent() {
+    expect(_server.requests, isEmpty);
+  }
+
+  /// The `when…` failed with a [NetworkException] before the client read
+  /// the whole answer: it did not keep a large one in memory.
+  void thenItGaveUpBeforeTheEnd() {
+    thenItFailsWithANetworkException();
+    expect(_server.piecesRead, lessThan(_sent));
+  }
+
+  /// The `when…` failed with a [NetworkException] that says whether it
+  /// [timeout] and what it asks to wait, [retryAfter] (D-182 to D-184).
+  void thenItFailsWithANetworkException({
+    bool timeout = false,
+    Duration? retryAfter,
+  }) {
+    final error = _expectError<NetworkException>();
+    expect((error.timeout, error.retryAfter), (timeout, retryAfter));
+  }
+
+  /// The `when…` failed because the session expired (SEC-MOB-04).
+  void thenItFailsWithAnExpiredSession() {
+    _expectError<SessionExpiredException>();
+  }
+
+  /// The `when…` failed with a conflict of [code].
+  void thenItFailsWithAConflict(String code) {
+    expect(_expectError<ConflictException>().code, code);
+  }
+
+  /// The `when…` failed because of [fields], the `code` of each one by its
+  /// JSON pointer.
+  void thenItFailsWithInvalidFields(Map<String, String> fields) {
+    expect(_expectError<ValidationException>().fields, fields);
+  }
+
+  /// The `when…` was refused as a programming error.
+  void thenItIsRefused() {
+    _errorExpected = true;
+    expect(_error, isArgumentError);
+  }
+
+  T _expectError<T extends AppException>() {
+    _errorExpected = true;
+    expect(_error, isA<T>());
+    return _error! as T;
+  }
+
+  void _end() {
+    if (_error != null && !_errorExpected) {
+      fail('The when… failed and no then… expected it: $_error');
+    }
+  }
+
+  ApiClientTestApi _given(void Function() step) {
+    _before();
+    step();
+    return this;
+  }
+
+  void _before() {
+    if (_acted) {
+      throw StateError('a test has a single when… (Khorikov, p. 43-44)');
+    }
+  }
+
+  void _expectNoError() {
+    expect(_error, isNull, reason: 'the when… failed: $_error');
+  }
+}

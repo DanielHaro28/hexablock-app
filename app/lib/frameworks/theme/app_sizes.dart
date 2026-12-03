@@ -8,6 +8,17 @@ abstract final class AppSizes {
   /// The colored dot next to a game's name.
   static const double accentDot = 12;
 
+  /// The side of the stack the Hexa Sort tray offers (page 34 of the
+  /// design).
+  static const double trayStack = 96;
+
+  /// The height written on a Hexa Sort stack, as a share of the cell's
+  /// height.
+  static const double stackHeightShare = 0.4;
+
+  /// The outline of a Hexa Sort stack (`stack-stroke`, 1.5 px).
+  static const double stackStrokeWidth = 1.5;
+
   /// How far above the finger a dragged piece goes, in cells, so the finger
   /// does not hide it (HL-02, page 24 of the design).
   static const double dragLiftCells = 1.5;

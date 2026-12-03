@@ -1,0 +1,8 @@
+{
+  "gameId": "hexa-sort",
+  "topologies": {
+    "hex": {
+      "board": { "kind": "hexagon", "size": [2] }
+    }
+  }
+}

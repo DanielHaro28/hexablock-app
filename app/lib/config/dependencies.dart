@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../frameworks/persistence/app_database.dart';
+import '../frameworks/persistence/asset_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
@@ -25,6 +26,7 @@ import '../frameworks/ui/navigation/app_navigator.dart';
 import 'app_pages.dart';
 import 'game_launcher.dart';
 import 'hexa_lines_module.dart';
+import 'hexa_sort_module.dart';
 import 'registries.dart';
 import 'topology_entry.dart';
 
@@ -34,11 +36,13 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// topologies with their layouts, the clock, the log ([logger], by default
 /// a [PlatformLogger]), the metrics and the [AspectChain] that wraps every
 /// use case (D-161, D-163), the Drift database and its repositories
-/// (`IProfileRepository`, `IProgressRepository`), the settings in the
-/// preferences of the device ([preferences], by default the platform's) and
-/// their [SettingsCubit], the variant modules with their configuration read
-/// from [bundle], the [newSeed] source (by default, a secure random seed)
-/// and the [AppNavigator], which builds each screen with `pageFor` (D-149).
+/// (`IProfileRepository`, `IProgressRepository`), the [levels] (by
+/// default, the ones bundled in [bundle]; LVL-01 adds the downloaded
+/// ones), the settings in the preferences of the device ([preferences], by
+/// default the platform's) and their [SettingsCubit], the variant modules
+/// with their configuration read from [bundle], the [newSeed] source (by
+/// default, a secure random seed) and the [AppNavigator], which builds each
+/// screen with `pageFor` (D-149).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -50,8 +54,10 @@ Future<void> registerDependencies(
   IClock? clock,
   ILogger? logger,
   SharedPreferencesAsync? preferences,
+  ILevelRepository? levels,
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
+  final sortConfig = await _json(bundle, HexaSortModule.configAsset);
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
@@ -71,6 +77,7 @@ Future<void> registerDependencies(
   final ISettingsRepository settings = PrefsSettingsRepository(
     preferences ?? SharedPreferencesAsync(),
   );
+  final ILevelRepository appLevels = levels ?? AssetLevelRepository(bundle);
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -94,21 +101,24 @@ Future<void> registerDependencies(
       ),
       dispose: (cubit) => cubit.close(),
     )
+    ..registerSingleton<ILevelRepository>(appLevels)
     ..registerSingleton(
       TopologyRegistry()
         ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord)),
     )
     ..registerSingleton(
-      VariantRegistry()..add(
-        HexaLinesModule(
-          linesConfig,
-          progress,
-          profiles,
-          appClock,
-          unitOfWork,
-          chain,
-        ),
-      ),
+      VariantRegistry()
+        ..add(
+          HexaLinesModule(
+            linesConfig,
+            progress,
+            profiles,
+            appClock,
+            unitOfWork,
+            chain,
+          ),
+        )
+        ..add(HexaSortModule(sortConfig, appLevels, chain)),
     )
     ..registerSingleton<SeedSource>(newSeed ?? _secureSeed)
     ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));

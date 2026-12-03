@@ -16,6 +16,10 @@
   "@recordLabel": {
     "description": "Label of the record marker on the game screen: the best score saved for this game and cell shape."
   },
+  "movesLabel": "MOVIMIENTOS",
+  "@movesLabel": {
+    "description": "Label of the moves marker on the game screen of a game that counts its moves, such as Hexa Sort (DIS-09)."
+  },
   "gameLoading": "Preparando la partida…",
   "@gameLoading": {
     "description": "Shown while a game is being created or loaded."
@@ -35,6 +39,10 @@
   "gameOverTitle": "Sin movimientos",
   "@gameOverTitle": {
     "description": "Shown in place of the tray when the game is over because no move is left (HL-05)."
+  },
+  "levelClearedTitle": "¡Nivel superado!",
+  "@levelClearedTitle": {
+    "description": "Shown in place of the tray when the player wins the level (HS-05)."
   },
   "goalsProgress": "Metas {met}/{goals}",
   "levelNotAvailable": "Este nivel ya no está disponible.",

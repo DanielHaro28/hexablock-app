@@ -34,6 +34,34 @@ abstract final class LevelJsonMother {
         },
       ])..['id'] = 'sort-hex-901';
 
+  /// [sortHex901SevenYellows] as `sort-hex-902`, with a single goal: the
+  /// GGGYYY it offers first wins the level on (1,-1) (HS-05).
+  static Map<String, Object?> sortHex902OneGoal() {
+    final json = sortHex901SevenYellows()..['id'] = 'sort-hex-902';
+    json['variant'] = {..._map(json['variant']), 'goals': 1};
+    return json;
+  }
+
+  /// [sortHex007] as `sort-hex-903`, on a board of two cells, (0,0) and
+  /// (1,0), with a red on (0,0): the GGGYYY it offers first fills the board
+  /// on (1,0) and loses the level (HS-05).
+  static Map<String, Object?> sortHex903OneEmptyCell() {
+    final json = sortHex007WithVariant('initialStacks', [
+      {
+        'cell': [0, 0],
+        'stack': ['red'],
+      },
+    ])..['id'] = 'sort-hex-903';
+    json['variant'] = {
+      ..._map(json['variant']),
+      'board': [
+        [0, 0],
+        [1, 0],
+      ],
+    };
+    return json;
+  }
+
   /// [sortAny001] with [key] set to [value] (removed when [value] is
   /// `null`; written as `null` with [explicitNull]).
   static Map<String, Object?> sortAny001With(String key, Object? value) =>

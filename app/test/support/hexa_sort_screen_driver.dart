@@ -133,6 +133,14 @@ final class HexaSortScreenDriver {
     await _tester.pumpAndSettle();
   }
 
+  /// The player taps [cell] and looks at the screen while its cascade still
+  /// plays (D-194).
+  Future<void> whenThePlayerTapsAndTheCascadeStillPlays(HexCoord cell) async {
+    await _tapAt(cell);
+    await _tester.pump();
+    await _tester.pump(_aFrame);
+  }
+
   /// While the cascade played, the board showed [frames] in this order: each
   /// one says what some cells held (`null` for an empty cell), and boards
   /// that change none of them are not counted.
@@ -164,6 +172,33 @@ final class HexaSortScreenDriver {
   /// The score marker reads [score] (RN-HS-60).
   void thenTheScoreReads(int score) {
     expect(_tester.widget<Text>(find.byKey(GamePageKeys.score)).data, '$score');
+  }
+
+  /// The moves marker reads [moves]: the stacks placed (RN-HS-61, DIS-09).
+  void thenTheMovesRead(int moves) {
+    expect(_tester.widget<Text>(find.byKey(GamePageKeys.moves)).data, '$moves');
+  }
+
+  /// The screen says that the level is cleared, in place of the tray
+  /// (HS-05).
+  void thenTheLevelIsCleared() {
+    expect(find.byKey(GamePageKeys.levelCleared), findsOneWidget);
+    expect(find.byKey(SortKeys.tray), findsNothing);
+  }
+
+  /// The screen says that the game is over, in place of the tray (HS-05,
+  /// D-141).
+  void thenTheGameIsOver() {
+    expect(find.byKey(GamePageKeys.gameOver), findsOneWidget);
+    expect(find.byKey(SortKeys.tray), findsNothing);
+  }
+
+  /// The screen does not say yet how the game ended: the tray is still there
+  /// (D-194).
+  void thenTheEndIsNotShownYet() {
+    expect(find.byKey(GamePageKeys.levelCleared), findsNothing);
+    expect(find.byKey(GamePageKeys.gameOver), findsNothing);
+    expect(find.byKey(SortKeys.tray), findsOneWidget);
   }
 
   /// The board has [count] cells in all.

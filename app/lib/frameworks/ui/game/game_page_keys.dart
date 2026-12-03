@@ -14,6 +14,13 @@ abstract final class GamePageKeys {
   /// 26 of the design, D-66).
   static const record = ValueKey<String>('game-record');
 
+  /// The value of the moves marker, for a variant that counts them
+  /// (REVISION-DISENO DIS-09, D-194).
+  static const moves = ValueKey<String>('game-moves');
+
+  /// The notice that the level is cleared (HS-05, D-194).
+  static const levelCleared = ValueKey<String>('game-level-cleared');
+
   /// The message shown when the game could not start (D-167).
   static const notStarted = ValueKey<String>('game-not-started');
 

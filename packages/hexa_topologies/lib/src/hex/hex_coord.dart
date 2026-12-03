@@ -9,6 +9,10 @@ import 'package:hexa_engine/hexa_engine.dart';
 ///
 /// It compares by value, as `Coord` requires: a board uses coordinates as map
 /// keys (ARQ-02 §4.3).
+///
+/// Source of the axial coordinates and the distance: A. Patel, "Hexagonal
+/// Grids", Red Blob Games (sections "Axial coordinates" and "Distances"),
+/// https://www.redblobgames.com/grids/hexagons/.
 final class HexCoord extends Coord {
   const HexCoord(this.q, this.r);
 

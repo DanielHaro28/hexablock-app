@@ -10,8 +10,9 @@ import '../board/cell_painter.dart';
 /// Draws a Hexa Sort cell: empty, or a stack in the color of its top tile
 /// with its height in the middle (RN-HS-01, page 34 of the design).
 ///
-/// The layers of the stack, the symbol of each color (RNF-51) and the
-/// animations come with the stories that move stacks (HS-02, HS-03).
+/// The layers of the stack and the symbol of each color (RNF-51) come with
+/// their stories; the cascade is animated frame by frame by the board
+/// (`SortTransferFrames`, HS-03).
 final class SortCellPainter implements CellPainter<ColorStack> {
   /// The painter.
   const SortCellPainter();

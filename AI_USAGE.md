@@ -1550,6 +1550,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Claude cerró D-189 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12 después de pedir el detalle de cada opción; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: sin `!` en la cascada, los comentarios y la redacción de D-189. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | La primera versión usaba cuatro `!` que dependían de una invariante y no del tipo. Era correcta, pero HS-04 iba a eliminar bloques dentro del mismo bucle y el destino podía quedar vacío: el revisor lo vio antes de que fuera un fallo. El campo nuevo del estado tiene un costo: el guardado de la partida (NAV-04) tendrá que incluirlo |
 
+### IA-153 · La animación de la cascada, paso a paso (#46, HS-03 subtarea 2/2, D-190) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la subtarea |
+| Prompt | El mismo de IA-151. Al confirmar la decisión, el 02-12: "muestrame las mias con detalle" y "apruebo, confirmo mis desiciones" |
+| Resultado | Issue #46, subtarea 2/2, PR #213, apilado sobre la 1/2. **Código (capa 4):** `GamePage` recibe de la variante un `framesOf` opcional y `MoveAnimation`, común a todas, muestra esos cuadros en orden y no acepta toques en las celdas mientras tanto; `SortTransferFrames` arma los de Sort deshaciendo los `StackTransferred` desde el tablero final, ficha por ficha, con los tiempos del diseño en `AppMotion`. El motor, los casos de uso y `GameCubit` no cambian. **Pruebas:** grupo RN-HS-45 de `hexa_sort_game_test`, con los cuadros esperados comprobados con `sort_resolve` sobre `sort-hex-007`. **Documentos:** D-190 en DECISIONES, ARQ-03 y trazabilidad. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | Claude cerró D-190 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: un redibujado sin movimiento no corta la animación, `withBlockOnTop`, sin `!`, el paso del *driver* sale de `AppMotion` y una prueba de una jugada sin transferencias. Quedan para T-05 «Reducir movimiento», saltar la animación y el vuelo de las fichas. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
+| Lecciones | El comentario de `MoveAnimation` prometía que volver a dibujar la pantalla no afectaba la animación, pero `GameCubit` emite las vistas previas y los récords sin eventos, y eso la cortaba. En Sort no se notaba; en Lines habría sido un fallo. Un mecanismo común hay que revisarlo pensando en las otras variantes, no solo en la que lo estrena |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1662,6 +1673,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La pantalla de Hexa Sort decía «¡Nivel superado!» antes de que la cascada terminara de moverse (IA-161) | Claude lo había leído en el código al explicar la animación y el informe de revisión lo repitió | El aviso espera al final de la animación, con una prueba que antes fallaba (#216) |
 | La prueba de los movimientos válidos de Hexa Sort repetía la implementación: comparaba `validMoves` con las celdas vacías (IA-151) | `architecture-reviewer` | Comprueba 18 movimientos y que la celda ocupada no está |
 | La cascada de Hexa Sort usaba cuatro `!` que dependían de una invariante y no del tipo (IA-152) | `architecture-reviewer` | La cascada trabaja con las pilas del grupo, sin `!` |
+| `MoveAnimation` cortaba la animación cuando la pantalla se redibujaba sin un movimiento, al revés de lo que decía su comentario (IA-153) | `architecture-reviewer` | Un estado sin eventos ya no corta la animación, salvo que cambie el tablero |
 
 ### 4.3 Reflexión del equipo
 

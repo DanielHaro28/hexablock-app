@@ -12,6 +12,7 @@ import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart';
+import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
@@ -27,8 +28,8 @@ typedef _Tray = ShapeView<HexCoord, ColorStack>;
 ///
 /// A test only says what happens: `given…` sets the device and the levels
 /// up, or opens a level, and returns this driver, a single `when…` opens a
-/// level or taps a cell, and `then…`
-/// checks what the screen shows. The driver finds every part of the screen
+/// level or taps a cell (and may watch the cascade that follows), and
+/// `then…` checks what the screen shows. The driver finds every part of the screen
 /// by its key (`GamePageKeys`, `SortKeys`), and it is the only place that
 /// knows how the board and the tray are drawn (Martin, cap. 28, p.
 /// 251-252). The board and the tray are painted on a canvas, so what they
@@ -40,6 +41,9 @@ final class HexaSortScreenDriver {
   final WidgetTester _tester;
 
   final List<Map<String, Object?>> _downloadedLater = [];
+
+  /// The boards drawn while the player watched (RN-HS-45).
+  final List<Board<HexCoord, ColorStack>> _drawn = [];
 
   /// The device is in [language] (`es` or `en`, RNF-50).
   HexaSortScreenDriver givenTheLanguage(String language) {
@@ -83,8 +87,20 @@ final class HexaSortScreenDriver {
     return this;
   }
 
-  /// The player taps the center of [cell] on the board (HS-02).
+  /// The player taps the center of [cell] on the board (HS-02), and the
+  /// screen plays what follows to its end.
   Future<void> whenThePlayerTaps(HexCoord cell) async {
+    await _tapAt(cell);
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player already placed the stack of the tray on [cell] (HS-02).
+  Future<HexaSortScreenDriver> givenThePlayerPlacedOn(HexCoord cell) async {
+    await whenThePlayerTaps(cell);
+    return this;
+  }
+
+  Future<void> _tapAt(HexCoord cell) async {
     final board = find.byKey(GamePageKeys.board);
     final view = _tester.widget<_Board>(board);
     final geometry = BoardGeometry.fit(
@@ -93,7 +109,46 @@ final class HexaSortScreenDriver {
       _tester.getSize(board),
     );
     await _tester.tapAt(_tester.getTopLeft(board) + geometry.centerOf(cell));
+  }
+
+  /// The player taps [cell] and watches the cascade play to its end
+  /// (RN-HS-45): every board the screen draws on the way is kept.
+  Future<void> whenThePlayerTapsAndWatchesTheCascade(HexCoord cell) async {
+    _drawn
+      ..clear()
+      ..add(_board);
+    await _tapAt(cell);
+    await _watchTheBoard();
+  }
+
+  /// The player taps [first] and, while its cascade still plays, taps
+  /// [second] (ARQ-02 §6).
+  Future<void> whenThePlayerTapsAgainDuringTheCascade(
+    HexCoord first,
+    HexCoord second,
+  ) async {
+    await _tapAt(first);
+    await _tester.pump(_aFrame);
+    await _tapAt(second);
     await _tester.pumpAndSettle();
+  }
+
+  /// While the cascade played, the board showed [frames] in this order: each
+  /// one says what some cells held (`null` for an empty cell), and boards
+  /// that change none of them are not counted.
+  void thenTheBoardShowedInOrder(List<Map<HexCoord, ColorStack?>> frames) {
+    final cells = frames.first.keys;
+    final shown = <Map<HexCoord, ColorStack?>>[];
+    for (final board in _drawn) {
+      final frame = {for (final cell in cells) cell: board.cell(cell)};
+      if (shown.isEmpty || !_sameFrame(shown.last, frame)) shown.add(frame);
+    }
+    expect(shown, frames);
+  }
+
+  /// [cell] of the board is empty.
+  void thenTheCellIsEmpty(HexCoord cell) {
+    expect(_board.cell(cell), isNull);
   }
 
   /// The tray offers [stack] (RN-HS-20).
@@ -139,6 +194,28 @@ final class HexaSortScreenDriver {
     expect(find.byKey(GamePageKeys.notStarted), findsOneWidget);
     expect(find.byKey(GamePageKeys.board), findsNothing);
   }
+
+  /// Pumps one short frame at a time until the screen stops drawing, and
+  /// keeps every board it draws.
+  Future<void> _watchTheBoard() async {
+    var frames = 0;
+    do {
+      await _tester.pump(_aFrame);
+      _drawn.add(_board);
+    } while (_tester.binding.hasScheduledFrame && ++frames < _maxFrames);
+  }
+
+  static bool _sameFrame(
+    Map<HexCoord, ColorStack?> one,
+    Map<HexCoord, ColorStack?> other,
+  ) => one.keys.every((cell) => one[cell] == other[cell]);
+
+  /// Shorter than any step of an animation, so the driver sees each one.
+  static final _aFrame = AppMotion.tileInterval ~/ 4;
+
+  /// More than any cascade needs, so a screen that never stops drawing
+  /// fails the test instead of hanging it.
+  static const _maxFrames = 2000;
 
   Board<HexCoord, ColorStack> get _board =>
       _tester.widget<_Board>(find.byKey(GamePageKeys.board)).board;

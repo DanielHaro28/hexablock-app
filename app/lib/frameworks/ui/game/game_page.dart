@@ -17,6 +17,7 @@ import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
 import 'game_page_keys.dart';
+import 'move_animation.dart';
 
 /// Builds the variant's own part of a slot from the state of its game.
 typedef SlotBuilder<TState> = Widget Function(
@@ -47,6 +48,10 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// no tray and its board grows down to the actions. A variant that drags
 /// pieces onto the board also gives [previewOf] and [boardDecoratorOf]
 /// (HL-02); one that plays by tapping a cell gives [onCellTap] (HS-02).
+/// A variant that animates the steps of a move gives [framesOf]: the board
+/// plays them in order and ignores the taps on its cells until they end
+/// (HS-03, D-190). A variant that drags pieces and animates its moves
+/// would also have to stop the drags meanwhile.
 ///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
@@ -84,6 +89,7 @@ final class GamePage<
     this.previewOf,
     this.boardDecoratorOf,
     this.onCellTap,
+    this.framesOf,
     this.showsRecord = false,
     super.key,
   });
@@ -120,6 +126,10 @@ final class GamePage<
   /// no move with a tap (for example, Hexa Sort places its stack there).
   final ValueChanged<C>? onCellTap;
 
+  /// The frames that animate the last move, or `null` if the variant draws
+  /// each move straight away.
+  final FramesBuilder<C, TCell, TState>? framesOf;
+
   /// Whether the variant keeps a record, shown beside the score.
   final bool showsRecord;
 
@@ -151,6 +161,7 @@ final class GamePage<
                     :final phase,
                     :final preview,
                     :final record,
+                    :final events,
                   ) =>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -171,27 +182,34 @@ final class GamePage<
                             label: texts.boardLabel,
                             child: _Panel(
                               bordered: true,
-                              child: BoardView<C, TCell>(
-                                key: GamePageKeys.board,
+                              child: MoveAnimation<C, TCell>(
+                                events: events,
+                                frames:
+                                    framesOf?.call(state, events) ?? const [],
                                 board: state.board,
-                                layout: layout,
-                                painter: cellPainter,
-                                onCellTap: onCellTap,
-                                preview: switch ((preview, previewOf)) {
-                                  (final preview?, final previewOf?) =>
-                                    previewOf(state, preview),
-                                  _ => null,
-                                },
-                                decorate: switch (boardDecoratorOf) {
-                                  null => null,
-                                  final decorate =>
-                                    (geometry, board) => decorate(
-                                      context,
-                                      state,
-                                      geometry,
-                                      board,
+                                builder: (context, board, {required playing}) =>
+                                    BoardView<C, TCell>(
+                                      key: GamePageKeys.board,
+                                      board: board,
+                                      layout: layout,
+                                      painter: cellPainter,
+                                      onCellTap: playing ? null : onCellTap,
+                                      preview: switch ((preview, previewOf)) {
+                                        (final preview?, final previewOf?) =>
+                                          previewOf(state, preview),
+                                        _ => null,
+                                      },
+                                      decorate: switch (boardDecoratorOf) {
+                                        null => null,
+                                        final decorate =>
+                                          (geometry, board) => decorate(
+                                            context,
+                                            state,
+                                            geometry,
+                                            board,
+                                          ),
+                                      },
                                     ),
-                                },
                               ),
                             ),
                           ),

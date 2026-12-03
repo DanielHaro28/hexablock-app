@@ -1591,7 +1591,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
 | Prompt | `/implement-story HS-01 5/6`; ante las opciones y el plan, "ok, 1A, 2A, 3A y los dos PR, acuerdate como hacer los PR por aparte" |
 | Resultado | Issue #44. `HexaPillButton`, `HexaStatChip` y `HexaLevelBubble` según el sistema de diseño, con sus *drivers* y 21 pruebas de *widget*; D-195 a D-197 en `DECISIONES.md`; el estado `selected` en `LevelBubble.md`; el Issue #222 (guardar el nivel completado). La pantalla y la navegación van en el PR siguiente |
-| Modificaciones del equipo | DanielHaro28 eligió la opción A en las tres decisiones y dividir la 5/6 en dos PR. ⚠️ completar: la revisión humana de las pruebas (D-59) |
+| Modificaciones del equipo | DanielHaro28 eligió la opción A en las tres decisiones y dividir la 5/6 en dos PR. DanielHaro28 dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | (1) Antes de escribir la pantalla, Claude encontró que nadie guarda el nivel completado: las historias anteriores lo habían dejado «para PRG-03 y PRG-04», que ya estaban cerradas. (2) Claude escribió los componentes antes que sus pruebas, al revés de lo que pide la skill; después comprobó con tres cambios a propósito en la burbuja (contorno y `selected`) que las pruebas fallan. (3) `architecture-reviewer` encontró que el contorno de la burbuja usaba el mismo radio que el relleno, y se corrigió |
 
 ## 4. Evaluación crítica

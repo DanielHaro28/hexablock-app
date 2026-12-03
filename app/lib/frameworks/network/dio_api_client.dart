@@ -12,12 +12,13 @@ import '../../adapters/gateways/api_client.dart';
 ///
 /// It only speaks HTTPS to the base URL it was built with and follows no
 /// redirect (SEC-MOB-03). Every request has time limits ([connectTimeout],
-/// [receiveTimeout] until the answer starts, and [deadline] for the whole
-/// request, body included, measured with the [IDelay] port so the tests do not
-/// wait) and reads at most [maxBytes] of the answer, so a broken or hostile
-/// server cannot hold the app nor fill its memory. Every error becomes the
-/// `AppException` that [ApiClient] lists (ARQ-03 §2, D-204); the text of a
-/// Problem Details is never read, only its `code` and `errors` (D-51).
+/// [receiveTimeout] without receiving data, and [deadline] for the whole
+/// request, so a slow trickle of data cannot hold it either, measured with
+/// the [IDelay] port so the tests do not wait) and reads at most [maxBytes]
+/// of the answer, so a broken or hostile server cannot hold the app nor
+/// fill its memory. Every error becomes the `AppException` that [ApiClient]
+/// lists (ARQ-03 §2, D-204); the text of a Problem Details is never read,
+/// only its `code` and `errors` (D-51).
 ///
 /// It sends no credentials yet: the login (API-01, API-02) adds them here,
 /// so the gateways stay as they are.
@@ -46,11 +47,12 @@ final class DioApiClient implements ApiClient {
   /// The longest wait to connect or to send the request.
   static const connectTimeout = Duration(seconds: 10);
 
-  /// The longest wait from sending the request until its answer starts
-  /// (dio 5 does not apply it to the body: [deadline] covers it).
+  /// The longest wait without receiving data: before the first byte of the
+  /// answer and between two pieces of it (dio 5 restarts it with each one).
   static const receiveTimeout = Duration(seconds: 15);
 
-  /// The longest a whole request may take, answer included.
+  /// The longest a whole request may take, answer included: it stops a
+  /// server that sends a little data every few seconds.
   static const deadline = Duration(seconds: 30);
 
   /// The largest answer read: 2 MiB, twice a full page of the largest

@@ -61,6 +61,14 @@ final class SettingsCubitTestApi {
   Future<void> whenTheLanguageIsChosen(AppLanguage language) =>
       _cubit.chooseLanguage(language);
 
+  /// The player turns the sound effects [on] or off.
+  Future<void> whenTheSoundEffectsAreTurned({required bool on}) =>
+      _cubit.turnSoundEffects(on: on);
+
+  /// The player turns the music [on] or off.
+  Future<void> whenTheMusicIsTurned({required bool on}) =>
+      _cubit.turnMusic(on: on);
+
   /// The screen shows [settings].
   void thenTheScreenShows(Settings settings) {
     expect(_cubit.state.settings, settings);

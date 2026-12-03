@@ -29,18 +29,33 @@ final class SettingsCubit extends Cubit<SettingsState> {
   }
 
   /// The player chooses [language]; every text changes with the new state,
-  /// without restarting (RN-COM-110). If it cannot be kept, the language
-  /// stays as it was and the state carries the failure.
-  Future<void> chooseLanguage(AppLanguage language) async {
-    final result = await _updateSettings.execute(LanguageChange(language));
-    if (!isClosed) emit(_after(result));
+  /// without restarting (RN-COM-110).
+  Future<void> chooseLanguage(AppLanguage language) =>
+      _change(LanguageChange(language));
+
+  /// The player turns the sound effects [on] or off (RN-COM-111).
+  Future<void> turnSoundEffects({required bool on}) =>
+      _change(SoundEffectsChange(on: on));
+
+  /// The player turns the music [on] or off (RN-COM-111).
+  Future<void> turnMusic({required bool on}) => _change(MusicChange(on: on));
+
+  /// Makes [change]. If it cannot be kept, the settings stay as they were
+  /// and the state carries the failure and the change that failed.
+  Future<void> _change(SettingsChange change) async {
+    final result = await _updateSettings.execute(change);
+    if (!isClosed) emit(_after(result, change));
   }
 
-  SettingsState _after(Either<AppFailure, Settings> result) => switch (result) {
+  SettingsState _after(
+    Either<AppFailure, Settings> result, [
+    SettingsChange? change,
+  ]) => switch (result) {
     Right(:final value) => SettingsState(settings: value),
     Left(:final value) => SettingsState(
       settings: state.settings,
       failure: value,
+      failedChange: change,
     ),
   };
 }

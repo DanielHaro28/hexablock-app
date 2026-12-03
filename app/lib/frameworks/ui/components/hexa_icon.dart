@@ -13,6 +13,7 @@ enum HexaIconName {
   undo,
   rotate,
   sound,
+  soundOff,
   hint,
   shuffle,
   music,
@@ -35,6 +36,7 @@ enum HexaIconName {
   /// The SVG of this icon, copied from the design system.
   String get asset => switch (this) {
     starFilled => 'assets/icons/star-filled.svg',
+    soundOff => 'assets/icons/sound-off.svg',
     _ => 'assets/icons/$name.svg',
   };
 }

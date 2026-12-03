@@ -69,4 +69,43 @@ void main() {
       settings.thenNoFailureIsShown();
     });
   });
+
+  group('RN-COM-111', () {
+    test('should_show_the_music_off_when_it_is_turned_off', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenTheMusicIsTurned(on: false);
+
+      // Assert
+      settings.thenTheScreenShows(SettingsMother.withAudio(musicOn: false));
+    });
+
+    test('should_show_the_effects_off_when_they_are_turned_off', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenTheSoundEffectsAreTurned(on: false);
+
+      // Assert
+      settings.thenTheScreenShows(
+        SettingsMother.withAudio(soundEffectsOn: false),
+      );
+    });
+
+    test('should_keep_the_music_on_when_turning_it_off_fails', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi().givenTheStorageFails();
+
+      // Act
+      await settings.whenTheMusicIsTurned(on: false);
+
+      // Assert
+      settings
+        ..thenTheScreenShows(SettingsMother.untouched())
+        ..thenAStorageFailureIsShown();
+    });
+  });
 }

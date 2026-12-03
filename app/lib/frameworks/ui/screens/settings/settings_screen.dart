@@ -18,11 +18,11 @@ import 'settings_keys.dart';
 
 /// The settings (NAV-03), as the prototype `Ajustes` draws it.
 ///
-/// Today it works for the language (RN-COM-110): the chips show the language
-/// the app speaks and choosing one asks the [SettingsCubit], which the app
-/// root listens to, so every text changes at once. The sound switches are
-/// drawn off until NAV-02 and the account section is drawn without logic
-/// until NAV-06. The cell shape stays out while hexagons are the only shape
+/// It works for the audio and the language. The two switches turn the sound
+/// effects and the music on or off separately (RN-COM-111). The chips show
+/// the language the app speaks and choosing one asks the [SettingsCubit],
+/// which the app root listens to, so every text changes at once
+/// (RN-COM-110). The account section is drawn without logic until NAV-06. The cell shape stays out while hexagons are the only shape
 /// (DIS-07), and so do «Reduce motion», the music volume (no rule asks for
 /// them) and «Symbols on tiles» (D-147).
 class SettingsScreen extends StatelessWidget {
@@ -76,16 +76,7 @@ class SettingsScreen extends StatelessWidget {
                   children: [
                     _Section(
                       title: texts.settingsSoundSection,
-                      children: [
-                        _SwitchRow(
-                          key: SettingsKeys.soundEffects,
-                          label: texts.settingsSoundEffects,
-                        ),
-                        _SwitchRow(
-                          key: SettingsKeys.music,
-                          label: texts.settingsMusic,
-                        ),
-                      ],
+                      children: const [_SoundSwitches()],
                     ),
                     const SizedBox(height: HexaSpacing.s16),
                     _Section(
@@ -177,7 +168,9 @@ class _LanguageChips extends StatelessWidget {
         AppLanguage.fromCode(Localizations.localeOf(context).languageCode) ??
         AppLanguage.en;
     return BlocBuilder<SettingsCubit, SettingsState>(
-      buildWhen: (before, after) => before.failure != after.failure,
+      buildWhen: (before, after) =>
+          before.failure != after.failure ||
+          before.failedChange != after.failedChange,
       builder: (context, state) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -191,92 +184,154 @@ class _LanguageChips extends StatelessWidget {
             value: spoken,
             onChange: context.read<SettingsCubit>().chooseLanguage,
           ),
-          if (state.failure != null)
-            Padding(
-              padding: const EdgeInsets.only(top: HexaSpacing.s8),
-              child: Text(
-                texts.settingsSaveFailed,
-                key: SettingsKeys.saveFailed,
-                style: HexaTypography.noteStrong,
-              ),
-            ),
+          if (state.failedChange is LanguageChange) const _SaveFailure(),
         ],
       ),
     );
   }
 }
 
-/// A label and a switch drawn off and disabled: the audio arrives with
-/// NAV-02, and a disabled control uses `bg` with a dashed border
-/// (README: «Interacción»).
-class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({required this.label, super.key});
-
-  final String label;
-
-  static const _trackWidth = 64.0;
-  static const _trackHeight = 36.0;
-  static const _knob = 28.0;
+/// The switches of the sound effects and the music: each one shows what the
+/// settings say and asks the [SettingsCubit] for the opposite (RN-COM-111).
+class _SoundSwitches extends StatelessWidget {
+  const _SoundSwitches();
 
   @override
   Widget build(BuildContext context) {
-    final colors = HexaColors.of(context);
-    return Semantics(
-      container: true,
-      toggled: false,
-      enabled: false,
-      label: label,
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final texts = AppLocalizations.of(context);
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, state) {
+        final cubit = context.read<SettingsCubit>();
+        final settings = state.settings;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Text(
-                label,
-                style: HexaTypography.body.copyWith(color: colors.inkSoft),
-              ),
+            _SwitchRow(
+              key: SettingsKeys.soundEffects,
+              label: texts.settingsSoundEffects,
+              on: settings.soundEffectsOn,
+              onChange: (on) => cubit.turnSoundEffects(on: on),
             ),
-            const SizedBox(width: HexaSpacing.s16),
-            HexaTappable(
-              onTap: null,
-              borderRadius: BorderRadius.circular(HexaRadii.of(context).pill),
-              child: const SizedBox(
-                width: _trackWidth,
-                height: _trackHeight,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Padding(
-                    padding: EdgeInsets.all((_trackHeight - _knob) / 2),
-                    child: _Knob(size: _knob),
-                  ),
-                ),
-              ),
+            ColoredBox(
+              color: HexaColors.of(context).ink.withValues(alpha: 0.07),
+              child: const SizedBox(height: 1),
             ),
+            _SwitchRow(
+              key: SettingsKeys.music,
+              label: texts.settingsMusic,
+              on: settings.musicOn,
+              onChange: (on) => cubit.turnMusic(on: on),
+            ),
+            if (state.failedChange is SoundEffectsChange ||
+                state.failedChange is MusicChange)
+              const _SaveFailure(),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
-class _Knob extends StatelessWidget {
-  const _Knob({required this.size});
-
-  final double size;
+/// The note that a change could not be kept, under its control.
+class _SaveFailure extends StatelessWidget {
+  const _SaveFailure();
 
   @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: size,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: HexaColors.of(context).surface,
-        shape: BoxShape.circle,
-        boxShadow: HexaShadows.of(context).soft,
-      ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: HexaSpacing.s8),
+    child: Text(
+      AppLocalizations.of(context).settingsSaveFailed,
+      key: SettingsKeys.saveFailed,
+      style: HexaTypography.noteStrong,
     ),
   );
+}
+
+/// A label and its switch, as the prototype `Ajustes` draws them: the whole
+/// row is the control. On, the track is `mint` and the knob shows a check;
+/// off, the knob moves back and shows a muted speaker, so the state does not
+/// depend on the color alone.
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.label,
+    required this.on,
+    required this.onChange,
+    super.key,
+  });
+
+  final String label;
+  final bool on;
+  final ValueChanged<bool> onChange;
+
+  static const _trackWidth = 64.0;
+  static const _trackHeight = 36.0;
+  static const _trackBorder = 1.5;
+  static const _knob = 28.0;
+  static const _knobIcon = 16.0;
+  static const _minHeight = 56.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HexaColors.of(context);
+    final pill = BorderRadius.circular(HexaRadii.of(context).pill);
+    void toggle() => onChange(!on);
+    return Semantics(
+      container: true,
+      toggled: on,
+      enabled: true,
+      label: label,
+      onTap: toggle,
+      excludeSemantics: true,
+      child: HexaTappable(
+        onTap: toggle,
+        elevated: false,
+        borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: _minHeight),
+          child: Row(
+            children: [
+              Expanded(child: Text(label, style: HexaTypography.body)),
+              const SizedBox(width: HexaSpacing.s16),
+              Container(
+                width: _trackWidth,
+                height: _trackHeight,
+                padding: const EdgeInsets.all(
+                  (_trackHeight - _knob) / 2 - _trackBorder,
+                ),
+                alignment: on
+                    ? AlignmentDirectional.centerEnd
+                    : AlignmentDirectional.centerStart,
+                decoration: BoxDecoration(
+                  color: on ? colors.mint : colors.ink.withValues(alpha: 0.07),
+                  borderRadius: pill,
+                  border: Border.all(
+                    color: colors.ink.withValues(alpha: 0.18),
+                    width: _trackBorder,
+                  ),
+                ),
+                child: SizedBox.square(
+                  dimension: _knob,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      shape: BoxShape.circle,
+                      boxShadow: HexaShadows.of(context).soft,
+                    ),
+                    child: Center(
+                      child: HexaIcon(
+                        on ? HexaIconName.check : HexaIconName.soundOff,
+                        size: _knobIcon,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The «Iniciar sesión» button: a pill in `peach`, without an action until

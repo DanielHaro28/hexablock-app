@@ -69,4 +69,21 @@ void main() {
       preferences.thenAPersistenceErrorIsThrown();
     });
   });
+
+  group('RN-COM-111', () {
+    test('should_keep_the_audio_choices_when_the_app_opens_again', () async {
+      // Arrange
+      final preferences = SettingsRepositoryTestApi();
+
+      // Act
+      await preferences.whenTheSettingsAreSavedAndReadAgain(
+        SettingsMother.withAudio(soundEffectsOn: false, musicOn: false),
+      );
+
+      // Assert
+      preferences.thenTheSettingsReadAre(
+        SettingsMother.withAudio(soundEffectsOn: false, musicOn: false),
+      );
+    });
+  });
 }

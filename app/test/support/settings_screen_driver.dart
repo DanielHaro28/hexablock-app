@@ -45,6 +45,18 @@ final class SettingsScreenDriver {
     return this;
   }
 
+  /// The player turned some sounds off in an earlier run.
+  SettingsScreenDriver givenThePlayerTurnedOff({
+    bool effects = false,
+    bool music = false,
+  }) {
+    _device.saved = SettingsMother.withAudio(
+      soundEffectsOn: !effects,
+      musicOn: !music,
+    );
+    return this;
+  }
+
   /// The device cannot be read nor written.
   SettingsScreenDriver givenTheStorageFails() {
     _device.failing = true;
@@ -88,6 +100,13 @@ final class SettingsScreenDriver {
     await _tester.tap(find.byKey(ComponentKeys.chip(language)));
     await _tester.pumpAndSettle();
   }
+
+  /// The player taps the row of the sound effects.
+  Future<void> whenThePlayerTapsTheSoundEffects() =>
+      _tap(SettingsKeys.soundEffects);
+
+  /// The player taps the row of the music.
+  Future<void> whenThePlayerTapsTheMusic() => _tap(SettingsKeys.music);
 
   /// The player taps the back button.
   Future<void> whenThePlayerTapsBack() async {
@@ -135,16 +154,27 @@ final class SettingsScreenDriver {
     }
   }
 
-  /// The two sound switches are drawn but cannot be touched (NAV-02).
-  void thenTheSoundSwitchesAreDisabled(String effects, String music) {
-    for (final label in [effects, music]) {
+  /// The switches of the sound effects and the music, named [effects] and
+  /// [music], can be touched and show [effectsOn] and [musicOn].
+  void thenTheSoundSwitchesAre({
+    required bool effectsOn,
+    required bool musicOn,
+    String effects = 'Efectos de sonido',
+    String music = 'Música',
+  }) {
+    for (final (key, label, on) in [
+      (SettingsKeys.soundEffects, effects, effectsOn),
+      (SettingsKeys.music, music, musicOn),
+    ]) {
       expect(
-        _tester.getSemantics(find.bySemanticsLabel(label)),
+        _tester.getSemantics(find.byKey(key)),
         isSemantics(
           label: label,
           hasToggledState: true,
+          isToggled: on,
           hasEnabledState: true,
-          isEnabled: false,
+          isEnabled: true,
+          hasTapAction: true,
         ),
         reason: label,
       );
@@ -195,6 +225,11 @@ final class SettingsScreenDriver {
   /// The player never has to scroll sideways: nothing overflows.
   void thenNothingOverflows() {
     expect(_tester.takeException(), isNull);
+  }
+
+  Future<void> _tap(Key key) async {
+    await _tester.tap(find.byKey(key));
+    await _tester.pumpAndSettle();
   }
 
   String _nameOf(AppLanguage language) => switch (language) {

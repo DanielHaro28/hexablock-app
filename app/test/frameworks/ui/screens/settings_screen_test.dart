@@ -223,20 +223,6 @@ void main() {
   });
 
   group('NAV-03', () {
-    testWidgets('should_draw_the_sound_switches_off_when_audio_is_not_built', (
-      tester,
-    ) async {
-      // Arrange
-      final settings = SettingsScreenDriver(tester)
-        ..givenTheDeviceLanguageIs('es');
-
-      // Act
-      await settings.whenTheAppOpens();
-
-      // Assert
-      settings.thenTheSoundSwitchesAreDisabled('Efectos de sonido', 'Música');
-    });
-
     testWidgets('should_leave_out_what_no_rule_asks_for_when_it_opens', (
       tester,
     ) async {
@@ -283,6 +269,103 @@ void main() {
 
       // Assert
       settings.thenNothingOverflows();
+    });
+  });
+
+  group('RN-COM-111', () {
+    testWidgets('should_have_both_sounds_on_when_the_player_never_chose', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheSoundSwitchesAre(effectsOn: true, musicOn: true);
+    });
+
+    testWidgets('should_keep_the_effects_on_when_the_music_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+      await settings.whenTheAppOpens();
+
+      // Act
+      await settings.whenThePlayerTapsTheMusic();
+
+      // Assert
+      settings.thenTheSoundSwitchesAre(effectsOn: true, musicOn: false);
+    });
+
+    testWidgets('should_keep_the_music_on_when_the_effects_are_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+      await settings.whenTheAppOpens();
+
+      // Act
+      await settings.whenThePlayerTapsTheSoundEffects();
+
+      // Assert
+      settings.thenTheSoundSwitchesAre(effectsOn: false, musicOn: true);
+    });
+
+    testWidgets('should_keep_the_audio_choices_when_the_app_opens_again', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+      await settings.whenTheAppOpens();
+      await settings.whenThePlayerTapsTheMusic();
+
+      // Act
+      await settings.whenTheAppOpensAgain();
+
+      // Assert
+      settings.thenTheSoundSwitchesAre(effectsOn: true, musicOn: false);
+    });
+
+    testWidgets('should_show_the_saved_choices_when_the_app_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenThePlayerTurnedOff(effects: true, music: true);
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheSoundSwitchesAre(effectsOn: false, musicOn: false);
+    });
+
+    testWidgets('should_say_it_when_a_sound_choice_cannot_be_saved', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+      await settings.whenTheAppOpens();
+      settings.givenTheStorageFails();
+
+      // Act
+      await settings.whenThePlayerTapsTheMusic();
+
+      // Assert
+      settings
+        ..thenTheSoundSwitchesAre(effectsOn: true, musicOn: true)
+        ..thenTheSaveFailureIsShown(
+          'No pudimos guardar el cambio. Prueba de nuevo.',
+        );
     });
   });
 }

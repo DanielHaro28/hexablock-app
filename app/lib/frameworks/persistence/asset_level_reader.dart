@@ -5,8 +5,8 @@ import 'package:hexa_application/hexa_application.dart';
 
 import '../../adapters/mappers/level_mapper.dart';
 
-/// The levels bundled in the app, read from `assets/levels/<gameId>/`
-/// (ARQ-03 §4, D-53, D-156).
+/// Reads the levels bundled in the app from `assets/levels/<gameId>/`
+/// (ARQ-03 §4, D-53, D-156), for `DriftLevelRepository` (D-202).
 ///
 /// It gives the levels of the cell shape of the key and the ones of
 /// topology `any` (RN-COM-75), each checked against the contract by
@@ -14,23 +14,17 @@ import '../../adapters/mappers/level_mapper.dart';
 /// contract is a broken build, not a player's problem, so its
 /// [FormatException] goes up to `ExceptionAspect`; the CI checks the files
 /// first (`levelcheck.py`, D-19).
-///
-/// Until the Drift tables of LVL-01 (2/4), it keeps the downloaded levels
-/// and the cursor of each game in memory, for as long as the app runs, by
-/// id: an id starts with its game (D-47), which `LevelMapper` checks.
-final class AssetLevelRepository implements ILevelRepository {
+final class AssetLevelReader {
   /// The levels of [_bundle], read with [_mapper].
-  AssetLevelRepository(this._bundle, [this._mapper = const LevelMapper()]);
+  AssetLevelReader(this._bundle, [this._mapper = const LevelMapper()]);
 
   /// The folder of the levels of every game.
   static const folder = 'assets/levels';
 
   final AssetBundle _bundle;
   final LevelMapper _mapper;
-  final _downloaded = <String, LevelDefinition>{};
-  final _cursors = <GameKey, String>{};
 
-  @override
+  /// The levels of [game] bundled in the app.
   Future<List<LevelDefinition>> bundled(GameKey game) async {
     final manifest = await AssetManifest.loadFromAssetBundle(_bundle);
     final prefix = '$folder/${game.gameId}/';
@@ -44,25 +38,6 @@ final class AssetLevelRepository implements ILevelRepository {
       if (level.isFor(game)) levels.add(level);
     }
     return List.unmodifiable(levels);
-  }
-
-  @override
-  Future<List<LevelDefinition>> downloaded(GameKey game) async =>
-      List.unmodifiable(_downloaded.values.where((level) => level.isFor(game)));
-
-  @override
-  Future<String?> cursor(GameKey game) async => _cursors[game];
-
-  @override
-  Future<void> store(
-    GameKey game,
-    List<LevelDefinition> levels, {
-    required String cursor,
-  }) async {
-    for (final level in levels) {
-      _downloaded[level.id] = level;
-    }
-    _cursors[game] = cursor;
   }
 
   Future<Map<String, Object?>> _json(String path) async =>

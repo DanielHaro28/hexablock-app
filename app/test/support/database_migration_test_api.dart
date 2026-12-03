@@ -1,0 +1,168 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:drift_dev/api/migrations_native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
+import 'package:hexablock_app/frameworks/persistence/app_database.dart';
+import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_level_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_progress_repository.dart';
+
+import '../generated_migrations/schema.dart';
+import '../generated_migrations/schema_v1.dart' as v1;
+
+/// An update of the app over the database of an older version, as a test
+/// sees it (D-176, ESTRATEGIA-PRUEBAS §5.1, ARQ-04 §6): the update never
+/// loses what the device kept.
+///
+/// A test only says what happens: `given…` leaves a database of schema
+/// version 1, from its dump in `drift_schemas/`, with what the test needs;
+/// a single `when…` opens the current app over it; and `then…` checks the
+/// schema it left and reads what it kept through the repositories of the
+/// app. Drift's [SchemaVerifier] builds the old database in memory (D-57).
+final class DatabaseMigrationTestApi {
+  final _verifier = SchemaVerifier(GeneratedHelper());
+  final _clock = FakeClock(startDate: DateTime.utc(2026, 12, 3));
+
+  // What the `given…` write in the version 1 database, in order.
+  final _steps = <Future<void> Function(v1.DatabaseAtV1)>[];
+
+  bool _acted = false;
+  AppDatabase? _db;
+  Object? _mismatch;
+
+  /// The version 1 database keeps the guest with a [score] record in
+  /// [gameId] on [topologyId] (RN-COM-80).
+  DatabaseMigrationTestApi givenTheGuestHasARecord(
+    String gameId,
+    String topologyId,
+    int score,
+  ) => _step((db) async {
+    await db
+        .into(db.profiles)
+        .insert(
+          v1.ProfilesCompanion.insert(
+            id: ProfileId.guest.value,
+            kind: ProfileKind.guest.name,
+            isActive: const Value(1), // a boolean, as SQLite keeps it
+            createdAt: 0,
+          ),
+        );
+    await db
+        .into(db.records)
+        .insert(
+          v1.RecordsCompanion.insert(
+            profileId: ProfileId.guest.value,
+            gameId: gameId,
+            topology: topologyId,
+            score: score,
+            achievedAt: 0,
+          ),
+        );
+  });
+
+  /// The version 1 database keeps [level], downloaded for [topologyId],
+  /// and [cursor].
+  DatabaseMigrationTestApi givenADownloadKept(
+    String topologyId,
+    LevelDefinition level, {
+    required String cursor,
+  }) => _step((db) async {
+    await db
+        .into(db.downloadedLevels)
+        .insert(
+          v1.DownloadedLevelsCompanion.insert(
+            id: level.id,
+            gameId: level.gameId,
+            topology: level.topology,
+            order: level.order,
+            version: level.version,
+            json: _encode(level),
+            downloadedAt: 0,
+          ),
+        );
+    await db
+        .into(db.levelSyncCursors)
+        .insert(
+          v1.LevelSyncCursorsCompanion.insert(
+            gameId: level.gameId,
+            topology: topologyId,
+            cursor: cursor,
+          ),
+        );
+  });
+
+  /// The app, updated, opens the database and migrates it to the current
+  /// version.
+  Future<void> whenTheAppIsUpdated() async {
+    if (_acted) throw StateError('a test has a single when…');
+    _acted = true;
+    final schema = await _verifier.schemaAt(1);
+    final old = v1.DatabaseAtV1(schema.newConnection());
+    for (final step in _steps) {
+      await step(old);
+    }
+    await old.close();
+    final db = _db = AppDatabase(schema.newConnection(), clock: _clock);
+    addTearDown(db.close);
+    try {
+      await _verifier.migrateAndValidate(db, db.schemaVersion);
+    } on SchemaMismatch catch (error) {
+      _mismatch = error;
+    }
+  }
+
+  /// The database has the schema of the current version, as its dump in
+  /// `drift_schemas/` says.
+  void thenTheSchemaIsTheCurrentOne() {
+    expect(_mismatch, isNull, reason: '$_mismatch');
+    expect(_theDb.schemaVersion, 2);
+  }
+
+  /// The guest still has its [score] record in [gameId] on [topologyId].
+  Future<void> thenTheGuestKeepsTheRecord(
+    String gameId,
+    String topologyId,
+    int score,
+  ) async {
+    final progress = await DriftProgressRepository(_theDb)
+        .load(ProfileId.guest, GameKey(gameId, topologyId));
+    expect(
+      progress,
+      isA<HighScoreProgress>().having((p) => p.score, 'score', score),
+    );
+  }
+
+  /// The device still keeps the levels [ids] of [gameId] on [topologyId]
+  /// and [cursor].
+  Future<void> thenTheDeviceKeeps(
+    String gameId,
+    String topologyId,
+    List<String> ids, {
+    required String cursor,
+  }) async {
+    final levels = DriftLevelRepository(
+      _theDb,
+      AssetLevelReader(rootBundle),
+      _clock,
+    );
+    final game = GameKey(gameId, topologyId);
+    expect([for (final level in await levels.downloaded(game)) level.id], ids);
+    expect(await levels.cursor(game), cursor);
+  }
+
+  DatabaseMigrationTestApi _step(Future<void> Function(v1.DatabaseAtV1) step) {
+    if (_acted) throw StateError('a given… after the when…');
+    _steps.add(step);
+    return this;
+  }
+
+  static String _encode(LevelDefinition level) =>
+      jsonEncode(const LevelMapper().toJson(level));
+
+  AppDatabase get _theDb => _db ?? fail('No when… opened the database');
+}

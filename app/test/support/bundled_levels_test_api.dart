@@ -5,27 +5,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/sort_level_mapper.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 
 import 'fake_asset_bundle.dart';
 import 'level_json_mother.dart';
 import 'lines_config_json_mother.dart';
 
 /// The levels the app ships, as a test sees them (D-176, ESTRATEGIA-PRUEBAS
-/// §5.1): what `AssetLevelRepository` reads from the app's assets.
+/// §5.1): what `AssetLevelReader` reads from the app's assets.
 ///
 /// A test only says what happens: a single `when…` reads the bundled levels
 /// of a game and a cell shape, and `then…` checks which ones came and that
 /// each one is a valid level of its variant. This class builds the
-/// repository on the app's real asset bundle, so the tests check the files
-/// that ship (D-53). Until the Drift tables of LVL-01 (2/4), the same
-/// repository keeps the downloaded levels in memory.
+/// reader on the app's real asset bundle, so the tests check the files
+/// that ship (D-53).
 final class BundledLevelsTestApi {
   AssetBundle? _bundle;
   List<LevelDefinition>? _read;
   Object? _error;
-  final _downloads = <(GameKey, List<LevelDefinition>, String)>[];
-  String? _cursor;
 
   /// The app ships only [files] (path → text) instead of its real assets.
   BundledLevelsTestApi givenTheShippedFiles(Map<String, String> files) {
@@ -37,38 +34,6 @@ final class BundledLevelsTestApi {
   static String sortLevel([Map<String, Object?> changes = const {}]) =>
       jsonEncode({...LevelJsonMother.sortAny001(), ...changes});
 
-  /// A download for [gameId] on [topologyId] kept [levels] and [cursor].
-  BundledLevelsTestApi givenADownloadKept(
-    String gameId,
-    String topologyId,
-    List<LevelDefinition> levels, {
-    required String cursor,
-  }) {
-    _downloads.add((GameKey(gameId, topologyId), levels, cursor));
-    return this;
-  }
-
-  /// The downloaded levels of [gameId] on [topologyId] and its cursor are
-  /// read.
-  Future<void> whenTheDownloadedLevelsAreRead(
-    String gameId,
-    String topologyId,
-  ) async {
-    TestWidgetsFlutterBinding.ensureInitialized();
-    final repository = AssetLevelRepository(_bundle ?? rootBundle);
-    for (final (game, levels, cursor) in _downloads) {
-      await repository.store(game, levels, cursor: cursor);
-    }
-    final game = GameKey(gameId, topologyId);
-    _read = await repository.downloaded(game);
-    _cursor = await repository.cursor(game);
-  }
-
-  /// The cursor read is [cursor] (RN-COM-77).
-  void thenTheCursorIs(String? cursor) {
-    expect(_cursor, cursor);
-  }
-
   /// The bundled levels of [gameId] on the cell shape [topologyId] are read.
   Future<void> whenTheBundledLevelsAreRead(
     String gameId,
@@ -76,7 +41,7 @@ final class BundledLevelsTestApi {
   ) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     try {
-      _read = await AssetLevelRepository(_bundle ?? rootBundle)
+      _read = await AssetLevelReader(_bundle ?? rootBundle)
           .bundled(GameKey(gameId, topologyId));
     } on FormatException catch (error) {
       _error = error;

@@ -13,7 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../frameworks/persistence/app_database.dart';
-import '../frameworks/persistence/asset_level_repository.dart';
+import '../frameworks/persistence/asset_level_reader.dart';
+import '../frameworks/persistence/drift_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
@@ -37,8 +38,8 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// a [PlatformLogger]), the metrics and the [AspectChain] that wraps every
 /// use case (D-161, D-163), the Drift database and its repositories
 /// (`IProfileRepository`, `IProgressRepository`), the [levels] (by
-/// default, the ones bundled in [bundle]; LVL-01 adds the downloaded
-/// ones), the settings in the preferences of the device ([preferences], by
+/// default, the ones bundled in [bundle] and the ones downloaded into the
+/// database, D-202), the settings in the preferences of the device ([preferences], by
 /// default the platform's) and their [SettingsCubit], the variant modules
 /// with their configuration read from [bundle], the [newSeed] source (by
 /// default, a secure random seed) and the [AppNavigator], which builds each
@@ -77,7 +78,9 @@ Future<void> registerDependencies(
   final ISettingsRepository settings = PrefsSettingsRepository(
     preferences ?? SharedPreferencesAsync(),
   );
-  final ILevelRepository appLevels = levels ?? AssetLevelRepository(bundle);
+  final ILevelRepository appLevels =
+      levels ??
+      DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)

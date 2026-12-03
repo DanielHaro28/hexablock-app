@@ -229,6 +229,17 @@ void main() {
       );
     }
 
+    test('should_say_it_timed_out_when_the_body_never_comes', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheBodyStalls();
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenItFailsWithANetworkException(timeout: true);
+    });
+
     test('should_say_it_timed_out_when_the_server_never_answers', () async {
       // Arrange
       final api = ApiClientTestApi().givenTheServerNeverAnswers();

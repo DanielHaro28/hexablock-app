@@ -78,6 +78,13 @@ final class ApiClientTestApi {
     _delay.passes = true;
   });
 
+  /// The server starts the answer and never sends its body, and the time
+  /// limit of the request runs out.
+  ApiClientTestApi givenTheBodyStalls() => _given(() {
+    _server.stallsTheBody();
+    _delay.passes = true;
+  });
+
   /// The client asks for [path] with [query].
   Future<void> whenGetting(
     String path, {

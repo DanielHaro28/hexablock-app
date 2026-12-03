@@ -56,6 +56,11 @@ final class FakeServer implements HttpClientAdapter {
       _answer = () async =>
           throw DioException(requestOptions: RequestOptions(), type: failure);
 
+  /// The server answers 200 and then never sends the body.
+  void stallsTheBody() =>
+      _answer = () async =>
+          ResponseBody(StreamController<Uint8List>().stream, 200);
+
   /// The server never answers.
   void neverAnswers() => _answer = () => Completer<ResponseBody>().future;
 

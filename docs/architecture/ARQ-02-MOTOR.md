@@ -824,7 +824,7 @@ final class LinesScoring<C extends Coord> implements IScoringPolicy<LinesState<C
 |---|---|---|
 | Otro tamaño de tablero | Configuración (`assets/config/<gameId>.json`) → `GridTopology.cellsOf` | Sin cambios |
 | Otra política de puntuación | Una clase `IScoringPolicy` nueva o un decorador, conectado en la fábrica de la variante | Sin cambios |
-| Otros valores del puntaje (p. ej., puntos por celda de línea) | Configuración (`hexa-lines.json` y `hexa-sort.json`, sección `scoring`, D-139, D-191) | Sin cambios |
+| Otros valores del puntaje (p. ej., puntos por celda de línea) | Configuración (`hexa-lines.json` y `hexa-sort.json`, sección `scoring`, D-139, D-193) | Sin cambios |
 | Una forma de pieza nueva | El catálogo en configuración (Lines) o el nivel (Fit) | Sin cambios |
 | Un cambio de regla (p. ej., límite de movimientos) | Un decorador que extiende `GameRules` (D-96, §9.6), conectado en `createRules()` de la fábrica | Sin cambios |
 | Una 5ª variante | Una carpeta en `hexa_variants` (`VariantFamily` + reglas + eventos) y su `VariantModule` registrado en `app/lib/config/` | Sin cambios |

@@ -66,7 +66,7 @@ final class HexaSortTestApi<C extends Coord> {
   HexaSortFactory<C> variant() => HexaSortFactory(_catalog, _scoring);
 
   /// The configuration scores [pointsPerTile] per transferred tile and
-  /// [pointsPerGoal] per goal (RNF-11, D-191).
+  /// [pointsPerGoal] per goal (RNF-11, D-193).
   HexaSortTestApi<C> givenTheScoring({
     required int pointsPerTile,
     required int pointsPerGoal,

@@ -3,7 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'sort_state.dart';
 
 /// The values of the Hexa Sort scoring formula that the configuration
-/// gives (RNF-11, D-191); the formula itself is the policy (RN-HS-60).
+/// gives (RNF-11, D-193); the formula itself is the policy (RN-HS-60).
 final class SortScoringConfig {
   /// [pointsPerTile] for each transferred tile and [pointsPerGoal] for each
   /// goal met (RN-HS-60; 1 and 100 in D-12).
@@ -46,7 +46,7 @@ final class SortScoringConfig {
 /// is another policy, wired in the factory (ARQ-02 §10).
 final class SortScoring<C extends Coord>
     implements IScoringPolicy<SortState<C>, SortEvent<C>> {
-  /// The scoring with the configured [_values] (RNF-11, D-191).
+  /// The scoring with the configured [_values] (RNF-11, D-193).
   const SortScoring(this._values);
 
   final SortScoringConfig _values;

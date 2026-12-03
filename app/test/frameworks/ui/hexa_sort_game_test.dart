@@ -329,7 +329,7 @@ void main() {
       await app.whenThePlayerTaps(const HexCoord(1, -1));
 
       // Assert: 3 yellows and 1 green transferred + 100 for the goal, with
-      // the values of `hexa-sort.json` (RNF-11, D-191).
+      // the values of `hexa-sort.json` (RNF-11, D-193).
       app.thenTheScoreReads(104);
     });
   });

@@ -283,6 +283,30 @@ void main() {
       // Assert
       levels.thenTheLevelsAre(['sort-hex-102']);
     });
+
+    test('should_skip_a_kept_level_when_its_columns_say_another_shape_than_its_json', () async {
+      // Arrange: the query finds it among the levels for any shape.
+      final levels = DownloadedLevelsTestApi()
+          .givenADownloadKept('hexa-sort', 'hex', [
+            LevelMother.level(
+              id: 'sort-hex-101',
+              game: 'hexa-sort',
+              shape: 'hex',
+            ),
+            LevelMother.level(
+              id: 'sort-hex-102',
+              game: 'hexa-sort',
+              shape: 'hex',
+            ),
+          ], cursor: 'c1')
+          .givenTheKeptLevelMovedTo('sort-hex-101', 'any');
+
+      // Act
+      await levels.whenTheDownloadedLevelsAreRead('hexa-sort', 'square');
+
+      // Assert
+      levels.thenTheLevelsAre([]);
+    });
   });
 
   group('D-39', () {

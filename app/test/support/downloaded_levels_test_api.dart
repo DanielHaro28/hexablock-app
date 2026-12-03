@@ -66,6 +66,20 @@ final class DownloadedLevelsTestApi {
     ),
   );
 
+  /// The topology column of the kept level [levelId] says [topology], not
+  /// what its JSON says, as a row edited by hand would.
+  DownloadedLevelsTestApi givenTheKeptLevelMovedTo(
+    String levelId,
+    String topology,
+  ) => _step(
+    () => _theDb.customStatement(
+      'UPDATE ${_theDb.downloadedLevels.actualTableName} '
+      'SET ${_theDb.downloadedLevels.topology.name} = ? '
+      'WHERE ${_theDb.downloadedLevels.id.name} = ?',
+      [topology, levelId],
+    ),
+  );
+
   /// The table of the downloaded levels is gone, as a broken file would
   /// leave it.
   DownloadedLevelsTestApi givenTheDatabaseIsBroken() => _step(

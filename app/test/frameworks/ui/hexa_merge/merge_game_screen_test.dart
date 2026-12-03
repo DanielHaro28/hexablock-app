@@ -43,6 +43,25 @@ void main() {
           ..thenTheScoreReads('0');
       },
     );
+
+    testWidgets('should_slide_the_tiles_and_add_one_when_the_swipe_is_west', (
+      tester,
+    ) async {
+      // Arrange: the same board, whose tiles have room to the west
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.exampleHm4());
+
+      // Act
+      await screen.whenThePlayerSwipes(degrees: 180);
+
+      // Assert: each tile against the west border of its row, and the new
+      // tile of a valid slide (RN-HM-20)
+      screen
+        ..thenTheCellShows(const HexCoord(-2, 0), 2)
+        ..thenTheCellShows(const HexCoord(-2, 1), 4)
+        ..thenTheCellShows(const HexCoord(-1, -1), 8)
+        ..thenTheNumberOfTilesIs(4);
+    });
   });
 
   group('HM-01', () {

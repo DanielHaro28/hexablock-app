@@ -23,6 +23,17 @@ abstract final class LevelJsonMother {
   static Map<String, Object?> sortHex007() =>
       _read('$_examples/sort-hex-007.level.json');
 
+  /// [sortHex007] as `sort-hex-901`, with a green under seven yellows on
+  /// (2,-2) instead of its two initial stacks: the GGGYYY it offers first
+  /// makes ten yellows there (HS-04).
+  static Map<String, Object?> sortHex901SevenYellows() =>
+      sortHex007WithVariant('initialStacks', [
+        {
+          'cell': [2, -2],
+          'stack': ['green', for (var i = 0; i < 7; i++) 'yellow'],
+        },
+      ])..['id'] = 'sort-hex-901';
+
   /// [sortAny001] with [key] set to [value] (removed when [value] is
   /// `null`; written as `null` with [explicitNull]).
   static Map<String, Object?> sortAny001With(String key, Object? value) =>

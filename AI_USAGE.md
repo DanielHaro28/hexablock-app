@@ -1561,6 +1561,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Claude cerró D-190 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: un redibujado sin movimiento no corta la animación, `withBlockOnTop`, sin `!`, el paso del *driver* sale de `AppMotion` y una prueba de una jugada sin transferencias. Quedan para T-05 «Reducir movimiento», saltar la animación y el vuelo de las fichas. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | El comentario de `MoveAnimation` prometía que volver a dibujar la pantalla no afectaba la animación, pero `GameCubit` emite las vistas previas y los récords sin eventos, y eso la cortaba. En Sort no se notaba; en Lines habría sido un fallo. Un mecanismo común hay que revisarlo pensando en las otras variantes, no solo en la que lo estrena |
 
+### IA-154 · Completar un bloque de 10 y cumplir una meta (#47, HS-04) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026; revisión del CI, 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con un subagente para la historia |
+| Prompt | El mismo de IA-151 y, al ver el CI, "hay un pr que no paso la prueba, revisa" |
+| Resultado | Issue #47, PR #214, apilado sobre HS-03 2/2. **Código:** después de cada transferencia, un bloque de cima de 10 fichas o más sale del tablero y cumple una meta (RN-HS-50); las pilas del grupo que no transfirieron y el destino vuelven a la cola (RN-HS-51); evento `GoalCompleted` justo después de su transferencia; `SortTransferFrames` saca el bloque en su propio cuadro (`AppMotion.clear`). **Pruebas:** `hexa_sort_goal_test` (E-HS-4 y E-HS-5, comprobados con `sort_resolve`) y el grupo RN-HS-50 de la pantalla; las de dominio fallaron antes de implementarlo, por la razón esperada. **Documentos:** trazabilidad y `clases-variantes.puml`. Sin decisiones nuevas: aplica D-189 y D-190. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
+| Modificaciones del equipo | El usuario vio que el CI de un PR había fallado y pidió revisarlo: era el *job* `docs` de #214. De la revisión de arquitectura se aplicó: el `switch` recorre todos los `SortEvent` sin un filtro previo, `_beforeGoal` también dibuja sin animación si el tablero no cuadra y el nivel de prueba pasó a `LevelJsonMother`. Queda para el equipo aclarar la redacción del §11 de 02-RN-HEXA-SORT: el código avisa cada meta justo después de su transferencia (RN-HS-42, RN-HS-45). El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
+| Lecciones | Claude corrió `check_ids.py` pero no `check_tables.py`, y dos filas de la trazabilidad quedaron con una celda de más; lo detectó el CI. El arreglo entró primero en HS-05 1/2 (#215) y, a pedido del usuario, también en #214; las dos ramas cambiaban las mismas filas, así que hubo que resolver el conflicto en la pila. Antes de un PR hay que correr todos los chequeos de documentos del CI, no solo el de los IDs |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1674,6 +1685,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La prueba de los movimientos válidos de Hexa Sort repetía la implementación: comparaba `validMoves` con las celdas vacías (IA-151) | `architecture-reviewer` | Comprueba 18 movimientos y que la celda ocupada no está |
 | La cascada de Hexa Sort usaba cuatro `!` que dependían de una invariante y no del tipo (IA-152) | `architecture-reviewer` | La cascada trabaja con las pilas del grupo, sin `!` |
 | `MoveAnimation` cortaba la animación cuando la pantalla se redibujaba sin un movimiento, al revés de lo que decía su comentario (IA-153) | `architecture-reviewer` | Un estado sin eventos ya no corta la animación, salvo que cambie el tablero |
+| Dos filas de la trazabilidad con una celda de más (IA-154) | `check_tables.py`: en el *job* `docs` del CI de #214 y al hacer HS-05 1/2 | Las dos filas corregidas en HS-05 1/2 (#215) y después en #214 |
 
 ### 4.3 Reflexión del equipo
 

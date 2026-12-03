@@ -115,7 +115,7 @@
 | RF-73 | API-06 | RN-COM-83, 88 | E-COM-2 | |
 | RF-74 | NAV-07 | RN-COM-100 a 107 | E-COM-3 | |
 | RF-75 | API-01, API-02, NAV-06, NAV-07 | RN-COM-81, 88 | — | |
-| RF-80 | LVL-01 | RN-COM-70 a 72, 74, 75 | — | RN-COM-77 (desde el cursor guardado, página por página, cada una con su cursor; corte de red a mitad), D-201 (tope de páginas), RN-COM-72 (solo una `version` mayor) y RN-COM-75 (otro juego o figura, `any`): `hexa_application/test/use_cases/download_levels_use_case_test` (LVL-01 1/4). Los descargados guardados en memoria hasta las tablas de Drift: `app/test/frameworks/persistence/asset_level_repository_test` (RN-COM-75) |
+| RF-80 | LVL-01 | RN-COM-70 a 72, 74, 75 | — | RN-COM-77 (desde el cursor guardado, página por página, cada una con su cursor; corte de red a mitad), D-201 (tope de páginas), RN-COM-72 (solo una `version` mayor) y RN-COM-75 (otro juego o figura, `any`): `hexa_application/test/use_cases/download_levels_use_case_test` y `test/ports/level_page_test` (LVL-01 1/4). Los descargados guardados en memoria hasta las tablas de Drift: `app/test/frameworks/persistence/asset_level_repository_test` (RN-COM-75) |
 | RF-82 | LVL-01 | RN-COM-71, 76, RN-HF-12, RN-HS-12 | E-HF-NIVEL (y sus variaciones) | RN-COM-71: se descarta solo el nivel inválido de su variante o que rechazó el *gateway*, y la descarga sigue (D-200): `hexa_application/test/use_cases/download_levels_use_case_test` (LVL-01 1/4). El validador de Hexa Sort y el *gateway* llegan en LVL-01 3/4 y 4/4 |
 | RF-83 | LVL-01 | RN-COM-76 | E-HF-NIVEL (variación que falla f) | |
 

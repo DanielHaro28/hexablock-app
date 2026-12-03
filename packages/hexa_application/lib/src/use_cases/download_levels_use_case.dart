@@ -52,8 +52,8 @@ final class DownloadLevelsUseCase
       final page = await _gateway.fetchPublished(command, since: cursor);
       final kept = <String, LevelDefinition>{};
       for (final level in page.levels) {
-        if (!_belongsTo(level, command) ||
-            !_validator.accepts(level, command)) {
+        // The server says so, but the app checks it (SEC-MOB-06).
+        if (!level.isFor(command) || !_validator.accepts(level, command)) {
           skipped++;
         } else if (level.version > (versions[level.id] ?? 0)) {
           kept[level.id] = level;
@@ -72,14 +72,6 @@ final class DownloadLevelsUseCase
     }
     return Right(LevelDownload(added: added.length, skipped: skipped));
   }
-
-  /// Whether [level] is of the game and cell shape of [game], or of any
-  /// shape (RN-COM-75): the server says so, but the app checks it
-  /// (SEC-MOB-06).
-  static bool _belongsTo(LevelDefinition level, GameKey game) =>
-      level.gameId == game.gameId &&
-      (level.topology == game.topologyId ||
-          level.topology == LevelDefinition.anyTopology);
 }
 
 /// What a download of levels did (D-200): how many levels it [added] or

@@ -16,7 +16,8 @@ import '../../adapters/mappers/level_mapper.dart';
 /// first (`levelcheck.py`, D-19).
 ///
 /// Until the Drift tables of LVL-01 (2/4), it keeps the downloaded levels
-/// and the cursor of each game in memory, for as long as the app runs.
+/// and the cursor of each game in memory, for as long as the app runs, by
+/// id: an id starts with its game (D-47), which `LevelMapper` checks.
 final class AssetLevelRepository implements ILevelRepository {
   /// The levels of [_bundle], read with [_mapper].
   AssetLevelRepository(this._bundle, [this._mapper = const LevelMapper()]);
@@ -40,16 +41,14 @@ final class AssetLevelRepository implements ILevelRepository {
       if (level.gameId != game.gameId) {
         throw const FormatException('a level in the folder of another game');
       }
-      if (_isOf(level, game)) levels.add(level);
+      if (level.isFor(game)) levels.add(level);
     }
     return List.unmodifiable(levels);
   }
 
   @override
   Future<List<LevelDefinition>> downloaded(GameKey game) async =>
-      List.unmodifiable(
-        _downloaded.values.where((level) => _isOf(level, game)),
-      );
+      List.unmodifiable(_downloaded.values.where((level) => level.isFor(game)));
 
   @override
   Future<String?> cursor(GameKey game) async => _cursors[game];
@@ -65,13 +64,6 @@ final class AssetLevelRepository implements ILevelRepository {
     }
     _cursors[game] = cursor;
   }
-
-  /// Whether [level] is of the game and cell shape of [game], or of any
-  /// shape (RN-COM-75).
-  static bool _isOf(LevelDefinition level, GameKey game) =>
-      level.gameId == game.gameId &&
-      (level.topology == game.topologyId ||
-          level.topology == LevelDefinition.anyTopology);
 
   Future<Map<String, Object?>> _json(String path) async =>
       switch (jsonDecode(await _bundle.loadString(path))) {

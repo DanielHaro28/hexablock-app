@@ -1,3 +1,4 @@
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
@@ -68,9 +69,29 @@ void main() {
       await download.whenTheLevelsAreDownloaded();
 
       // Assert
-      await download.thenTheNumberOfDownloadedLevelsIs(101);
+      await download.thenTheNumberOfDownloadedLevelsIs(LevelPage.maxLevels + 1);
       await download.thenTheCursorIs('c2');
     });
+
+    test(
+      'should_follow_the_next_page_when_the_page_is_full_with_rejected_levels',
+      () async {
+        // Arrange
+        final download = LevelDownloadTestApi()
+            .givenAFullPageAfter(null, next: 'c1', rejected: 1)
+            .givenThePageAfter('c1', const [], next: 'c2');
+
+        // Act
+        await download.whenTheLevelsAreDownloaded();
+
+        // Assert
+        await download.thenTheCursorIs('c2');
+        download.thenTheDownloadReports(
+          added: LevelPage.maxLevels - 1,
+          skipped: 1,
+        );
+      },
+    );
 
     test(
       'should_keep_the_pages_already_kept_when_the_connection_drops',
@@ -85,7 +106,7 @@ void main() {
 
         // Assert
         download.thenTheDownloadFailsForTheNetwork();
-        await download.thenTheNumberOfDownloadedLevelsIs(100);
+        await download.thenTheNumberOfDownloadedLevelsIs(LevelPage.maxLevels);
         await download.thenTheCursorIs('c1');
       },
     );
@@ -102,8 +123,10 @@ void main() {
         await download.whenTheLevelsAreDownloaded();
 
         // Assert
-        await download.thenTheNumberOfDownloadedLevelsIs(2000);
-        await download.thenTheCursorIs('p20');
+        await download.thenTheNumberOfDownloadedLevelsIs(
+          DownloadLevelsUseCase.maxPages * LevelPage.maxLevels,
+        );
+        await download.thenTheCursorIs('p${DownloadLevelsUseCase.maxPages}');
       },
     );
   });

@@ -59,14 +59,21 @@ final class LevelDownloadTestApi {
   }
 
   /// After [cursor], the server publishes a full page of new levels whose
-  /// ids start with [next], and gives [next] as the cursor that follows.
+  /// ids start with [next], [rejected] of them not following the contract,
+  /// and gives [next] as the cursor that follows.
   LevelDownloadTestApi givenAFullPageAfter(
     String? cursor, {
     required String next,
-  }) => givenThePageAfter(cursor, [
-    for (var i = 1; i <= LevelPage.maxLevels; i++)
-      LevelMother.level(id: '$next-$i', order: i),
-  ], next: next);
+    int rejected = 0,
+  }) => givenThePageAfter(
+    cursor,
+    [
+      for (var i = 1; i <= LevelPage.maxLevels - rejected; i++)
+        LevelMother.level(id: '$next-$i', order: i),
+    ],
+    next: next,
+    rejected: rejected,
+  );
 
   /// The server always has one more full page: `p1`, `p2`… one after the
   /// other, more than one download asks for.

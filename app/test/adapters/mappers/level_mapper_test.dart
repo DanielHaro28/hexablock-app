@@ -37,6 +37,18 @@ void main() {
       expect(level.variant['goals'], 8);
       expect(level.variant['initialStacks'], isA<List<Object?>>());
     });
+
+    test('should_write_the_json_it_read_when_writing_a_level', () {
+      // Arrange: what a downloaded level keeps on the device (D-202).
+      final json = LevelJsonMother.sortHex007();
+      final level = mapper.fromJson(json);
+
+      // Act
+      final written = mapper.toJson(level);
+
+      // Assert
+      expect(written, json);
+    });
   });
 
   group('SEC-MOB-06', () {

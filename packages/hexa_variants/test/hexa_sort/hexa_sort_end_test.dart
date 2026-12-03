@@ -103,6 +103,24 @@ void main() {
         ..thenTheMoveIsAccepted();
     });
 
+    test('should_finish_the_cascade_when_the_goal_is_met_halfway', () {
+      // Arrange: 1 red meets the only goal on the east cell and the 2 greens
+      // left on the center still go to the west one (§12).
+      final game = openLevel(stack('GGR'), {
+        east: stack('BRRRRRRRRR'),
+        west: stack('YGGGGGGGG'),
+      }, withYellow: true);
+
+      // Act
+      game.whenThePlayerPlacesTheStackOn(center);
+
+      // Assert: 3 transferred tiles + 2 × 100.
+      game
+        ..thenTheGoalsAre(met: 2, of: 1)
+        ..thenTheScoreIs(203)
+        ..thenTheLevelIsWon();
+    });
+
     test('should_reject_another_stack_when_the_level_was_won', () {
       // Arrange: a won level accepts no move (RN-COM-31).
       final game = openLevel(

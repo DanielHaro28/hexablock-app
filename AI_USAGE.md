@@ -1484,7 +1484,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc pidió seguir con #146. ⚠️ Falta la revisión humana de las pruebas (D-59). D-154 y D-155 las decide el equipo |
 | Lecciones | El separador de miles en español es un espacio duro (U+00A0), así que una prueba con espacio normal falla sin que se vea la diferencia. La base de datos real exige `runAsync` en las pruebas de widgets, o la prueba no termina |
 
-### IA-151 · Cambiar el idioma y la pantalla de Ajustes (NAV-03) — solo app
+### IA-162 · Cambiar el idioma y la pantalla de Ajustes (NAV-03) — solo app
 
 | Campo | Contenido |
 |---|---|
@@ -1549,6 +1549,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #45, PR #211, apilado sobre HS-01 6/6. **Código:** `HexaSortRules` acepta la pila en cualquier celda vacía y rechaza una ocupada o fuera del tablero sin cambiar nada (RN-HS-30, 31); la bandeja ofrece la pila siguiente del generador del nivel (RN-HS-20); eventos `StackPlaced` y `StackOffered`; `HexaSortFactory` pasa a las reglas la función que arma la fuente de pilas (D-186); `GamePage` gana `onCellTap` y la pantalla de Sort lo usa. **Pruebas:** `hexa_sort_place_test` (E-HS-6, también en una figura de dos tipos de celda, RNF-04), las pruebas de pantalla de E-HS-6 y el contrato de las variantes, que ahora repite la partida con la semilla registrada (D-187) y ya se aplica a Sort. Las pilas esperadas salen del simulador (`levelkit.tray_sequence`). **Documentos:** trazabilidad, `clases-variantes.puml` y EXTENSIBILITY. `architecture-reviewer` y `security-reviewer` revisaron el cambio, sin bloqueantes |
 | Modificaciones del equipo | El usuario no intervino durante la historia: dio permiso para abrir los PR, no para integrarlos, y aceptó de antemano las recomendaciones. D-186 y D-187 ya las había elegido él mismo (IA-160). De la revisión de arquitectura se aplicó la mejora de la prueba de los movimientos válidos. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | Una prueba comparaba los movimientos válidos con las celdas vacías, es decir, repetía la implementación; el revisor lo notó y ahora comprueba 18 movimientos y que la celda ocupada no está. `security-reviewer` no puede ejecutar `git diff` y tuvo que deducir los archivos del cambio; desde la historia siguiente se le pasó la lista |
+
+### IA-163 · Llevar a `main` los ajustes de NAV-03, revisar el PR y corregirlo — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Nav 03 hice merge hacia main hace poco", tras el aviso de que solo había llegado el primero de los tres PR apilados; "Sí, abre el PR"; "Revisa el pr 220"; "Sí, corrige y sube"; "/ai-usage" |
+| Resultado | Issue #26. PR #220 desde `feat/nav-03-settings-controls`, con los PR 2 y 3 de NAV-03 que se habían fusionado en sus ramas base y no en `main`. Revisión con `/code-review` (5 hallazgos). Correcciones: un fallo al leer los ajustes ya no muestra el aviso de que no se pudo guardar (`SettingsCubit`, una prueba cambiada y otra nueva), se quitó la copia repetida de IA-90, se integró `main` resolviendo conflictos en `AI_USAGE.md` y `dependencies.dart`, el driver de la pantalla de Hexa Sort prepara las preferencias en memoria, y la entrada de NAV-03 pasó de IA-151 a IA-162 porque `main` ya usaba ese ID |
+| Modificaciones del equipo | @dicpc avisó que ya había fusionado NAV-03, pidió abrir el PR y revisarlo, y aceptó la recomendación de corregir el duplicado, la descripción y el aviso de lectura. No pidió cambiar los otros hallazgos. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) «Merged» en un PR apilado no significa que esté en `main`: hay que mirar la rama base. (2) La IA escribió en la descripción del PR que IA-90 faltaba en `main` sin comprobarlo; lo detectó su propia revisión. (3) Una fusión sin conflictos no basta: dejó dos entradas con el mismo ID y 7 pruebas de Hexa Sort fallando, que solo se vieron al comprobar los IDs y correr las pruebas |
 
 ## 4. Evaluación crítica
 
@@ -1661,6 +1672,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Dos decisiones de Hexa Sort (en #215 y #216) y dos entradas de `AI_USAGE.md` (en #210) tenían IDs que `main` ya usaba con otro significado (IA-161) | El informe de revisión que trajo el usuario, comprobado contra `main` | Renumeradas con los IDs libres siguientes en las ramas de la pila |
 | La pantalla de Hexa Sort decía «¡Nivel superado!» antes de que la cascada terminara de moverse (IA-161) | Claude lo había leído en el código al explicar la animación y el informe de revisión lo repitió | El aviso espera al final de la animación, con una prueba que antes fallaba (#216) |
 | La prueba de los movimientos válidos de Hexa Sort repetía la implementación: comparaba `validMoves` con las celdas vacías (IA-151) | `architecture-reviewer` | Comprueba 18 movimientos y que la celda ocupada no está |
+| La IA afirmó en la descripción de un PR que una entrada de `AI_USAGE.md` faltaba en `main`; ya estaba y el PR la duplicaba (IA-163) | La revisión del PR pedida por el usuario | Se quitó la copia y se corrigió la descripción |
+| Un fallo al leer los ajustes mostraba «No pudimos guardar el cambio», aunque el jugador no había cambiado nada, y una prueba escrita por la IA daba ese comportamiento por bueno (IA-162) | La revisión del PR (IA-163) | `load` no deja el fallo visible; se corrigió la prueba y se agregó otra de la pantalla |
 
 ### 4.3 Reflexión del equipo
 

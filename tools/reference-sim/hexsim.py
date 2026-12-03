@@ -1,5 +1,11 @@
 """Simulador de referencia para verificar los ejemplos de las reglas de negocio.
 Topología hexagonal pointy-top, coordenadas axiales (q, r), s = -q - r.
+
+Fuentes de los algoritmos:
+- Coordenadas axiales, vecinas, rango y giro de 60°: A. Patel, "Hexagonal Grids",
+  Red Blob Games, https://www.redblobgames.com/grids/hexagons/
+- xorshift32 (13, 17, 5): G. Marsaglia, "Xorshift RNGs", Journal of Statistical
+  Software 8(14), 1-6, 2003, https://doi.org/10.18637/jss.v008.i14
 """
 from collections import deque
 

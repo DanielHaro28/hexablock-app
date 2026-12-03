@@ -1,3 +1,4 @@
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import 'topology_entry.dart';
@@ -56,4 +57,29 @@ final class VariantRegistry {
 
   /// Whether [gameId] has a registered module.
   bool contains(String gameId) => _modules.containsKey(gameId);
+}
+
+/// The level validators of the variants played by levels, by `gameId`
+/// (D-205): the [ILevelValidator] that `DownloadLevelsUseCase` gets.
+///
+/// It hands each level to the validator of the game it is downloaded for,
+/// so the use case knows no variant (RNF-07). A variant played by levels
+/// registers its own validator here; a level of a game with none is not
+/// valid, since the app could not play it (RN-COM-71).
+final class LevelValidatorRegistry implements ILevelValidator {
+  final Map<String, ILevelValidator> _validators = {};
+
+  /// Registers [validator] for the levels of [gameId].
+  ///
+  /// Throws a [StateError] if [gameId] already has one.
+  void add(String gameId, ILevelValidator validator) {
+    if (_validators.containsKey(gameId)) {
+      throw StateError('variant $gameId already has a level validator');
+    }
+    _validators[gameId] = validator;
+  }
+
+  @override
+  bool accepts(LevelDefinition level, GameKey game) =>
+      _validators[game.gameId]?.accepts(level, game) ?? false;
 }

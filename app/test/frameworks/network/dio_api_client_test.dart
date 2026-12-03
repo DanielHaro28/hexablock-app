@@ -93,6 +93,27 @@ void main() {
       api.thenItIsRefused();
     });
 
+    for (final (name, baseUrl) in [
+      ('a_query', 'https://hexablock-api.example?env=dev'),
+      ('a_fragment', 'https://hexablock-api.example#dev'),
+    ]) {
+      test(
+        'should_refuse_the_client_when_the_base_url_carries_$name',
+        () async {
+          // Arrange
+          final api = ApiClientTestApi()
+              .givenTheApiAt(baseUrl)
+              .givenTheServerAnswers(200, <String, Object?>{});
+
+          // Act
+          await api.whenGetting('/v1/levels');
+
+          // Assert
+          api.thenItIsRefused();
+        },
+      );
+    }
+
     for (final path in [
       'https://other.example/v1/levels',
       '//other.example/v1/levels',

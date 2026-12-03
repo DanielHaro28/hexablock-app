@@ -62,7 +62,7 @@ Comprobación de arquitectura de D-36 (`_checkPlayTurn` en `tool/check_architect
 | `ISyncOutbox` | `InMemorySyncOutbox` (marca y revisión, como ARQ-04-APP §4) | *Fake* |
 | `ILevelGateway`, `IProgressGateway`, `IAuthGateway`, `ILeaderboardGateway` | `Contract…Gateway`: responden con `docs/contracts/examples/` | *Stub* |
 | `IClock`, `IMonotonicClock` | `FakeClock` (se adelanta a mano) | *Fake* |
-| `IDelay` | `FakeDelay`: no espera, guarda lo que esperó y adelanta el `FakeClock` (D-162) | *Fake* |
+| `IDelay` | `FakeDelay`: no espera, guarda lo que esperó y adelanta el `FakeClock` (D-162). `HeldDelay`: no termina salvo que la prueba lo deje pasar, para el plazo total de `DioApiClient` (D-203) | *Fake* |
 | `IRandomSeeded`, `Xorshift32` | El **xorshift32 real** con semilla fija (RN-COM-43) | Real |
 | `IPieceSource` | En las pruebas del motor, `FakePieceSource` (elige entre etiquetas con el xorshift32 real, D-97); en las de cada variante, su fuente real con semilla fija | *Fake* / Real |
 | `IScoringPolicy` | En las pruebas del motor, `FakeScoring` (puntos por etiqueta de evento, D-98); en las de cada variante, su política real | *Fake* / Real |

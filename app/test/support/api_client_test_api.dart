@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 
 import 'fake_server.dart';
-import 'held_delay.dart';
 
 /// The HexaBlock API as a test sees it through `DioApiClient` (D-176,
 /// ESTRATEGIA-PRUEBAS §5.1): what a gateway gets for each answer of the

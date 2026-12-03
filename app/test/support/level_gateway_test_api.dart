@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/gateways/http_level_gateway.dart';
 import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 
 import 'fake_server.dart';
-import 'held_delay.dart';
 
 /// The levels the server publishes, as a test sees them through
 /// `HttpLevelGateway` (D-176, ESTRATEGIA-PRUEBAS §5.1): the page it asks

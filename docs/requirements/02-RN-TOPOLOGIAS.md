@@ -73,6 +73,8 @@ Estado: 🟡 (los de hexágonos son ✅ por el enunciado). Se ajustan jugando; s
 
 ## Anexo A — Hexágonos
 
+**Fuente de los algoritmos:** A. Patel, "Hexagonal Grids", Red Blob Games, <https://www.redblobgames.com/grids/hexagons/>: coordenadas axiales (RN-HEX-01), vecinas (RN-HEX-02, RN-HEX-03), rango de celdas (RN-HEX-05), giro de 60° (RN-HEX-06) y distancia (RN-HEX-07). Los ejes y sus recorridos (RN-HEX-04) y el orden de vecinas (RN-HEX-08) son reglas del proyecto.
+
 | ID | Regla | Estado |
 |---|---|---|
 | RN-HEX-01 | Celdas hexagonales con **vértice hacia arriba** (*pointy-top*), en **coordenadas axiales** `(q, r)`, con `s = −q − r` | 🟡 |

@@ -1484,6 +1484,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc pidió seguir con #146. ⚠️ Falta la revisión humana de las pruebas (D-59). D-154 y D-155 las decide el equipo |
 | Lecciones | El separador de miles en español es un espacio duro (U+00A0), así que una prueba con espacio normal falla sin que se vea la diferencia. La base de datos real exige `runAsync` en las pruebas de widgets, o la prueba no termina |
 
+### IA-158 · Citar las fuentes de xorshift32 y de la rejilla hexagonal (R-02) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | "/implement-story R-02"; tras el plan: "ok, empieza y dejale siempre los comentarios en los PR involucrados" |
+| Resultado | Issue #76 (rama `docs/r-02-cite-algorithm-sources`). Solo comentarios y documentos, sin cambios de comportamiento ni pruebas nuevas (E-COM-1 y E-HEX-1 ya cubren los algoritmos). La fuente va en el comentario de `Xorshift32`, `HexCoord` y `HexTopology`, en `tools/reference-sim/hexsim.py`, junto a RN-COM-43 y en el Anexo A de `02-RN-TOPOLOGIAS.md`; la sección 5 de este archivo agrega el DOI, la URL y las clases. Las fuentes se comprobaron antes de citarlas: el artículo de Marsaglia en el texto extraído del PDF y la página de Patel con sus secciones y fórmulas. Revisión con `architecture-reviewer` y `security-reviewer`, sin bloqueantes |
+| Modificaciones del equipo | @DanielHaro28 aprobó el plan sin cambios y pidió dejar siempre un comentario en los PR involucrados. Se comentó en #216 y #220, que usan el mismo ID de este registro |
+| Lecciones | Una cita también se comprueba: el ejemplo de 32 bits del artículo tiene una errata (`y=(y>>17)` en lugar de `y^=y>>17`), y copiarlo tal cual daría otro generador. La primera redacción del comentario de `Xorshift32` era imprecisa y la corrigió la revisión (sección 4.2) |
+
 ### IA-159 · La partida de Hexa Sort en pantalla: módulo, configuración, catálogo al empezar (D-188) y pantalla con metas, tablero y bandeja (#44, HS-01 subtarea 6/6) — solo app
 
 | Campo | Contenido |
@@ -1623,6 +1634,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Una prueba de RN-HS-21 («dos bloques seguidos nunca tienen el mismo color») que no podía fallar, porque calculaba los bloques como tramos del mismo color (IA-139) | Claude, al releer la prueba antes del commit | Se borró; E-HS-GEN prueba la regla con un valor exacto, y una mutación lo confirmó |
 | `SortLevelBuilder` atrapaba `ArgumentError` y convertía un error de configuración en un nivel inválido (IA-139) | `architecture-reviewer` | El tablero vacío se comprueba sin atrapar nada y la forma desconocida lanza su error |
 | Las pruebas de los niveles leían las celdas con un lector más permisivo que el de la app, así que aceptaban `[1, 0, 5]` en hexágonos (IA-143) | `architecture-reviewer`, segunda pasada | Las pruebas usan la copia estricta del lector de las pruebas, y una prueba nueva lo comprueba |
+| El comentario de `Xorshift32` decía que el artículo de Marsaglia "lista" la terna (13, 17, 5); su tabla trae la inversa, (5, 17, 13), y (13, 17, 5) aparece en el texto como una de las favoritas del autor (IA-158) | `architecture-reviewer`, confirmado con el texto del PDF | El comentario dice que es una de las opciones favoritas del artículo |
 | Las pruebas de widget de Hexa Sort esperaban en tiempo real a que se leyeran los niveles, contra la regla de pruebas (IA-159) | `architecture-reviewer` | El *driver* lee los niveles incluidos antes de abrir la pantalla y los sirve desde memoria |
 | Dos decisiones de Hexa Sort (en #215 y #216) y dos entradas de `AI_USAGE.md` (en #210) tenían IDs que `main` ya usaba con otro significado (IA-161) | El informe de revisión que trajo el usuario, comprobado contra `main` | Renumeradas con los IDs libres siguientes en las ramas de la pila |
 | La pantalla de Hexa Sort decía «¡Nivel superado!» antes de que la cascada terminara de moverse (IA-161) | Claude lo había leído en el código al explicar la animación y el informe de revisión lo repitió | El aviso espera al final de la animación, con una prueba que antes fallaba (#216) |
@@ -1635,8 +1647,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 
 | Tema | Fuente | Dónde se usa |
 |---|---|---|
-| Generador xorshift32 | G. Marsaglia, "Xorshift RNGs", *Journal of Statistical Software* 8(14), 2003 | RN-COM-43, E-COM-1 (D-14) |
-| Coordenadas axiales y cúbicas de hexágonos, vecindad, rotación y distancia; conversión entre píxeles y celdas *pointy-top* y redondeo cúbico | A. Patel, "Hexagonal Grids", Red Blob Games | `02-RN-TOPOLOGIAS.md` (RN-HEX-*); `app/lib/frameworks/ui/board/hex_layout.dart` |
+| Generador xorshift32 | G. Marsaglia, "Xorshift RNGs", *Journal of Statistical Software* 8(14), 1–6, 2003, <https://doi.org/10.18637/jss.v008.i14> | RN-COM-43, E-COM-1 (D-14); `hexa_engine/lib/src/random/xorshift32.dart`; `tools/reference-sim/hexsim.py` |
+| Coordenadas axiales y cúbicas de hexágonos, vecindad, rotación y distancia; conversión entre píxeles y celdas *pointy-top* y redondeo cúbico | A. Patel, "Hexagonal Grids", Red Blob Games, <https://www.redblobgames.com/grids/hexagons/> | `02-RN-TOPOLOGIAS.md` (RN-HEX-*); `hexa_topologies/lib/src/hex/` (`hex_coord.dart`, `hex_topology.dart`); `tools/reference-sim/hexsim.py`; `app/lib/frameworks/ui/board/hex_layout.dart` |
 | Riesgos de seguridad | OWASP API Security Top 10 (2023), OWASP Top 10:2025, OWASP MASVS, OWASP Top 10 for Agentic Applications (2026) | `docs/security/SECURITY-BASELINE.md` |
 | Formato de commits | Conventional Commits 1.0.0 | Enunciado §6.2, ADR-001 §2.4 |
 | Aspectos como decoradores de una abstracción genérica de un método (`ICommandService<TCommand>`) y su composición en el *Composition Root* | M. Seemann y S. van Deursen, *Dependency Injection Principles, Practices, and Patterns*, Manning, 2019, cap. 10 (§10.3) | D-160; `hexa_application/lib/src/command_service.dart`, `aspects/` |

@@ -55,9 +55,9 @@ final class DioApiClient implements ApiClient {
   /// server that sends a little data every few seconds.
   static const deadline = Duration(seconds: 30);
 
-  /// The largest answer read: 2 MiB, twice a full page of the largest
-  /// levels of the contract (`level.schema.json`).
-  static const maxBytes = 2 * 1024 * 1024;
+  /// The largest answer read: 4 MiB. A full page of the largest levels the
+  /// contract allows (`level.schema.json`, Hexa Sort) takes about 1.46 MiB.
+  static const maxBytes = 4 * 1024 * 1024;
 
   /// The longest wait read from `Retry-After`: a day, so a huge number
   /// never overflows a [Duration]; the retries give up long before (D-182).

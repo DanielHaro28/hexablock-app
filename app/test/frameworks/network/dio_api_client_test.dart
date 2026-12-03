@@ -41,10 +41,10 @@ void main() {
     });
 
     test(
-      'should_give_up_before_the_end_when_the_answer_passes_2_mib',
+      'should_give_up_before_the_end_when_the_answer_passes_4_mib',
       () async {
         // Arrange
-        final api = ApiClientTestApi().givenTheServerSends(5);
+        final api = ApiClientTestApi().givenTheServerSends(8);
 
         // Act
         await api.whenGetting('/v1/levels');
@@ -54,9 +54,9 @@ void main() {
       },
     );
 
-    test('should_give_up_before_the_end_when_it_declares_over_2_mib', () async {
+    test('should_give_up_before_the_end_when_it_declares_over_4_mib', () async {
       // Arrange
-      final api = ApiClientTestApi().givenTheServerSends(3, declared: true);
+      final api = ApiClientTestApi().givenTheServerSends(5, declared: true);
 
       // Act
       await api.whenGetting('/v1/levels');

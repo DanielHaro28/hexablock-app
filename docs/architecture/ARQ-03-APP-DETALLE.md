@@ -83,7 +83,7 @@ final class UnexpectedFailure extends AppFailure { const UnexpectedFailure(); } 
 | Gateway: 429 | `NetworkException(retryAfter: …)`, con lo que dice `Retry-After` (`Duration.zero` si falta o no se lee, D-183) | `NetworkFailure(retryAfter: …)`, con `tooManyRequests`: si se agotan los reintentos o si `Retry-After` pide más de 5 s, que no se reintentan (D-182, D-183) | "Demasiados intentos; vuelve a intentarlo en un momento" (D-183) |
 | Repositorio: Drift falla | `PersistenceException` | `PersistenceFailure` | "No se pudo guardar"; el juego sigue (RNF-35) |
 | Caso de uso: una regla lo impide | — (lo devuelve, D-161) | `RuleFailure` | Mensaje de la regla (p. ej., RN-COM-113) |
-| `StartGame`: el nivel elegido ya no está (D-167) | — (lo devuelve) | `RuleFailure('level-not-found')` | "Este nivel ya no está disponible" y vuelve a la lista de niveles |
+| `StartGame`: el nivel elegido ya no está (D-167) | — (lo devuelve) | `RuleFailure('level-not-found')` | "Este nivel ya no está disponible", con el botón "Volver a los niveles" (D-197); la lista se lee de nuevo al volver |
 | Cualquier otra excepción | (error de programación) | `UnexpectedFailure` | Mensaje genérico; nunca un *stack* |
 
 **Errores de la API (D-51).** La API responde Problem Details (RFC 9457). El gateway lee **solo `status` y `code`** (y `errors` en los 400, `Retry-After` en los 429): con eso elige la excepción de la tabla de arriba. El texto que ve el jugador sale siempre de los archivos de traducción de la app (ARB, es/en) según el `code`; **nunca** se muestran `title` ni `detail`, y la app no abre la URI de `type`. Un `code` que la app no conoce se trata como `UnexpectedFailure`.
@@ -175,7 +175,7 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
 | Componente | Responsabilidad |
 |---|---|
 | `GameCubit<C, TCell, TMove, TState>` | Uno para las 4 variantes. Recibe el `Either<AppFailure, MoveResult>` de `ApplyMoveUseCase` y expone un estado de pantalla con los eventos del último movimiento, en orden; la pantalla los anima: la variante los convierte en cuadros del tablero (`framesOf`) y `MoveAnimation` los muestra uno tras otro, sin aceptar toques mientras tanto (D-190). Muestra deshacer solo si `session.undo != null` (D-33). Mientras se arrastra una pieza, `preview(move)` pide a `CheckMoveUseCase` si se jugaría y deja en `GameReady` un `MovePreview`; `clearPreview()` y jugar el movimiento la quitan, y una respuesta adelantada por otra llamada se descarta (D-138) |
-| `HomeCubit`, `LevelSelectCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit` | Una por tipo de pantalla |
+| `HomeCubit`, `LevelSelectCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit` | Una por tipo de pantalla. `LevelSelectCubit` sirve a todos los juegos por niveles: `LevelSelectScreen` toma el nombre, el color y el texto del chip de la entrada del juego en el catálogo de la app (`HomeGame`, D-196) y abre `GameRoute(gameId, levelId: …)` |
 | `IGameStateCodec<TState>` (uno por variante: `LinesStateCodec`, …) | Serializa y deserializa el estado inmutable para la partida guardada (D-37). Es un puerto de la capa 2 que implementa cada variante en la capa 3 |
 | Mappers | Dominio ↔ DTO de la API (con los ejemplos de `docs/contracts/`, D-23) y dominio ↔ filas de Drift |
 | Traductor de errores | Convierte `DioException` y los errores de Drift en `AppException` (§2) |

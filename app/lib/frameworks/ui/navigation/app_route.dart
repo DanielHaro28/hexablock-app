@@ -19,20 +19,24 @@ final class HomeRoute extends AppRoute {
   int get hashCode => (HomeRoute).hashCode;
 }
 
-/// A new game of [gameId], for a game without levels (RN-COM-02).
+/// A new game of [gameId]: on the level [levelId] for a game played by
+/// levels, without one for the rest (RN-COM-02).
 final class GameRoute extends AppRoute {
-  /// A new game of [gameId].
-  const GameRoute(this.gameId);
+  /// A new game of [gameId], on [levelId] if it is played by levels.
+  const GameRoute(this.gameId, {this.levelId});
 
   /// The `gameId` of the contract.
   final String gameId;
 
-  @override
-  bool operator ==(Object other) =>
-      other is GameRoute && other.gameId == gameId;
+  /// The chosen level, or `null` for a game without levels.
+  final String? levelId;
 
   @override
-  int get hashCode => gameId.hashCode;
+  bool operator ==(Object other) =>
+      other is GameRoute && other.gameId == gameId && other.levelId == levelId;
+
+  @override
+  int get hashCode => Object.hash(gameId, levelId);
 }
 
 /// The level selection of [gameId], for a game with levels (RN-COM-02).

@@ -30,5 +30,19 @@
   "homeNumberGroupSeparator": ",",
   "navigationBack": "Back",
   "settingsTitle": "Settings",
-  "placeholderComingSoon": "This screen is coming soon."
+  "placeholderComingSoon": "This screen is coming soon.",
+  "levelsLoading": "Loading the levels…",
+  "levelsNotShown": "The levels could not be loaded.",
+  "levelsRetry": "Try again",
+  "levelsProgress": "Level {completed} of {total}",
+  "levelsAllCompleted": "All completed!",
+  "levelsGoals": "Goals {goals}",
+  "levelsPlay": "Play level {level}",
+  "levelsPlayAgain": "Play again",
+  "levelsLockedNotice": "Clear level {level} to open this one",
+  "levelLocked": "Level {level}, locked",
+  "levelAvailable": "Level {level}, available",
+  "levelCompleted": "Level {level}, completed",
+  "levelsAbiLabel": "Abi the little bee, celebrating",
+  "levelsBack": "Back to the levels"
 }

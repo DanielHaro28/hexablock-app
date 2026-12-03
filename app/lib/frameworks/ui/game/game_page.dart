@@ -16,6 +16,7 @@ import '../board/board_preview.dart';
 import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
+import '../components/hexa_pill_button.dart';
 import 'game_page_keys.dart';
 import 'move_animation.dart';
 
@@ -61,8 +62,8 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// goals of a level.
 ///
 /// If the game did not start because the chosen level is no longer there,
-/// it says so (D-167); going back to the level list comes with the level
-/// selection screen.
+/// it says so and offers to go back to the level selection, which opened it
+/// (D-167, D-197).
 ///
 /// The markers are the score and, for a variant that keeps one
 /// ([showsRecord]), the saved record beside it (RN-HL-70, page 26 of the
@@ -148,10 +149,8 @@ final class GamePage<
               >(
                 builder: (context, screen) => switch (screen) {
                   GameLoading() => _Message(texts.gameLoading),
-                  GameNotStarted(failure: _levelNotFound) => _Message(
-                    texts.levelNotAvailable,
-                    key: GamePageKeys.notStarted,
-                  ),
+                  GameNotStarted(failure: _levelNotFound) =>
+                    const _LevelNotAvailable(key: GamePageKeys.notStarted),
                   GameNotStarted() => _Message(
                     texts.gameNotStarted,
                     key: GamePageKeys.notStarted,
@@ -385,6 +384,35 @@ final class _GameOverNotice extends StatelessWidget {
       child: Center(child: Text(title, style: HexaTypography.subtitle)),
     ),
   );
+}
+
+/// The chosen level is no longer there: the button goes back to the level
+/// selection, under this screen in the stack (D-197).
+final class _LevelNotAvailable extends StatelessWidget {
+  const _LevelNotAvailable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            texts.levelNotAvailable,
+            textAlign: TextAlign.center,
+            style: HexaTypography.body,
+          ),
+          const SizedBox(height: HexaSpacing.s24),
+          HexaPillButton(
+            key: GamePageKeys.backToLevels,
+            text: texts.levelsBack,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 final class _Message extends StatelessWidget {

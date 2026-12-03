@@ -62,7 +62,7 @@ final class HexaSortScreenDriver {
   }
 
   /// The app starts and the player opens the Hexa Sort level [levelId], as
-  /// the level selection will (HS-01).
+  /// the level selection does (HS-01).
   Future<void> whenThePlayerOpensTheLevel(String levelId) async {
     final levels = await _tester.runAsync(_shippedLevels);
     final getIt = await _tester.runAsync(() => _appDependencies(levels!));

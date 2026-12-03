@@ -103,6 +103,8 @@ Movida a **`02-RN-TOPOLOGIAS.md`** (reglas RN-COM-10 a 19, alcance, tableros por
 | RN-COM-44 | Para elegir al azar entre `n` opciones se usa `siguiente() mod n`. Para una probabilidad del `p %` se usa `siguiente() mod 100 < p` | Diseño | 🟡 |
 | RN-COM-45 | Si no se indica semilla, la partida usa una semilla nueva al azar y la **registra** en el estado, para poder reproducir la partida | Diseño | 🟡 |
 
+**Fuente del algoritmo (RN-COM-43):** G. Marsaglia, "Xorshift RNGs", *Journal of Statistical Software* 8(14), 1–6, 2003, [doi:10.18637/jss.v008.i14](https://doi.org/10.18637/jss.v008.i14). Desplazamientos (13, 17, 5), con periodo 2³² − 1 sobre todos los estados menos el 0. El ejemplo de 32 bits del artículo tiene una errata en el segundo paso (`y=(y>>17)`); la forma general del mismo artículo, que es la que usamos, es `y^=y>>b`.
+
 **Ejemplo E-COM-1 (xorshift32).** Con semilla `12345`, los primeros 4 valores son `3336926330`, `1697253807`, `2816511904`, `1955480042`. Esta secuencia es una prueba del generador.
 
 ## 6. Puntuación y tiempo

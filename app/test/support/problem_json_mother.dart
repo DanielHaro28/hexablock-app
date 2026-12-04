@@ -42,6 +42,14 @@ abstract final class ProblemJsonMother {
   static Map<String, Object?> internalError() =>
       _as(tooManyRequests(), 500, 'internal-error', 'Internal error');
 
+  /// `service-unavailable`: a 503, when the database is not reachable.
+  static Map<String, Object?> serviceUnavailable() =>
+      _as(tooManyRequests(), 503, 'service-unavailable', 'Service unavailable');
+
+  /// `not-found`: a 404.
+  static Map<String, Object?> notFound() =>
+      _as(tooManyRequests(), 404, 'not-found', 'Not found');
+
   static Map<String, Object?> _as(
     Map<String, Object?> problem,
     int status,

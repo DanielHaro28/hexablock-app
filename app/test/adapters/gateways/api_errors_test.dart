@@ -168,11 +168,33 @@ void main() {
   });
 
   group('D-209', () {
-    test('should_leave_the_error_as_it_was_when_the_api_answers_500', () async {
-      // Arrange
+    for (final (status, problem) in [
+      (500, ProblemJsonMother.internalError()),
+      (503, ProblemJsonMother.serviceUnavailable()),
+    ]) {
+      test(
+        'should_throw_a_network_error_when_the_api_answers_$status',
+        () async {
+          // Arrange
+          final api = ApiTestApi().givenTheApiAnswersTheProblem(
+            status,
+            problem,
+          );
+
+          // Act
+          await api.whenTheAppCallsTheApi();
+
+          // Assert: like no network, it is retried and stays pending
+          api.thenItIsANetworkError(timeout: false);
+        },
+      );
+    }
+
+    test('should_leave_the_error_as_it_was_when_the_api_answers_404', () async {
+      // Arrange: the app should never cause it
       final api = ApiTestApi().givenTheApiAnswersTheProblem(
-        500,
-        ProblemJsonMother.internalError(),
+        404,
+        ProblemJsonMother.notFound(),
       );
 
       // Act
@@ -199,7 +221,7 @@ void main() {
 
   group('D-210', () {
     test(
-      'should_not_say_the_session_expired_when_the_login_is_wrong',
+      'should_throw_an_error_of_the_whole_form_when_the_login_is_wrong',
       () async {
         // Arrange
         final api = ApiTestApi().givenTheApiAnswersTheProblem(
@@ -210,8 +232,8 @@ void main() {
         // Act
         await api.whenTheAppCallsTheApi();
 
-        // Assert
-        api.thenTheErrorIsNotTranslated();
+        // Assert: not an expired session, and no field named
+        api.thenTheFieldsThatFailedAre({'': 'invalid-credentials'});
       },
     );
   });

@@ -8,9 +8,9 @@ import 'package:hexa_application/hexa_application.dart';
 ///
 /// Every gateway sends its requests through here, so the use cases only see
 /// an [AppException] and `ExceptionAspect` turns it into its failure. An
-/// error that the table does not name goes on as it is, and ends as an
-/// `UnexpectedFailure` (D-209 is open on 403, 404, 413, 5xx and a 400
-/// without `errors`, and D-210 on the 401 of a wrong password).
+/// error that the table does not name (a 403, 404 or 413, or a 400 without
+/// `errors`) goes on as it is, and ends as an `UnexpectedFailure`: the app
+/// should never cause one, so it is a programming error (D-209).
 Future<T> callApi<T>(Future<T> Function() request) async {
   try {
     return await request();
@@ -53,12 +53,17 @@ AppException? _fromResponse(Response<Object?>? response) {
         })
           pointer: code,
     }),
-    // A wrong email or password at login is not an expired session; how
-    // it reaches the screen is open (D-210).
-    (401, {'code': 'invalid-credentials'}) => null,
+    // A wrong email or password at login is not an expired session: it is
+    // an error of the whole form, without saying which field (D-210).
+    (401, {'code': 'invalid-credentials'}) => const ValidationException({
+      '': 'invalid-credentials',
+    }),
     (401, _) => const SessionExpiredException(),
     (409, {'code': final String code}) => ConflictException(code),
     (429, _) => NetworkException(retryAfter: _retryAfterOf(response)),
+    // The server could not answer: like no network, it is retried and what
+    // was not synced stays pending (D-209).
+    (final int status, _) when status >= 500 => const NetworkException(),
     _ => null,
   };
 }

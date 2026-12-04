@@ -34,6 +34,7 @@
 /// Only ever a `dev_dependency`.
 library;
 
+export 'src/api/account_test_api.dart';
 export 'src/api/aspects_test_api.dart';
 export 'src/api/game_engine_test_api.dart';
 export 'src/api/game_use_cases_test_api.dart';
@@ -45,6 +46,7 @@ export 'src/api/timer_test_api.dart';
 export 'src/api/undo_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';
 export 'src/application/either_values.dart';
+export 'src/application/fake_auth_gateway.dart';
 export 'src/application/fake_delay.dart';
 export 'src/application/fake_level_repository.dart';
 export 'src/application/fake_logger.dart';
@@ -67,6 +69,7 @@ export 'src/engine/fake_variant_family.dart';
 export 'src/engine/stub_piece_source.dart';
 export 'src/engine/topology_contract.dart';
 export 'src/engine/variant_family_contract.dart';
+export 'src/mothers/account_mother.dart';
 export 'src/mothers/board_mother.dart';
 export 'src/mothers/level_mother.dart';
 export 'src/mothers/profile_mother.dart';

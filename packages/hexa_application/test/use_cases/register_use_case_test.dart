@@ -1,0 +1,183 @@
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('RF-70', () {
+    test(
+      'should_sign_the_player_in_with_the_new_account_when_the_api_creates_it',
+      () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiCreatesTheAccount();
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        account.thenThePlayerIsSignedInAs(ProfileMother.account());
+      },
+    );
+
+    test(
+      'should_make_the_account_the_active_profile_when_the_api_creates_it',
+      () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiCreatesTheAccount();
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        await account.thenTheActiveProfileIs(ProfileMother.account());
+      },
+    );
+
+    test(
+      'should_send_what_the_player_wrote_when_the_password_is_long_enough',
+      () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiCreatesTheAccount();
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        account.thenTheApiWasAskedFor(AccountMother.newAccount());
+      },
+    );
+  });
+
+  group('SEC-MOB-01', () {
+    test('should_keep_the_session_when_the_api_creates_the_account', () async {
+      // Arrange
+      final account = AccountTestApi().givenTheApiCreatesTheAccount();
+
+      // Act
+      await account.whenThePlayerRegisters();
+
+      // Assert
+      account.thenTheSessionKeptIs(SessionMother.of());
+    });
+  });
+
+  group('D-52', () {
+    for (final (name, length, code) in [
+      ('has_14_characters', 14, 'too-short'),
+      ('has_129_characters', 129, 'too-long'),
+    ]) {
+      test(
+        'should_say_what_is_wrong_with_the_password_when_it_$name',
+        () async {
+          // Arrange
+          final account = AccountTestApi().givenTheApiCreatesTheAccount();
+
+          // Act
+          await account.whenThePlayerRegisters(
+            AccountMother.newAccount(
+              password: AccountMother.passwordOf(length),
+            ),
+          );
+
+          // Assert
+          account.thenItFailsWith(ValidationFailure({'/password': code}));
+        },
+      );
+    }
+
+    test(
+      'should_send_nothing_to_the_api_when_the_password_is_too_short',
+      () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiCreatesTheAccount();
+
+        // Act
+        await account.whenThePlayerRegisters(
+          AccountMother.newAccount(password: AccountMother.passwordOf(14)),
+        );
+
+        // Assert
+        account.thenNothingReachedTheApi();
+      },
+    );
+
+    for (final length in [15, 128]) {
+      test('should_send_the_account_when_the_password_has_$length'
+          '_characters', () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiCreatesTheAccount();
+        final newAccount = AccountMother.newAccount(
+          password: AccountMother.passwordOf(length),
+        );
+
+        // Act
+        await account.whenThePlayerRegisters(newAccount);
+
+        // Assert
+        account.thenTheApiWasAskedFor(newAccount);
+      });
+    }
+
+    test(
+      'should_count_an_emoji_as_one_character_when_it_checks_the_length',
+      () async {
+        // Arrange: 14 letters and an emoji of two UTF-16 units
+        final account = AccountTestApi().givenTheApiCreatesTheAccount();
+        final newAccount = AccountMother.newAccount(
+          password: '${AccountMother.passwordOf(14)}🐢',
+        );
+
+        // Act
+        await account.whenThePlayerRegisters(newAccount);
+
+        // Assert
+        account.thenTheApiWasAskedFor(newAccount);
+      },
+    );
+  });
+
+  group('RN-COM-109', () {
+    test(
+      'should_let_the_refusal_through_when_the_display_name_is_taken',
+      () async {
+        // Arrange
+        const taken = ConflictException('display-name-taken');
+        final account = AccountTestApi().givenTheApiRefuses(taken);
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        account.thenTheRefusalComesThrough(taken);
+      },
+    );
+
+    test(
+      'should_keep_the_guest_signed_in_when_the_api_refuses_the_account',
+      () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiRefuses(
+          const ConflictException('display-name-taken'),
+        );
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        await account.thenTheActiveProfileIs(ProfileMother.guest());
+      },
+    );
+
+    test('should_keep_no_session_when_the_api_refuses_the_account', () async {
+      // Arrange
+      final account = AccountTestApi().givenTheApiRefuses(
+        const ConflictException('display-name-taken'),
+      );
+
+      // Act
+      await account.whenThePlayerRegisters();
+
+      // Assert
+      account.thenNoSessionIsKept();
+    });
+  });
+}

@@ -2,9 +2,9 @@
 
 > Exigido por el enunciado §3.1 y §4.3. Explica, paso a paso, **qué archivos se crean**, **qué líneas de registro y de configuración cambian** y **qué no se toca** para agregar una 5ª variante, otra figura de celda o un cambio de regla pequeño. La regla de oro: **el motor (`packages/hexa_engine`) y los casos de uso (`packages/hexa_application`) no se modifican nunca**.
 >
-> Las rutas son las del código real, con Hexa Lines como modelo: donde esta guía dice `hexa_fill`, mira el archivo equivalente de `hexa_lines`. Unas pocas piezas ya están decididas pero llegan con su historia, y la guía lo dice en cada caso: la tarjeta del inicio (NAV-01), `EventSounds` (NAV-02) y el *codec* de la partida guardada (NAV-04).
+> Las rutas son las del código real, con Hexa Lines como modelo: donde esta guía dice `hexa_fill`, mira el archivo equivalente de `hexa_lines`. Unas pocas piezas ya están decididas pero llegan con su historia, y la guía lo dice en cada caso: `EventSounds` (NAV-02) y el *codec* de la partida guardada (NAV-04).
 >
-> **Última actualización:** 2026-11-30 (D-176: la prueba del contrato de la fábrica pide la fábrica a la Testing API, como la de Hexa Lines) · 2026-11-29 (D-176: las pruebas y el Mother de una figura nueva, subtarea 8/10 de #174) · 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
+> **Última actualización:** 2026-12-03 (revisión de TEC-02: comprobación de variantes en las partes genéricas de la app, `VALIDATED` en `levelcheck.py` y piezas ya integradas en `main`) · 2026-11-30 (D-176: la prueba del contrato de la fábrica pide la fábrica a la Testing API, como la de Hexa Lines) · 2026-11-29 (D-176: las pruebas y el Mother de una figura nueva, subtarea 8/10 de #174) · 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
 
 ![Diagrama de extensibilidad](diagrams/extensibilidad.png)
 
@@ -33,7 +33,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | `packages/hexa_variants/lib/src/hexa_{lines,fit,sort,merge}/` | Las 4 variantes actuales | Cada variante es independiente |
 | `packages/hexa_topologies/` | Las figuras de celda (hoy, hexágonos en `src/hex/`) | Una variante funciona con cualquier figura |
 | `app/lib/adapters/presentation/game/game_cubit.dart` | `GameCubit<C, TCell, TMove, TState>` | Sirve para cualquier variante |
-| `app/lib/frameworks/ui/board/` | `BoardView`, `CellsPainter`, `CellPainter`, `TopologyLayout`, el arrastre y la vista previa | Dibujan cualquier figura y cualquier contenido de celda |
+| `app/lib/frameworks/ui/board/` y `app/lib/frameworks/ui/game/` | `BoardView`, `CellsPainter`, `CellPainter`, `TopologyLayout`, el arrastre, la vista previa, `GamePage` y `MoveAnimation` | Dibujan cualquier figura, cualquier contenido de celda y la pantalla común de partida |
 | Repositorios, *gateways*, aspectos y Cubits de pantalla | Persistencia, red, navegación | No dependen de la variante |
 
 ## 2. Agregar una 5ª variante (ejemplo: Hexa Fill)
@@ -99,7 +99,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | Modificar | Cambio |
 |---|---|
 | `app/lib/config/dependencies.dart` | La carga de su JSON (`await _json(bundle, HexaFillModule.configAsset)`) y `..add(HexaFillModule(...))` en el `VariantRegistry` |
-| `app/lib/config/game_catalog.dart` | Su tarjeta del inicio (`HomeGame`: `gameId`, si es por niveles, su SVG y sus textos), con `assets/games/hexa-fill.svg` (llega con NAV-01, #146) |
+| `app/lib/config/game_catalog.dart` | Su tarjeta del inicio (`HomeGame`: `gameId`, si es por niveles, su SVG y sus textos), con `assets/games/hexa-fill.svg` |
 | `app/assets/l10n/app_es.arb` y `app_en.arb` | Sus textos en los dos idiomas (RNF-50); `check_architecture.dart` falla si un idioma tiene una clave que el otro no |
 | Sistema de diseño y tema | Su color de juego (`game-fill`, como `game-lines`), en `docs/design/sistema/` y en los *tokens* del tema. Es una decisión de diseño |
 
@@ -121,7 +121,7 @@ El contrato tiene su fuente en `hexablock-api`: se cambia allí y se copia aquí
 |---|---|
 | `tools/variants.json` | **Una entrada**: `gameId`, el prefijo de sus clases (`HexaFill`), su carpeta, el prefijo de sus reglas e historias y cuántos niveles trae. Desde ahí, `check_architecture.dart` prohíbe sus nombres en el motor y en los casos de uso y compara las carpetas y el contrato, `check_ids.py` reconoce sus IDs y `levelcheck.py` cuenta sus niveles |
 | `tools/reference-sim/` y `tools/docs-check/check_examples.py` | El simulador de sus reglas y la verificación de sus ejemplos `E-*`: son reglas nuevas, así que sus verificaciones también lo son |
-| `tools/reference-sim/levelcheck.py` (si es por niveles) | Su sección de validación: hasta tenerla, el script falla con «no validator for its levels yet» |
+| `tools/reference-sim/levelcheck.py` (si es por niveles) | Su sección de validación y sumar el `gameId` a `VALIDATED`: hasta tenerla y estar en `VALIDATED`, el script falla con «no validator for its levels yet» |
 
 ### Paso 8 · Pruebas
 
@@ -144,13 +144,13 @@ El contrato tiene su fuente en `hexablock-api`: se cambia allí y se copia aquí
 
 `git diff --stat main` debe mostrar:
 
-1. **Ningún cambio** en `packages/hexa_engine/`, `packages/hexa_application/`, las carpetas de las otras 4 variantes, `game_cubit.dart` ni `app/lib/frameworks/ui/board/`.
+1. **Ningún cambio** en `packages/hexa_engine/`, `packages/hexa_application/`, las carpetas de las otras 4 variantes, `game_cubit.dart`, `app/lib/frameworks/ui/board/` ni `app/lib/frameworks/ui/game/`.
 2. **Archivos nuevos** en `hexa_variants/lib/src/hexa_fill/`, `app/lib/adapters/mappers/`, `app/lib/frameworks/ui/hexa_fill/` y `app/lib/config/hexa_fill_module.dart`, con sus pruebas.
 3. **Líneas de registro:** `hexa_variants.dart`, `dependencies.dart`, `game_catalog.dart`, `tools/variants.json` y, si hace falta, `app/pubspec.yaml`.
 4. **Configuración y datos:** su JSON, sus niveles, los `.arb`, el color, el contrato (en los dos repos) y la configuración del backend.
 5. **Documentos.**
 
-`dart run tool/check_architecture.dart` demuestra el punto 1: el motor y los casos de uso no nombran la variante.
+`dart run tool/check_architecture.dart` demuestra el punto 1: el motor, los casos de uso y las partes genéricas de la app (`GameCubit`, `board/`, `game/`, `registries.dart`, `variant_module.dart`) no nombran la variante.
 
 ## 3. Cambios de regla pequeños (lo que puede pedir el jurado)
 

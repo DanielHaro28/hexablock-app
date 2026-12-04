@@ -1627,6 +1627,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | (1) El botón va en `GamePage` y no en la pantalla de Merge: la pantalla lo muestra según la capacidad de la sesión, sin preguntar qué variante es (D-33), así que Hexa Fit (HF-05) lo recibe sin cambios. (2) `RedoMoveUseCase` no se escribió: Merge no rehace (RN-HM-80) y queda para HF-05 |
 
+### IA-174 · La base de red de la app: cliente HTTP, traductor de errores y sesión segura (#231, T-16) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 03-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Quiero continuar donde nos quedamos con respecto a todo este proyecto de desarrollo, el desarrollo de lo de las APIs, etcétera. Dime qué falta con respecto a las APIs y ya estaba todo listo. Y ya mis compañeros revisaron algunas cosas y me mandaron unos PRs a revisar, a arreglar, para luego mergearlos. Entonces vamos a mergear lo que falta, vamos a arreglar lo que falta y terminar lo que falta. También hay que tratar todo el tema de las conexiones de las APIs. ¿A qué me refiero yo con eso? Es decir, cómo se conecta la API en general con las pantallas y todo el funcionamiento, cómo se guardan las cosas, etcétera, sabes, como que ese otro apartado de APIs para que todo funcione correctamente, obviamente respetando la arquitectura Clean Code y todas las reglas que tenemos en el repo, que es importante que siempre tomes en cuenta, sin dejar deuda técnica en nada de eso, ok. Entonces dame eso." Y, a la pregunta de qué parte tomar: "Base + casos de uso (Recomendado)" |
+| Resultado | Issue #231 (T-16), creado para esta base, y aviso en #58, #59, #29, #30, #11, #10, #61, #62 y #63 de qué parte toma cada uno. `dio` 5.11 y `flutter_secure_storage` 11.2 (y `flutter_secure_storage_platform_interface` para las pruebas), verificados en pub.dev (SEC-AGT-04). `SecureSessionStore` (capa 4) implementa `ISessionStore` según D-174. `createApiClient` y `SessionInterceptor` (capa 4) usan la URL de `API_BASE_URL` (SEC-MOB-02), ponen el token y lo borran ante el 401 de un token rechazado (SEC-MOB-04). `callApi` y `appExceptionOf` (capa 3) siguen la tabla de ARQ-03 §2: 400 con `errors`, 401, 409, 429 con `Retry-After` (D-183), sin red y tiempos agotados (D-184). El *composition root* registra la sesión, el cliente y la sesión de `AspectChain`. D-209 y D-210 quedan abiertas en `PENDIENTES.md`. Pruebas con `SessionStoreTestApi` y `ApiTestApi`, `SessionMother` y `ProblemJsonMother` (sobre los ejemplos del contrato) |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El contrato responde un login fallido con 401 `invalid-credentials`, y la tabla de ARQ-03 §2 llevaría todo 401 a «tu sesión expiró». En lugar de elegir en silencio, el traductor lo deja sin traducir y la opción queda en D-210. (2) ARQ-03 tampoco dice qué hacer con 403, 404, 413, 5xx ni con un 400 sin `errors`: hoy caen en `UnexpectedFailure`, como dice la tabla, y D-209 propone tratar 5xx y 503 como sin red. (3) Un tiempo agotado al **conectar** no llegó al servidor, así que no lleva `timeout: true`; así `Register` y `Login` lo pueden reintentar sin romper D-184 |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

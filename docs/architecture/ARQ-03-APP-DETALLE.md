@@ -162,7 +162,7 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
 | `ILevelGateway` | `fetchPublished(GameKey, {since})` | `HttpLevelGateway` → dio |
 | `ILeaderboardGateway` | `fetch(LeaderboardQuery) → LeaderboardPage` | `HttpLeaderboardGateway` → dio |
 | `IAuthGateway` | `register(Credentials)`, `login(Credentials) → AuthToken` | `HttpAuthGateway` → dio |
-| `ISessionStore` | `read() → Session?`, `write(Session)`, `clear()`. `Session(accessToken, expiresAt)`: el *gateway* calcula `expiresAt` con el `expiresIn` de la respuesta y `isValidAt(now)` la compara sin leer el JWT; `toString` deja afuera el token. `read()` nunca lanza: lo que no se puede leer es `null`; borra un valor que no se decodifica y no borra ante un fallo de la plataforma que puede pasar (D-174) | `SecureSessionStore` → `flutter_secure_storage` (llega con API-01) |
+| `ISessionStore` | `read() → Session?`, `write(Session)`, `clear()`. `Session(accessToken, expiresAt)`: el *gateway* calcula `expiresAt` con el `expiresIn` de la respuesta y `isValidAt(now)` la compara sin leer el JWT; `toString` deja afuera el token. `read()` nunca lanza: lo que no se puede leer es `null`; borra un valor que no se decodifica y no borra ante un fallo de la plataforma que puede pasar (D-174) | `SecureSessionStore` (capa 4, `frameworks/platform/`) → `flutter_secure_storage` (T-16): guarda la sesión como un JSON con el token y su vencimiento en UTC |
 | `ISettingsRepository` | `read() → Settings`, `write(Settings)` | `PrefsSettingsRepository` → `shared_preferences` |
 | `IClock` (extiende `IMonotonicClock` del dominio) | `now()` (en UTC), `nowMillis()` | `SystemClock` en `frameworks/platform/` (en pruebas, `FakeClock`) |
 | `IDelay` | `wait(Duration)`: la espera entre dos intentos de `RetryAspect`, para que las pruebas no esperen de verdad (D-162) | `SystemDelay` en `frameworks/platform/`, un `Future.delayed` (en pruebas, `FakeDelay`, que mueve el `FakeClock`) |
@@ -178,7 +178,8 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
 | `HomeCubit`, `LevelSelectCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit` | Una por tipo de pantalla |
 | `IGameStateCodec<TState>` (uno por variante: `LinesStateCodec`, …) | Serializa y deserializa el estado inmutable para la partida guardada (D-37). Es un puerto de la capa 2 que implementa cada variante en la capa 3 |
 | Mappers | Dominio ↔ DTO de la API (con los ejemplos de `docs/contracts/`, D-23) y dominio ↔ filas de Drift |
-| Traductor de errores | Convierte `DioException` y los errores de Drift en `AppException` (§2) |
+| Traductor de errores | Convierte `DioException` y los errores de Drift en `AppException` (§2). Para la API, cada *gateway* manda sus peticiones por `callApi` (`adapters/gateways/api_errors.dart`, T-16): un tiempo agotado al conectar es `NetworkException()`, porque no llegó al servidor, y al enviar o recibir es `NetworkException(timeout: true)` (D-184). Lo que la tabla de §2 no nombra sigue como está y termina en `UnexpectedFailure`: están abiertas D-209 (403, 404, 413, 5xx y un 400 sin `errors`) y D-210 (el 401 `invalid-credentials` del login) |
+| Cliente HTTP (capa 4) | `createApiClient` (`frameworks/network/api_client.dart`, T-16): `dio` con la URL de `--dart-define=API_BASE_URL` (SEC-MOB-02), JSON y tiempos límite. Su `SessionInterceptor` pone el token de `ISessionStore` en cada petición si hay sesión y la borra cuando la API rechaza ese token con un 401 (SEC-MOB-04); no mira si venció, porque eso lo comprueba `SessionAspect` en el dispositivo (D-174) |
 
 ## 5. Aspectos AOP (D-40, D-41, D-160 a D-163)
 

@@ -28,6 +28,9 @@ package "Capa 4 · Frameworks (app/lib/frameworks, config)" {
   class HexaLinesModule {
     + open<C extends Coord>(e: TopologyEntry<C>, o: StartOptions): Widget
   }
+  class GameWiring {
+    + cubitFor(startGameFor, k: SavedGameKey, o: StartOptions, keepsRecord: bool): GameCubit
+  }
   class Injection <<Singleton via get_it>> {
     + registerAll(): void
   }
@@ -138,9 +141,10 @@ package "Capa 1 · Entidades (hexa_engine, hexa_topologies, hexa_variants)" {
 
 ' ===== Capa 4 → capas internas =====
 Injection ..> HexaLinesModule : registra
-HexaLinesModule ..> GameCubit : crea
 HexaLinesModule ..> HexaLinesFactory : crea
-HexaLinesModule ..> LoggingAspect : envuelve los casos de uso
+HexaLinesModule --> GameWiring : pide su GameCubit
+GameWiring ..> GameCubit : crea
+GameWiring ..> LoggingAspect : envuelve los casos de uso
 
 ' ===== Capa 3 → capa 2 =====
 GameCubit --> ICommandService : usa

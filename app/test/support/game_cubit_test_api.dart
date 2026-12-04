@@ -59,6 +59,7 @@ final class GameCubitTestApi {
   bool _savingWaits = false;
   int? _undoLimit;
   bool _newGamesFail = false;
+  bool _offersNewGame = true;
   bool _movesAnswerLate = false;
   _HeldMove? _heldMove;
   int _gamesStarted = 0;
@@ -127,6 +128,14 @@ final class GameCubitTestApi {
   GameCubitTestApi givenMovesAnswerLate() {
     _beforeTheWhen('givenMovesAnswerLate');
     _movesAnswerLate = true;
+    return this;
+  }
+
+  /// The screen offers no new game, like a variant played by levels
+  /// (D-125).
+  GameCubitTestApi givenTheScreenOffersNoNewGame() {
+    _beforeTheWhen('givenTheScreenOffersNoNewGame');
+    _offersNewGame = false;
     return this;
   }
 
@@ -235,6 +244,13 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerKeepsPlaying() =>
       _when('whenThePlayerKeepsPlaying', (cubit) => cubit.continuePlaying());
 
+  /// The player taps "keep playing" twice, before the first tap is
+  /// answered.
+  Future<void> whenThePlayerKeepsPlayingTwiceInARow() => _when(
+    'whenThePlayerKeepsPlayingTwiceInARow',
+    (cubit) => Future.wait([cubit.continuePlaying(), cubit.continuePlaying()]),
+  );
+
   /// The player ends this game and starts a new one (RN-HM-51).
   Future<void> whenThePlayerStartsANewGame() =>
       _when('whenThePlayerStartsANewGame', (cubit) => cubit.newGame());
@@ -257,6 +273,12 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerUndoes() =>
       _when('whenThePlayerUndoes', (cubit) => cubit.undo());
 
+  /// The player taps undo twice, before the first tap is answered.
+  Future<void> whenThePlayerUndoesTwiceInARow() => _when(
+    'whenThePlayerUndoesTwiceInARow',
+    (cubit) => Future.wait([cubit.undo(), cubit.undo()]),
+  );
+
   /// The player lets go of the piece off the board, or takes it away.
   Future<void> whenThePreviewIsCleared() =>
       _when('whenThePreviewIsCleared', (cubit) => cubit.clearPreview());
@@ -271,6 +293,12 @@ final class GameCubitTestApi {
   /// Only one new game was started after the first one.
   void thenOnlyOneNewGameWasStarted() {
     expect(_gamesStarted, 2);
+  }
+
+  /// No game was started after the first one, and the screen offers none.
+  void thenNoNewGameWasStarted() {
+    expect(_gamesStarted, 1);
+    expect(_cubit?.offersNewGame, isFalse);
   }
 
   /// The screen shows the undo button, enabled (RN-COM-60).
@@ -353,6 +381,11 @@ final class GameCubitTestApi {
   /// The screen shows no rejection.
   void thenNoRejectionIsShown() {
     expect(_ready.rejection, isNull);
+  }
+
+  /// The screen shows no failure.
+  void thenNoFailureIsShown() {
+    expect(_ready.failure, isNull);
   }
 
   /// The screen shows [failure] (RNF-35).
@@ -510,7 +543,9 @@ final class GameCubitTestApi {
           _guarded(UndoMoveUseCase(session, savedGames, _key)),
       continuePlayingFor: (session) =>
           _guarded(ContinuePlayingUseCase(session, savedGames, _key)),
-      newGameOptions: () => StartNew(NewGameOptions(seed: 2)),
+      newGameOptions: _offersNewGame
+          ? () => StartNew(NewGameOptions(seed: 2))
+          : null,
       record: _keepsARecord
           ? RecordUseCases(
               game: _key.game,

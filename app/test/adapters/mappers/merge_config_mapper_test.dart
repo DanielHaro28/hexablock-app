@@ -50,6 +50,24 @@ void main() {
       // Assert
       expect(read, throwsFormatException);
     });
+
+    test(
+      'should_refuse_the_game_when_the_chance_is_out_of_range_in_the_file',
+      () {
+        // Arrange: a number, so the file has the shape; 150 % is no chance
+        final config = mapper.fromJson(
+          MergeConfigJsonMother.withPercentOfFours(150),
+          'hex',
+        );
+
+        // Act: the factory is built when the game opens
+        HexaMergeFactory<HexCoord> open() =>
+            HexaMergeFactory(const HexTopology(), config);
+
+        // Assert
+        expect(open, throwsArgumentError);
+      },
+    );
   });
 
   group('RN-HM-50', () {

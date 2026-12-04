@@ -42,11 +42,17 @@ final class HexaLinesModule implements VariantModule {
       GameKey(gameId, entry.topology.id),
     );
     return BlocProvider(
-      create: (_) => _wiring.cubitFor(
-        HexaLinesFactory<C>(entry.topology, config),
-        key,
-        options,
-      )..start(),
+      create: (_) =>
+          _wiring.cubitFor<C, PieceColor, PlacePiece<C>, LinesState<C>>(
+            (savedGames) => StartGameUseCase(
+              HexaLinesFactory<C>(entry.topology, config),
+              savedGames,
+              key,
+            ),
+            key,
+            options,
+            keepsRecord: true,
+          )..start(),
       child: LinesGameScreen<C>(layout: entry.layout),
     );
   }

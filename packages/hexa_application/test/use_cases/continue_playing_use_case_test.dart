@@ -57,5 +57,43 @@ void main() {
       // Assert: the saved game has the winning turn
       game.thenTheSavedGameIsTheCurrentOne();
     });
+
+    test(
+      'should_leave_the_saved_game_as_it_was_when_the_victory_ends_the_game',
+      () async {
+        // Arrange: a victory that does not let the player go on
+        final game = GameUseCasesTestApi()
+            .givenEveryMoveWins()
+            .givenAnEarlierSavedGame()
+            .givenTheCellIsTaken(0);
+
+        // Act
+        await game.whenThePlayerKeepsPlaying();
+
+        // Assert: refused, and nothing saved
+        game
+          ..thenThePlayerCannotKeepPlaying()
+          ..thenTheSavedGameIsTheEarlierOne();
+      },
+    );
+  });
+
+  group('D-37', () {
+    test(
+      'should_answer_before_the_save_ends_when_the_player_keeps_playing',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheCellIsTaken(0)
+            .givenSavingTheGameWaits();
+
+        // Act
+        await game.whenThePlayerKeepsPlaying();
+
+        // Assert
+        game.thenTheGameWentOnBeforeTheSave();
+      },
+    );
   });
 }

@@ -1,36 +1,76 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../adapters/presentation/settings/settings_cubit.dart';
+import '../../adapters/presentation/settings/settings_state.dart';
 import '../l10n/app_localizations.dart';
-import '../theme/app_colors.dart';
-import '../theme/app_text_styles.dart';
+import '../theme/hexa_colors.dart';
+import '../theme/hexa_theme.dart';
 
 /// Root widget of the app.
 ///
-/// It sets the localized texts (es and en, RNF-50) and the base text style,
-/// and shows [home] as the first route. It only uses `package:flutter/widgets.dart`: since
-/// Flutter 3.47 Material lives in its own package, and adding it is a
-/// decision for the interface stories. Navigation comes with NAV-01.
+/// It sets the localized texts (es and en, RNF-50) and the theme built from
+/// the design system tokens (D-148, D-152), and shows [home] as the first
+/// route. Material comes from `material_ui` (D-148); the screens only use the
+/// components of the design system, never Material widgets directly.
+///
+/// The language is the one the player chose in the [settings], and it changes
+/// without restarting when they choose another (RN-COM-110). Until they
+/// choose, the app follows the device: Spanish or English if the device uses
+/// one of them, English otherwise.
 class HexaBlockApp extends StatelessWidget {
-  /// The app showing [home].
-  const HexaBlockApp({required this.home, super.key});
+  /// The app showing [home], in the language of [settings] if it is given.
+  const HexaBlockApp({required this.home, this.settings, super.key});
 
   /// The first screen.
   final Widget home;
 
+  /// What the player chose in the settings; without it the app follows the
+  /// device.
+  final SettingsCubit? settings;
+
+  /// The app's texts and Material's, from `material_ui`: not the legacy
+  /// ones that the generated `AppLocalizations.localizationsDelegates`
+  /// lists, which only serve `package:flutter/material.dart` (D-148).
+  static const localizationsDelegates = [
+    AppLocalizations.delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ];
+
   @override
-  Widget build(BuildContext context) => WidgetsApp(
-    color: AppColors.background,
-    onGenerateTitle: (context) =>
-        AppLocalizations.of(context).gameTitleHexaLines,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+  Widget build(BuildContext context) {
+    final cubit = settings;
+    if (cubit == null) return _app(context, null);
+    return BlocProvider.value(
+      value: cubit,
+      child: BlocBuilder<SettingsCubit, SettingsState>(
+        buildWhen: (before, after) =>
+            before.settings.language != after.settings.language,
+        builder: (context, state) => _app(context, state.settings.language),
+      ),
+    );
+  }
+
+  Widget _app(BuildContext context, AppLanguage? chosen) => MaterialApp(
+    onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+    localizationsDelegates: localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    textStyle: AppTextStyles.body,
-    // A route, not a builder: the Navigator brings the Overlay that a
+    locale: chosen == null ? null : Locale(chosen.name),
+    // The language of the device, when the player chose none (RN-COM-110):
+    // only its first language counts, so a device in French with Spanish
+    // second still gets English.
+    localeListResolutionCallback: (locales, supported) =>
+        Locale(AppLanguage.ofSystem(locales?.firstOrNull?.languageCode).name),
+    theme: HexaTheme.crema(),
+    debugShowCheckedModeBanner: false,
+    // The Material of every screen, above the Navigator: without it Flutter
+    // draws texts in its red, yellow underlined warning style. It gives the
+    // theme's text style (`ink`) to the routes and what floats over them.
+    builder: (context, navigator) =>
+        Material(color: HexaColors.of(context).bg, child: navigator),
+    // A route as home: the Navigator brings the Overlay that a
     // dragged piece floats on (HL-02).
     home: home,
-    pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-      settings: settings,
-      pageBuilder: (context, _, _) => builder(context),
-    ),
   );
 }

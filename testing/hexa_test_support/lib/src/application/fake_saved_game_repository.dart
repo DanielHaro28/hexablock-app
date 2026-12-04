@@ -6,7 +6,8 @@ import 'package:hexa_engine/hexa_engine.dart';
 /// It keeps the games by key, as the real one does, so a test checks what is
 /// saved with [savedAt], not which methods were called (D-176; Khorikov,
 /// p. 37). Saving and deleting take effect at once, so [flush] has nothing
-/// to wait for.
+/// to wait for, unless [holdSaves] makes each save wait for [flush], like
+/// the real queue that writes after the use case answered (D-37).
 final class FakeSavedGameRepository<TState>
     implements ISavedGameRepository<TState> {
   /// An empty repository, or one that already has [saved].
@@ -15,21 +16,36 @@ final class FakeSavedGameRepository<TState>
 
   final Map<SavedGameKey, SavedGame<TState>> _saved;
 
+  /// The saves that wait for [flush], while [holdSaves] holds them.
+  final Map<SavedGameKey, SavedGame<TState>> _waiting = {};
+  bool _holding = false;
+
+  /// From now on each save waits until [flush] writes it.
+  void holdSaves() => _holding = true;
+
   /// The game saved under [key], if any.
   SavedGame<TState>? savedAt(SavedGameKey key) => _saved[key];
 
   @override
   void scheduleSave(SavedGameKey key, SavedGame<TState> game) {
-    _saved[key] = game;
+    if (_holding) {
+      _waiting[key] = game;
+    } else {
+      _saved[key] = game;
+    }
   }
 
   @override
   void delete(SavedGameKey key) {
+    _waiting.remove(key);
     _saved.remove(key);
   }
 
   @override
-  Future<void> flush() async {}
+  Future<void> flush() async {
+    _saved.addAll(_waiting);
+    _waiting.clear();
+  }
 
   @override
   Future<SavedGame<TState>?> load(SavedGameKey key) async => _saved[key];

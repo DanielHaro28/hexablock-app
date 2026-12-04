@@ -479,9 +479,47 @@ void main() {
           ..thenNoCellIsTaken();
       },
     );
+    test(
+      'should_undo_once_and_show_no_failure_when_undo_is_tapped_twice',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1);
+
+        // Act
+        await game.whenThePlayerUndoesTwiceInARow();
+
+        // Assert: the second tap is ignored, not answered with a failure
+        game
+          ..thenNoCellIsTaken()
+          ..thenNoFailureIsShown()
+          ..thenUndoIsDisabled();
+      },
+    );
   });
 
   group('RN-HM-51', () {
+    test(
+      'should_go_on_once_and_show_no_failure_when_keep_playing_is_tapped_twice',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerKeepsPlayingTwiceInARow();
+
+        // Assert
+        game
+          ..thenTheGameGoesOn()
+          ..thenNoFailureIsShown();
+      },
+    );
+
     test(
       'should_play_again_when_the_player_keeps_playing_after_the_victory',
       () async {
@@ -533,7 +571,57 @@ void main() {
     );
   });
 
+  group('RN-HM-83', () {
+    test('should_disable_undo_when_the_victory_waits_for_the_choice', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheGameCanUndoOneTurn()
+          .givenEveryMoveWins(canKeepPlaying: true)
+          .givenTheGameStarted();
+
+      // Act: the winning move
+      await game.whenThePlayerPlays(0);
+
+      // Assert: the player chooses first
+      game.thenUndoIsDisabled();
+    });
+
+    test(
+      'should_let_the_player_undo_the_winning_move_when_they_keep_playing',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerKeepsPlaying();
+
+        // Assert (D-115)
+        game.thenUndoIsAvailable();
+      },
+    );
+  });
+
   group('RN-HM-51 (new game)', () {
+    test('should_start_no_new_game_when_the_screen_offers_none', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheScreenOffersNoNewGame()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerStartsANewGame();
+
+      // Assert: the same game, with its move
+      game
+        ..thenNoNewGameWasStarted()
+        ..thenTheCellIsTaken(0);
+    });
+
     test('should_start_only_one_new_game_when_the_player_taps_twice', () async {
       // Arrange
       final game = GameCubitTestApi()

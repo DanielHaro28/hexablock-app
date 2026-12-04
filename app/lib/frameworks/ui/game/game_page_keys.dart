@@ -14,6 +14,9 @@ abstract final class GamePageKeys {
   /// 26 of the design, D-66).
   static const record = ValueKey<String>('game-record');
 
+  /// The message shown when the game could not start (D-167).
+  static const notStarted = ValueKey<String>('game-not-started');
+
   /// The notice that the game is over (HL-05, D-141).
   static const gameOver = ValueKey<String>('game-over');
 

@@ -1,0 +1,352 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+
+import '../../support/hexa_sort_screen_driver.dart';
+import '../../support/level_json_mother.dart';
+
+/// A Hexa Sort level opened the way the app opens it, with the app's own
+/// dependencies and the levels it ships (HS-01), and played by tapping its
+/// cells (HS-02).
+///
+/// The stacks of each level come from its seed; the ones below were
+/// computed with `tools/reference-sim/levelkit.py` (`tray_sequence`).
+void main() {
+  group('HS-01', () {
+    testWidgets('should_show_the_goals_of_the_level_when_it_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaSortScreenDriver(tester).givenTheLanguage('es');
+
+      // Act
+      await app.whenThePlayerOpensTheLevel('sort-hex-007');
+
+      // Assert
+      app.thenTheGoalsRead('Metas 0/8');
+    });
+
+    testWidgets('should_show_the_initial_stacks_when_the_level_has_them', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaSortScreenDriver(tester);
+
+      // Act
+      await app.whenThePlayerOpensTheLevel('sort-hex-007');
+
+      // Assert
+      app
+        ..thenTheCellHolds(const HexCoord(2, -2), ColorStackMother.of('GGYY'))
+        ..thenTheCellHolds(const HexCoord(-1, -1), ColorStackMother.of('BBB'))
+        ..thenTheNumberOfEmptyCellsIs(17);
+    });
+
+    testWidgets('should_offer_a_stack_of_the_palette_when_the_level_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaSortScreenDriver(tester);
+
+      // Act
+      await app.whenThePlayerOpensTheLevel('sort-any-001');
+
+      // Assert
+      app.thenTheTrayOffersAStackOf([
+        ColorStackMother.red,
+        ColorStackMother.green,
+        ColorStackMother.blue,
+      ]);
+    });
+
+    testWidgets(
+      'should_show_the_texts_in_english_when_the_device_is_in_english',
+      (tester) async {
+        // Arrange
+        final app = HexaSortScreenDriver(tester).givenTheLanguage('en');
+
+        // Act
+        await app.whenThePlayerOpensTheLevel('sort-any-001');
+
+        // Assert
+        app
+          ..thenItShows('Hexa Sort')
+          ..thenItShows('SCORE')
+          ..thenTheGoalsRead('Goals 0/1');
+      },
+    );
+  });
+
+  group('RN-HS-10', () {
+    testWidgets(
+      'should_show_an_empty_board_of_19_cells_when_the_level_has_no_board',
+      (tester) async {
+        // Arrange
+        final app = HexaSortScreenDriver(tester);
+
+        // Act
+        await app.whenThePlayerOpensTheLevel('sort-any-001');
+
+        // Assert
+        app
+          ..thenTheBoardHasCells(19)
+          ..thenTheNumberOfEmptyCellsIs(19);
+      },
+    );
+  });
+
+  group('D-167', () {
+    testWidgets(
+      'should_say_the_level_is_no_longer_available_when_it_is_not_there',
+      (tester) async {
+        // Arrange: the app's Sort module checks the level in its repository
+        // before the factory sees it.
+        final app = HexaSortScreenDriver(tester).givenTheLanguage('es');
+
+        // Act
+        await app.whenThePlayerOpensTheLevel('sort-hex-999');
+
+        // Assert
+        app
+          ..thenTheGameDidNotStart()
+          ..thenItShows('Este nivel ya no está disponible.');
+      },
+    );
+  });
+
+  group('D-188', () {
+    testWidgets(
+      'should_play_a_level_downloaded_after_the_app_started_when_it_opens',
+      (tester) async {
+        // Arrange
+        final app = HexaSortScreenDriver(tester)
+            .givenTheLanguage('es')
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortAny001With('id', 'sort-any-901'),
+            );
+
+        // Act
+        await app.whenThePlayerOpensTheLevel('sort-any-901');
+
+        // Assert
+        app
+          ..thenTheBoardHasCells(19)
+          ..thenTheGoalsRead('Metas 0/1');
+      },
+    );
+  });
+
+  group('RN-HS-30', () {
+    testWidgets('should_place_the_stack_of_the_tray_when_a_cell_is_tapped', (
+      tester,
+    ) async {
+      // Arrange: sort-any-001 offers BR first and BGR next.
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLevelIsOpen('sort-any-001');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(0, 0));
+
+      // Assert
+      app
+        ..thenTheCellHolds(const HexCoord(0, 0), ColorStackMother.of('BR'))
+        ..thenTheNumberOfEmptyCellsIs(18)
+        ..thenTheTrayOffers(ColorStackMother.of('BGR'));
+    });
+  });
+
+  group('E-HS-6', () {
+    testWidgets('should_change_nothing_when_an_occupied_cell_is_tapped', (
+      tester,
+    ) async {
+      // Arrange: sort-hex-007 has GGYY on (2,-2) and offers GGGYYY first.
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLevelIsOpen('sort-hex-007');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(2, -2));
+
+      // Assert
+      app
+        ..thenTheCellHolds(const HexCoord(2, -2), ColorStackMother.of('GGYY'))
+        ..thenTheNumberOfEmptyCellsIs(17)
+        ..thenTheTrayOffers(ColorStackMother.of('GGGYYY'));
+    });
+  });
+
+  group('RN-HS-45', () {
+    testWidgets(
+      'should_move_the_block_tile_by_tile_when_the_placed_stack_takes_it',
+      (tester) async {
+        // Arrange: sort-hex-007 has GGYY on (2,-2) and offers GGGYYY first;
+        // on (1,-1) it takes the YY of (2,-2) (RN-HS-43).
+        final app = await HexaSortScreenDriver(tester)
+            .givenTheLevelIsOpen('sort-hex-007');
+
+        // Act
+        await app.whenThePlayerTapsAndWatchesTheCascade(const HexCoord(1, -1));
+
+        // Assert
+        app.thenTheBoardShowedInOrder([
+          {const HexCoord(1, -1): null, const HexCoord(2, -2): _of('GGYY')},
+          {
+            const HexCoord(1, -1): _of('GGGYYY'),
+            const HexCoord(2, -2): _of('GGYY'),
+          },
+          {
+            const HexCoord(1, -1): _of('GGGYYYY'),
+            const HexCoord(2, -2): _of('GGY'),
+          },
+          {
+            const HexCoord(1, -1): _of('GGGYYYYY'),
+            const HexCoord(2, -2): _of('GG'),
+          },
+        ]);
+      },
+    );
+
+    testWidgets('should_show_the_placed_stack_at_once_when_no_block_moves', (
+      tester,
+    ) async {
+      // Arrange: sort-any-001 offers BR first, on an empty board.
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLevelIsOpen('sort-any-001');
+
+      // Act
+      await app.whenThePlayerTapsAndWatchesTheCascade(const HexCoord(0, 0));
+
+      // Assert
+      app.thenTheBoardShowedInOrder([
+        {const HexCoord(0, 0): null},
+        {const HexCoord(0, 0): _of('BR')},
+      ]);
+    });
+
+    testWidgets('should_show_each_transfer_in_order_when_the_cascade_has_two', (
+      tester,
+    ) async {
+      // Arrange: after GGGYYY on (1,-1), sort-hex-007 offers BBYY; on (0,-1)
+      // its YY goes to (1,-1) and then its BB to the BBB of (-1,-1).
+      final opened = await HexaSortScreenDriver(tester)
+          .givenTheLevelIsOpen('sort-hex-007');
+      final app = await opened.givenThePlayerPlacedOn(const HexCoord(1, -1));
+
+      // Act
+      await app.whenThePlayerTapsAndWatchesTheCascade(const HexCoord(0, -1));
+
+      // Assert
+      app.thenTheBoardShowedInOrder([
+        _frame(null, 'GGGYYYYY', 'BBB'),
+        _frame('BBYY', 'GGGYYYYY', 'BBB'),
+        _frame('BBY', 'GGGYYYYYY', 'BBB'),
+        _frame('BB', 'GGGYYYYYYY', 'BBB'),
+        _frame('B', 'GGGYYYYYYY', 'BBBB'),
+        _frame(null, 'GGGYYYYYYY', 'BBBBB'),
+      ]);
+    });
+
+    testWidgets('should_ignore_a_tap_when_the_cascade_is_still_playing', (
+      tester,
+    ) async {
+      // Arrange: sort-hex-007 offers GGGYYY first and BBYY next.
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLevelIsOpen('sort-hex-007');
+
+      // Act
+      await app.whenThePlayerTapsAgainDuringTheCascade(
+        const HexCoord(1, -1),
+        const HexCoord(0, 0),
+      );
+
+      // Assert
+      app
+        ..thenTheCellIsEmpty(const HexCoord(0, 0))
+        ..thenTheTrayOffers(_of('BBYY'));
+    });
+  });
+
+  group('RN-HS-50', () {
+    testWidgets(
+      'should_remove_the_block_after_its_last_tile_when_it_reaches_10',
+      (tester) async {
+        // Arrange: sort-hex-007 offers GGGYYY first; on (1,-1) its YYY go
+        // to the 7 yellows of (2,-2), the 10 leave the board and the green
+        // left on (2,-2) joins (1,-1) (RN-HS-51).
+        final app = await HexaSortScreenDriver(tester)
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortHex901SevenYellows(),
+            )
+            .givenTheLevelIsOpen('sort-hex-901');
+
+        // Act
+        await app.whenThePlayerTapsAndWatchesTheCascade(const HexCoord(1, -1));
+
+        // Assert
+        app.thenTheBoardShowedInOrder([
+          _goalFrame(null, 'GYYYYYYY'),
+          _goalFrame('GGGYYY', 'GYYYYYYY'),
+          _goalFrame('GGGYY', 'GYYYYYYYY'),
+          _goalFrame('GGGY', 'GYYYYYYYYY'),
+          _goalFrame('GGG', 'GYYYYYYYYYY'),
+          _goalFrame('GGG', 'G'),
+          _goalFrame('GGGG', null),
+        ]);
+      },
+    );
+
+    testWidgets('should_count_the_goal_when_the_block_leaves_the_board', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901SevenYellows(),
+          )
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert
+      app.thenTheGoalsRead('Metas 1/8');
+    });
+  });
+
+  group('RN-HS-60', () {
+    testWidgets('should_show_the_points_of_the_cascade_when_it_ends', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901SevenYellows(),
+          )
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert: 3 yellows and 1 green transferred + 100 for the goal, with
+      // the values of `hexa-sort.json` (RNF-11, D-193).
+      app.thenTheScoreReads(104);
+    });
+  });
+}
+
+ColorStack _of(String tiles) => ColorStackMother.of(tiles);
+
+/// What (1,-1) and (2,-2) of `sort-hex-901` hold, `null` if empty.
+Map<HexCoord, ColorStack?> _goalFrame(String? placed, String? yellows) => {
+  const HexCoord(1, -1): placed == null ? null : _of(placed),
+  const HexCoord(2, -2): yellows == null ? null : _of(yellows),
+};
+
+/// What (0,-1), (1,-1) and (-1,-1) of sort-hex-007 hold, `null` if empty.
+Map<HexCoord, ColorStack?> _frame(String? placed, String yellow, String blue) =>
+    {
+      const HexCoord(0, -1): placed == null ? null : _of(placed),
+      const HexCoord(1, -1): _of(yellow),
+      const HexCoord(-1, -1): _of(blue),
+    };

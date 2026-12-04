@@ -26,6 +26,8 @@ import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 typedef _Cubit =
     GameCubit<HexCoord, PieceColor, PlacePiece<HexCoord>, LinesState<HexCoord>>;
@@ -437,14 +439,19 @@ final class HexaLinesScreenDriver {
     return getIt;
   }
 
-  static Future<void> _register(GetIt getIt, NativeDatabase database) =>
-      registerDependencies(
-        getIt,
-        rootBundle,
-        newSeed: () => 1,
-        databaseExecutor: database,
-        logger: FakeLogger(),
-      );
+  static Future<void> _register(GetIt getIt, NativeDatabase database) {
+    // The settings are not what these tests look at: the preferences of the
+    // plugin, in memory.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    return registerDependencies(
+      getIt,
+      rootBundle,
+      newSeed: () => 1,
+      databaseExecutor: database,
+      logger: FakeLogger(),
+    );
+  }
 
   static Future<void> _saveRecord(GetIt getIt, int score) =>
       getIt<IProgressRepository>().save(

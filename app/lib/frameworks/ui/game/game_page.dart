@@ -1,19 +1,26 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../../adapters/presentation/game/game_screen_state.dart';
 import '../../l10n/app_localizations.dart';
-import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
-import '../../theme/app_text_styles.dart';
+import '../../theme/hexa_colors.dart';
+import '../../theme/hexa_metrics.dart';
+import '../../theme/hexa_radii.dart';
+import '../../theme/hexa_typography.dart';
 import '../board/board_geometry.dart';
 import '../board/board_preview.dart';
 import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
+import '../components/hexa_icon.dart';
+import '../components/hexa_pill_button.dart';
+import '../components/hexa_round_icon_button.dart';
 import 'game_page_keys.dart';
+import 'move_animation.dart';
 
 /// Builds the variant's own part of a slot from the state of its game.
 typedef SlotBuilder<TState> = Widget Function(
@@ -43,7 +50,11 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// topology's [layout]. Nothing moves when a slot is empty: Hexa Merge has
 /// no tray and its board grows down to the actions. A variant that drags
 /// pieces onto the board also gives [previewOf] and [boardDecoratorOf]
-/// (HL-02).
+/// (HL-02); one that plays by tapping a cell gives [onCellTap] (HS-02).
+/// A variant that animates the steps of a move gives [framesOf]: the board
+/// plays them in order and ignores the taps on its cells until they end
+/// (HS-03, D-190). A variant that drags pieces and animates its moves
+/// would also have to stop the drags meanwhile.
 ///
 /// When the player wins, a notice takes the place of the tray and offers to
 /// keep playing, if the victory allows it, or a new game (RN-HM-51); the
@@ -56,6 +67,13 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// A game that can undo (D-33) shows the undo button above the actions,
 /// enabled only when there is a turn to undo (RN-HM-81); the screen does
 /// not ask which variant it is.
+///
+/// A variant may add a line under the markers ([statusOf]), such as the
+/// goals of a level.
+///
+/// If the game did not start because the chosen level is no longer there,
+/// it says so (D-167); going back to the level list comes with the level
+/// selection screen.
 ///
 /// The markers are the score and, for a variant that keeps one
 /// ([showsRecord]), the saved record beside it (RN-HL-70, page 26 of the
@@ -76,10 +94,13 @@ final class GamePage<
     required this.accent,
     required this.layout,
     required this.cellPainter,
+    this.statusOf,
     this.trayOf,
     this.actionsOf,
     this.previewOf,
     this.boardDecoratorOf,
+    this.onCellTap,
+    this.framesOf,
     this.showsRecord = false,
     super.key,
   });
@@ -96,6 +117,9 @@ final class GamePage<
   /// What the variant draws inside a cell.
   final CellPainter<TCell> cellPainter;
 
+  /// A line under the markers, or `null` if the variant has none.
+  final SlotBuilder<TState>? statusOf;
+
   /// The tray slot, or `null` if the variant has none.
   final SlotBuilder<TState>? trayOf;
 
@@ -109,6 +133,14 @@ final class GamePage<
   /// What wraps the drawn board, or `null` if nothing does.
   final BoardDecoratorBuilder<C, TState>? boardDecoratorOf;
 
+  /// What tapping a cell of the board does, or `null` if the variant plays
+  /// no move with a tap (for example, Hexa Sort places its stack there).
+  final ValueChanged<C>? onCellTap;
+
+  /// The frames that animate the last move, or `null` if the variant draws
+  /// each move straight away.
+  final FramesBuilder<C, TCell, TState>? framesOf;
+
   /// Whether the variant keeps a record, shown beside the score.
   final bool showsRecord;
 
@@ -116,10 +148,10 @@ final class GamePage<
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     return ColoredBox(
-      color: AppColors.background,
+      color: HexaColors.of(context).bg,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSizes.gapLarge),
+          padding: const EdgeInsets.all(HexaSpacing.s16),
           child:
               BlocBuilder<
                 GameCubit<C, TCell, TMove, TState>,
@@ -127,86 +159,117 @@ final class GamePage<
               >(
                 builder: (context, screen) => switch (screen) {
                   GameLoading() => _Message(texts.gameLoading),
-                  GameNotStarted() => _Message(texts.gameNotStarted),
+                  GameNotStarted(failure: _levelNotFound) => _Message(
+                    texts.levelNotAvailable,
+                    key: GamePageKeys.notStarted,
+                  ),
+                  GameNotStarted() => _Message(
+                    texts.gameNotStarted,
+                    key: GamePageKeys.notStarted,
+                  ),
                   GameReady(
                     :final state,
                     :final phase,
                     :final preview,
                     :final record,
                     :final canUndo,
+                    :final events,
                   ) =>
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _TopBar(title: titleOf(texts), accent: accent),
-                        const SizedBox(height: AppSizes.gapLarge),
+                        const SizedBox(height: HexaSpacing.s16),
                         _Markers(
                           score: state.score,
                           record: showsRecord ? record ?? 0 : null,
                         ),
-                        const SizedBox(height: AppSizes.gapLarge),
+                        if (statusOf case final statusOf?) ...[
+                          const SizedBox(height: HexaSpacing.s12),
+                          statusOf(context, state),
+                        ],
+                        const SizedBox(height: HexaSpacing.s16),
                         Expanded(
                           child: Semantics(
                             label: texts.boardLabel,
                             child: _Panel(
                               bordered: true,
-                              child: BoardView<C, TCell>(
-                                key: GamePageKeys.board,
+                              child: MoveAnimation<C, TCell>(
+                                events: events,
+                                frames:
+                                    framesOf?.call(state, events) ?? const [],
                                 board: state.board,
-                                layout: layout,
-                                painter: cellPainter,
-                                preview: switch ((preview, previewOf)) {
-                                  (final preview?, final previewOf?) =>
-                                    previewOf(state, preview),
-                                  _ => null,
-                                },
-                                decorate: switch (boardDecoratorOf) {
-                                  null => null,
-                                  final decorate =>
-                                    (geometry, board) => decorate(
-                                      context,
-                                      state,
-                                      geometry,
-                                      board,
+                                builder: (context, board, {required playing}) =>
+                                    BoardView<C, TCell>(
+                                      key: GamePageKeys.board,
+                                      board: board,
+                                      layout: layout,
+                                      painter: cellPainter,
+                                      onCellTap: playing ? null : onCellTap,
+                                      preview: switch ((preview, previewOf)) {
+                                        (final preview?, final previewOf?) =>
+                                          previewOf(state, preview),
+                                        _ => null,
+                                      },
+                                      decorate: switch (boardDecoratorOf) {
+                                        null => null,
+                                        final decorate =>
+                                          (geometry, board) => decorate(
+                                            context,
+                                            state,
+                                            geometry,
+                                            board,
+                                          ),
+                                      },
                                     ),
-                                },
                               ),
                             ),
                           ),
                         ),
                         if (phase case VictoryPhase(:final canContinue)) ...[
-                          const SizedBox(height: AppSizes.gapLarge),
+                          const SizedBox(height: HexaSpacing.s16),
                           _VictoryNotice<C, TCell, TMove, TState>(
                             canContinue: canContinue,
                             key: GamePageKeys.victory,
                           ),
                         ] else if (phase is GameOverPhase) ...[
-                          const SizedBox(height: AppSizes.gapLarge),
+                          const SizedBox(height: HexaSpacing.s16),
                           _GameOverNotice(
                             texts.gameOverTitle,
                             key: GamePageKeys.gameOver,
                           ),
                         ] else if (trayOf case final trayOf?) ...[
-                          const SizedBox(height: AppSizes.gapLarge),
+                          const SizedBox(height: HexaSpacing.s16),
                           Semantics(
                             label: texts.trayLabel,
                             child: _Panel(child: trayOf(context, state)),
                           ),
                         ],
-                        if (canUndo != null) ...[
-                          const SizedBox(height: AppSizes.gapLarge),
-                          _ActionButton(
-                            label: texts.undoAction,
-                            color: AppColors.primary,
-                            enabled: canUndo,
-                            onPressed: context
-                                .read<GameCubit<C, TCell, TMove, TState>>()
-                                .undo,
-                            key: GamePageKeys.undo,
+                        // The victory notice offers the choice first; undo
+                        // comes back when the player keeps playing
+                        // (RN-HM-83).
+                        if (canUndo != null && phase is! VictoryPhase) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          // Merge undoes one turn and then disables it;
+                          // a variant that cannot undo shows no button
+                          // (RoundIconButton, D-33).
+                          Center(
+                            child: HexaRoundIconButton(
+                              icon: HexaIconName.undo,
+                              label: texts.undoAction,
+                              onPressed: canUndo
+                                  ? context
+                                        .read<
+                                          GameCubit<C, TCell, TMove, TState>
+                                        >()
+                                        .undo
+                                  : null,
+                              key: GamePageKeys.undo,
+                            ),
                           ),
                         ],
                         if (actionsOf case final actionsOf?) ...[
-                          const SizedBox(height: AppSizes.gapLarge),
+                          const SizedBox(height: HexaSpacing.s16),
                           actionsOf(context, state),
                         ],
                       ],
@@ -218,6 +281,9 @@ final class GamePage<
     );
   }
 }
+
+/// The failure of a level that is no longer there (D-167).
+const _levelNotFound = RuleFailure(StartGameUseCase.levelNotFound);
 
 final class _TopBar extends StatelessWidget {
   const _TopBar({required this.title, required this.accent});
@@ -233,8 +299,8 @@ final class _TopBar extends StatelessWidget {
         decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
         child: const SizedBox.square(dimension: AppSizes.accentDot),
       ),
-      const SizedBox(width: AppSizes.gapSmall),
-      Text(title, style: AppTextStyles.title),
+      const SizedBox(width: HexaSpacing.s8),
+      Text(title, style: HexaTypography.subtitle),
     ],
   );
 }
@@ -260,7 +326,7 @@ final class _Markers extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: scoreMarker),
-          const SizedBox(width: AppSizes.gapLarge),
+          const SizedBox(width: HexaSpacing.s16),
           Expanded(
             child: _Marker(
               label: texts.recordLabel,
@@ -289,81 +355,61 @@ final class _Marker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _Panel(
+    padding: const EdgeInsets.symmetric(
+      horizontal: HexaSpacing.s16,
+      vertical: HexaSpacing.s12,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTextStyles.markerLabel),
-        Text('$value', key: valueKey, style: AppTextStyles.markerValue),
+        Text(
+          label,
+          style: HexaTypography.label.copyWith(
+            color: HexaColors.of(context).inkSoft,
+          ),
+        ),
+        Text('$value', key: valueKey, style: HexaTypography.title),
       ],
     ),
   );
 }
 
-/// A pill button of the actions (PillButton, page 26 of the design): it
-/// does nothing and looks faded while [enabled] is false.
-final class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.label,
-    required this.color,
-    required this.onPressed,
-    this.enabled = true,
-    super.key,
+final class _Panel extends StatelessWidget {
+  const _Panel({
+    required this.child,
+    this.bordered = false,
+    this.padding = const EdgeInsets.all(HexaSpacing.s12),
   });
 
-  final String label;
-
-  /// `primary` (lilac) or `secondary` (peach) (PillButton).
-  final Color color;
-  final bool enabled;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: enabled,
-    child: GestureDetector(
-      onTap: enabled ? onPressed : null,
-      child: Opacity(
-        opacity: enabled ? 1 : AppSizes.disabledOpacity,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(AppSizes.actionHeight / 2),
-            border: Border.all(
-              color: AppColors.ink,
-              width: AppSizes.borderWidth,
-            ),
-          ),
-          child: SizedBox(
-            height: AppSizes.actionHeight,
-            child: Center(child: Text(label, style: AppTextStyles.action)),
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-final class _Panel extends StatelessWidget {
-  const _Panel({required this.child, this.bordered = false});
-
   final Widget child;
+
+  /// Whether it is the board's panel: ink outline, `radius-board` and its
+  /// own padding (HexBoard).
   final bool bordered;
 
+  /// The padding of a panel that is not the board's.
+  final EdgeInsets padding;
+
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-      border: bordered
-          ? Border.all(color: AppColors.ink, width: AppSizes.borderWidth)
-          : null,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.all(AppSizes.gapMedium),
-      child: child,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final colors = HexaColors.of(context);
+    final radii = HexaRadii.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(
+          bordered ? radii.board : radii.card,
+        ),
+        border: bordered
+            ? Border.all(color: colors.ink, width: HexaBorders.board)
+            : null,
+      ),
+      child: Padding(
+        padding: bordered ? const EdgeInsets.all(HexaSpacing.s16) : padding,
+        child: child,
+      ),
+    );
+  }
 }
 
 /// Says that the game is over, as soon as it is (a live region, so a screen
@@ -377,7 +423,7 @@ final class _GameOverNotice extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
     child: _Panel(
-      child: Center(child: Text(title, style: AppTextStyles.title)),
+      child: Center(child: Text(title, style: HexaTypography.subtitle)),
     ),
   );
 }
@@ -407,21 +453,22 @@ final class _VictoryNotice<
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(child: Text(texts.victoryTitle, style: AppTextStyles.title)),
+            Center(
+              child: Text(texts.victoryTitle, style: HexaTypography.subtitle),
+            ),
             if (canContinue) ...[
-              const SizedBox(height: AppSizes.gapMedium),
-              _ActionButton(
-                label: texts.keepPlayingAction,
-                color: AppColors.primary,
+              const SizedBox(height: HexaSpacing.s12),
+              HexaPillButton(
+                text: texts.keepPlayingAction,
                 onPressed: cubit.continuePlaying,
                 key: GamePageKeys.keepPlaying,
               ),
             ],
             if (cubit.offersNewGame) ...[
-              const SizedBox(height: AppSizes.gapMedium),
-              _ActionButton(
-                label: texts.newGameAction,
-                color: AppColors.secondary,
+              const SizedBox(height: HexaSpacing.s12),
+              HexaPillButton(
+                text: texts.newGameAction,
+                variant: HexaPillVariant.secondary,
                 onPressed: cubit.newGame,
                 key: GamePageKeys.newGame,
               ),
@@ -434,7 +481,7 @@ final class _VictoryNotice<
 }
 
 final class _Message extends StatelessWidget {
-  const _Message(this.text);
+  const _Message(this.text, {super.key});
 
   final String text;
 

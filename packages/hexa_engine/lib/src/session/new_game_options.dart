@@ -31,6 +31,10 @@ final class NewGameOptions {
   }
 
   /// The seed of the game's generator (RN-COM-41 to 43).
+  ///
+  /// A level with a seed of its own replaces it, so the level is played as
+  /// it was designed; the state records the seed actually used, which
+  /// replays the game (RN-COM-45, D-187).
   final int seed;
 
   /// The id of the chosen level, as the contract writes it (D-104), or

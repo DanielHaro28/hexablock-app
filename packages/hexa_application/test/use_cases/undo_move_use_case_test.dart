@@ -31,6 +31,37 @@ void main() {
       // Assert (D-113)
       game.thenTheSavedGameIsTheCurrentOne();
     });
+
+    test(
+      'should_save_the_history_without_the_turn_when_it_is_undone',
+      () async {
+        // Arrange: two turns that can be undone
+        final game = GameUseCasesTestApi()
+            .givenTheGameCanUndo(turns: 2)
+            .givenTheCellIsTaken(0)
+            .givenTheCellIsTaken(1);
+
+        // Act
+        await game.whenThePlayerUndoes();
+
+        // Assert: only the first turn is left to undo (D-113)
+        game.thenTheSavedGameCanUndo(1);
+      },
+    );
+
+    test('should_answer_before_the_save_ends_when_a_turn_is_undone', () async {
+      // Arrange
+      final game = GameUseCasesTestApi()
+          .givenTheGameCanUndo()
+          .givenTheCellIsTaken(1)
+          .givenSavingTheGameWaits();
+
+      // Act
+      await game.whenThePlayerUndoes();
+
+      // Assert (D-37)
+      game.thenTheUndoAnsweredBeforeTheSave();
+    });
   });
 
   group('RN-COM-60', () {

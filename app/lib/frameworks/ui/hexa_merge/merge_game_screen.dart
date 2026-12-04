@@ -4,7 +4,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
-import '../../theme/app_colors.dart';
+import '../../theme/hexa_colors.dart';
 import '../board/topology_layout.dart';
 import '../game/game_page.dart';
 import 'merge_cell_painter.dart';
@@ -49,9 +49,9 @@ final class _MergeGameScreenState<C extends Coord>
     final cubit = context.read<GameCubit<C, Tile, Slide, MergeState<C>>>();
     return GamePage<C, Tile, Slide, MergeState<C>>(
       titleOf: (texts) => texts.gameTitleHexaMerge,
-      accent: AppColors.hexaMerge,
+      accent: HexaColors.of(context).gameMerge,
       layout: widget.layout,
-      cellPainter: const MergeCellPainter(),
+      cellPainter: MergeCellPainter(HexaColors.of(context)),
       showsRecord: true,
       boardDecoratorOf: (context, state, geometry, board) => _SwipeArea(
         directionOf: _directionsOn(state).of,
@@ -63,6 +63,12 @@ final class _MergeGameScreenState<C extends Coord>
 }
 
 /// Reads a swipe over [child] and gives the direction closest to it.
+///
+/// The swipe goes from where the finger touched the board to where it
+/// lifted, both in global coordinates: it counts the stretch the finger
+/// moved before the drag was recognized (the slop of the platform), so a
+/// short or quick swipe keeps its angle. A touch that never passes the slop
+/// is not a drag and plays nothing.
 final class _SwipeArea extends StatefulWidget {
   const _SwipeArea({
     required this.directionOf,
@@ -82,19 +88,22 @@ final class _SwipeArea extends StatefulWidget {
 }
 
 final class _SwipeAreaState extends State<_SwipeArea> {
-  /// How far the finger moved since it started the swipe.
-  Offset _moved = Offset.zero;
+  /// Where the finger touched the board, in global coordinates.
+  Offset? _start;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onPanStart: (_) => _moved = Offset.zero,
-    onPanUpdate: (details) => _moved += details.delta,
-    onPanEnd: (_) {
-      if (widget.directionOf(_moved) case final direction?) {
+    onPanDown: (details) => _start = details.globalPosition,
+    onPanCancel: () => _start = null,
+    onPanEnd: (details) {
+      final start = _start;
+      _start = null;
+      if (start == null) return;
+      if (widget.directionOf(details.globalPosition - start)
+          case final direction?) {
         widget.onSlide(direction);
       }
-      _moved = Offset.zero;
     },
     child: widget.child,
   );

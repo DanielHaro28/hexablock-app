@@ -1,0 +1,104 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_app/adapters/presentation/home/home_state.dart';
+
+import '../../support/home_cubit_test_api.dart';
+
+void main() {
+  group('NAV-01', () {
+    test('should_start_loading_when_created', () async {
+      // Arrange
+      final home = HomeCubitTestApi();
+
+      // Act
+      await home.whenTheHomeIsCreated();
+
+      // Assert
+      home.thenTheHomeIsLoading();
+    });
+
+    test('should_say_new_for_every_game_when_nothing_was_played', () async {
+      // Arrange
+      final home = HomeCubitTestApi();
+
+      // Act
+      await home.whenTheHomeLoads();
+
+      // Assert
+      home.thenTheCardsShow(const HomeNewGame(), const HomeNewGame());
+    });
+
+    test('should_show_the_record_when_a_game_keeps_one', () async {
+      // Arrange
+      final home = HomeCubitTestApi()..givenARecordOf(12850);
+
+      // Act
+      await home.whenTheHomeLoads();
+
+      // Assert
+      home.thenTheCardsShow(const HomeRecord(12850), const HomeNewGame());
+    });
+
+    test(
+      'should_ignore_the_record_of_another_cell_shape_when_reading',
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()..givenARecordOnAnotherShape(500);
+
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(const HomeNewGame(), const HomeNewGame());
+      },
+    );
+
+    test(
+      'should_leave_a_level_game_empty_when_it_has_completed_levels',
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()
+          ..givenCompletedLevelsIn(HomeCubitTestApi.byLevels);
+
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(const HomeNewGame(), const HomeUnknownStatus());
+      },
+    );
+  });
+
+  group('RNF-35', () {
+    test(
+      'should_leave_the_footer_empty_when_the_progress_cannot_be_read',
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()..givenTheProgressCannotBeRead();
+
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(
+          const HomeUnknownStatus(),
+          const HomeUnknownStatus(),
+        );
+      },
+    );
+  });
+
+  group('D-155', () {
+    test('should_show_the_new_record_when_loaded_again_after_a_game', () async {
+      // Arrange
+      final home = HomeCubitTestApi()
+        ..givenTheHomeWasLoaded()
+        ..givenARecordWasSavedMeanwhile(320);
+
+      // Act
+      await home.whenTheHomeLoads();
+
+      // Assert
+      home.thenTheCardsShow(const HomeRecord(320), const HomeNewGame());
+    });
+  });
+}

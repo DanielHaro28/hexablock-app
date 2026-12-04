@@ -3,13 +3,22 @@ import 'package:hexa_engine/hexa_engine.dart';
 
 import '../adapters/presentation/game/game_cubit.dart';
 import '../adapters/repositories/memory_saved_game_repository.dart';
+import 'game_launcher.dart' show SeedSource;
 
-/// Draws the seed of a new game when the player gives none (RN-COM-45).
-typedef SeedSource = int Function();
+/// Builds the use case that starts the games of a variant over the
+/// [savedGames] of its presenter (see [GameWiring.cubitFor]).
+typedef StartGameFor<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+> =
+    ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>>
+    Function(ISavedGameRepository<TState> savedGames);
 
 /// What every variant module needs to build the presenter of its game
 /// (ARQ-03 §4, §6): the progress repository and the active profile for the
-/// record, the clock that dates it, the unit of work around each save
+/// records, the clock that dates them, the unit of work around each save
 /// (D-158), the [AspectChain] that wraps every use case (ARQ-03 §5.3) and
 /// the seed of each new game the player asks for (RN-COM-45).
 ///
@@ -46,28 +55,37 @@ final class GameWiring {
   /// Draws the seed of a new game started from the game screen (RN-COM-45).
   final SeedSource newSeed;
 
-  /// The presenter of a game of [family], saved under [key], started with
-  /// [options], that keeps its record (a high score, D-142).
+  /// The presenter of a game saved under [key] and started with [options]
+  /// by the use case that [startGameFor] builds over the saved games of the
+  /// presenter; it keeps the record of the game (a high score, D-142) only
+  /// when [keepsRecord].
+  ///
+  /// A variant without levels starts with its family
+  /// (`(savedGames) => StartGameUseCase(family, savedGames, key)`); one
+  /// played by levels builds its family from the levels it reads at each
+  /// start (`LevelCatalogStartGame`, D-188). A variant whose screen shows
+  /// no record (Hexa Sort, DIS-09) passes `keepsRecord: false`.
   ///
   /// With [offersNewGame], the screen offers a new game with a new seed
-  /// (RN-HM-51). A variant by levels will also need its level (D-125),
-  /// so it does not offer one this way.
+  /// (RN-HM-51). A variant by levels also needs its level (D-125), so it
+  /// does not offer one this way.
   GameCubit<C, TCell, TMove, TState> cubitFor<
     C extends Coord,
     TCell extends Object,
     TMove,
     TState extends GameState<C, TCell>
   >(
-    VariantFamily<C, TCell, TMove, TState> family,
+    StartGameFor<C, TCell, TMove, TState> startGameFor,
     SavedGameKey key,
     StartOptions options, {
+    required bool keepsRecord,
     bool offersNewGame = false,
   }) {
     // In memory until NAV-04 brings Drift saved_games + codec (D-136, D-156).
     final savedGames = MemorySavedGameRepository<TState>();
     return GameCubit<C, TCell, TMove, TState>(
       startGame: chain.wrap(
-        StartGameUseCase(family, savedGames, key),
+        startGameFor(savedGames),
         name: 'StartGame',
         measured: true,
       ),
@@ -99,17 +117,19 @@ final class GameWiring {
       newGameOptions: offersNewGame
           ? () => StartNew(NewGameOptions(seed: newSeed()))
           : null,
-      record: RecordUseCases(
-        game: key.game,
-        getProgress: chain.wrap(
-          GetProgressUseCase(progress, profiles),
-          name: 'GetProgress',
-        ),
-        saveProgress: chain.wrap(
-          SaveProgressUseCase(progress, profiles, clock, unitOfWork),
-          name: 'SaveProgress',
-        ),
-      ),
+      record: keepsRecord
+          ? RecordUseCases(
+              game: key.game,
+              getProgress: chain.wrap(
+                GetProgressUseCase(progress, profiles),
+                name: 'GetProgress',
+              ),
+              saveProgress: chain.wrap(
+                SaveProgressUseCase(progress, profiles, clock, unitOfWork),
+                name: 'SaveProgress',
+              ),
+            )
+          : null,
     );
   }
 }

@@ -1,27 +1,23 @@
-/// The spacing, corner and line tokens of the design (D-66). Like the
-/// colors, they live in the theme so the interface stories (T-05) adjust
-/// them in one place.
+/// Sizes of the game screens that the design system does not define yet.
+///
+/// Spacing, radii and borders are tokens in `HexaSpacing`, `HexaRadii` and
+/// `HexaBorders` (D-152). These stay here until the game screens follow the
+/// design system: the TopBar has no accent dot, and the system lifts a
+/// dragged piece 48 dp and grows it 15 % (HL-02 uses cells).
 abstract final class AppSizes {
-  /// Between elements inside a panel, such as two tray slots.
-  static const double gapSmall = 8;
-
-  /// Inside a panel, between its edge and its content.
-  static const double gapMedium = 12;
-
-  /// Around a screen and between its slots.
-  static const double gapLarge = 16;
-
-  /// The corners of a tray slot.
-  static const double radiusSmall = 16;
-
-  /// The corners of a panel.
-  static const double radiusLarge = 24;
-
-  /// The border of the board panel.
-  static const double borderWidth = 2;
-
   /// The colored dot next to a game's name.
   static const double accentDot = 12;
+
+  /// The side of the stack the Hexa Sort tray offers (page 34 of the
+  /// design).
+  static const double trayStack = 96;
+
+  /// The height written on a Hexa Sort stack, as a share of the cell's
+  /// height.
+  static const double stackHeightShare = 0.4;
+
+  /// The outline of a Hexa Sort stack (`stack-stroke`, 1.5 px).
+  static const double stackStrokeWidth = 1.5;
 
   /// How far above the finger a dragged piece goes, in cells, so the finger
   /// does not hide it (HL-02, page 24 of the design).
@@ -37,11 +33,4 @@ abstract final class AppSizes {
 
   /// The gaps between those dashes.
   static const double dashGap = 4;
-
-  /// The height of an action button (PillButton: 56, the touch minimum is
-  /// 48).
-  static const double actionHeight = 56;
-
-  /// How opaque a disabled action is, so it reads as not available.
-  static const double disabledOpacity = 0.4;
 }

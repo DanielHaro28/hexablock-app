@@ -3,23 +3,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 
+import 'adapters/presentation/settings/settings_cubit.dart';
 import 'config/dependencies.dart';
-import 'config/hexa_lines_module.dart';
 import 'frameworks/platform/error_handlers.dart';
 import 'frameworks/platform/platform_logger.dart';
 import 'frameworks/ui/hexablock_app.dart';
+import 'frameworks/ui/navigation/app_navigator.dart';
 
 /// Composition root (layer 4, ARQ-03 §6).
 ///
 /// It sends the errors outside the use cases to the log first (D-163), so
-/// a failure while starting is logged too. Then it registers the topologies
-/// and the variant modules and opens Hexa Lines directly (D-136). NAV-01
-/// replaces that `home` with the home screen.
+/// a failure while starting is logged too. Then it registers the
+/// topologies, the variant modules and the navigator, and opens the home
+/// screen (NAV-01).
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   final logger = PlatformLogger(verbose: kDebugMode);
   installErrorHandlers(logger, binding.platformDispatcher, verbose: kDebugMode);
   final getIt = GetIt.instance;
   await registerDependencies(getIt, rootBundle, logger: logger);
-  runApp(HexaBlockApp(home: openGame(getIt, HexaLinesModule.id)));
+  // The language the player chose, before the first frame (RN-COM-110).
+  final settings = getIt<SettingsCubit>();
+  await settings.load();
+  runApp(HexaBlockApp(settings: settings, home: getIt<AppNavigator>().home));
 }

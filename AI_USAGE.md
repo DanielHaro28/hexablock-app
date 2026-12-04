@@ -1605,6 +1605,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc avisó que ya había fusionado NAV-03, pidió abrir el PR y revisarlo, y aceptó la recomendación de corregir el duplicado, la descripción y el aviso de lectura. No pidió cambiar los otros hallazgos. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
 | Lecciones | (1) «Merged» en un PR apilado no significa que esté en `main`: hay que mirar la rama base. (2) La IA escribió en la descripción del PR que IA-90 faltaba en `main` sin comprobarlo; lo detectó su propia revisión. (3) Una fusión sin conflictos no basta: dejó dos entradas con el mismo ID y 7 pruebas de Hexa Sort fallando, que solo se vieron al comprobar los IDs y correr las pruebas |
 
+### IA-173 · Pendientes de extensibilidad (TEC-02) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 03-12-2026 |
+| Herramienta | Antigravity (Google) con Gemini 4 Neon (High) |
+| Prompt | Literal: "Impleta la issue TEC -02, fijate en los pasos que tienes que seguir de implement story" y, tras la pregunta sobre `extensibilidad.png` y el plan, "B, OK" |
+| Resultado | Issue #65 (rama `docs/tec-02-extensibility-review`): añade el control de identificadores de variante (`RNF-03`) sobre las partes genéricas de la app (`app/lib/adapters/presentation/game/`, `app/lib/frameworks/ui/board/`, `app/lib/frameworks/ui/game/`, `app/lib/config/registries.dart` y `variant_module.dart`) en `tool/check_architecture.dart` (verificado primero inyectando un identificador en `registries.dart` para confirmar que falla), precisa el comentario de `dart` en `tools/variants.json` y el comentario de `VariantModule`, actualiza `ARQ-01-APP-GENERAL.md` §8 (control desde `tools/variants.json`, partes genéricas y `_checkVariantRegistry`, moviendo la nota fuera de la tabla), `docs/EXTENSIBILITY.md` (estado integrado de `NAV-01`, `frameworks/ui/game/` y `VALIDATED` en `levelcheck.py`), `.claude/skills/new-variant/SKILL.md` (pasos 7 y 8 y lista de pruebas del paso 8) y `docs/requirements/05-TRAZABILIDAD.md` (`TEC-02`). Verificado con `dart format`, `dart analyze`, `tool/check_architecture.dart`, `tool/check_examples_covered.dart`, `flutter test` en `app/` (365 pruebas), `check_tables.py`, `check_binaries.py` y `check_ids.py`, y revisado con un subagente siguiendo `.claude/agents/architecture-reviewer.md` |
+| Modificaciones del equipo | El usuario eligió la Opción B (dejar la exportación de `docs/diagrams/extensibilidad.png` para R-04 / #23 y referenciar #65 con `Refs #65`) y aprobó el plan. ⚠️ completar: pasar `architecture-reviewer` de Claude Code (D-159) y revisión de otra persona en el PR (D-62) |
+| Lecciones | (1) En el entorno local quedaba una carpeta residual sin rastrear (`packages/hexa_test_support/`) con artefactos previos a D-177 que hacía fallar `check_architecture.dart`. (2) La primera versión de la regla de partes genéricas omitía en silencio rutas inexistentes; el revisor de arquitectura lo detectó y se corrigió para fallar explícitamente |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1722,6 +1733,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Dos pruebas de que no se puede jugar después de perder en Hexa Sort no podían fallar por esa razón, porque la celda ya estaba ocupada: una del dominio (IA-155) y otra de la pantalla (#216) | `architecture-reviewer` | La del dominio comprueba el motivo `NotAcceptingMoves`; la de la pantalla se quitó |
 | La IA afirmó en la descripción de un PR que una entrada de `AI_USAGE.md` faltaba en `main`; ya estaba y el PR la duplicaba (IA-163) | La revisión del PR pedida por el usuario | Se quitó la copia y se corrigió la descripción |
 | Un fallo al leer los ajustes mostraba «No pudimos guardar el cambio», aunque el jugador no había cambiado nada, y una prueba escrita por la IA daba ese comportamiento por bueno (IA-162) | La revisión del PR (IA-163) | `load` no deja el fallo visible; se corrigió la prueba y se agregó otra de la pantalla |
+| La primera versión de la regla de partes genéricas en `check_architecture.dart` omitía en silencio carpetas o archivos inexistentes (IA-173) | Subagente de revisión de arquitectura siguiendo `.claude/agents/architecture-reviewer.md` | Falla explícitamente con el aviso `RNF-03` si falta alguna de las rutas genéricas esperadas |
 
 ### 4.3 Reflexión del equipo
 

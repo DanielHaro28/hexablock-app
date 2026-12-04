@@ -80,6 +80,19 @@ void main() {
       api.thenItIsRefused();
     });
 
+    test('should_accept_the_base_url_when_it_ends_with_a_slash', () async {
+      // Arrange
+      final api = ApiClientTestApi()
+          .givenTheApiAt('https://hexablock-api.example/')
+          .givenTheServerAnswers(200, <String, Object?>{});
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenTheJsonIs(<String, Object?>{});
+    });
+
     test('should_refuse_the_client_when_the_base_url_carries_a_user', () async {
       // Arrange
       final api = ApiClientTestApi()

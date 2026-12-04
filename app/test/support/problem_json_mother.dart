@@ -24,10 +24,14 @@ abstract final class ProblemJsonMother {
 
   /// 400 `validation-failed` of `GET /v1/levels`: the server cannot read
   /// the `cursor` (`invalid-value`), as `hexablock-api` answers it.
-  static Map<String, Object?> invalidCursor() =>
+  static Map<String, Object?> invalidCursor() => invalidField('/cursor');
+
+  /// 400 `validation-failed` with only the field [pointer] as
+  /// `invalid-value`.
+  static Map<String, Object?> invalidField(String pointer) =>
       validationFailed()
         ..['errors'] = [
-          {'pointer': '/cursor', 'code': 'invalid-value'},
+          {'pointer': pointer, 'code': 'invalid-value'},
         ];
 
   /// 409 `display-name-taken`.

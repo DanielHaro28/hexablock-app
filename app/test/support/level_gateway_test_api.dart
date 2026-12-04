@@ -54,17 +54,19 @@ final class LevelGatewayTestApi {
     return this;
   }
 
+  /// The server refuses every request with a 400 on `/cursor`, even one
+  /// that sends no cursor.
+  LevelGatewayTestApi givenTheServerAlwaysRefusesTheCursor() {
+    _before();
+    _server.answersJson(400, ProblemJsonMother.invalidCursor());
+    return this;
+  }
+
   /// The server refuses the first request with a 400 on the field
   /// [pointer].
   LevelGatewayTestApi givenTheServerRefusesTheField(String pointer) {
     _before();
-    _server.firstAnswersJson(
-      400,
-      ProblemJsonMother.validationFailed()
-        ..['errors'] = [
-          {'pointer': pointer, 'code': 'invalid-value'},
-        ],
-    );
+    _server.firstAnswersJson(400, ProblemJsonMother.invalidField(pointer));
     return this;
   }
 
@@ -124,8 +126,14 @@ final class LevelGatewayTestApi {
   /// The `when…` failed with a [ValidationException] on [pointer].
   void thenItFailsWithAnInvalidField(String pointer) {
     _errorExpected = true;
-    expect(_error, isA<ValidationException>());
-    expect((_error! as ValidationException).fields.keys, [pointer]);
+    expect(
+      _error,
+      isA<ValidationException>().having(
+        (error) => error.fields.keys,
+        'fields',
+        [pointer],
+      ),
+    );
   }
 
   /// The `when…` failed with a [NetworkException], the error of an answer

@@ -1,0 +1,88 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:hexa_application/hexa_application.dart';
+
+/// Sends [request] to the API and throws, instead of what dio throws, the
+/// exception of the application that ARQ-03 §2 gives for it (D-39, D-51).
+///
+/// Every gateway sends its requests through here, so the use cases only see
+/// an [AppException] and `ExceptionAspect` turns it into its failure. An
+/// error that the table does not name goes on as it is, and ends as an
+/// `UnexpectedFailure` (D-209 is open on 403, 404, 413, 5xx and a 400
+/// without `errors`, and D-210 on the 401 of a wrong password).
+Future<T> callApi<T>(Future<T> Function() request) async {
+  try {
+    return await request();
+  } on DioException catch (error, stackTrace) {
+    if (appExceptionOf(error) case final exception?) throw exception;
+    Error.throwWithStackTrace(error, stackTrace);
+  }
+}
+
+/// The [AppException] for [error] (ARQ-03 §2), or `null` if the table does
+/// not name it.
+///
+/// Of a Problem Details answer it reads only `code`, the `errors` of a 400
+/// and the `Retry-After` of a 429, besides the status: never `title` nor
+/// `detail`, which the player does not see (D-51), and nothing of the body
+/// is copied to a message (SEC-WEB-06).
+AppException? appExceptionOf(DioException error) => switch (error.type) {
+  // The connection never opened: the request did not reach the server.
+  DioExceptionType.connectionTimeout ||
+  DioExceptionType.connectionError => const NetworkException(),
+  // It may have reached the server (D-184), or did and its answer was
+  // still being read.
+  DioExceptionType.sendTimeout ||
+  DioExceptionType.receiveTimeout ||
+  DioExceptionType.transformTimeout => const NetworkException(timeout: true),
+  DioExceptionType.badResponse => _fromResponse(error.response),
+  DioExceptionType.cancel ||
+  DioExceptionType.badCertificate ||
+  DioExceptionType.unknown => null,
+};
+
+AppException? _fromResponse(Response<Object?>? response) {
+  final problem = _problemOf(response?.data);
+  return switch ((response?.statusCode, problem)) {
+    (400, {'errors': final List<Object?> errors}) => ValidationException({
+      for (final error in errors)
+        if (error case {
+          'pointer': final String pointer,
+          'code': final String code,
+        })
+          pointer: code,
+    }),
+    // A wrong email or password at login is not an expired session; how
+    // it reaches the screen is open (D-210).
+    (401, {'code': 'invalid-credentials'}) => null,
+    (401, _) => const SessionExpiredException(),
+    (409, {'code': final String code}) => ConflictException(code),
+    (429, _) => NetworkException(retryAfter: _retryAfterOf(response)),
+    _ => null,
+  };
+}
+
+/// The Problem Details of [body]: dio decodes `application/problem+json`
+/// like any JSON, but a body it left as text is decoded here.
+Map<String, Object?>? _problemOf(Object? body) {
+  Object? decoded = body;
+  if (body is String) {
+    try {
+      decoded = jsonDecode(body);
+    } on FormatException {
+      return null;
+    }
+  }
+  return decoded is Map<String, Object?> ? decoded : null;
+}
+
+/// What a 429 asks to wait in `Retry-After`, in seconds (RFC 6585), or
+/// [Duration.zero] if the header is missing or cannot be read (D-183).
+Duration _retryAfterOf(Response<Object?>? response) {
+  final value = response?.headers['retry-after']?.firstOrNull;
+  final seconds = value == null ? null : int.tryParse(value.trim());
+  return seconds == null || seconds < 0
+      ? Duration.zero
+      : Duration(seconds: seconds);
+}

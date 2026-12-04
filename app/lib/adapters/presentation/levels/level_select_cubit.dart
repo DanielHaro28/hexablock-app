@@ -40,13 +40,6 @@ final class LevelsShown extends LevelSelectState {
 
   /// Whether the active profile completed every level.
   bool get allCompleted => completed == levels.length;
-
-  /// The level that opens [locked] when it is completed: the one before it
-  /// (RN-COM-73), or `null` if there is none.
-  LevelSummary? openerOf(LevelSummary locked) {
-    final index = levels.indexOf(locked);
-    return index > 0 ? levels[index - 1] : null;
-  }
 }
 
 /// The presenter of the level selection (ARQ-03 §4): it reads the levels
@@ -66,9 +59,11 @@ final class LevelSelectCubit extends Cubit<LevelSelectState> {
   final GameKey _game;
   final ICommandService<GameKey, List<LevelSummary>> _loadLevels;
 
-  /// Reads the levels and shows them.
+  /// Reads the levels and shows them. When they are already shown, as on
+  /// coming back from a game, they stay on the screen while they are read
+  /// again, so the path neither blinks nor loses its scroll.
   Future<void> load() async {
-    emit(const LevelsLoading());
+    if (state is! LevelsShown) emit(const LevelsLoading());
     final result = await _loadLevels.execute(_game);
     if (isClosed) return;
     emit(switch (result) {

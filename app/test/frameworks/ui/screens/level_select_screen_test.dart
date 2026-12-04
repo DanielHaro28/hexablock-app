@@ -162,24 +162,36 @@ void main() {
       },
     );
 
-    testWidgets(
-      'should_celebrate_and_offer_to_play_again_when_every_level_is_completed',
-      (tester) async {
-        // Arrange
-        final levels = LevelSelectScreenDriver(tester)
-          ..givenTheFirstLevelsAreCompleted(10);
+    testWidgets('should_celebrate_when_every_level_is_completed', (
+      tester,
+    ) async {
+      // Arrange
+      final levels = LevelSelectScreenDriver(tester)
+        ..givenTheFirstLevelsAreCompleted(10);
 
-        // Act
-        await levels.whenThePlayerOpensHexaSort();
+      // Act
+      await levels.whenThePlayerOpensHexaSort();
 
-        // Assert
-        levels
-          ..thenTheLevelsAre([for (var i = 0; i < 10; i++) _done])
-          ..thenTheChipsSay(['¡Todo completado!', 'Metas 12'])
-          ..thenThePlayButtonSays('Volver a jugar')
-          ..thenAbiCelebrates();
-      },
-    );
+      // Assert
+      levels
+        ..thenTheLevelsAre([for (var i = 0; i < 10; i++) _done])
+        ..thenTheChipsSay(['¡Todo completado!', 'Metas 12'])
+        ..thenAbiCelebrates();
+    });
+
+    testWidgets('should_offer_to_play_again_when_every_level_is_completed', (
+      tester,
+    ) async {
+      // Arrange
+      final levels = LevelSelectScreenDriver(tester)
+        ..givenTheFirstLevelsAreCompleted(10);
+
+      // Act
+      await levels.whenThePlayerOpensHexaSort();
+
+      // Assert
+      levels.thenThePlayButtonSays('Volver a jugar');
+    });
   });
 
   group('RN-COM-73', () {

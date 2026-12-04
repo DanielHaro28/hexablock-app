@@ -157,7 +157,7 @@ final class _Levels extends StatefulWidget {
 final class _LevelsState extends State<_Levels> {
   /// The level that opens the locked one just tapped, which the notice
   /// names, or `null` for no notice.
-  LevelSummary? _opener;
+  LevelDefinition? _opener;
   Timer? _noticeEnd;
 
   @override
@@ -173,7 +173,7 @@ final class _LevelsState extends State<_Levels> {
         AppMotion.notice,
         () => setState(() => _opener = null),
       );
-      setState(() => _opener = widget.shown.openerOf(level));
+      setState(() => _opener = level.unlockedBy);
     } else {
       setState(() => _opener = null);
       widget.onSelect(level.level.id);
@@ -237,7 +237,7 @@ final class _LevelsState extends State<_Levels> {
                           key: LevelSelectKeys.lockedNotice,
                           icon: HexaIconName.lock,
                           color: HexaColors.of(context).cellLocked,
-                          text: texts.levelsLockedNotice(opener.level.order),
+                          text: texts.levelsLockedNotice(opener.order),
                         ),
                       ),
                     ),

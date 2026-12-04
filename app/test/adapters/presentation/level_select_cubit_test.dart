@@ -89,22 +89,6 @@ void main() {
 
   group('RN-COM-73', () {
     test(
-      'should_say_the_level_before_opens_it_when_a_level_is_locked',
-      () async {
-        // Arrange
-        final screen = LevelSelectCubitTestApi().givenTheLevels(three);
-
-        // Act
-        await screen.whenTheLevelsAreShown();
-
-        // Assert
-        screen
-          ..thenTheLevelIsOpenedBy('lvl-003', 'lvl-002')
-          ..thenTheLevelIsOpenedBy('lvl-001', null);
-      },
-    );
-
-    test(
       'should_keep_the_level_to_play_when_the_player_taps_a_locked_one',
       () async {
         // Arrange
@@ -124,8 +108,8 @@ void main() {
       ({'lvl-001', 'lvl-002'}, false),
       ({'lvl-001', 'lvl-002', 'lvl-003'}, true),
     ]) {
-      test('should_say_every_level_is_completed_$expected'
-          '_when_${completed.length}_of_three_are', () async {
+      test('should_${expected ? '' : 'not_'}say_every_level_is_completed'
+          '_when_${completed.length}_of_3_are_completed', () async {
         // Arrange
         final screen = LevelSelectCubitTestApi()
             .givenTheLevels(three)
@@ -138,6 +122,17 @@ void main() {
         screen.thenEveryLevelIsCompleted(expected: expected);
       });
     }
+
+    test('should_keep_showing_the_levels_when_they_are_read_again', () async {
+      // Arrange
+      final screen = LevelSelectCubitTestApi().givenTheLevels(three);
+
+      // Act
+      await screen.whenTheLevelsAreReadAgain();
+
+      // Assert
+      screen.thenTheLevelsWereNeverHidden();
+    });
   });
 
   group('RNF-35', () {

@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:dio/dio.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
@@ -12,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
+import '../frameworks/network/api_client.dart';
 import '../frameworks/persistence/app_database.dart';
 import '../frameworks/persistence/asset_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
@@ -19,6 +22,7 @@ import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
+import '../frameworks/platform/secure_session_store.dart';
 import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/board/hex_layout.dart';
@@ -41,7 +45,9 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// (`IProfileRepository`, `IProgressRepository`), the [levels] (by
 /// default, the ones bundled in [bundle]; LVL-01 adds the downloaded
 /// ones), the settings in the preferences of the device ([preferences], by
-/// default the platform's) and their [SettingsCubit], the variant modules
+/// default the platform's) and their [SettingsCubit], the account session
+/// ([sessions], by default in the secure storage of the device, SEC-MOB-01),
+/// the HTTP client of the API at [apiBaseUrl] (SEC-MOB-02), the variant modules
 /// with their configuration read from [bundle], the [newSeed] source (by
 /// default, a secure random seed) and the [AppNavigator], which builds each
 /// screen with `pageFor` (D-149).
@@ -56,6 +62,7 @@ Future<void> registerDependencies(
   IClock? clock,
   ILogger? logger,
   SharedPreferencesAsync? preferences,
+  ISessionStore? sessions,
   ILevelRepository? levels,
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
@@ -64,12 +71,15 @@ Future<void> registerDependencies(
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
+  final ISessionStore sessionStore =
+      sessions ?? SecureSessionStore(const FlutterSecureStorage());
   final chain = AspectChain(
     appLogger,
     metrics,
     appClock,
     verbose: kDebugMode,
     delay: const SystemDelay(),
+    sessions: sessionStore,
   );
   final database = databaseExecutor == null
       ? AppDatabase.open(clock: appClock)
@@ -98,6 +108,11 @@ Future<void> registerDependencies(
     ..registerSingleton<IProgressRepository>(progress)
     ..registerSingleton<IUnitOfWork>(unitOfWork)
     ..registerSingleton<ISettingsRepository>(settings)
+    ..registerSingleton<ISessionStore>(sessionStore)
+    ..registerSingleton<Dio>(
+      createApiClient(baseUrl: apiBaseUrl, sessions: sessionStore),
+      dispose: (client) => client.close(),
+    )
     ..registerSingleton(
       SettingsCubit(
         getSettings: chain.wrap(

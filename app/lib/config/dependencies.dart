@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:dio/dio.dart' show HttpClientAdapter;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -10,8 +11,12 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../adapters/gateways/api_client.dart';
+import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
+import '../frameworks/network/dio_api_client.dart';
+import '../frameworks/network/offline_api_client.dart';
 import '../frameworks/persistence/app_database.dart';
 import '../frameworks/persistence/asset_level_reader.dart';
 import '../frameworks/persistence/drift_level_repository.dart';
@@ -24,6 +29,7 @@ import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/board/hex_layout.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
+import 'api_config.dart';
 import 'app_pages.dart';
 import 'game_launcher.dart';
 import 'game_wiring.dart';
@@ -31,6 +37,7 @@ import 'hexa_lines_module.dart';
 import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
 import 'registries.dart';
+import 'sort_level_validator.dart';
 import 'topology_entry.dart';
 
 export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
@@ -48,6 +55,15 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// default, a secure random seed) and the [AppNavigator], which builds each
 /// screen with `pageFor` (D-149).
 ///
+/// It also registers the download of levels (LVL-01): the [ApiClient] of
+/// the API at [baseUrl] (by default `API_BASE_URL`, D-203), whose network
+/// [httpAdapter] replaces in the tests; the [ILevelGateway]; the level
+/// validator of each variant played by levels (D-205); and
+/// `DownloadLevelsUseCase`, wrapped with its retries (`NetworkRetryPolicy`,
+/// waiting with [delay], by default a [SystemDelay]) and its log
+/// (`LevelDownloadDescriber`, D-200). A build without a base URL works
+/// offline (`OfflineApiClient`, D-207).
+///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
 Future<void> registerDependencies(
@@ -59,6 +75,9 @@ Future<void> registerDependencies(
   ILogger? logger,
   SharedPreferencesAsync? preferences,
   ILevelRepository? levels,
+  String baseUrl = apiBaseUrl,
+  HttpClientAdapter? httpAdapter,
+  IDelay? delay,
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
   final sortConfig = await _json(bundle, HexaSortModule.configAsset);
@@ -66,12 +85,13 @@ Future<void> registerDependencies(
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
+  final IDelay appDelay = delay ?? const SystemDelay();
   final chain = AspectChain(
     appLogger,
     metrics,
     appClock,
     verbose: kDebugMode,
-    delay: const SystemDelay(),
+    delay: appDelay,
   );
   final database = databaseExecutor == null
       ? AppDatabase.open(clock: appClock)
@@ -92,6 +112,15 @@ Future<void> registerDependencies(
     unitOfWork: unitOfWork,
     chain: chain,
   );
+  final topologies = TopologyRegistry()
+    ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord));
+  final ApiClient api = baseUrl.isEmpty
+      ? const OfflineApiClient()
+      : DioApiClient(baseUrl, adapter: httpAdapter);
+  final ILevelGateway levelGateway = HttpLevelGateway(api);
+  // One validator per variant played by levels (D-205).
+  final ILevelValidator levelValidator = LevelValidatorRegistry()
+    ..add(HexaSortModule.id, SortLevelValidator(sortConfig, topologies));
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -116,10 +145,16 @@ Future<void> registerDependencies(
       dispose: (cubit) => cubit.close(),
     )
     ..registerSingleton<ILevelRepository>(appLevels)
-    ..registerSingleton(
-      TopologyRegistry()
-        ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord)),
+    ..registerSingleton<ApiClient>(api, dispose: (client) => client.close())
+    ..registerSingleton<ICommandService<GameKey, LevelDownload>>(
+      chain.wrap(
+        DownloadLevelsUseCase(levelGateway, appLevels, levelValidator),
+        name: 'DownloadLevels',
+        retry: const NetworkRetryPolicy(),
+        describe: const LevelDownloadDescriber(),
+      ),
     )
+    ..registerSingleton(topologies)
     ..registerSingleton(
       VariantRegistry()
         ..add(HexaLinesModule(linesConfig, wiring))

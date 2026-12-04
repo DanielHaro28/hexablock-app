@@ -25,4 +25,8 @@ abstract interface class ApiClient {
   /// a single `/` and has no scheme, host, query nor fragment, or this
   /// throws an [ArgumentError] (a programming error).
   Future<Object?> getJson(String path, {Map<String, String> query});
+
+  /// Closes the connections the client keeps open, when the app's
+  /// dependencies are disposed. A gateway never calls it.
+  void close();
 }

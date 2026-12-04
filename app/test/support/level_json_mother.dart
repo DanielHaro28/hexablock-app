@@ -42,6 +42,41 @@ abstract final class LevelJsonMother {
         },
       ])..['id'] = 'sort-hex-901';
 
+  /// [sortHex007] as `sort-hex-008`, with a stack on (3, 0): outside the
+  /// radius-2 board of the hexagons, which only the app checks with the
+  /// geometry of its cell shape (RN-COM-76).
+  static Map<String, Object?> sortHex008WithAStackOutsideTheBoard() =>
+      sortHex007WithVariant('initialStacks', [
+        {
+          'cell': [3, 0],
+          'stack': ['red'],
+        },
+      ])..['id'] = 'sort-hex-008';
+
+  /// [sortHex007] on a board of two cells with an initial stack on each:
+  /// it leaves no empty cell (RN-HS-12).
+  static Map<String, Object?> sortHex007WithEveryCellTaken() {
+    final json = sortHex007();
+    json['variant'] = {
+      ..._map(json['variant']),
+      'board': [
+        [0, 0],
+        [1, 0],
+      ],
+      'initialStacks': [
+        {
+          'cell': [0, 0],
+          'stack': ['red'],
+        },
+        {
+          'cell': [1, 0],
+          'stack': ['green'],
+        },
+      ],
+    };
+    return json;
+  }
+
   /// [sortAny001] with [key] set to [value] (removed when [value] is
   /// `null`; written as `null` with [explicitNull]).
   static Map<String, Object?> sortAny001With(String key, Object? value) =>

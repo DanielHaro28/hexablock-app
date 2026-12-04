@@ -3,6 +3,8 @@ import 'package:test/test.dart';
 
 import '../application/fake_level_gateway.dart';
 import '../application/fake_level_repository.dart';
+import '../application/fake_logger.dart';
+import '../engine/fake_clock.dart';
 import '../mothers/level_mother.dart';
 
 /// The download of new levels as a test sees it (LVL-01, D-176,
@@ -25,6 +27,8 @@ final class LevelDownloadTestApi {
   final _pages = <String?, LevelPage>{};
   final _dropsAfter = <String?>{};
   Set<String> _invalid = const {};
+  bool _logged = false;
+  final _logger = FakeLogger();
 
   FakeLevelRepository? _repository;
   FakeLevelGateway? _gateway;
@@ -100,6 +104,13 @@ final class LevelDownloadTestApi {
     return this;
   }
 
+  /// The download is logged as a development build logs it: with
+  /// `LevelDownloadDescriber` (D-200, SEC-MOB-05).
+  LevelDownloadTestApi givenTheDownloadIsLoggedInDevelopment() {
+    _logged = true;
+    return this;
+  }
+
   /// The device downloads the new levels (LVL-01).
   Future<void> whenTheLevelsAreDownloaded() async {
     final repository = _repository = FakeLevelRepository(
@@ -108,11 +119,21 @@ final class LevelDownloadTestApi {
     );
     final gateway = _gateway = FakeLevelGateway(_pages)
       ..dropsAfter.addAll(_dropsAfter);
-    final download = DownloadLevelsUseCase(
+    final useCase = DownloadLevelsUseCase(
       gateway,
       repository,
       FakeLevelValidator(_invalid),
     );
+    final download = _logged
+        ? LoggingAspect(
+            useCase,
+            _logger,
+            FakeClock(),
+            name: 'DownloadLevels',
+            describe: const LevelDownloadDescriber(),
+            verbose: true,
+          )
+        : useCase;
     try {
       _result = switch (await download.execute(_game)) {
         Right(:final value) => value,
@@ -168,6 +189,22 @@ final class LevelDownloadTestApi {
   void thenTheDownloadFailsForTheNetwork() {
     expect(_result, isNull, reason: 'the download finished');
     expect(_error, isA<NetworkException>());
+  }
+
+  /// The development log says which game and cell shape the download
+  /// asked for when it started, and how many levels it [added] and
+  /// [skipped] when it finished (D-200).
+  void thenTheDevelopmentLogSays({required int added, required int skipped}) {
+    expect(_logger.entries.first.message, 'DownloadLevels started');
+    expect(_logger.entries.first.data, {
+      'gameId': _game.gameId,
+      'topology': _game.topologyId,
+    });
+    expect(_logger.entries.last.message, 'DownloadLevels finished');
+    expect(
+      _logger.entries.last.data,
+      allOf(containsPair('added', added), containsPair('skipped', skipped)),
+    );
   }
 
   FakeLevelRepository get _repositoryRead =>

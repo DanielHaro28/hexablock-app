@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexablock_app/config/registries.dart';
 import 'package:hexablock_app/config/topology_entry.dart';
@@ -75,6 +76,20 @@ void main() {
 
       // Assert
       expect(contains, isFalse);
+    });
+  });
+
+  group('D-205', () {
+    test('should_throw_a_state_error_when_a_validator_is_added_twice', () {
+      // Arrange
+      final registry = LevelValidatorRegistry()
+        ..add('hexa-sort', const FakeLevelValidator());
+
+      // Act
+      void addAgain() => registry.add('hexa-sort', const FakeLevelValidator());
+
+      // Assert
+      expect(addAgain, throwsStateError);
     });
   });
 }

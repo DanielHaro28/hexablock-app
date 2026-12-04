@@ -299,4 +299,26 @@ void main() {
       await download.thenTheDownloadedLevelsAre(['lvl-001']);
     });
   });
+
+  group('D-200', () {
+    test(
+      'should_log_the_game_and_what_was_added_and_skipped_when_in_development',
+      () async {
+        // Arrange
+        final download = LevelDownloadTestApi()
+            .givenThePageAfter(null, [
+              LevelMother.level(id: 'lvl-001', order: 1),
+              LevelMother.level(id: 'lvl-002', order: 2),
+            ], next: 'c1')
+            .givenTheLevelsBreakTheirRules({'lvl-002'})
+            .givenTheDownloadIsLoggedInDevelopment();
+
+        // Act
+        await download.whenTheLevelsAreDownloaded();
+
+        // Assert
+        download.thenTheDevelopmentLogSays(added: 1, skipped: 1);
+      },
+    );
+  });
 }

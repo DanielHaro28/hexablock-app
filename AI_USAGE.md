@@ -1484,6 +1484,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc pidió seguir con #146. ⚠️ Falta la revisión humana de las pruebas (D-59). D-154 y D-155 las decide el equipo |
 | Lecciones | El separador de miles en español es un espacio duro (U+00A0), así que una prueba con espacio normal falla sin que se vea la diferencia. La base de datos real exige `runAsync` en las pruebas de widgets, o la prueba no termina |
 
+### IA-162 · Cambiar el idioma y la pantalla de Ajustes (NAV-03) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "/implement-story NAV-03", con el contexto de las pantallas Ajustes y AjustesIngles, ChoiceChips para el idioma, `GetSettingsUseCase` y `UpdateSettingsUseCase`, `SettingsCubit` y el adaptador de `shared_preferences`. Luego "Sí, adelante" al plan |
+| Resultado | Issue #26, en tres PR apilados (D-137): `feat/nav-03-settings-data`, `feat/nav-03-settings-controls` y `feat/nav-03-settings-screen`. Capa 2: `Settings`, `AppLanguage`, `ISettingsRepository` y los dos casos de uso. Capa 4: `PrefsSettingsRepository` (`SharedPreferencesAsync`, verificado en pub.dev: publicador flutter.dev, repositorio flutter/packages, SEC-AGT-04), `HexaChoiceChips`, `SettingsScreen` y el idioma de `HexaBlockApp` sin reiniciar. Capa 3: `SettingsCubit`. Pruebas con Testing API en `testing/hexa_test_support` y `app/test/support/`. D-191 cerrada y D-192 abierta. Con NAV-01 ya en `main`, la ruta de Ajustes abre la pantalla desde el inicio y muestra la versión de `pubspec.yaml` |
+| Modificaciones del equipo | @dicpc eligió ChoiceChips para el idioma y aceptó las cinco decisiones del plan (D-191). Se aplicaron las sugerencias de la revisión de arquitectura (cierre del Cubit, lista vacía de idiomas, código muerto). ⚠️ Falta la revisión humana de las pruebas (D-59) |
+| Lecciones | La capa 2 no estaba vacía y el código de prueba compartido vive en `testing/`, no en `packages/`. El prototipo difería del sistema de diseño (control del idioma, título). Un `sed` mío borró una fila de `ESTRATEGIA-PRUEBAS.md` y se vio al releer el archivo. Al integrar `main` hubo conflictos en los ARB, el composition root y los documentos |
+
 ### IA-158 · Citar las fuentes de xorshift32 y de la rejilla hexagonal (R-02) — solo app
 
 | Campo | Contenido |
@@ -1583,6 +1594,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Claude cerró D-193 con la opción recomendada por la autorización previa del usuario, que la confirmó el 02-12; el equipo la revisa en el PR. De la revisión de arquitectura se aplicó: las pruebas del final comprueban el motivo `NotAcceptingMoves`, la derrota se prueba en una figura de dos tipos de celda (RNF-04), `_createScoring` en la fábrica como en Lines y `afterResolve` puntúa como los demás pasos (D-98). No se aplicaron dos sugerencias de limpieza de las pruebas: compartir `openLevel` y un Mother para los valores de D-12. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | La prueba de que no se puede colocar después de perder pasaba aunque la regla no existiera, porque con el tablero lleno la celda ya estaba ocupada: un rechazo se comprueba con su motivo. El PR agrega 870 líneas, más de las 600 de D-137; la mayoría son pruebas, pero la subtarea debió partirse |
 
+### IA-163 · Llevar a `main` los ajustes de NAV-03, revisar el PR y corregirlo — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | "Nav 03 hice merge hacia main hace poco", tras el aviso de que solo había llegado el primero de los tres PR apilados; "Sí, abre el PR"; "Revisa el pr 220"; "Sí, corrige y sube"; "/ai-usage" |
+| Resultado | Issue #26. PR #220 desde `feat/nav-03-settings-controls`, con los PR 2 y 3 de NAV-03 que se habían fusionado en sus ramas base y no en `main`. Revisión con `/code-review` (5 hallazgos). Correcciones: un fallo al leer los ajustes ya no muestra el aviso de que no se pudo guardar (`SettingsCubit`, una prueba cambiada y otra nueva), se quitó la copia repetida de IA-90, se integró `main` resolviendo conflictos en `AI_USAGE.md` y `dependencies.dart`, el driver de la pantalla de Hexa Sort prepara las preferencias en memoria, y la entrada de NAV-03 pasó de IA-151 a IA-162 porque `main` ya usaba ese ID |
+| Modificaciones del equipo | @dicpc avisó que ya había fusionado NAV-03, pidió abrir el PR y revisarlo, y aceptó la recomendación de corregir el duplicado, la descripción y el aviso de lectura. No pidió cambiar los otros hallazgos. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) «Merged» en un PR apilado no significa que esté en `main`: hay que mirar la rama base. (2) La IA escribió en la descripción del PR que IA-90 faltaba en `main` sin comprobarlo; lo detectó su propia revisión. (3) Una fusión sin conflictos no basta: dejó dos entradas con el mismo ID y 7 pruebas de Hexa Sort fallando, que solo se vieron al comprobar los IDs y correr las pruebas |
+
 ### IA-164 · Componentes de la selección de niveles (#44, HS-01 5/6, parte a) y decisiones D-195 a D-197 — solo app
 
 | Campo | Contenido |
@@ -1593,6 +1615,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #44. `HexaPillButton`, `HexaStatChip` y `HexaLevelBubble` según el sistema de diseño, con sus *drivers* y 21 pruebas de *widget*; D-195 a D-197 en `DECISIONES.md`; el estado `selected` en `LevelBubble.md`; el Issue #222 (guardar el nivel completado). La pantalla y la navegación van en el PR siguiente |
 | Modificaciones del equipo | DanielHaro28 eligió la opción A en las tres decisiones y dividir la 5/6 en dos PR. DanielHaro28 dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | (1) Antes de escribir la pantalla, Claude encontró que nadie guarda el nivel completado: las historias anteriores lo habían dejado «para PRG-03 y PRG-04», que ya estaban cerradas. (2) Claude escribió los componentes antes que sus pruebas, al revés de lo que pide la skill; después comprobó con tres cambios a propósito en la burbuja (contorno y `selected`) que las pruebas fallan. (3) `architecture-reviewer` encontró que el contorno de la burbuja usaba el mismo radio que el relleno, y se corrigió |
+
+### IA-145 · HM-01 (parte 2): la pantalla de Hexa Merge con el gesto de deslizar (#49) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Continua con lo que falta, y mergea los PRs con lo que ya esta hecho que ya se aprobo te doy permiso. Sigue buenas practicas y continua hasta terminar sin esperar mi procede." |
+| Resultado | Issue #49, segunda parte. `assets/config/hexa-merge.json` y `MergeConfigMapper` (tablero por topología, probabilidad de un 4 y ficha objetivo), `HexaMergeModule` registrado en `VariantRegistry` (los casos de uso del juego se arman en `GameWiring`, que ahora usa también `HexaLinesModule`), `MergeGameScreen` sobre `GamePage` sin bandeja, `SwipeDirection` (el gesto a la dirección de la topología más cercana a su ángulo, para cualquier figura de celda), `MergeCellPainter` con la escala de colores del diseño y el anillo desde 512, y el título en es y en. Pruebas: el mapper con su Mother, el gesto, los colores y la pantalla con `HexaMergeScreenDriver` (E-HM-1, E-HM-4, RN-HM-11 al abrirla desde la app, RN-HM-20, el récord y los textos) |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El gesto se resuelve sin geometría particular: cada dirección se dibuja como el paso de la celda central del tablero a su vecina (`GridTopology.step` y `TopologyLayout.centerOf`). En hexágonos y cuadrados todas las celdas ven a sus vecinas en los mismos ángulos; en triángulos dependen de la celda, y eso se decide cuando exista esa topología. El revisor de arquitectura marcó que la primera versión medía desde una esquina del tablero. (2) Probar la igualdad exacta entre dos direcciones depende del redondeo del ángulo; se quitó esa prueba y la promesa del comentario en lugar de dejar una prueba que acepta cualquiera de las dos. (3) El revisor también marcó que el cableado de los casos de uso de `HexaMergeModule` copiaba el de `HexaLinesModule`: quedó en `GameWiring`, que usan los dos, para que Sort y Fit no lo copien otra vez. |
+
+### IA-146 · HM-04 en la app: `UndoMoveUseCase` y el botón de deshacer (#52) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal, el mismo de IA-145: "Continua con lo que falta, y mergea los PRs con lo que ya esta hecho que ya se aprobo te doy permiso. Sigue buenas practicas y continua hasta terminar sin esperar mi procede." |
+| Resultado | `UndoMoveUseCase` genérico en la capa 2 (ARQ-03 §3): deshace con la capacidad `IUndoable` de la sesión, guarda la partida después (D-113) y devuelve `RuleFailure(nothing-to-undo)` si no hay turno que deshacer. `GameCubit.undo()` y `GameReady.canUndo` (`null` si la partida no deshace, D-33); `GameWiring` lo arma con el aspecto `Undo`; `GamePage` muestra el botón "Deshacer" / "Undo" solo si la partida deshace, deshabilitado cuando no hay turno (RN-HM-81). `FakeVariantFamily` y `StubStartGame` aceptan un límite de deshacer. Pruebas: el caso de uso (restaurar, guardar, sin capacidad, sin turnos, límite 1, después de la derrota), el presentador y la pantalla de Merge (E-HM-7, RN-HM-80, 81). Tras la revisión de @dicpc y @DanielHaro28: el botón es `HexaRoundIconButton` del sistema de diseño (RoundIconButton, deshabilitado sin opacidad), `undo()` ignora un segundo toque mientras el primero no responde, `_undoMove` se limpia en una sesión sin deshacer, y pruebas de D-37 y D-113 en el caso de uso, del doble toque en el presentador y de RN-HM-82 y el botón deshabilitado en la pantalla |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El botón va en `GamePage` y no en la pantalla de Merge: la pantalla lo muestra según la capacidad de la sesión, sin preguntar qué variante es (D-33), así que Hexa Fit (HF-05) lo recibe sin cambios. (2) `RedoMoveUseCase` no se escribió: Merge no rehace (RN-HM-80) y queda para HF-05 |
 
 ## 4. Evaluación crítica
 
@@ -1709,6 +1753,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | `MoveAnimation` cortaba la animación cuando la pantalla se redibujaba sin un movimiento, al revés de lo que decía su comentario (IA-153) | `architecture-reviewer` | Un estado sin eventos ya no corta la animación, salvo que cambie el tablero |
 | Dos filas de la trazabilidad con una celda de más (IA-154) | `check_tables.py`: en el *job* `docs` del CI de #214 y al hacer HS-05 1/2 | Las dos filas corregidas en HS-05 1/2 (#215) y después en #214 |
 | Dos pruebas de que no se puede jugar después de perder en Hexa Sort no podían fallar por esa razón, porque la celda ya estaba ocupada: una del dominio (IA-155) y otra de la pantalla (#216) | `architecture-reviewer` | La del dominio comprueba el motivo `NotAcceptingMoves`; la de la pantalla se quitó |
+| La IA afirmó en la descripción de un PR que una entrada de `AI_USAGE.md` faltaba en `main`; ya estaba y el PR la duplicaba (IA-163) | La revisión del PR pedida por el usuario | Se quitó la copia y se corrigió la descripción |
+| Un fallo al leer los ajustes mostraba «No pudimos guardar el cambio», aunque el jugador no había cambiado nada, y una prueba escrita por la IA daba ese comportamiento por bueno (IA-162) | La revisión del PR (IA-163) | `load` no deja el fallo visible; se corrigió la prueba y se agregó otra de la pantalla |
 
 ### 4.3 Reflexión del equipo
 

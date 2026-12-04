@@ -1,0 +1,29 @@
+import 'package:flutter/widgets.dart';
+
+/// The keys of the parts of the settings screen, so a test finds them
+/// without knowing which widgets draw them (D-176).
+abstract final class SettingsKeys {
+  /// The top bar.
+  static const topBar = ValueKey<String>('settings-top-bar');
+
+  /// The switch of the sound effects (NAV-02).
+  static const soundEffects = ValueKey<String>('settings-sound-effects');
+
+  /// The switch of the music (NAV-02).
+  static const music = ValueKey<String>('settings-music');
+
+  /// The chips of the language (NAV-03).
+  static const languageChips = ValueKey<String>('settings-language-chips');
+
+  /// The note that a change could not be kept.
+  static const saveFailed = ValueKey<String>('settings-save-failed');
+
+  /// The account section (NAV-06).
+  static const account = ValueKey<String>('settings-account');
+
+  /// The button that opens the sign in (NAV-06).
+  static const signIn = ValueKey<String>('settings-sign-in');
+
+  /// The version of the app.
+  static const version = ValueKey<String>('settings-version');
+}

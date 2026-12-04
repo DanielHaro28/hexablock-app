@@ -33,6 +33,7 @@ final class GameUseCasesTestApi {
   final _savedGames = FakeSavedGameRepository<FakeState>();
 
   int _cells = 3;
+  int? _undoLimit;
   FakeRules _rules = FakeRules();
   Map<String, int>? _levels;
   final Set<String> _withdrawn = {};
@@ -46,11 +47,20 @@ final class GameUseCasesTestApi {
   Either<AppFailure, GameSession<FakeCoord, FakeCell, FakeMove, FakeState>>?
   _start;
   Object? _error;
+  Either<AppFailure, FakeState>? _undo;
 
   /// The game is a row of [cells] empty cells (3 if no test says otherwise).
   GameUseCasesTestApi givenAGameOf(int cells) {
     _beforeTheGameStarts('givenAGameOf');
     _cells = cells;
+    return this;
+  }
+
+  /// The game can undo its last [turns] turns (RN-COM-60), like Merge with
+  /// one; without this step it cannot undo (D-33).
+  GameUseCasesTestApi givenTheGameCanUndo({int turns = 1}) {
+    _beforeTheGameStarts('givenTheGameCanUndo');
+    _undoLimit = turns;
     return this;
   }
 
@@ -109,10 +119,28 @@ final class GameUseCasesTestApi {
     return this;
   }
 
+  /// Each save of the game waits until the repository writes its queue,
+  /// as on the device (D-37).
+  GameUseCasesTestApi givenSavingTheGameWaits() {
+    _savedGames.holdSaves();
+    return this;
+  }
+
   /// The player puts a piece on [cell].
   Future<void> whenThePlayerPlays(int cell) async {
     final applyMove = ApplyMoveUseCase(_game, _savedGames, _key);
     _result = await applyMove.execute(_moveOn(cell)).right;
+  }
+
+  /// The player already undid the last turn.
+  Future<GameUseCasesTestApi> givenThePlayerHasUndone() async {
+    await whenThePlayerUndoes();
+    return this;
+  }
+
+  /// The player undoes the last turn.
+  Future<void> whenThePlayerUndoes() async {
+    _undo = await UndoMoveUseCase(_game, _savedGames, _key).execute(());
   }
 
   /// The screen asks whether a piece could go on [cell], without playing it
@@ -156,6 +184,30 @@ final class GameUseCasesTestApi {
         (move) => move.reason,
         'reason',
         CellOccupied(_cellAt(cell)),
+      ),
+    );
+  }
+
+  /// The undo worked: it gave the game as it is now, and [cell] is empty
+  /// again (RN-COM-61).
+  void thenTheCellIsEmptyAgain(int cell) {
+    final undone = _undo;
+    expect(undone, isA<Right<AppFailure, FakeState>>(), reason: 'not undone');
+    if (undone case Right(:final value)) {
+      expect(value, _game.engine.state);
+      expect(value.board.cell(_cellAt(cell)), isNull);
+    }
+  }
+
+  /// The undo was refused because there was no turn to undo, and the game
+  /// did not change.
+  void thenThereIsNothingToUndo() {
+    expect(
+      _undo,
+      isA<Left<AppFailure, FakeState>>().having(
+        (left) => left.value,
+        'failure',
+        const RuleFailure(UndoMoveUseCase.nothingToUndo),
       ),
     );
   }
@@ -239,6 +291,19 @@ final class GameUseCasesTestApi {
     expect(_savedGames.savedAt(_key)?.state, _game.engine.state);
   }
 
+  /// The saved game can undo [turns] turns, as the game can now: its
+  /// history does not have the undone turn (D-113).
+  void thenTheSavedGameCanUndo(int turns) {
+    expect(_savedGames.savedAt(_key)?.undo?.undoStates, hasLength(turns));
+  }
+
+  /// The game was undone and the save is still waiting: the answer did not
+  /// wait for it (D-37).
+  void thenTheUndoAnsweredBeforeTheSave() {
+    expect(_undo, isA<Right<AppFailure, FakeState>>());
+    expect(_savedGames.savedAt(_key)?.state, isNot(_game.engine.state));
+  }
+
   /// There is no saved game left to continue.
   void thenThereIsNoSavedGame() {
     expect(_savedGames.savedAt(_key), isNull);
@@ -257,6 +322,7 @@ final class GameUseCasesTestApi {
       _session ??= _track(
         FakeVariantFamily(
           width: _cells,
+          undoLimit: _undoLimit,
           rules: () => _rules,
         ).createSession(NewGameOptions(seed: 1)),
       );

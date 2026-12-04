@@ -16,6 +16,10 @@
   "@recordLabel": {
     "description": "Label of the record marker on the game screen: the best score saved for this game and cell shape."
   },
+  "undoAction": "Deshacer",
+  "@undoAction": {
+    "description": "Button of the game screen that undoes the last move, in a game that allows it (RN-COM-60)."
+  },
   "gameLoading": "Preparando la partida…",
   "@gameLoading": {
     "description": "Shown while a game is being created or loaded."
@@ -143,5 +147,54 @@
   "placeholderComingSoon": "Esta pantalla llega pronto.",
   "@placeholderComingSoon": {
     "description": "Body of a temporary screen for a part of the app that is not ready yet."
+  },
+  "settingsSoundSection": "SONIDO",
+  "@settingsSoundSection": {
+    "description": "Heading of the sound section of the settings."
+  },
+  "settingsSoundEffects": "Efectos de sonido",
+  "@settingsSoundEffects": {
+    "description": "Label of the switch for the sound effects (NAV-02)."
+  },
+  "settingsMusic": "Música",
+  "@settingsMusic": {
+    "description": "Label of the switch for the music (NAV-02)."
+  },
+  "settingsLanguageSection": "IDIOMA",
+  "@settingsLanguageSection": {
+    "description": "Heading of the language section of the settings (NAV-03)."
+  },
+  "languageNameEs": "Español",
+  "@languageNameEs": {
+    "description": "Name of Spanish in its own language: the same in every language, so the player finds it."
+  },
+  "languageNameEn": "English",
+  "@languageNameEn": {
+    "description": "Name of English in its own language: the same in every language, so the player finds it."
+  },
+  "settingsSaveFailed": "No pudimos guardar el cambio. Prueba de nuevo.",
+  "@settingsSaveFailed": {
+    "description": "Shown in the settings when a change could not be kept on the device."
+  },
+  "settingsAccountSection": "CUENTA",
+  "@settingsAccountSection": {
+    "description": "Heading of the account section of the settings (NAV-06)."
+  },
+  "settingsAccountGuest": "Juega sin cuenta o crea una para guardar tu progreso en la nube",
+  "@settingsAccountGuest": {
+    "description": "Explains the account to a player who is not signed in."
+  },
+  "settingsSignIn": "Iniciar sesión",
+  "@settingsSignIn": {
+    "description": "Button that opens the sign in (NAV-06)."
+  },
+  "settingsVersion": "Versión {version}",
+  "@settingsVersion": {
+    "description": "Version of the app, at the bottom of the settings.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   }
 }

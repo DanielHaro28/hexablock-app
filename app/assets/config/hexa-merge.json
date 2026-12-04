@@ -1,0 +1,10 @@
+{
+  "gameId": "hexa-merge",
+  "percentOfFours": 10,
+  "target": 2048,
+  "topologies": {
+    "hex": {
+      "board": { "kind": "hexagon", "size": [2] }
+    }
+  }
+}

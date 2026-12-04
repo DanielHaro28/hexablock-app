@@ -46,4 +46,5 @@ export 'src/use_cases/get_settings_use_case.dart';
 export 'src/use_cases/load_levels_use_case.dart';
 export 'src/use_cases/save_progress_use_case.dart';
 export 'src/use_cases/start_game_use_case.dart';
+export 'src/use_cases/undo_move_use_case.dart';
 export 'src/use_cases/update_settings_use_case.dart';

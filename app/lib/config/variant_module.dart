@@ -8,8 +8,10 @@ import 'topology_entry.dart';
 /// knows the variant's concrete types and, given a cell shape, wires its
 /// factory, the use cases of the game, the `GameCubit` and its painters.
 ///
-/// A fifth variant is a new module registered in `registerDependencies`;
-/// nothing else in the app changes.
+/// A fifth variant registers its module in `registerDependencies` alongside
+/// its configuration, home catalog entry, texts and assets
+/// (`docs/EXTENSIBILITY.md` §0); the engine, the use cases, the other
+/// variants and the generic game UI do not change.
 abstract interface class VariantModule {
   /// The `gameId` of the contract, such as `hexa-lines`.
   String get gameId;

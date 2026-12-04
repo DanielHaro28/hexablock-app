@@ -11,8 +11,10 @@ import 'dart:convert';
 import 'dart:io';
 
 /// The variants the team's tools know (D-130): one entry per variant, with
-/// its `gameId`, the prefix of its classes (`dart`), its `folder` in
-/// `packages/hexa_variants/lib/src/` and its bundled `levels` (or null).
+/// its `gameId`, the prefix of its main classes (`dart`: rules, factory and
+/// module), its `folder` in `packages/hexa_variants/lib/src/` and its bundled
+/// `levels` (or null), forbidden in the engine, the use cases and the generic
+/// parts of the app.
 const _registry = 'tools/variants.json';
 
 final _variants = [
@@ -178,6 +180,22 @@ void main() {
   for (final file in _dartFiles('packages/hexa_application/lib')) {
     _checkIdentifiers(file, [..._variantIds, ..._shapeIds], 'RNF-07');
     _checkLogger(file);
+  }
+  for (final dir in [
+    'app/lib/adapters/presentation/game',
+    'app/lib/frameworks/ui/board',
+    'app/lib/frameworks/ui/game',
+  ]) {
+    for (final file in _dartFiles(dir)) {
+      _checkIdentifiers(file, _variantIds, 'RNF-03');
+    }
+  }
+  for (final path in [
+    'app/lib/config/registries.dart',
+    'app/lib/config/variant_module.dart',
+  ]) {
+    final file = File(path);
+    if (file.existsSync()) _checkIdentifiers(file, _variantIds, 'RNF-03');
   }
   for (final file in _dartFiles('packages/hexa_variants/lib')) {
     _checkPlayTurn(file);

@@ -186,6 +186,10 @@ void main() {
     'app/lib/frameworks/ui/board',
     'app/lib/frameworks/ui/game',
   ]) {
+    if (!Directory(dir).existsSync()) {
+      _failures.add('$dir: generic app folder missing (RNF-03)');
+      continue;
+    }
     for (final file in _dartFiles(dir)) {
       _checkIdentifiers(file, _variantIds, 'RNF-03');
     }
@@ -195,7 +199,11 @@ void main() {
     'app/lib/config/variant_module.dart',
   ]) {
     final file = File(path);
-    if (file.existsSync()) _checkIdentifiers(file, _variantIds, 'RNF-03');
+    if (!file.existsSync()) {
+      _failures.add('$path: generic app file missing (RNF-03)');
+      continue;
+    }
+    _checkIdentifiers(file, _variantIds, 'RNF-03');
   }
   for (final file in _dartFiles('packages/hexa_variants/lib')) {
     _checkPlayTurn(file);

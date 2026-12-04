@@ -199,7 +199,7 @@
   },
   "failureOffline": "No hay conexión. Revisa tu internet y prueba de nuevo.",
   "@failureOffline": {
-    "description": "A network failure: no network, the API did not answer or could not (ARQ-03 §2, D-209)."
+    "description": "A network failure: no network, the API did not answer or could not (ARQ-03 §2, D-211)."
   },
   "failureTooManyRequests": "Demasiados intentos. Espera un momento y prueba de nuevo.",
   "@failureTooManyRequests": {

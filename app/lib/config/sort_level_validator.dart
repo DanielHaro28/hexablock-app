@@ -15,8 +15,9 @@ import 'topology_entry.dart';
 /// reads the section and directs the domain's `SortLevelBuilder`, on the
 /// topology of the game, with the default board of `hexa-sort.json` for a
 /// level of topology `any`. So a level it accepts is one the factory can
-/// build. It never throws: a level that cannot be read or built, or whose
-/// cell shape the app does not offer, is not valid.
+/// build. It never throws, by construction: a level that cannot be read
+/// or built, for whatever reason, or whose cell shape the app does not
+/// offer, is not valid.
 final class SortLevelValidator implements ILevelValidator {
   /// A validator with the decoded `assets/config/hexa-sort.json` and the
   /// cell shapes of [_topologies].
@@ -55,6 +56,12 @@ final class _Builds implements TopologyEntryVisitor<bool> {
     } on ArgumentError {
       // A cell that the topology refuses, such as a coordinate a future
       // cell shape cannot have: the level is not valid either.
+      return false;
+    } on Object {
+      // Anything else the mapper or the builder might throw for a level
+      // that comes from outside the app: the port promises never to throw
+      // (D-200), so a strange level is skipped and the download goes on
+      // instead of stopping on it every time (SEC-MOB-06).
       return false;
     }
   }

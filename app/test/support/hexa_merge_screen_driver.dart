@@ -1,0 +1,256 @@
+import 'dart:math' as math;
+
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/mappers/merge_config_mapper.dart';
+import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
+import 'package:hexablock_app/config/dependencies.dart';
+import 'package:hexablock_app/config/hexa_merge_module.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
+import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
+import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'merge_config_json_mother.dart';
+
+typedef _Cubit = GameCubit<HexCoord, Tile, Slide, MergeState<HexCoord>>;
+typedef _Board = BoardView<HexCoord, Tile>;
+
+/// The Hexa Merge screen as the player uses it (D-176, ESTRATEGIA-PRUEBAS
+/// §5.1).
+///
+/// A test only says what happens: `given…` sets the game up and returns this
+/// driver, `when…` opens the screen or swipes the board, and `then…` checks
+/// what the screen shows. The driver is the only place that knows where the
+/// board is and how long a swipe is (Martin, cap. 28, p. 251-252).
+///
+/// The board is painted on a canvas, so what it shows is what the screen
+/// asks it to paint. The screen opens on the first `when…`, either on a
+/// given game, played with the rules of the shipped configuration and the
+/// doubles of `hexa_test_support` (D-56), or as the app opens it.
+final class HexaMergeScreenDriver {
+  /// A driver of the screen of [_tester].
+  HexaMergeScreenDriver(this._tester);
+
+  final WidgetTester _tester;
+
+  static const _layout = HexLayout();
+  static const _key = SavedGameKey(
+    ProfileId.guest,
+    GameKey(HexaMergeModule.id, defaultTopology),
+  );
+
+  /// How long a swipe is: far past the slop of a drag, inside the board.
+  static const _swipeLength = 120.0;
+
+  MergeState<HexCoord> _game = MergeStateMother.state();
+  FakeProgressRepository _progress = FakeProgressRepository();
+  bool _open = false;
+
+  /// The game on screen is [state] (one of `MergeStateMother`).
+  HexaMergeScreenDriver givenTheGame(MergeState<HexCoord> state) {
+    _beforeTheScreenOpens('givenTheGame');
+    _game = state;
+    return this;
+  }
+
+  /// The player's record is [score] (RN-HM-70).
+  HexaMergeScreenDriver givenTheRecord(int score) {
+    _beforeTheScreenOpens('givenTheRecord');
+    _progress = FakeProgressRepository({
+      (ProfileId.guest, _key.game): HighScoreProgress(
+        score,
+        ProgressMother.earlier,
+      ),
+    });
+    return this;
+  }
+
+  /// The device is in [language] (`es` or `en`, RNF-50).
+  HexaMergeScreenDriver givenTheLanguage(String language) {
+    _beforeTheScreenOpens('givenTheLanguage');
+    _tester.platformDispatcher.localesTestValue = [Locale(language)];
+    addTearDown(_tester.platformDispatcher.clearLocalesTestValue);
+    return this;
+  }
+
+  /// The screen opens on the given game.
+  Future<void> whenTheScreenOpens() => _openTheScreen();
+
+  /// The app opens Hexa Merge on a new game, as the home screen will
+  /// (`openGame`).
+  Future<void> whenTheAppOpensHexaMerge() async {
+    _beforeTheScreenOpens('whenTheAppOpensHexaMerge');
+    _open = true;
+    final getIt = await _tester.runAsync(_appDependencies);
+    await _tester.pumpWidget(
+      HexaBlockApp(
+        home: openGame(
+          getIt ?? fail('The app did not start'),
+          HexaMergeModule.id,
+        ),
+      ),
+    );
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player swipes the board at [degrees], clockwise from east as the
+  /// screen shows it (0 is east, 90 is down).
+  Future<void> whenThePlayerSwipes({required double degrees}) async {
+    await _openTheScreen();
+    final angle = degrees * math.pi / 180;
+    await _tester.drag(
+      find.byKey(GamePageKeys.board),
+      Offset(math.cos(angle), math.sin(angle)) * _swipeLength,
+    );
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player only taps the board.
+  Future<void> whenThePlayerTapsTheBoard() async {
+    await _openTheScreen();
+    await _tester.tap(find.byKey(GamePageKeys.board));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The board shows a tile of [value] on [cell].
+  void thenTheCellShows(HexCoord cell, int value) {
+    expect(_boardView.board.cell(cell), Tile(value));
+  }
+
+  /// The board has [count] tiles.
+  void thenTheNumberOfTilesIs(int count) {
+    expect(_boardView.board.contents, hasLength(count));
+  }
+
+  /// The board has [count] cells in all.
+  void thenTheBoardHasCells(int count) {
+    expect(_boardView.board.cells, hasLength(count));
+  }
+
+  /// The board shows the given game, unchanged.
+  void thenTheBoardIsUnchanged() {
+    expect(_boardView.board, _game.board);
+  }
+
+  /// The score marker reads [score].
+  void thenTheScoreReads(String score) {
+    expect(_textOf(GamePageKeys.score), score);
+  }
+
+  /// The record marker reads [record].
+  void thenTheRecordReads(String record) {
+    expect(_textOf(GamePageKeys.record), record);
+  }
+
+  /// The screen shows [text].
+  void thenItShows(String text) {
+    expect(find.text(text), findsOneWidget);
+  }
+
+  /// What the board is asked to paint.
+  _Board get _boardView =>
+      _tester.widget<_Board>(find.byKey(GamePageKeys.board));
+
+  /// The text of the widget with [key].
+  String? _textOf(Key key) => _tester.widget<Text>(find.byKey(key)).data;
+
+  void _beforeTheScreenOpens(String step) {
+    if (_open) throw StateError('Call $step before the screen opens');
+  }
+
+  /// Opens the screen on the given game the first time, as the Hexa Merge
+  /// module does.
+  Future<void> _openTheScreen() async {
+    if (_open) return;
+    _open = true;
+    final saved = FakeSavedGameRepository<MergeState<HexCoord>>();
+    final profiles = FakeProfileRepository();
+    final cubit = _Cubit(
+      startGame: StubStartGame(_rules, _game),
+      options: StartNew(NewGameOptions(seed: MergeStateMother.seed)),
+      applyMoveFor: (session) => ExceptionAspect(
+        ApplyMoveUseCase(session, saved, _key),
+        FakeLogger(),
+        name: 'test',
+      ),
+      checkMoveFor: (session) => ExceptionAspect(
+        CheckMoveUseCase(session),
+        FakeLogger(),
+        name: 'test',
+      ),
+      record: RecordUseCases(
+        game: _key.game,
+        getProgress: ExceptionAspect(
+          GetProgressUseCase(_progress, profiles),
+          FakeLogger(),
+          name: 'test',
+        ),
+        saveProgress: ExceptionAspect(
+          SaveProgressUseCase(
+            _progress,
+            profiles,
+            FakeClock(),
+            FakeUnitOfWork(),
+          ),
+          FakeLogger(),
+          name: 'test',
+        ),
+      ),
+    );
+    addTearDown(cubit.close);
+    await cubit.start();
+    await _tester.pumpWidget(
+      HexaBlockApp(
+        home: BlocProvider.value(
+          value: cubit,
+          child: const MergeGameScreen<HexCoord>(layout: _layout),
+        ),
+      ),
+    );
+    await _tester.pumpAndSettle();
+  }
+
+  /// The rules of Hexa Merge on hexagons as the shipped configuration sets
+  /// them (D-132): a 4 one time in ten and the 2048 to win (D-13,
+  /// RN-HM-50).
+  static HexaMergeRules<HexCoord> get _rules => HexaMergeFactory(
+    MergeStateMother.topology,
+    const MergeConfigMapper().fromJson(
+      MergeConfigJsonMother.shipped(),
+      defaultTopology,
+    ),
+  ).createRules();
+
+  /// The dependencies of the app, as `main` registers them.
+  static Future<GetIt> _appDependencies() async {
+    final getIt = GetIt.asNewInstance();
+    addTearDown(getIt.reset);
+    // The settings are not what these tests look at: the preferences of the
+    // plugin, in memory.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    await registerDependencies(
+      getIt,
+      rootBundle,
+      newSeed: () => 1,
+      databaseExecutor: NativeDatabase.memory(),
+      logger: FakeLogger(),
+    );
+    return getIt;
+  }
+}

@@ -1605,6 +1605,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc avisó que ya había fusionado NAV-03, pidió abrir el PR y revisarlo, y aceptó la recomendación de corregir el duplicado, la descripción y el aviso de lectura. No pidió cambiar los otros hallazgos. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
 | Lecciones | (1) «Merged» en un PR apilado no significa que esté en `main`: hay que mirar la rama base. (2) La IA escribió en la descripción del PR que IA-90 faltaba en `main` sin comprobarlo; lo detectó su propia revisión. (3) Una fusión sin conflictos no basta: dejó dos entradas con el mismo ID y 7 pruebas de Hexa Sort fallando, que solo se vieron al comprobar los IDs y correr las pruebas |
 
+### IA-145 · HM-01 (parte 2): la pantalla de Hexa Merge con el gesto de deslizar (#49) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Continua con lo que falta, y mergea los PRs con lo que ya esta hecho que ya se aprobo te doy permiso. Sigue buenas practicas y continua hasta terminar sin esperar mi procede." |
+| Resultado | Issue #49, segunda parte. `assets/config/hexa-merge.json` y `MergeConfigMapper` (tablero por topología, probabilidad de un 4 y ficha objetivo), `HexaMergeModule` registrado en `VariantRegistry` (los casos de uso del juego se arman en `GameWiring`, que ahora usa también `HexaLinesModule`), `MergeGameScreen` sobre `GamePage` sin bandeja, `SwipeDirection` (el gesto a la dirección de la topología más cercana a su ángulo, para cualquier figura de celda), `MergeCellPainter` con la escala de colores del diseño y el anillo desde 512, y el título en es y en. Pruebas: el mapper con su Mother, el gesto, los colores y la pantalla con `HexaMergeScreenDriver` (E-HM-1, E-HM-4, RN-HM-11 al abrirla desde la app, RN-HM-20, el récord y los textos) |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El gesto se resuelve sin geometría particular: cada dirección se dibuja como el paso de la celda central del tablero a su vecina (`GridTopology.step` y `TopologyLayout.centerOf`). En hexágonos y cuadrados todas las celdas ven a sus vecinas en los mismos ángulos; en triángulos dependen de la celda, y eso se decide cuando exista esa topología. El revisor de arquitectura marcó que la primera versión medía desde una esquina del tablero. (2) Probar la igualdad exacta entre dos direcciones depende del redondeo del ángulo; se quitó esa prueba y la promesa del comentario en lugar de dejar una prueba que acepta cualquiera de las dos. (3) El revisor también marcó que el cableado de los casos de uso de `HexaMergeModule` copiaba el de `HexaLinesModule`: quedó en `GameWiring`, que usan los dos, para que Sort y Fit no lo copien otra vez. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

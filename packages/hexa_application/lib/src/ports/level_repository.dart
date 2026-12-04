@@ -22,7 +22,7 @@ abstract interface class ILevelRepository {
   /// Keeps [levels], downloaded for [game], and the [cursor] that comes
   /// after them, in one transaction (ARQ-04 §5): a download cut halfway
   /// goes on from the last page it kept, with no gaps. A level replaces
-  /// the downloaded one with the same id.
+  /// the downloaded one of the same game with the same id (D-202).
   Future<void> store(
     GameKey game,
     List<LevelDefinition> levels, {

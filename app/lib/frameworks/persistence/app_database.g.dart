@@ -2139,7 +2139,7 @@ class $DownloadedLevelsTable extends DownloadedLevels
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {id};
+  Set<GeneratedColumn> get $primaryKey => {gameId, id};
   @override
   DownloadedLevelRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';

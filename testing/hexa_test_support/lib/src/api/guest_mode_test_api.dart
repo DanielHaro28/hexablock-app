@@ -68,12 +68,6 @@ final class GuestModeTestApi {
     return this;
   }
 
-  /// The guest already has [progress] saved locally.
-  GuestModeTestApi givenTheGuestHas(VariantProgress progress) {
-    _progress.save(ProfileId.guest, _game, progress);
-    return this;
-  }
-
   /// Without a session, the guest starts a game, previews a move on [cell]
   /// and plays it (RN-COM-81).
   Future<void> whenTheGuestStartsAndPlaysMove(int cell) async {
@@ -172,7 +166,7 @@ final class GuestModeTestApi {
     expect(
       _moveResult,
       isA<Right<AppFailure, MoveResult<FakeCoord, FakeState>>>().having(
-        (either) => (either as Right).value,
+        (either) => either.value,
         'move',
         isA<AcceptedMove<FakeCoord, FakeState>>(),
       ),

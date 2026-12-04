@@ -4,6 +4,7 @@
 /// The Testing APIs (`src/api/`) let a test say only what happens, with
 /// `given…`, `when…` and `then…`: `GameEngineTestApi` for the engine and
 /// its rules, `GameUseCasesTestApi` for the game use cases,
+/// `GuestModeTestApi` for playing and keeping progress without a session,
 /// `LevelsTestApi` for the level selection, `ProgressTestApi` for reading and saving the progress,
 /// `UnitOfWorkTestApi` for a unit whose work returns an `Either`,
 /// `UndoTestApi` for undo and redo, `TimerTestApi` for the active time,

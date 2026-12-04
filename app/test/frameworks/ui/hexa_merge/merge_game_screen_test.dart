@@ -111,6 +111,91 @@ void main() {
     });
   });
 
+  group('E-HM-7', () {
+    testWidgets(
+      'should_bring_back_the_board_and_the_score_when_the_player_taps_undo',
+      (tester) async {
+        // Arrange: the board "Después" of E-HM-1, 12 points, slid west
+        final screen = await HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.exampleHm7())
+            .givenThePlayerSwiped(degrees: 180);
+
+        // Act
+        await screen.whenThePlayerTapsUndo();
+
+        // Assert
+        screen
+          ..thenTheBoardIsUnchanged()
+          ..thenTheScoreReads('12')
+          ..thenUndoIsDisabled();
+      },
+    );
+
+    testWidgets(
+      'should_get_the_same_tile_when_the_player_repeats_the_undone_swipe',
+      (tester) async {
+        // Arrange: the same swipe, with its new tile from the generator
+        final screen = await HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.exampleHm7())
+            .givenThePlayerSwiped(degrees: 180);
+
+        // Act
+        await screen.whenThePlayerUndoesAndSwipesAgain(degrees: 180);
+
+        // Assert: undoing brought the generator back too (RN-HM-82)
+        screen.thenTheBoardIsAsAfterTheFirstSwipe();
+      },
+    );
+  });
+
+  group('RN-HM-80', () {
+    testWidgets('should_enable_undo_when_the_player_slid_the_board', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.exampleHm1());
+
+      // Act
+      await screen.whenThePlayerSwipes(degrees: 0);
+
+      // Assert
+      screen.thenUndoIsEnabled();
+    });
+  });
+
+  group('RN-HM-81', () {
+    testWidgets('should_show_undo_disabled_when_the_game_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = HexaMergeScreenDriver(tester);
+
+      // Act
+      await screen.whenTheScreenOpens();
+
+      // Assert
+      screen.thenUndoIsDisabled();
+    });
+
+    testWidgets(
+      'should_leave_the_board_as_it_was_when_disabled_undo_is_tapped',
+      (tester) async {
+        // Arrange
+        final screen = HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.exampleHm1());
+
+        // Act
+        await screen.whenThePlayerTapsUndo();
+
+        // Assert
+        screen
+          ..thenTheBoardIsUnchanged()
+          ..thenTheScoreReads('0');
+      },
+    );
+  });
+
   group('RN-HM-20', () {
     testWidgets('should_show_one_new_tile_when_the_swipe_is_valid', (
       tester,

@@ -93,6 +93,12 @@ final class GameWiring {
         logged: false,
         budget: AspectChain.frameBudget,
       ),
+      // Only built for a game that can undo (D-33).
+      undoMoveFor: (session) => chain.wrap(
+        UndoMoveUseCase(session, savedGames, key),
+        name: 'Undo',
+        budget: AspectChain.frameBudget,
+      ),
       record: keepsRecord
           ? RecordUseCases(
               game: key.game,

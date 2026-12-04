@@ -1616,6 +1616,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | (1) El gesto se resuelve sin geometría particular: cada dirección se dibuja como el paso de la celda central del tablero a su vecina (`GridTopology.step` y `TopologyLayout.centerOf`). En hexágonos y cuadrados todas las celdas ven a sus vecinas en los mismos ángulos; en triángulos dependen de la celda, y eso se decide cuando exista esa topología. El revisor de arquitectura marcó que la primera versión medía desde una esquina del tablero. (2) Probar la igualdad exacta entre dos direcciones depende del redondeo del ángulo; se quitó esa prueba y la promesa del comentario en lugar de dejar una prueba que acepta cualquiera de las dos. (3) El revisor también marcó que el cableado de los casos de uso de `HexaMergeModule` copiaba el de `HexaLinesModule`: quedó en `GameWiring`, que usan los dos, para que Sort y Fit no lo copien otra vez. |
 
+### IA-146 · HM-04 en la app: `UndoMoveUseCase` y el botón de deshacer (#52) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 01-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal, el mismo de IA-145: "Continua con lo que falta, y mergea los PRs con lo que ya esta hecho que ya se aprobo te doy permiso. Sigue buenas practicas y continua hasta terminar sin esperar mi procede." |
+| Resultado | `UndoMoveUseCase` genérico en la capa 2 (ARQ-03 §3): deshace con la capacidad `IUndoable` de la sesión, guarda la partida después (D-113) y devuelve `RuleFailure(nothing-to-undo)` si no hay turno que deshacer. `GameCubit.undo()` y `GameReady.canUndo` (`null` si la partida no deshace, D-33); `GameWiring` lo arma con el aspecto `Undo`; `GamePage` muestra el botón "Deshacer" / "Undo" solo si la partida deshace, deshabilitado cuando no hay turno (RN-HM-81). `FakeVariantFamily` y `StubStartGame` aceptan un límite de deshacer. Pruebas: el caso de uso (restaurar, guardar, sin capacidad, sin turnos, límite 1, después de la derrota), el presentador y la pantalla de Merge (E-HM-7, RN-HM-80, 81). Tras la revisión de @dicpc y @DanielHaro28: el botón es `HexaRoundIconButton` del sistema de diseño (RoundIconButton, deshabilitado sin opacidad), `undo()` ignora un segundo toque mientras el primero no responde, `_undoMove` se limpia en una sesión sin deshacer, y pruebas de D-37 y D-113 en el caso de uso, del doble toque en el presentador y de RN-HM-82 y el botón deshabilitado en la pantalla |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El botón va en `GamePage` y no en la pantalla de Merge: la pantalla lo muestra según la capacidad de la sesión, sin preguntar qué variante es (D-33), así que Hexa Fit (HF-05) lo recibe sin cambios. (2) `RedoMoveUseCase` no se escribió: Merge no rehace (RN-HM-80) y queda para HF-05 |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -62,11 +62,15 @@ final class DownloadLevelsUseCase
         }
       }
       skipped += page.rejected;
-      await _levels.store(
-        command,
-        List.unmodifiable(kept.values),
-        cursor: page.nextCursor,
-      );
+      // Nothing new and the same cursor, as when nothing was published
+      // since the last download: the device keeps all of it already.
+      if (kept.isNotEmpty || page.nextCursor != cursor) {
+        await _levels.store(
+          command,
+          List.unmodifiable(kept.values),
+          cursor: page.nextCursor,
+        );
+      }
       added.addAll(kept.keys);
       if (page.isLast || page.nextCursor == cursor) break;
       cursor = page.nextCursor;

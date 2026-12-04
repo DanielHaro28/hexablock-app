@@ -147,6 +147,11 @@ final class LevelDownloadTestApi {
     expect(await _repositoryRead.cursor(_game), cursor);
   }
 
+  /// The device wrote nothing: no level and no cursor (D-201).
+  void thenTheDeviceSavedNothing() {
+    expect(_repositoryRead.stores, 0);
+  }
+
   /// The device asked the server for [count] pages.
   void thenTheServerWasAskedFor(int count) {
     expect(_gateway?.requests, count);

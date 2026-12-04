@@ -57,7 +57,6 @@ export 'src/application/fake_profile_repository.dart';
 export 'src/application/fake_progress_repository.dart';
 export 'src/application/fake_saved_game_repository.dart';
 export 'src/application/fake_unit_of_work.dart';
-export 'src/application/held_delay.dart';
 export 'src/application/in_memory_session_store.dart';
 export 'src/application/in_memory_settings_repository.dart';
 export 'src/application/stub_start_game.dart';

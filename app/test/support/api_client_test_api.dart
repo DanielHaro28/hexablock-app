@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 
 import 'fake_server.dart';
@@ -14,14 +13,18 @@ import 'fake_server.dart';
 /// the server answers, and returns this API so the calls chain; a single
 /// `when…` asks for a path; and `then…` checks the JSON that came, the
 /// exception thrown or the request that went out. This class builds the
-/// client over a [FakeServer], so no test opens a connection, and over a
-/// [HeldDelay], so the time limit only runs out where a test says so.
+/// client over a [FakeServer], so no test opens a connection, with the
+/// time limit of the app, or a millisecond where a test says it runs out,
+/// so no test waits.
 ///
 /// The `AppException` or `ArgumentError` of the `when…` is kept for the
 /// `then…` that expects it; if none did, the test fails when it ends.
 final class ApiClientTestApi {
   final _server = FakeServer();
-  final _delay = HeldDelay();
+  var _deadline = DioApiClient.maxDuration;
+
+  /// The time limit of a test where it runs out: a test never waits for it.
+  static const _tick = Duration(milliseconds: 1);
   var _baseUrl = 'https://hexablock-api.example';
   var _sent = 0;
 
@@ -75,14 +78,14 @@ final class ApiClientTestApi {
   /// The server never answers, and the time limit of the request runs out.
   ApiClientTestApi givenTheServerNeverAnswers() => _given(() {
     _server.neverAnswers();
-    _delay.passes = true;
+    _deadline = _tick;
   });
 
   /// The server starts the answer and never sends its body, and the time
   /// limit of the request runs out.
   ApiClientTestApi givenTheBodyStalls() => _given(() {
     _server.stallsTheBody();
-    _delay.passes = true;
+    _deadline = _tick;
   });
 
   /// The client asks for [path] with [query].
@@ -94,7 +97,11 @@ final class ApiClientTestApi {
     _acted = true;
     addTearDown(_end);
     try {
-      final client = DioApiClient(_baseUrl, _delay, adapter: _server);
+      final client = DioApiClient(
+        _baseUrl,
+        adapter: _server,
+        deadline: _deadline,
+      );
       addTearDown(client.close);
       _json = await client.getJson(path, query: query);
     } on AppException catch (error) {

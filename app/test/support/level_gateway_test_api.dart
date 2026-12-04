@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/gateways/http_level_gateway.dart';
 import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 
@@ -16,8 +15,7 @@ import 'problem_json_mother.dart';
 /// returns this API so the calls chain; a single `when…` asks for a page;
 /// and `then…` checks the page, the request that went out or the exception
 /// thrown. This class builds the gateway over the real `DioApiClient` and a
-/// [FakeServer], so no test opens a connection, with a [HeldDelay], so the
-/// time limit never runs out.
+/// [FakeServer], so no test opens a connection.
 ///
 /// The `AppException` of the `when…` is kept for the `then…` that expects
 /// it; if none did, the test fails when it ends.
@@ -87,7 +85,7 @@ final class LevelGatewayTestApi {
     _before();
     _acted = true;
     addTearDown(_end);
-    final client = DioApiClient(_baseUrl, HeldDelay(), adapter: _server);
+    final client = DioApiClient(_baseUrl, adapter: _server);
     addTearDown(client.close);
     try {
       _page = await HttpLevelGateway(client)

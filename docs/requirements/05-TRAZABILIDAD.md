@@ -115,8 +115,8 @@
 | RF-73 | API-06 | RN-COM-83, 88 | E-COM-2 | |
 | RF-74 | NAV-07 | RN-COM-100 a 107 | E-COM-3 | |
 | RF-75 | API-01, API-02, NAV-06, NAV-07 | RN-COM-81, 88 | — | |
-| RF-80 | LVL-01 | RN-COM-70 a 72, 74, 75 | — | |
-| RF-82 | LVL-01 | RN-COM-71, 76, RN-HF-12, RN-HS-12 | E-HF-NIVEL (y sus variaciones) | |
+| RF-80 | LVL-01 | RN-COM-70 a 72, 74, 75, 77 | — | RN-COM-77 (desde el cursor guardado, página por página, cada una con su cursor; corte de red a mitad), D-201 (tope de páginas y cursor repetido), RN-COM-72 (solo una `version` mayor) y RN-COM-75 (otro juego o figura, `any`): `hexa_application/test/use_cases/download_levels_use_case_test` y `test/ports/level_page_test` (LVL-01 1/4). Los descargados guardados en memoria hasta las tablas de Drift: `app/test/frameworks/persistence/asset_level_repository_test` (RN-COM-75) |
+| RF-82 | LVL-01 | RN-COM-71, 76, RN-HF-12, RN-HS-12 | E-HF-NIVEL (y sus variaciones) | RN-COM-71: se descarta solo el nivel inválido de su variante o que rechazó el *gateway*, y la descarga sigue (D-200): `hexa_application/test/use_cases/download_levels_use_case_test` (LVL-01 1/4). El validador de Hexa Sort y el *gateway* llegan en LVL-01 3/4 y 4/4 |
 | RF-83 | LVL-01 | RN-COM-76 | E-HF-NIVEL (variación que falla f) | |
 
 **Historias sin RF (solo RNF):** TEC-02 (RNF-03, 04), TEC-03 (RNF-10: aspectos de registro, métricas y excepciones y su orden, `hexa_application/test/aspects/` (`logging_aspect_test`, `metrics_aspect_test`, `exception_aspect_test`, `aspect_chain_test`, `aspect_test`, `move_describer_test`); el aspecto de sesión de T-10, D-40, D-174 y D-175: `aspects/session_aspect_test`, `session_test` y `aspect_chain_test`; y la búsqueda de `ILogger` e `IMetrics` fuera de los aspectos en `tool/check_architecture.dart`; SEC-WEB-06: `aspects/redactor_test` y `logging_aspect_test`; registro de la plataforma, métricas y errores fuera de los casos de uso, D-163: `app/test/frameworks/platform/`, `app/test/adapters/metrics/log_metrics_test`), TEC-04 (RNF-24, 26, 52), TEC-06 a TEC-09 (RNF-04).

@@ -20,7 +20,7 @@ import 'registries.dart';
 /// new route that is not built here does not compile.
 ///
 /// Until their stories arrive, the level selection (HF-01, HS-01) and a game
-/// whose module is not registered (HM-01) open a [PlaceholderScreen].
+/// whose module is not registered open a [PlaceholderScreen].
 Widget pageFor(GetIt getIt, AppRoute route) {
   final navigator = getIt<AppNavigator>();
   return switch (route) {

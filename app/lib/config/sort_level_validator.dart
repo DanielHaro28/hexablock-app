@@ -15,9 +15,12 @@ import 'topology_entry.dart';
 /// reads the section and directs the domain's `SortLevelBuilder`, on the
 /// topology of the game, with the default board of `hexa-sort.json` for a
 /// level of topology `any`. So a level it accepts is one the factory can
-/// build. It never throws, by construction: a level that cannot be read
-/// or built, for whatever reason, or whose cell shape the app does not
-/// offer, is not valid.
+/// build. It never throws for a level, by construction: a level that
+/// cannot be read or built, for whatever reason, or whose cell shape the
+/// app does not offer, is not valid. Only its own configuration is not
+/// excused: a `hexa-sort.json` without the board of an offered cell shape
+/// is a programming error, so the `FormatException` goes up to the aspects,
+/// which log it, and the download stops before it moves the cursor.
 final class SortLevelValidator implements ILevelValidator {
   /// A validator with the decoded `assets/config/hexa-sort.json` and the
   /// cell shapes of [_topologies].
@@ -41,11 +44,14 @@ final class _Builds implements TopologyEntryVisitor<bool> {
 
   @override
   bool visit<C extends Coord>(TopologyEntry<C> entry) {
+    // Outside the `try`: a configuration of the app that breaks is not the
+    // fault of the level, and must not skip every level as invalid.
+    final board = const BoardConfigMapper().boardOf(_config, entry.topology.id);
     try {
       const SortLevelMapper().fromDefinition(
         _level,
         entry.topology,
-        const BoardConfigMapper().boardOf(_config, entry.topology.id),
+        board,
         entry.coordOf,
       );
       return true;

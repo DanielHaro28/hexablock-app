@@ -45,7 +45,8 @@ final class LevelsShown extends LevelSelectState {
 ///
 /// It shows the bundled and the downloaded levels at once, then downloads
 /// and reads the levels again, so the new ones show up (LVL-01, RN-COM-72,
-/// D-206). Without connection the
+/// D-206); a [load] that comes while another one runs joins it. Without
+/// connection the
 /// download fails and the levels it already shows stay, with no message:
 /// the player keeps playing the bundled and the downloaded levels, and the
 /// aspects log the failure (D-161, D-204).
@@ -72,16 +73,34 @@ final class LevelSelectCubit extends Cubit<LevelSelectState> {
   /// The level the player chose, if any.
   String? _chosen;
 
+  /// The [load] in progress, if any.
+  Future<void>? _loading;
+
   /// Reads the levels and shows them; then downloads the new ones and
-  /// reads the levels again, however the download ended: one that failed
-  /// halfway may have kept its first pages (D-201).
-  Future<void> load() async {
+  /// reads the levels again, unless the download ended with nothing new:
+  /// one that failed halfway may have kept its first pages (D-201).
+  ///
+  /// A call while another one is in progress, as when the player comes
+  /// back from a game or retries during a slow download, joins it: two
+  /// downloads never run at once, so neither saves its cursor over the
+  /// newer one of the other, and an older load never shows its levels
+  /// after a newer one (D-206).
+  Future<void> load() =>
+      _loading ??= _load().whenComplete(() => _loading = null);
+
+  Future<void> _load() async {
     emit(const LevelsLoading());
     await _show();
     final download = _downloadLevels;
     if (download == null || isClosed) return;
-    await download.execute(_game);
-    if (!isClosed) await _show(again: true);
+    final result = await download.execute(_game);
+    if (isClosed) return;
+    // Nothing new: the levels shown are the ones on the device.
+    if (result case Right(value: LevelDownload(added: 0))
+        when state is LevelsShown) {
+      return;
+    }
+    await _show(again: true);
   }
 
   /// Makes the level [levelId] the one to play, unless it is locked.

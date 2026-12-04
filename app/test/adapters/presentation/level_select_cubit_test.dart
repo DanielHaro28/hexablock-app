@@ -232,6 +232,42 @@ void main() {
     );
 
     test(
+      'should_read_the_levels_once_when_the_server_published_nothing_new',
+      () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi().givenTheLevels([
+          three[0],
+          three[1],
+        ]);
+
+        // Act
+        await screen.whenTheLevelsAreShown();
+
+        // Assert
+        await screen.thenTheLevelsWereShownOnce();
+        screen.thenTheScreenShowsTheLevels(['lvl-001', 'lvl-002']);
+      },
+    );
+
+    test(
+      'should_download_once_when_the_levels_are_loaded_twice_at_once',
+      () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi()
+            .givenTheLevels([three[0]])
+            .givenTheServerPublishes([three[1]]);
+
+        // Act
+        await screen.whenTheLevelsAreLoadedTwiceAtOnce();
+
+        // Assert
+        screen
+          ..thenTheServerWasAskedFor(1)
+          ..thenTheScreenShowsTheLevels(['lvl-001', 'lvl-002']);
+      },
+    );
+
+    test(
       'should_keep_the_levels_shown_when_reading_them_again_fails',
       () async {
         // Arrange

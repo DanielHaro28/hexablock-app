@@ -25,6 +25,7 @@ import 'sort_config_json_mother.dart';
 /// p. 252).
 final class LevelValidatorTestApi {
   LevelDefinition? _level;
+  Map<String, Object?> _config = SortConfigJsonMother.shipped();
   bool? _accepted;
   Object? _error;
 
@@ -32,6 +33,13 @@ final class LevelValidatorTestApi {
   /// a broken version of one from `LevelJsonMother`).
   LevelValidatorTestApi givenTheLevel(Map<String, Object?> json) {
     _level = const LevelMapper().fromJson(json);
+    return this;
+  }
+
+  /// The `hexa-sort.json` of the app has no board for any cell shape: a
+  /// mistake of the app, not of the level.
+  LevelValidatorTestApi givenTheConfigurationHasNoBoards() {
+    _config = {...SortConfigJsonMother.shipped(), 'topologies': const {}};
     return this;
   }
 
@@ -51,10 +59,7 @@ final class LevelValidatorTestApi {
         ),
       );
     final validators = LevelValidatorRegistry()
-      ..add(
-        HexaSortModule.id,
-        SortLevelValidator(SortConfigJsonMother.shipped(), topologies),
-      );
+      ..add(HexaSortModule.id, SortLevelValidator(_config, topologies));
     try {
       _accepted = validators.accepts(level, GameKey(gameId, topology));
     } on Object catch (error) {
@@ -66,6 +71,13 @@ final class LevelValidatorTestApi {
   void thenItIsAccepted() {
     expect(_error, isNull, reason: 'the validator threw $_error');
     expect(_accepted, isTrue);
+  }
+
+  /// The validator threw a [FormatException]: the configuration of the app
+  /// is wrong, so the download stops instead of skipping the level.
+  void thenItFailsForTheConfiguration() {
+    expect(_accepted, isNull);
+    expect(_error, isFormatException);
   }
 
   /// The level is not valid: the download skips it, and the validator did

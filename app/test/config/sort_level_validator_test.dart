@@ -273,4 +273,22 @@ void main() {
       );
     }
   });
+
+  group('D-205', () {
+    test(
+      'should_throw_when_the_configuration_has_no_board_for_the_cell_shape',
+      () {
+        // Arrange
+        final validator = LevelValidatorTestApi()
+            .givenTheConfigurationHasNoBoards()
+            .givenTheLevel(LevelJsonMother.sortHex007());
+
+        // Act
+        validator.whenItIsCheckedFor();
+
+        // Assert
+        validator.thenItFailsForTheConfiguration();
+      },
+    );
+  });
 }

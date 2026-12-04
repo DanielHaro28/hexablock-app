@@ -125,6 +125,17 @@ final class LevelSelectCubitTestApi {
     await loading;
   }
 
+  /// The screen asks for the levels twice while the first download is
+  /// still running, as when the player comes back from a game.
+  Future<void> whenTheLevelsAreLoadedTwiceAtOnce() async {
+    final cubit = _create();
+    _gateway?.hold();
+    final first = cubit.load();
+    final second = cubit.load();
+    _gateway?.release();
+    await Future.wait([first, second]);
+  }
+
   /// The player taps the level [id].
   Future<void> whenThePlayerSelects(String id) async {
     final cubit = await _build();
@@ -149,6 +160,18 @@ final class LevelSelectCubitTestApi {
   void thenTheScreenFirstShowed(List<String> ids) {
     expect(_shown, isNotEmpty, reason: 'the levels were never shown');
     expect(_shown.first, ids);
+  }
+
+  /// The device asked the server for [count] pages (RN-COM-77).
+  void thenTheServerWasAskedFor(int count) {
+    expect(_gateway?.requests, count);
+  }
+
+  /// The screen showed the levels only once: it did not read them again.
+  Future<void> thenTheLevelsWereShownOnce() async {
+    // The stream hands each state over later: let the last one arrive.
+    await Future<void>.delayed(Duration.zero);
+    expect(_shown, hasLength(1));
   }
 
   /// The screen shows [count] levels.

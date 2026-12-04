@@ -13,8 +13,8 @@ import '../../adapters/gateways/api_client.dart';
 /// It only speaks HTTPS to the base URL it was built with and follows no
 /// redirect (SEC-MOB-03). Every request has time limits ([connectTimeout],
 /// [receiveTimeout] without receiving data, and [deadline] for the whole
-/// request, so a slow trickle of data cannot hold it either, measured with
-/// the [IDelay] port so the tests do not wait) and reads at most [maxBytes]
+/// request, so a slow trickle of data cannot hold it either; its timer is
+/// cancelled as soon as the answer comes) and reads at most [maxBytes]
 /// of the answer, so a broken or hostile server cannot hold the app nor
 /// fill its memory. Every error becomes the `AppException` that [ApiClient]
 /// lists (ARQ-03 §2, D-204); the text of a Problem Details is never read,
@@ -25,22 +25,26 @@ import '../../adapters/gateways/api_client.dart';
 final class DioApiClient implements ApiClient {
   /// A client of the API at [baseUrl], an absolute `https` URL without user,
   /// path, query nor fragment (or this throws an [ArgumentError]). [adapter]
-  /// replaces the network of the device, for the tests.
-  DioApiClient(String baseUrl, this._delay, {HttpClientAdapter? adapter})
-    : _dio = Dio(
-        BaseOptions(
-          baseUrl: _checkedBaseUrl(baseUrl),
-          connectTimeout: connectTimeout,
-          sendTimeout: connectTimeout,
-          receiveTimeout: receiveTimeout,
-          followRedirects: false,
-          maxRedirects: 0,
-          responseType: ResponseType.stream,
-          // Every status is read here and becomes its exception.
-          validateStatus: (_) => true,
-          headers: {'accept': 'application/json'},
-        ),
-      ) {
+  /// replaces the network of the device and [deadline] the longest a whole
+  /// request may take ([maxDuration]), for the tests.
+  DioApiClient(
+    String baseUrl, {
+    HttpClientAdapter? adapter,
+    this.deadline = maxDuration,
+  }) : _dio = Dio(
+         BaseOptions(
+           baseUrl: _checkedBaseUrl(baseUrl),
+           connectTimeout: connectTimeout,
+           sendTimeout: connectTimeout,
+           receiveTimeout: receiveTimeout,
+           followRedirects: false,
+           maxRedirects: 0,
+           responseType: ResponseType.stream,
+           // Every status is read here and becomes its exception.
+           validateStatus: (_) => true,
+           headers: {'accept': 'application/json'},
+         ),
+       ) {
     if (adapter != null) _dio.httpClientAdapter = adapter;
   }
 
@@ -53,7 +57,10 @@ final class DioApiClient implements ApiClient {
 
   /// The longest a whole request may take, answer included: it stops a
   /// server that sends a little data every few seconds.
-  static const deadline = Duration(seconds: 30);
+  static const maxDuration = Duration(seconds: 30);
+
+  /// The longest a whole request of this client may take.
+  final Duration deadline;
 
   /// The largest answer read: 4 MiB. A full page of the largest levels the
   /// contract allows (`level.schema.json`, Hexa Sort) takes about 1.46 MiB.
@@ -64,7 +71,6 @@ final class DioApiClient implements ApiClient {
   static const maxRetryAfter = Duration(days: 1);
 
   final Dio _dio;
-  final IDelay _delay;
 
   // The limits of `code`, `errors` and `pointer` in
   // `docs/contracts/schemas/problem.schema.json` (D-51).
@@ -81,16 +87,14 @@ final class DioApiClient implements ApiClient {
     Map<String, String> query = const {},
   }) async {
     _checkPath(path);
-    // The wait of the deadline is not cancelled when the answer comes first:
-    // `IDelay` has no handle, and `Future.any` ignores its later result.
     final cancel = CancelToken();
     try {
-      return await Future.any([
-        _get(path, query, cancel),
-        _delay
-            .wait(deadline)
-            .then<Object?>((_) => throw const NetworkException(timeout: true)),
-      ]);
+      // `timeout` cancels its timer when the answer comes first, so no
+      // timer outlives the request.
+      return await _get(path, query, cancel).timeout(
+        deadline,
+        onTimeout: () => throw const NetworkException(timeout: true),
+      );
     } finally {
       cancel.cancel();
     }

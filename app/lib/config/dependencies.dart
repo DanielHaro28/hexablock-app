@@ -25,7 +25,9 @@ import '../frameworks/ui/board/hex_layout.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import 'app_pages.dart';
 import 'game_launcher.dart';
+import 'game_wiring.dart';
 import 'hexa_lines_module.dart';
+import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
 import 'registries.dart';
 import 'topology_entry.dart';
@@ -58,6 +60,7 @@ Future<void> registerDependencies(
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
   final sortConfig = await _json(bundle, HexaSortModule.configAsset);
+  final mergeConfig = await _json(bundle, HexaMergeModule.configAsset);
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
@@ -78,6 +81,13 @@ Future<void> registerDependencies(
     preferences ?? SharedPreferencesAsync(),
   );
   final ILevelRepository appLevels = levels ?? AssetLevelRepository(bundle);
+  final wiring = GameWiring(
+    progress: progress,
+    profiles: profiles,
+    clock: appClock,
+    unitOfWork: unitOfWork,
+    chain: chain,
+  );
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -108,17 +118,9 @@ Future<void> registerDependencies(
     )
     ..registerSingleton(
       VariantRegistry()
-        ..add(
-          HexaLinesModule(
-            linesConfig,
-            progress,
-            profiles,
-            appClock,
-            unitOfWork,
-            chain,
-          ),
-        )
-        ..add(HexaSortModule(sortConfig, appLevels, chain)),
+        ..add(HexaLinesModule(linesConfig, wiring))
+        ..add(HexaSortModule(sortConfig, appLevels, wiring))
+        ..add(HexaMergeModule(mergeConfig, wiring)),
     )
     ..registerSingleton<SeedSource>(newSeed ?? _secureSeed)
     ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));

@@ -27,6 +27,9 @@ final class HttpLevelGateway implements ILevelGateway {
   /// The path of the levels in the contract.
   static const path = '/v1/levels';
 
+  /// The JSON pointer of the cursor in a 400 of `GET /v1/levels`.
+  static const cursorField = '/cursor';
+
   static final _cursor = RegExp(r'^[A-Za-z0-9_-]+$');
 
   static const _levels = LevelMapper();
@@ -47,9 +50,6 @@ final class HttpLevelGateway implements ILevelGateway {
       return _fetch(game, null);
     }
   }
-
-  /// The JSON pointer of the cursor in a 400 of `GET /v1/levels`.
-  static const cursorField = '/cursor';
 
   Future<LevelPage> _fetch(GameKey game, String? cursor) async {
     final answer = await _api.getJson(

@@ -57,6 +57,26 @@ void main() {
     );
 
     test(
+      'should_fail_after_one_more_request_when_the_first_page_is_refused_too',
+      () async {
+        // Arrange
+        final levels = LevelGatewayTestApi()
+            .givenTheServerAlwaysRefusesTheCursor();
+
+        // Act
+        await levels.whenAPageIsFetched('hexa-sort', 'hex', since: 'c1');
+
+        // Assert
+        levels
+          ..thenItFailsWithAnInvalidField('/cursor')
+          ..thenTheRequestsWentTo([
+            '/v1/levels?gameId=hexa-sort&topology=hex&limit=100&cursor=c1',
+            '/v1/levels?gameId=hexa-sort&topology=hex&limit=100',
+          ]);
+      },
+    );
+
+    test(
       'should_let_the_400_through_when_the_server_refuses_another_field',
       () async {
         // Arrange

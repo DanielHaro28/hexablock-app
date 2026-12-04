@@ -145,6 +145,25 @@ void main() {
       await download.thenTheCursorIs('c1');
     });
 
+    test('should_save_nothing_when_the_page_only_brings_skipped_levels_and_the_'
+        'same_cursor', () async {
+      // Arrange
+      final download = LevelDownloadTestApi()
+          .givenTheDeviceDownloaded(const [], cursor: 'c1')
+          .givenThePageAfter('c1', [
+            LevelMother.level(id: 'lvl-001', order: 1),
+          ], next: 'c1')
+          .givenTheLevelsBreakTheirRules({'lvl-001'});
+
+      // Act
+      await download.whenTheLevelsAreDownloaded();
+
+      // Assert
+      download
+        ..thenTheDeviceSavedNothing()
+        ..thenTheDownloadReports(added: 0, skipped: 1);
+    });
+
     test(
       'should_save_nothing_when_the_page_is_empty_with_the_same_cursor',
       () async {

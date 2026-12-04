@@ -43,9 +43,9 @@ final class LevelsShown extends LevelSelectState {
 /// with `LoadLevelsUseCase`, downloads the new ones with
 /// `DownloadLevelsUseCase` and keeps which one the play button opens.
 ///
-/// It shows the bundled and the downloaded levels at once and then
-/// downloads: if the download added a level, it reads the levels again and
-/// shows them with it (LVL-01, RN-COM-72, D-206). Without connection the
+/// It shows the bundled and the downloaded levels at once, then downloads
+/// and reads the levels again, so the new ones show up (LVL-01, RN-COM-72,
+/// D-206). Without connection the
 /// download fails and the levels it already shows stay, with no message:
 /// the player keeps playing the bundled and the downloaded levels, and the
 /// aspects log the failure (D-161, D-204).
@@ -72,17 +72,16 @@ final class LevelSelectCubit extends Cubit<LevelSelectState> {
   /// The level the player chose, if any.
   String? _chosen;
 
-  /// Reads the levels and shows them; then downloads the new ones and, if
-  /// there are any, shows them too.
+  /// Reads the levels and shows them; then downloads the new ones and
+  /// reads the levels again, however the download ended: one that failed
+  /// halfway may have kept its first pages (D-201).
   Future<void> load() async {
     emit(const LevelsLoading());
     await _show();
     final download = _downloadLevels;
     if (download == null || isClosed) return;
-    if (await download.execute(_game) case Right(:final value)
-        when value.added > 0 && !isClosed) {
-      await _show();
-    }
+    await download.execute(_game);
+    if (!isClosed) await _show(again: true);
   }
 
   /// Makes the level [levelId] the one to play, unless it is locked.
@@ -96,10 +95,12 @@ final class LevelSelectCubit extends Cubit<LevelSelectState> {
   }
 
   /// Reads the levels and shows them. The level the player chose stays
-  /// the one to play while it is still there and can be played.
-  Future<void> _show() async {
+  /// the one to play while it is still there and can be played. When it
+  /// reads them [again] and fails, the levels already shown stay.
+  Future<void> _show({bool again = false}) async {
     final result = await _loadLevels.execute(_game);
     if (isClosed) return;
+    if (result case Left() when again && state is LevelsShown) return;
     emit(switch (result) {
       Left(:final value) => LevelsNotShown(value),
       Right(:final value) => LevelsShown(

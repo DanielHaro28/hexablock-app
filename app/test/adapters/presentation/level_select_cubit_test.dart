@@ -198,5 +198,53 @@ void main() {
         screen.thenTheLevelToPlayIs('lvl-003');
       },
     );
+
+    test(
+      'should_show_the_levels_kept_when_the_connection_drops_halfway',
+      () async {
+        // Arrange: the first page is kept before the second one fails.
+        final screen = LevelSelectCubitTestApi().givenTheLevels([
+          three[0],
+        ]).givenTheConnectionDropsAfterAFullPage();
+
+        // Act
+        await screen.whenTheLevelsAreShown();
+
+        // Assert
+        screen.thenTheScreenShowsThisManyLevels(1 + LevelPage.maxLevels);
+      },
+    );
+
+    test(
+      'should_emit_nothing_when_the_screen_closed_during_the_download',
+      () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi()
+            .givenTheLevels([three[0]])
+            .givenTheServerPublishes([three[1]]);
+
+        // Act
+        await screen.whenThePlayerLeavesDuringTheDownload();
+
+        // Assert
+        screen.thenNothingWasShownAfterLeaving();
+      },
+    );
+
+    test(
+      'should_keep_the_levels_shown_when_reading_them_again_fails',
+      () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi()
+            .givenTheLevels([three[0], three[1]])
+            .givenTheServerPublishes([three[2]]);
+
+        // Act
+        await screen.whenTheDeviceFailsDuringTheDownload();
+
+        // Assert
+        screen.thenTheScreenShowsTheLevels(['lvl-001', 'lvl-002']);
+      },
+    );
   });
 }

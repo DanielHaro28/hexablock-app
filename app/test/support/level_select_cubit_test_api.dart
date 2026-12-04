@@ -23,6 +23,9 @@ final class LevelSelectCubitTestApi {
   final _saved = <(ProfileId, GameKey), VariantProgress>{};
   bool _readingFails = false;
   bool _offline = false;
+  bool _dropsAfterAFullPage = false;
+  FakeLevelRepository? _repository;
+  Object? _loadError;
 
   LevelSelectCubit? _cubit;
   FakeLevelGateway? _gateway;
@@ -57,6 +60,18 @@ final class LevelSelectCubitTestApi {
     return this;
   }
 
+  /// The server publishes a full page of new levels and the connection
+  /// drops when the device asks for the next one: the download keeps the
+  /// first page and fails (D-201).
+  LevelSelectCubitTestApi givenTheConnectionDropsAfterAFullPage() {
+    _published = [
+      for (var i = 1; i <= LevelPage.maxLevels; i++)
+        LevelMother.level(id: 'new-$i', order: 100 + i),
+    ];
+    _dropsAfterAFullPage = true;
+    return this;
+  }
+
   /// The active profile completed the levels [ids].
   LevelSelectCubitTestApi givenTheActiveProfileCompleted(Set<String> ids) {
     _saved[(ProfileId.guest, _game)] = ProgressMother.levels({
@@ -86,6 +101,30 @@ final class LevelSelectCubitTestApi {
     await loading;
   }
 
+  /// The screen opens, and the player leaves it while the new levels are
+  /// being downloaded.
+  Future<void> whenThePlayerLeavesDuringTheDownload() async {
+    final cubit = _create();
+    _gateway?.hold();
+    final loading = cubit.load();
+    await cubit.stream.firstWhere((state) => state is LevelsShown);
+    await cubit.close();
+    _gateway?.release();
+    await _catching(loading);
+  }
+
+  /// The screen opens, and the device can no longer be read while the new
+  /// levels are being downloaded (RNF-35).
+  Future<void> whenTheDeviceFailsDuringTheDownload() async {
+    final cubit = _create();
+    _gateway?.hold();
+    final loading = cubit.load();
+    await cubit.stream.firstWhere((state) => state is LevelsShown);
+    _repository?.fails = true;
+    _gateway?.release();
+    await loading;
+  }
+
   /// The player taps the level [id].
   Future<void> whenThePlayerSelects(String id) async {
     final cubit = await _build();
@@ -110,6 +149,18 @@ final class LevelSelectCubitTestApi {
   void thenTheScreenFirstShowed(List<String> ids) {
     expect(_shown, isNotEmpty, reason: 'the levels were never shown');
     expect(_shown.first, ids);
+  }
+
+  /// The screen shows [count] levels.
+  void thenTheScreenShowsThisManyLevels(int count) {
+    expect(_ready.levels, hasLength(count));
+  }
+
+  /// The screen showed the levels once, and nothing after the player left
+  /// it: the presenter emitted nothing once closed.
+  void thenNothingWasShownAfterLeaving() {
+    expect(_loadError, isNull, reason: 'loading threw $_loadError');
+    expect(_shown, hasLength(1));
   }
 
   /// The level to play is [id] ("Play level N").
@@ -151,8 +202,16 @@ final class LevelSelectCubitTestApi {
     return cubit;
   }
 
+  Future<void> _catching(Future<void> loading) async {
+    try {
+      await loading;
+    } on Object catch (error) {
+      _loadError = error;
+    }
+  }
+
   LevelSelectCubit _create() {
-    final repository = FakeLevelRepository(
+    final repository = _repository = FakeLevelRepository(
       bundled: _levels,
       downloaded: _downloaded,
     )..fails = _readingFails;
@@ -160,6 +219,7 @@ final class LevelSelectCubitTestApi {
       null: LevelPage(levels: _published, nextCursor: 'c1'),
     });
     if (_offline) gateway.dropsAfter.add(null);
+    if (_dropsAfterAFullPage) gateway.dropsAfter.add('c1');
     final logger = FakeLogger();
     final cubit = LevelSelectCubit(
       game: _game,

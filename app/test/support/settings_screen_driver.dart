@@ -1,0 +1,208 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
+import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/screens/settings/settings_keys.dart';
+import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The settings screen as the player sees and touches it (D-176,
+/// ESTRATEGIA-PRUEBAS §5.1): the app root with the settings presenter and
+/// the screen on top, over a device that keeps its settings in memory.
+///
+/// `given…` sets the language of the device and what it keeps, and returns
+/// this driver so the calls chain; `when…` opens the app, taps a chip or
+/// opens the app again (the device keeps what it saved, the screen starts
+/// over); `then…` checks what the player sees. The size is that of the base
+/// design, 390 by 844.
+final class SettingsScreenDriver {
+  /// A driver of the settings screen on the display of [_tester].
+  SettingsScreenDriver(this._tester) {
+    _tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(_tester.view.reset);
+  }
+
+  final WidgetTester _tester;
+  final _device = InMemorySettingsRepository();
+  final _logger = FakeLogger();
+
+  int _backs = 0;
+
+  /// The device is set to the language [code].
+  SettingsScreenDriver givenTheDeviceLanguageIs(String code) {
+    _tester.platformDispatcher.localesTestValue = [Locale(code)];
+    addTearDown(_tester.platformDispatcher.clearLocalesTestValue);
+    return this;
+  }
+
+  /// The player chose [language] in an earlier run.
+  SettingsScreenDriver givenThePlayerChose(AppLanguage language) {
+    _device.saved = SettingsMother.inLanguage(language);
+    return this;
+  }
+
+  /// The device cannot be read nor written.
+  SettingsScreenDriver givenTheStorageFails() {
+    _device.failing = true;
+    return this;
+  }
+
+  /// The app opens on the settings screen.
+  Future<void> whenTheAppOpens() async {
+    final cubit = SettingsCubit(
+      getSettings: ExceptionAspect(
+        GetSettingsUseCase(_device),
+        _logger,
+        name: 'GetSettings',
+      ),
+      updateSettings: ExceptionAspect(
+        UpdateSettingsUseCase(_device),
+        _logger,
+        name: 'UpdateSettings',
+      ),
+    );
+    addTearDown(cubit.close);
+    await _tester.runAsync(cubit.load);
+    await _tester.pumpWidget(
+      HexaBlockApp(
+        settings: cubit,
+        home: SettingsScreen(onBack: () => _backs++, version: '1.0'),
+      ),
+    );
+    await _tester.pumpAndSettle();
+  }
+
+  /// The app closes and opens again: the device keeps what the player
+  /// chose, and everything else starts over.
+  Future<void> whenTheAppOpensAgain() async {
+    await _tester.pumpWidget(const SizedBox());
+    await whenTheAppOpens();
+  }
+
+  /// The player taps the chip of [language].
+  Future<void> whenThePlayerTapsTheChipOf(AppLanguage language) async {
+    await _tester.tap(find.byKey(ComponentKeys.chip(language)));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player taps the back button.
+  Future<void> whenThePlayerTapsBack() async {
+    await _tester.tap(find.byKey(ComponentKeys.topBarLeading));
+    await _tester.pump();
+  }
+
+  /// The title of the screen says [title].
+  void thenTheTitleIs(String title) {
+    expect(_textOf(ComponentKeys.topBarTitle), title);
+  }
+
+  /// The chip of [language] is the selected one, and the other is not.
+  void thenTheSelectedLanguageIs(AppLanguage language) {
+    for (final candidate in AppLanguage.values) {
+      expect(
+        _tester.getSemantics(find.byKey(ComponentKeys.chip(candidate))),
+        candidate == language
+            ? isSemantics(isSelected: true, label: _nameOf(candidate))
+            : isNot(isSemantics(isSelected: true)),
+        reason: '${candidate.name} chip',
+      );
+    }
+  }
+
+  /// The names of both languages are written in their own language.
+  void thenEachLanguageIsNamedInItsOwnLanguage() {
+    expect(find.text('Español'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+  }
+
+  /// The app speaks [code].
+  void thenTheAppSpeaks(String code) {
+    expect(Localizations.localeOf(_screen), Locale(code));
+  }
+
+  /// The section headings say [sound], [language] and [account].
+  void thenTheSectionsAre({
+    required String sound,
+    required String language,
+    required String account,
+  }) {
+    for (final heading in [sound, language, account]) {
+      expect(find.text(heading), findsOneWidget, reason: heading);
+    }
+  }
+
+  /// The two sound switches are drawn but cannot be touched (NAV-02).
+  void thenTheSoundSwitchesAreDisabled(String effects, String music) {
+    for (final label in [effects, music]) {
+      expect(
+        _tester.getSemantics(find.bySemanticsLabel(label)),
+        isSemantics(
+          label: label,
+          hasToggledState: true,
+          hasEnabledState: true,
+          isEnabled: false,
+        ),
+        reason: label,
+      );
+    }
+  }
+
+  /// The cell shape, «Reduce motion», the music volume and «Symbols on
+  /// tiles» are not on the screen (DIS-07, D-147).
+  void thenOnlyWhatHasARuleIsShown(List<String> notShown) {
+    for (final text in notShown) {
+      expect(find.text(text), findsNothing, reason: text);
+    }
+  }
+
+  /// The account section invites the guest to sign in, with [explanation]
+  /// and a button that says [button] (NAV-06).
+  void thenTheAccountInvitesToSignIn(String explanation, String button) {
+    expect(find.text(explanation), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(SettingsKeys.signIn),
+        matching: find.text(button),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// The footer says [version].
+  void thenTheFooterSays(String version) {
+    expect(_textOf(SettingsKeys.version), version);
+  }
+
+  /// The screen says the change could not be kept.
+  void thenTheSaveFailureIsShown(String text) {
+    expect(_textOf(SettingsKeys.saveFailed), text);
+  }
+
+  /// The screen does not say that a change failed.
+  void thenNoSaveFailureIsShown() {
+    expect(find.byKey(SettingsKeys.saveFailed), findsNothing);
+  }
+
+  /// The screen asked to go back [times] times.
+  void thenTheScreenWentBack(int times) {
+    expect(_backs, times);
+  }
+
+  /// The player never has to scroll sideways: nothing overflows.
+  void thenNothingOverflows() {
+    expect(_tester.takeException(), isNull);
+  }
+
+  String _nameOf(AppLanguage language) => switch (language) {
+    AppLanguage.es => 'Español',
+    AppLanguage.en => 'English',
+  };
+
+  String _textOf(Key key) => _tester.widget<Text>(find.byKey(key)).data!;
+
+  BuildContext get _screen => _tester.element(find.byType(SettingsScreen));
+}

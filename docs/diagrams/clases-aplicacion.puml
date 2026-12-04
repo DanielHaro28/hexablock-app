@@ -30,6 +30,9 @@ package "Capa 4 · Frameworks (app/lib/frameworks, config)" {
   class HexaLinesModule {
     + open<C extends Coord>(e: TopologyEntry<C>, o: StartOptions): Widget
   }
+  class GameWiring {
+    + cubitFor<C, TCell, TMove, TState>(startGameFor: StartGameFor, k: SavedGameKey, o: StartOptions, keepsRecord: bool): GameCubit
+  }
   class Injection <<Singleton via get_it>> {
     + registerAll(): void
   }
@@ -129,9 +132,17 @@ package "Capa 2 · Casos de uso (hexa_application)" {
   }
   class RetryAspect<TCommand, TResult> <<Decorator>> <<AOP>> {
     - policy: RetryPolicy
+    - delay: IDelay
+    - logger: ILogger
   }
   interface RetryPolicy <<interface>> <<Strategy>> {
-    + shouldRetry(f: AppFailure, attempt: int): bool
+    + waitAfter(attempt: int, f: AppFailure): Duration?
+  }
+  class NetworkRetryPolicy {
+    + waits: List<Duration>
+    + maxRetryAfter: Duration
+    + retriesTimeouts: bool
+    + {static} connectionOnly: NetworkRetryPolicy
   }
   class MetricsAspect<TCommand, TResult> <<Decorator>> <<AOP>> {
     - metrics: IMetrics
@@ -205,6 +216,9 @@ package "Capa 2 · Casos de uso (hexa_application)" {
   interface IMetrics <<interface>> {
     + record(name: String, elapsed: Duration): void
   }
+  interface IDelay <<interface>> {
+    + wait(d: Duration): Future<void>
+  }
 }
 
 package "Capa 1 · hexa_engine (detalle en clases-motor)" {
@@ -216,9 +230,11 @@ package "Capa 1 · hexa_engine (detalle en clases-motor)" {
 ' ===== Capa 4 =====
 HexaLinesModule ..|> VariantModule
 Injection ..> VariantModule : registra
-HexaLinesModule ..> GameCubit : crea
-HexaLinesModule ..> AspectChain : usa
+HexaLinesModule --> GameWiring : pide su GameCubit
 HexaLinesModule ..> StartGameUseCase : crea
+GameWiring ..> GameCubit : crea
+GameWiring ..> AspectChain : envuelve los casos de uso
+GameWiring ..> ApplyMoveUseCase : crea
 AudioFacade ..> GameEvent : escucha
 
 ' ===== Capa 3 → capa 2 =====
@@ -261,7 +277,11 @@ MoveDescriber ..|> CommandDescriber
 ExceptionAspect --> ILogger
 RetryAspect --|> Aspect
 RetryAspect --> RetryPolicy
+RetryAspect --> IDelay
+RetryAspect --> ILogger
+NetworkRetryPolicy ..|> RetryPolicy
 AspectChain ..> RetryAspect : arma
+AspectChain --> IDelay
 
 ' ===== Casos de uso → puertos =====
 StartGameUseCase ..|> ICommandService

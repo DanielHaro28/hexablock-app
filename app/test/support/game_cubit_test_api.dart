@@ -215,6 +215,12 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerUndoes() =>
       _when('whenThePlayerUndoes', (cubit) => cubit.undo());
 
+  /// The player taps undo twice, before the first tap is answered.
+  Future<void> whenThePlayerUndoesTwiceInARow() => _when(
+    'whenThePlayerUndoesTwiceInARow',
+    (cubit) => Future.wait([cubit.undo(), cubit.undo()]),
+  );
+
   /// The player lets go of the piece off the board, or takes it away.
   Future<void> whenThePreviewIsCleared() =>
       _when('whenThePreviewIsCleared', (cubit) => cubit.clearPreview());
@@ -306,6 +312,11 @@ final class GameCubitTestApi {
   /// The screen shows no rejection.
   void thenNoRejectionIsShown() {
     expect(_ready.rejection, isNull);
+  }
+
+  /// The screen shows no failure.
+  void thenNoFailureIsShown() {
+    expect(_ready.failure, isNull);
   }
 
   /// The screen shows [failure] (RNF-35).

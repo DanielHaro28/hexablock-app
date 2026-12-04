@@ -23,6 +23,9 @@ import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
 import 'merge_config_json_mother.dart';
 
 typedef _Cubit = GameCubit<HexCoord, Tile, Slide, MergeState<HexCoord>>;
@@ -56,6 +59,9 @@ final class HexaMergeScreenDriver {
   static const _swipeLength = 120.0;
 
   MergeState<HexCoord> _game = MergeStateMother.state();
+
+  /// The board as the player's first swipe left it, new tile included.
+  Board<HexCoord, Tile>? _afterTheFirstSwipe;
   FakeProgressRepository _progress = FakeProgressRepository();
   bool _open = false;
 
@@ -130,7 +136,16 @@ final class HexaMergeScreenDriver {
     required double degrees,
   }) async {
     await whenThePlayerSwipes(degrees: degrees);
+    _afterTheFirstSwipe = _boardView.board;
     return this;
+  }
+
+  /// The player taps undo and swipes the board at [degrees] again.
+  Future<void> whenThePlayerUndoesAndSwipesAgain({
+    required double degrees,
+  }) async {
+    await whenThePlayerTapsUndo();
+    await whenThePlayerSwipes(degrees: degrees);
   }
 
   /// The player taps the undo button.
@@ -165,6 +180,15 @@ final class HexaMergeScreenDriver {
     expect(_boardView.board.cells, hasLength(count));
   }
 
+  /// The board is the one the first swipe left, with the same new tile
+  /// on the same cell (RN-HM-82).
+  void thenTheBoardIsAsAfterTheFirstSwipe() {
+    expect(
+      _boardView.board,
+      _afterTheFirstSwipe ?? fail('Call givenThePlayerSwiped first'),
+    );
+  }
+
   /// The board shows the given game, unchanged.
   void thenTheBoardIsUnchanged() {
     expect(_boardView.board, _game.board);
@@ -188,12 +212,12 @@ final class HexaMergeScreenDriver {
   /// What the undo button tells a screen reader: whether it is enabled.
   SemanticsProperties get _undoButton => _tester
       .widget<Semantics>(
-        find
-            .descendant(
-              of: find.byKey(GamePageKeys.undo),
-              matching: find.byType(Semantics),
-            )
-            .first,
+        find.descendant(
+          of: find.byKey(GamePageKeys.undo),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Semantics && widget.properties.button == true,
+          ),
+        ),
       )
       .properties;
 
@@ -281,6 +305,10 @@ final class HexaMergeScreenDriver {
   static Future<GetIt> _appDependencies() async {
     final getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
+    // The settings are not what these tests look at: the preferences of the
+    // plugin, in memory.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     await registerDependencies(
       getIt,
       rootBundle,

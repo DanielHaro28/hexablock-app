@@ -479,6 +479,25 @@ void main() {
           ..thenNoCellIsTaken();
       },
     );
+    test(
+      'should_undo_once_and_show_no_failure_when_undo_is_tapped_twice',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1);
+
+        // Act
+        await game.whenThePlayerUndoesTwiceInARow();
+
+        // Assert: the second tap is ignored, not answered with a failure
+        game
+          ..thenNoCellIsTaken()
+          ..thenNoFailureIsShown()
+          ..thenUndoIsDisabled();
+      },
+    );
   });
 
   group('RN-HL-70', () {

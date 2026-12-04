@@ -43,6 +43,25 @@ void main() {
           ..thenTheScoreReads('0');
       },
     );
+
+    testWidgets('should_slide_the_tiles_and_add_one_when_the_swipe_is_west', (
+      tester,
+    ) async {
+      // Arrange: the same board, whose tiles have room to the west
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.exampleHm4());
+
+      // Act
+      await screen.whenThePlayerSwipes(degrees: 180);
+
+      // Assert: each tile against the west border of its row, and the new
+      // tile of a valid slide (RN-HM-20)
+      screen
+        ..thenTheCellShows(const HexCoord(-2, 0), 2)
+        ..thenTheCellShows(const HexCoord(-2, 1), 4)
+        ..thenTheCellShows(const HexCoord(-1, -1), 8)
+        ..thenTheNumberOfTilesIs(4);
+    });
   });
 
   group('HM-01', () {
@@ -111,6 +130,22 @@ void main() {
           ..thenUndoIsDisabled();
       },
     );
+
+    testWidgets(
+      'should_get_the_same_tile_when_the_player_repeats_the_undone_swipe',
+      (tester) async {
+        // Arrange: the same swipe, with its new tile from the generator
+        final screen = await HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.exampleHm7())
+            .givenThePlayerSwiped(degrees: 180);
+
+        // Act
+        await screen.whenThePlayerUndoesAndSwipesAgain(degrees: 180);
+
+        // Assert: undoing brought the generator back too (RN-HM-82)
+        screen.thenTheBoardIsAsAfterTheFirstSwipe();
+      },
+    );
   });
 
   group('RN-HM-80', () {
@@ -142,6 +177,23 @@ void main() {
       // Assert
       screen.thenUndoIsDisabled();
     });
+
+    testWidgets(
+      'should_leave_the_board_as_it_was_when_disabled_undo_is_tapped',
+      (tester) async {
+        // Arrange
+        final screen = HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.exampleHm1());
+
+        // Act
+        await screen.whenThePlayerTapsUndo();
+
+        // Assert
+        screen
+          ..thenTheBoardIsUnchanged()
+          ..thenTheScoreReads('0');
+      },
+    );
   });
 
   group('RN-HM-20', () {

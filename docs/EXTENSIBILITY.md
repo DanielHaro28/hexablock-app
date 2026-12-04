@@ -84,13 +84,17 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | `app/lib/adapters/mappers/fill_level_mapper.dart` (si es por niveles) | Lee cada nivel en `FillLevel<C>` para el catálogo de la fábrica (D-125) |
 | El *codec* de su estado | `IGameStateCodec<FillState<C>>`, para la partida guardada (D-37); llega con NAV-04 para todas las variantes (D-156) |
 
+| Modificar (si es por niveles) | Qué cambia |
+|---|---|
+| `app/lib/adapters/mappers/level_mapper.dart` | Su `gameId` y el prefijo de sus ids en `_games` (el `enum levelGameId` del contrato, que se cambia con `/paired-change`), y en `_noAnyTopology` si sus niveles son de una sola figura (D-185, SEC-MOB-06) |
+
 ### Paso 5 · Pantalla y módulo (capa 4)
 
 | Crear | Qué implementa |
 |---|---|
 | `app/lib/frameworks/ui/hexa_fill/` | Su pantalla y su *painter* de celda, como `lines_game_screen.dart` y `lines_cell_painter.dart`: cómo se dibuja una `FillColor` en una celda de **cualquier** figura (el *layout* lo pone la topología) |
 | `app/lib/frameworks/ui/hexa_fill/fill_event_sounds.dart` | `FillEventSounds implements EventSounds`: qué sonido toca cada `FillEvent`; los del motor los cubre `CommonEventSounds` (D-166; `EventSounds` llega con NAV-02) |
-| `app/lib/config/hexa_fill_module.dart` | `HexaFillModule implements VariantModule`: su `gameId`, sus `sounds` y `open<C>()`, que crea `HexaFillFactory<C>`, envuelve los casos de uso con `AspectChain` y arma el `GameCubit` (ARQ-02 §3.1), como `hexa_lines_module.dart` |
+| `app/lib/config/hexa_fill_module.dart` | `HexaFillModule implements VariantModule`: su `gameId`, sus `sounds` y `open<C>()`, que crea `HexaFillFactory<C>` y pide su `GameCubit` a `GameWiring.cubitFor` (ARQ-02 §3.1), como `hexa_lines_module.dart`. El módulo solo da lo suyo: el caso de uso de inicio, como función de la partida guardada (`(savedGames) => StartGameUseCase(family, savedGames, key)`), y si su pantalla muestra récord (`keepsRecord`). `GameWiring` arma una sola vez para todas las variantes la partida guardada, los demás casos de uso envueltos por `AspectChain` y el récord, así que la variante no los copia. Si es por niveles, su inicio es `LevelCatalogStartGame` con una función que arma la fábrica con el catálogo de los niveles leídos (D-188), como `hexa_sort_module.dart` |
 
 | Modificar | Cambio |
 |---|---|
@@ -124,7 +128,7 @@ El contrato tiene su fuente en `hexablock-api`: se cambia allí y se copia aquí
 | Crear | Qué comprueba |
 |---|---|
 | `packages/hexa_variants/test/hexa_fill/hexa_fill_rules_test.dart` | Cada ejemplo `E-*` de `02-RN-HEXA-FILL.md`, con su ID en el `group` y nombres `should_<resultado>_when_<condición>` (RNF-22) |
-| `packages/hexa_variants/test/hexa_fill/hexa_fill_factory_test.dart` | En un `group`, `checkVariantFamilyContract(HexaFillTestApi.….variant, opciones, usesChance: …, levelBased: …)` de `hexa_test_support`, con la fábrica que arma la Testing API, como `hexa_lines_factory_test.dart` (D-176: ninguna prueba arma la fábrica a mano): una partida continuada empieza en pausa y su `snapshot()` vuelve igual (RN-COM-34, D-116). Si se juega por niveles (`levelBased: true`), las opciones llevan un `levelId` del catálogo, el estado lo registra y un id que falta o que no está lanza un `ArgumentError` (D-125) |
+| `packages/hexa_variants/test/hexa_fill/hexa_fill_factory_test.dart` | En un `group`, `checkVariantFamilyContract(HexaFillTestApi.….variant, opciones, usesChance: …, levelBased: …)` de `hexa_test_support`, con la fábrica que arma la Testing API, como `hexa_lines_factory_test.dart` (D-176: ninguna prueba arma la fábrica a mano): una partida continuada empieza en pausa y su `snapshot()` vuelve igual (RN-COM-34, D-116). Si usa azar (`usesChance: true`), la partida se repite al empezarla con la semilla que registró el estado, aunque sea la de su nivel y no la de las opciones (RN-COM-45, D-187). Si se juega por niveles (`levelBased: true`), las opciones llevan un `levelId` del catálogo, el estado lo registra y un id que falta o que no está lanza un `ArgumentError` (D-125) |
 | `testing/hexa_variants_test_support/lib/src/hexa_fill/` | Los Mothers de la variante (`FillStateMother` y los que haga falta), exportados desde `hexa_variants_test_support.dart`. Viven fuera de `packages/` porque también los usan las pruebas de la pantalla (D-177) |
 | `packages/hexa_variants/test/support/hexa_fill_test_api.dart` | La Testing API del dominio (`HexaFillTestApi`), como `hexa_lines_test_api.dart`: las pruebas de las reglas solo dicen qué pasa (D-176) |
 | `app/test/support/hexa_fill_screen_driver.dart` | El driver de la pantalla (`HexaFillScreenDriver`), como `hexa_lines_screen_driver.dart`: las pruebas de la pantalla encuentran lo que ve el jugador por sus `Key`, y solo el driver sabe dónde se dibuja cada celda (D-176, #174) |

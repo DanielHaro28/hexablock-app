@@ -101,6 +101,10 @@ final class GameCubit<
   /// The saved record, as the screen shows it (RN-HL-70).
   int? _record;
 
+  /// Whether an undo is on its way, so a second tap does not undo again or
+  /// show that there is nothing left to undo.
+  bool _undoing = false;
+
   /// Grows with every preview, clear and move, so the answer of a preview
   /// that was overtaken is dropped.
   int _previewVersion = 0;
@@ -127,7 +131,7 @@ final class GameCubit<
         _applyMove = _applyMoveFor(session);
         _checkMove = _checkMoveFor(session);
         // Only a game that can undo gets the use case and the button (D-33).
-        if (session.undo != null) _undoMove = _undoMoveFor?.call(session);
+        _undoMove = session.undo == null ? null : _undoMoveFor?.call(session);
         emit(
           GameReady(
             session.engine.state,
@@ -194,14 +198,21 @@ final class GameCubit<
   /// started or if the game cannot undo.
   ///
   /// The restored game is shown; if there was nothing to undo, the game
-  /// stays as it is and the failure is shown (RNF-35).
+  /// stays as it is and the failure is shown (RNF-35). A tap while an undo
+  /// is on its way is ignored.
   Future<void> undo() async {
     final session = _session;
     final undoMove = _undoMove;
-    if (session == null || undoMove == null) return;
+    if (session == null || undoMove == null || _undoing) return;
+    _undoing = true;
     _previewVersion++;
-    final result = await undoMove.execute(());
-    if (isClosed) return;
+    final Either<AppFailure, TState> result;
+    try {
+      result = await undoMove.execute(());
+    } finally {
+      _undoing = false;
+    }
+    if (isClosed || !identical(_session, session)) return;
     final engine = session.engine;
     emit(switch (result) {
       Right(value: final state) => GameReady(

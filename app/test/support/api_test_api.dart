@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -86,6 +87,24 @@ final class ApiTestApi {
       requestOptions: request,
     ),
   );
+
+  /// The server closed the connection after the request went out, before
+  /// its answer: dio says it is a connection error.
+  ApiTestApi givenTheServerClosesTheConnectionBeforeAnswering() => _failsWith(
+    (request) => DioException.connectionError(
+      requestOptions: request,
+      reason: _closedBeforeAnswering,
+      error: HttpException(_closedBeforeAnswering, uri: request.uri),
+    ),
+  );
+
+  /// The connection breaks while the answer is being read.
+  ApiTestApi givenTheConnectionBreaksWhileAnswering() =>
+      _failsWith((_) => const SocketException('Connection reset by peer'));
+
+  /// The client of the app fails for a reason that is not the network.
+  ApiTestApi givenTheClientFailsForAnotherReason() =>
+      _failsWith((_) => StateError('a bug in the client'));
 
   /// The request was sent, but the answer does not come in time.
   ApiTestApi givenTheAnswerTakesTooLong() => _failsWith(
@@ -201,7 +220,10 @@ final class ApiTestApi {
     expect(_sessions.session, session);
   }
 
-  ApiTestApi _failsWith(DioException Function(RequestOptions) failure) {
+  static const _closedBeforeAnswering =
+      'Connection closed before full header was received';
+
+  ApiTestApi _failsWith(Object Function(RequestOptions) failure) {
     _api.failure = failure;
     return this;
   }
@@ -211,7 +233,7 @@ final class ApiTestApi {
 /// the last request (D-56).
 final class _FakeApi implements HttpClientAdapter {
   ResponseBody Function(RequestOptions request)? answer;
-  DioException Function(RequestOptions request)? failure;
+  Object Function(RequestOptions request)? failure;
   RequestOptions? request;
 
   @override

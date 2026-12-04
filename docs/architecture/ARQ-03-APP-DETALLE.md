@@ -73,8 +73,8 @@ final class UnexpectedFailure extends AppFailure { const UnexpectedFailure(); } 
 
 | Dónde nace | Excepción | `Left` que ve la pantalla | Qué muestra |
 |---|---|---|---|
-| Gateway: sin red | `NetworkException` | `NetworkFailure` (después de los reintentos) | "Sin conexión; se sincronizará después" |
-| Gateway: tiempo agotado | `NetworkException(timeout: true)` | `NetworkFailure(timeout: true)` (después de los reintentos; `Register` y `Login` no lo reintentan, D-184) | "Sin conexión; se sincronizará después" |
+| Gateway: sin red (la petición no salió) | `NetworkException` | `NetworkFailure` (después de los reintentos) | "Sin conexión; se sincronizará después" |
+| Gateway: tiempo agotado, o la conexión se cortó después de enviar la petición (D-184) | `NetworkException(timeout: true)` | `NetworkFailure(timeout: true)` (después de los reintentos; `Register` y `Login` no lo reintentan, D-184) | "Sin conexión; se sincronizará después" |
 | Gateway: 401 `invalid-credentials` del login (D-210) | `ValidationException({'': 'invalid-credentials'})` | `ValidationFailure` | Error del formulario entero, sin decir qué campo falló (SEC-API-02) |
 | Gateway: 401 | `SessionExpiredException` | `SessionFailure(expired: true)` | Borra el token y pide iniciar sesión (SEC-MOB-04) |
 | Aspecto de sesión: no hay JWT | — | `SessionFailure(expired: false)` | "Inicia sesión para sincronizar" |
@@ -82,7 +82,7 @@ final class UnexpectedFailure extends AppFailure { const UnexpectedFailure(); } 
 | Gateway: 409 (`email-taken`, D-03, o `display-name-taken`, RN-COM-109) | `ConflictException(code)` | `ConflictFailure` | Mensaje del formulario junto al campo |
 | Gateway: 400 con `errors` | `ValidationException` (por `pointer` y `code`) | `ValidationFailure` | Errores por campo |
 | Gateway: 429 | `NetworkException(retryAfter: …)`, con lo que dice `Retry-After` (`Duration.zero` si falta o no se lee, D-183) | `NetworkFailure(retryAfter: …)`, con `tooManyRequests`: si se agotan los reintentos o si `Retry-After` pide más de 5 s, que no se reintentan (D-182, D-183) | "Demasiados intentos; vuelve a intentarlo en un momento" (D-183) |
-| Gateway: 500 o 503 (D-211) | `NetworkException` | `NetworkFailure` (después de los reintentos) | "No hay conexión": lo que no se sincronizó queda pendiente |
+| Gateway: 500 o 503 (D-211) | `NetworkException(timeout: true)`: la petición llegó al servidor | `NetworkFailure(timeout: true)` (después de los reintentos; `Register` y `Login` no lo reintentan, D-184) | "No hay conexión": lo que no se sincronizó queda pendiente |
 | Gateway: 403, 404, 413 o 400 sin `errors` (D-211) | — (el `DioException` sigue como está: la app no debería provocarlos) | `UnexpectedFailure` | Mensaje genérico de la app |
 | Repositorio: Drift falla | `PersistenceException` | `PersistenceFailure` | "No se pudo guardar"; el juego sigue (RNF-35) |
 | Caso de uso: una regla lo impide | — (lo devuelve, D-161) | `RuleFailure` | Mensaje de la regla (p. ej., RN-COM-113) |
@@ -181,7 +181,7 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
 | `HomeCubit`, `LevelSelectCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit` | Una por tipo de pantalla |
 | `IGameStateCodec<TState>` (uno por variante: `LinesStateCodec`, …) | Serializa y deserializa el estado inmutable para la partida guardada (D-37). Es un puerto de la capa 2 que implementa cada variante en la capa 3 |
 | Mappers | Dominio ↔ DTO de la API (con los ejemplos de `docs/contracts/`, D-23) y dominio ↔ filas de Drift |
-| Traductor de errores | Convierte `DioException` y los errores de Drift en `AppException` (§2). Para la API, cada *gateway* manda sus peticiones por `callApi` (`adapters/gateways/api_errors.dart`, T-16): un tiempo agotado al conectar es `NetworkException()`, porque no llegó al servidor, y al enviar o recibir es `NetworkException(timeout: true)` (D-184). Un 500 o 503 es `NetworkException` (D-211) y el 401 `invalid-credentials` del login, un error del formulario (D-210). Lo que la tabla de §2 no nombra sigue como está y termina en `UnexpectedFailure` |
+| Traductor de errores | Convierte `DioException` y los errores de Drift en `AppException` (§2). Para la API, cada *gateway* manda sus peticiones por `callApi` (`adapters/gateways/api_errors.dart`, T-16): un tiempo agotado al conectar es `NetworkException()`, porque no llegó al servidor, y al enviar o recibir es `NetworkException(timeout: true)` (D-184). Un 500 o 503, o una conexión que se corta después de enviar la petición, es `NetworkException(timeout: true)` (D-184, D-211) y el 401 `invalid-credentials` del login, un error del formulario (D-210). Lo que la tabla de §2 no nombra sigue como está y termina en `UnexpectedFailure` |
 | Texto de un fallo (capa 4) | `failureText(texts, failure)` (`frameworks/ui/components/failure_text.dart`, T-16): la frase de la app para cada `AppFailure`, en español o en inglés (RNF-50). La usa toda pantalla que muestra un fallo, así que el jugador nunca lee un error de la plataforma, de dio ni del servidor (D-51, D-211); una pantalla que conoce el `code` de un `ConflictFailure`, `ValidationFailure` o `RuleFailure` muestra su propio texto junto al campo |
 | Cliente HTTP (capa 4) | `createApiClient` (`frameworks/network/api_client.dart`, T-16): `dio` con la URL de `--dart-define=API_BASE_URL` (SEC-MOB-02), JSON y tiempos límite. Su `SessionInterceptor` pone el token de `ISessionStore` en cada petición si hay sesión y la borra cuando la API rechaza ese token con un 401 (SEC-MOB-04); no mira si venció, porque eso lo comprueba `SessionAspect` en el dispositivo (D-174) |
 

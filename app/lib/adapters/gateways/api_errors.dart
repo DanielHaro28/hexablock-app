@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show HttpException, IOException;
 
 import 'package:dio/dio.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -27,15 +28,27 @@ Future<T> callApi<T>(Future<T> Function() request) async {
 /// and the `Retry-After` of a 429, besides the status: never `title` nor
 /// `detail`, which the player does not see (D-51), and nothing of the body
 /// is copied to a message (SEC-WEB-06).
+///
+/// A network error is a `timeout` whenever the request may have reached the
+/// server, so `Register` and `Login` do not send it again (D-184): only an
+/// error before the request went out is retried by them.
 AppException? appExceptionOf(DioException error) => switch (error.type) {
   // The connection never opened: the request did not reach the server.
-  DioExceptionType.connectionTimeout ||
-  DioExceptionType.connectionError => const NetworkException(),
-  // It may have reached the server (D-184), or did and its answer was
-  // still being read.
+  DioExceptionType.connectionTimeout => const NetworkException(),
+  // dio says the same when the server closed the connection after the
+  // request went out, before its answer: then it is an HttpException.
+  DioExceptionType.connectionError => NetworkException(
+    timeout: error.error is HttpException,
+  ),
+  // It may have reached the server, or did and its answer was still being
+  // read.
   DioExceptionType.sendTimeout ||
   DioExceptionType.receiveTimeout ||
   DioExceptionType.transformTimeout => const NetworkException(timeout: true),
+  // The connection broke while the request was being sent or its answer
+  // read.
+  DioExceptionType.unknown when error.error is IOException =>
+    const NetworkException(timeout: true),
   DioExceptionType.badResponse => _fromResponse(error.response),
   DioExceptionType.cancel ||
   DioExceptionType.badCertificate ||
@@ -61,9 +74,12 @@ AppException? _fromResponse(Response<Object?>? response) {
     (401, _) => const SessionExpiredException(),
     (409, {'code': final String code}) => ConflictException(code),
     (429, _) => NetworkException(retryAfter: _retryAfterOf(response)),
-    // The server could not answer: like no network, it is retried and what
-    // was not synced stays pending (D-211).
-    (final int status, _) when status >= 500 => const NetworkException(),
+    // The server could not answer: like no network, the player reads "No
+    // connection" and what was not synced stays pending (D-211). The
+    // request reached the server, so it is a timeout (D-184).
+    (final int status, _) when status >= 500 => const NetworkException(
+      timeout: true,
+    ),
     _ => null,
   };
 }

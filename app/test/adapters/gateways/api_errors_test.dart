@@ -55,6 +55,45 @@ void main() {
     });
   });
 
+  group('D-184', () {
+    test('should_throw_a_timeout_when_the_server_closes_the_connection_before_answering', () async {
+      // Arrange: the request went out
+      final api = ApiTestApi()
+          .givenTheServerClosesTheConnectionBeforeAnswering();
+
+      // Act
+      await api.whenTheAppCallsTheApi();
+
+      // Assert
+      api.thenItIsANetworkError(timeout: true);
+    });
+
+    test(
+      'should_throw_a_timeout_when_the_connection_breaks_while_answering',
+      () async {
+        // Arrange
+        final api = ApiTestApi().givenTheConnectionBreaksWhileAnswering();
+
+        // Act
+        await api.whenTheAppCallsTheApi();
+
+        // Assert
+        api.thenItIsANetworkError(timeout: true);
+      },
+    );
+
+    test('should_leave_the_error_as_it_was_when_the_client_fails_for_another_reason', () async {
+      // Arrange
+      final api = ApiTestApi().givenTheClientFailsForAnotherReason();
+
+      // Act
+      await api.whenTheAppCallsTheApi();
+
+      // Assert
+      api.thenTheErrorIsNotTranslated();
+    });
+  });
+
   group('D-51', () {
     test(
       'should_give_the_code_of_each_field_when_the_api_answers_400',
@@ -184,8 +223,8 @@ void main() {
           // Act
           await api.whenTheAppCallsTheApi();
 
-          // Assert: like no network, it is retried and stays pending
-          api.thenItIsANetworkError(timeout: false);
+          // Assert: it reached the server, so Register does not send it again
+          api.thenItIsANetworkError(timeout: true);
         },
       );
     }

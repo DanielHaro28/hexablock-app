@@ -106,7 +106,7 @@ Future<void> registerDependencies(
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord));
   final ApiClient api = baseUrl.isEmpty
       ? const OfflineApiClient()
-      : DioApiClient(baseUrl, appDelay, adapter: httpAdapter);
+      : DioApiClient(baseUrl, adapter: httpAdapter);
   final ILevelGateway levelGateway = HttpLevelGateway(api);
   // One validator per variant played by levels (D-205).
   final ILevelValidator levelValidator = LevelValidatorRegistry()

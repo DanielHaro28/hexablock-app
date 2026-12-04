@@ -21,9 +21,8 @@ import 'fake_server.dart';
 /// a single `when…` downloads the Hexa Sort levels on hexagons, as the
 /// level selection does; and `then…` checks what the device keeps, what
 /// the download gave and what the log says. The network is a [FakeServer],
-/// so no test opens a connection; the database is in memory (D-57); and no
-/// wait is real: the time limit of a request never runs out ([HeldDelay])
-/// and the retries of a build without an API wait on a [FakeClock].
+/// so no test opens a connection; the database is in memory (D-57); and the
+/// retries wait on a [FakeClock], so no wait is real.
 final class LevelDownloadWiringTestApi {
   static const _game = GameKey(HexaSortModule.id, 'hex');
   static const _baseUrl = 'https://api.test';
@@ -42,6 +41,14 @@ final class LevelDownloadWiringTestApi {
     List<Map<String, Object?>> levels,
   ) {
     _server.answersJson(200, {'levels': levels, 'nextCursor': 'c1'});
+    return this;
+  }
+
+  /// The server answers 503 to the first [times] requests.
+  LevelDownloadWiringTestApi givenTheServerFailsFirst(int times) {
+    for (var i = 0; i < times; i++) {
+      _server.firstAnswersJson(503, null);
+    }
     return this;
   }
 
@@ -66,7 +73,7 @@ final class LevelDownloadWiringTestApi {
       logger: _logger,
       baseUrl: _hasApi ? _baseUrl : '',
       httpAdapter: _server,
-      delay: _hasApi ? HeldDelay() : FakeDelay(_clock),
+      delay: FakeDelay(_clock),
     );
     _result = await getIt<ICommandService<GameKey, LevelDownload>>().execute(
       _game,

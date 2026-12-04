@@ -76,5 +76,23 @@ void main() {
         download.thenTheDownloadWasTried(3);
       },
     );
+
+    test(
+      'should_keep_the_levels_when_the_server_answers_on_the_third_try',
+      () async {
+        // Arrange
+        final download = LevelDownloadWiringTestApi()
+            .givenTheServerFailsFirst(2)
+            .givenTheServerPublishes([LevelJsonMother.sortHex007()]);
+
+        // Act
+        await download.whenTheLevelsAreDownloaded();
+
+        // Assert
+        download
+          ..thenTheDownloadWasTried(3)
+          ..thenTheDownloadReports(added: 1, skipped: 0);
+      },
+    );
   });
 }

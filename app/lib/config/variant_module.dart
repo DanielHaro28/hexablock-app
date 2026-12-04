@@ -9,8 +9,9 @@ import 'topology_entry.dart';
 /// factory, the use cases of the game, the `GameCubit` and its painters.
 ///
 /// A fifth variant registers its module in `registerDependencies` alongside
-/// its configuration, home catalog entry, texts and assets
-/// (`docs/EXTENSIBILITY.md` §0); the engine, the use cases, the other
+/// its configuration, home catalog entry, texts and assets and, if it is
+/// played by levels, its level validator in the `LevelValidatorRegistry`
+/// (D-205; `docs/EXTENSIBILITY.md` §0); the engine, the use cases, the other
 /// variants and the generic game UI do not change.
 abstract interface class VariantModule {
   /// The `gameId` of the contract, such as `hexa-lines`.

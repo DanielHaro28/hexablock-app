@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Decidido (19-11-2026)**: D-38 a D-43 (`docs/DECISIONES.md`); precisado el 26-11-2026 por D-160 a D-163, el 27-11-2026 por D-170 a D-173, el 28-11-2026 por D-174 y D-175 y el 30-11-2026 por D-167 y D-182 a D-184, y el 03-12-2026 por D-200 y D-201 |
+| Estado | **Decidido (19-11-2026)**: D-38 a D-43 (`docs/DECISIONES.md`); precisado el 26-11-2026 por D-160 a D-163, el 27-11-2026 por D-170 a D-173, el 28-11-2026 por D-174 y D-175 y el 30-11-2026 por D-167 y D-182 a D-184, y el 03-12-2026 por D-200, D-201, D-203 y D-204 |
 | Fecha | 2026-11-19 |
 | Repositorio | `hexablock-app` (`docs/architecture/ARQ-03-APP-DETALLE.md`) |
 | Parte de | `ARQ-01-APP-GENERAL.md` (dónde vive cada pieza) y `ARQ-02-MOTOR.md` (cómo es el motor por dentro) |
@@ -81,12 +81,15 @@ final class UnexpectedFailure extends AppFailure { const UnexpectedFailure(); } 
 | Gateway: 409 (`email-taken`, D-03, o `display-name-taken`, RN-COM-109) | `ConflictException(code)` | `ConflictFailure` | Mensaje del formulario junto al campo |
 | Gateway: 400 con `errors` | `ValidationException` (por `pointer` y `code`) | `ValidationFailure` | Errores por campo |
 | Gateway: 429 | `NetworkException(retryAfter: …)`, con lo que dice `Retry-After` (`Duration.zero` si falta o no se lee, D-183) | `NetworkFailure(retryAfter: …)`, con `tooManyRequests`: si se agotan los reintentos o si `Retry-After` pide más de 5 s, que no se reintentan (D-182, D-183) | "Demasiados intentos; vuelve a intentarlo en un momento" (D-183) |
+| Gateway: 5xx, otro estado inesperado, respuesta de más de 4 MiB, que no es JSON o que no sigue el contrato de su ruta (D-204) | `NetworkException` | `NetworkFailure` (después de los reintentos) | "Sin conexión; se sincronizará después"; en la selección de niveles, siguen los incluidos y los descargados |
 | Repositorio: Drift falla | `PersistenceException` | `PersistenceFailure` | "No se pudo guardar"; el juego sigue (RNF-35) |
 | Caso de uso: una regla lo impide | — (lo devuelve, D-161) | `RuleFailure` | Mensaje de la regla (p. ej., RN-COM-113) |
 | `StartGame`: el nivel elegido ya no está (D-167) | — (lo devuelve) | `RuleFailure('level-not-found')` | "Este nivel ya no está disponible" y vuelve a la lista de niveles |
 | Cualquier otra excepción | (error de programación) | `UnexpectedFailure` | Mensaje genérico; nunca un *stack* |
 
-**Errores de la API (D-51).** La API responde Problem Details (RFC 9457). El gateway lee **solo `status` y `code`** (y `errors` en los 400, `Retry-After` en los 429): con eso elige la excepción de la tabla de arriba. El texto que ve el jugador sale siempre de los archivos de traducción de la app (ARB, es/en) según el `code`; **nunca** se muestran `title` ni `detail`, y la app no abre la URI de `type`. Un `code` que la app no conoce se trata como `UnexpectedFailure`.
+**Cliente HTTP (D-203).** Los gateways (capa 3) piden por `ApiClient.getJson(path, {query})` y nunca ven dio. `DioApiClient` (capa 4, `frameworks/network/`) es el Adapter de ADR-001: solo HTTPS hacia la URL base de `--dart-define=API_BASE_URL` (SEC-MOB-02, 03), sin redirecciones, con tiempos máximos (10 s para conectar, 15 s sin recibir datos, antes del primer byte y entre partes; 30 s en total, contra el goteo) y un tope de 4 MiB por respuesta, y traduce cada error según la tabla de arriba. El inicio de sesión le agrega el token sin tocar los gateways.
+
+**Errores de la API (D-51).** La API responde Problem Details (RFC 9457). `ApiClient` (`DioApiClient`, D-203) lee **solo `status` y `code`** (y `errors` en los 400, `Retry-After` en los 429): con eso elige la excepción de la tabla de arriba, que el gateway deja pasar. En la tabla, "Gateway" es el pedido que hace un gateway por medio de `ApiClient`. El texto que ve el jugador sale siempre de los archivos de traducción de la app (ARB, es/en) según el `code`; **nunca** se muestran `title` ni `detail`, y la app no abre la URI de `type`. Un `code` que la app no conoce se trata como `UnexpectedFailure`.
 
 Un **movimiento inválido no es un error**: el motor devuelve `RejectedMove` dentro de un `Right` (RN-COM-21).
 
@@ -159,14 +162,14 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
 | `ILevelRepository` | `bundled(GameKey)`, `downloaded(GameKey)`: solo los niveles de la figura de la clave y los de topología `any` (RN-COM-75), ya comprobados contra el contrato (SEC-MOB-06); `cursor(GameKey)` y `store(GameKey, List<LevelDefinition>, {cursor})`, que guarda una página y su cursor en una transacción (D-201). `LevelDefinition` es la parte común del nivel más su sección `variant` como datos, que los casos de uso no leen (D-185) | `DriftLevelRepository` (capa 4, `frameworks/persistence/`) → los incluidos, de los assets `assets/levels/<gameId>/` con `AssetLevelReader`; los descargados y el cursor, de las tablas `downloaded_levels` y `level_sync_cursors` de Drift (ARQ-04 §5, D-202). Los dos se leen con `LevelMapper` (capa 3) |
 | `ISyncOutbox` | `markPending(ProfileId, GameKey, ResultKey)`, `pending(ProfileId)`, `markSent(...)` | `DriftSyncOutbox` → marca de pendiente en `level_results` y `records` (D-49) |
 | `IProgressGateway` | `push(GameKey, VariantProgress) → VariantProgress` (consolidado), `pullAll()` | `HttpProgressGateway` → dio |
-| `ILevelGateway` | `fetchPublished(GameKey, {since})` → `LevelPage(levels, rejected, nextCursor)`: hasta 100 niveles (`maxLevels`, RN-COM-77); el que no cumple la parte común del contrato no llega, solo se cuenta en `rejected` (D-200) | `HttpLevelGateway` → dio |
+| `ILevelGateway` | `fetchPublished(GameKey, {since})` → `LevelPage(levels, rejected, nextCursor)`: hasta 100 niveles (`maxLevels`, RN-COM-77); el que no cumple la parte común del contrato no llega, solo se cuenta en `rejected` (D-200) | `HttpLevelGateway` → `ApiClient` (`DioApiClient`, dio, D-203) |
 | `ILevelValidator` | `accepts(LevelDefinition, GameKey)`: si la sección del nivel cumple las reglas de su variante en esa figura, también las geométricas (RN-COM-71, 76, D-19). Nunca lanza (D-200) | Uno por variante por niveles, con su *mapper* y su builder (capas 3 y 4, LVL-01 4/4) |
 | `ILeaderboardGateway` | `fetch(LeaderboardQuery) → LeaderboardPage` | `HttpLeaderboardGateway` → dio |
 | `IAuthGateway` | `register(Credentials)`, `login(Credentials) → AuthToken` | `HttpAuthGateway` → dio |
 | `ISessionStore` | `read() → Session?`, `write(Session)`, `clear()`. `Session(accessToken, expiresAt)`: el *gateway* calcula `expiresAt` con el `expiresIn` de la respuesta y `isValidAt(now)` la compara sin leer el JWT; `toString` deja afuera el token. `read()` nunca lanza: lo que no se puede leer es `null`; borra un valor que no se decodifica y no borra ante un fallo de la plataforma que puede pasar (D-174) | `SecureSessionStore` → `flutter_secure_storage` (llega con API-01) |
 | `ISettingsRepository` | `read() → Settings`, `write(Settings)` | `PrefsSettingsRepository` → `shared_preferences` |
 | `IClock` (extiende `IMonotonicClock` del dominio) | `now()` (en UTC), `nowMillis()` | `SystemClock` en `frameworks/platform/` (en pruebas, `FakeClock`) |
-| `IDelay` | `wait(Duration)`: la espera entre dos intentos de `RetryAspect`, para que las pruebas no esperen de verdad (D-162) | `SystemDelay` en `frameworks/platform/`, un `Future.delayed` (en pruebas, `FakeDelay`, que mueve el `FakeClock`) |
+| `IDelay` | `wait(Duration)`: la espera entre dos intentos de `RetryAspect` y el plazo total de `DioApiClient` (D-203), para que las pruebas no esperen de verdad (D-162) | `SystemDelay` en `frameworks/platform/`, un `Future.delayed` (en pruebas, `FakeDelay`, que mueve el `FakeClock`, y `HeldDelay`, que no termina salvo que la prueba lo deje pasar) |
 | `IConnectivity` | `isOnline`, `changes` | `ConnectivityAdapter` → plugin de conectividad |
 | `ILogger` | `log(LogEntry)`. No lo usa ningún caso de uso, presentador ni *gateway* (RNF-10): en las capas 2 y 3, solo los aspectos y `LogMetrics`; en la capa 4, solo los manejadores de los errores de fuera de un caso de uso (D-163) y `DriftSavedGameRepository`, para los fallos de su cola que ningún caso de uso ve, solo con `error.runtimeType` (D-172) | `PlatformLogger` (capa 4, `frameworks/platform/`): consola de la plataforma; en *release*, solo advertencias y errores, sin datos (D-163) |
 | `IMetrics` | `record(String name, Duration elapsed)` (solo lo usan los aspectos, RNF-10) | `LogMetrics` (capa 3, `adapters/metrics/`): escribe cada medición en el registro (D-163) |
@@ -302,7 +305,7 @@ Los 14 del dominio están detallados en `ARQ-02-MOTOR.md` §9. Aquí, todos con 
 | Composite | Estructural | 1 | `hexa_engine/lib/src/shape.dart` |
 | Decorator | Estructural | 1 · 2 | Puntuación (`StreakMultiplier`), reglas; aspectos `LoggingAspect`, `MetricsAspect`, `ExceptionAspect` |
 | Proxy | Estructural | 2 | `SessionAspect` (protección); caché del ranking (opcional) |
-| Adapter | Estructural | 3 y 4 | Gateways HTTP e `IGameStateCodec` por variante (capa 3); repositorios Drift y de plataforma (capa 4, D-156) |
+| Adapter | Estructural | 3 y 4 | Gateways HTTP sobre `ApiClient` e `IGameStateCodec` por variante (capa 3); `DioApiClient`, que envuelve dio (capa 4, D-203); repositorios Drift y de plataforma (capa 4, D-156) |
 | Facade | Estructural | 4 | `AudioFacade`, con `audioplayers` (D-150); recibe solo un `SoundId` |
 | Strategy | Comportamiento | 1 · 2 · 4 | `IGameRules`, `IScoringPolicy`, `IPieceSource`, `IProgressModel`; `RetryPolicy`, `CommandDescriber` (`MoveDescriber`); en la capa 4, `EventSounds` (qué sonido toca cada evento, uno por variante en su `VariantModule`, D-166) |
 | Template Method | Comportamiento | 1 | `hexa_engine/lib/src/game_rules.dart` (`playTurn`) |

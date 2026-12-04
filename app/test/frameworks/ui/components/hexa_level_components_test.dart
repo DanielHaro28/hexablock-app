@@ -212,6 +212,21 @@ void main() {
       bubble.thenItLooksDone();
     });
 
+    testWidgets('should_not_be_outlined_when_a_locked_level_is_selected', (
+      tester,
+    ) async {
+      // Arrange
+      final bubble = LevelBubbleDriver(tester)
+        ..givenItIsLocked()
+        ..givenItIsSelected();
+
+      // Act
+      await bubble.whenItIsShown();
+
+      // Assert
+      bubble.thenItLooksLocked();
+    });
+
     testWidgets('should_be_outlined_when_a_completed_level_is_selected', (
       tester,
     ) async {

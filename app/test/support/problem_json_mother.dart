@@ -1,55 +1,63 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Error answers of the API as the contract writes them, Problem Details
-/// (RFC 9457, D-51), built in one place (D-176; Khorikov, p. 45).
+/// Problem Details as the API writes them (RFC 9457, D-51), built in one
+/// place (D-176; Khorikov, p. 45): the examples of `docs/contracts/examples/`
+/// (D-23) and versions of them that do not follow the contract.
 ///
-/// They are the examples of `docs/contracts/examples/` (D-23); a problem
-/// without an example file is one of them with another status and code,
-/// as the contract defines it. Each method gives a new map. The files are
-/// read from the folder the tests run in, `app/`.
+/// Each method gives a new map, so a test can change it without touching
+/// another one. The files are read from the folder the tests run in, `app/`.
 abstract final class ProblemJsonMother {
   static const _examples = '../docs/contracts/examples';
 
-  /// `validation-failed`: a 400 with two fields that failed, `/displayName`
-  /// and `/password`, both `too-short`.
+  /// 400 `validation-failed`: `/displayName` and `/password` are
+  /// `too-short`.
   static Map<String, Object?> validationFailed() =>
       _read('$_examples/validation-failed.problem.json');
 
-  /// `too-many-requests`: a 429 (SEC-API-04).
-  static Map<String, Object?> tooManyRequests() =>
-      _read('$_examples/too-many-requests.problem.json');
+  /// [validationFailed] with one more entry in `errors`, [error].
+  static Map<String, Object?> validationFailedWith(Object? error) {
+    final json = validationFailed();
+    json['errors'] = [...json['errors']! as List<Object?>, error];
+    return json;
+  }
 
-  /// `display-name-taken`: a 409 (RN-COM-109).
+  /// 400 `validation-failed` of `GET /v1/levels`: the server cannot read
+  /// the `cursor` (`invalid-value`), as `hexablock-api` answers it.
+  static Map<String, Object?> invalidCursor() => invalidField('/cursor');
+
+  /// 400 `validation-failed` with only the field [pointer] as
+  /// `invalid-value`.
+  static Map<String, Object?> invalidField(String pointer) =>
+      validationFailed()
+        ..['errors'] = [
+          {'pointer': pointer, 'code': 'invalid-value'},
+        ];
+
+  /// 409 `display-name-taken`.
   static Map<String, Object?> displayNameTaken() =>
       _read('$_examples/display-name-taken.problem.json');
 
-  /// `unauthorized`: a 401 to a missing, expired or altered token.
+  /// [displayNameTaken] without its `code`.
+  static Map<String, Object?> displayNameTakenWithoutCode() =>
+      displayNameTaken()..remove('code');
+
+  /// 429 `too-many-requests`.
+  static Map<String, Object?> tooManyRequests() =>
+      _read('$_examples/too-many-requests.problem.json');
+
+  /// 401 `unauthorized`: a token that is missing, expired or altered
+  /// (SEC-MOB-04).
   static Map<String, Object?> unauthorized() =>
       _as(tooManyRequests(), 401, 'unauthorized', 'Unauthorized');
 
-  /// `invalid-credentials`: the 401 of a login with a wrong email or
-  /// password.
+  /// 401 `invalid-credentials`: a login with a wrong email or password
+  /// (D-210).
   static Map<String, Object?> invalidCredentials() =>
       _as(tooManyRequests(), 401, 'invalid-credentials', 'Invalid credentials');
 
-  /// `implausible-result`: a 400 without `errors`, to a synced result the
-  /// server does not believe.
-  static Map<String, Object?> implausibleResult() =>
-      _as(tooManyRequests(), 400, 'implausible-result', 'Implausible result');
-
-  /// `internal-error`: a 500.
-  static Map<String, Object?> internalError() =>
-      _as(tooManyRequests(), 500, 'internal-error', 'Internal error');
-
-  /// `service-unavailable`: a 503, when the database is not reachable.
-  static Map<String, Object?> serviceUnavailable() =>
-      _as(tooManyRequests(), 503, 'service-unavailable', 'Service unavailable');
-
-  /// `not-found`: a 404.
-  static Map<String, Object?> notFound() =>
-      _as(tooManyRequests(), 404, 'not-found', 'Not found');
-
+  /// [problem] as the one of [status] with [code], as the contract defines
+  /// a problem that has no example file.
   static Map<String, Object?> _as(
     Map<String, Object?> problem,
     int status,
@@ -64,7 +72,7 @@ abstract final class ProblemJsonMother {
 
   static Map<String, Object?> _read(String path) =>
       switch (jsonDecode(File(path).readAsStringSync())) {
-        final Map<String, Object?> json => json,
-        _ => throw FormatException('expected a JSON object', path),
+        final Map<String, Object?> json => Map.of(json),
+        _ => throw StateError('expected a JSON object'),
       };
 }

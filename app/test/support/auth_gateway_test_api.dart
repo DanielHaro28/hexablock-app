@@ -1,14 +1,11 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/gateways/http_auth_gateway.dart';
-import 'package:hexablock_app/frameworks/network/api_client.dart';
+import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 
 import 'auth_response_mother.dart';
-import 'fake_api.dart';
+import 'fake_server.dart';
 
 /// The accounts of the API through `HttpAuthGateway`, as a test sees it
 /// (D-176, ESTRATEGIA-PRUEBAS §5.1).
@@ -16,15 +13,16 @@ import 'fake_api.dart';
 /// `given…` sets what the API answers and returns this API so the calls
 /// chain; `when…` asks for one account; `then…` checks what the request
 /// carried and what came back or was thrown. The clock reads [now], so a
-/// session of 24 h ends at [SessionMother.expiry]. The API is a fake
-/// adapter of dio: no test touches the network.
+/// session of 24 h ends at [SessionMother.expiry]. The gateway talks to the
+/// API through `DioApiClient` over a [FakeServer]: no test touches the
+/// network.
 final class AuthGatewayTestApi {
   /// When the account is created in the tests.
   static final DateTime now = SessionMother.expiry.subtract(
     const Duration(days: 1),
   );
 
-  final _api = FakeApi();
+  final _server = FakeServer();
   SignedIn? _answer;
   Object? _error;
   Object? _token;
@@ -36,13 +34,7 @@ final class AuthGatewayTestApi {
   ]) {
     final answer = body ?? AuthResponseMother.of();
     _token = answer['accessToken'];
-    _api.answer = (_) => ResponseBody.fromString(
-      jsonEncode(answer),
-      201,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
+    _server.answersJson(201, answer);
     return this;
   }
 
@@ -51,22 +43,17 @@ final class AuthGatewayTestApi {
     int status,
     Map<String, Object?> problem,
   ) {
-    _api.answer = (_) => ResponseBody.fromString(
-      jsonEncode(problem),
-      status,
-      headers: {
-        Headers.contentTypeHeader: ['application/problem+json'],
-      },
-    );
+    _server.answersJson(status, problem);
     return this;
   }
 
   /// The player asks for [AccountMother.newAccount].
   Future<void> whenThePlayerRegisters() async {
-    final client = createApiClient(
-      baseUrl: 'https://api.hexablock.test',
+    final client = DioApiClient(
+      'https://api.hexablock.test',
+      adapter: _server,
       sessions: InMemorySessionStore(),
-    )..httpClientAdapter = _api;
+    );
     addTearDown(client.close);
     final gateway = HttpAuthGateway(client, FakeClock(startDate: now));
     try {
@@ -78,13 +65,13 @@ final class AuthGatewayTestApi {
 
   /// The request was a `POST` to [path].
   void thenTheRequestWentTo(String path) {
-    expect(_api.request?.method, 'POST');
-    expect(_api.request?.uri.path, path);
+    expect(_server.lastRequest?.method, 'POST');
+    expect(_server.lastRequest?.uri.path, path);
   }
 
   /// The request carried [body].
   void thenTheRequestCarried(Map<String, Object?> body) {
-    expect(_api.request?.data, body);
+    expect(_server.lastRequest?.data, body);
   }
 
   /// The player is signed in as [signedIn].
@@ -113,16 +100,19 @@ final class AuthGatewayTestApi {
     );
   }
 
-  /// The answer did not follow the contract: a [FormatException] that does
-  /// not show the token was thrown, so it ends as an `UnexpectedFailure`.
+  /// The answer did not follow the contract: a [NetworkException] with
+  /// `timeout`, because the account may exist (D-204, D-211), that does not
+  /// show the token.
   void thenTheAnswerIsNotUnderstood() {
     expect(
       _error,
-      isA<FormatException>().having(
-        (error) => error.toString(),
-        'message',
-        isNot(contains('$_token')),
-      ),
+      isA<NetworkException>()
+          .having((error) => error.timeout, 'timeout', isTrue)
+          .having(
+            (error) => error.toString(),
+            'message',
+            isNot(contains('$_token')),
+          ),
     );
   }
 }

@@ -62,6 +62,8 @@ The release needs these secrets in the `release` environment (restricted to tags
 | `ANDROID_KEY_ALIAS` | Key alias |
 | `ANDROID_KEY_PASSWORD` | Key password |
 
+It also needs the **variable** (not a secret: the URL is public, SEC-MOB-02) `API_BASE_URL` in the `release` environment (*Settings → Environments → release → Environment variables*; a repository variable works too, but every workflow would see it): the `https` URL of the deployed API, without path, such as `https://api.example.com`. The release fails without it (D-208); a local `flutter run` without it works offline (D-207), and `--dart-define=API_BASE_URL=<url>` points it to an API.
+
 Create the keystore once, outside the repository, and keep an offline copy: without it no update can be signed.
 
 ```bash

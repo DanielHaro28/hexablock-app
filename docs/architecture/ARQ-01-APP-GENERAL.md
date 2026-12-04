@@ -273,16 +273,18 @@ El dominio **no lanza excepciones de infraestructura** porque no la conoce. Los 
 | Control | Cómo | Requisito |
 |---|---|---|
 | El dominio no importa Flutter ni paquetes externos | Los `pubspec.yaml` de los paquetes de dominio no los declaran: no compila | RNF-06 |
-| El motor no ve las variantes | `hexa_engine` no depende de `hexa_variants`; además, un script falla si el código del motor (fuera de comentarios) contiene un **identificador** de variante: `HexaLines`, `HexaFit`, `HexaSort`, `HexaMerge`, `hexa_variants` o los `gameId` (`hexa-lines`…) | RNF-02 |
+| El motor no ve las variantes | `hexa_engine` no depende de `hexa_variants`; además, un script falla si el código del motor (fuera de comentarios) contiene un **identificador** de variante (`dart`, `gameId`, `folder` leídos de `tools/variants.json`, además de `hexa_variants`; D-130) | RNF-02 |
 | El motor no ve las figuras | `hexa_engine` no depende de `hexa_topologies`; además, el mismo script falla si aparece un identificador de figura: `HexCoord`, `HexTopology`, `SquareCoord`, `TriCoord`, `CubeCoord`, `HexBoard` o `hexa_topologies` | RNF-04 |
-
-> Se buscan **identificadores completos** y no palabras sueltas: buscar `sort`, `tri` o `hex` daría falsos positivos con `List.sort()`, `String` o el propio nombre `hexa_engine`.
+| Las partes genéricas de la app no ven las variantes | El mismo script falla si `app/lib/adapters/presentation/game/`, `app/lib/frameworks/ui/board/`, `app/lib/frameworks/ui/game/`, `app/lib/config/registries.dart` o `variant_module.dart` nombran una variante de `tools/variants.json` | RNF-03 |
+| Registro único de variantes | `_checkVariantRegistry` comprueba que las carpetas de `packages/hexa_variants/lib/src/`, las de `app/assets/levels/` y los `enum` `gameId` y `levelGameId` de `docs/contracts/schemas/common.schema.json` coinciden con `tools/variants.json` | D-130, SEC-API-06 |
 | Los casos de uso no ven las variantes | `hexa_application` no depende de `hexa_variants` | RNF-07 |
 | Ningún caso de uso llama al logger | Script que busca usos de `ILogger` fuera de `aspects/` | RNF-10 |
 | Los adaptadores no ven la capa 4 | El mismo script falla si un archivo de `app/lib/adapters/` importa algo de `frameworks/` o `package:drift` | D-156 |
 | El código generado está al día | El job `flutter` corre `build_runner` en `app/` y falla si algún `*.g.dart` cambia o aparece sin subir (#149) | ARQ-04 §6 |
 | Niveles incluidos válidos | Validador de niveles sobre `assets/levels/` | RF-83 |
 | Paridad de idiomas | Script que compara las claves de los ARB | RNF-50 |
+
+> Se buscan **identificadores completos** y no palabras sueltas: buscar `sort`, `tri` o `hex` daría falsos positivos con `List.sort()`, `String` o el propio nombre `hexa_engine`.
 
 ## 9. Decisiones de este documento
 

@@ -37,6 +37,7 @@ library;
 export 'src/api/aspects_test_api.dart';
 export 'src/api/game_engine_test_api.dart';
 export 'src/api/game_use_cases_test_api.dart';
+export 'src/api/guest_mode_test_api.dart';
 export 'src/api/levels_test_api.dart';
 export 'src/api/progress_test_api.dart';
 export 'src/api/session_test_api.dart';

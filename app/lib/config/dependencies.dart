@@ -12,6 +12,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../adapters/gateways/http_auth_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../frameworks/network/api_client.dart';
@@ -91,6 +92,8 @@ Future<void> registerDependencies(
     preferences ?? SharedPreferencesAsync(),
   );
   final ILevelRepository appLevels = levels ?? AssetLevelRepository(bundle);
+  final api = createApiClient(baseUrl: apiBaseUrl, sessions: sessionStore);
+  final IAuthGateway auth = HttpAuthGateway(api, appClock);
   final wiring = GameWiring(
     progress: progress,
     profiles: profiles,
@@ -109,9 +112,16 @@ Future<void> registerDependencies(
     ..registerSingleton<IUnitOfWork>(unitOfWork)
     ..registerSingleton<ISettingsRepository>(settings)
     ..registerSingleton<ISessionStore>(sessionStore)
-    ..registerSingleton<Dio>(
-      createApiClient(baseUrl: apiBaseUrl, sessions: sessionStore),
-      dispose: (client) => client.close(),
+    ..registerSingleton<Dio>(api, dispose: (client) => client.close())
+    ..registerSingleton<IAuthGateway>(auth)
+    // The screen of API-01 resolves it by its type (D-184: a timeout is not
+    // sent again).
+    ..registerSingleton<ICommandService<NewAccount, Profile>>(
+      chain.wrap(
+        RegisterUseCase(auth, sessionStore, profiles, appClock),
+        name: 'Register',
+        retry: NetworkRetryPolicy.connectionOnly,
+      ),
     )
     ..registerSingleton(
       SettingsCubit(

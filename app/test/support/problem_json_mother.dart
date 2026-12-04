@@ -24,6 +24,14 @@ abstract final class ProblemJsonMother {
   static Map<String, Object?> displayNameTaken() =>
       _read('$_examples/display-name-taken.problem.json');
 
+  /// The 400 of a password on a public list of common passwords (D-52):
+  /// [validationFailed] with only that error.
+  static Map<String, Object?> passwordTooCommon() =>
+      validationFailed()
+        ..['errors'] = [
+          {'pointer': '/password', 'code': 'too-common'},
+        ];
+
   /// `unauthorized`: a 401 to a missing, expired or altered token.
   static Map<String, Object?> unauthorized() =>
       _as(tooManyRequests(), 401, 'unauthorized', 'Unauthorized');

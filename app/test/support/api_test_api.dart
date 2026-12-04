@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +7,8 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/gateways/api_errors.dart';
 import 'package:hexablock_app/frameworks/network/api_client.dart';
+
+import 'fake_api.dart';
 
 /// A request to the API through the client of the app and `callApi`, as a
 /// test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1).
@@ -22,7 +23,7 @@ final class ApiTestApi {
   static const baseUrl = 'https://api.hexablock.test';
 
   final _sessions = InMemorySessionStore();
-  final _api = _FakeApi();
+  final _api = FakeApi();
   Object? _answer;
   Object? _error;
 
@@ -227,27 +228,4 @@ final class ApiTestApi {
     _api.failure = failure;
     return this;
   }
-}
-
-/// The API, as an adapter of dio that answers what the test says and keeps
-/// the last request (D-56).
-final class _FakeApi implements HttpClientAdapter {
-  ResponseBody Function(RequestOptions request)? answer;
-  Object Function(RequestOptions request)? failure;
-  RequestOptions? request;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    request = options;
-    if (failure case final failure?) throw failure(options);
-    final answer = this.answer ?? fail('Say what the API answers');
-    return answer(options);
-  }
-
-  @override
-  void close({bool force = false}) {}
 }

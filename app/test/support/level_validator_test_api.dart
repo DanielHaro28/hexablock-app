@@ -39,7 +39,7 @@ final class LevelValidatorTestApi {
   /// The `hexa-sort.json` of the app has no board for any cell shape: a
   /// mistake of the app, not of the level.
   LevelValidatorTestApi givenTheConfigurationHasNoBoards() {
-    _config = {...SortConfigJsonMother.shipped(), 'topologies': const {}};
+    _config = SortConfigJsonMother.withoutBoards();
     return this;
   }
 

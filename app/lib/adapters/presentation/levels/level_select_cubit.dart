@@ -46,8 +46,8 @@ final class LevelsShown extends LevelSelectState {
 /// It shows the bundled and the downloaded levels at once, then downloads
 /// and reads the levels again, so the new ones show up (LVL-01, RN-COM-72,
 /// D-206); a [load] that comes while another one runs joins it. Without
-/// connection the
-/// download fails and the levels it already shows stay, with no message:
+/// connection the download fails and the levels it already shows stay,
+/// with no message:
 /// the player keeps playing the bundled and the downloaded levels, and the
 /// aspects log the failure (D-161, D-204).
 ///
@@ -76,6 +76,10 @@ final class LevelSelectCubit extends Cubit<LevelSelectState> {
   /// The [load] in progress, if any.
   Future<void>? _loading;
 
+  /// Whether a [load] joined the one in progress after it read the levels:
+  /// the progress may have changed since, so they are read again.
+  bool _joined = false;
+
   /// Reads the levels and shows them; then downloads the new ones and
   /// reads the levels again, unless the download ended with nothing new:
   /// one that failed halfway may have kept its first pages (D-201).
@@ -84,20 +88,28 @@ final class LevelSelectCubit extends Cubit<LevelSelectState> {
   /// back from a game or retries during a slow download, joins it: two
   /// downloads never run at once, so neither saves its cursor over the
   /// newer one of the other, and an older load never shows its levels
-  /// after a newer one (D-206).
-  Future<void> load() =>
-      _loading ??= _load().whenComplete(() => _loading = null);
+  /// after a newer one. The joined load then reads the levels
+  /// again even if nothing new came, since the progress may have changed
+  /// (D-206).
+  Future<void> load() {
+    if (_loading case final loading?) {
+      _joined = true;
+      return loading;
+    }
+    return _loading = _load().whenComplete(() => _loading = null);
+  }
 
   Future<void> _load() async {
+    _joined = false;
     emit(const LevelsLoading());
     await _show();
     final download = _downloadLevels;
     if (download == null || isClosed) return;
     final result = await download.execute(_game);
     if (isClosed) return;
-    // Nothing new: the levels shown are the ones on the device.
+    // Nothing new, and nobody asked again: the levels shown are current.
     if (result case Right(value: LevelDownload(added: 0))
-        when state is LevelsShown) {
+        when state is LevelsShown && !_joined) {
       return;
     }
     await _show(again: true);

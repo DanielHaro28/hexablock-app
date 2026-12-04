@@ -267,6 +267,21 @@ void main() {
       },
     );
 
+    test('should_show_the_new_progress_when_the_player_comes_back_during_the_'
+        'download', () async {
+      // Arrange
+      final screen = LevelSelectCubitTestApi().givenTheLevels([
+        three[0],
+        three[1],
+      ]);
+
+      // Act
+      await screen.whenThePlayerCompletesDuringTheDownload('lvl-001');
+
+      // Assert
+      screen.thenTheLevelIsShownAs('lvl-001', LevelStatus.completed);
+    });
+
     test(
       'should_keep_the_levels_shown_when_reading_them_again_fails',
       () async {

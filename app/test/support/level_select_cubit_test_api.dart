@@ -25,6 +25,7 @@ final class LevelSelectCubitTestApi {
   bool _offline = false;
   bool _dropsAfterAFullPage = false;
   FakeLevelRepository? _repository;
+  FakeProgressRepository? _progress;
   Object? _loadError;
 
   LevelSelectCubit? _cubit;
@@ -131,6 +132,23 @@ final class LevelSelectCubitTestApi {
     final cubit = _create();
     _gateway?.hold();
     final first = cubit.load();
+    final second = cubit.load();
+    _gateway?.release();
+    await Future.wait([first, second]);
+  }
+
+  /// The screen shows the levels, the player completes [id] while the
+  /// download is still running, and the screen asks for the levels again.
+  Future<void> whenThePlayerCompletesDuringTheDownload(String id) async {
+    final cubit = _create();
+    _gateway?.hold();
+    final first = cubit.load();
+    await cubit.stream.firstWhere((state) => state is LevelsShown);
+    await _progress?.save(
+      ProfileId.guest,
+      _game,
+      ProgressMother.levels({id: ProgressMother.attempt()}),
+    );
     final second = cubit.load();
     _gateway?.release();
     await Future.wait([first, second]);
@@ -249,7 +267,7 @@ final class LevelSelectCubitTestApi {
       loadLevels: ExceptionAspect(
         LoadLevelsUseCase(
           repository,
-          FakeProgressRepository(_saved),
+          _progress = FakeProgressRepository(_saved),
           FakeProfileRepository(),
         ),
         logger,

@@ -24,7 +24,7 @@ import '../../adapters/gateways/api_client.dart';
 /// so the gateways stay as they are.
 final class DioApiClient implements ApiClient {
   /// A client of the API at [baseUrl], an absolute `https` URL without user,
-  /// query nor fragment (or this throws an [ArgumentError]). [adapter]
+  /// path, query nor fragment (or this throws an [ArgumentError]). [adapter]
   /// replaces the network of the device, for the tests.
   DioApiClient(String baseUrl, this._delay, {HttpClientAdapter? adapter})
     : _dio = Dio(
@@ -149,7 +149,14 @@ final class DioApiClient implements ApiClient {
   static Object? _answer(int status, Headers headers, Uint8List bytes) =>
       switch (status) {
         >= 200 && < 300 => jsonDecode(utf8.decode(bytes)),
-        400 => throw ValidationException(_fields(_problem(bytes))),
+        // A 400 that is not a Problem Details, as a proxy may send it, is
+        // an answer the app cannot use (D-204).
+        400 => switch (_problem(bytes)) {
+          final problem when problem.isNotEmpty => throw ValidationException(
+            _fields(problem),
+          ),
+          _ => throw const NetworkException(),
+        },
         401 => throw const SessionExpiredException(),
         409 => switch (_problem(bytes)['code']) {
           final String code when _code.hasMatch(code) =>
@@ -205,6 +212,9 @@ final class DioApiClient implements ApiClient {
         url.scheme != 'https' ||
         url.host.isEmpty ||
         url.userInfo.isNotEmpty ||
+        // dio drops a path of the base URL for the paths of the contract,
+        // which start with `/`: it is refused instead of lost silently.
+        (url.path.isNotEmpty && url.path != '/') ||
         url.hasQuery ||
         url.hasFragment) {
       // The URL is not a secret (SEC-MOB-02), but it is not repeated.

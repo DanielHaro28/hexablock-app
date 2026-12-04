@@ -94,6 +94,7 @@ void main() {
     });
 
     for (final (name, baseUrl) in [
+      ('a_path', 'https://hexablock-api.example/api'),
       ('a_query', 'https://hexablock-api.example?env=dev'),
       ('a_fragment', 'https://hexablock-api.example#dev'),
     ]) {
@@ -173,6 +174,19 @@ void main() {
           api.thenItFailsWithANetworkException();
         },
       );
+    }
+
+    for (final (name, body) in [('is_empty', ''), ('is_html', '<html>')]) {
+      test('should_fail_with_a_network_exception_when_a_400_$name', () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheServerAnswersText(400, body);
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert
+        api.thenItFailsWithANetworkException();
+      });
     }
 
     test(

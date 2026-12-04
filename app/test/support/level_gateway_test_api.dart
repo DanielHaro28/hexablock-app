@@ -5,6 +5,7 @@ import 'package:hexablock_app/adapters/gateways/http_level_gateway.dart';
 import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 
 import 'fake_server.dart';
+import 'problem_json_mother.dart';
 
 /// The levels the server publishes, as a test sees them through
 /// `HttpLevelGateway` (D-176, ESTRATEGIA-PRUEBAS §5.1): the page it asks
@@ -42,6 +43,28 @@ final class LevelGatewayTestApi {
   LevelGatewayTestApi givenTheServerAnswers(Object? page) {
     _before();
     _server.answersJson(200, page);
+    return this;
+  }
+
+  /// The server cannot read the cursor of the first request and answers
+  /// it with a 400 on `/cursor`, as `hexablock-api` does (D-204).
+  LevelGatewayTestApi givenTheServerRefusesTheCursor() {
+    _before();
+    _server.firstAnswersJson(400, ProblemJsonMother.invalidCursor());
+    return this;
+  }
+
+  /// The server refuses the first request with a 400 on the field
+  /// [pointer].
+  LevelGatewayTestApi givenTheServerRefusesTheField(String pointer) {
+    _before();
+    _server.firstAnswersJson(
+      400,
+      ProblemJsonMother.validationFailed()
+        ..['errors'] = [
+          {'pointer': pointer, 'code': 'invalid-value'},
+        ],
+    );
     return this;
   }
 
@@ -88,6 +111,21 @@ final class LevelGatewayTestApi {
   /// The only request went to [pathAndQuery] of the API.
   void thenTheRequestWentTo(String pathAndQuery) {
     expect(_server.requests, [Uri.parse('$_baseUrl$pathAndQuery')]);
+  }
+
+  /// The requests went to [pathsAndQueries] of the API, in this order.
+  void thenTheRequestsWentTo(List<String> pathsAndQueries) {
+    expect(_server.requests, [
+      for (final pathAndQuery in pathsAndQueries)
+        Uri.parse('$_baseUrl$pathAndQuery'),
+    ]);
+  }
+
+  /// The `when…` failed with a [ValidationException] on [pointer].
+  void thenItFailsWithAnInvalidField(String pointer) {
+    _errorExpected = true;
+    expect(_error, isA<ValidationException>());
+    expect((_error! as ValidationException).fields.keys, [pointer]);
   }
 
   /// The `when…` failed with a [NetworkException], the error of an answer

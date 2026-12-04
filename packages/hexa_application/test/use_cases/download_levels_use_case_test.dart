@@ -144,6 +144,24 @@ void main() {
       await download.thenTheNumberOfDownloadedLevelsIs(LevelPage.maxLevels);
       await download.thenTheCursorIs('c1');
     });
+
+    test(
+      'should_save_nothing_when_the_page_is_empty_with_the_same_cursor',
+      () async {
+        // Arrange
+        final download = LevelDownloadTestApi()
+            .givenTheDeviceDownloaded(const [], cursor: 'c1')
+            .givenThePageAfter('c1', const [], next: 'c1');
+
+        // Act
+        await download.whenTheLevelsAreDownloaded();
+
+        // Assert
+        download.thenTheDeviceSavedNothing();
+        await download.thenTheCursorIs('c1');
+        download.thenTheDownloadReports(added: 0, skipped: 0);
+      },
+    );
   });
 
   group('RN-COM-72', () {

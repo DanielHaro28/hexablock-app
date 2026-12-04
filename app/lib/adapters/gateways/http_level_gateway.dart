@@ -15,7 +15,9 @@ import 'api_client.dart';
 /// cannot use (D-204). Each level is read with [LevelMapper]: one that does
 /// not follow the common part of the contract is only counted in
 /// [LevelPage.rejected], and the rest of the page goes on (D-200,
-/// SEC-MOB-06).
+/// SEC-MOB-06). A kept cursor that the server refuses (a 400 on `/cursor`,
+/// as after a change in how it writes them) is asked again as the first
+/// page, once, so the device never stays stuck on it (D-204).
 final class HttpLevelGateway implements ILevelGateway {
   /// The levels published on the API that [_api] reaches.
   const HttpLevelGateway(this._api);
@@ -31,17 +33,32 @@ final class HttpLevelGateway implements ILevelGateway {
 
   @override
   Future<LevelPage> fetchPublished(GameKey game, {String? since}) async {
+    // A cursor the server could not have sent, as a database edited by
+    // hand would keep it, is not sent: the first page comes instead, and
+    // the use case only keeps a level that is new or has a higher version
+    // (RN-COM-72, D-204).
+    final cursor = since != null && _isCursor(since) ? since : null;
+    try {
+      return await _fetch(game, cursor);
+    } on ValidationException catch (error) {
+      if (cursor == null || !error.fields.containsKey(cursorField)) rethrow;
+      // The server cannot read the cursor it gave before: without this,
+      // every download would send it again and fail the same way.
+      return _fetch(game, null);
+    }
+  }
+
+  /// The JSON pointer of the cursor in a 400 of `GET /v1/levels`.
+  static const cursorField = '/cursor';
+
+  Future<LevelPage> _fetch(GameKey game, String? cursor) async {
     final answer = await _api.getJson(
       path,
       query: {
         'gameId': game.gameId,
         'topology': game.topologyId,
         'limit': '${LevelPage.maxLevels}',
-        // A cursor the server could not have sent, as a database edited by
-        // hand would keep it, is not sent: the first page comes instead,
-        // and the use case only keeps a level that is new or has a higher
-        // version (RN-COM-72, D-204).
-        if (since != null && _isCursor(since)) 'cursor': since,
+        if (cursor != null) 'cursor': cursor,
       },
     );
     return switch (answer) {

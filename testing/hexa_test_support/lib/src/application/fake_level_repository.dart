@@ -23,6 +23,9 @@ final class FakeLevelRepository implements ILevelRepository {
   /// Whether the next reads fail.
   bool fails = false;
 
+  /// How many times [store] saved a page.
+  int stores = 0;
+
   /// Adds [levels] to the downloaded ones.
   void download(Iterable<LevelDefinition> levels) => _downloaded.addAll(levels);
 
@@ -44,6 +47,7 @@ final class FakeLevelRepository implements ILevelRepository {
     required String cursor,
   }) async {
     if (fails) throw const PersistenceException();
+    stores++;
     final ids = {for (final level in levels) level.id};
     _downloaded
       ..removeWhere((level) => ids.contains(level.id))

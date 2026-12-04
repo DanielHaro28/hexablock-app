@@ -22,6 +22,14 @@ abstract final class ProblemJsonMother {
     return json;
   }
 
+  /// 400 `validation-failed` of `GET /v1/levels`: the server cannot read
+  /// the `cursor` (`invalid-value`), as `hexablock-api` answers it.
+  static Map<String, Object?> invalidCursor() =>
+      validationFailed()
+        ..['errors'] = [
+          {'pointer': '/cursor', 'code': 'invalid-value'},
+        ];
+
   /// 409 `display-name-taken`.
   static Map<String, Object?> displayNameTaken() =>
       _read('$_examples/display-name-taken.problem.json');

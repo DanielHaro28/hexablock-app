@@ -149,12 +149,11 @@ final class DioApiClient implements ApiClient {
   static Object? _answer(int status, Headers headers, Uint8List bytes) =>
       switch (status) {
         >= 200 && < 300 => jsonDecode(utf8.decode(bytes)),
-        // A 400 that is not a Problem Details, as a proxy may send it, is
-        // an answer the app cannot use (D-204).
+        // A 400 without the `errors` of a Problem Details, as a proxy may
+        // send it, is an answer the app cannot use (D-204).
         400 => switch (_problem(bytes)) {
-          final problem when problem.isNotEmpty => throw ValidationException(
-            _fields(problem),
-          ),
+          final problem when problem['errors'] is List<Object?> =>
+            throw ValidationException(_fields(problem)),
           _ => throw const NetworkException(),
         },
         401 => throw const SessionExpiredException(),

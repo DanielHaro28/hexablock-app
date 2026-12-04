@@ -176,7 +176,11 @@ void main() {
       );
     }
 
-    for (final (name, body) in [('is_empty', ''), ('is_html', '<html>')]) {
+    for (final (name, body) in [
+      ('is_empty', ''),
+      ('is_html', '<html>'),
+      ('is_json_without_errors', '{"error":"x"}'),
+    ]) {
       test('should_fail_with_a_network_exception_when_a_400_$name', () async {
         // Arrange
         final api = ApiClientTestApi().givenTheServerAnswersText(400, body);

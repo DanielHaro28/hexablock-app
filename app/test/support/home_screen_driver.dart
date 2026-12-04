@@ -247,11 +247,10 @@ final class HomeScreenDriver {
   /// The active profile on the device is the local guest (RN-COM-81).
   Future<void> thenTheActiveProfileIsGuest() async {
     final getIt = _getIt ?? fail('The app was never opened');
-    final profile = await _tester.runAsync(
-      () => getIt<IProfileRepository>().active(),
-    );
-    expect(profile, isNotNull);
-    expect(profile!.isGuest, isTrue);
+    final profile =
+        await _tester.runAsync(() => getIt<IProfileRepository>().active()) ??
+        fail('No active profile');
+    expect(profile.isGuest, isTrue);
     expect(profile.id, ProfileId.guest);
   }
 

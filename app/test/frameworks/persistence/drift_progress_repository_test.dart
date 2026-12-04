@@ -235,6 +235,36 @@ void main() {
         pending: false,
       );
     });
+
+    test(
+      'should_not_mark_guest_levels_pending_when_they_are_updated',
+      () async {
+        // Arrange
+        final persistence = PersistenceTestApi().givenTheProgressWasSaved(
+          ProfileId.guest,
+          fitHex,
+          ProgressMother.levels({
+            'fit-hex-001': ProgressMother.attempt(moves: 4, stars: 2),
+          }),
+        );
+
+        // Act
+        await persistence.whenTheProgressIsSaved(
+          ProfileId.guest,
+          fitHex,
+          ProgressMother.levels({
+            'fit-hex-001': ProgressMother.attempt(stars: 3, at: later),
+          }),
+        );
+
+        // Assert
+        await persistence.thenTheLevelIsAtRevision(
+          'fit-hex-001',
+          2,
+          pending: false,
+        );
+      },
+    );
   });
 
   group('RN-COM-107', () {

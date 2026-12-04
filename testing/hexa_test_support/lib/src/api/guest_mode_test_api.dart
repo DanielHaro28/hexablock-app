@@ -46,6 +46,7 @@ final class GuestModeTestApi {
   final _syncService = _FakeSyncService();
 
   List<LevelDefinition> _levels = const [];
+  bool _acted = false;
   Either<AppFailure, RejectionReason?>? _preview;
   Either<AppFailure, MoveResult<FakeCoord, FakeState>>? _moveResult;
   VariantProgress? _progressRead;
@@ -63,6 +64,7 @@ final class GuestModeTestApi {
 
   /// The game has [levels] available in the repository.
   GuestModeTestApi givenTheLevels(List<LevelDefinition> levels) {
+    _beforeTheWhen('givenTheLevels');
     _levels = levels;
     return this;
   }
@@ -70,6 +72,7 @@ final class GuestModeTestApi {
   /// Without a session, the guest starts a game, previews a move on [cell]
   /// and plays it (RN-COM-81).
   Future<void> whenTheGuestStartsAndPlaysMove(int cell) async {
+    _beginWhen('whenTheGuestStartsAndPlaysMove');
     final start = _chain.wrap(
       StartGameUseCase(FakeVariantFamily(), _savedGames, _savedKey),
       name: 'StartGame',
@@ -100,6 +103,7 @@ final class GuestModeTestApi {
   /// Without a session, the guest saves a record of [score] and reads it back
   /// (RN-COM-81).
   Future<void> whenTheGuestSavesAndReadsRecord(int score) async {
+    _beginWhen('whenTheGuestSavesAndReadsRecord');
     await _saveProgress().execute(HighScoreResult(_game, score)).right;
     _progressRead = await _getProgress().execute(_game).right;
   }
@@ -113,6 +117,7 @@ final class GuestModeTestApi {
     int? timeMs,
     int? score,
   }) async {
+    _beginWhen('whenTheGuestCompletesLevelAndLoadsLevels');
     await _saveProgress()
         .execute(
           LevelCompletedResult(
@@ -140,19 +145,26 @@ final class GuestModeTestApi {
   /// The guest triggers a sync, which requires a valid account session
   /// (ARQ-03 §5.3, RN-COM-107).
   Future<void> whenTheGuestTriesToSync() async {
-    final sync = _chain.wrap(
-      _syncService,
-      name: 'SyncProgress',
-      requiresSession: true,
-    );
-    _syncResult = await sync.execute(());
+    _beginWhen('whenTheGuestTriesToSync');
+    await _trySync();
   }
 
   /// The guest saves a record of [score] locally and then triggers a sync
   /// (RN-COM-81, RN-COM-107).
   Future<void> whenTheGuestSavesRecordThenTriesToSync(int score) async {
+    _beginWhen('whenTheGuestSavesRecordThenTriesToSync');
     await _saveProgress().execute(HighScoreResult(_game, score)).right;
-    await whenTheGuestTriesToSync();
+    await _trySync();
+  }
+
+  Future<void> _trySync() async {
+    final sync = _chain.wrap(
+      _syncService,
+      name: 'SyncProgress',
+      requiresSession: true,
+      retry: const NetworkRetryPolicy(),
+    );
+    _syncResult = await sync.execute(());
   }
 
   /// The move preview succeeded with no rejection.
@@ -219,6 +231,17 @@ final class GuestModeTestApi {
     GetProgressUseCase(_progress, _profiles),
     name: 'GetProgress',
   );
+
+  void _beginWhen(String name) {
+    _beforeTheWhen(name);
+    _acted = true;
+  }
+
+  void _beforeTheWhen(String name) {
+    if (_acted) {
+      throw StateError('$name: a test has a single when… (Khorikov, p. 43-44)');
+    }
+  }
 }
 
 final class _FakeSyncService implements ICommandService<(), String> {

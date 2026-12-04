@@ -52,6 +52,7 @@ final class GameReady<C extends Coord, TMove, TState>
     this.failure,
     this.preview,
     this.record,
+    this.canUndo,
   });
 
   /// The state of the game.
@@ -78,9 +79,14 @@ final class GameReady<C extends Coord, TMove, TState>
   /// the score goes past it (RN-HL-71, D-142).
   final int? record;
 
+  /// Whether the last turn can be undone now, or `null` if the game cannot
+  /// undo at all: then the screen shows no undo button (D-33, RN-COM-60).
+  final bool? canUndo;
+
   @override
   bool operator ==(Object other) =>
       other is GameReady<C, TMove, TState> &&
+      other.canUndo == canUndo &&
       other.state == state &&
       other.phase == phase &&
       other.rejection == rejection &&
@@ -105,13 +111,14 @@ final class GameReady<C extends Coord, TMove, TState>
     failure,
     preview,
     record,
+    canUndo,
     Object.hashAll(events),
   );
 
   @override
   String toString() =>
       'GameReady($phase, rejection: $rejection, failure: $failure, '
-      'preview: $preview, record: $record, $state)';
+      'preview: $preview, record: $record, canUndo: $canUndo, $state)';
 }
 
 /// A move that is not played yet and whether it would be (D-138): what the

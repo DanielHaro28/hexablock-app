@@ -53,7 +53,7 @@ void main() {
       home.thenANewHexaLinesGameIsShown();
     });
 
-    testWidgets('should_open_a_temporary_game_when_hexa_merge_is_tapped', (
+    testWidgets('should_start_a_new_game_when_hexa_merge_is_tapped', (
       tester,
     ) async {
       // Arrange
@@ -63,7 +63,7 @@ void main() {
       await home.whenThePlayerTapsHexaMerge();
 
       // Assert
-      home.thenATemporaryScreenIsTitled('Hexa Merge');
+      home.thenANewHexaMergeGameIsShown();
     });
 
     testWidgets('should_open_the_level_selection_when_hexa_fit_is_tapped', (

@@ -173,6 +173,13 @@ final class HomeScreenDriver {
     expect(find.byKey(GamePageKeys.board), findsOneWidget);
   }
 
+  /// A new game of Hexa Merge is on the display: its board, under the
+  /// score and the record of the game (RN-HM-70), not a temporary screen.
+  void thenANewHexaMergeGameIsShown() {
+    expect(find.byKey(GamePageKeys.board), findsOneWidget);
+    expect(find.byKey(GamePageKeys.record), findsOneWidget);
+  }
+
   /// A temporary screen titled [title] is on the display.
   void thenATemporaryScreenIsTitled(String title) {
     expect(find.byKey(ComponentKeys.topBarTitle), findsOneWidget);

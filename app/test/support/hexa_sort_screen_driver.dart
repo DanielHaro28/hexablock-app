@@ -19,6 +19,8 @@ import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 typedef _Board = BoardView<HexCoord, ColorStack>;
 typedef _Tray = ShapeView<HexCoord, ColorStack>;
@@ -239,6 +241,10 @@ final class HexaSortScreenDriver {
   Future<GetIt> _appDependencies(ILevelRepository levels) async {
     final getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
+    // The settings are not what these tests look at: the preferences of the
+    // plugin, in memory.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     await registerDependencies(
       getIt,
       rootBundle,

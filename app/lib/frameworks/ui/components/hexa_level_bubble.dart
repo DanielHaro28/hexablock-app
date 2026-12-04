@@ -62,7 +62,11 @@ class HexaLevelBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HexaColors.of(context);
-    final outlined = selected || state == HexaLevelBubbleState.available;
+    // A locked level is never outlined, even when selected: the design
+    // draws it as `cell-locked` + padlock only.
+    final outlined =
+        state != HexaLevelBubbleState.locked &&
+        (selected || state == HexaLevelBubbleState.available);
     // One node for the screen reader: a button that says its label and
     // whether it is the level to play.
     return MergeSemantics(

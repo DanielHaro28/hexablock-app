@@ -4,6 +4,7 @@
   "gameTitleHexaLines": "Hexa Lines",
   "scoreLabel": "SCORE",
   "recordLabel": "BEST",
+  "undoAction": "Undo",
   "gameLoading": "Getting the game ready…",
   "gameNotStarted": "The game could not start.",
   "boardLabel": "Board",
@@ -44,5 +45,16 @@
   "levelAvailable": "Level {level}, available",
   "levelCompleted": "Level {level}, completed",
   "levelsAbiLabel": "Abi the little bee, celebrating",
-  "levelsBack": "Back to the levels"
+  "levelsBack": "Back to the levels",
+  "settingsSoundSection": "SOUND",
+  "settingsSoundEffects": "Sound effects",
+  "settingsMusic": "Music",
+  "settingsLanguageSection": "LANGUAGE",
+  "languageNameEs": "Español",
+  "languageNameEn": "English",
+  "settingsSaveFailed": "We couldn't save the change. Please try again.",
+  "settingsAccountSection": "ACCOUNT",
+  "settingsAccountGuest": "Play without an account, or create one to save your progress in the cloud",
+  "settingsSignIn": "Sign in",
+  "settingsVersion": "Version {version}"
 }

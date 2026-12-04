@@ -16,6 +16,8 @@ import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 /// The base size of the design system.
 const _base = Size(390, 844);
@@ -323,6 +325,8 @@ final class LevelSelectScreenDriver {
       _shipped = await AssetLevelRepository(PlatformAssetBundle())
           .bundled(_game);
       _levels = FakeLevelRepository(bundled: _shipped);
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
       await registerDependencies(
         _getIt,
         rootBundle,

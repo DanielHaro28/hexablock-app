@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
@@ -12,6 +13,9 @@ import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
+import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 /// The base size of the design system, and the narrowest one it supports.
 const _base = Size(390, 844);
@@ -131,6 +135,15 @@ final class HomeScreenDriver {
     await _settle();
   }
 
+  /// The player opens the settings, taps the chip of [language] and goes
+  /// back home.
+  Future<void> whenThePlayerChoosesInTheSettings(AppLanguage language) async {
+    await whenThePlayerTapsSettings();
+    await _tester.tap(find.byKey(ComponentKeys.chip(language)));
+    await _settle();
+    await whenThePlayerGoesBack();
+  }
+
   /// The player scrolls to the end of the home screen.
   Future<void> whenThePlayerScrollsToTheEnd() async {
     await _open();
@@ -161,6 +174,13 @@ final class HomeScreenDriver {
     expect(find.byKey(GamePageKeys.board), findsOneWidget);
   }
 
+  /// A new game of Hexa Merge is on the display: its board, under the
+  /// score and the record of the game (RN-HM-70), not a temporary screen.
+  void thenANewHexaMergeGameIsShown() {
+    expect(find.byKey(GamePageKeys.board), findsOneWidget);
+    expect(find.byKey(GamePageKeys.record), findsOneWidget);
+  }
+
   /// A temporary screen titled [title] is on the display.
   void thenATemporaryScreenIsTitled(String title) {
     expect(find.byKey(ComponentKeys.topBarTitle), findsOneWidget);
@@ -170,6 +190,12 @@ final class HomeScreenDriver {
   /// The level selection titled [title] is on the display (HS-01).
   void thenTheLevelSelectionIsTitled(String title) {
     expect(find.byKey(LevelSelectKeys.path), findsOneWidget);
+    expect(_text(ComponentKeys.topBarTitle), title);
+  }
+
+  /// The settings screen is on the display, titled [title].
+  void thenTheSettingsAreShown(String title) {
+    expect(find.byType(SettingsScreen), findsOneWidget);
     expect(_text(ComponentKeys.topBarTitle), title);
   }
 
@@ -232,6 +258,8 @@ final class HomeScreenDriver {
     _opened = true;
     final getIt = _getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     await _tester.runAsync(() async {
       await registerDependencies(
         getIt,
@@ -243,6 +271,7 @@ final class HomeScreenDriver {
       for (final step in _beforeOpening) {
         await step(getIt);
       }
+      await getIt<SettingsCubit>().load();
     });
     _tester.platformDispatcher.localesTestValue = [_locale];
     addTearDown(_tester.platformDispatcher.clearLocalesTestValue);
@@ -250,7 +279,12 @@ final class HomeScreenDriver {
       ..physicalSize = _size
       ..devicePixelRatio = 1;
     addTearDown(_tester.view.reset);
-    await _tester.pumpWidget(HexaBlockApp(home: getIt<AppNavigator>().home));
+    await _tester.pumpWidget(
+      HexaBlockApp(
+        settings: getIt<SettingsCubit>(),
+        home: getIt<AppNavigator>().home,
+      ),
+    );
     await _settle();
     for (final step in _afterOpening) {
       await step(_tester);

@@ -8,9 +8,9 @@ import '../../components/hexa_icon.dart';
 import '../../components/hexa_top_bar.dart';
 
 /// A temporary screen for a route whose story has not arrived yet (NAV-01):
-/// the level selection of Hexa Fit (HF-01), the Hexa Merge game (HM-01) and
-/// the settings (NAV-02). It only says so and goes
-/// back. Each story replaces it in the composition root.
+/// the level selection of Hexa Fit (HF-01) and the games whose module is not
+/// registered. It only says so and goes back. Each story replaces it in the
+/// composition root.
 class PlaceholderScreen extends StatelessWidget {
   /// A temporary screen titled [title].
   const PlaceholderScreen({

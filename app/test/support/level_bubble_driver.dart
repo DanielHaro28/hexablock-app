@@ -83,9 +83,11 @@ final class LevelBubbleDriver extends ComponentDriver {
     expect(_hexagon, _paintsAFill(_colors.success, outlined: true));
   }
 
-  /// It is `cell-locked` with a padlock instead of its number.
+  /// It is `cell-locked` with a padlock instead of its number, and no
+  /// outline.
   void thenItLooksLocked() {
     expect(_hexagon, _paintsAFill(_colors.cellLocked));
+    expect(_hexagon, isNot(_paintsAFill(_colors.cellLocked, outlined: true)));
     expect(find.byKey(ComponentKeys.icon), findsOneWidget);
     expect(find.text('4'), findsNothing);
   }

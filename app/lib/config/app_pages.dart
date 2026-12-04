@@ -12,6 +12,8 @@ import '../frameworks/ui/screens/home/home_game.dart';
 import '../frameworks/ui/screens/home/home_screen.dart';
 import '../frameworks/ui/screens/levels/level_select_screen.dart';
 import '../frameworks/ui/screens/placeholder/placeholder_screen.dart';
+import '../frameworks/ui/screens/settings/settings_screen.dart';
+import 'app_version.dart';
 import 'game_catalog.dart';
 import 'game_launcher.dart';
 import 'registries.dart';
@@ -19,9 +21,8 @@ import 'registries.dart';
 /// Builds the screen of each [route] (D-149): one exhaustive `switch`, so a
 /// new route that is not built here does not compile.
 ///
-/// Until their stories arrive, a game whose module is not registered, and
-/// its level selection (HF-01, HM-01), and the settings (NAV-02) open a
-/// [PlaceholderScreen].
+/// Until their stories arrive, the level selection of Hexa Fit (HF-01) and
+/// a game whose module is not registered open a [PlaceholderScreen].
 Widget pageFor(GetIt getIt, AppRoute route) {
   final navigator = getIt<AppNavigator>();
   return switch (route) {
@@ -65,9 +66,13 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       titleOf: _catalogEntry(gameId).titleOf,
       navigator: navigator,
     ),
-    SettingsRoute() => _Placeholder(
-      titleOf: (texts) => texts.settingsTitle,
-      navigator: navigator,
+    // Its presenter lives above the app (`main`), since the language it
+    // holds is the one of the whole app (RN-COM-110).
+    SettingsRoute() => Builder(
+      builder: (context) => SettingsScreen(
+        onBack: () => navigator.back(context),
+        version: appVersion,
+      ),
     ),
   };
 }

@@ -16,7 +16,9 @@ import '../board/board_preview.dart';
 import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
+import '../components/hexa_icon.dart';
 import '../components/hexa_pill_button.dart';
+import '../components/hexa_round_icon_button.dart';
 import 'game_page_keys.dart';
 import 'move_animation.dart';
 
@@ -57,6 +59,10 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
 /// PRG-02.
+///
+/// A game that can undo (D-33) shows the undo button above the actions,
+/// enabled only when there is a turn to undo (RN-HM-81); the screen does
+/// not ask which variant it is.
 ///
 /// A variant may add a line under the markers ([statusOf]), such as the
 /// goals of a level.
@@ -160,6 +166,7 @@ final class GamePage<
                     :final phase,
                     :final preview,
                     :final record,
+                    :final canUndo,
                     :final events,
                   ) =>
                     Column(
@@ -224,6 +231,26 @@ final class GamePage<
                           Semantics(
                             label: texts.trayLabel,
                             child: _Panel(child: trayOf(context, state)),
+                          ),
+                        ],
+                        if (canUndo != null) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          // Merge undoes one turn and then disables it;
+                          // a variant that cannot undo shows no button
+                          // (RoundIconButton, D-33).
+                          Center(
+                            child: HexaRoundIconButton(
+                              icon: HexaIconName.undo,
+                              label: texts.undoAction,
+                              onPressed: canUndo
+                                  ? context
+                                        .read<
+                                          GameCubit<C, TCell, TMove, TState>
+                                        >()
+                                        .undo
+                                  : null,
+                              key: GamePageKeys.undo,
+                            ),
                           ),
                         ],
                         if (actionsOf case final actionsOf?) ...[

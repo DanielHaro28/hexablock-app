@@ -13,6 +13,7 @@ import 'package:dio/dio.dart';
 /// the client stopped reading a large answer.
 final class FakeServer implements HttpClientAdapter {
   Future<ResponseBody> Function()? _answer;
+  final _firstAnswers = <Future<ResponseBody> Function()>[];
 
   /// The URL of each request, oldest first.
   final List<Uri> requests = [];
@@ -26,6 +27,12 @@ final class FakeServer implements HttpClientAdapter {
     Object? json, {
     Map<String, List<String>> headers = const {},
   }) => answersText(status, jsonEncode(json), headers: headers);
+
+  /// The server answers the next request, before the answer the other
+  /// methods set, with [status] and [json] encoded.
+  void firstAnswersJson(int status, Object? json) => _firstAnswers.add(
+    () async => ResponseBody.fromString(jsonEncode(json), status),
+  );
 
   /// The server answers [status] with [text], and [headers].
   void answersText(
@@ -67,7 +74,9 @@ final class FakeServer implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) {
     requests.add(options.uri);
-    final answer = _answer ?? (throw StateError('no given… set an answer'));
+    final answer = _firstAnswers.isNotEmpty
+        ? _firstAnswers.removeAt(0)
+        : _answer ?? (throw StateError('no given… set an answer'));
     return answer();
   }
 

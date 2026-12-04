@@ -34,6 +34,44 @@ void main() {
       );
     });
 
+    test(
+      'should_ask_for_the_first_page_when_the_server_refuses_the_cursor',
+      () async {
+        // Arrange
+        final levels = LevelGatewayTestApi()
+            .givenTheServerRefusesTheCursor()
+            .givenTheServerPublishes([
+              LevelJsonMother.sortAny001(),
+            ], nextCursor: 'c2');
+
+        // Act
+        await levels.whenAPageIsFetched('hexa-sort', 'hex', since: 'c1');
+
+        // Assert
+        levels.thenTheRequestsWentTo([
+          '/v1/levels?gameId=hexa-sort&topology=hex&limit=100&cursor=c1',
+          '/v1/levels?gameId=hexa-sort&topology=hex&limit=100',
+        ]);
+        levels.thenTheNextCursorIs('c2');
+      },
+    );
+
+    test(
+      'should_let_the_400_through_when_the_server_refuses_another_field',
+      () async {
+        // Arrange
+        final levels = LevelGatewayTestApi()
+            .givenTheServerRefusesTheField('/topology')
+            .givenTheServerPublishes([]);
+
+        // Act
+        await levels.whenAPageIsFetched('hexa-sort', 'hex', since: 'c1');
+
+        // Assert
+        levels.thenItFailsWithAnInvalidField('/topology');
+      },
+    );
+
     for (final (name, cursor) in [
       ('has_a_space', 'c 1'),
       ('is_too_long', 'c' * 201),

@@ -72,7 +72,7 @@ final class DioApiClient implements ApiClient {
   static final _pointer = RegExp(r'^(/[^/]*)*$');
   static const _maxErrors = 50, _maxPointer = 200;
 
-  /// Closes the connections the client keeps open.
+  @override
   void close() => _dio.close(force: true);
 
   @override

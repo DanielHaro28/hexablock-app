@@ -150,14 +150,9 @@ void main() {
 
   group('RN-COM-76', () {
     test('should_reject_the_level_when_a_stack_is_outside_the_board', () {
-      // Arrange: (3, 0) is outside the radius-2 board of the hexagons.
+      // Arrange
       final validation = LevelValidatorTestApi().givenTheLevel(
-        LevelJsonMother.sortHex007WithVariant('initialStacks', [
-          {
-            'cell': [3, 0],
-            'stack': ['red'],
-          },
-        ]),
+        LevelJsonMother.sortHex008WithAStackOutsideTheBoard(),
       );
 
       // Act

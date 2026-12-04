@@ -17,4 +17,8 @@ final class OfflineApiClient implements ApiClient {
     String path, {
     Map<String, String> query = const {},
   }) => Future.error(const NetworkException());
+
+  /// It keeps no connection: there is nothing to close.
+  @override
+  void close() {}
 }

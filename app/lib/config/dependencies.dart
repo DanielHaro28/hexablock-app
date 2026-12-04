@@ -135,9 +135,7 @@ Future<void> registerDependencies(
       dispose: (cubit) => cubit.close(),
     )
     ..registerSingleton<ILevelRepository>(appLevels)
-    ..registerSingleton<ApiClient>(api, dispose: _closeApi)
-    ..registerSingleton<ILevelGateway>(levelGateway)
-    ..registerSingleton<ILevelValidator>(levelValidator)
+    ..registerSingleton<ApiClient>(api, dispose: (client) => client.close())
     ..registerSingleton<ICommandService<GameKey, LevelDownload>>(
       chain.wrap(
         DownloadLevelsUseCase(levelGateway, appLevels, levelValidator),
@@ -163,11 +161,6 @@ Future<void> registerDependencies(
     )
     ..registerSingleton<SeedSource>(newSeed ?? _secureSeed)
     ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));
-}
-
-/// Closes the connections of the API client, if it has any.
-void _closeApi(ApiClient api) {
-  if (api case final DioApiClient client) client.close();
 }
 
 Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>

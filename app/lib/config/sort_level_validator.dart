@@ -27,7 +27,7 @@ final class SortLevelValidator implements ILevelValidator {
 
   @override
   bool accepts(LevelDefinition level, GameKey game) =>
-      _topologies.ids.contains(game.topologyId) &&
+      _topologies.contains(game.topologyId) &&
       _topologies[game.topologyId].accept(_Builds(level, _config));
 }
 

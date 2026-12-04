@@ -31,6 +31,9 @@ final class TopologyRegistry {
 
   /// The ids of the registered topologies, in registration order.
   Iterable<String> get ids => _entries.keys;
+
+  /// Whether the topology [id] is registered.
+  bool contains(String id) => _entries.containsKey(id);
 }
 
 /// The variants the app offers, by `gameId`.

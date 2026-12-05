@@ -115,6 +115,17 @@ final class DioApiClient implements ApiClient {
     ),
   );
 
+  @override
+  Future<Object?> putJson(String path, Map<String, Object?> body) => _request(
+    path,
+    (cancel, headers) => _dio.put<ResponseBody>(
+      path,
+      data: body,
+      cancelToken: cancel,
+      options: Options(headers: headers, contentType: Headers.jsonContentType),
+    ),
+  );
+
   Future<Object?> _request(String path, _Send send) async {
     _checkPath(path);
     // `read` never throws: a session that cannot be read is none (D-174).

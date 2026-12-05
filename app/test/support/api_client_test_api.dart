@@ -124,6 +124,10 @@ final class ApiClientTestApi {
   Future<void> whenPosting(String path, Map<String, Object?> body) =>
       _when((client) => client.postJson(path, body));
 
+  /// The client puts [body] at [path].
+  Future<void> whenPutting(String path, Map<String, Object?> body) =>
+      _when((client) => client.putJson(path, body));
+
   Future<void> _when(Future<Object?> Function(DioApiClient) request) async {
     _before();
     _acted = true;
@@ -156,9 +160,16 @@ final class ApiClientTestApi {
   }
 
   /// The only request was a `POST` of [body], as JSON.
-  void thenThePostCarried(Map<String, Object?> body) {
+  void thenThePostCarried(Map<String, Object?> body) =>
+      _thenTheRequestCarried('POST', body);
+
+  /// The only request was a `PUT` of [body], as JSON.
+  void thenThePutCarried(Map<String, Object?> body) =>
+      _thenTheRequestCarried('PUT', body);
+
+  void _thenTheRequestCarried(String method, Map<String, Object?> body) {
     final request = _server.lastRequest;
-    expect(request?.method, 'POST');
+    expect(request?.method, method);
     expect(request?.contentType, Headers.jsonContentType);
     expect(request?.data, body);
   }

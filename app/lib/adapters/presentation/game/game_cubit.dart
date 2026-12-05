@@ -154,6 +154,10 @@ final class GameCubit<
   ICommandService<(), GamePhase>? _pauseGame;
   ICommandService<(), GamePhase>? _resumeGame;
 
+  /// Whether a pause came while no game was on screen yet, so the next one
+  /// shows paused (RN-COM-32).
+  bool _pauseAsked = false;
+
   /// Whether leaving is on its way, so a second tap does not leave twice.
   bool _leaving = false;
 
@@ -300,11 +304,15 @@ final class GameCubit<
 
   /// Pauses the game and writes it (RN-COM-32, 33). The pause shows at once;
   /// if the game cannot be written, it stays paused and shows the failure.
-  /// Does nothing before the game started or once it ended.
+  /// A pause asked while a game is starting applies when it shows. Does
+  /// nothing once the game ended or the player left it.
   Future<void> pause() async {
     final session = _session;
     final pauseGame = _pauseGame;
-    if (session == null || pauseGame == null) return;
+    if (session == null || pauseGame == null) {
+      _pauseAsked = true;
+      return;
+    }
     final phase = session.engine.phase;
     if (phase is! PlayingPhase && phase is! PausedPhase) return;
     _previewVersion++;
@@ -313,6 +321,7 @@ final class GameCubit<
 
   /// Resumes the paused game. Does nothing in any other phase.
   Future<void> resume() async {
+    _pauseAsked = false;
     final session = _session;
     final resumeGame = _resumeGame;
     if (session == null || resumeGame == null) return;
@@ -323,7 +332,8 @@ final class GameCubit<
 
   /// Leaves the game for good: its score is kept as the record if it beats it
   /// (RN-HL-71) and its saved game is removed (RN-COM-35). Returns whether the
-  /// screen may close.
+  /// screen may close. A game still being played is paused first, and once
+  /// left it takes no more moves or pauses, so it cannot be saved again.
   ///
   /// If the record cannot be saved, the first time it returns `false` and
   /// shows the failure; asking again leaves anyway (D-216).
@@ -333,6 +343,7 @@ final class GameCubit<
     if (_leaving) return false;
     _leaving = true;
     try {
+      if (session.engine.phase is PlayingPhase) await pause();
       if (!_ended(session.engine.phase)) {
         final failure = await _saveRecord(session.engine.state);
         if (isClosed || !identical(_session, session)) return false;
@@ -344,6 +355,9 @@ final class GameCubit<
       }
       // It never fails: a removal that cannot be written stays queued (D-172).
       await _leaveGame.execute(());
+      // Let go of the game, so a late pause cannot save it again.
+      _leave();
+      await session.engine.close();
       return true;
     } finally {
       _leaving = false;
@@ -361,8 +375,12 @@ final class GameCubit<
     final result = await pending;
     if (isClosed || !identical(_session, session)) return;
     switch (result) {
-      case Right():
-        _showPhase(session);
+      // Shown above: showing it again would drop what the screen got while
+      // the game was being written.
+      case Right(value: final phase):
+        if (state case GameReady(phase: final shown) when shown != phase) {
+          _showPhase(session);
+        }
       case Left(value: final error):
         _showPhase(session, failure: error);
     }
@@ -412,6 +430,10 @@ final class GameCubit<
         canUndo: _canUndo,
       ),
     );
+    if (_pauseAsked) {
+      _pauseAsked = false;
+      await pause();
+    }
   }
 
   /// Lets go of the game on screen: its use cases and its previews.

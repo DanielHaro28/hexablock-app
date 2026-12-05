@@ -870,7 +870,7 @@ void main() {
     );
   });
 
-  group('NAV-04', () {
+  group('RN-COM-31', () {
     test('should_show_the_game_paused_when_the_player_pauses', () async {
       // Arrange
       final screen = GameCubitTestApi()
@@ -929,6 +929,55 @@ void main() {
     });
   });
 
+  group('RN-COM-32', () {
+    test('should_start_paused_when_the_pause_comes_while_starting', () async {
+      // Arrange: the app goes to the background before the game shows
+      final screen = GameCubitTestApi().givenTheGameIsStarting();
+
+      // Act
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen.thenTheGameIsPaused();
+    });
+  });
+
+  group('D-125', () {
+    test('should_restart_the_same_level_when_the_game_has_levels', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsAtLevel('level-2')
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerRestarts();
+
+      // Assert
+      screen
+        ..thenTheGameIsAtLevel('level-2')
+        ..thenNoCellIsTaken();
+    });
+  });
+
+  group('RN-COM-35', () {
+    test('should_save_nothing_when_a_pause_comes_after_leaving', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused()
+          .givenThePlayerLeft();
+
+      // Act: the app goes to the background while the screen closes
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen.thenThereIsNoSavedGame();
+    });
+  });
+
   group('RN-HL-71', () {
     test('should_keep_the_record_when_the_player_leaves', () async {
       // Arrange
@@ -966,6 +1015,24 @@ void main() {
         ..thenTheScreenStays()
         ..thenTheFailureShownIs(const PersistenceFailure())
         ..thenTheGameIsSaved();
+    });
+
+    test('should_warn_again_when_the_player_resumed_in_between', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecordCannotBeSaved()
+          .givenTheGameStarted()
+          .givenThePlayerPaused()
+          .givenThePlayerTriedToLeave()
+          .givenThePlayerResumed();
+
+      // Act
+      await screen.whenThePlayerLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenStays()
+        ..thenTheGameIsPaused();
     });
 
     test('should_leave_when_the_player_insists_after_the_warning', () async {

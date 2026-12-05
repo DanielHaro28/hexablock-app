@@ -64,6 +64,7 @@ final class GameCubitTestApi {
   _HeldMove? _heldMove;
   int _gamesStarted = 0;
   bool _writingFails = false;
+  String? _level;
   bool? _left;
   FakeSavedGameRepository<FakeState>? _savedGames;
 
@@ -205,6 +206,26 @@ final class GameCubitTestApi {
     return this;
   }
 
+  /// The game is played by levels and starts on [level] (D-125).
+  GameCubitTestApi givenTheGameIsAtLevel(String level) {
+    _beforeTheWhen('givenTheGameIsAtLevel');
+    _level = level;
+    return this;
+  }
+
+  /// The game is starting: its answer has not arrived yet. It must be the
+  /// last `given…`.
+  GameCubitTestApi givenTheGameIsStarting() =>
+      _onItsWay('givenTheGameIsStarting', (cubit) => cubit.start());
+
+  /// The player resumed the paused game.
+  GameCubitTestApi givenThePlayerResumed() =>
+      _step('givenThePlayerResumed', (cubit) => _await(cubit.resume()));
+
+  /// The player left the game.
+  GameCubitTestApi givenThePlayerLeft() =>
+      _step('givenThePlayerLeft', (cubit) => _await(cubit.leave()));
+
   /// The player paused the game.
   GameCubitTestApi givenThePlayerPaused() =>
       _step('givenThePlayerPaused', (cubit) => _await(cubit.pause()));
@@ -339,6 +360,14 @@ final class GameCubitTestApi {
   /// The screen stays on the game.
   void thenTheScreenStays() {
     expect(_left, isFalse);
+  }
+
+  /// The board is the one of [level] (D-125).
+  void thenTheGameIsAtLevel(String level) {
+    expect(
+      _ready.state,
+      isA<FakeLevelState>().having((s) => s.levelId, 'levelId', level),
+    );
   }
 
   /// There is no saved game left to continue (RN-COM-35).
@@ -558,6 +587,10 @@ final class GameCubitTestApi {
     if (_writingFails) savedGames.failFlushes();
     final family = FakeVariantFamily(
       width: _cells,
+      levels: switch (_level) {
+        final level? => {level: _cells},
+        null => null,
+      },
       undoLimit: _undoLimit,
       rules: () => FakeRules(
         pointsPerTurn: _pointsPerTurn,
@@ -585,7 +618,7 @@ final class GameCubitTestApi {
           failAfterFirst: _newGamesFail,
         ),
       ),
-      options: StartNew(NewGameOptions(seed: 1)),
+      options: StartNew(NewGameOptions(seed: 1, levelId: _level)),
       applyMoveFor: (session) {
         ICommandService<FakeMove, _MoveResult> move = _movesFail
             ? _Throwing(const PersistenceException())

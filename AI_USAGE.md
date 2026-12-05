@@ -1836,6 +1836,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | Antes de decidir cuán estricta es la lectura de la respuesta se leyó `SyncProgressUseCase` de `hexablock-api`: devuelve las mismas figuras y los mismos niveles que se enviaron, así que exigirlo no rompe nada y deja fuera cualquier respuesta ajena. El ejemplo del contrato escribe las fechas sin milisegundos y `toIso8601String` los agrega: se escriben solo si los hay, para que el cuerpo sea igual al del ejemplo |
 
+### IA-189 · API-03 (3/3): `DriftSyncOutbox` y el registro de `SyncProgress` (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Tercer PR apilado de API-03, sobre el segundo, con `Refs #10`. `DriftSyncOutbox` lee las filas `pending` de `records` y `level_results` y guarda la respuesta con un `UPDATE … WHERE revision = …`. El *composition root* registra `SyncProgressUseCase` con `NetworkRetryPolicy` y `requiresSession`. Pruebas: 9 de la cola (`SyncOutboxTestApi`, sobre `DriftProgressRepository` para que las marcas sean las reales) y 2 del cableado (`SyncWiringTestApi`, con `FakeServer`). ARQ-03 §4, ARQ-04 §4, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | Leer la revisión y después escribir habría dejado una ventana entre los dos pasos; un `UPDATE` con la revisión en el `WHERE` cierra esa ventana sin bloquear la tabla. La prueba de D-49 guarda un nivel nuevo entre la lectura y la respuesta, y falla si se quita esa condición |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

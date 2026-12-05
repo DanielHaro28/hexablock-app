@@ -38,6 +38,14 @@ abstract final class ProblemJsonMother {
   static Map<String, Object?> displayNameTaken() =>
       _read('$_examples/display-name-taken.problem.json');
 
+  /// The 400 of a password on a public list of common passwords (D-52):
+  /// [validationFailed] with only that error.
+  static Map<String, Object?> passwordTooCommon() =>
+      validationFailed()
+        ..['errors'] = [
+          {'pointer': '/password', 'code': 'too-common'},
+        ];
+
   /// [displayNameTaken] without its `code`.
   static Map<String, Object?> displayNameTakenWithoutCode() =>
       displayNameTaken()..remove('code');

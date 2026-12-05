@@ -140,6 +140,14 @@ final class HexaMergeScreenDriver {
     return this;
   }
 
+  /// The player taps "keep playing" on the victory notice.
+  Future<void> whenThePlayerTapsKeepPlaying() =>
+      _tapAndSettle(GamePageKeys.keepPlaying);
+
+  /// The player taps "new game" on the victory notice.
+  Future<void> whenThePlayerTapsNewGame() =>
+      _tapAndSettle(GamePageKeys.newGame);
+
   /// The player taps undo and swipes the board at [degrees] again.
   Future<void> whenThePlayerUndoesAndSwipesAgain({
     required double degrees,
@@ -153,6 +161,22 @@ final class HexaMergeScreenDriver {
     await _openTheScreen();
     await _tester.tap(find.byKey(GamePageKeys.undo));
     await _tester.pumpAndSettle();
+  }
+
+  /// The screen says that the player won (RN-HM-50).
+  void thenTheVictoryIsShown() {
+    expect(find.byKey(GamePageKeys.victory), findsOneWidget);
+  }
+
+  /// The screen does not say that the player won.
+  void thenNoVictoryIsShown() {
+    expect(find.byKey(GamePageKeys.victory), findsNothing);
+  }
+
+  /// The victory notice offers to keep playing and a new game (RN-HM-51).
+  void thenThePlayerCanKeepPlayingOrStartANewGame() {
+    expect(find.byKey(GamePageKeys.keepPlaying), findsOneWidget);
+    expect(find.byKey(GamePageKeys.newGame), findsOneWidget);
   }
 
   /// The undo button is shown and can be tapped (RN-HM-80).
@@ -209,6 +233,12 @@ final class HexaMergeScreenDriver {
     expect(find.text(text), findsOneWidget);
   }
 
+  Future<void> _tapAndSettle(Key key) async {
+    await _openTheScreen();
+    await _tester.tap(find.byKey(key));
+    await _tester.pumpAndSettle();
+  }
+
   /// What the undo button tells a screen reader: whether it is enabled.
   SemanticsProperties get _undoButton => _tester
       .widget<Semantics>(
@@ -258,6 +288,14 @@ final class HexaMergeScreenDriver {
         FakeLogger(),
         name: 'test',
       ),
+      continuePlayingFor: (session) => ExceptionAspect(
+        ContinuePlayingUseCase(session, saved, _key),
+        FakeLogger(),
+        name: 'test',
+      ),
+      // The stub starts every game, the new one too, on the given game.
+      newGameOptions: () =>
+          StartNew(NewGameOptions(seed: MergeStateMother.seed)),
       record: RecordUseCases(
         game: _key.game,
         getProgress: ExceptionAspect(

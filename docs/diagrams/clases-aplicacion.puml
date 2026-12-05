@@ -162,6 +162,15 @@ package "Capa 2 · Casos de uso (hexa_application)" {
   class UndoMoveUseCase<C extends Coord, TCell extends Object, TMove, TState extends GameState> {
     + execute(): Future<Either<AppFailure, TState>>
   }
+  class PauseGameUseCase<C extends Coord, TCell extends Object, TMove, TState extends GameState> {
+    + execute(): Future<Either<AppFailure, GamePhase>>
+  }
+  class ResumeGameUseCase<C extends Coord, TCell extends Object, TMove, TState extends GameState> {
+    + execute(): Future<Either<AppFailure, GamePhase>>
+  }
+  class LeaveGameUseCase<TState> {
+    + execute(): Future<Either<AppFailure, ()>>
+  }
   class SaveProgressUseCase {
     + execute(r: GameResult): Future<Either<AppFailure, VariantProgress>>
   }
@@ -287,12 +296,17 @@ AspectChain --> IDelay
 StartGameUseCase ..|> ICommandService
 ApplyMoveUseCase ..|> ICommandService
 UndoMoveUseCase ..|> ICommandService
+PauseGameUseCase ..|> ICommandService
+ResumeGameUseCase ..|> ICommandService
+LeaveGameUseCase ..|> ICommandService
 SaveProgressUseCase ..|> ICommandService
 SyncProgressUseCase ..|> ICommandService
 LoginUseCase ..|> ICommandService
 StartGameUseCase --> ISavedGameRepository
 ApplyMoveUseCase --> ISavedGameRepository
 UndoMoveUseCase --> ISavedGameRepository
+PauseGameUseCase --> ISavedGameRepository
+LeaveGameUseCase --> ISavedGameRepository
 SaveProgressUseCase --> IProgressRepository
 SaveProgressUseCase --> ISyncOutbox
 SaveProgressUseCase --> IUnitOfWork : lee, consolida y escribe (D-158)
@@ -306,6 +320,8 @@ LoginUseCase --> ISessionStore
 StartGameUseCase --> VariantFamily : crea la sesión
 ApplyMoveUseCase --> GameSession : usa
 UndoMoveUseCase --> GameSession : usa
+PauseGameUseCase --> GameSession : pausa
+ResumeGameUseCase --> GameSession : reanuda
 
 legend right
   **Cómo leerlo**

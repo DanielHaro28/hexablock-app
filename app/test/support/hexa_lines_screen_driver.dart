@@ -361,6 +361,22 @@ final class HexaLinesScreenDriver {
         FakeLogger(),
         name: 'test',
       ),
+      pauseGameFor: (session) => ExceptionAspect(
+        PauseGameUseCase(session, saved, _key),
+        FakeLogger(),
+        name: 'test',
+      ),
+      resumeGameFor: (session) => ExceptionAspect(
+        ResumeGameUseCase(session),
+        FakeLogger(),
+        name: 'test',
+      ),
+      leaveGame: ExceptionAspect(
+        LeaveGameUseCase(saved, _key),
+        FakeLogger(),
+        name: 'test',
+      ),
+      restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
       record: RecordUseCases(
         game: _key.game,
         getProgress: ExceptionAspect(

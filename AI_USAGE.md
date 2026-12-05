@@ -1824,6 +1824,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | DanielHaro28 revisó la resolución el 05-12 y no pidió cambios. A pedido de `architecture-reviewer`, Claude cambió el parámetro sin uso de Sort por `_`, arregló el salto de línea de un comentario y anotó en D-194 que el botón de deshacer se oculta con el aviso de victoria. Después, por la revisión de DavidCR20 del 04-12, Claude agregó `thenTheBoardIgnoresTaps` a la prueba de tocar después de ganar (falla si se quita `!phase.acceptsMoves` de `GamePage`, comprobado) y corrigió las lecciones de IA-156. DanielHaro28 revisó esa prueba (D-59) y decidió integrar el PR sin esperar la nueva revisión de DavidCR20, con el CI en verde |
 | Lecciones | Un aviso que solo existía en una rama apilada y otro en un PR de otra persona terminaron siendo uno: acordar la pieza común antes de que las dos ramas lleguen a `main` dejó el conflicto en una sola función |
 
+### IA-195 · Casos de uso y presentador de la pausa (NAV-04, 1/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y el subagente `architecture-reviewer` |
+| Prompt | Paráfrasis: «/implement-story NAV-04», con este contexto: confirmar antes que la pantalla de partida de Hexa Lines y `GameCubit` estén en `main`; comparar las pantallas de pausa, salida e inicio (PNG y prototipo) con el sistema de diseño y avisar de las diferencias; usar `PauseGameUseCase` y `ResumeGameUseCase`, el observador de segundo plano, Continuar y Nueva partida en Inicio, y salir de Lines o Merge guardando el récord. Después: «Sí, apruebo todo» al plan |
+| Resultado | Issue app `#27`, parte 1 de 4: `PauseGameUseCase`, `ResumeGameUseCase` y `LeaveGameUseCase`; pausar, reanudar, reiniciar y salir en `GameCubit`; pruebas con las Testing API; D-214 a D-218, ARQ-03 §3, `clases-aplicacion.puml` y la trazabilidad. La lista de subtareas quedó en el Issue |
+| Modificaciones del equipo | @dicpc aprobó el plan en 4 PR apilados y las cinco recomendaciones (D-214, D-215, D-217, D-218 y la parte de las variantes por niveles de D-216), y eligió qué hacer cuando el récord no se puede guardar al salir (avisar, y salir al segundo toque). La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | La primera versión de `leave()` borraba la partida pero no soltaba la sesión: una pausa posterior la volvía a guardar. Las pruebas de la IA no lo cubrían; lo encontró `architecture-reviewer` y se corrigió con una prueba que primero falló |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1949,6 +1960,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA cerró el cliente HTTP en el `dispose` de `get_it` preguntando por su tipo concreto (`if (api case final DioApiClient client)`), y escribió en las pruebas del validador JSON que ya tenía un método en `LevelJsonMother` (IA-172) | `architecture-reviewer` antes del PR | `ApiClient.close()` (vacío en `OfflineApiClient`) y la prueba usa `LevelJsonMother.sortHex008WithAStackOutsideTheBoard` |
 | La primera versión de la regla de partes genéricas en `check_architecture.dart` omitía en silencio carpetas o archivos inexistentes (IA-173) | Subagente de revisión de arquitectura siguiendo `.claude/agents/architecture-reviewer.md` | Falla explícitamente con el aviso `RNF-03` si falta alguna de las rutas genéricas esperadas |
 | La IA escribió en `release.yml` (TEC-04) una verificación de la firma con `keytool -printcert -jarfile`, que responde «Not a signed jar file» a un APK firmado sin v1: ningún release habría pasado (IA-181) | Build de release local antes de subir el primer tag | `apksigner verify --print-certs` de las *build-tools* |
+| La IA dejó en `GameCubit.leave()` la sesión viva después de borrar la partida, así que una pausa al pasar a segundo plano la volvía a guardar; además se perdía una pausa pedida mientras la partida arrancaba y un guardado lento podía borrar de la pantalla el aviso del récord (IA-195) | `architecture-reviewer` antes del PR | `leave()` suelta y cierra la sesión, la pausa pedida se aplica al mostrarse la partida y una pausa ya mostrada no se vuelve a emitir; con pruebas en `game_cubit_test` |
 
 ### 4.3 Reflexión del equipo
 

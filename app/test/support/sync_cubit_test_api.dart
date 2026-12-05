@@ -1,0 +1,121 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
+
+/// The presenter of the sync as a test sees it (D-176, ESTRATEGIA-PRUEBAS
+/// §5.1): when the queue goes out and what the player is told (API-08).
+///
+/// A test only says what happens: `given…` sets the network and how the
+/// sync ends, and returns this API so the calls chain; a single `when…`
+/// changes the network or asks for a sync, and lets the sync run; and
+/// `then…` checks the last state and how many syncs ran. The sync is a
+/// stub of `SyncProgress` that counts its runs (D-56) and the network a
+/// [FakeConnectivity]; the presenter starts hearing it in each `when…`.
+final class SyncCubitTestApi {
+  final _network = FakeConnectivity();
+  final _sync = _StubSync();
+  SyncCubit? _cubit;
+
+  /// The device has no network.
+  SyncCubitTestApi givenTheDeviceIsOffline() {
+    _network.goOffline();
+    return this;
+  }
+
+  /// The sync sends the queue and ends with [report].
+  SyncCubitTestApi givenTheSyncReports(SyncReport report) {
+    _sync.answer = Right(report);
+    return this;
+  }
+
+  /// The session of the account expired: the sync does not run (D-174).
+  SyncCubitTestApi givenTheSessionExpired() {
+    _sync.answer = const Left(SessionFailure(expired: true));
+    return this;
+  }
+
+  /// No account is signed in: the sync does not run (D-174).
+  SyncCubitTestApi givenThereIsNoAccount() {
+    _sync.answer = const Left(SessionFailure(expired: false));
+    return this;
+  }
+
+  /// The sync ends with [failure], after its retries.
+  SyncCubitTestApi givenTheSyncFails(AppFailure failure) {
+    _sync.answer = Left(failure);
+    return this;
+  }
+
+  /// The sync takes long: it ends only when the test ends.
+  SyncCubitTestApi givenTheSyncIsSlow() {
+    _sync.held = Completer<void>();
+    return this;
+  }
+
+  /// The network comes back.
+  Future<void> whenTheNetworkComesBack() => _when(_network.goOnline);
+
+  /// The network goes away.
+  Future<void> whenTheNetworkGoesAway() => _when(_network.goOffline);
+
+  /// Something asks for a sync, as the end of a game.
+  Future<void> whenASyncIsAsked() => _when(() => _theCubit.sync());
+
+  /// The network comes back, and a sync is asked twice while the first
+  /// one runs.
+  Future<void> whenASyncIsAskedTwiceWhileTheFirstRuns() => _when(() async {
+    final held = _sync.held = Completer<void>();
+    _network.goOnline();
+    await pumpEventQueue();
+    unawaited(_theCubit.sync());
+    unawaited(_theCubit.sync());
+    held.complete();
+  });
+
+  /// The presenter is closed, and then the network comes back.
+  Future<void> whenTheNetworkComesBackAfterItCloses() => _when(() async {
+    await _theCubit.close();
+    _network.goOnline();
+  });
+
+  /// The last state is [state].
+  void thenTheStateIs(SyncState state) => expect(_theCubit.state, state);
+
+  /// The sync ran [times] times.
+  void thenTheSyncRan(int times) => expect(_sync.runs, times);
+
+  SyncCubit get _theCubit => _cubit ?? (throw StateError('no when… ran'));
+
+  Future<void> _when(FutureOr<void> Function() action) async {
+    if (_cubit != null) {
+      throw StateError('a test has a single when… (Khorikov, p. 43-44)');
+    }
+    final cubit = _cubit = SyncCubit(sync: _sync, connectivity: _network);
+    addTearDown(() async {
+      if (_sync.held case final held? when !held.isCompleted) held.complete();
+      await cubit.close();
+      await _network.close();
+    });
+    await cubit.start();
+    await action();
+    await pumpEventQueue();
+  }
+}
+
+/// `SyncProgress` as the presenter sees it: it answers [answer] and counts
+/// its runs; while [held] is not complete, it does not end.
+final class _StubSync implements ICommandService<(), SyncReport> {
+  Either<AppFailure, SyncReport> answer = const Right(SyncReport.nothingToSend);
+  Completer<void>? held;
+  int runs = 0;
+
+  @override
+  Future<Either<AppFailure, SyncReport>> execute(() command) async {
+    runs++;
+    if (held case final held? when !held.isCompleted) await held.future;
+    return answer;
+  }
+}

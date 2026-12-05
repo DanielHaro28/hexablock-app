@@ -1858,6 +1858,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | El plugin solo sabe qué conexiones tiene el dispositivo, no si la API responde; por eso el puerto no promete más que eso y una petición que no llega sigue siendo un error de red como cualquier otro |
 
+### IA-193 · API-08 (2/2): `SyncCubit` envía la cola cuando vuelve la red, y D-214 (#62) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "sigue con lo de la conexión API-08" |
+| Resultado | Segundo PR de API-08, sobre el primero, con `Refs #62`: falta el aviso en pantalla, que pinta quien hace la pantalla de cuenta. `SyncCubit` (capa 3): escucha `IConnectivity` y ejecuta `SyncProgress` cuando la red vuelve, sin bloquear el juego; sin red no envía; con la sesión vencida pide iniciar sesión y no toca la cola; dos sincronizaciones nunca corren a la vez. Lo registra el *composition root* y lo arranca `main.dart`. D-214 queda abierta (sincronizar también al terminar una partida y al abrir la app con red), con la opción A recomendada. Pruebas: 10 del presentador (`SyncCubitTestApi`, con un *stub* de `SyncProgress` y `FakeConnectivity`) y 2 de cableado sobre Drift y el cliente real (`SyncWiringTestApi`). ARQ-03 §4, ARQ-04 §4, ESTRATEGIA §5.1, trazabilidad de RF-63 y RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-214) |
+| Lecciones | Se comprobó que las pruebas fallan si se quita la protección contra dos sincronizaciones a la vez o la consulta de la red. RF-72 nombra dos momentos y la historia solo uno; el otro y el arranque de la app se abrieron como D-214 en lugar de decidirlos en el código |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

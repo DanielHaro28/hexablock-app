@@ -1,0 +1,158 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
+
+import '../../support/sync_cubit_test_api.dart';
+
+/// The sync of the progress when the network comes back (API-08).
+void main() {
+  const report = SyncReport(sent: 2, confirmed: 2);
+
+  group('RN-COM-86', () {
+    test('should_send_the_queue_when_the_network_comes_back', () async {
+      // Arrange
+      final sync = SyncCubitTestApi()
+          .givenTheDeviceIsOffline()
+          .givenTheSyncReports(report);
+
+      // Act
+      await sync.whenTheNetworkComesBack();
+
+      // Assert
+      sync
+        ..thenTheSyncRan(1)
+        ..thenTheStateIs(const SyncFinished(report));
+    });
+
+    test('should_let_the_player_go_on_when_the_sync_is_slow', () async {
+      // Arrange
+      final sync = SyncCubitTestApi()
+          .givenTheDeviceIsOffline()
+          .givenTheSyncIsSlow();
+
+      // Act
+      await sync.whenTheNetworkComesBack();
+
+      // Assert
+      sync.thenTheStateIs(const SyncRunning());
+    });
+
+    test('should_sync_once_more_when_asked_while_a_sync_runs', () async {
+      // Arrange
+      final sync = SyncCubitTestApi()
+          .givenTheDeviceIsOffline()
+          .givenTheSyncReports(report);
+
+      // Act
+      await sync.whenASyncIsAskedTwiceWhileTheFirstRuns();
+
+      // Assert
+      sync
+        ..thenTheSyncRan(2)
+        ..thenTheStateIs(const SyncFinished(report));
+    });
+
+    test('should_send_the_queue_when_asked_with_a_network', () async {
+      // Arrange
+      final sync = SyncCubitTestApi().givenTheSyncReports(report);
+
+      // Act
+      await sync.whenASyncIsAsked();
+
+      // Assert
+      sync
+        ..thenTheSyncRan(1)
+        ..thenTheStateIs(const SyncFinished(report));
+    });
+
+    test('should_not_sync_when_the_network_goes_away', () async {
+      // Arrange
+      final sync = SyncCubitTestApi();
+
+      // Act
+      await sync.whenTheNetworkGoesAway();
+
+      // Assert
+      sync
+        ..thenTheSyncRan(0)
+        ..thenTheStateIs(const SyncIdle());
+    });
+
+    test(
+      'should_not_sync_when_the_network_comes_back_after_it_closes',
+      () async {
+        // Arrange
+        final sync = SyncCubitTestApi().givenTheDeviceIsOffline();
+
+        // Act
+        await sync.whenTheNetworkComesBackAfterItCloses();
+
+        // Assert
+        sync.thenTheSyncRan(0);
+      },
+    );
+  });
+
+  group('RN-COM-85', () {
+    test('should_keep_the_queue_when_asked_without_a_network', () async {
+      // Arrange
+      final sync = SyncCubitTestApi().givenTheDeviceIsOffline();
+
+      // Act
+      await sync.whenASyncIsAsked();
+
+      // Assert
+      sync
+        ..thenTheSyncRan(0)
+        ..thenTheStateIs(const SyncIdle());
+    });
+  });
+
+  group('RN-COM-87', () {
+    test(
+      'should_ask_to_sign_in_when_the_session_expired_while_offline',
+      () async {
+        // Arrange
+        final sync = SyncCubitTestApi()
+            .givenTheDeviceIsOffline()
+            .givenTheSessionExpired();
+
+        // Act
+        await sync.whenTheNetworkComesBack();
+
+        // Assert
+        sync.thenTheStateIs(const SyncNeedsSignIn());
+      },
+    );
+  });
+
+  group('D-174', () {
+    test('should_tell_nothing_when_there_is_no_account', () async {
+      // Arrange
+      final sync = SyncCubitTestApi()
+          .givenTheDeviceIsOffline()
+          .givenThereIsNoAccount();
+
+      // Act
+      await sync.whenTheNetworkComesBack();
+
+      // Assert
+      sync.thenTheStateIs(const SyncIdle());
+    });
+  });
+
+  group('D-204', () {
+    test('should_show_the_failure_when_the_sync_fails', () async {
+      // Arrange
+      final sync = SyncCubitTestApi()
+          .givenTheDeviceIsOffline()
+          .givenTheSyncFails(const NetworkFailure(timeout: true));
+
+      // Act
+      await sync.whenTheNetworkComesBack();
+
+      // Assert
+      sync.thenTheStateIs(const SyncFailed(NetworkFailure(timeout: true)));
+    });
+  });
+}

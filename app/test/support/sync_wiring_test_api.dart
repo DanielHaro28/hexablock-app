@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
+import 'package:hexablock_app/frameworks/persistence/app_database.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_sync_outbox.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -21,6 +24,10 @@ import 'fake_server.dart';
 /// gave, what the device keeps and what went out. The network is a
 /// [FakeServer], so no test opens a connection; the database is in memory
 /// (D-57); and the clock and the retries are fake, so no wait is real.
+///
+/// The device has a network unless a `given…` says otherwise, through a
+/// [FakeConnectivity]: `whenTheNetworkComesBack` starts the `SyncCubit`
+/// the app registers and gives the network back (API-08).
 final class SyncWiringTestApi {
   static const _baseUrl = 'https://api.test';
   static final _account = ProfileMother.account();
@@ -29,6 +36,7 @@ final class SyncWiringTestApi {
   final _sessions = InMemorySessionStore();
   final _clock = FakeClock(startDate: ProgressMother.now);
   final _saved = <(GameKey, VariantProgress)>[];
+  final _network = FakeConnectivity();
 
   GetIt? _getIt;
   Either<AppFailure, SyncReport>? _result;
@@ -36,6 +44,21 @@ final class SyncWiringTestApi {
   /// The account is signed in with a session that is still valid.
   SyncWiringTestApi givenTheAccountIsSignedIn() {
     _sessions.session = SessionMother.of();
+    return this;
+  }
+
+  /// The account signed in, and its session expired while the device was
+  /// offline (RN-COM-87).
+  SyncWiringTestApi givenTheSessionExpired() {
+    _sessions.session = SessionMother.of(
+      at: ProgressMother.now.subtract(const Duration(minutes: 1)),
+    );
+    return this;
+  }
+
+  /// The device has no network.
+  SyncWiringTestApi givenTheDeviceIsOffline() {
+    _network.goOffline();
     return this;
   }
 
@@ -56,6 +79,22 @@ final class SyncWiringTestApi {
 
   /// The app registers its dependencies and syncs the progress.
   Future<void> whenTheProgressIsSynced() async {
+    final getIt = await _register();
+    _result = await getIt<ICommandService<(), SyncReport>>().execute(());
+  }
+
+  /// The app starts as `main` does, and then the network comes back; the
+  /// sync it starts ends.
+  Future<void> whenTheNetworkComesBack() async {
+    final getIt = await _register();
+    final cubit = getIt<SyncCubit>();
+    await cubit.start();
+    final ended = cubit.stream.firstWhere((state) => state is! SyncRunning);
+    _network.goOnline();
+    await ended;
+  }
+
+  Future<GetIt> _register() async {
     final getIt = _getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
     SharedPreferencesAsyncPlatform.instance =
@@ -71,12 +110,31 @@ final class SyncWiringTestApi {
       baseUrl: _baseUrl,
       httpAdapter: _server,
       delay: FakeDelay(_clock),
+      connectivity: _network,
     );
+    addTearDown(_network.close);
     await getIt<IProfileRepository>().activate(_account);
     for (final (game, progress) in _saved) {
       await getIt<IProgressRepository>().save(_account.id, game, progress);
     }
-    _result = await getIt<ICommandService<(), SyncReport>>().execute(());
+    return getIt;
+  }
+
+  /// The sync of the app tells the player [state] (API-08).
+  void thenTheSyncShows(SyncState state) {
+    expect(_theGetIt<SyncCubit>().state, state);
+  }
+
+  /// Nothing went out to the API.
+  void thenNothingWentOut() {
+    expect(_server.requests, isEmpty);
+  }
+
+  /// What the account saved in [game] is still in the queue (RN-COM-87).
+  Future<void> thenTheQueueStillHas(GameKey game) async {
+    final pending = await DriftSyncOutbox(_theGetIt<AppDatabase>())
+        .pending(_account.id);
+    expect(pending.map((entry) => entry.game), contains(game));
   }
 
   /// The sync reports [report].

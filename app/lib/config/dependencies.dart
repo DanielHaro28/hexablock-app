@@ -18,6 +18,7 @@ import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
+import '../adapters/presentation/sync/sync_cubit.dart';
 import '../frameworks/network/dio_api_client.dart';
 import '../frameworks/network/offline_api_client.dart';
 import '../frameworks/persistence/app_database.dart';
@@ -76,7 +77,9 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// `HttpProgressGateway` and the `DriftSyncOutbox`, which runs only with a
 /// valid session (`SessionAspect`, D-174) and retries like the download.
 /// Whether the device has a network comes from [connectivity], by default
-/// the platform's through `connectivity_plus` (API-08).
+/// the platform's through `connectivity_plus`; the [SyncCubit] hears it and
+/// sends the queue when the network comes back, once `main` starts it
+/// (API-08).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -142,6 +145,19 @@ Future<void> registerDependencies(
   // One validator per variant played by levels (D-205).
   final ILevelValidator levelValidator = LevelValidatorRegistry()
     ..add(HexaSortModule.id, SortLevelValidator(sortConfig, topologies));
+  final IConnectivity network =
+      connectivity ?? ConnectivityAdapter(Connectivity());
+  // Only with a valid session (D-174), and safe to retry (RN-COM-84).
+  final syncProgress = chain.wrap(
+    SyncProgressUseCase(
+      HttpProgressGateway(api),
+      DriftSyncOutbox(database),
+      profiles,
+    ),
+    name: 'SyncProgress',
+    retry: const NetworkRetryPolicy(),
+    requiresSession: true,
+  );
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -153,9 +169,7 @@ Future<void> registerDependencies(
     ..registerSingleton<IUnitOfWork>(unitOfWork)
     ..registerSingleton<ISettingsRepository>(settings)
     ..registerSingleton<ISessionStore>(sessionStore)
-    ..registerSingleton<IConnectivity>(
-      connectivity ?? ConnectivityAdapter(Connectivity()),
-    )
+    ..registerSingleton<IConnectivity>(network)
     ..registerSingleton(
       SettingsCubit(
         getSettings: chain.wrap(
@@ -179,18 +193,10 @@ Future<void> registerDependencies(
         describe: const LevelDownloadDescriber(),
       ),
     )
-    // Only with a valid session (D-174), and safe to retry (RN-COM-84).
-    ..registerSingleton<ICommandService<(), SyncReport>>(
-      chain.wrap(
-        SyncProgressUseCase(
-          HttpProgressGateway(api),
-          DriftSyncOutbox(database),
-          profiles,
-        ),
-        name: 'SyncProgress',
-        retry: const NetworkRetryPolicy(),
-        requiresSession: true,
-      ),
+    ..registerSingleton<ICommandService<(), SyncReport>>(syncProgress)
+    ..registerSingleton(
+      SyncCubit(sync: syncProgress, connectivity: network),
+      dispose: (cubit) => cubit.close(),
     )
     ..registerSingleton(topologies)
     ..registerSingleton(

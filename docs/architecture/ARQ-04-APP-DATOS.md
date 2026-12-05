@@ -74,6 +74,8 @@ Lo implementan `SyncProgressUseCase` (capa 2), `HttpProgressGateway` (capa 3) y 
 4. Si la petición falla (sin red, 429, 5xx), las filas siguen pendientes. Reintentar es seguro (RN-COM-84).
 5. Si la respuesta es 401, se borra el JWT y se pide iniciar sesión; las filas pendientes no se tocan (RN-COM-87).
 
+**Cuándo se envía** (API-08): `SyncCubit` (ARQ-03 §4) ejecuta `SyncProgress` cada vez que la red vuelve con la app abierta, sin que el juego espere. Sin red no envía y las filas siguen pendientes (RN-COM-85); con la sesión vencida, `SessionAspect` lo detiene antes de leer la cola y la pantalla pide iniciar sesión (RN-COM-87). Al terminar una partida y al abrir la app con red: D-214 (abierta).
+
 **Al iniciar sesión en un dispositivo nuevo** (RN-COM-90): `GET /v1/me/progress` → se consolida con las filas del perfil de la cuenta, sin marcarlas como pendientes. **Importar el progreso de invitado** (RN-COM-88): se consolidan las filas de `guest` en las de la cuenta y quedan pendientes.
 
 ## 5. Niveles disponibles

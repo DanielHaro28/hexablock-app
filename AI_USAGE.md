@@ -1704,6 +1704,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 eligió la opción A del plazo de D-203 y de D-208 (04-12). ⚠️ completar: falta la revisión humana de las pruebas, que escribió la IA (D-59) |
 | Lecciones | (1) La primera prueba de «no volver a leer» pasaba también sin el arreglo, porque el último estado del *stream* llega después del `await`; se vio al correrla contra el código anterior y ahora espera ese estado. (2) El 400 del cursor se ve en el código de `hexablock-api` (`ListLevelsUseCase`), no en el contrato, que lista el 400 pero no dice que un cursor que cumple el patrón puede rechazarse: conviene leer la API, no solo `openapi.yaml`, al escribir un *gateway*. (3) `security-reviewer` y `architecture-reviewer` vieron que unir las cargas y saltar la relectura dejaba viejo el progreso al volver de una partida durante la descarga; ahora la carga unida relee. También pidieron exigir `errors` en el 400, Mothers en vez de JSON en las Testing API y las pruebas del segundo rechazo del cursor y de la URL base con `/` final |
 
+### IA-180 · Esfuerzo medio en los subagentes revisores — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 04-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Sonnet 5.5 (`claude-sonnet-5-5`); subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal: «cambiar los subagentes revisores a medium sonnet» y «hazlo» |
+| Resultado | `.claude/agents/architecture-reviewer.md` y `security-reviewer.md` pasan de `effort: high` a `effort: medium`; el modelo ya era `sonnet`. Reemplaza en este repo el esfuerzo fijado en IA-144; `hexablock-api` sigue en `high`. Sin Issue |
+| Modificaciones del equipo | El usuario pidió el cambio y que fuera en una rama y un PR aparte del trabajo de HS-01 |
+| Lecciones | Con menos esfuerzo los revisores gastan menos, pero pueden pasar por alto algún hallazgo sutil |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

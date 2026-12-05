@@ -1715,6 +1715,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario pidió el cambio y que fuera en una rama y un PR aparte del trabajo de HS-01 |
 | Lecciones | Con menos esfuerzo los revisores gastan menos, pero pueden pasar por alto algún hallazgo sutil |
 
+### IA-181 · T-06: firma del APK verificada, Android 8.0, vertical y nombre de la app — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 04-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Sonnet 5.5 (`claude-sonnet-5-5`); subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | `/implement-story T-06`; después, literal: «D1. A D2. A D3. v0.1.0» y «tambien lo que estoy intentando es solo tener el apk para jugar en el telefono y la defensa» |
+| Resultado | Issue #15. El workflow de release y el environment ya existían (TEC-04). `release.yml` verifica la firma con `apksigner`, porque `keytool` no lee un APK sin firma v1 y el paso habría fallado en el primer tag; `minSdk` 26 y orientación vertical (RNF-52); la app se llama HexaBlock; `README.md`, `05-TRAZABILIDAD.md` y `ESTRATEGIA-PRUEBAS.md` al día. Sin pruebas nuevas: no cambia código Dart; se comprobó a mano un APK de release local con la clave de depuración (`aapt2`, `apksigner`) |
+| Modificaciones del equipo | El usuario eligió el nombre «HexaBlock», dejar el icono para un Issue aparte y `v0.1.0` como primer tag (la IA recomendaba `v0.9.0`), y acotó el objetivo a tener el APK para jugar en el teléfono y para la defensa. Confirmó que tiene el keystore (`.jks`). Con una revisión del PR que pegó el usuario, el workflow busca directamente el binario `apksigner` y se corrigió una coma en `ESTRATEGIA-PRUEBAS.md` |
+| Lecciones | El workflow de release, escrito con IA en TEC-04, nunca se había ejecutado y su verificación de firma estaba mal: un paso de CI que no ha corrido no está probado. El cambio se probará completo recién con el primer tag |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1837,6 +1848,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA cambió el comentario de `receiveTimeout` para decir que en dio 5 solo cubre hasta que empieza la respuesta, tras revisar solo el adaptador, cuando `handleResponseStream` lo reinicia con cada parte; además, un tope de 2 MiB sin margen real sobre el peor caso de una página de Hexa Sort (unos 1,46 MiB), un `Retry-After` repetido que hacía lanzar y uno enorme que desbordaba la `Duration` (IA-171) | `security-reviewer` antes del PR (el desborde) y una revisión independiente del PR (lo demás), comprobado en el código de dio 5.11.1 | El comentario dice "15 s sin recibir datos" y hay prueba del cuerpo detenido; tope de 4 MiB; `Retry-After` repetido o enorme da `Duration.zero` o un día, con pruebas |
 | La IA cerró el cliente HTTP en el `dispose` de `get_it` preguntando por su tipo concreto (`if (api case final DioApiClient client)`), y escribió en las pruebas del validador JSON que ya tenía un método en `LevelJsonMother` (IA-172) | `architecture-reviewer` antes del PR | `ApiClient.close()` (vacío en `OfflineApiClient`) y la prueba usa `LevelJsonMother.sortHex008WithAStackOutsideTheBoard` |
 | La primera versión de la regla de partes genéricas en `check_architecture.dart` omitía en silencio carpetas o archivos inexistentes (IA-173) | Subagente de revisión de arquitectura siguiendo `.claude/agents/architecture-reviewer.md` | Falla explícitamente con el aviso `RNF-03` si falta alguna de las rutas genéricas esperadas |
+| La IA escribió en `release.yml` (TEC-04) una verificación de la firma con `keytool -printcert -jarfile`, que responde «Not a signed jar file» a un APK firmado sin v1: ningún release habría pasado (IA-181) | Build de release local antes de subir el primer tag | `apksigner verify --print-certs` de las *build-tools* |
 
 ### 4.3 Reflexión del equipo
 

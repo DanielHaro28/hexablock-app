@@ -19,6 +19,10 @@ abstract final class SortConfigJsonMother {
   /// The shipped configuration without its scoring values.
   static Map<String, Object?> withoutScoring() => shipped()..remove('scoring');
 
+  /// [shipped] without a board for any cell shape: a mistake of the app.
+  static Map<String, Object?> withoutBoards() =>
+      shipped()..['topologies'] = const <String, Object?>{};
+
   /// The shipped configuration with [pointsPerTile] and [pointsPerGoal] as
   /// its scoring values.
   static Map<String, Object?> withScoring({

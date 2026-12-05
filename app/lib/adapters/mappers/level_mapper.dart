@@ -76,6 +76,18 @@ final class LevelMapper {
     };
   }
 
+  /// The JSON of [level], as the contract writes it: what [fromJson] reads
+  /// back into the same level (D-185, D-202).
+  Map<String, Object?> toJson(LevelDefinition level) => {
+    'id': level.id,
+    'gameId': level.gameId,
+    'topology': level.topology,
+    'order': level.order,
+    'version': level.version,
+    'name': level.name,
+    'variant': level.variant,
+  };
+
   static String _checkedId(String id, String gameId) {
     final prefix = _games[gameId];
     if (prefix == null) throw const FormatException('not a level-based game');

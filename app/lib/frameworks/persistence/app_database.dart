@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:hexa_application/hexa_application.dart';
 
 import '../platform/system_clock.dart';
+import 'app_database.steps.dart';
 
 part 'app_database.g.dart';
 
@@ -148,8 +149,11 @@ class DownloadedLevels extends Table {
   /// Timestamp in UTC milliseconds when the level was cached.
   IntColumn get downloadedAt => integer()();
 
+  /// By game as well as by id (schema version 2, D-202): a level of one
+  /// game never replaces the level of another, even if a server sent one
+  /// with an id that is not of its game.
   @override
-  Set<Column<Object>> get primaryKey => {id};
+  Set<Column<Object>> get primaryKey => {gameId, id};
 }
 
 /// Incremental level download cursors per variant and topology (ARQ-04 §2, D-48).
@@ -192,7 +196,7 @@ class AppDatabase extends _$AppDatabase {
   final IClock _clock;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -207,6 +211,15 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
     },
+    // One step per schema version, each over the tables as that version
+    // left them (`app_database.steps.dart`, from `drift_schemas/`), so an
+    // update never loses the progress (ARQ-04 §6).
+    onUpgrade: stepByStep(
+      // The downloaded levels are kept by game and id (D-202). Drift
+      // rebuilds the table and copies its rows: their ids were unique.
+      from1To2: (m, schema) =>
+          m.alterTable(TableMigration(schema.downloadedLevels)),
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

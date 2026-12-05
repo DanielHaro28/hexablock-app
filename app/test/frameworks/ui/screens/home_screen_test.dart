@@ -309,4 +309,26 @@ void main() {
       home.thenItAsked(['new hexa-lines']);
     });
   });
+
+  group('RN-COM-81', () {
+    testWidgets(
+      'should_start_as_guest_with_all_four_games_available_when_not_signed_in',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester);
+
+        // Act
+        await home.whenTheAppOpens();
+
+        // Assert
+        await home.thenTheActiveProfileIsGuest();
+        home.thenTheHomeShows([
+          'Hexa Lines',
+          'Hexa Fit',
+          'Hexa Sort',
+          'Hexa Merge',
+        ]);
+      },
+    );
+  });
 }

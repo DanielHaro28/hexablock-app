@@ -244,6 +244,16 @@ final class HomeScreenDriver {
     expect(find.byKey(GamePageKeys.board, skipOffstage: false), findsOneWidget);
   }
 
+  /// The active profile on the device is the local guest (RN-COM-81).
+  Future<void> thenTheActiveProfileIsGuest() async {
+    final getIt = _getIt ?? fail('The app was never opened');
+    final profile =
+        await _tester.runAsync(() => getIt<IProfileRepository>().active()) ??
+        fail('No active profile');
+    expect(profile.isGuest, isTrue);
+    expect(profile.id, ProfileId.guest);
+  }
+
   List<String> get _games => const [_lines, _fit, _sort, _merge];
 
   Future<void> _open() async {

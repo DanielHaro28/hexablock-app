@@ -1,0 +1,67 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+
+import '../support/sync_wiring_test_api.dart';
+
+/// The sync of the progress as `registerDependencies` wires it (API-03):
+/// the real client, gateway, outbox, aspects and database.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const lines = GameKey('hexa-lines', 'hex');
+  final record = ProgressMother.record(
+    score: 1240,
+    at: DateTime.utc(2026, 11, 12, 18, 30),
+  );
+  final serverRecord = {
+    'gameId': 'hexa-lines',
+    'sections': {
+      'hex': {
+        'kind': 'highScore',
+        'best': {'score': 1500, 'achievedAt': '2026-11-11T10:00:00Z'},
+      },
+    },
+  };
+
+  group('RN-COM-86', () {
+    test(
+      'should_keep_what_the_server_consolidated_when_the_account_syncs',
+      () async {
+        // Arrange
+        final sync = SyncWiringTestApi()
+            .givenTheAccountIsSignedIn()
+            .givenTheAccountSaved(lines, record)
+            .givenTheServerAnswers(serverRecord);
+
+        // Act
+        await sync.whenTheProgressIsSynced();
+
+        // Assert
+        sync
+          ..thenTheRequestWentTo('/v1/me/progress/hexa-lines')
+          ..thenTheReportIs(const SyncReport(sent: 1, confirmed: 1));
+        await sync.thenTheAccountHas(
+          lines,
+          ProgressMother.record(
+            score: 1500,
+            at: DateTime.utc(2026, 11, 11, 10),
+          ),
+        );
+      },
+    );
+  });
+
+  group('D-174', () {
+    test('should_ask_to_sign_in_when_there_is_no_session', () async {
+      // Arrange
+      final sync = SyncWiringTestApi().givenTheAccountSaved(lines, record);
+
+      // Act
+      await sync.whenTheProgressIsSynced();
+
+      // Assert
+      sync.thenItAsksToSignIn();
+    });
+  });
+}

@@ -26,6 +26,9 @@ final class SavedGameStore {
 
   final Map<SavedGameKey, _Write> _pending = {};
 
+  // How many operations each key was asked for.
+  final Map<SavedGameKey, int> _revisions = {};
+
   // Ends when every write asked for so far was tried; it never fails. It is
   // `null` until the first one, so the queue runs in the zone of whoever
   // writes and not in the one that built the store.
@@ -49,11 +52,15 @@ final class SavedGameStore {
   /// Queues the removal of the saved game of [key].
   void delete(SavedGameKey key) => _schedule(key, const _Write(null));
 
+  /// Which operations [key] had so far, to give to [discard].
+  int revisionOf(SavedGameKey key) => _revisions[key] ?? 0;
+
   /// Removes the saved game of [key], which cannot be read any more because
-  /// of [error] (ARQ-04 §8).
-  void discard(SavedGameKey key, Object error) {
+  /// of [error] (ARQ-04 §8), unless [key] had another operation after
+  /// [revision]: what was read is then not what is kept any more.
+  void discard(SavedGameKey key, Object error, {required int revision}) {
     _warn('Saved game discarded', error);
-    delete(key);
+    if (revisionOf(key) == revision) delete(key);
   }
 
   /// Writes what is pending, the writes that failed before included, and
@@ -94,11 +101,16 @@ final class SavedGameStore {
       for (final MapEntry(:key, :value) in _pending.entries)
         if (key.profile == profile) key.game: value.record != null,
     };
-    final rows = await (_db.select(
-      _db.savedGames,
-    )..where((row) => row.profileId.equals(profile.value))).get();
+    // Only the key of each row: its state may be large.
+    final table = _db.savedGames;
+    final rows =
+        await (_db.selectOnly(table)
+              ..addColumns([table.gameId, table.topology])
+              ..where(table.profileId.equals(profile.value)))
+            .get();
     final games = {
-      for (final row in rows) GameKey(row.gameId, row.topology): true,
+      for (final row in rows)
+        GameKey(row.read(table.gameId)!, row.read(table.topology)!): true,
       ...pending,
     };
     return games.containsValue(true);
@@ -106,6 +118,7 @@ final class SavedGameStore {
 
   void _schedule(SavedGameKey key, _Write write) {
     _pending[key] = write;
+    _revisions[key] = revisionOf(key) + 1;
     _queue = _previous
         .then<void>((_) => _apply(key, write))
         .then<void>((_) {}, onError: (Object _) {});

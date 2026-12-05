@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../../adapters/codecs/saved_json.dart';
 import 'saved_game_store.dart';
 
 /// The saved games of one variant on the device (D-37, D-156, ARQ-04 §8):
@@ -32,6 +33,7 @@ final class DriftSavedGameRepository<TState>
 
   @override
   Future<SavedGame<TState>?> load(SavedGameKey key) async {
+    final revision = _store.revisionOf(key);
     final record = await _store.read(key);
     if (record == null) return null;
     try {
@@ -40,7 +42,7 @@ final class DriftSavedGameRepository<TState>
       }
       return _decode(record.stateJson);
     } on FormatException catch (error) {
-      _store.discard(key, error);
+      _store.discard(key, error, revision: revision);
       return null;
     }
   }
@@ -74,21 +76,21 @@ final class DriftSavedGameRepository<TState>
                 ? null
                 : Duration(milliseconds: activeTime),
           ),
-        _ => throw const FormatException('invalid saved game'),
+        _ => invalidSavedGame(),
       };
 
   UndoSnapshot<TState>? _history(Object? json) => switch (json) {
     null => null,
     {'undo': final List<Object?> undo, 'redo': final List<Object?> redo} =>
       UndoSnapshot(undoStates: _states(undo), redoStates: _states(redo)),
-    _ => throw const FormatException('invalid saved game'),
+    _ => invalidSavedGame(),
   };
 
   List<TState> _states(List<Object?> states) => [
     for (final state in states)
       switch (state) {
         final Map<String, Object?> json => _codec.decode(json),
-        _ => throw const FormatException('invalid saved game'),
+        _ => invalidSavedGame(),
       },
   ];
 }

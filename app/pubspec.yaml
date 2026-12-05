@@ -11,6 +11,7 @@ environment:
 # The app is the outer layer and may depend on every package (ARQ-01-APP §3.1).
 # Third-party libraries are added by the story that needs them (SEC-AGT-04).
 dependencies:
+  audioplayers: 6.8.1
   dio: ^5.11.1
   drift: ^2.35.4
   drift_flutter: ^0.3.1
@@ -56,6 +57,8 @@ flutter:
     - assets/icons/
     - assets/games/
     - assets/mascot/
+    # Music and effects (D-199), with their licenses in LICENSES.md.
+    - assets/audio/
   fonts:
     # Bundled, so they work offline (D-146). SIL OFL 1.1: assets/fonts/*-OFL.txt.
     - family: Fredoka

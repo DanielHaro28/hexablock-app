@@ -9,4 +9,11 @@ abstract interface class IAuthGateway {
   /// Throws a `ConflictException` if the email or the display name is
   /// taken, and a `ValidationException` if a field is not valid.
   Future<SignedIn> register(NewAccount account);
+
+  /// Signs in the account of [credentials] (`POST /v1/auth/login`, API-02).
+  ///
+  /// Throws a `ValidationException` of the whole form, with the empty
+  /// pointer, if the email or the password is wrong, without saying which
+  /// (D-210, SEC-API-02).
+  Future<SignedIn> login(Credentials credentials);
 }

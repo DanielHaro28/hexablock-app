@@ -1624,7 +1624,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Claude Code (extensión de VS Code, sesión de agente) con Claude Opus 5.5 (`claude-opus-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
 | Prompt | Literal: "arregla el PR que no corre CI, tambien revisa mis PR que tienen solicitud de cambio" |
 | Resultado | Issue #44. *Merge* de `main` (sin *rebase*, D-137) con los tres conflictos de #220 resueltos dejando los dos lados (IA-163 antes de IA-164, la fila RF-03 de `main`, los *drivers* de Ajustes). La nota del estado `selected` sale de la copia del sistema (`sistema/componentes/LevelBubble.md`, D-144) y pasa a DIS-26 en `REVISION-DISENO.md` (D-66), junto con el *padding* vertical de `HexaPillButton`. Una burbuja bloqueada nunca lleva contorno, aunque esté elegida, con su prueba y `thenItLooksLocked` comprobando que no hay contorno |
-| Modificaciones del equipo | ⚠️ completar: falta la revisión humana de la prueba nueva, que escribió la IA (D-59) |
+| Modificaciones del equipo | @DavidCR20 revisó la prueba nueva (`should_not_be_outlined_when_a_locked_level_is_selected`) al revisar el PR el 05-12 y la aprobó sin cambios (D-59) |
 | Lecciones | (1) Al resolver `AI_USAGE.md`, git mezcló línea a línea dos entradas distintas (IA-163 e IA-164); se rehízo desde la versión de `main` agregando la entrada de la rama, en vez de elegir trozos de cada lado. (2) DIS-26 ya existía en #224 (apilado encima): se creó aquí y se juntó con la fila de #224 al integrarlo, para no usar dos IDs para el mismo componente |
 
 ### IA-145 · HM-01 (parte 2): la pantalla de Hexa Merge con el gesto de deslizar (#49) — solo app

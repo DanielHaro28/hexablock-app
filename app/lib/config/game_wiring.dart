@@ -2,7 +2,8 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import '../adapters/presentation/game/game_cubit.dart';
-import '../adapters/repositories/memory_saved_game_repository.dart';
+import '../frameworks/persistence/drift_saved_game_repository.dart';
+import '../frameworks/persistence/saved_game_store.dart';
 import 'game_launcher.dart' show SeedSource;
 
 /// Builds the use case that starts the games of a variant over the
@@ -19,7 +20,7 @@ typedef StartGameFor<
 /// What every variant module needs to build the presenter of its game
 /// (ARQ-03 §4, §6): the progress repository and the active profile for the
 /// records, the clock that dates them, the unit of work around each save
-/// (D-158), the [AspectChain] that wraps every use case (ARQ-03 §5.3) and
+/// (D-158), the queue of the saved games (D-37), the [AspectChain] that wraps every use case (ARQ-03 §5.3) and
 /// the seed of each new game the player asks for (RN-COM-45).
 ///
 /// A module gives only what is its own (the configuration, the factory and
@@ -35,6 +36,7 @@ final class GameWiring {
     required this.unitOfWork,
     required this.chain,
     required this.newSeed,
+    required this.savedGames,
   });
 
   /// Where the records are kept (RN-HL-70, RN-HM-70).
@@ -55,10 +57,15 @@ final class GameWiring {
   /// Draws the seed of a new game started from the game screen (RN-COM-45).
   final SeedSource newSeed;
 
+  /// The queue of the saved games, shared by every game (D-172).
+  final SavedGameStore savedGames;
+
   /// The presenter of a game saved under [key] and started with [options]
   /// by the use case that [startGameFor] builds over the saved games of the
   /// presenter; it keeps the record of the game (a high score, D-142) only
   /// when [keepsRecord].
+  ///
+  /// [codec] writes the states of the variant on the device (D-156).
   ///
   /// A variant without levels starts with its family
   /// (`(savedGames) => StartGameUseCase(family, savedGames, key)`); one
@@ -78,11 +85,11 @@ final class GameWiring {
     StartGameFor<C, TCell, TMove, TState> startGameFor,
     SavedGameKey key,
     StartOptions options, {
+    required IGameStateCodec<TState> codec,
     required bool keepsRecord,
     bool offersNewGame = false,
   }) {
-    // In memory until NAV-04 brings Drift saved_games + codec (D-136, D-156).
-    final savedGames = MemorySavedGameRepository<TState>();
+    final savedGames = DriftSavedGameRepository<TState>(this.savedGames, codec);
     return GameCubit<C, TCell, TMove, TState>(
       startGame: chain.wrap(
         startGameFor(savedGames),

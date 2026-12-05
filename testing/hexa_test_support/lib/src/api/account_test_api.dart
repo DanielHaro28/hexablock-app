@@ -7,6 +7,7 @@ import '../application/in_memory_session_store.dart';
 import '../engine/fake_clock.dart';
 import '../mothers/account_mother.dart';
 import '../mothers/profile_mother.dart';
+import '../mothers/session_mother.dart';
 
 /// Creating an account and signing in, as a test sees it (D-176,
 /// ESTRATEGIA-PRUEBAS §5.1).
@@ -50,6 +51,20 @@ final class AccountTestApi {
     return this;
   }
 
+  /// The account of the tests is signed in on the device: its profile is
+  /// the active one and its session is kept.
+  AccountTestApi givenTheAccountIsSignedIn() {
+    _profiles.keep(ProfileMother.account());
+    _sessions.session = SessionMother.of();
+    return this;
+  }
+
+  /// The device cannot change the session: the secure storage fails.
+  AccountTestApi givenTheSessionCannotChange() {
+    _sessions.failure = const PersistenceException();
+    return this;
+  }
+
   /// The API refuses the account: the gateway throws [refusal].
   AccountTestApi givenTheApiRefuses(AppException refusal) {
     _auth.failure = refusal;
@@ -75,6 +90,28 @@ final class AccountTestApi {
     } on Object catch (error) {
       _error = error;
     }
+  }
+
+  /// The player signs out.
+  Future<void> whenThePlayerSignsOut() async {
+    final logout = LogoutUseCase(_sessions, _profiles);
+    try {
+      _result = await logout.execute(());
+    } on Object catch (error) {
+      _error = error;
+    }
+  }
+
+  /// The player now plays as [profile].
+  void thenThePlayerPlaysAs(Profile profile) {
+    _expectNoError();
+    expect(_result, Right<AppFailure, Profile>(profile));
+  }
+
+  /// The device still has [profile] (and so its progress), even if it is
+  /// not the active one.
+  void thenTheDeviceStillHas(Profile profile) {
+    expect(_profiles.stored[profile.id], profile);
   }
 
   /// The player is signed in as [profile].

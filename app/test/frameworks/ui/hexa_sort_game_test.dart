@@ -499,7 +499,8 @@ void main() {
         ..thenTheCellIsEmpty(const HexCoord(0, -1))
         ..thenTheMovesRead(1)
         ..thenTheScoreReads(104)
-        ..thenTheLevelIsCleared();
+        ..thenTheLevelIsCleared()
+        ..thenTheBoardIgnoresTaps();
     });
   });
 }

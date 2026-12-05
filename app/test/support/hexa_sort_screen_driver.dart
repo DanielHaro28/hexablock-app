@@ -210,6 +210,15 @@ final class HexaSortScreenDriver {
     expect(find.byKey(SortKeys.tray), findsOneWidget);
   }
 
+  /// The board takes no taps on its cells: the screen cut them off, not
+  /// only the engine (HS-05, D-194).
+  void thenTheBoardIgnoresTaps() {
+    expect(
+      _tester.widget<_Board>(find.byKey(GamePageKeys.board)).onCellTap,
+      isNull,
+    );
+  }
+
   /// The board has [count] cells in all.
   void thenTheBoardHasCells(int count) {
     expect(_board.cells, hasLength(count));

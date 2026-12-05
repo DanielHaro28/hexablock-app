@@ -5,6 +5,7 @@ import 'package:dio/dio.dart' show HttpClientAdapter;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
@@ -25,6 +26,7 @@ import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
+import '../frameworks/platform/secure_session_store.dart';
 import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/board/hex_layout.dart';
@@ -50,7 +52,9 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// default, the ones bundled in [bundle] and the ones downloaded into the
 /// database, D-202), the settings in the preferences of the device
 /// ([preferences], by default the platform's) and their [SettingsCubit],
-/// the variant modules
+/// the account session ([sessions], by default in the secure storage of
+/// the device, SEC-MOB-01), which the [ApiClient] sends (D-203), the
+/// variant modules
 /// with their configuration read from [bundle], the [newSeed] source (by
 /// default, a secure random seed) and the [AppNavigator], which builds each
 /// screen with `pageFor` (D-149).
@@ -74,6 +78,7 @@ Future<void> registerDependencies(
   IClock? clock,
   ILogger? logger,
   SharedPreferencesAsync? preferences,
+  ISessionStore? sessions,
   ILevelRepository? levels,
   String baseUrl = apiBaseUrl,
   HttpClientAdapter? httpAdapter,
@@ -85,6 +90,8 @@ Future<void> registerDependencies(
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
+  final ISessionStore sessionStore =
+      sessions ?? SecureSessionStore(const FlutterSecureStorage());
   final IDelay appDelay = delay ?? const SystemDelay();
   final chain = AspectChain(
     appLogger,
@@ -92,6 +99,7 @@ Future<void> registerDependencies(
     appClock,
     verbose: kDebugMode,
     delay: appDelay,
+    sessions: sessionStore,
   );
   final database = databaseExecutor == null
       ? AppDatabase.open(clock: appClock)
@@ -118,7 +126,7 @@ Future<void> registerDependencies(
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord));
   final ApiClient api = baseUrl.isEmpty
       ? const OfflineApiClient()
-      : DioApiClient(baseUrl, adapter: httpAdapter);
+      : DioApiClient(baseUrl, adapter: httpAdapter, sessions: sessionStore);
   final ILevelGateway levelGateway = HttpLevelGateway(api);
   // One validator per variant played by levels (D-205).
   final ILevelValidator levelValidator = LevelValidatorRegistry()
@@ -133,6 +141,7 @@ Future<void> registerDependencies(
     ..registerSingleton<IProgressRepository>(progress)
     ..registerSingleton<IUnitOfWork>(unitOfWork)
     ..registerSingleton<ISettingsRepository>(settings)
+    ..registerSingleton<ISessionStore>(sessionStore)
     ..registerSingleton(
       SettingsCubit(
         getSettings: chain.wrap(

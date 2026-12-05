@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 
 import '../../support/api_client_test_api.dart';
 import '../../support/problem_json_mother.dart';
@@ -167,7 +168,7 @@ void main() {
         await api.whenGetting('/v1/levels');
 
         // Assert
-        api.thenItFailsWithANetworkException();
+        api.thenItFailsWithANetworkException(timeout: true);
       },
     );
   });
@@ -183,8 +184,8 @@ void main() {
           // Act
           await api.whenGetting('/v1/levels');
 
-          // Assert
-          api.thenItFailsWithANetworkException();
+          // Assert: it reached the server (D-211)
+          api.thenItFailsWithANetworkException(timeout: true);
         },
       );
     }
@@ -201,8 +202,8 @@ void main() {
         // Act
         await api.whenGetting('/v1/levels');
 
-        // Assert
-        api.thenItFailsWithANetworkException();
+        // Assert: it reached the server (D-211)
+        api.thenItFailsWithANetworkException(timeout: true);
       });
     }
 
@@ -215,8 +216,8 @@ void main() {
         // Act
         await api.whenGetting('/v1/levels');
 
-        // Assert
-        api.thenItFailsWithANetworkException();
+        // Assert: it reached the server (D-211)
+        api.thenItFailsWithANetworkException(timeout: true);
       },
     );
 
@@ -260,14 +261,33 @@ void main() {
         // Act
         await api.whenGetting('/v1/levels');
 
-        // Assert
-        api.thenItFailsWithANetworkException();
+        // Assert: it reached the server (D-211)
+        api.thenItFailsWithANetworkException(timeout: true);
       },
     );
   });
 
   group('D-184', () {
-    for (final phase in RequestPhase.values) {
+    test(
+      'should_say_it_did_not_reach_the_server_when_it_cannot_connect_in_time',
+      () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheRequestTimesOutWhile(
+          RequestPhase.connecting,
+        );
+
+        // Act
+        await api.whenGetting('/v1/levels');
+
+        // Assert: Register and Login may send it again
+        api.thenItFailsWithANetworkException();
+      },
+    );
+
+    for (final phase in [
+      RequestPhase.sending,
+      RequestPhase.waitingForTheAnswer,
+    ]) {
       test(
         'should_say_it_timed_out_when_it_runs_out_of_time_${phase.name}',
         () async {
@@ -282,6 +302,29 @@ void main() {
         },
       );
     }
+
+    test('should_say_it_timed_out_when_the_server_closes_the_connection_before_answering', () async {
+      // Arrange: the request went out
+      final api = ApiClientTestApi()
+          .givenTheServerClosesTheConnectionBeforeAnswering();
+
+      // Act
+      await api.whenPosting('/v1/auth/register', {'displayName': 'Ana'});
+
+      // Assert
+      api.thenItFailsWithANetworkException(timeout: true);
+    });
+
+    test('should_say_it_timed_out_when_the_connection_breaks', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheConnectionBreaks();
+
+      // Act
+      await api.whenPosting('/v1/auth/register', {'displayName': 'Ana'});
+
+      // Assert
+      api.thenItFailsWithANetworkException(timeout: true);
+    });
 
     test('should_say_it_timed_out_when_the_body_never_comes', () async {
       // Arrange
@@ -448,5 +491,108 @@ void main() {
         '/password': 'too-short',
       });
     });
+  });
+
+  group('API-01', () {
+    test('should_post_the_body_as_json_when_posting', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(201, {'ok': true});
+
+      // Act
+      await api.whenPosting('/v1/auth/register', {'displayName': 'Ana'});
+
+      // Assert
+      api.thenThePostCarried({'displayName': 'Ana'});
+    });
+
+    test('should_give_the_json_when_the_post_is_answered_201', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(201, {'ok': true});
+
+      // Act
+      await api.whenPosting('/v1/auth/register', {'displayName': 'Ana'});
+
+      // Assert
+      api.thenTheJsonIs({'ok': true});
+    });
+  });
+
+  group('SEC-MOB-01', () {
+    test('should_send_the_token_when_the_player_is_signed_in', () async {
+      // Arrange
+      final api = ApiClientTestApi()
+          .givenTheSession(SessionMother.of())
+          .givenTheServerAnswers(200, {'levels': <Object?>[]});
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenTheRequestCarriedTheToken(SessionMother.token);
+    });
+
+    test('should_send_no_token_when_nobody_is_signed_in', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(200, {
+        'levels': <Object?>[],
+      });
+
+      // Act
+      await api.whenGetting('/v1/levels');
+
+      // Assert
+      api.thenTheRequestCarriedNoToken();
+    });
+  });
+
+  group('SEC-MOB-04 (session)', () {
+    test('should_forget_the_session_when_the_api_rejects_its_token', () async {
+      // Arrange
+      final api = ApiClientTestApi()
+          .givenTheSession(SessionMother.of())
+          .givenTheServerAnswers(401, ProblemJsonMother.unauthorized());
+
+      // Act
+      await api.whenGetting('/v1/me/progress');
+
+      // Assert
+      api
+        ..thenItFailsWithAnExpiredSession()
+        ..thenTheSessionIsForgotten();
+    });
+
+    test('should_keep_the_session_when_the_login_is_wrong', () async {
+      // Arrange: the 401 is about the credentials, not about the token
+      final api = ApiClientTestApi()
+          .givenTheSession(SessionMother.of())
+          .givenTheServerAnswers(401, ProblemJsonMother.invalidCredentials());
+
+      // Act
+      await api.whenPosting('/v1/auth/login', {'email': 'a'});
+
+      // Assert
+      api
+        ..thenItFailsWithAnErrorOfTheForm('invalid-credentials')
+        ..thenTheSessionIsStill(SessionMother.of());
+    });
+  });
+
+  group('D-210', () {
+    test(
+      'should_fail_with_an_error_of_the_whole_form_when_the_login_is_wrong',
+      () async {
+        // Arrange
+        final api = ApiClientTestApi().givenTheServerAnswers(
+          401,
+          ProblemJsonMother.invalidCredentials(),
+        );
+
+        // Act
+        await api.whenPosting('/v1/auth/login', {'email': 'a'});
+
+        // Assert: it does not say which field failed (SEC-API-02)
+        api.thenItFailsWithAnErrorOfTheForm('invalid-credentials');
+      },
+    );
   });
 }

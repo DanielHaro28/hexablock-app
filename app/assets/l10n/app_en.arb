@@ -59,5 +59,13 @@
   "settingsAccountSection": "ACCOUNT",
   "settingsAccountGuest": "Play without an account, or create one to save your progress in the cloud",
   "settingsSignIn": "Sign in",
-  "settingsVersion": "Version {version}"
+  "settingsVersion": "Version {version}",
+  "failureOffline": "No connection. Check your internet and try again.",
+  "failureTooManyRequests": "Too many attempts. Wait a moment and try again.",
+  "failureSessionExpired": "Your session expired. Please sign in again.",
+  "failureSignInRequired": "Sign in to continue.",
+  "failureNotSaved": "We couldn't save on your device. Please try again.",
+  "failureCheckTheData": "Check the details and try again.",
+  "failureNotNow": "That can't be done right now.",
+  "failureUnexpected": "Something went wrong. Please try again."
 }

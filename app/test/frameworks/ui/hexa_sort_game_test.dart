@@ -503,6 +503,32 @@ void main() {
         ..thenTheBoardIgnoresTaps();
     });
   });
+
+  group('RN-COM-73', () {
+    testWidgets(
+      'should_show_the_level_completed_and_open_the_next_one_when_the_player_'
+      'wins_it',
+      (tester) async {
+        // Arrange: sort-hex-902 has the order of sort-hex-007, so
+        // sort-hex-008 comes after it.
+        final app = await HexaSortScreenDriver(tester)
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortHex902OneGoal(),
+            )
+            .givenTheLevelIsOpen('sort-hex-902');
+
+        // Act
+        await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+        // Assert
+        app.thenTheLevelIsCleared();
+        await app.thenTheLevelSelectionShowsItCompletedAndOpens(
+          'sort-hex-902',
+          next: 'sort-hex-008',
+        );
+      },
+    );
+  });
 }
 
 ColorStack _of(String tiles) => ColorStackMother.of(tiles);

@@ -39,6 +39,15 @@ typedef _Step = FutureOr<void> Function(_Cubit cubit);
 /// shown since the action, because a preview that was overtaken must not
 /// flash on the screen, and the last state does not show it (D-138).
 final class GameCubitTestApi {
+  /// The level played when [givenTheGameIsPlayedByLevels].
+  static const level = 'fake-level-1';
+
+  /// Fewer moves, then the higher score, like Hexa Sort (RN-HS-71).
+  static final _bestAttempt = CriteriaProgressModel<LevelAttempt>([
+    Criterion.fewer((attempt) => attempt.moves),
+    Criterion.more((attempt) => attempt.score ?? 0),
+  ]);
+
   static const _key = SavedGameKey(
     ProfileId.guest,
     GameKey('fake-game', 'fake-shape'),
@@ -51,6 +60,8 @@ final class GameCubitTestApi {
   bool _canKeepPlaying = false;
   bool _keepsARecord = false;
   VariantProgress? _savedRecord;
+  bool _playedByLevels = false;
+  bool _levelIsUnsaved = false;
   bool _startFails = false;
   bool _movesFail = false;
   bool _checksFail = false;
@@ -113,6 +124,39 @@ final class GameCubitTestApi {
     _beforeTheWhen('givenTheRecord');
     _keepsARecord = true;
     _savedRecord = ProgressMother.record(score: score);
+    return this;
+  }
+
+  /// The game is a level, [level], that is kept as completed when the
+  /// player wins it (RN-COM-73, D-195); its best attempt has fewer moves
+  /// and then the higher score, like Hexa Sort (RN-HS-71). Without this
+  /// step the game is not played by levels, like Hexa Lines.
+  GameCubitTestApi givenTheGameIsPlayedByLevels() {
+    _beforeTheWhen('givenTheGameIsPlayedByLevels');
+    _playedByLevels = true;
+    return this;
+  }
+
+  /// The game is played by levels and the player already completed [level]
+  /// in [moves] moves with [score] points.
+  GameCubitTestApi givenTheLevelWasCompletedBefore({
+    required int moves,
+    required int score,
+  }) {
+    _beforeTheWhen('givenTheLevelWasCompletedBefore');
+    _playedByLevels = true;
+    _savedRecord = ProgressMother.levels({
+      level: ProgressMother.attempt(moves: moves, score: score),
+    });
+    return this;
+  }
+
+  /// The game is played by levels and the device cannot save a completed
+  /// one (RNF-35).
+  GameCubitTestApi givenTheLevelCannotBeSaved() {
+    _beforeTheWhen('givenTheLevelCannotBeSaved');
+    _playedByLevels = true;
+    _levelIsUnsaved = true;
     return this;
   }
 
@@ -352,6 +396,11 @@ final class GameCubitTestApi {
     expect(_ready.phase, const PlayingPhase());
   }
 
+  /// The player won the game, and it does not go on (RN-COM-31).
+  void thenTheGameIsWon() {
+    expect(_ready.phase, const VictoryPhase(canContinue: false));
+  }
+
   /// The game is over (RN-COM-31).
   void thenTheGameIsOver() {
     expect(_ready.phase, const GameOverPhase());
@@ -444,6 +493,43 @@ final class GameCubitTestApi {
   /// The device keeps no record.
   void thenNoRecordIsSaved() {
     expect(_savedProgress, isNull);
+  }
+
+  /// The device keeps [level] as completed, with an attempt of [moves]
+  /// moves and [score] points achieved now (RN-COM-73, RN-HS-70).
+  void thenTheLevelIsSavedAsCompleted({
+    required int moves,
+    required int score,
+  }) {
+    expect(
+      _savedProgress,
+      ProgressMother.levels({
+        level: ProgressMother.attempt(
+          moves: moves,
+          score: score,
+          at: _clock.now(),
+        ),
+      }),
+    );
+  }
+
+  /// The device keeps the attempt of [level] that it had before: [moves]
+  /// moves and [score] points (RN-COM-83).
+  void thenTheLevelIsStillCompletedWith({
+    required int moves,
+    required int score,
+  }) {
+    expect(
+      _savedProgress,
+      ProgressMother.levels({
+        level: ProgressMother.attempt(moves: moves, score: score),
+      }),
+    );
+  }
+
+  /// The device keeps no completed level.
+  void thenNoLevelIsSaved() {
+    expect(_savedProgress, isNot(isA<LevelsProgress>()));
   }
 
   /// Since the `when…`, the screen previewed only the move on [cell]: the
@@ -555,6 +641,27 @@ final class GameCubitTestApi {
                     : GetProgressUseCase(progress, profiles),
               ),
               saveProgress: _guarded(saveProgress),
+            )
+          : null,
+      level: _playedByLevels
+          ? LevelProgressUseCases(
+              resultOf: (won) => LevelCompletedResult(
+                _key.game,
+                levelId: level,
+                moves: won.board.contents.length,
+                score: won.score,
+                model: _bestAttempt,
+              ),
+              saveProgress: _guarded(
+                _levelIsUnsaved
+                    ? _Throwing(const PersistenceException())
+                    : SaveProgressUseCase(
+                        progress,
+                        profiles,
+                        _clock,
+                        FakeUnitOfWork(),
+                      ),
+              ),
             )
           : null,
     );

@@ -45,6 +45,9 @@ final class HexaSortScreenDriver {
 
   final List<Map<String, Object?>> _downloadedLater = [];
 
+  /// The app the player opened, with its device (the database in memory).
+  GetIt? _app;
+
   /// The boards drawn while the player watched (RN-HS-45).
   final List<Board<HexCoord, ColorStack>> _drawn = [];
 
@@ -68,7 +71,9 @@ final class HexaSortScreenDriver {
   /// the level selection does (HS-01).
   Future<void> whenThePlayerOpensTheLevel(String levelId) async {
     final levels = await _tester.runAsync(_shippedLevels);
-    final getIt = await _tester.runAsync(() => _appDependencies(levels!));
+    final getIt = _app = await _tester.runAsync(
+      () => _appDependencies(levels!),
+    );
     levels!.download([
       for (final json in _downloadedLater) const LevelMapper().fromJson(json),
     ]);
@@ -194,6 +199,51 @@ final class HexaSortScreenDriver {
     );
     expect(find.byKey(SortKeys.tray), findsNothing);
   }
+
+  /// The level selection shows [levelId] completed, and the level after it
+  /// in [order], [next], available (RN-COM-73, RN-HS-70): the device kept
+  /// the won level with the moves and the score on screen (RN-HS-71).
+  Future<void> thenTheLevelSelectionShowsItCompletedAndOpens(
+    String levelId, {
+    required String next,
+  }) async {
+    final app = _app ?? fail('The app did not start');
+    const game = GameKey(HexaSortModule.id, defaultTopology);
+    final (progress, levels) = (await _tester.runAsync(
+      () async => (
+        await app<IProgressRepository>().load(ProfileId.guest, game),
+        await LoadLevelsUseCase(
+          app<ILevelRepository>(),
+          app<IProgressRepository>(),
+          app<IProfileRepository>(),
+        ).execute(game),
+      ),
+    ))!;
+    expect(
+      progress,
+      isA<LevelsProgress>().having(
+        (saved) => saved.levels[levelId],
+        levelId,
+        isA<LevelAttempt>()
+            .having((attempt) => '${attempt.moves}', 'moves', _movesOnScreen)
+            .having((attempt) => '${attempt.score}', 'score', _scoreOnScreen),
+      ),
+    );
+    final statuses = switch (levels) {
+      Right(value: final summaries) => {
+        for (final summary in summaries) summary.level.id: summary.status,
+      },
+      Left(value: final failure) => fail('The levels were not read: $failure'),
+    };
+    expect(statuses[levelId], LevelStatus.completed);
+    expect(statuses[next], LevelStatus.available);
+  }
+
+  String? get _movesOnScreen =>
+      _tester.widget<Text>(find.byKey(GamePageKeys.moves)).data;
+
+  String? get _scoreOnScreen =>
+      _tester.widget<Text>(find.byKey(GamePageKeys.score)).data;
 
   /// The screen says that the game is over, in place of the tray (HS-05,
   /// D-141).

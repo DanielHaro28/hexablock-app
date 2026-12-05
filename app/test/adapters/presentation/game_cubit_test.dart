@@ -869,4 +869,113 @@ void main() {
       },
     );
   });
+
+  group('RN-COM-73', () {
+    test('should_save_the_level_as_completed_with_its_attempt_when_the_player_'
+        'wins_it', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenEveryMoveWins()
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen
+        ..thenTheGameIsWon()
+        ..thenTheLevelIsSavedAsCompleted(moves: 1, score: 40)
+        ..thenNoFailureIsShown();
+    });
+
+    test('should_keep_the_best_attempt_when_the_level_was_completed_better_'
+        'before', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheLevelWasCompletedBefore(moves: 1, score: 90)
+          .givenEveryMoveWins()
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen.thenTheLevelIsStillCompletedWith(moves: 1, score: 90);
+    });
+
+    test('should_save_no_level_when_the_game_is_lost', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenAGameOf(1)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen
+        ..thenTheGameIsOver()
+        ..thenNoLevelIsSaved();
+    });
+
+    test('should_save_no_level_when_the_turn_does_not_end_the_game', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen
+        ..thenTheGameGoesOn()
+        ..thenNoLevelIsSaved();
+    });
+
+    test(
+      'should_save_no_level_when_the_game_is_not_played_by_levels',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenEveryMoveWins()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert
+        screen
+          ..thenTheGameIsWon()
+          ..thenNoLevelIsSaved();
+      },
+    );
+  });
+
+  group('RNF-35 (level)', () {
+    test(
+      'should_show_the_failure_and_keep_the_victory_when_the_level_cannot_be_'
+      'saved',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheLevelCannotBeSaved()
+            .givenEveryMoveWins()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert
+        screen
+          ..thenTheGameIsWon()
+          ..thenTheFailureShownIs(const PersistenceFailure())
+          ..thenNoLevelIsSaved();
+      },
+    );
+  });
 }

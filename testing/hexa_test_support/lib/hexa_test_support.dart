@@ -4,6 +4,7 @@
 /// The Testing APIs (`src/api/`) let a test say only what happens, with
 /// `given…`, `when…` and `then…`: `GameEngineTestApi` for the engine and
 /// its rules, `GameUseCasesTestApi` for the game use cases,
+/// `GuestModeTestApi` for playing and keeping progress without a session,
 /// `LevelsTestApi` for the level selection, `LevelDownloadTestApi` for
 /// downloading new levels, `ProgressTestApi` for reading and saving the progress,
 /// `UnitOfWorkTestApi` for a unit whose work returns an `Either`,
@@ -40,6 +41,7 @@ export 'src/api/account_test_api.dart';
 export 'src/api/aspects_test_api.dart';
 export 'src/api/game_engine_test_api.dart';
 export 'src/api/game_use_cases_test_api.dart';
+export 'src/api/guest_mode_test_api.dart';
 export 'src/api/level_download_test_api.dart';
 export 'src/api/levels_test_api.dart';
 export 'src/api/progress_test_api.dart';

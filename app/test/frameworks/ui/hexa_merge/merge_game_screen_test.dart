@@ -196,6 +196,64 @@ void main() {
     );
   });
 
+  group('RN-HM-51', () {
+    testWidgets(
+      'should_offer_to_keep_playing_or_a_new_game_when_the_player_wins',
+      (tester) async {
+        // Arrange: two 1024 against the east border
+        final screen = HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.aboutToWin());
+
+        // Act
+        await screen.whenThePlayerSwipes(degrees: 0);
+
+        // Assert (RN-HM-50)
+        screen
+          ..thenTheVictoryIsShown()
+          ..thenThePlayerCanKeepPlayingOrStartANewGame();
+      },
+    );
+
+    testWidgets('should_go_on_with_the_2048_when_the_player_keeps_playing', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = await HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.aboutToWin())
+          .givenThePlayerSwiped(degrees: 0);
+
+      // Act
+      await screen.whenThePlayerTapsKeepPlaying();
+
+      // Assert: the score stays (RN-HM-51)
+      screen
+        ..thenNoVictoryIsShown()
+        ..thenTheCellShows(const HexCoord(2, 0), 2048)
+        ..thenTheScoreReads('2048');
+    });
+  });
+
+  group('RN-HM-70', () {
+    testWidgets(
+      'should_keep_the_score_as_the_record_when_the_player_starts_a_new_game',
+      (tester) async {
+        // Arrange: the winning slide scored 2048
+        final screen = await HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.aboutToWin())
+            .givenThePlayerSwiped(degrees: 0);
+
+        // Act
+        await screen.whenThePlayerTapsNewGame();
+
+        // Assert: a new game, with the record beside its score
+        screen
+          ..thenNoVictoryIsShown()
+          ..thenTheScoreReads('0')
+          ..thenTheRecordReads('2048');
+      },
+    );
+  });
+
   group('RN-HM-20', () {
     testWidgets('should_show_one_new_tile_when_the_swipe_is_valid', (
       tester,

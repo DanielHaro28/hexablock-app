@@ -114,12 +114,14 @@ Future<void> registerDependencies(
   final ILevelRepository appLevels =
       levels ??
       DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
+  final seeds = newSeed ?? _secureSeed;
   final wiring = GameWiring(
     progress: progress,
     profiles: profiles,
     clock: appClock,
     unitOfWork: unitOfWork,
     chain: chain,
+    newSeed: seeds,
   );
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord));
@@ -182,7 +184,7 @@ Future<void> registerDependencies(
         ..add(HexaSortModule(sortConfig, appLevels, wiring))
         ..add(HexaMergeModule(mergeConfig, wiring)),
     )
-    ..registerSingleton<SeedSource>(newSeed ?? _secureSeed)
+    ..registerSingleton<SeedSource>(seeds)
     ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));
 }
 

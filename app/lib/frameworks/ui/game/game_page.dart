@@ -17,6 +17,7 @@ import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
 import '../components/hexa_icon.dart';
+import '../components/hexa_pill_button.dart';
 import '../components/hexa_round_icon_button.dart';
 import 'game_page_keys.dart';
 import 'move_animation.dart';
@@ -55,6 +56,10 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// (HS-03, D-190). A variant that drags pieces and animates its moves
 /// would also have to stop the drags meanwhile.
 ///
+/// When the player wins, a notice takes the place of the tray and offers to
+/// keep playing, if the victory allows it, or a new game (RN-HM-51); the
+/// victory screen of the design comes with PRG-01.
+///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
 /// PRG-02.
@@ -67,8 +72,8 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// goals of a level.
 ///
 /// If the game did not start because the chosen level is no longer there,
-/// it says so (D-167); going back to the level list comes with the level
-/// selection screen.
+/// it says so and offers to go back to the level selection, which opened it
+/// (D-167, D-197).
 ///
 /// The markers are the score and, for a variant that keeps one
 /// ([showsRecord]), the saved record beside it (RN-HL-70, page 26 of the
@@ -154,10 +159,8 @@ final class GamePage<
               >(
                 builder: (context, screen) => switch (screen) {
                   GameLoading() => _Message(texts.gameLoading),
-                  GameNotStarted(failure: _levelNotFound) => _Message(
-                    texts.levelNotAvailable,
-                    key: GamePageKeys.notStarted,
-                  ),
+                  GameNotStarted(failure: _levelNotFound) =>
+                    const _LevelNotAvailable(key: GamePageKeys.notStarted),
                   GameNotStarted() => _Message(
                     texts.gameNotStarted,
                     key: GamePageKeys.notStarted,
@@ -221,7 +224,13 @@ final class GamePage<
                             ),
                           ),
                         ),
-                        if (phase is GameOverPhase) ...[
+                        if (phase case VictoryPhase(:final canContinue)) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          _VictoryNotice<C, TCell, TMove, TState>(
+                            canContinue: canContinue,
+                            key: GamePageKeys.victory,
+                          ),
+                        ] else if (phase is GameOverPhase) ...[
                           const SizedBox(height: HexaSpacing.s16),
                           _GameOverNotice(
                             texts.gameOverTitle,
@@ -234,7 +243,10 @@ final class GamePage<
                             child: _Panel(child: trayOf(context, state)),
                           ),
                         ],
-                        if (canUndo != null) ...[
+                        // The victory notice offers the choice first; undo
+                        // comes back when the player keeps playing
+                        // (RN-HM-83).
+                        if (canUndo != null && phase is! VictoryPhase) ...[
                           const SizedBox(height: HexaSpacing.s16),
                           // Merge undoes one turn and then disables it;
                           // a variant that cannot undo shows no button
@@ -412,6 +424,88 @@ final class _GameOverNotice extends StatelessWidget {
       child: Center(child: Text(title, style: HexaTypography.subtitle)),
     ),
   );
+}
+
+/// Says that the player won, as soon as they do (a live region), and lets
+/// them keep playing if the victory allows it (RN-COM-31, RN-HM-51) or
+/// start a new game, if the screen offers one. It takes the place of the
+/// tray, like the game over notice.
+final class _VictoryNotice<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+>
+    extends StatelessWidget {
+  const _VictoryNotice({required this.canContinue, super.key});
+
+  final bool canContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final cubit = context.read<GameCubit<C, TCell, TMove, TState>>();
+    return Semantics(
+      liveRegion: true,
+      child: _Panel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Text(texts.victoryTitle, style: HexaTypography.subtitle),
+            ),
+            if (canContinue) ...[
+              const SizedBox(height: HexaSpacing.s12),
+              HexaPillButton(
+                text: texts.keepPlayingAction,
+                onPressed: cubit.continuePlaying,
+                key: GamePageKeys.keepPlaying,
+              ),
+            ],
+            if (cubit.offersNewGame) ...[
+              const SizedBox(height: HexaSpacing.s12),
+              HexaPillButton(
+                text: texts.newGameAction,
+                variant: HexaPillVariant.secondary,
+                onPressed: cubit.newGame,
+                key: GamePageKeys.newGame,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The chosen level is no longer there: the button goes back to the level
+/// selection, under this screen in the stack (D-197). It does what
+/// `AppNavigator.back` does: a variant's module gets no navigator.
+final class _LevelNotAvailable extends StatelessWidget {
+  const _LevelNotAvailable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            texts.levelNotAvailable,
+            textAlign: TextAlign.center,
+            style: HexaTypography.body,
+          ),
+          const SizedBox(height: HexaSpacing.s24),
+          HexaPillButton(
+            key: GamePageKeys.backToLevels,
+            text: texts.levelsBack,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 final class _Message extends StatelessWidget {

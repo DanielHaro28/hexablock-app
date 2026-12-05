@@ -1814,6 +1814,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió Blueberries para la música, en lugar de la pista CC0 que propuso la IA, y la mantuvo con crédito al saber que el buscador la da como CC BY 3.0; la licencia falta confirmarla en la página. Eligió los paquetes de Kenney para los efectos, no quiso todavía publicar las elecciones en el Issue y aprobó el plan con las recomendaciones de la IA (D-192 y D-199). ⚠️ completar: falta la revisión humana de las pruebas (D-59) y probar los interruptores en un celular |
 | Lecciones | (1) OpenGameArt e itch.io bloquean la lectura automática, así que las licencias de la música quedaron sin comprobar y se dijo. (2) La pista que le gustó al usuario no era CC0: hay que mirar la licencia de cada archivo, no la del sitio. (3) El revisor de arquitectura encontró dos errores que las pruebas en verde no veían (colores fuera de los tokens y un cambio perdido al apagar los dos sonidos a la vez); después se agregó la prueba que lo reproduce |
 
+### IA-191 · Revisión de #225: integrar `main` y aplicar los cambios pedidos (NAV-02, subtarea 1/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: "revisa los cambios requeridos"; "Sí, aplica todo"; "Sí, publícalo"; `/ai-usage` |
+| Resultado | Issue #25. Revisión de las dos reseñas del PR contra el código antes de tocarlo. *Merge* de `main` (sin *rebase*, D-137) con cuatro conflictos resueltos dejando los dos lados. **Código:** `SettingsCubit` corre la carga y los cambios en una sola cola que un error no atasca, y cada interruptor decide su valor cuando le toca el turno (`toggleSoundEffects`, `toggleMusic`). **Pruebas:** carga tardía, doble toque, cola tras un error, ubicación y limpieza del aviso de fallo, `musicOn` apagado y datos guardados antes de NAV-02. **Documentos:** D-192 y D-199 pasaron a las decisiones del equipo; D-199 pone el sonido de Merge en la segunda parte y anota el origen y la licencia de los audios. Respuesta publicada en el PR y nueva revisión pedida |
+| Modificaciones del equipo | @DanielHaro28 y @DavidCR20 pidieron los cambios en sus reseñas, hechas con IA según dicen. @dicpc aceptó la recomendación de aplicar los obligatorios y los menores y de que Merge suene en la segunda parte, y autorizó publicar la respuesta. No se agregó la lista de subtareas al Issue. ⚠️ completar: falta la revisión humana de las pruebas (D-59) y probar los interruptores en un celular |
+| Lecciones | (1) La cola que Claude hizo para los cambios no cubría la carga ni dos toques sobre el mismo interruptor: lo vieron las reseñas. (2) Claude agregó las decisiones al final de `DECISIONES.md`, que cae en la sección del profesor, y el chequeo de IDs no lo detecta. (3) La prueba de la carga tardía se comprobó quitando el arreglo para ver que fallaba |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1940,6 +1951,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA escribió en `release.yml` (TEC-04) una verificación de la firma con `keytool -printcert -jarfile`, que responde «Not a signed jar file» a un APK firmado sin v1: ningún release habría pasado (IA-181) | Build de release local antes de subir el primer tag | `apksigner verify --print-certs` de las *build-tools* |
 | Al apagar los efectos y la música casi a la vez, un cambio se perdía: cada uno leía y escribía todos los ajustes (IA-168) | El revisor `architecture-reviewer` | `SettingsCubit` hace los cambios uno tras otro; prueba que apaga los dos sin esperar |
 | La IA escribió colores con opacidad en el widget cuando ya había tokens del tema para eso, y uno no coincidía con el del sistema (IA-168) | El revisor `architecture-reviewer` | Se usan `track`, `cellEmpty` y `tileStroke` |
+| La IA puso las decisiones nuevas al final de `DECISIONES.md`, dentro de las respuestas del profesor (IA-168) | Las reseñas del PR | Pasaron a las decisiones del equipo (IA-191) |
+| La cola de cambios de los ajustes dejaba fuera la carga, así que una respuesta tardía podía pisar un cambio, y dos toques rápidos en un interruptor pedían lo mismo (IA-168) | Las reseñas del PR | La carga y los cambios van en una sola cola y el valor se decide al ejecutar; pruebas nuevas (IA-191) |
 
 ### 4.3 Reflexión del equipo
 

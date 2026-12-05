@@ -102,8 +102,8 @@ jobs:
       - name: The APK is signed, and not with the debug key
         run: |
           apk=app/build/app/outputs/flutter-apk/app-release.apk
-          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
-          cert=$("$build_tools/apksigner" verify --print-certs "$apk")
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          cert=$("$apksigner" verify --print-certs "$apk")
           printf '%s\n' "$cert" | grep -E 'certificate (DN|SHA-256 digest):'
           if printf '%s' "$cert" | grep -q 'CN=Android Debug'; then
             echo "::error::The release APK is signed with the debug key"

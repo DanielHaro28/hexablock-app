@@ -12,6 +12,7 @@ import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
+import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -173,9 +174,22 @@ final class HomeScreenDriver {
     expect(find.byKey(GamePageKeys.board), findsOneWidget);
   }
 
+  /// A new game of Hexa Merge is on the display: its board, under the
+  /// score and the record of the game (RN-HM-70), not a temporary screen.
+  void thenANewHexaMergeGameIsShown() {
+    expect(find.byKey(GamePageKeys.board), findsOneWidget);
+    expect(find.byKey(GamePageKeys.record), findsOneWidget);
+  }
+
   /// A temporary screen titled [title] is on the display.
   void thenATemporaryScreenIsTitled(String title) {
     expect(find.byKey(ComponentKeys.topBarTitle), findsOneWidget);
+    expect(_text(ComponentKeys.topBarTitle), title);
+  }
+
+  /// The level selection titled [title] is on the display (HS-01).
+  void thenTheLevelSelectionIsTitled(String title) {
+    expect(find.byKey(LevelSelectKeys.path), findsOneWidget);
     expect(_text(ComponentKeys.topBarTitle), title);
   }
 
@@ -235,6 +249,16 @@ final class HomeScreenDriver {
   /// Only one screen of Hexa Lines was opened.
   void thenOnlyOneGameWasOpened() {
     expect(find.byKey(GamePageKeys.board, skipOffstage: false), findsOneWidget);
+  }
+
+  /// The active profile on the device is the local guest (RN-COM-81).
+  Future<void> thenTheActiveProfileIsGuest() async {
+    final getIt = _getIt ?? fail('The app was never opened');
+    final profile =
+        await _tester.runAsync(() => getIt<IProfileRepository>().active()) ??
+        fail('No active profile');
+    expect(profile.isGuest, isTrue);
+    expect(profile.id, ProfileId.guest);
   }
 
   List<String> get _games => const [_lines, _fit, _sort, _merge];

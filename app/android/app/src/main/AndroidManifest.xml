@@ -1,12 +1,16 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app downloads new levels from the API (LVL-01); HTTPS only,
+         so no usesCleartextTraffic (SEC-MOB-03). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="hexablock_app"
+        android:label="HexaBlock"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
+            android:screenOrientation="portrait"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"

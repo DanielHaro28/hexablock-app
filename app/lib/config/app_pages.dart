@@ -4,11 +4,13 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../adapters/presentation/home/home_cubit.dart';
+import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/navigation/app_route.dart';
 import '../frameworks/ui/screens/home/home_game.dart';
 import '../frameworks/ui/screens/home/home_screen.dart';
+import '../frameworks/ui/screens/levels/level_select_screen.dart';
 import '../frameworks/ui/screens/placeholder/placeholder_screen.dart';
 import '../frameworks/ui/screens/settings/settings_screen.dart';
 import 'app_version.dart';
@@ -19,8 +21,8 @@ import 'registries.dart';
 /// Builds the screen of each [route] (D-149): one exhaustive `switch`, so a
 /// new route that is not built here does not compile.
 ///
-/// Until their stories arrive, the level selection (HF-01, HS-01) and a game
-/// whose module is not registered (HM-01) open a [PlaceholderScreen].
+/// Until their stories arrive, the level selection of Hexa Fit (HF-01) and
+/// a game whose module is not registered open a [PlaceholderScreen].
 Widget pageFor(GetIt getIt, AppRoute route) {
   final navigator = getIt<AppNavigator>();
   return switch (route) {
@@ -38,10 +40,30 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       )..load(),
       child: HomeScreen(games: gameCatalog, navigator: navigator),
     ),
-    GameRoute(:final gameId) when getIt<VariantRegistry>().contains(gameId) =>
-      openGame(getIt, gameId),
+    GameRoute(:final gameId, :final levelId)
+        when getIt<VariantRegistry>().contains(gameId) =>
+      openGame(getIt, gameId, levelId: levelId),
+    LevelSelectRoute(:final gameId)
+        when getIt<VariantRegistry>().contains(gameId) =>
+      BlocProvider(
+        create: (_) => LevelSelectCubit(
+          game: GameKey(gameId, defaultTopology),
+          loadLevels: getIt<AspectChain>().wrap(
+            LoadLevelsUseCase(
+              getIt<ILevelRepository>(),
+              getIt<IProgressRepository>(),
+              getIt<IProfileRepository>(),
+            ),
+            name: 'LoadLevels',
+          ),
+        )..load(),
+        child: LevelSelectScreen(
+          game: _catalogEntry(gameId),
+          navigator: navigator,
+        ),
+      ),
     GameRoute(:final gameId) || LevelSelectRoute(:final gameId) => _Placeholder(
-      titleOf: _catalogTitle(gameId),
+      titleOf: _catalogEntry(gameId).titleOf,
       navigator: navigator,
     ),
     // Its presenter lives above the app (`main`), since the language it
@@ -55,8 +77,8 @@ Widget pageFor(GetIt getIt, AppRoute route) {
   };
 }
 
-GameText _catalogTitle(String gameId) =>
-    gameCatalog.firstWhere((game) => game.gameId == gameId).titleOf;
+HomeGame _catalogEntry(String gameId) =>
+    gameCatalog.firstWhere((game) => game.gameId == gameId);
 
 /// A [PlaceholderScreen] with its localized title.
 final class _Placeholder extends StatelessWidget {

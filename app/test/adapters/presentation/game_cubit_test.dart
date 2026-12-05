@@ -389,6 +389,340 @@ void main() {
     });
   });
 
+  group('RN-COM-60', () {
+    test('should_show_no_undo_button_when_the_game_cannot_undo', () async {
+      // Arrange: like Hexa Lines (D-33)
+      final game = GameCubitTestApi();
+
+      // Act
+      await game.whenTheGameStarts();
+
+      // Assert
+      game.thenThereIsNoUndoButton();
+    });
+
+    test('should_enable_undo_when_the_player_played_a_move', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheGameCanUndoOneTurn()
+          .givenTheGameStarted();
+
+      // Act
+      await game.whenThePlayerPlays(1);
+
+      // Assert
+      game.thenUndoIsAvailable();
+    });
+
+    test(
+      'should_show_the_board_before_the_move_when_the_player_undoes',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1);
+
+        // Act
+        await game.whenThePlayerUndoes();
+
+        // Assert
+        game.thenNoCellIsTaken();
+      },
+    );
+  });
+
+  group('RN-HM-81', () {
+    test('should_disable_undo_when_the_game_has_just_started', () async {
+      // Arrange
+      final game = GameCubitTestApi().givenTheGameCanUndoOneTurn();
+
+      // Act
+      await game.whenTheGameStarts();
+
+      // Assert
+      game.thenUndoIsDisabled();
+    });
+
+    test('should_disable_undo_when_the_last_move_was_just_undone', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheGameCanUndoOneTurn()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(1);
+
+      // Act
+      await game.whenThePlayerUndoes();
+
+      // Assert
+      game.thenUndoIsDisabled();
+    });
+
+    test(
+      'should_show_the_failure_when_the_player_undoes_with_nothing_to_undo',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1)
+            .givenThePlayerUndid();
+
+        // Act
+        await game.whenThePlayerUndoes();
+
+        // Assert: the game stays as it is (RNF-35)
+        game
+          ..thenTheFailureShownIs(
+            const RuleFailure(UndoMoveUseCase.nothingToUndo),
+          )
+          ..thenNoCellIsTaken();
+      },
+    );
+    test(
+      'should_undo_once_and_show_no_failure_when_undo_is_tapped_twice',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1);
+
+        // Act
+        await game.whenThePlayerUndoesTwiceInARow();
+
+        // Assert: the second tap is ignored, not answered with a failure
+        game
+          ..thenNoCellIsTaken()
+          ..thenNoFailureIsShown()
+          ..thenUndoIsDisabled();
+      },
+    );
+  });
+
+  group('RN-HM-51', () {
+    test(
+      'should_go_on_once_and_show_no_failure_when_keep_playing_is_tapped_twice',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerKeepsPlayingTwiceInARow();
+
+        // Assert
+        game
+          ..thenTheGameGoesOn()
+          ..thenNoFailureIsShown();
+      },
+    );
+
+    test(
+      'should_play_again_when_the_player_keeps_playing_after_the_victory',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerKeepsPlaying();
+
+        // Assert
+        game.thenTheGameGoesOn();
+      },
+    );
+
+    test(
+      'should_show_a_new_game_when_the_player_asks_for_one_after_the_victory',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerStartsANewGame();
+
+        // Assert
+        game.thenTheNewGameIsShown();
+      },
+    );
+
+    test(
+      'should_show_the_failure_when_the_player_keeps_playing_without_a_victory',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi().givenTheGameStarted();
+
+        // Act
+        await game.whenThePlayerKeepsPlaying();
+
+        // Assert
+        game.thenTheFailureShownIs(
+          const RuleFailure(ContinuePlayingUseCase.cannotContinue),
+        );
+      },
+    );
+  });
+
+  group('RN-HM-83', () {
+    test('should_disable_undo_when_the_victory_waits_for_the_choice', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheGameCanUndoOneTurn()
+          .givenEveryMoveWins(canKeepPlaying: true)
+          .givenTheGameStarted();
+
+      // Act: the winning move
+      await game.whenThePlayerPlays(0);
+
+      // Assert: the player chooses first
+      game.thenUndoIsDisabled();
+    });
+
+    test(
+      'should_let_the_player_undo_the_winning_move_when_they_keep_playing',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerKeepsPlaying();
+
+        // Assert (D-115)
+        game.thenUndoIsAvailable();
+      },
+    );
+  });
+
+  group('RN-HM-51 (new game)', () {
+    test('should_start_no_new_game_when_the_screen_offers_none', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheScreenOffersNoNewGame()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerStartsANewGame();
+
+      // Assert: the same game, with its move
+      game
+        ..thenNoNewGameWasStarted()
+        ..thenTheCellIsTaken(0);
+    });
+
+    test('should_start_only_one_new_game_when_the_player_taps_twice', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenEveryMoveWins(canKeepPlaying: true)
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerAsksForTwoNewGamesAtOnce();
+
+      // Assert
+      game
+        ..thenOnlyOneNewGameWasStarted()
+        ..thenTheNewGameIsShown();
+    });
+
+    test(
+      'should_show_the_new_game_when_a_move_of_the_old_one_answers_late',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenMovesAnswerLate()
+            .givenTheGameStarted()
+            .givenAMoveIsOnItsWay(1);
+
+        // Act
+        await game.whenThePlayerStartsANewGameBeforeTheMoveAnswers();
+
+        // Assert: the answer of the old game is not shown over the new one
+        game.thenTheNewGameIsShown();
+      },
+    );
+
+    test('should_stay_in_the_game_when_the_new_game_cannot_start', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenNewGamesCannotStart()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(1);
+
+      // Act
+      await game.whenThePlayerStartsANewGame();
+
+      // Assert (RNF-35)
+      game
+        ..thenTheFailureShownIs(const PersistenceFailure())
+        ..thenTheCellIsTaken(1);
+    });
+  });
+
+  group('RN-HM-70', () {
+    test(
+      'should_save_the_record_when_the_player_leaves_a_game_for_a_new_one',
+      () async {
+        // Arrange: the game goes on with 5 points
+        final game = GameCubitTestApi()
+            .givenEveryTurnScores(5)
+            .givenTheGameKeepsARecord()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await game.whenThePlayerStartsANewGame();
+
+        // Assert
+        game.thenTheSavedRecordIs(5);
+      },
+    );
+
+    test('should_save_the_record_when_a_new_game_follows_a_victory_that_lets_go_on', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenEveryTurnScores(5)
+          .givenEveryMoveWins(canKeepPlaying: true)
+          .givenTheGameKeepsARecord()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerStartsANewGame();
+
+      // Assert
+      game.thenTheSavedRecordIs(5);
+    });
+
+    test('should_keep_the_record_shown_when_the_new_game_starts', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenEveryTurnScores(5)
+          .givenTheGameKeepsARecord()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerStartsANewGame();
+
+      // Assert
+      game.thenTheRecordShownIs(5);
+    });
+  });
+
   group('RN-HL-70', () {
     test('should_show_the_saved_record_when_the_game_starts', () async {
       // Arrange

@@ -53,7 +53,7 @@ void main() {
       home.thenANewHexaLinesGameIsShown();
     });
 
-    testWidgets('should_open_a_temporary_game_when_hexa_merge_is_tapped', (
+    testWidgets('should_start_a_new_game_when_hexa_merge_is_tapped', (
       tester,
     ) async {
       // Arrange
@@ -63,21 +63,22 @@ void main() {
       await home.whenThePlayerTapsHexaMerge();
 
       // Assert
-      home.thenATemporaryScreenIsTitled('Hexa Merge');
+      home.thenANewHexaMergeGameIsShown();
     });
 
-    testWidgets('should_open_the_level_selection_when_hexa_fit_is_tapped', (
-      tester,
-    ) async {
-      // Arrange
-      final home = HomeScreenDriver(tester);
+    testWidgets(
+      'should_open_a_temporary_level_selection_when_hexa_fit_is_tapped',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester);
 
-      // Act
-      await home.whenThePlayerTapsHexaFit();
+        // Act
+        await home.whenThePlayerTapsHexaFit();
 
-      // Assert
-      home.thenATemporaryScreenIsTitled('Hexa Fit');
-    });
+        // Assert
+        home.thenATemporaryScreenIsTitled('Hexa Fit');
+      },
+    );
 
     testWidgets('should_open_the_level_selection_when_hexa_sort_is_tapped', (
       tester,
@@ -89,7 +90,7 @@ void main() {
       await home.whenThePlayerTapsHexaSort();
 
       // Assert
-      home.thenATemporaryScreenIsTitled('Hexa Sort');
+      home.thenTheLevelSelectionIsTitled('Hexa Sort');
     });
 
     testWidgets('should_open_the_settings_when_its_button_is_tapped', (
@@ -308,5 +309,27 @@ void main() {
       // Assert
       home.thenItAsked(['new hexa-lines']);
     });
+  });
+
+  group('RN-COM-81', () {
+    testWidgets(
+      'should_start_as_guest_with_all_four_games_available_when_not_signed_in',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester);
+
+        // Act
+        await home.whenTheAppOpens();
+
+        // Assert
+        await home.thenTheActiveProfileIsGuest();
+        home.thenTheHomeShows([
+          'Hexa Lines',
+          'Hexa Fit',
+          'Hexa Sort',
+          'Hexa Merge',
+        ]);
+      },
+    );
   });
 }

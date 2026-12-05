@@ -10,6 +10,9 @@ import 'fake_topology.dart';
 /// A new game is an empty board of [width] × 1 cells; a saved game comes
 /// back paused (D-111), so a test tells the two apart by the game it gets.
 ///
+/// With [undoLimit] its sessions can undo that many turns, like Merge (1,
+/// RN-HM-80); without it they cannot undo (D-33).
+///
 /// With [levels] it is played by levels, like Fit and Sort (D-125): the
 /// catalog maps each level id to its board width, a new game looks up
 /// `NewGameOptions.levelId` there and its state is a [FakeLevelState]; a
@@ -20,8 +23,12 @@ final class FakeVariantFamily
   /// A family whose games have [width] cells, or the width of their level
   /// in [levels], and are played with the rules that [rules] builds (by
   /// default, plain [FakeRules]).
-  FakeVariantFamily({this.width = 3, this.levels, FakeRules Function()? rules})
-    : _rules = rules ?? FakeRules.new;
+  FakeVariantFamily({
+    this.width = 3,
+    this.levels,
+    this.undoLimit,
+    FakeRules Function()? rules,
+  }) : _rules = rules ?? FakeRules.new;
 
   /// The number of cells of a new board when the game is not played by
   /// levels.
@@ -31,6 +38,9 @@ final class FakeVariantFamily
   /// game is not played by levels.
   final Map<String, int>? levels;
 
+  /// How many turns a session can undo, or `null` if it cannot undo.
+  final int? undoLimit;
+
   final FakeRules Function() _rules;
 
   @override
@@ -39,7 +49,7 @@ final class FakeVariantFamily
   @override
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> createSession(
     NewGameOptions options,
-  ) => GameSession(GameEngine(createRules(), _initialState(options)));
+  ) => _withUndo(GameEngine(createRules(), _initialState(options)));
 
   FakeState _initialState(NewGameOptions options) {
     final catalog = levels;
@@ -58,5 +68,12 @@ final class FakeVariantFamily
   @override
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> continueSession(
     SavedGame<FakeState> saved,
-  ) => GameSession(GameEngine.paused(createRules(), saved.state));
+  ) => _withUndo(GameEngine.paused(createRules(), saved.state));
+
+  GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _withUndo(
+    GameEngine<FakeCoord, FakeCell, FakeMove, FakeState> engine,
+  ) => switch (undoLimit) {
+    null => GameSession(engine),
+    final limit => GameSession(engine, undo: UndoHistory(engine, limit: limit)),
+  };
 }

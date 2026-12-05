@@ -38,26 +38,47 @@ final class AuthGatewayTestApi {
     return this;
   }
 
-  /// The API refuses with [status] and [problem] as its Problem Details.
+  /// The API accepts the credentials and answers 200 with [body] (an
+  /// `AuthResponse` by default).
+  AuthGatewayTestApi givenTheApiSignsTheAccountIn([
+    Map<String, Object?>? body,
+  ]) {
+    final answer = body ?? AuthResponseMother.of();
+    _token = answer['accessToken'];
+    _server.answersJson(200, answer);
+    return this;
+  }
+
+  /// The API refuses with [status] and [problem] as its Problem Details,
+  /// and [headers].
   AuthGatewayTestApi givenTheApiRefuses(
     int status,
-    Map<String, Object?> problem,
-  ) {
-    _server.answersJson(status, problem);
+    Map<String, Object?> problem, {
+    Map<String, List<String>> headers = const {},
+  }) {
+    _server.answersJson(status, problem, headers: headers);
     return this;
   }
 
   /// The player asks for [AccountMother.newAccount].
-  Future<void> whenThePlayerRegisters() async {
+  Future<void> whenThePlayerRegisters() =>
+      _when((gateway) => gateway.register(AccountMother.newAccount()));
+
+  /// The player signs in with [AccountMother.credentials].
+  Future<void> whenThePlayerSignsIn() =>
+      _when((gateway) => gateway.login(AccountMother.credentials()));
+
+  Future<void> _when(
+    Future<SignedIn> Function(HttpAuthGateway gateway) ask,
+  ) async {
     final client = DioApiClient(
       'https://api.hexablock.test',
       adapter: _server,
       sessions: InMemorySessionStore(),
     );
     addTearDown(client.close);
-    final gateway = HttpAuthGateway(client, FakeClock(startDate: now));
     try {
-      _answer = await gateway.register(AccountMother.newAccount());
+      _answer = await ask(HttpAuthGateway(client, FakeClock(startDate: now)));
     } on Object catch (error) {
       _error = error;
     }
@@ -96,6 +117,20 @@ final class AuthGatewayTestApi {
         (error) => error.fields,
         'fields',
         fields,
+      ),
+    );
+  }
+
+  /// The API asked to wait [wait] before trying again: a
+  /// [NetworkException] that says so, which the screen shows as too many
+  /// attempts (D-182, D-183).
+  void thenItAsksToWait(Duration wait) {
+    expect(
+      _error,
+      isA<NetworkException>().having(
+        (error) => error.retryAfter,
+        'retryAfter',
+        wait,
       ),
     );
   }

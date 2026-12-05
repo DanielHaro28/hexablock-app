@@ -154,6 +154,15 @@ Future<void> registerDependencies(
         retry: NetworkRetryPolicy.connectionOnly,
       ),
     )
+    // The screen of API-02 resolves it by its type (D-184: a timeout is not
+    // sent again).
+    ..registerSingleton<ICommandService<Credentials, Profile>>(
+      chain.wrap(
+        LoginUseCase(auth, sessionStore, profiles, appClock),
+        name: 'Login',
+        retry: NetworkRetryPolicy.connectionOnly,
+      ),
+    )
     ..registerSingleton(
       SettingsCubit(
         getSettings: chain.wrap(

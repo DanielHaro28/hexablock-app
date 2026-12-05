@@ -60,6 +60,104 @@ void main() {
     });
   });
 
+  group('RF-71', () {
+    test(
+      'should_post_to_the_login_endpoint_when_the_player_signs_in',
+      () async {
+        // Arrange
+        final api = AuthGatewayTestApi().givenTheApiSignsTheAccountIn();
+
+        // Act
+        await api.whenThePlayerSignsIn();
+
+        // Assert
+        api.thenTheRequestWentTo('/v1/auth/login');
+      },
+    );
+
+    test(
+      'should_send_the_email_and_the_password_when_the_player_signs_in',
+      () async {
+        // Arrange
+        final api = AuthGatewayTestApi().givenTheApiSignsTheAccountIn();
+
+        // Act
+        await api.whenThePlayerSignsIn();
+
+        // Assert
+        api.thenTheRequestCarried({
+          'email': AccountMother.email,
+          'password': AccountMother.password,
+        });
+      },
+    );
+
+    test('should_sign_in_as_the_subject_of_the_token_when_the_api_accepts_the_credentials', () async {
+      // Arrange
+      final api = AuthGatewayTestApi().givenTheApiSignsTheAccountIn();
+
+      // Act
+      await api.whenThePlayerSignsIn();
+
+      // Assert: the session ends 24 h after it started (D-44, D-174)
+      api.thenThePlayerIsSignedInAs(
+        SignedIn(
+          account: const ProfileId(AccountMother.id),
+          displayName: AccountMother.displayName,
+          session: SessionMother.of(accessToken: AuthResponseMother.token),
+        ),
+      );
+    });
+
+    test('should_not_trust_the_answer_when_the_login_answer_is_not_an_auth_response', () async {
+      // Arrange
+      final api = AuthGatewayTestApi().givenTheApiSignsTheAccountIn(
+        AuthResponseMother.of(expiresIn: 0),
+      );
+
+      // Act
+      await api.whenThePlayerSignsIn();
+
+      // Assert
+      api.thenTheAnswerIsNotUnderstood();
+    });
+  });
+
+  group('D-210', () {
+    test('should_fail_with_an_error_of_the_whole_form_when_the_credentials_are_wrong', () async {
+      // Arrange
+      final api = AuthGatewayTestApi().givenTheApiRefuses(
+        401,
+        ProblemJsonMother.invalidCredentials(),
+      );
+
+      // Act
+      await api.whenThePlayerSignsIn();
+
+      // Assert
+      api.thenTheFieldsThatFailedAre({'': 'invalid-credentials'});
+    });
+  });
+
+  group('D-183', () {
+    test('should_ask_to_wait_when_there_were_too_many_attempts', () async {
+      // Arrange
+      final api = AuthGatewayTestApi().givenTheApiRefuses(
+        429,
+        ProblemJsonMother.tooManyRequests(),
+        headers: {
+          'retry-after': ['30'],
+        },
+      );
+
+      // Act
+      await api.whenThePlayerSignsIn();
+
+      // Assert
+      api.thenItAsksToWait(const Duration(seconds: 30));
+    });
+  });
+
   group('RN-COM-109', () {
     test('should_throw_a_conflict_when_the_display_name_is_taken', () async {
       // Arrange

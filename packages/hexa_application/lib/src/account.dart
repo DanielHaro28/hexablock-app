@@ -38,6 +38,34 @@ final class NewAccount {
   String toString() => 'NewAccount(displayName: $displayName)';
 }
 
+/// What the player writes to sign in to an account (API-02, RF-71).
+///
+/// [toString] leaves out the email and the password, so neither reaches a
+/// log by mistake (SEC-WEB-06).
+final class Credentials {
+  /// The [email] of an account and its [password].
+  const Credentials({required this.email, required this.password});
+
+  /// The email the account signs in with.
+  final String email;
+
+  /// The password, as the player wrote it: never trimmed nor truncated
+  /// (D-52).
+  final String password;
+
+  @override
+  bool operator ==(Object other) =>
+      other is Credentials &&
+      other.email == email &&
+      other.password == password;
+
+  @override
+  int get hashCode => Object.hash(email, password);
+
+  @override
+  String toString() => 'Credentials(…)';
+}
+
 /// What the API answers when an account signs in: who it is and its
 /// session (ARQ-03 §4).
 final class SignedIn {

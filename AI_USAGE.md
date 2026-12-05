@@ -1825,6 +1825,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 eligió resolver los conflictos y mergear después de ver que faltaba la nueva revisión de la otra área |
 | Lecciones | La IA dijo que los PR se podían mergear porque la regla de `main` pide 0 aprobaciones; GitHub rechazó el merge de `#223`, que tenía cambios solicitados. Además, una unión sin conflictos dejó un campo repetido y un import a una clase renombrada, que detectó el análisis |
 
+### IA-184 · API-02: `LoginUseCase` y el inicio de sesión de `HttpAuthGateway` (#59) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | PR apilado sobre el de registro (#235), con `Refs #59`: la pantalla de inicio de sesión y su presentador siguen con @dicpc (D-78). En la capa 2: `Credentials` (su `toString` no muestra el correo ni la contraseña), `IAuthGateway.login` y `LoginUseCase`, que activa el perfil de la cuenta y guarda la sesión; si el perfil ya estaba en el dispositivo, conserva su fecha y toma el nombre visible de la API. `IProfileRepository.activate` deja escrito lo que ya hacía Drift (un perfil guardado conserva su tipo y su fecha), y `FakeProfileRepository` hace lo mismo. En la capa 3: `HttpAuthGateway.login` (`POST /v1/auth/login` con `ApiClient.postJson`). El *composition root* registra `ICommandService<Credentials, Profile>` con `NetworkRetryPolicy.connectionOnly` (D-184). Pruebas: 11 del caso de uso con `AccountTestApi` y 6 del *gateway* con `AuthGatewayTestApi` (D-210 y D-183 incluidos). ARQ-03 §3 y §4, trazabilidad de RF-71 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El doble de perfiles reemplazaba el perfil entero al activarlo, y Drift conserva su fecha: una prueba de «un perfil que ya estaba» habría pasado con el doble y no con el dispositivo. Se ajustó el doble al contrato y se escribió el contrato en el puerto. (2) El inicio de sesión no comprueba la contraseña antes de enviar, a diferencia del registro: la API responde igual a un correo desconocido y a una contraseña equivocada (SEC-API-02), y un aviso local de «contraseña corta» sería un mensaje distinto del único que pide D-210 |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

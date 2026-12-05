@@ -25,12 +25,18 @@ abstract final class AccountMother {
   static NewAccount newAccount({String password = password}) =>
       NewAccount(email: email, password: password, displayName: displayName);
 
+  /// What the player writes to sign in to the account of the tests;
+  /// another [password] if the test says so.
+  static Credentials credentials({String password = password}) =>
+      Credentials(email: email, password: password);
+
   /// A password of exactly [length] characters.
   static String passwordOf(int length) => 'a' * length;
 
-  /// What the API answers when the account is created: [id] named
-  /// [displayName], with the session of [SessionMother].
-  static SignedIn signedIn() => SignedIn(
+  /// What the API answers when the account is created or signs in: [id]
+  /// named [displayName] (another one if the test says so), with the
+  /// session of [SessionMother].
+  static SignedIn signedIn({String displayName = displayName}) => SignedIn(
     account: const ProfileId(id),
     displayName: displayName,
     session: SessionMother.of(),

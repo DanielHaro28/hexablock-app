@@ -119,7 +119,7 @@ Es la arquitectura de pruebas que el profesor presentó como la del curso (Clase
 | Motor y casos de uso | `GameUseCasesTestApi`, `LevelsTestApi`, `LevelDownloadTestApi`, `ProgressTestApi`, `UnitOfWorkTestApi`, `GameEngineTestApi`, `UndoTestApi`, `TimerTestApi`, `SessionTestApi`, `SettingsTestApi`, `AspectsTestApi` | `ProgressMother`, `ProfileMother`, `SettingsMother`, `LevelMother`, `BoardMother`, `ShapeMother`, `SnapshotMother` | `testing/hexa_test_support/lib/src/api/` y `mothers/`. Sigue sin depender de variantes ni de topologías |
 | Cada variante (dominio) | `HexaLinesTestApi`, `HexaSortTestApi` | `LinesStateMother`, `LinesPieceMother`, `ColorStackMother`, `SortLevelMother`, `SortStateMother` | La Testing API, en `packages/hexa_variants/test/support/`. Los Mothers, en `testing/hexa_variants_test_support/`, porque también los usa la app (D-177) |
 | Cada topología | — (sus operaciones usan la excepción) | `HexMother` | `packages/hexa_topologies/test/support/`, nunca en `hexa_test_support` (RNF-04). Si otro paquete lo necesita, pasa a `testing/` (D-177) |
-| La app | `ApiClientTestApi`, `SessionStoreTestApi`, `GameCubitTestApi`, `LevelSelectCubitTestApi`, `BundledLevelsTestApi`, `HexaLinesScreenDriver`, `BoardViewDriver`, `HexaBlockAppDriver`, los de los componentes (`RoundButtonDriver`, `TopBarDriver`, `MenuDriver`, `VariantCardDriver` y `PictureDriver`, sobre `ComponentDriver`), `HomeCubitTestApi`, `HomeScreenDriver`, `HomeViewDriver`, `PersistenceTestApi`, `DownloadedLevelsTestApi`, `DatabaseMigrationTestApi`, `PlatformTestApi`, `SettingsCubitTestApi`, `SettingsRepositoryTestApi`, `LevelValidatorTestApi`, `LevelDownloadWiringTestApi` | `LinesConfigJsonMother`, `LevelJsonMother`, y reusa los de arriba | `app/test/support/` |
+| La app | `ApiClientTestApi`, `SessionStoreTestApi`, `GameCubitTestApi`, `LevelSelectCubitTestApi`, `BundledLevelsTestApi`, `HexaLinesScreenDriver`, `BoardViewDriver`, `HexaBlockAppDriver`, los de los componentes (`RoundButtonDriver`, `TopBarDriver`, `MenuDriver`, `VariantCardDriver`, `PictureDriver`, `PillButtonDriver`, `StatChipDriver` y `LevelBubbleDriver`, sobre `ComponentDriver`), `HomeCubitTestApi`, `HomeScreenDriver`, `HomeViewDriver`, `LevelSelectScreenDriver`, `PersistenceTestApi`, `DownloadedLevelsTestApi`, `DatabaseMigrationTestApi`, `PlatformTestApi`, `SettingsCubitTestApi`, `SettingsRepositoryTestApi`, `LevelValidatorTestApi`, `LevelDownloadWiringTestApi` | `LinesConfigJsonMother`, `LevelJsonMother`, y reusa los de arriba | `app/test/support/` |
 
 Las pruebas de los propios dobles (`testing/hexa_test_support/test/`) no usan Testing API: lo que prueban son los dobles.
 
@@ -206,7 +206,7 @@ Cada ejemplo `E-*` de `docs/requirements/02-RN-*.md` tiene una prueba con su ID 
 
 El contrato (copia idéntica a la de la API, D-23, y `check_contracts.py`) y los niveles incluidos (`levelcheck.py`) los revisa `docs-check.yml`, que corre en el mismo PR. La prueba en Dart con el validador de niveles del dominio llega con su historia.
 
-`.github/workflows/release.yml` corre con un tag `v*` sobre un commit de `main`: arma el APK firmado y ofuscado (SEC-MOB-05, SEC-MOB-07) y lo publica en un GitHub Release.
+`.github/workflows/release.yml` corre con un tag `v*` sobre un commit de `main`: arma el APK firmado y ofuscado (SEC-MOB-05, SEC-MOB-07), comprueba la firma con `apksigner` (rechaza la clave de depuración) y lo publica en un GitHub Release.
 
 Costo: los repos son públicos, así que los *runners* estándar no gastan minutos (D-57).
 

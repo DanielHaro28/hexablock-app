@@ -67,7 +67,7 @@ Partida **sin fin**, estilo 2048. El jugador desliza el tablero en una de las di
 
 | ID | Regla | Fuente | Estado |
 |---|---|---|---|
-| RN-HM-50 | **Victoria:** aparece una ficha con valor **igual o mayor** a la ficha objetivo (**2048** por defecto, configurable) | Enunciado §1.4 | ✅ |
+| RN-HM-50 | **Victoria:** aparece una ficha con valor **igual o mayor** a la ficha objetivo (**2048** por defecto, configurable: una potencia de 2 mayor que 4, D-181) | Enunciado §1.4, D-181 | ✅ |
 | RN-HM-51 | Tras la victoria, el jugador elige **seguir jugando** o **nueva partida**. Si sigue, la partida continúa sin volver a anunciar la victoria y conserva su puntaje. Si deshace la jugada ganadora y vuelve a llegar a la ficha objetivo, la victoria se anuncia otra vez (RN-HM-83, D-115) | Enunciado §5.1 (P-06), D-115 | ✅ |
 | RN-HM-52 | **Derrota:** ninguna de las direcciones cambia el tablero | Enunciado §1.4 | ✅ |
 | RN-HM-53 | En la topología hexagonal, RN-HM-52 equivale a: **no hay celdas vacías y ninguna ficha tiene una vecina de igual valor** (todas las vecinas están en algún eje). Se puede usar como optimización | Consecuencia | ✅ |
@@ -107,6 +107,7 @@ Partida **sin fin**, estilo 2048. El jugador desliza el tablero en una de las di
 | Deslizar sin que nada se mueva ni se fusione | Movimiento inválido: sin ficha nueva, deshacer no cambia |
 | Aparece 4096 sin haber pasado por la victoria (objetivo 2048) | Imposible: los valores se duplican de a uno; la victoria se anunció al aparecer 2048 |
 | Tablero lleno pero con dos vecinas iguales | No es derrota: hay al menos un movimiento válido |
+| La jugada que llega a la ficha objetivo también deja el tablero sin deslizamientos | Victoria sin poder seguir: la victoria se evalúa antes que la derrota (RN-HM-43), la partida termina ganada, esa jugada no se deshace y la partida guardada se borra (D-180) |
 
 ## 13. Ejemplos (se convierten en pruebas)
 

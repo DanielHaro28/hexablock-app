@@ -170,56 +170,28 @@ void main() {
     });
   });
 
-  group('D-49', () {
-    test(
-      'should_mark_a_record_pending_at_revision_1_when_it_is_first_saved',
-      () async {
-        // Arrange
-        final persistence = PersistenceTestApi();
+  group('RN-COM-81', () {
+    test('should_not_mark_a_guest_record_pending_when_it_is_saved', () async {
+      // Arrange
+      final persistence = PersistenceTestApi();
 
-        // Act
-        await persistence.whenTheProgressIsSaved(
-          ProfileId.guest,
-          linesHex,
-          ProgressMother.record(score: 100),
-        );
+      // Act
+      await persistence.whenTheProgressIsSaved(
+        ProfileId.guest,
+        linesHex,
+        ProgressMother.record(score: 100),
+      );
 
-        // Assert
-        await persistence.thenTheRecordIsPendingAtRevision(
-          ProfileId.guest,
-          linesHex,
-          1,
-        );
-      },
-    );
+      // Assert
+      await persistence.thenTheRecordIsAtRevision(
+        ProfileId.guest,
+        linesHex,
+        1,
+        pending: false,
+      );
+    });
 
-    test(
-      'should_mark_the_record_pending_at_the_next_revision_when_saved_again',
-      () async {
-        // Arrange
-        final persistence = PersistenceTestApi().givenTheProgressWasSaved(
-          ProfileId.guest,
-          linesHex,
-          ProgressMother.record(score: 100),
-        );
-
-        // Act
-        await persistence.whenTheProgressIsSaved(
-          ProfileId.guest,
-          linesHex,
-          ProgressMother.record(score: 250, at: later),
-        );
-
-        // Assert
-        await persistence.thenTheRecordIsPendingAtRevision(
-          ProfileId.guest,
-          linesHex,
-          2,
-        );
-      },
-    );
-
-    test('should_store_the_new_record_when_a_record_is_saved_again', () async {
+    test('should_not_mark_a_guest_record_pending_when_it_is_updated', () async {
       // Arrange
       final persistence = PersistenceTestApi().givenTheProgressWasSaved(
         ProfileId.guest,
@@ -235,8 +207,173 @@ void main() {
       );
 
       // Assert
-      await persistence.thenTheStoredProgressIs(
+      await persistence.thenTheRecordIsAtRevision(
         ProfileId.guest,
+        linesHex,
+        2,
+        pending: false,
+      );
+    });
+
+    test('should_not_mark_guest_levels_pending_when_they_are_saved', () async {
+      // Arrange
+      final persistence = PersistenceTestApi();
+
+      // Act
+      await persistence.whenTheProgressIsSaved(
+        ProfileId.guest,
+        fitHex,
+        ProgressMother.levels({
+          'fit-hex-001': ProgressMother.attempt(stars: 3, timeMs: 28000),
+        }),
+      );
+
+      // Assert
+      await persistence.thenTheLevelIsAtRevision(
+        'fit-hex-001',
+        1,
+        pending: false,
+      );
+    });
+
+    test(
+      'should_not_mark_guest_levels_pending_when_they_are_updated',
+      () async {
+        // Arrange
+        final persistence = PersistenceTestApi().givenTheProgressWasSaved(
+          ProfileId.guest,
+          fitHex,
+          ProgressMother.levels({
+            'fit-hex-001': ProgressMother.attempt(moves: 4, stars: 2),
+          }),
+        );
+
+        // Act
+        await persistence.whenTheProgressIsSaved(
+          ProfileId.guest,
+          fitHex,
+          ProgressMother.levels({
+            'fit-hex-001': ProgressMother.attempt(stars: 3, at: later),
+          }),
+        );
+
+        // Assert
+        await persistence.thenTheLevelIsAtRevision(
+          'fit-hex-001',
+          2,
+          pending: false,
+        );
+      },
+    );
+  });
+
+  group('RN-COM-107', () {
+    test('should_mark_progress_pending_when_saved_for_an_account_after_guest_played', () async {
+      // Arrange
+      final persistence = PersistenceTestApi()
+          .givenTheProgressWasSaved(
+            ProfileId.guest,
+            linesHex,
+            ProgressMother.record(score: 100),
+          )
+          .givenTheActiveProfileIs(account);
+
+      // Act
+      await persistence.whenTheProgressIsSaved(
+        account.id,
+        linesHex,
+        ProgressMother.record(score: 100, at: later),
+      );
+
+      // Assert
+      await persistence.thenTheRecordIsAtRevision(
+        ProfileId.guest,
+        linesHex,
+        1,
+        pending: false,
+      );
+      await persistence.thenTheRecordIsAtRevision(
+        account.id,
+        linesHex,
+        1,
+        pending: true,
+      );
+    });
+  });
+
+  group('D-49', () {
+    test(
+      'should_mark_a_record_pending_at_revision_1_when_it_is_first_saved',
+      () async {
+        // Arrange
+        final persistence = PersistenceTestApi().givenTheActiveProfileIs(
+          account,
+        );
+
+        // Act
+        await persistence.whenTheProgressIsSaved(
+          account.id,
+          linesHex,
+          ProgressMother.record(score: 100),
+        );
+
+        // Assert
+        await persistence.thenTheRecordIsPendingAtRevision(
+          account.id,
+          linesHex,
+          1,
+        );
+      },
+    );
+
+    test(
+      'should_mark_the_record_pending_at_the_next_revision_when_saved_again',
+      () async {
+        // Arrange
+        final persistence = PersistenceTestApi()
+            .givenTheActiveProfileIs(account)
+            .givenTheProgressWasSaved(
+              account.id,
+              linesHex,
+              ProgressMother.record(score: 100),
+            );
+
+        // Act
+        await persistence.whenTheProgressIsSaved(
+          account.id,
+          linesHex,
+          ProgressMother.record(score: 250, at: later),
+        );
+
+        // Assert
+        await persistence.thenTheRecordIsPendingAtRevision(
+          account.id,
+          linesHex,
+          2,
+        );
+      },
+    );
+
+    test('should_store_the_new_record_when_a_record_is_saved_again', () async {
+      // Arrange
+      final persistence = PersistenceTestApi()
+          .givenTheActiveProfileIs(account)
+          .givenTheProgressWasSaved(
+            account.id,
+            linesHex,
+            ProgressMother.record(score: 100),
+          );
+
+      // Act
+      await persistence.whenTheProgressIsSaved(
+        account.id,
+        linesHex,
+        ProgressMother.record(score: 250, at: later),
+      );
+
+      // Assert
+      await persistence.thenTheStoredProgressIs(
+        account.id,
         linesHex,
         ProgressMother.record(score: 250, at: later),
       );
@@ -252,16 +389,17 @@ void main() {
           timeMs: 30000,
         );
         final persistence = PersistenceTestApi()
+            .givenTheActiveProfileIs(account)
             .givenTheProgressWasSaved(
-              ProfileId.guest,
+              account.id,
               fitHex,
               ProgressMother.levels({'fit-hex-001': firstAttempt}),
             )
-            .givenTheLevelWasSynced('fit-hex-001');
+            .givenTheLevelWasSynced('fit-hex-001', profile: account.id);
 
         // Act: level 1 stays identical, level 2 is new.
         await persistence.whenTheProgressIsSaved(
-          ProfileId.guest,
+          account.id,
           fitHex,
           ProgressMother.levels({
             'fit-hex-001': firstAttempt,
@@ -274,6 +412,7 @@ void main() {
           'fit-hex-001',
           1,
           pending: false,
+          profile: account.id,
         );
       },
     );
@@ -283,18 +422,19 @@ void main() {
       () async {
         // Arrange: level 1 was saved and sent.
         final persistence = PersistenceTestApi()
+            .givenTheActiveProfileIs(account)
             .givenTheProgressWasSaved(
-              ProfileId.guest,
+              account.id,
               fitHex,
               ProgressMother.levels({
                 'fit-hex-001': ProgressMother.attempt(moves: 4, stars: 2),
               }),
             )
-            .givenTheLevelWasSynced('fit-hex-001');
+            .givenTheLevelWasSynced('fit-hex-001', profile: account.id);
 
         // Act: a better attempt at level 1.
         await persistence.whenTheProgressIsSaved(
-          ProfileId.guest,
+          account.id,
           fitHex,
           ProgressMother.levels({
             'fit-hex-001': ProgressMother.attempt(stars: 3, at: later),
@@ -306,6 +446,7 @@ void main() {
           'fit-hex-001',
           2,
           pending: true,
+          profile: account.id,
         );
       },
     );
@@ -318,16 +459,17 @@ void main() {
         timeMs: 30000,
       );
       final persistence = PersistenceTestApi()
+          .givenTheActiveProfileIs(account)
           .givenTheProgressWasSaved(
-            ProfileId.guest,
+            account.id,
             fitHex,
             ProgressMother.levels({'fit-hex-001': firstAttempt}),
           )
-          .givenTheLevelWasSynced('fit-hex-001');
+          .givenTheLevelWasSynced('fit-hex-001', profile: account.id);
 
       // Act: level 2 is new.
       await persistence.whenTheProgressIsSaved(
-        ProfileId.guest,
+        account.id,
         fitHex,
         ProgressMother.levels({
           'fit-hex-001': firstAttempt,
@@ -340,6 +482,7 @@ void main() {
         'fit-hex-002',
         1,
         pending: true,
+        profile: account.id,
       );
     });
   });
@@ -352,8 +495,9 @@ void main() {
       () async {
         // Arrange: level 1 was saved and sent.
         final persistence = PersistenceTestApi()
+            .givenTheActiveProfileIs(account)
             .givenTheProgressWasSaved(
-              ProfileId.guest,
+              account.id,
               fitHex,
               ProgressMother.levels({
                 'fit-hex-001': ProgressMother.attempt(
@@ -363,11 +507,11 @@ void main() {
                 ),
               }),
             )
-            .givenTheLevelWasSynced('fit-hex-001');
+            .givenTheLevelWasSynced('fit-hex-001', profile: account.id);
 
         // Act: the same attempt at level 1, with another date.
         await persistence.whenTheProgressIsSaved(
-          ProfileId.guest,
+          account.id,
           fitHex,
           ProgressMother.levels({
             'fit-hex-001': ProgressMother.attempt(
@@ -384,6 +528,7 @@ void main() {
           'fit-hex-001',
           2,
           pending: true,
+          profile: account.id,
         );
       },
     );

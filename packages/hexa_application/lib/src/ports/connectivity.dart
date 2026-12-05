@@ -1,0 +1,18 @@
+/// Whether the device has a network (ARQ-03 §4, RN-COM-82, 86, API-08).
+///
+/// Playing never asks: the game works the same with or without network
+/// (RN-COM-82). Only the sync of the progress waits for it, to send the
+/// queue when the network comes back (RN-COM-86).
+///
+/// Having a network is not the same as reaching the API: a request can
+/// still fail, and then it is a `NetworkException` like any other (D-204).
+/// Its adapter is `ConnectivityAdapter`, in the platform of the app.
+abstract interface class IConnectivity {
+  /// Whether the device has a network now. Never throws: when the platform
+  /// cannot tell, it is `true`, and the request decides.
+  Future<bool> isOnline();
+
+  /// Each change of [isOnline], and nothing else: two values in a row are
+  /// never the same. It never fails.
+  Stream<bool> get changes;
+}

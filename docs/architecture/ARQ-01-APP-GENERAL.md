@@ -187,7 +187,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `ISessionStore` | Guardar y borrar el JWT | Almacenamiento seguro |
 | `ISettingsRepository` | Idioma, audio y figura de las celdas (D-25) | Preferencias |
 | `IClock` | Hora actual y tiempo activo | Reloj del sistema (en pruebas: reloj falso) |
-| `IConnectivity` | Saber si hay red | Plugin de conectividad |
+| `IConnectivity` | Saber si hay red | `connectivity_plus` (API-08) |
 | `ILogger` | Registro estructurado (lo usan los aspectos, no los casos de uso) | Logger de plataforma |
 
 **Aspectos** (decoradores en `hexa_application/aspects/`): envuelven cualquier caso de uso y solo dependen de puertos (`ILogger`, `IClock`, `ISessionStore`). Como envuelven el caso de uso **genérico**, aplican a las 4 variantes sin cambios (§3.5 del enunciado). Elegidos (D-40, D-41): registro, métricas, errores con reintentos y sesión, en ese orden de adentro hacia afuera; detalle en `ARQ-03-APP-DETALLE.md` §5.
@@ -208,7 +208,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | **Audio** | Fachada (`AudioFacade`, con `audioplayers`, D-150) que recibe un `SoundId`: no hay audio en los casos de uso. La pantalla toca el sonido de cada evento al animarlo, y el `EventSounds` de cada variante, entregado por su `VariantModule`, dice cuál es (D-166) |
 | **Persistencia** | Drift: tablas `profiles`, `level_results`, `records`, `downloaded_levels`, `level_sync_cursors` y `saved_games` (D-37, D-48, D-49; columnas en `ARQ-04-APP-DATOS.md`), y los repositorios que implementan sobre ellas los puertos de la capa 2: `DriftProfileRepository`, `DriftProgressRepository`, `DriftUnitOfWork` y después `DriftSavedGameRepository`, `DriftSyncOutbox` y `LevelRepository` (D-156, D-158) |
 | **Red** | dio con interceptores: token JWT, tiempo de espera, traducción de errores |
-| **Plataforma** | `flutter_secure_storage`, `shared_preferences`, conectividad, logger, y los repositorios sobre ellos (`SecureSessionStore`, el de preferencias) y `SystemClock` (D-156) |
+| **Plataforma** | `flutter_secure_storage`, `shared_preferences`, `connectivity_plus`, logger, y los repositorios sobre ellos (`SecureSessionStore`, el de preferencias), `ConnectivityAdapter` y `SystemClock` (D-156) |
 | **Composition root** | `main.dart` + `get_it`: crea las implementaciones, aplica los decoradores y registra variantes y topologías |
 
 ## 5. Configuración: variantes y topologías

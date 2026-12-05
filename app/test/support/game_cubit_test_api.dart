@@ -648,6 +648,8 @@ final class GameCubitTestApi {
               resultOf: (won) => LevelCompletedResult(
                 _key.game,
                 levelId: level,
+                // The fake game places one piece per move, so the pieces
+                // on the board are the moves made.
                 moves: won.board.contents.length,
                 score: won.score,
                 model: _bestAttempt,

@@ -906,6 +906,23 @@ void main() {
       screen.thenTheLevelIsStillCompletedWith(moves: 1, score: 90);
     });
 
+    test(
+      'should_save_no_level_when_the_victory_lets_the_player_keep_playing',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheGameIsPlayedByLevels()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert
+        screen.thenNoLevelIsSaved();
+      },
+    );
+
     test('should_save_no_level_when_the_game_is_lost', () async {
       // Arrange
       final screen = GameCubitTestApi()

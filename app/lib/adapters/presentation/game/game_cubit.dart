@@ -368,8 +368,12 @@ final class GameCubit<
     )) {
       await _keepRecord(session, state);
     }
+    // Only a victory that ends the game completes the level: one that lets
+    // the player go on (RN-COM-31) is not a level's, so a game never saves
+    // two attempts. A failure to save it shows over the record's, if both
+    // failed: the player sees one, and the next save tries again.
     if (result case Right(
-      value: AcceptedMove(:final state, outcome: Victory()),
+      value: AcceptedMove(:final state, outcome: Victory(canContinue: false)),
     )) {
       await _keepLevel(session, state);
     }

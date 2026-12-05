@@ -39,6 +39,8 @@ final class HexaSortModule implements VariantModule {
   /// keeps (D-219).
   static final _bestAttempt = sortBestAttempt<LevelAttempt>(
     moves: (attempt) => attempt.moves,
+    // Every attempt of Hexa Sort has a score (RN-HS-60); the field is
+    // optional only for variants that do not score.
     score: (attempt) => attempt.score ?? 0,
   );
 

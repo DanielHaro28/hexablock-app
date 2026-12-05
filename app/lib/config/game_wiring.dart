@@ -3,6 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 
 import '../adapters/presentation/game/game_cubit.dart';
 import '../adapters/repositories/memory_saved_game_repository.dart';
+import 'game_launcher.dart' show SeedSource;
 
 /// Builds the use case that starts the games of a variant over the
 /// [savedGames] of its presenter (see [GameWiring.cubitFor]).
@@ -18,7 +19,8 @@ typedef StartGameFor<
 /// What every variant module needs to build the presenter of its game
 /// (ARQ-03 §4, §6): the progress repository and the active profile for the
 /// records, the clock that dates them, the unit of work around each save
-/// (D-158) and the [AspectChain] that wraps every use case (ARQ-03 §5.3).
+/// (D-158), the [AspectChain] that wraps every use case (ARQ-03 §5.3) and
+/// the seed of each new game the player asks for (RN-COM-45).
 ///
 /// A module gives only what is its own (the configuration, the factory and
 /// the screen); the use cases of the game are wired here once for every
@@ -32,6 +34,7 @@ final class GameWiring {
     required this.clock,
     required this.unitOfWork,
     required this.chain,
+    required this.newSeed,
   });
 
   /// Where the records are kept (RN-HL-70, RN-HM-70).
@@ -49,6 +52,9 @@ final class GameWiring {
   /// Wraps every use case with the aspects of ARQ-03 §5.3.
   final AspectChain chain;
 
+  /// Draws the seed of a new game started from the game screen (RN-COM-45).
+  final SeedSource newSeed;
+
   /// The presenter of a game saved under [key] and started with [options]
   /// by the use case that [startGameFor] builds over the saved games of the
   /// presenter; it keeps the record of the game (a high score, D-142) only
@@ -59,6 +65,10 @@ final class GameWiring {
   /// played by levels builds its family from the levels it reads at each
   /// start (`LevelCatalogStartGame`, D-188). A variant whose screen shows
   /// no record (Hexa Sort, DIS-09) passes `keepsRecord: false`.
+  ///
+  /// With [offersNewGame], the screen offers a new game with a new seed
+  /// (RN-HM-51). A variant by levels also needs its level (D-125), so it
+  /// does not offer one this way.
   GameCubit<C, TCell, TMove, TState> cubitFor<
     C extends Coord,
     TCell extends Object,
@@ -69,6 +79,7 @@ final class GameWiring {
     SavedGameKey key,
     StartOptions options, {
     required bool keepsRecord,
+    bool offersNewGame = false,
   }) {
     // In memory until NAV-04 brings Drift saved_games + codec (D-136, D-156).
     final savedGames = MemorySavedGameRepository<TState>();
@@ -99,6 +110,13 @@ final class GameWiring {
         name: 'Undo',
         budget: AspectChain.frameBudget,
       ),
+      continuePlayingFor: (session) => chain.wrap(
+        ContinuePlayingUseCase(session, savedGames, key),
+        name: 'ContinuePlaying',
+      ),
+      newGameOptions: offersNewGame
+          ? () => StartNew(NewGameOptions(seed: newSeed()))
+          : null,
       record: keepsRecord
           ? RecordUseCases(
               game: key.game,

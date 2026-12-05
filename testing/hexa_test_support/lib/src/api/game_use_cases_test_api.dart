@@ -48,6 +48,7 @@ final class GameUseCasesTestApi {
   _start;
   Object? _error;
   Either<AppFailure, FakeState>? _undo;
+  Either<AppFailure, GamePhase>? _continued;
 
   /// The game is a row of [cells] empty cells (3 if no test says otherwise).
   GameUseCasesTestApi givenAGameOf(int cells) {
@@ -132,6 +133,15 @@ final class GameUseCasesTestApi {
     _result = await applyMove.execute(_moveOn(cell)).right;
   }
 
+  /// The player chooses to keep playing after the victory (RN-COM-31).
+  Future<void> whenThePlayerKeepsPlaying() async {
+    _continued = await ContinuePlayingUseCase(
+      _game,
+      _savedGames,
+      _key,
+    ).execute(());
+  }
+
   /// The player already undid the last turn.
   Future<GameUseCasesTestApi> givenThePlayerHasUndone() async {
     await whenThePlayerUndoes();
@@ -197,6 +207,25 @@ final class GameUseCasesTestApi {
       expect(value, _game.engine.state);
       expect(value.board.cell(_cellAt(cell)), isNull);
     }
+  }
+
+  /// The game is being played again after the victory.
+  void thenTheGameGoesOnAfterTheVictory() {
+    expect(_continued, const Right<AppFailure, GamePhase>(PlayingPhase()));
+    expect(_game.engine.phase, const PlayingPhase());
+  }
+
+  /// Keeping playing was refused: the game is not at a victory that lets
+  /// the player go on.
+  void thenThePlayerCannotKeepPlaying() {
+    expect(
+      _continued,
+      isA<Left<AppFailure, GamePhase>>().having(
+        (left) => left.value,
+        'failure',
+        const RuleFailure(ContinuePlayingUseCase.cannotContinue),
+      ),
+    );
   }
 
   /// The undo was refused because there was no turn to undo, and the game
@@ -302,6 +331,13 @@ final class GameUseCasesTestApi {
   void thenTheUndoAnsweredBeforeTheSave() {
     expect(_undo, isA<Right<AppFailure, FakeState>>());
     expect(_savedGames.savedAt(_key)?.state, isNot(_game.engine.state));
+  }
+
+  /// The game went on after the victory and its save is still waiting:
+  /// the answer did not wait for it (D-37).
+  void thenTheGameWentOnBeforeTheSave() {
+    expect(_continued, const Right<AppFailure, GamePhase>(PlayingPhase()));
+    expect(_savedGames.savedAt(_key), isNull);
   }
 
   /// There is no saved game left to continue.

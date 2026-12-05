@@ -5,19 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/sort_level_mapper.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 
 import 'fake_asset_bundle.dart';
 import 'level_json_mother.dart';
 import 'lines_config_json_mother.dart';
 
 /// The levels the app ships, as a test sees them (D-176, ESTRATEGIA-PRUEBAS
-/// §5.1): what `AssetLevelRepository` reads from the app's assets.
+/// §5.1): what `AssetLevelReader` reads from the app's assets.
 ///
 /// A test only says what happens: a single `when…` reads the bundled levels
 /// of a game and a cell shape, and `then…` checks which ones came and that
 /// each one is a valid level of its variant. This class builds the
-/// repository on the app's real asset bundle, so the tests check the files
+/// reader on the app's real asset bundle, so the tests check the files
 /// that ship (D-53).
 final class BundledLevelsTestApi {
   AssetBundle? _bundle;
@@ -41,7 +41,7 @@ final class BundledLevelsTestApi {
   ) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     try {
-      _read = await AssetLevelRepository(_bundle ?? rootBundle)
+      _read = await AssetLevelReader(_bundle ?? rootBundle)
           .bundled(GameKey(gameId, topologyId));
     } on FormatException catch (error) {
       _error = error;

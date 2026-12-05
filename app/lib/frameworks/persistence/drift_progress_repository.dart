@@ -5,7 +5,7 @@ import 'app_database.dart';
 import 'drift_error.dart';
 
 /// Persists variant progress in SQLite via Drift (ARQ-04 §2, RN-COM-80,
-/// RNF-35).
+/// RN-COM-81, RNF-35).
 final class DriftProgressRepository implements IProgressRepository {
   /// Creates a progress repository backed by [_db].
   const DriftProgressRepository(this._db);
@@ -53,6 +53,10 @@ final class DriftProgressRepository implements IProgressRepository {
     VariantProgress progress,
   ) => runDrift(
     () => _db.transaction(() async {
+      // Guest progress stays strictly local and never enters the sync queue
+      // (RN-COM-81, RN-COM-107, D-49, D-209). When imported in API-06,
+      // saving under the account profile marks those rows as pending.
+      final isPending = profile != ProfileId.guest;
       switch (progress) {
         case HighScoreProgress(:final score, :final achievedAt):
           final existing =
@@ -68,7 +72,7 @@ final class DriftProgressRepository implements IProgressRepository {
                   topology: game.topologyId,
                   score: score,
                   achievedAt: achievedAt.toUtc().millisecondsSinceEpoch,
-                  pending: const Value(true),
+                  pending: Value(isPending),
                   revision: Value((existing?.revision ?? 0) + 1),
                 ),
               );
@@ -100,7 +104,7 @@ final class DriftProgressRepository implements IProgressRepository {
                     achievedAt: attempt.achievedAt
                         .toUtc()
                         .millisecondsSinceEpoch,
-                    pending: const Value(true),
+                    pending: Value(isPending),
                     revision: Value((previous?.revision ?? 0) + 1),
                   ),
                 );

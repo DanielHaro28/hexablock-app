@@ -14,7 +14,11 @@ final class FakeProgressGateway implements IProgressGateway {
   /// What reached the API, in order.
   final pushed = <GameProgress>[];
 
-  /// What [push] throws, if set; nothing reaches the API then.
+  /// All the progress the account has in the API, as [pullAll] gives it.
+  final stored = <GameProgress>[];
+
+  /// What [push] and [pullAll] throw, if set; nothing reaches the API
+  /// then.
   AppException? failure;
 
   /// Runs while a request travels, before the API answers: what the player
@@ -30,6 +34,12 @@ final class FakeProgressGateway implements IProgressGateway {
       for (final MapEntry(:key, :value) in update.sections.entries)
         key: _answer(value, consolidated[GameKey(update.gameId, key)]),
     });
+  }
+
+  @override
+  Future<List<GameProgress>> pullAll() async {
+    if (failure case final failure?) throw failure;
+    return List.unmodifiable(stored);
   }
 
   /// What the server answers for [sent] when it keeps [kept]: the value it

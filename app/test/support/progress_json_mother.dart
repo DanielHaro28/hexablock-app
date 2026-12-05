@@ -17,6 +17,28 @@ abstract final class ProgressJsonMother {
   static Map<String, Object?> linesProgress() =>
       _read('$_examples/lines.progress.json');
 
+  /// `E-COM-2.server.progress.json`: what the server keeps of Hexa Fit in
+  /// E-COM-2.
+  static Map<String, Object?> fitOnTheServer() =>
+      _read('$_examples/E-COM-2.server.progress.json');
+
+  /// The `allProgress` of `GET /v1/me/progress` with [games].
+  static Map<String, Object?> all(List<Object?> games) => {'games': games};
+
+  /// [fitOnTheServer] with [change] applied to the attempt of
+  /// `fit-hex-001`.
+  static Map<String, Object?> fitOnTheServerWithFirstAttempt(
+    void Function(Map<String, Object?> attempt) change,
+  ) {
+    final json = fitOnTheServer();
+    final hex = _section(json, 'hex');
+    final levels = hex['levels'] = _map(hex['levels']);
+    final first = _map(levels['fit-hex-001']);
+    change(first);
+    levels['fit-hex-001'] = first;
+    return json;
+  }
+
   /// The answer to a sync that sent [levels] of Hexa Fit on `hex`: their
   /// value in `E-COM-2.consolidated.progress.json`, and no other level.
   static Map<String, Object?> fitAnswer(List<String> levels) {

@@ -116,6 +116,59 @@ void main() {
     });
   });
 
+  group('RN-COM-90', () {
+    test('should_ask_for_all_the_progress_of_the_account', () async {
+      // Arrange
+      final api = ProgressGatewayTestApi().givenTheServerAnswers(
+        ProgressJsonMother.all([]),
+      );
+
+      // Act
+      await api.whenAllTheProgressIsRead();
+
+      // Assert
+      api.thenTheGetWentTo('/v1/me/progress');
+    });
+
+    test('should_read_every_game_when_the_server_answers', () async {
+      // Arrange
+      final api = ProgressGatewayTestApi().givenTheServerAnswers(
+        ProgressJsonMother.all([
+          ProgressJsonMother.fitOnTheServer(),
+          ProgressJsonMother.linesProgress(),
+        ]),
+      );
+
+      // Act
+      await api.whenAllTheProgressIsRead();
+
+      // Assert
+      api.thenAllTheProgressIs([
+        GameProgress('hexa-fit', {
+          'hex': ProgressMother.levels({
+            'fit-hex-001': fit(3, 38000, 3, '2026-11-09T20:00:00Z'),
+            'fit-hex-002': fit(3, 28000, 3, '2026-11-09T20:10:00Z'),
+            'fit-hex-004': fit(2, 60000, 8, '2026-11-09T20:30:00Z'),
+          }),
+        }),
+        linesRecords,
+      ]);
+    });
+
+    test('should_read_nothing_when_the_account_has_no_progress', () async {
+      // Arrange
+      final api = ProgressGatewayTestApi().givenTheServerAnswers(
+        ProgressJsonMother.all([]),
+      );
+
+      // Act
+      await api.whenAllTheProgressIsRead();
+
+      // Assert
+      api.thenAllTheProgressIs([]);
+    });
+  });
+
   group('RN-COM-87', () {
     test('should_send_the_token_when_the_player_is_signed_in', () async {
       // Arrange
@@ -207,6 +260,59 @@ void main() {
 
         // Act
         await api.whenTheProgressIsSent(sentByTheDevice);
+
+        // Assert
+        api.thenTheAnswerIsNotUnderstood();
+      });
+    }
+
+    for (final (name, answer) in [
+      ('it_has_no_games', <String, Object?>{}),
+      (
+        'it_has_more_than_20_games',
+        ProgressJsonMother.all([
+          for (var i = 0; i < 21; i++) ProgressJsonMother.linesProgress(),
+        ]),
+      ),
+      (
+        'a_game_comes_twice',
+        ProgressJsonMother.all([
+          ProgressJsonMother.linesProgress(),
+          ProgressJsonMother.linesProgress(),
+        ]),
+      ),
+      (
+        'a_section_has_an_unknown_kind',
+        ProgressJsonMother.all([
+          ProgressJsonMother.linesProgress()
+            ..['sections'] = {
+              'hex': {'kind': 'weekly', 'best': <String, Object?>{}},
+            },
+        ]),
+      ),
+      (
+        'an_attempt_has_no_moves',
+        ProgressJsonMother.all([
+          ProgressJsonMother.fitOnTheServerWithFirstAttempt(
+            (attempt) => attempt.remove('moves'),
+          ),
+        ]),
+      ),
+      (
+        'an_attempt_carries_an_email',
+        ProgressJsonMother.all([
+          ProgressJsonMother.fitOnTheServerWithFirstAttempt(
+            (attempt) => attempt['email'] = 'ana@hexablock.test',
+          ),
+        ]),
+      ),
+    ]) {
+      test('should_not_trust_all_the_progress_when_$name', () async {
+        // Arrange
+        final api = ProgressGatewayTestApi().givenTheServerAnswers(answer);
+
+        // Act
+        await api.whenAllTheProgressIsRead();
 
         // Assert
         api.thenTheAnswerIsNotUnderstood();

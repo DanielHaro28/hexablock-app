@@ -13,6 +13,7 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adapters/gateways/api_client.dart';
+import '../adapters/gateways/http_leaderboard_gateway.dart';
 import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
@@ -163,6 +164,14 @@ Future<void> registerDependencies(
         name: 'DownloadLevels',
         retry: const NetworkRetryPolicy(),
         describe: const LevelDownloadDescriber(),
+      ),
+    )
+    // The ranking screen of NAV-07 resolves it by its type (RF-74).
+    ..registerSingleton<ICommandService<LeaderboardQuery, LeaderboardPage>>(
+      chain.wrap(
+        GetLeaderboardUseCase(HttpLeaderboardGateway(api)),
+        name: 'GetLeaderboard',
+        retry: const NetworkRetryPolicy(),
       ),
     )
     ..registerSingleton(topologies)

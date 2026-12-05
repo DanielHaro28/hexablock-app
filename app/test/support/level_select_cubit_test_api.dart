@@ -29,6 +29,7 @@ final class LevelSelectCubitTestApi {
   Object? _loadError;
 
   LevelSelectCubit? _cubit;
+  final _afterFirst = <LevelSelectState>[];
   FakeLevelGateway? _gateway;
   final _shown = <List<String>>[];
 
@@ -160,6 +161,16 @@ final class LevelSelectCubitTestApi {
     cubit.select(id);
   }
 
+  /// The player comes back from a game and the screen reads the levels
+  /// again.
+  Future<void> whenTheLevelsAreReadAgain() async {
+    final cubit = await _build();
+    final subscription = cubit.stream.listen(_afterFirst.add);
+    await cubit.load();
+    await pumpEventQueue();
+    await subscription.cancel();
+  }
+
   /// The screen shows the levels [ids], in this order.
   void thenTheScreenShowsTheLevels(List<String> ids) {
     expect([for (final summary in _ready.levels) summary.level.id], ids);
@@ -219,6 +230,11 @@ final class LevelSelectCubitTestApi {
     expect((_ready.completed, _ready.levels.length), (completed, total));
   }
 
+  /// Every level is completed only if [expected].
+  void thenEveryLevelIsCompleted({required bool expected}) {
+    expect(_ready.allCompleted, expected);
+  }
+
   /// The screen says the levels could not be read from the device
   /// (RNF-35), with the text of a [PersistenceFailure].
   void thenTheLevelsCouldNotBeShown() {
@@ -230,6 +246,14 @@ final class LevelSelectCubitTestApi {
         const PersistenceFailure(),
       ),
     );
+  }
+
+  /// The levels stayed on the screen while they were read again: no
+  /// loading state in between, so the path neither blinks nor loses its
+  /// scroll.
+  void thenTheLevelsWereNeverHidden() {
+    expect(_afterFirst, everyElement(isA<LevelsShown>()));
+    expect(_afterFirst, isNotEmpty);
   }
 
   LevelsShown get _ready => switch (_cubit?.state) {

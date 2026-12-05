@@ -103,6 +103,38 @@ void main() {
     );
   });
 
+  group('RF-02', () {
+    for (final (completed, expected) in [
+      ({'lvl-001', 'lvl-002'}, false),
+      ({'lvl-001', 'lvl-002', 'lvl-003'}, true),
+    ]) {
+      test('should_${expected ? '' : 'not_'}say_every_level_is_completed'
+          '_when_${completed.length}_of_3_are_completed', () async {
+        // Arrange
+        final screen = LevelSelectCubitTestApi()
+            .givenTheLevels(three)
+            .givenTheActiveProfileCompleted(completed);
+
+        // Act
+        await screen.whenTheLevelsAreShown();
+
+        // Assert
+        screen.thenEveryLevelIsCompleted(expected: expected);
+      });
+    }
+
+    test('should_keep_showing_the_levels_when_they_are_read_again', () async {
+      // Arrange
+      final screen = LevelSelectCubitTestApi().givenTheLevels(three);
+
+      // Act
+      await screen.whenTheLevelsAreReadAgain();
+
+      // Assert
+      screen.thenTheLevelsWereNeverHidden();
+    });
+  });
+
   group('RNF-35', () {
     test('should_say_the_levels_cannot_be_shown_when_reading_fails', () async {
       // Arrange

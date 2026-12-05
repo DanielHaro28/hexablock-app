@@ -13,4 +13,8 @@ abstract final class AppMotion {
 
   /// How long a cleared line or stack takes to leave the board: 240 ms.
   static const clear = Duration(milliseconds: 240);
+
+  /// How long a short notice, such as the one of a locked level, stays: 3 s
+  /// (D-198).
+  static const notice = Duration(seconds: 3);
 }

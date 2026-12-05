@@ -100,7 +100,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | Modificar | Cambio |
 |---|---|
 | `app/lib/config/dependencies.dart` | La carga de su JSON (`await _json(bundle, HexaFillModule.configAsset)`) y `..add(HexaFillModule(...))` en el `VariantRegistry`; si es por niveles, también `..add(HexaFillModule.id, FillLevelValidator(...))` en el `LevelValidatorRegistry` (D-205) |
-| `app/lib/config/game_catalog.dart` | Su tarjeta del inicio (`HomeGame`: `gameId`, si es por niveles, su SVG y sus textos), con `assets/games/hexa-fill.svg` |
+| `app/lib/config/game_catalog.dart` | Su tarjeta del inicio (`HomeGame`: `gameId`, si es por niveles, su SVG, sus textos, su color y, si es por niveles, el texto de su chip en la selección de niveles, D-196), con `assets/games/hexa-fill.svg` (llega con NAV-01, #146) |
 | `app/assets/l10n/app_es.arb` y `app_en.arb` | Sus textos en los dos idiomas (RNF-50); `check_architecture.dart` falla si un idioma tiene una clave que el otro no |
 | Sistema de diseño y tema | Su color de juego (`game-fill`, como `game-lines`), en `docs/design/sistema/` y en los *tokens* del tema. Es una decisión de diseño |
 

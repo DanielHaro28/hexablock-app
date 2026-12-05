@@ -37,6 +37,9 @@ final class LevelsShown extends LevelSelectState {
   /// How many levels the active profile completed.
   int get completed =>
       levels.where((level) => level.status == LevelStatus.completed).length;
+
+  /// Whether the active profile completed every level.
+  bool get allCompleted => completed == levels.length;
 }
 
 /// The presenter of the level selection (ARQ-03 §4): it reads the levels
@@ -91,6 +94,11 @@ final class LevelSelectCubit extends Cubit<LevelSelectState> {
   /// after a newer one. The joined load then reads the levels
   /// again even if nothing new came, since the progress may have changed
   /// (D-206).
+  ///
+  /// When the levels are already shown, as on coming back from a game,
+  /// they stay on the screen while they are read again, so the path
+  /// neither blinks nor loses its scroll, and the level to play is offered
+  /// afresh.
   Future<void> load() {
     if (_loading case final loading?) {
       _joined = true;
@@ -101,7 +109,8 @@ final class LevelSelectCubit extends Cubit<LevelSelectState> {
 
   Future<void> _load() async {
     _joined = false;
-    emit(const LevelsLoading());
+    _chosen = null;
+    if (state is! LevelsShown) emit(const LevelsLoading());
     await _show();
     final download = _downloadLevels;
     if (download == null || isClosed) return;

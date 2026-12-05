@@ -17,6 +17,10 @@ abstract final class GamePageKeys {
   /// The message shown when the game could not start (D-167).
   static const notStarted = ValueKey<String>('game-not-started');
 
+  /// The button that goes back to the level selection when the chosen
+  /// level is no longer there (D-197).
+  static const backToLevels = ValueKey<String>('game-back-to-levels');
+
   /// The notice that the game is over (HL-05, D-141).
   static const gameOver = ValueKey<String>('game-over');
 

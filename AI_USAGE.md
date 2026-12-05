@@ -1616,6 +1616,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | DanielHaro28 eligió la opción A en las tres decisiones y dividir la 5/6 en dos PR. DanielHaro28 dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | (1) Antes de escribir la pantalla, Claude encontró que nadie guarda el nivel completado: las historias anteriores lo habían dejado «para PRG-03 y PRG-04», que ya estaban cerradas. (2) Claude escribió los componentes antes que sus pruebas, al revés de lo que pide la skill; después comprobó con tres cambios a propósito en la burbuja (contorno y `selected`) que las pruebas fallan. (3) `architecture-reviewer` encontró que el contorno de la burbuja usaba el mismo radio que el relleno, y se corrigió |
 
+### IA-165 · Pantalla de selección de niveles y su navegación (#44, HS-01 5/6, parte b) y decisión D-198 — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | `/implement-story HS-01 5/6 b`; ante el plan y las opciones, "ok, 1B y 2A" |
+| Resultado | Issue #44. `LevelSelectScreen` y `LevelPath`, `GameRoute` con el nivel, la lista conectada en `app_pages.dart`, el color y el chip de cada juego en el catálogo (D-196), el botón «Volver a los niveles» (D-197), textos en es y en, 22 pruebas de pantalla con `LevelSelectScreenDriver` y 3 del presentador; D-198 en `DECISIONES.md` |
+| Modificaciones del equipo | DanielHaro28 eligió un solo PR en lugar de los dos que recomendó Claude, y que el aviso del candado dure 3 s. DanielHaro28 dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
+| Lecciones | (1) Las pruebas se escribieron antes que la pantalla, y una encontró que el aviso del candado se quedaba con el toque del nivel que tapaba. (2) `architecture-reviewer` encontró que la pantalla deducía qué nivel abre al bloqueado, y las medidas del camino escritas en el *widget*: pasaron al estado del presentador y al tema |
+
 ### IA-176 · Revisión de #223: integrar `main` y aplicar los cambios pedidos (HS-01 5/6, parte a) — solo app
 
 | Campo | Contenido |
@@ -1626,6 +1637,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #44. *Merge* de `main` (sin *rebase*, D-137) con los tres conflictos de #220 resueltos dejando los dos lados (IA-163 antes de IA-164, la fila RF-03 de `main`, los *drivers* de Ajustes). La nota del estado `selected` sale de la copia del sistema (`sistema/componentes/LevelBubble.md`, D-144) y pasa a DIS-26 en `REVISION-DISENO.md` (D-66), junto con el *padding* vertical de `HexaPillButton`. Una burbuja bloqueada nunca lleva contorno, aunque esté elegida, con su prueba y `thenItLooksLocked` comprobando que no hay contorno |
 | Modificaciones del equipo | @DavidCR20 revisó la prueba nueva (`should_not_be_outlined_when_a_locked_level_is_selected`) al revisar el PR el 05-12 y la aprobó sin cambios (D-59) |
 | Lecciones | (1) Al resolver `AI_USAGE.md`, git mezcló línea a línea dos entradas distintas (IA-163 e IA-164); se rehízo desde la versión de `main` agregando la entrada de la rama, en vez de elegir trozos de cada lado. (2) DIS-26 ya existía en #224 (apilado encima): se creó aquí y se juntó con la fila de #224 al integrarlo, para no usar dos IDs para el mismo componente |
+
+### IA-177 · Revisión de #224: integrar #223 y llevar RN-COM-73 al caso de uso (HS-01 5/6, parte b) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 04-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code, sesión de agente) con Claude Opus 5.5 (`claude-opus-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal, el mismo de IA-176: "arregla el PR que no corre CI, tambien revisa mis PR que tienen solicitud de cambio" |
+| Resultado | Issue #44. *Merge* de #223 (y con él, `main`): textos de los dos lados en los ARB, DIS-26 en una sola fila, el *driver* de la pantalla con preferencias en memoria como los demás desde NAV-03. `LevelSummary.unlockedBy` lo llena `LoadLevelsUseCase` (RN-COM-73, con su prueba y un `assert`: solo un nivel bloqueado lo tiene); `LevelsShown.openerOf` y su prueba en el presentador se quitan. Al volver de una partida la lista no pasa por `LevelsLoading`, así que no parpadea ni pierde el *scroll*. La prueba de «celebrar y volver a jugar» se divide en dos y el nombre del parametrizado se corrige. ARQ-03 y la trazabilidad de RF-02, al día |
+| Modificaciones del equipo | @DavidCR20 revisó las pruebas nuevas (`unlockedBy` en `load_levels_use_case_test`, la recarga sin parpadeo y las dos de la victoria, ya separadas) al revisar el PR el 05-12 y las aprobó sin cambios (D-59) |
+| Lecciones | (1) La prueba de recargar sin parpadeo pasaba vacía: los estados del *stream* llegan después del `await`, así que espera la cola de eventos y exige al menos un estado; se comprobó que falla sin el arreglo. (2) La navegación de «Volver a los niveles» por `AppNavigator` (D-149) no se cambió: el módulo de la variante no recibe el navegador y habría que cambiar `VariantModule.open` y las tres pantallas |
 
 ### IA-145 · HM-01 (parte 2): la pantalla de Hexa Merge con el gesto de deslizar (#49) — solo app
 
@@ -1759,6 +1781,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 aportó los datos: revisó las pruebas y las aprobó sin cambios, revisó y aprobó lo de planificación, y confirmó las condiciones de Antigravity y el aviso del cambio de workflow. Pidió no incluir todavía el borrador de la sección 4 |
 | Lecciones | Dejar los campos para el final obliga a reconstruir de memoria: las transcripciones de las primeras conversaciones no se registraron. Al completarlos quedó a la vista que dos PR hechos con Antigravity no pasaron los subagentes que pide D-159 |
 
+### IA-183 · Unir los PR de la selección de niveles con `main` (HS-01) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 04-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: «deja el comentario, resuelve los confictos y mergea» |
+| Resultado | PR `#223` y `#224` (Issue `#44`): conflictos con `main` (LVL-01) resueltos en documentos y, en `#224`, en `LevelSelectCubit`, su API de prueba y `FakeLevelRepository`. El presentador une los dos comportamientos: la lista se queda visible al volver de una partida y se vuelve a ofrecer el nivel a jugar, y sigue la descarga de D-206. Análisis, arquitectura y pruebas en verde en local; sin pruebas nuevas |
+| Modificaciones del equipo | @DanielHaro28 eligió resolver los conflictos y mergear después de ver que faltaba la nueva revisión de la otra área |
+| Lecciones | La IA dijo que los PR se podían mergear porque la regla de `main` pide 0 aprobaciones; GitHub rechazó el merge de `#223`, que tenía cambios solicitados. Además, una unión sin conflictos dejó un campo repetido y un import a una clase renombrada, que detectó el análisis |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1875,6 +1908,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | `MoveAnimation` cortaba la animación cuando la pantalla se redibujaba sin un movimiento, al revés de lo que decía su comentario (IA-153) | `architecture-reviewer` | Un estado sin eventos ya no corta la animación, salvo que cambie el tablero |
 | Dos filas de la trazabilidad con una celda de más (IA-154) | `check_tables.py`: en el *job* `docs` del CI de #214 y al hacer HS-05 1/2 | Las dos filas corregidas en HS-05 1/2 (#215) y después en #214 |
 | Dos pruebas de que no se puede jugar después de perder en Hexa Sort no podían fallar por esa razón, porque la celda ya estaba ocupada: una del dominio (IA-155) y otra de la pantalla (#216) | `architecture-reviewer` | La del dominio comprueba el motivo `NotAcceptingMoves`; la de la pantalla se quitó |
+| El aviso de un nivel bloqueado se dibujaba sobre el camino y recibía los toques: el nivel que tapaba no se podía elegir durante 3 s (IA-165) | La prueba de «elegir otro nivel quita el aviso» falló | El aviso deja pasar los toques (`IgnorePointer`) |
 | La IA afirmó en la descripción de un PR que una entrada de `AI_USAGE.md` faltaba en `main`; ya estaba y el PR la duplicaba (IA-163) | La revisión del PR pedida por el usuario | Se quitó la copia y se corrigió la descripción |
 | Un fallo al leer los ajustes mostraba «No pudimos guardar el cambio», aunque el jugador no había cambiado nada, y una prueba escrita por la IA daba ese comportamiento por bueno (IA-162) | La revisión del PR (IA-163) | `load` no deja el fallo visible; se corrigió la prueba y se agregó otra de la pantalla |
 | La IA guardó los niveles descargados de forma que una sola fila rota hacía fallar la lista de niveles de toda la variante, incluidos los de la app (IA-170) | `security-reviewer` y `architecture-reviewer` antes del PR | La fila rota se omite al leer (SEC-MOB-06) y se corrigió D-202 |

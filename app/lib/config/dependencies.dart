@@ -163,6 +163,11 @@ Future<void> registerDependencies(
         retry: NetworkRetryPolicy.connectionOnly,
       ),
     )
+    // The account screen of NAV-06 resolves it by its type (API-07). It
+    // sends nothing, so it has no retry policy.
+    ..registerSingleton<ICommandService<(), Profile>>(
+      chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+    )
     ..registerSingleton(
       SettingsCubit(
         getSettings: chain.wrap(

@@ -9,6 +9,6 @@ Cada archivo de esta carpeta, con su origen y su licencia (D-199). Ninguna licen
 | `click.ogg` | Tocar un control | `click_003.ogg` | Kenney, Interface Sounds | CC0 1.0 |
 | `victory.ogg` | Victoria | `jingles_PIZZI02.ogg` | Kenney, [Music Jingles](https://kenney.nl/assets/music-jingles) | CC0 1.0 |
 | `defeat.ogg` | Derrota | `jingles_PIZZI03.ogg` | Kenney, Music Jingles | CC0 1.0 |
-| `pop.wav` | Eliminar y fusionar | `UI/pop_4.wav` | Chequered Ink, [400 Sounds Pack](https://ci.itch.io/400-sounds-pack) | CC0 1.0 según el equipo; el paquete descargado no trae archivo de licencia, por confirmar en su página |
+| `pop.wav` | Eliminar y fusionar | `UI/pop_4.wav` | Chequered Ink, [400 Sounds Pack](https://ci.itch.io/400-sounds-pack) | CC0 1.0, según la página del paquete (revisada por el equipo el 05-12; la descarga no trae archivo de licencia) |
 
 Texto de la licencia CC0 1.0: <https://creativecommons.org/publicdomain/zero/1.0/>

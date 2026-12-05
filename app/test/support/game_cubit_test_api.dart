@@ -63,6 +63,9 @@ final class GameCubitTestApi {
   bool _movesAnswerLate = false;
   _HeldMove? _heldMove;
   int _gamesStarted = 0;
+  bool _writingFails = false;
+  bool? _left;
+  FakeSavedGameRepository<FakeState>? _savedGames;
 
   // What the `given…` do on the presenter once it is built, in order.
   final _steps = <_Step>[];
@@ -195,6 +198,21 @@ final class GameCubitTestApi {
     return this;
   }
 
+  /// The device cannot write the saved game (D-172).
+  GameCubitTestApi givenTheSavedGameCannotBeWritten() {
+    _beforeTheWhen('givenTheSavedGameCannotBeWritten');
+    _writingFails = true;
+    return this;
+  }
+
+  /// The player paused the game.
+  GameCubitTestApi givenThePlayerPaused() =>
+      _step('givenThePlayerPaused', (cubit) => _await(cubit.pause()));
+
+  /// The player already tried to leave once.
+  GameCubitTestApi givenThePlayerTriedToLeave() =>
+      _step('givenThePlayerTriedToLeave', (cubit) => _await(cubit.leave()));
+
   /// The player undid the last turn.
   GameCubitTestApi givenThePlayerUndid() =>
       _step('givenThePlayerUndid', (cubit) => _await(cubit.undo()));
@@ -289,6 +307,49 @@ final class GameCubitTestApi {
         _heldSave ?? fail('No save is waiting: use givenSavingTheRecordWaits');
     save.release();
   });
+
+  /// The player pauses, or the app goes to the background (NAV-04).
+  Future<void> whenThePlayerPauses() =>
+      _when('whenThePlayerPauses', (cubit) => cubit.pause());
+
+  /// The player resumes the paused game.
+  Future<void> whenThePlayerResumes() =>
+      _when('whenThePlayerResumes', (cubit) => cubit.resume());
+
+  /// The player restarts the game from the pause (NAV-04).
+  Future<void> whenThePlayerRestarts() =>
+      _when('whenThePlayerRestarts', (cubit) => cubit.restart());
+
+  /// The player confirms leaving the game (D-216).
+  Future<void> whenThePlayerLeaves() => _when(
+    'whenThePlayerLeaves',
+    (cubit) async => _left = await cubit.leave(),
+  );
+
+  /// The game is paused (RN-COM-31).
+  void thenTheGameIsPaused() {
+    expect(_ready.phase, const PausedPhase());
+  }
+
+  /// The screen may go back to the menu.
+  void thenTheScreenCanBeLeft() {
+    expect(_left, isTrue);
+  }
+
+  /// The screen stays on the game.
+  void thenTheScreenStays() {
+    expect(_left, isFalse);
+  }
+
+  /// There is no saved game left to continue (RN-COM-35).
+  void thenThereIsNoSavedGame() {
+    expect(_savedGames?.savedAt(_key), isNull);
+  }
+
+  /// The saved game is the one on screen (RN-COM-33).
+  void thenTheGameIsSaved() {
+    expect(_savedGames?.savedAt(_key)?.state, _ready.state);
+  }
 
   /// Only one new game was started after the first one.
   void thenOnlyOneNewGameWasStarted() {
@@ -493,7 +554,8 @@ final class GameCubitTestApi {
 
   /// The presenter, wired as the composition root does (ARQ-03 §4).
   _Cubit _build() {
-    final savedGames = FakeSavedGameRepository<FakeState>();
+    final savedGames = _savedGames = FakeSavedGameRepository<FakeState>();
+    if (_writingFails) savedGames.failFlushes();
     final family = FakeVariantFamily(
       width: _cells,
       undoLimit: _undoLimit,
@@ -543,6 +605,12 @@ final class GameCubitTestApi {
           _guarded(UndoMoveUseCase(session, savedGames, _key)),
       continuePlayingFor: (session) =>
           _guarded(ContinuePlayingUseCase(session, savedGames, _key)),
+      pauseGameFor: (session) =>
+          _guarded(PauseGameUseCase(session, savedGames, _key)),
+      resumeGameFor: (session) => _guarded(ResumeGameUseCase(session)),
+      leaveGame: _guarded(LeaveGameUseCase(savedGames, _key)),
+      restartOptions: (levelId) =>
+          StartNew(NewGameOptions(seed: 2, levelId: levelId)),
       newGameOptions: _offersNewGame
           ? () => StartNew(NewGameOptions(seed: 2))
           : null,

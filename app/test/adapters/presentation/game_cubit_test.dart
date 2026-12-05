@@ -869,4 +869,120 @@ void main() {
       },
     );
   });
+
+  group('NAV-04', () {
+    test('should_show_the_game_paused_when_the_player_pauses', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen
+        ..thenTheGameIsPaused()
+        ..thenTheGameIsSaved();
+    });
+
+    test('should_play_again_when_the_player_resumes', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerResumes();
+
+      // Assert
+      screen.thenTheGameGoesOn();
+    });
+
+    test('should_stay_paused_when_the_game_cannot_be_written', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheSavedGameCannotBeWritten()
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen
+        ..thenTheGameIsPaused()
+        ..thenTheFailureShownIs(const PersistenceFailure());
+    });
+
+    test('should_start_a_new_game_when_the_player_restarts', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerRestarts();
+
+      // Assert
+      screen.thenTheNewGameIsShown();
+    });
+  });
+
+  group('RN-HL-71', () {
+    test('should_keep_the_record_when_the_player_leaves', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameKeepsARecord()
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenCanBeLeft()
+        ..thenTheSavedRecordIs(40)
+        ..thenThereIsNoSavedGame();
+    });
+  });
+
+  group('D-216', () {
+    test('should_stay_when_the_record_cannot_be_saved', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecordCannotBeSaved()
+          .givenTheGameStarted()
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenStays()
+        ..thenTheFailureShownIs(const PersistenceFailure())
+        ..thenTheGameIsSaved();
+    });
+
+    test('should_leave_when_the_player_insists_after_the_warning', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecordCannotBeSaved()
+          .givenTheGameStarted()
+          .givenThePlayerPaused()
+          .givenThePlayerTriedToLeave();
+
+      // Act
+      await screen.whenThePlayerLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenCanBeLeft()
+        ..thenThereIsNoSavedGame();
+    });
+  });
 }

@@ -57,6 +57,12 @@ final class GameCubitTestApi {
   bool _recordIsUnreadable = false;
   bool _recordIsUnsaved = false;
   bool _savingWaits = false;
+  int? _undoLimit;
+  bool _newGamesFail = false;
+  bool _offersNewGame = true;
+  bool _movesAnswerLate = false;
+  _HeldMove? _heldMove;
+  int _gamesStarted = 0;
 
   // What the `given…` do on the presenter once it is built, in order.
   final _steps = <_Step>[];
@@ -117,6 +123,30 @@ final class GameCubitTestApi {
     return this;
   }
 
+  /// A move is not answered until the `when…` lets it, as a slow aspect
+  /// would.
+  GameCubitTestApi givenMovesAnswerLate() {
+    _beforeTheWhen('givenMovesAnswerLate');
+    _movesAnswerLate = true;
+    return this;
+  }
+
+  /// The screen offers no new game, like a variant played by levels
+  /// (D-125).
+  GameCubitTestApi givenTheScreenOffersNoNewGame() {
+    _beforeTheWhen('givenTheScreenOffersNoNewGame');
+    _offersNewGame = false;
+    return this;
+  }
+
+  /// The first game starts, but a new one asked for from the screen
+  /// fails with an exception that nothing handled (RNF-35).
+  GameCubitTestApi givenNewGamesCannotStart() {
+    _beforeTheWhen('givenNewGamesCannotStart');
+    _newGamesFail = true;
+    return this;
+  }
+
   /// Playing a move fails with an exception that nothing handled, so the
   /// game is left as it was.
   GameCubitTestApi givenPlayingAMoveFails() {
@@ -156,6 +186,18 @@ final class GameCubitTestApi {
     _savingWaits = true;
     return this;
   }
+
+  /// The game can undo its last turn, like Hexa Merge (RN-HM-80); without
+  /// this step it cannot undo, like Hexa Lines (D-33).
+  GameCubitTestApi givenTheGameCanUndoOneTurn() {
+    _beforeTheWhen('givenTheGameCanUndoOneTurn');
+    _undoLimit = 1;
+    return this;
+  }
+
+  /// The player undid the last turn.
+  GameCubitTestApi givenThePlayerUndid() =>
+      _step('givenThePlayerUndid', (cubit) => _await(cubit.undo()));
 
   /// The game started and is on screen.
   GameCubitTestApi givenTheGameStarted() =>
@@ -198,6 +240,45 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerPreviews(int cell) =>
       _when('whenThePlayerPreviews', (cubit) => cubit.preview(_on(cell)));
 
+  /// The player keeps playing after the victory (RN-COM-31).
+  Future<void> whenThePlayerKeepsPlaying() =>
+      _when('whenThePlayerKeepsPlaying', (cubit) => cubit.continuePlaying());
+
+  /// The player taps "keep playing" twice, before the first tap is
+  /// answered.
+  Future<void> whenThePlayerKeepsPlayingTwiceInARow() => _when(
+    'whenThePlayerKeepsPlayingTwiceInARow',
+    (cubit) => Future.wait([cubit.continuePlaying(), cubit.continuePlaying()]),
+  );
+
+  /// The player ends this game and starts a new one (RN-HM-51).
+  Future<void> whenThePlayerStartsANewGame() =>
+      _when('whenThePlayerStartsANewGame', (cubit) => cubit.newGame());
+
+  /// The player starts a new game, and only then the move on its way
+  /// answers (see [givenMovesAnswerLate]).
+  Future<void> whenThePlayerStartsANewGameBeforeTheMoveAnswers() =>
+      _when('whenThePlayerStartsANewGameBeforeTheMoveAnswers', (cubit) async {
+        await cubit.newGame();
+        (_heldMove ?? fail('Use givenMovesAnswerLate')).release();
+      });
+
+  /// The player taps "new game" twice before the first one answers.
+  Future<void> whenThePlayerAsksForTwoNewGamesAtOnce() =>
+      _when('whenThePlayerAsksForTwoNewGamesAtOnce', (cubit) async {
+        await Future.wait([cubit.newGame(), cubit.newGame()]);
+      });
+
+  /// The player undoes the last turn (RN-COM-60).
+  Future<void> whenThePlayerUndoes() =>
+      _when('whenThePlayerUndoes', (cubit) => cubit.undo());
+
+  /// The player taps undo twice, before the first tap is answered.
+  Future<void> whenThePlayerUndoesTwiceInARow() => _when(
+    'whenThePlayerUndoesTwiceInARow',
+    (cubit) => Future.wait([cubit.undo(), cubit.undo()]),
+  );
+
   /// The player lets go of the piece off the board, or takes it away.
   Future<void> whenThePreviewIsCleared() =>
       _when('whenThePreviewIsCleared', (cubit) => cubit.clearPreview());
@@ -208,6 +289,32 @@ final class GameCubitTestApi {
         _heldSave ?? fail('No save is waiting: use givenSavingTheRecordWaits');
     save.release();
   });
+
+  /// Only one new game was started after the first one.
+  void thenOnlyOneNewGameWasStarted() {
+    expect(_gamesStarted, 2);
+  }
+
+  /// No game was started after the first one, and the screen offers none.
+  void thenNoNewGameWasStarted() {
+    expect(_gamesStarted, 1);
+    expect(_cubit?.offersNewGame, isFalse);
+  }
+
+  /// The screen shows the undo button, enabled (RN-COM-60).
+  void thenUndoIsAvailable() {
+    expect(_ready.canUndo, isTrue);
+  }
+
+  /// The screen shows the undo button, disabled (RN-HM-81).
+  void thenUndoIsDisabled() {
+    expect(_ready.canUndo, isFalse);
+  }
+
+  /// The screen shows no undo button: the game cannot undo (D-33).
+  void thenThereIsNoUndoButton() {
+    expect(_ready.canUndo, isNull);
+  }
 
   /// The game is still loading: it has not started.
   void thenTheGameIsLoading() {
@@ -274,6 +381,11 @@ final class GameCubitTestApi {
   /// The screen shows no rejection.
   void thenNoRejectionIsShown() {
     expect(_ready.rejection, isNull);
+  }
+
+  /// The screen shows no failure.
+  void thenNoFailureIsShown() {
+    expect(_ready.failure, isNull);
   }
 
   /// The screen shows [failure] (RNF-35).
@@ -384,6 +496,7 @@ final class GameCubitTestApi {
     final savedGames = FakeSavedGameRepository<FakeState>();
     final family = FakeVariantFamily(
       width: _cells,
+      undoLimit: _undoLimit,
       rules: () => FakeRules(
         pointsPerTurn: _pointsPerTurn,
         victoryWhen: _everyMoveWins ? (_) => true : null,
@@ -402,21 +515,37 @@ final class GameCubitTestApi {
     if (_savingWaits) saveProgress = _heldSave = _HeldSave(saveProgress);
     final cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>(
       startGame: _guarded(
-        _startFails
-            ? _Throwing(const PersistenceException())
-            : StartGameUseCase(family, savedGames, _key),
+        _Counted(
+          _startFails
+              ? _Throwing(const PersistenceException())
+              : StartGameUseCase(family, savedGames, _key),
+          onCall: () => _gamesStarted++,
+          failAfterFirst: _newGamesFail,
+        ),
       ),
       options: StartNew(NewGameOptions(seed: 1)),
-      applyMoveFor: (session) => _guarded<FakeMove, _MoveResult>(
-        _movesFail
+      applyMoveFor: (session) {
+        ICommandService<FakeMove, _MoveResult> move = _movesFail
             ? _Throwing(const PersistenceException())
-            : ApplyMoveUseCase(session, savedGames, _key),
-      ),
+            : ApplyMoveUseCase(session, savedGames, _key);
+        // Only the move of the first game waits.
+        if (_movesAnswerLate && _heldMove == null) {
+          move = _heldMove = _HeldMove(move);
+        }
+        return _guarded(move);
+      },
       checkMoveFor: (session) => _guarded<FakeMove, RejectionReason?>(
         _checksFail
             ? _Throwing(StateError('broken'))
             : CheckMoveUseCase(session),
       ),
+      undoMoveFor: (session) =>
+          _guarded(UndoMoveUseCase(session, savedGames, _key)),
+      continuePlayingFor: (session) =>
+          _guarded(ContinuePlayingUseCase(session, savedGames, _key)),
+      newGameOptions: _offersNewGame
+          ? () => StartNew(NewGameOptions(seed: 2))
+          : null,
       record: _keepsARecord
           ? RecordUseCases(
               game: _key.game,
@@ -522,6 +651,46 @@ final class _HeldSave implements ICommandService<GameResult, VariantProgress> {
   ) async {
     await _released.future;
     return _save.execute(command);
+  }
+}
+
+/// Counts the games asked for and, with [failAfterFirst], fails every
+/// one after the first.
+final class _Counted<TCommand, TResult>
+    implements ICommandService<TCommand, TResult> {
+  _Counted(this._inner, {required this.onCall, this.failAfterFirst = false});
+
+  final ICommandService<TCommand, TResult> _inner;
+  final void Function() onCall;
+  final bool failAfterFirst;
+  int _calls = 0;
+
+  @override
+  Future<Either<AppFailure, TResult>> execute(TCommand command) async {
+    onCall();
+    if (failAfterFirst && _calls++ > 0) {
+      throw const PersistenceException();
+    }
+    return _inner.execute(command);
+  }
+}
+
+/// A move that waits until [release] before it is played.
+final class _HeldMove implements ICommandService<FakeMove, _MoveResult> {
+  _HeldMove(this._move);
+
+  final ICommandService<FakeMove, _MoveResult> _move;
+  final _released = Completer<void>();
+
+  /// Lets the move go on.
+  void release() {
+    if (!_released.isCompleted) _released.complete();
+  }
+
+  @override
+  Future<Either<AppFailure, _MoveResult>> execute(FakeMove command) async {
+    await _released.future;
+    return _move.execute(command);
   }
 }
 

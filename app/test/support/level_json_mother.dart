@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
+
 /// Levels as the contract writes them, built in one place (D-176;
 /// Khorikov, p. 45): the examples of `docs/contracts/examples/` (D-23) and
 /// the broken versions of them that the mappers must refuse (RN-COM-71,
@@ -23,6 +26,11 @@ abstract final class LevelJsonMother {
   static Map<String, Object?> sortHex007() =>
       _read('$_examples/sort-hex-007.level.json');
 
+  /// [sortHex007] read as a level, with its names and its variant section,
+  /// as a download keeps it (D-202).
+  static LevelDefinition sortHex007Level() =>
+      const LevelMapper().fromJson(sortHex007());
+
   /// [sortHex007] as `sort-hex-901`, with a green under seven yellows on
   /// (2,-2) instead of its two initial stacks: the GGGYYY it offers first
   /// makes ten yellows there (HS-04).
@@ -33,6 +41,41 @@ abstract final class LevelJsonMother {
           'stack': ['green', for (var i = 0; i < 7; i++) 'yellow'],
         },
       ])..['id'] = 'sort-hex-901';
+
+  /// [sortHex007] as `sort-hex-008`, with a stack on (3, 0): outside the
+  /// radius-2 board of the hexagons, which only the app checks with the
+  /// geometry of its cell shape (RN-COM-76).
+  static Map<String, Object?> sortHex008WithAStackOutsideTheBoard() =>
+      sortHex007WithVariant('initialStacks', [
+        {
+          'cell': [3, 0],
+          'stack': ['red'],
+        },
+      ])..['id'] = 'sort-hex-008';
+
+  /// [sortHex007] on a board of two cells with an initial stack on each:
+  /// it leaves no empty cell (RN-HS-12).
+  static Map<String, Object?> sortHex007WithEveryCellTaken() {
+    final json = sortHex007();
+    json['variant'] = {
+      ..._map(json['variant']),
+      'board': [
+        [0, 0],
+        [1, 0],
+      ],
+      'initialStacks': [
+        {
+          'cell': [0, 0],
+          'stack': ['red'],
+        },
+        {
+          'cell': [1, 0],
+          'stack': ['green'],
+        },
+      ],
+    };
+    return json;
+  }
 
   /// [sortHex901SevenYellows] as `sort-hex-902`, with a single goal: the
   /// GGGYYY it offers first wins the level on (1,-1) (HS-05).

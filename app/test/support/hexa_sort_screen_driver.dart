@@ -11,7 +11,8 @@ import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart';
+import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
+import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
@@ -19,6 +20,8 @@ import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 typedef _Board = BoardView<HexCoord, ColorStack>;
 typedef _Tray = ShapeView<HexCoord, ColorStack>;
@@ -62,7 +65,7 @@ final class HexaSortScreenDriver {
   }
 
   /// The app starts and the player opens the Hexa Sort level [levelId], as
-  /// the level selection will (HS-01).
+  /// the level selection does (HS-01).
   Future<void> whenThePlayerOpensTheLevel(String levelId) async {
     final levels = await _tester.runAsync(_shippedLevels);
     final getIt = await _tester.runAsync(() => _appDependencies(levels!));
@@ -182,7 +185,13 @@ final class HexaSortScreenDriver {
   /// The screen says that the level is cleared, in place of the tray
   /// (HS-05).
   void thenTheLevelIsCleared() {
-    expect(find.byKey(GamePageKeys.levelCleared), findsOneWidget);
+    final notice = find.byKey(GamePageKeys.victory);
+    expect(notice, findsOneWidget);
+    final texts = AppLocalizations.of(_tester.element(notice));
+    expect(
+      find.descendant(of: notice, matching: find.text(texts.levelClearedTitle)),
+      findsOneWidget,
+    );
     expect(find.byKey(SortKeys.tray), findsNothing);
   }
 
@@ -196,7 +205,7 @@ final class HexaSortScreenDriver {
   /// The screen does not say yet how the game ended: the tray is still there
   /// (D-194).
   void thenTheEndIsNotShownYet() {
-    expect(find.byKey(GamePageKeys.levelCleared), findsNothing);
+    expect(find.byKey(GamePageKeys.victory), findsNothing);
     expect(find.byKey(GamePageKeys.gameOver), findsNothing);
     expect(find.byKey(SortKeys.tray), findsOneWidget);
   }
@@ -266,7 +275,7 @@ final class HexaSortScreenDriver {
   /// keeps what an earlier test read under its own fake clock.
   static Future<FakeLevelRepository> _shippedLevels() async =>
       FakeLevelRepository(
-        bundled: await AssetLevelRepository(PlatformAssetBundle())
+        bundled: await AssetLevelReader(PlatformAssetBundle())
             .bundled(const GameKey(HexaSortModule.id, defaultTopology)),
       );
 
@@ -274,6 +283,10 @@ final class HexaSortScreenDriver {
   Future<GetIt> _appDependencies(ILevelRepository levels) async {
     final getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
+    // The settings are not what these tests look at: the preferences of the
+    // plugin, in memory.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
     await registerDependencies(
       getIt,
       rootBundle,

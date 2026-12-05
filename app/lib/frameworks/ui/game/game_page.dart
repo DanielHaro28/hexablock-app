@@ -16,6 +16,9 @@ import '../board/board_preview.dart';
 import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
+import '../components/hexa_icon.dart';
+import '../components/hexa_pill_button.dart';
+import '../components/hexa_round_icon_button.dart';
 import 'game_page_keys.dart';
 import 'move_animation.dart';
 
@@ -53,20 +56,27 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// (HS-03, D-190). A variant that drags pieces and animates its moves
 /// would also have to stop the drags meanwhile.
 ///
+/// When the player wins, a notice takes the place of the tray and offers to
+/// keep playing, if the victory allows it, or a new game (RN-HM-51). It says
+/// what the variant gives ([victoryTitleOf]), such as "Level cleared!", or
+/// "You won!" (D-194); the victory sheet of the design comes with PRG-01.
+///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
-/// PRG-02. A level won the same way says that it is cleared (HS-05, D-194);
-/// the victory sheet comes with PRG-01. A victory the player may play on
-/// from (RN-COM-31) leaves the screen as it is. The notice waits for
-/// the animation of the last move to end. Once the game is over, the board
-/// ignores the taps on its cells.
+/// PRG-02. Both notices wait for the animation of the last move to end.
+/// While the game accepts no moves, the board ignores the taps on its
+/// cells.
+///
+/// A game that can undo (D-33) shows the undo button above the actions,
+/// enabled only when there is a turn to undo (RN-HM-81); the screen does
+/// not ask which variant it is.
 ///
 /// A variant may add a line under the markers ([statusOf]), such as the
 /// goals of a level.
 ///
 /// If the game did not start because the chosen level is no longer there,
-/// it says so (D-167); going back to the level list comes with the level
-/// selection screen.
+/// it says so and offers to go back to the level selection, which opened it
+/// (D-167, D-197).
 ///
 /// The markers are the score and, for a variant that keeps one
 /// ([showsRecord]), the saved record beside it (RN-HL-70, page 26 of the
@@ -97,6 +107,7 @@ final class GamePage<
     this.framesOf,
     this.showsRecord = false,
     this.movesOf,
+    this.victoryTitleOf,
     super.key,
   });
 
@@ -143,6 +154,10 @@ final class GamePage<
   /// variant shows none.
   final int Function(TState state)? movesOf;
 
+  /// What the victory notice says in [state], or `null` for the common
+  /// "You won!" (D-194).
+  final String Function(AppLocalizations texts, TState state)? victoryTitleOf;
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
@@ -158,10 +173,8 @@ final class GamePage<
               >(
                 builder: (context, screen) => switch (screen) {
                   GameLoading() => _Message(texts.gameLoading),
-                  GameNotStarted(failure: _levelNotFound) => _Message(
-                    texts.levelNotAvailable,
-                    key: GamePageKeys.notStarted,
-                  ),
+                  GameNotStarted(failure: _levelNotFound) =>
+                    const _LevelNotAvailable(key: GamePageKeys.notStarted),
                   GameNotStarted() => _Message(
                     texts.gameNotStarted,
                     key: GamePageKeys.notStarted,
@@ -171,6 +184,7 @@ final class GamePage<
                     :final phase,
                     :final preview,
                     :final record,
+                    :final canUndo,
                     :final events,
                   ) =>
                     MoveAnimation<C, TCell>(
@@ -224,7 +238,7 @@ final class GamePage<
                               ),
                             ),
                           ),
-                          if (_endNotice(texts, phase, playing: playing)
+                          if (_endNotice(texts, state, phase, playing: playing)
                               case final notice?) ...[
                             const SizedBox(height: HexaSpacing.s16),
                             notice,
@@ -233,6 +247,30 @@ final class GamePage<
                             Semantics(
                               label: texts.trayLabel,
                               child: _Panel(child: trayOf(context, state)),
+                            ),
+                          ],
+                          // The victory notice offers the choice first; undo
+                          // comes back when the player keeps playing
+                          // (RN-HM-83).
+                          if (canUndo != null &&
+                              (playing || phase is! VictoryPhase)) ...[
+                            const SizedBox(height: HexaSpacing.s16),
+                            // Merge undoes one turn and then disables it;
+                            // a variant that cannot undo shows no button
+                            // (RoundIconButton, D-33).
+                            Center(
+                              child: HexaRoundIconButton(
+                                icon: HexaIconName.undo,
+                                label: texts.undoAction,
+                                onPressed: canUndo
+                                    ? context
+                                          .read<
+                                            GameCubit<C, TCell, TMove, TState>
+                                          >()
+                                          .undo
+                                    : null,
+                                key: GamePageKeys.undo,
+                              ),
                             ),
                           ],
                           if (actionsOf case final actionsOf?) ...[
@@ -248,27 +286,29 @@ final class GamePage<
       ),
     );
   }
-}
 
-/// The notice that takes the place of the tray once the game is over, or
-/// `null` while it goes on or the last move is still [playing] (D-141,
-/// D-194).
-Widget? _endNotice(
-  AppLocalizations texts,
-  GamePhase phase, {
-  required bool playing,
-}) => switch (phase) {
-  _ when playing => null,
-  GameOverPhase() => _EndNotice(
-    texts.gameOverTitle,
-    key: GamePageKeys.gameOver,
-  ),
-  VictoryPhase(canContinue: false) => _EndNotice(
-    texts.levelClearedTitle,
-    key: GamePageKeys.levelCleared,
-  ),
-  _ => null,
-};
+  /// The notice that takes the place of the tray once the game is won or
+  /// over, or `null` while it goes on or the last move is still [playing]
+  /// (D-141, D-194).
+  Widget? _endNotice(
+    AppLocalizations texts,
+    TState state,
+    GamePhase phase, {
+    required bool playing,
+  }) => switch (phase) {
+    _ when playing => null,
+    VictoryPhase(:final canContinue) => _VictoryNotice<C, TCell, TMove, TState>(
+      title: victoryTitleOf?.call(texts, state) ?? texts.victoryTitle,
+      canContinue: canContinue,
+      key: GamePageKeys.victory,
+    ),
+    GameOverPhase() => _GameOverNotice(
+      texts.gameOverTitle,
+      key: GamePageKeys.gameOver,
+    ),
+    _ => null,
+  };
+}
 
 /// The failure of a level that is no longer there (D-167).
 const _levelNotFound = RuleFailure(StartGameUseCase.levelNotFound);
@@ -413,10 +453,10 @@ final class _Panel extends StatelessWidget {
   }
 }
 
-/// Says that the game is over, or that the level is cleared, as soon as it
-/// is (a live region, so a screen reader announces it).
-final class _EndNotice extends StatelessWidget {
-  const _EndNotice(this.title, {super.key});
+/// Says that the game is over as soon as it is (a live region, so a screen
+/// reader announces it).
+final class _GameOverNotice extends StatelessWidget {
+  const _GameOverNotice(this.title, {super.key});
 
   final String title;
 
@@ -427,6 +467,93 @@ final class _EndNotice extends StatelessWidget {
       child: Center(child: Text(title, style: HexaTypography.subtitle)),
     ),
   );
+}
+
+/// Says that the player won, with the variant's [title], as soon as they
+/// do (a live region), and lets them keep playing if the victory allows it
+/// (RN-COM-31, RN-HM-51) or start a new game, if the screen offers one. It
+/// takes the place of the tray, like the game over notice.
+final class _VictoryNotice<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+>
+    extends StatelessWidget {
+  const _VictoryNotice({
+    required this.title,
+    required this.canContinue,
+    super.key,
+  });
+
+  /// What the notice says, such as "Level cleared!" (D-194).
+  final String title;
+
+  final bool canContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final cubit = context.read<GameCubit<C, TCell, TMove, TState>>();
+    return Semantics(
+      liveRegion: true,
+      child: _Panel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(child: Text(title, style: HexaTypography.subtitle)),
+            if (canContinue) ...[
+              const SizedBox(height: HexaSpacing.s12),
+              HexaPillButton(
+                text: texts.keepPlayingAction,
+                onPressed: cubit.continuePlaying,
+                key: GamePageKeys.keepPlaying,
+              ),
+            ],
+            if (cubit.offersNewGame) ...[
+              const SizedBox(height: HexaSpacing.s12),
+              HexaPillButton(
+                text: texts.newGameAction,
+                variant: HexaPillVariant.secondary,
+                onPressed: cubit.newGame,
+                key: GamePageKeys.newGame,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The chosen level is no longer there: the button goes back to the level
+/// selection, under this screen in the stack (D-197). It does what
+/// `AppNavigator.back` does: a variant's module gets no navigator.
+final class _LevelNotAvailable extends StatelessWidget {
+  const _LevelNotAvailable({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            texts.levelNotAvailable,
+            textAlign: TextAlign.center,
+            style: HexaTypography.body,
+          ),
+          const SizedBox(height: HexaSpacing.s24),
+          HexaPillButton(
+            key: GamePageKeys.backToLevels,
+            text: texts.levelsBack,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 final class _Message extends StatelessWidget {

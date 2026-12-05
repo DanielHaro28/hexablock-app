@@ -1,0 +1,60 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_variants/hexa_variants.dart';
+
+import '../adapters/mappers/merge_config_mapper.dart';
+import '../frameworks/ui/hexa_merge/merge_game_screen.dart';
+import 'game_wiring.dart';
+import 'topology_entry.dart';
+import 'variant_module.dart';
+
+/// Hexa Merge in the app: its configuration, its factory and its screen
+/// (ARQ-02 §3.1, EXTENSIBILITY.md). The use cases of the game, with its
+/// record (RN-HM-70), come from the app's [GameWiring].
+final class HexaMergeModule implements VariantModule {
+  /// The module, with the decoded `assets/config/hexa-merge.json`, whose
+  /// games are wired by [_wiring].
+  const HexaMergeModule(this._config, this._wiring);
+
+  /// The `gameId` of Hexa Merge in the contract.
+  static const id = 'hexa-merge';
+
+  /// The asset with the target, the chance of a 4 and the board per
+  /// topology (D-132).
+  static const configAsset = 'assets/config/hexa-merge.json';
+
+  final Map<String, Object?> _config;
+  final GameWiring _wiring;
+
+  @override
+  String get gameId => id;
+
+  @override
+  Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
+    final config = const MergeConfigMapper().fromJson(
+      _config,
+      entry.topology.id,
+    );
+    final key = SavedGameKey(
+      ProfileId.guest,
+      GameKey(gameId, entry.topology.id),
+    );
+    return BlocProvider(
+      create: (_) => _wiring.cubitFor<C, Tile, Slide, MergeState<C>>(
+        (savedGames) => StartGameUseCase(
+          HexaMergeFactory<C>(entry.topology, config),
+          savedGames,
+          key,
+        ),
+        key,
+        options,
+        keepsRecord: true,
+        // Keep playing or a new game after the victory (RN-HM-51).
+        offersNewGame: true,
+      )..start(),
+      child: MergeGameScreen<C>(layout: entry.layout),
+    );
+  }
+}

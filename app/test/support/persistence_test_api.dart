@@ -137,13 +137,16 @@ final class PersistenceTestApi {
     () => _theProgress.save(profile, game, progress),
   );
 
-  /// The level [levelId] of the guest was already sent to the server, so it
+  /// The level [levelId] of [profile] was already sent to the server, so it
   /// is no longer pending (D-49).
-  PersistenceTestApi givenTheLevelWasSynced(String levelId) => _step(
+  PersistenceTestApi givenTheLevelWasSynced(
+    String levelId, {
+    ProfileId profile = ProfileId.guest,
+  }) => _step(
     'givenTheLevelWasSynced',
     () =>
         (_theDb.update(_theDb.levelResults)
-              ..where((row) => row.profileId.equals(ProfileId.guest.value))
+              ..where((row) => row.profileId.equals(profile.value))
               ..where((row) => row.levelId.equals(levelId)))
             .write(const LevelResultsCompanion(pending: Value(false))),
   );
@@ -371,26 +374,36 @@ final class PersistenceTestApi {
     ProfileId profile,
     GameKey game,
     int revision,
-  ) async {
+  ) => thenTheRecordIsAtRevision(profile, game, revision, pending: true);
+
+  /// The record of [profile] for [game] is at [revision], waiting to be sent
+  /// if [pending] (D-49, D-209).
+  Future<void> thenTheRecordIsAtRevision(
+    ProfileId profile,
+    GameKey game,
+    int revision, {
+    required bool pending,
+  }) async {
     final row =
         await (_theDb.select(_theDb.records)
               ..where((row) => row.profileId.equals(profile.value))
               ..where((row) => row.gameId.equals(game.gameId))
               ..where((row) => row.topology.equals(game.topologyId)))
             .getSingle();
-    expect((row.pending, row.revision), (true, revision));
+    expect((row.pending, row.revision), (pending, revision));
   }
 
-  /// The level [levelId] of the guest is at [revision], waiting to be sent
-  /// if [pending] (D-49).
+  /// The level [levelId] of [profile] is at [revision], waiting to be sent
+  /// if [pending] (D-49, D-209).
   Future<void> thenTheLevelIsAtRevision(
     String levelId,
     int revision, {
     required bool pending,
+    ProfileId profile = ProfileId.guest,
   }) async {
     final row =
         await (_theDb.select(_theDb.levelResults)
-              ..where((row) => row.profileId.equals(ProfileId.guest.value))
+              ..where((row) => row.profileId.equals(profile.value))
               ..where((row) => row.levelId.equals(levelId)))
             .getSingle();
     expect((row.pending, row.revision), (pending, revision));

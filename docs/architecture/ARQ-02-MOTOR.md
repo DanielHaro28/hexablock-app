@@ -204,24 +204,32 @@ final entry = topologyRegistry[settings.cellShape]!; // TopologyEntry<Coord>
 final page = entry.accept(OpenGame(variantModules[gameId]!, options));
 ```
 
-`VariantModule` vive en `app/lib/config/` (uno por variante). Conoce los tipos concretos de su variante y, ya con `C`, crea su fábrica de dominio, el `GameCubit` y el pintor de contenido:
+`VariantModule` vive en `app/lib/config/` (uno por variante). Conoce los tipos concretos de su variante y, ya con `C`, crea su fábrica de dominio, el caso de uso que empieza la partida y su pantalla con el pintor de contenido. El resto del cableado es igual para todas las variantes y vive una sola vez en `GameWiring` (`app/lib/config/game_wiring.dart`): la partida guardada, `ApplyMoveUseCase`, `CheckMoveUseCase` y el récord (`GetProgressUseCase`, `SaveProgressUseCase`), cada uno envuelto por `AspectChain` (ARQ-03 §5.3), y el `GameCubit` que los usa. Así una variante nueva no copia ese cableado (`EXTENSIBILITY.md`, Paso 5):
 
 ```dart
 final class HexaLinesModule implements VariantModule {
+  const HexaLinesModule(this._config, this._wiring);
+
   @override
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
-    final family = HexaLinesFactory<C>(entry.topology, config.linesFor(entry.topology.id));
-    // StartGameUseCase calls family.createSession(options.newGame) or
-    // family.continueSession(saved) (D-116, D-124), wrapped by AspectChain (ARQ-03)
-    final startGame = aspects.wrap(StartGameUseCase(family, savedGames, key), name: 'StartGame');
-    return GamePage<C, PieceColor, LinesMove<C>, LinesState<C>>(
-      cubit: GameCubit(startGame: startGame, options: options, /* ApplyMoveUseCase, ... */),
-      painter: const LinesCellPainter(),
-      layout: entry.layout,
+    final config = const LinesConfigMapper().fromJson(_config, entry.topology.id, entry.coordOf);
+    final key = SavedGameKey(ProfileId.guest, GameKey(gameId, entry.topology.id));
+    return BlocProvider(
+      // StartGameUseCase calls family.createSession(options.newGame) or
+      // family.continueSession(saved) (D-116, D-124)
+      create: (_) => _wiring.cubitFor(
+        (savedGames) => StartGameUseCase(HexaLinesFactory<C>(entry.topology, config), savedGames, key),
+        key,
+        options,
+        keepsRecord: true,
+      )..start(),
+      child: LinesGameScreen<C>(layout: entry.layout),
     );
   }
 }
 ```
+
+`cubitFor` recibe una función que arma el caso de uso de inicio sobre la partida guardada que crea `GameWiring`: una variante sin niveles pasa `StartGameUseCase` con su fábrica (Lines, Merge), y una por niveles pasa `LevelCatalogStartGame`, que arma la fábrica con los niveles leídos al empezar cada partida (D-188, Sort). `keepsRecord: false` deja el `GameCubit` sin récord cuando la pantalla de la variante no lo muestra (Sort, DIS-09).
 
 ### 3.2 Hasta qué capa llega `TCoord`
 

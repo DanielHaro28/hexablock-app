@@ -16,6 +16,9 @@ abstract final class ComponentKeys {
   /// The picture of Abi.
   static const abi = ValueKey<String>('hexa-abi');
 
+  /// The painted hexagon of a level bubble.
+  static const hexagon = ValueKey<String>('hexa-hexagon');
+
   /// The count badge of a round button.
   static const badge = ValueKey<String>('hexa-badge');
 
@@ -46,4 +49,11 @@ abstract final class ComponentKeys {
 
   /// The footer of a variant card.
   static const cardFooter = ValueKey<String>('hexa-card-footer');
+
+  /// The chip of the choice that stands for [value].
+  static ValueKey<String> chip(Object? value) =>
+      ValueKey<String>('hexa-chip-$value');
+
+  /// The note that says why a group of chips is locked.
+  static const chipsNote = ValueKey<String>('hexa-chips-note');
 }

@@ -20,6 +20,22 @@
   "@movesLabel": {
     "description": "Label of the moves marker on the game screen of a game that counts its moves, such as Hexa Sort (DIS-09)."
   },
+  "undoAction": "Deshacer",
+  "@undoAction": {
+    "description": "Button of the game screen that undoes the last move, in a game that allows it (RN-COM-60)."
+  },
+  "victoryTitle": "¡Ganaste!",
+  "@victoryTitle": {
+    "description": "Title of the notice shown in place of the tray when the player wins the game, unless the game gives its own (RN-COM-31, D-194)."
+  },
+  "keepPlayingAction": "Seguir jugando",
+  "@keepPlayingAction": {
+    "description": "Button of the victory notice that lets the player keep playing (RN-HM-51)."
+  },
+  "newGameAction": "Nueva partida",
+  "@newGameAction": {
+    "description": "Button that ends this game and starts a new one (RN-HM-51)."
+  },
   "gameLoading": "Preparando la partida…",
   "@gameLoading": {
     "description": "Shown while a game is being created or loaded."
@@ -42,7 +58,7 @@
   },
   "levelClearedTitle": "¡Nivel superado!",
   "@levelClearedTitle": {
-    "description": "Shown in place of the tray when the player wins the level (HS-05)."
+    "description": "Title of the victory notice of a game won by levels, such as Hexa Sort (HS-05, D-194)."
   },
   "goalsProgress": "Metas {met}/{goals}",
   "levelNotAvailable": "Este nivel ya no está disponible.",
@@ -151,5 +167,148 @@
   "placeholderComingSoon": "Esta pantalla llega pronto.",
   "@placeholderComingSoon": {
     "description": "Body of a temporary screen for a part of the app that is not ready yet."
+  },
+  "levelsLoading": "Cargando los niveles…",
+  "@levelsLoading": {
+    "description": "Shown while the levels of a game are being read."
+  },
+  "levelsNotShown": "No se pudieron cargar los niveles.",
+  "@levelsNotShown": {
+    "description": "Shown when the levels of a game could not be read."
+  },
+  "levelsRetry": "Reintentar",
+  "@levelsRetry": {
+    "description": "Button that reads the levels again after a failure."
+  },
+  "levelsProgress": "Nivel {completed} de {total}",
+  "@levelsProgress": {
+    "description": "Chip of the level selection: the levels completed out of the levels of the game.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsAllCompleted": "¡Todo completado!",
+  "@levelsAllCompleted": {
+    "description": "Chip of the level selection when every level is completed."
+  },
+  "levelsGoals": "Metas {goals}",
+  "@levelsGoals": {
+    "description": "Chip of the Hexa Sort level selection: the goals of the chosen level (D-196).",
+    "placeholders": {
+      "goals": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsPlay": "Jugar nivel {level}",
+  "@levelsPlay": {
+    "description": "Button that opens the chosen level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsPlayAgain": "Volver a jugar",
+  "@levelsPlayAgain": {
+    "description": "Button that opens the chosen level when every level is completed."
+  },
+  "levelsLockedNotice": "Supera el nivel {level} para abrir este",
+  "@levelsLockedNotice": {
+    "description": "Notice shown when a locked level is tapped: the level before it opens it (RN-COM-73).",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelLocked": "Nivel {level}, bloqueado",
+  "@levelLocked": {
+    "description": "Spoken name of a locked level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelAvailable": "Nivel {level}, disponible",
+  "@levelAvailable": {
+    "description": "Spoken name of a level that can be played and is not completed.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelCompleted": "Nivel {level}, completado",
+  "@levelCompleted": {
+    "description": "Spoken name of a completed level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsAbiLabel": "Abi, la abejita, celebrando",
+  "@levelsAbiLabel": {
+    "description": "What a screen reader says for the mascot when every level is completed."
+  },
+  "levelsBack": "Volver a los niveles",
+  "@levelsBack": {
+    "description": "Button shown when the chosen level is no longer there (D-197)."
+  },
+  "settingsSoundSection": "SONIDO",
+  "@settingsSoundSection": {
+    "description": "Heading of the sound section of the settings."
+  },
+  "settingsSoundEffects": "Efectos de sonido",
+  "@settingsSoundEffects": {
+    "description": "Label of the switch for the sound effects (NAV-02)."
+  },
+  "settingsMusic": "Música",
+  "@settingsMusic": {
+    "description": "Label of the switch for the music (NAV-02)."
+  },
+  "settingsLanguageSection": "IDIOMA",
+  "@settingsLanguageSection": {
+    "description": "Heading of the language section of the settings (NAV-03)."
+  },
+  "languageNameEs": "Español",
+  "@languageNameEs": {
+    "description": "Name of Spanish in its own language: the same in every language, so the player finds it."
+  },
+  "languageNameEn": "English",
+  "@languageNameEn": {
+    "description": "Name of English in its own language: the same in every language, so the player finds it."
+  },
+  "settingsSaveFailed": "No pudimos guardar el cambio. Prueba de nuevo.",
+  "@settingsSaveFailed": {
+    "description": "Shown in the settings when a change could not be kept on the device."
+  },
+  "settingsAccountSection": "CUENTA",
+  "@settingsAccountSection": {
+    "description": "Heading of the account section of the settings (NAV-06)."
+  },
+  "settingsAccountGuest": "Juega sin cuenta o crea una para guardar tu progreso en la nube",
+  "@settingsAccountGuest": {
+    "description": "Explains the account to a player who is not signed in."
+  },
+  "settingsSignIn": "Iniciar sesión",
+  "@settingsSignIn": {
+    "description": "Button that opens the sign in (NAV-06)."
+  },
+  "settingsVersion": "Versión {version}",
+  "@settingsVersion": {
+    "description": "Version of the app, at the bottom of the settings.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
   }
 }

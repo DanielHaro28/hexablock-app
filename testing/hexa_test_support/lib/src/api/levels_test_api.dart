@@ -81,6 +81,12 @@ final class LevelsTestApi {
     expect(_summaryOf(id).status, status);
   }
 
+  /// The level [opener] opens the level [id], or none does if it is `null`
+  /// (RN-COM-73).
+  void thenTheLevelIsOpenedBy(String id, String? opener) {
+    expect(_summaryOf(id).unlockedBy?.id, opener);
+  }
+
   /// The active profile has not completed the level [id] (RN-HS-72).
   void thenTheLevelIsNotCompleted(String id) {
     expect(_summaryOf(id).status, isNot(LevelStatus.completed));

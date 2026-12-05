@@ -4,7 +4,9 @@
 /// The Testing APIs (`src/api/`) let a test say only what happens, with
 /// `given…`, `when…` and `then…`: `GameEngineTestApi` for the engine and
 /// its rules, `GameUseCasesTestApi` for the game use cases,
-/// `LevelsTestApi` for the level selection, `ProgressTestApi` for reading and saving the progress,
+/// `GuestModeTestApi` for playing and keeping progress without a session,
+/// `LevelsTestApi` for the level selection, `LevelDownloadTestApi` for
+/// downloading new levels, `ProgressTestApi` for reading and saving the progress,
 /// `UnitOfWorkTestApi` for a unit whose work returns an `Either`,
 /// `UndoTestApi` for undo and redo, `TimerTestApi` for the active time,
 /// `SessionTestApi` for a game session and what it saves,
@@ -19,7 +21,8 @@
 ///
 /// In-memory repositories (`FakeSavedGameRepository`,
 /// `FakeProgressRepository`, `FakeProfileRepository`,
-/// `FakeLevelRepository`) and unit of work (`FakeUnitOfWork`), a session
+/// `FakeLevelRepository`), a server of levels (`FakeLevelGateway`) and
+/// a level validator (`FakeLevelValidator`), a unit of work (`FakeUnitOfWork`), a session
 /// store (`InMemorySessionStore`), a settings repository
 /// (`InMemorySettingsRepository`), `.right` to read a service that
 /// succeeded, a wait that only moves the clock
@@ -37,6 +40,8 @@ library;
 export 'src/api/aspects_test_api.dart';
 export 'src/api/game_engine_test_api.dart';
 export 'src/api/game_use_cases_test_api.dart';
+export 'src/api/guest_mode_test_api.dart';
+export 'src/api/level_download_test_api.dart';
 export 'src/api/levels_test_api.dart';
 export 'src/api/progress_test_api.dart';
 export 'src/api/session_test_api.dart';
@@ -46,6 +51,7 @@ export 'src/api/undo_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';
 export 'src/application/either_values.dart';
 export 'src/application/fake_delay.dart';
+export 'src/application/fake_level_gateway.dart';
 export 'src/application/fake_level_repository.dart';
 export 'src/application/fake_logger.dart';
 export 'src/application/fake_metrics.dart';

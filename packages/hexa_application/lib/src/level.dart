@@ -2,6 +2,8 @@
 /// (ARQ-03 §3, D-185, RN-COM-70).
 library;
 
+import 'game_keys.dart';
+
 /// A level as the contract writes it (RN-COM-70, D-47): the common part
 /// that every variant shares, and its [variant] section as plain data
 /// (D-185).
@@ -59,6 +61,12 @@ final class LevelDefinition {
   /// The section of its variant, as decoded from JSON (D-185).
   final Map<String, Object?> variant;
 
+  /// Whether it is a level of the game of [game] played on its cell shape,
+  /// or on any shape (RN-COM-75).
+  bool isFor(GameKey game) =>
+      gameId == game.gameId &&
+      (topology == game.topologyId || topology == anyTopology);
+
   @override
   String toString() => 'LevelDefinition($id, v$version, order $order)';
 }
@@ -97,16 +105,25 @@ enum LevelStatus {
   completed,
 }
 
-/// A level in the list of the level selection: the level and its [status].
+/// A level in the list of the level selection: the level, its [status]
+/// and, if it is locked, the level that opens it.
 final class LevelSummary {
-  /// The [level] with its [status].
-  const LevelSummary(this.level, this.status);
+  /// The [level] with its [status], opened by [unlockedBy] if it is locked.
+  const LevelSummary(this.level, this.status, {this.unlockedBy})
+    : assert(
+        (status == LevelStatus.locked) == (unlockedBy != null),
+        'only a locked level has the level that opens it',
+      );
 
   /// The level.
   final LevelDefinition level;
 
   /// Where it stands for the active profile.
   final LevelStatus status;
+
+  /// The level that opens this one when it is completed (RN-COM-73), or
+  /// `null` if this one is not locked.
+  final LevelDefinition? unlockedBy;
 
   @override
   String toString() => 'LevelSummary(${level.id}, ${status.name})';

@@ -18,8 +18,8 @@ const defaultTopology = 'hex';
 /// for a game played by levels.
 ///
 /// The home screen opens it from the card of a game without levels
-/// (NAV-01), through `pageFor`; the level selection will open it with the
-/// level the player chose (HS-01).
+/// (NAV-01), through `pageFor`; the level selection opens it with the level the
+/// player chose (HS-01).
 Widget openGame(GetIt getIt, String gameId, {String? levelId}) {
   final entry = getIt<TopologyRegistry>()[defaultTopology];
   final module = getIt<VariantRegistry>()[gameId];

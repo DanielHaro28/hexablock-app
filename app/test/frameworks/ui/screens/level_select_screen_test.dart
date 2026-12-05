@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
 
+import '../../../support/level_json_mother.dart';
 import '../../../support/level_select_screen_driver.dart';
 
 const _done = HexaLevelBubbleState.done;
@@ -310,6 +311,66 @@ void main() {
 
         // Assert
         levels.thenTheLevelIsNotListed(3);
+      },
+    );
+  });
+
+  group('LVL-01', () {
+    testWidgets(
+      'should_show_the_new_level_when_the_server_published_one_since_the_last_download',
+      (tester) async {
+        // Arrange
+        final levels = LevelSelectScreenDriver(tester)
+          ..givenTheServerPublishes([LevelJsonMother.sortHex011()]);
+
+        // Act
+        await levels.whenThePlayerOpensHexaSort();
+
+        // Assert
+        levels
+          ..thenTheLevelsAre([_available, for (var i = 0; i < 9; i++) _locked])
+          ..thenTheLevelIsListedAs('sort-hex-011', number: 11, state: _locked)
+          ..thenTheChipsSay(['Nivel 0 de 11', 'Metas 1']);
+      },
+    );
+
+    testWidgets('should_show_the_levels_it_has_when_there_is_no_connection', (
+      tester,
+    ) async {
+      // Arrange
+      final levels = LevelSelectScreenDriver(tester)
+        ..givenTheFirstLevelsAreCompleted(2);
+
+      // Act
+      await levels.whenThePlayerOpensHexaSort();
+
+      // Assert
+      levels
+        ..thenTheLevelsAre([
+          _done,
+          _done,
+          _available,
+          for (var i = 0; i < 7; i++) _locked,
+        ])
+        ..thenTheChipsSay(['Nivel 2 de 10', 'Metas 3']);
+    });
+
+    testWidgets(
+      'should_keep_only_the_levels_it_had_when_the_server_published_a_broken_one',
+      (tester) async {
+        // Arrange
+        final levels = LevelSelectScreenDriver(tester)
+          ..givenTheServerPublishes([
+            LevelJsonMother.sortHex011WithAStackOutsideTheBoard(),
+          ]);
+
+        // Act
+        await levels.whenThePlayerOpensHexaSort();
+
+        // Assert
+        levels
+          ..thenTheLevelIsNotThere('sort-hex-011')
+          ..thenTheChipsSay(['Nivel 0 de 10', 'Metas 1']);
       },
     );
   });

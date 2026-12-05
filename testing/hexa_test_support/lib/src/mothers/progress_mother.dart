@@ -1,5 +1,7 @@
 import 'package:hexa_application/hexa_application.dart';
 
+import 'level_mother.dart';
+
 /// Valid progress for the tests, built in one place (D-176; Khorikov,
 /// p. 45).
 ///
@@ -7,6 +9,16 @@ import 'package:hexa_application/hexa_application.dart';
 /// What was saved before a test is dated [earlier]; what a test saves is
 /// dated [now], the time the Testing APIs start their clock at.
 abstract final class ProgressMother {
+  /// The game and shape of the progress of the tests: the fake game of
+  /// [LevelMother], since this package names no variant (RNF-04).
+  static const game = GameKey(LevelMother.gameId, LevelMother.topology);
+
+  /// The same game as [game], played on another cell shape (D-27).
+  static const otherShape = GameKey(LevelMother.gameId, 'other-shape');
+
+  /// Another game, on the shape of [game].
+  static const otherGame = GameKey('other-game', LevelMother.topology);
+
   /// When the progress that a test starts with was achieved.
   static final DateTime earlier = DateTime.utc(2026, 11, 20, 9);
 

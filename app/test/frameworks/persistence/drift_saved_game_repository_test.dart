@@ -211,6 +211,20 @@ void main() {
   });
 
   group('ARQ-04 §8', () {
+    test('should_keep_the_newer_game_when_saved_while_discarding', () async {
+      // Arrange
+      final persistence = PersistenceTestApi().givenTheDeviceStoresARow(
+        lines,
+        stateJson: 'secret-state',
+      );
+
+      // Act
+      await persistence.whenTheGameIsSavedWhileItIsLoaded(lines, 'newer');
+
+      // Assert
+      await persistence.thenTheDeviceStoresTheGame(lines, 'newer');
+    });
+
     for (final (name, stateJson, version) in [
       ('another_codec_version_wrote_it', '{"state":{"text":"old"}}', 2),
       ('it_is_not_json', 'secret-state', 1),

@@ -293,7 +293,6 @@ final class PersistenceTestApi {
         _use(NativeDatabase(file));
       }, onAFile: true);
 
-  /// The game saved for [game] is loaded.
   /// Saves [state] and lets the queue write it, without waiting with a
   /// flush.
   Future<void> whenTheGameIsSaved(GameKey game, String state) =>
@@ -305,6 +304,17 @@ final class PersistenceTestApi {
   Future<void> whenTheSavedGamesAreFlushed() =>
       _when('whenTheSavedGamesAreFlushed', () => _savedGames.flush());
 
+  /// [game] is saved with [state] while the saved one is still being read.
+  Future<void> whenTheGameIsSavedWhileItIsLoaded(GameKey game, String state) =>
+      _when('whenTheGameIsSavedWhileItIsLoaded', () async {
+        final loading = _savedGames.load(_guestGame(game));
+        _savedGames.scheduleSave(_guestGame(game), SavedGame(state));
+        _gameLoaded = await loading;
+        _gameRead = true;
+        await _savedGames.flush();
+      });
+
+  /// The game saved for [game] is loaded.
   Future<void> whenTheGameIsLoaded(GameKey game) =>
       _when('whenTheGameIsLoaded', () async {
         _gameLoaded = await _savedGames.load(_guestGame(game));

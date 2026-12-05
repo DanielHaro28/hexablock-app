@@ -206,6 +206,29 @@ void main() {
           ..thenTheStatusOf('lvl-004', LevelStatus.available);
       },
     );
+
+    test(
+      'should_say_the_level_before_opens_it_when_a_level_is_locked',
+      () async {
+        // Arrange
+        final levels = LevelsTestApi()
+            .givenTheBundledLevels([
+              LevelMother.level(id: 'lvl-001', order: 1),
+              LevelMother.level(id: 'lvl-002', order: 2),
+              LevelMother.level(id: 'lvl-003', order: 3),
+            ])
+            .givenTheActiveProfileCompleted({'lvl-001'});
+
+        // Act
+        await levels.whenTheLevelsAreLoaded();
+
+        // Assert
+        levels
+          ..thenTheLevelIsOpenedBy('lvl-003', 'lvl-002')
+          ..thenTheLevelIsOpenedBy('lvl-002', null)
+          ..thenTheLevelIsOpenedBy('lvl-001', null);
+      },
+    );
   });
 
   group('RN-COM-74', () {

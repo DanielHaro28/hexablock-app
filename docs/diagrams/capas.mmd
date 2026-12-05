@@ -3,18 +3,18 @@ flowchart TB
     subgraph L4["Capa 4 · Frameworks e infraestructura"]
         direction TB
         UI["Flutter: pantallas, BoardView<br/>TopologyLayout × pintor de contenido"]
-        FW["Drift / SQLite · dio / HTTP<br/>flutter_secure_storage · shared_preferences<br/>AudioFacade · i18n (ARB)"]
-        ROOT["main.dart + get_it (composition root)<br/>registro de TopologyEntry y VariantModule"]
+        FW["Drift / SQLite · dio / HTTP (DioApiClient, OfflineApiClient)<br/>flutter_secure_storage · shared_preferences<br/>AudioFacade · i18n (ARB)"]
+        ROOT["main.dart + get_it (composition root)<br/>registro de TopologyEntry, VariantModule<br/>y LevelValidatorRegistry (SortLevelValidator)"]
         REPO["Repositorios sobre frameworks (D-156)<br/>DriftProgressRepository · DriftProfileRepository · DriftUnitOfWork<br/>DriftSavedGameRepository · DriftSyncOutbox · SecureSessionStore"]
         subgraph L3["Capa 3 · Adaptadores de interfaz"]
             direction TB
             CUB["GameCubit&lt;C, TCell, TMove, TState&gt;<br/>HomeCubit · LevelSelectCubit · SettingsCubit<br/>AccountCubit · LeaderboardCubit"]
-            ADP["Adaptadores de salida<br/>HttpProgressGateway · HttpAuthGateway<br/>IGameStateCodec por variante · mappers DTO"]
+            ADP["Adaptadores de salida<br/>ApiClient · HttpLevelGateway · HttpProgressGateway · HttpAuthGateway<br/>IGameStateCodec por variante · mappers DTO"]
             subgraph L2["Capa 2 · Casos de uso (hexa_application)"]
                 direction TB
-                UC["ICommandService&lt;TCommand, TResult&gt; → Either&lt;AppFailure, TResult&gt;<br/>StartGame · ApplyMove · Undo · Redo · Pause<br/>SaveProgress · SyncProgress · LoadLevels · Login · GetLeaderboard"]
+                UC["ICommandService&lt;TCommand, TResult&gt; → Either&lt;AppFailure, TResult&gt;<br/>StartGame · ApplyMove · Undo · Redo · Pause<br/>SaveProgress · SyncProgress · LoadLevels · DownloadLevels · Login · GetLeaderboard"]
                 ASP["Aspectos AOP (decoradores)<br/>Session → Retry → Logging → Metrics → Exception"]
-                PORT(["Puertos<br/>IProgressRepository · ISavedGameRepository · ISyncOutbox<br/>IProgressGateway · IAuthGateway · ISessionStore<br/>ILevelRepository · IClock · IDelay · ILogger · IMetrics"])
+                PORT(["Puertos<br/>IProgressRepository · ISavedGameRepository · ISyncOutbox<br/>IProgressGateway · IAuthGateway · ISessionStore<br/>ILevelRepository · ILevelGateway · ILevelValidator<br/>IClock · IDelay · ILogger · IMetrics"])
                 subgraph L1["Capa 1 · Entidades (hexa_engine, hexa_topologies, hexa_variants)"]
                     direction TB
                     ENG["GameEngine&lt;C, TCell, TMove, TState&gt; · Board&lt;C, TCell&gt;<br/>GamePhase · UndoHistory · GameEvent"]

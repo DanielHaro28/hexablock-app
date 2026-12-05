@@ -160,6 +160,100 @@
   "@placeholderComingSoon": {
     "description": "Body of a temporary screen for a part of the app that is not ready yet."
   },
+  "levelsLoading": "Cargando los niveles…",
+  "@levelsLoading": {
+    "description": "Shown while the levels of a game are being read."
+  },
+  "levelsNotShown": "No se pudieron cargar los niveles.",
+  "@levelsNotShown": {
+    "description": "Shown when the levels of a game could not be read."
+  },
+  "levelsRetry": "Reintentar",
+  "@levelsRetry": {
+    "description": "Button that reads the levels again after a failure."
+  },
+  "levelsProgress": "Nivel {completed} de {total}",
+  "@levelsProgress": {
+    "description": "Chip of the level selection: the levels completed out of the levels of the game.",
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsAllCompleted": "¡Todo completado!",
+  "@levelsAllCompleted": {
+    "description": "Chip of the level selection when every level is completed."
+  },
+  "levelsGoals": "Metas {goals}",
+  "@levelsGoals": {
+    "description": "Chip of the Hexa Sort level selection: the goals of the chosen level (D-196).",
+    "placeholders": {
+      "goals": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsPlay": "Jugar nivel {level}",
+  "@levelsPlay": {
+    "description": "Button that opens the chosen level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsPlayAgain": "Volver a jugar",
+  "@levelsPlayAgain": {
+    "description": "Button that opens the chosen level when every level is completed."
+  },
+  "levelsLockedNotice": "Supera el nivel {level} para abrir este",
+  "@levelsLockedNotice": {
+    "description": "Notice shown when a locked level is tapped: the level before it opens it (RN-COM-73).",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelLocked": "Nivel {level}, bloqueado",
+  "@levelLocked": {
+    "description": "Spoken name of a locked level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelAvailable": "Nivel {level}, disponible",
+  "@levelAvailable": {
+    "description": "Spoken name of a level that can be played and is not completed.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelCompleted": "Nivel {level}, completado",
+  "@levelCompleted": {
+    "description": "Spoken name of a completed level.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsAbiLabel": "Abi, la abejita, celebrando",
+  "@levelsAbiLabel": {
+    "description": "What a screen reader says for the mascot when every level is completed."
+  },
+  "levelsBack": "Volver a los niveles",
+  "@levelsBack": {
+    "description": "Button shown when the chosen level is no longer there (D-197)."
+  },
   "settingsSoundSection": "SONIDO",
   "@settingsSoundSection": {
     "description": "Heading of the sound section of the settings."

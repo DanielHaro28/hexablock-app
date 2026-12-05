@@ -1,4 +1,6 @@
-/// Sizes of the game screens that the design system does not define yet.
+import 'dart:ui';
+
+/// Sizes of the screens that the design system does not define yet.
 ///
 /// Spacing, radii and borders are tokens in `HexaSpacing`, `HexaRadii` and
 /// `HexaBorders` (D-152). These stay here until the game screens follow the
@@ -18,6 +20,16 @@ abstract final class AppSizes {
 
   /// The outline of a Hexa Sort stack (`stack-stroke`, 1.5 px).
   static const double stackStrokeWidth = 1.5;
+
+  /// From the center of a level to the center of the next one in the level
+  /// selection: 80 to a side and 84 up (`niveles-sort`).
+  static const levelStep = Size(80, 84);
+
+  /// The dots that join the levels of the level selection.
+  static const double levelDotRadius = 1.5;
+
+  /// From one of those dots to the next.
+  static const double levelDotGap = 9;
 
   /// How far above the finger a dragged piece goes, in cells, so the finger
   /// does not hide it (HL-02, page 24 of the design).

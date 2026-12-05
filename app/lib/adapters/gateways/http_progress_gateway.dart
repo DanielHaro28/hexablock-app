@@ -3,8 +3,9 @@ import 'package:hexa_application/hexa_application.dart';
 import '../mappers/progress_mapper.dart';
 import 'api_client.dart';
 
-/// The progress of the account in the API (`syncProgress` of
-/// `openapi.yaml`, RN-COM-83 to 86), through [ApiClient] (D-203).
+/// The progress of the account in the API (`syncProgress` and
+/// `getMyProgress` of `openapi.yaml`, RN-COM-83 to 86, 90), through
+/// [ApiClient] (D-203).
 ///
 /// The token goes out with the request when there is a session; a 401
 /// forgets it and comes out as a `SessionExpiredException` (RN-COM-87). An
@@ -28,4 +29,9 @@ final class HttpProgressGateway implements IProgressGateway {
     return _mapper.readAnswer(body, update) ??
         (throw const NetworkException(timeout: true));
   }
+
+  @override
+  Future<List<GameProgress>> pullAll() async =>
+      _mapper.readAll(await _api.getJson('/v1/me/progress')) ??
+      (throw const NetworkException(timeout: true));
 }

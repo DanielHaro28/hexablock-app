@@ -1821,7 +1821,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
 | Prompt | Literal: «resolver conflictos de #216 y aplicar D-194» |
 | Resultado | PR #216: `main` (con #207 a #209, LVL-01 y NAV-03) unido a la rama, con conflictos resueltos en `GamePage`, los ARB, `LevelJsonMother`, `DECISIONES.md`, `PENDIENTES.md`, `05-TRAZABILIDAD.md` y este archivo. **Precisión de D-194 aplicada:** `GamePage` tiene un solo aviso de victoria, el `_VictoryNotice` de #209, que espera a que termine la animación como el de derrota; su título lo da el parámetro opcional `victoryTitleOf(texts, state)` y sin él dice «¡Ganaste!». Sort pasa `levelClearedTitle`. Se quitó `GamePageKeys.levelCleared`: el driver de Sort busca el aviso de victoria y su título. El botón de deshacer sigue oculto con el aviso de victoria en pantalla (RN-HM-83). D-194 dice que la precisión quedó aplicada y que DavidCR20 la aceptó en #209 |
-| Modificaciones del equipo | Ninguna por ahora: queda para la revisión del PR |
+| Modificaciones del equipo | DanielHaro28 revisó la resolución el 05-12 y no pidió cambios. A pedido de `architecture-reviewer`, Claude cambió el parámetro sin uso de Sort por `_`, arregló el salto de línea de un comentario y anotó en D-194 que el botón de deshacer se oculta con el aviso de victoria |
 | Lecciones | Un aviso que solo existía en una rama apilada y otro en un PR de otra persona terminaron siendo uno: acordar la pieza común antes de que las dos ramas lleguen a `main` dejó el conflicto en una sola función |
 
 ## 4. Evaluación crítica

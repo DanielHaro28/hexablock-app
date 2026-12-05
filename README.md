@@ -51,6 +51,7 @@ Every constraint on a type parameter is there for a reason (RNF-05, ARQ-02 §4.3
 - Commit messages follow Conventional Commits in English: `npm ci` installs a `commit-msg` hook (`lefthook.yml`) that runs `commitlint` (`commitlint.config.mjs`), and CI checks the PR title with the same rules, because squash merges use it as the commit on `main`.
 - Every pull request runs `.github/workflows/ci.yml` (title in Conventional Commits, format, analysis, architecture checks, tests with coverage, debug APK) and `.github/workflows/docs-check.yml`. The `- Real hours: <n>` line of the template is optional and no check reads it (D-169); `dart run tool/hours_report.dart [M1]` adds those hours up per Issue against the plan's estimate.
 - Pushing a tag `vX.Y.Z` on a commit of `main` runs `.github/workflows/release.yml`, which publishes the signed APK in a GitHub Release.
+- To install the game, download `hexablock-vX.Y.Z.apk` from the [latest release](https://github.com/DanielHaro28/hexablock-app/releases/latest) on a phone with Android 8.0 (API 26) or later, open it and allow installing apps from that source. The app runs in portrait only.
 - The release APK does not send crash reports anywhere. If it fails, please open an issue; to read the obfuscated stack trace of a release build, follow `docs/testing/ESTRATEGIA-PRUEBAS.md` §9.1 (`adb logcat`, then `flutter symbolize` with the symbols kept by the release workflow).
 
 The release needs these secrets in the `release` environment (restricted to tags `v*`, SEC-MOB-07):

@@ -76,7 +76,7 @@ void main() {
       final settings = SettingsCubitTestApi();
 
       // Act
-      await settings.whenTheMusicIsTurned(on: false);
+      await settings.whenTheMusicIsToggled();
 
       // Assert
       settings.thenTheScreenShows(SettingsMother.withAudio(musicOn: false));
@@ -87,7 +87,7 @@ void main() {
       final settings = SettingsCubitTestApi();
 
       // Act
-      await settings.whenTheSoundEffectsAreTurned(on: false);
+      await settings.whenTheSoundEffectsAreToggled();
 
       // Assert
       settings.thenTheScreenShows(
@@ -100,7 +100,7 @@ void main() {
       final settings = SettingsCubitTestApi();
 
       // Act
-      await settings.whenBothSoundsAreTurnedOffAtOnce();
+      await settings.whenBothSoundsAreToggledAtOnce();
 
       // Assert
       settings.thenTheScreenShows(
@@ -108,12 +108,46 @@ void main() {
       );
     });
 
+    test('should_leave_the_music_on_when_it_is_tapped_twice_at_once', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenTheMusicIsToggledTwiceAtOnce();
+
+      // Assert
+      settings.thenTheScreenShows(SettingsMother.withAudio());
+    });
+
+    test('should_keep_the_change_when_it_is_made_while_loading', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenTheMusicIsToggledWhileLoading();
+
+      // Assert
+      settings.thenTheScreenShows(SettingsMother.withAudio(musicOn: false));
+    });
+
+    test('should_make_the_next_change_when_an_earlier_one_threw', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+      await settings.givenAChangeThatThrew();
+
+      // Act
+      await settings.whenTheMusicIsToggled();
+
+      // Assert
+      settings.thenTheScreenShows(SettingsMother.withAudio(musicOn: false));
+    });
+
     test('should_keep_the_music_on_when_turning_it_off_fails', () async {
       // Arrange
       final settings = SettingsCubitTestApi().givenTheStorageFails();
 
       // Act
-      await settings.whenTheMusicIsTurned(on: false);
+      await settings.whenTheMusicIsToggled();
 
       // Assert
       settings

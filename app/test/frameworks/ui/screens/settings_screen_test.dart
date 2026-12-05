@@ -365,7 +365,25 @@ void main() {
         ..thenTheSaveFailureIsShown(
           'No pudimos guardar el cambio. Prueba de nuevo.',
         )
-        ..thenTheSaveFailureIsAnnounced();
+        ..thenTheSaveFailureIsAnnounced()
+        ..thenTheSaveFailureIsInTheSoundSection();
+    });
+
+    testWidgets('should_clear_the_failure_when_a_later_tap_is_saved', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+      await settings.givenAFailedMusicChange();
+
+      // Act
+      await settings.whenThePlayerTapsTheMusic();
+
+      // Assert
+      settings
+        ..thenNoSaveFailureIsShown()
+        ..thenTheSoundSwitchesAre(effectsOn: true, musicOn: false);
     });
 
     testWidgets('should_turn_the_music_on_again_when_it_is_tapped_off', (

@@ -16,7 +16,7 @@ import '../../components/hexa_tappable.dart';
 import '../../components/hexa_top_bar.dart';
 import 'settings_keys.dart';
 
-/// The settings (NAV-03), as the prototype `Ajustes` draws it.
+/// The settings (NAV-02, NAV-03), as the prototype `Ajustes` draws them.
 ///
 /// It works for the audio and the language. The two switches turn the sound
 /// effects and the music on or off separately (RN-COM-111). The chips show
@@ -211,7 +211,7 @@ class _SoundSwitches extends StatelessWidget {
               key: SettingsKeys.soundEffects,
               label: texts.settingsSoundEffects,
               on: settings.soundEffectsOn,
-              onChange: (on) => cubit.turnSoundEffects(on: on),
+              onTap: cubit.toggleSoundEffects,
             ),
             ColoredBox(
               color: HexaColors.of(context).track,
@@ -221,7 +221,7 @@ class _SoundSwitches extends StatelessWidget {
               key: SettingsKeys.music,
               label: texts.settingsMusic,
               on: settings.musicOn,
-              onChange: (on) => cubit.turnMusic(on: on),
+              onTap: cubit.toggleMusic,
             ),
             if (_isAboutSound(state.failedChange)) const _SaveFailure(),
           ],
@@ -268,13 +268,13 @@ class _SwitchRow extends StatelessWidget {
   const _SwitchRow({
     required this.label,
     required this.on,
-    required this.onChange,
+    required this.onTap,
     super.key,
   });
 
   final String label;
   final bool on;
-  final ValueChanged<bool> onChange;
+  final VoidCallback onTap;
 
   static const _trackWidth = 64.0;
   static const _trackHeight = 36.0;
@@ -287,7 +287,6 @@ class _SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = HexaColors.of(context);
     final pill = BorderRadius.circular(HexaRadii.of(context).pill);
-    void toggle() => onChange(!on);
     // One node for the screen reader: the state and the label from here, the
     // tap and the keyboard focus from the control itself.
     return MergeSemantics(
@@ -295,7 +294,7 @@ class _SwitchRow extends StatelessWidget {
         toggled: on,
         label: label,
         child: HexaTappable(
-          onTap: toggle,
+          onTap: onTap,
           elevated: false,
           borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
           child: ExcludeSemantics(

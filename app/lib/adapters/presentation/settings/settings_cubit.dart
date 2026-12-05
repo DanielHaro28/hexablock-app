@@ -18,38 +18,52 @@ final class SettingsCubit extends Cubit<SettingsState> {
   final ICommandService<(), Settings> _getSettings;
   final ICommandService<SettingsChange, Settings> _updateSettings;
 
+  /// The last task asked for that is not done yet, or `null`.
+  Future<void>? _queue;
+
   /// Reads what the player chose before. If the device cannot be read, the
   /// app keeps following the language of the device and shows no failure:
   /// the player did not try to change anything.
-  Future<void> load() async {
+  Future<void> load() => _inOrder(() async {
     final result = await _getSettings.execute(());
     if (!isClosed && result is Right<AppFailure, Settings>) {
       emit(_after(result));
     }
-  }
+  });
 
   /// The player chooses [language]; every text changes with the new state,
   /// without restarting (RN-COM-110).
   Future<void> chooseLanguage(AppLanguage language) =>
-      _change(LanguageChange(language));
+      _inOrder(() => _make(LanguageChange(language)));
 
-  /// The player turns the sound effects [on] or off (RN-COM-111).
-  Future<void> turnSoundEffects({required bool on}) =>
-      _change(SoundEffectsChange(on: on));
+  /// The player taps the switch of the sound effects (RN-COM-111).
+  Future<void> toggleSoundEffects() => _inOrder(
+    () => _make(SoundEffectsChange(on: !state.settings.soundEffectsOn)),
+  );
 
-  /// The player turns the music [on] or off (RN-COM-111).
-  Future<void> turnMusic({required bool on}) => _change(MusicChange(on: on));
+  /// The player taps the switch of the music (RN-COM-111).
+  Future<void> toggleMusic() =>
+      _inOrder(() => _make(MusicChange(on: !state.settings.musicOn)));
 
-  /// The last change asked for, finished or not.
-  Future<void> _lastChange = Future.value();
+  /// Runs [task] once the ones asked for before are done: each change reads
+  /// and writes all the settings, so two at once would lose one, and a late
+  /// [load] would show what was there before a change. What a switch asks
+  /// for is decided when its turn comes, so two quick taps undo each other.
+  /// A task that throws gives its error to its caller and does not stop the
+  /// ones after it.
+  Future<void> _inOrder(Future<void> Function() task) {
+    final before = _queue;
+    final done = before == null ? task() : before.then((_) => task());
+    late final Future<void> settled;
+    settled = done.then((_) {}, onError: (Object _) {}).whenComplete(() {
+      if (identical(_queue, settled)) _queue = null;
+    });
+    _queue = settled;
+    return done;
+  }
 
-  /// Makes [change] once the ones asked for before are done: each change
-  /// reads and writes all the settings, so two at once would lose one. If it
-  /// cannot be kept, the settings stay as they were and the state carries
-  /// the failure and the change that failed.
-  Future<void> _change(SettingsChange change) =>
-      _lastChange = _lastChange.then((_) => _make(change));
-
+  /// Makes [change]. If it cannot be kept, the settings stay as they were
+  /// and the state carries the failure and the change that failed.
   Future<void> _make(SettingsChange change) async {
     final result = await _updateSettings.execute(change);
     if (!isClosed) emit(_after(result, change));

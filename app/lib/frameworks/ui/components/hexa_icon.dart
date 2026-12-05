@@ -33,7 +33,8 @@ enum HexaIconName {
   alert,
   starFilled;
 
-  /// The SVG of this icon, copied from the design system.
+  /// The SVG of this icon, copied from the design system; `soundOff`, from
+  /// the prototype, since the system does not have it (DIS-27).
   String get asset => switch (this) {
     starFilled => 'assets/icons/star-filled.svg',
     soundOff => 'assets/icons/sound-off.svg',

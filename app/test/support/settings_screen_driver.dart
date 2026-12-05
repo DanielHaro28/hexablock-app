@@ -71,6 +71,16 @@ final class SettingsScreenDriver {
     return this;
   }
 
+  /// The app is open and a tap on the music could not be saved; the device
+  /// works again.
+  Future<SettingsScreenDriver> givenAFailedMusicChange() async {
+    await givenTheAppIsOpen();
+    _device.failing = true;
+    await _tap(SettingsKeys.music);
+    _device.failing = false;
+    return this;
+  }
+
   /// The device cannot be read nor written.
   SettingsScreenDriver givenTheStorageFails() {
     _device.failing = true;
@@ -244,6 +254,14 @@ final class SettingsScreenDriver {
     expect(
       _tester.getSemantics(find.byKey(SettingsKeys.saveFailed)),
       isSemantics(isLiveRegion: true),
+    );
+  }
+
+  /// The failure is in the sound section: above the language chips.
+  void thenTheSaveFailureIsInTheSoundSection() {
+    expect(
+      _tester.getTopLeft(find.byKey(SettingsKeys.saveFailed)).dy,
+      lessThan(_tester.getTopLeft(find.byKey(SettingsKeys.languageChips)).dy),
     );
   }
 

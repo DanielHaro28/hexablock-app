@@ -15,6 +15,12 @@ import '../adapters/gateways/api_client.dart';
 import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
+import '../frameworks/audio/app_sounds.dart';
+import '../frameworks/audio/audio_device.dart';
+import '../frameworks/audio/audio_facade.dart';
+import '../frameworks/audio/audioplayers_device.dart';
+import '../frameworks/audio/event_sounds.dart';
+import '../frameworks/audio/sound_id.dart';
 import '../frameworks/network/dio_api_client.dart';
 import '../frameworks/network/offline_api_client.dart';
 import '../frameworks/persistence/app_database.dart';
@@ -55,6 +61,9 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// default, a secure random seed) and the [AppNavigator], which builds each
 /// screen with `pageFor` (D-149).
 ///
+/// It also registers the [AudioFacade] (NAV-02) over [audioDevice] (by
+/// default, an [AudioplayersDevice], which creates nothing until it plays).
+///
 /// It also registers the download of levels (LVL-01): the [ApiClient] of
 /// the API at [baseUrl] (by default `API_BASE_URL`, D-203), whose network
 /// [httpAdapter] replaces in the tests; the [ILevelGateway]; the level
@@ -78,6 +87,7 @@ Future<void> registerDependencies(
   String baseUrl = apiBaseUrl,
   HttpClientAdapter? httpAdapter,
   IDelay? delay,
+  AudioDevice? audioDevice,
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
   final sortConfig = await _json(bundle, HexaSortModule.configAsset);
@@ -146,6 +156,10 @@ Future<void> registerDependencies(
       ),
       dispose: (cubit) => cubit.close(),
     )
+    ..registerSingleton(
+      AudioFacade(audioDevice ?? AudioplayersDevice(), appLogger),
+      dispose: (audio) => audio.dispose(),
+    )
     ..registerSingleton<ILevelRepository>(appLevels)
     ..registerSingleton<ApiClient>(api, dispose: (client) => client.close())
     ..registerSingleton<ICommandService<GameKey, LevelDownload>>(
@@ -166,6 +180,16 @@ Future<void> registerDependencies(
     ..registerSingleton<SeedSource>(seeds)
     ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));
 }
+
+/// Every effect the app can play, to load them at startup: the click of the
+/// interface, the end of a game and what each registered variant declares
+/// (D-166). The music is not one: it is started apart.
+Set<SoundId> effectsOf(GetIt getIt) => {
+  AppSounds.click,
+  ...const CommonEventSounds().sounds,
+  for (final module in getIt<VariantRegistry>().modules)
+    ...module.sounds.sounds,
+};
 
 Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>
     switch (jsonDecode(await bundle.loadString(asset))) {

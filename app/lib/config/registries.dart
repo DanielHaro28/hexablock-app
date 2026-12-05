@@ -58,6 +58,9 @@ final class VariantRegistry {
       _modules[gameId] ??
       (throw StateError('no variant registered as $gameId'));
 
+  /// The registered modules, in registration order.
+  Iterable<VariantModule> get modules => _modules.values;
+
   /// Whether [gameId] has a registered module.
   bool contains(String gameId) => _modules.containsKey(gameId);
 }

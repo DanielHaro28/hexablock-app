@@ -33,7 +33,13 @@ abstract final class SortTransferFrames {
       if (before == null) return const [];
       board = before;
     }
-    final frames = [BoardFrame(board, AppMotion.place)];
+    final frames = [
+      BoardFrame(
+        board,
+        AppMotion.place,
+        event: steps.whereType<StackPlaced<C>>().firstOrNull,
+      ),
+    ];
     for (final step in steps) {
       frames.addAll(switch (step) {
         StackTransferred<C>() => _transferFrames(frames.last.board, step),
@@ -64,6 +70,7 @@ abstract final class SortTransferFrames {
             ),
           }),
           moved < transfer.count ? AppMotion.tileInterval : AppMotion.transfer,
+          event: moved == 1 ? transfer : null,
         ),
     ];
   }
@@ -79,6 +86,7 @@ abstract final class SortTransferFrames {
         goal.cell: _stack(tiles.take(tiles.length - goal.count)),
       }),
       AppMotion.clear,
+      event: goal,
     );
   }
 

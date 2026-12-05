@@ -69,4 +69,90 @@ void main() {
       settings.thenNoFailureIsShown();
     });
   });
+
+  group('RN-COM-111', () {
+    test('should_show_the_music_off_when_it_is_turned_off', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenTheMusicIsToggled();
+
+      // Assert
+      settings.thenTheScreenShows(SettingsMother.withAudio(musicOn: false));
+    });
+
+    test('should_show_the_effects_off_when_they_are_turned_off', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenTheSoundEffectsAreToggled();
+
+      // Assert
+      settings.thenTheScreenShows(
+        SettingsMother.withAudio(soundEffectsOn: false),
+      );
+    });
+
+    test('should_keep_both_choices_when_they_are_made_at_once', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenBothSoundsAreToggledAtOnce();
+
+      // Assert
+      settings.thenTheScreenShows(
+        SettingsMother.withAudio(soundEffectsOn: false, musicOn: false),
+      );
+    });
+
+    test('should_leave_the_music_on_when_it_is_tapped_twice_at_once', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenTheMusicIsToggledTwiceAtOnce();
+
+      // Assert
+      settings.thenTheScreenShows(SettingsMother.withAudio());
+    });
+
+    test('should_keep_the_change_when_it_is_made_while_loading', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenTheMusicIsToggledWhileLoading();
+
+      // Assert
+      settings.thenTheScreenShows(SettingsMother.withAudio(musicOn: false));
+    });
+
+    test('should_make_the_next_change_when_an_earlier_one_threw', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+      await settings.givenAChangeThatThrew();
+
+      // Act
+      await settings.whenTheMusicIsToggled();
+
+      // Assert
+      settings.thenTheScreenShows(SettingsMother.withAudio(musicOn: false));
+    });
+
+    test('should_keep_the_music_on_when_turning_it_off_fails', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi().givenTheStorageFails();
+
+      // Act
+      await settings.whenTheMusicIsToggled();
+
+      // Assert
+      settings
+        ..thenTheScreenShows(SettingsMother.untouched())
+        ..thenAStorageFailureIsShown();
+    });
+  });
 }

@@ -91,6 +91,17 @@ base class _FailingPreferences extends InMemorySharedPreferencesAsync {
       throw Exception('read failed');
 
   @override
+  Future<bool?> getBool(String key, SharedPreferencesOptions options) =>
+      throw Exception('read failed');
+
+  @override
+  Future<bool> setBool(
+    String key,
+    bool value,
+    SharedPreferencesOptions options,
+  ) => throw Exception('write failed');
+
+  @override
   Future<bool> setString(
     String key,
     String value,

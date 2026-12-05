@@ -7,7 +7,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
@@ -322,8 +322,7 @@ final class LevelSelectScreenDriver {
     await _tester.runAsync(() async {
       // A bundle of its own, since `rootBundle` keeps what an earlier test
       // read under its own fake clock.
-      _shipped = await AssetLevelRepository(PlatformAssetBundle())
-          .bundled(_game);
+      _shipped = await AssetLevelReader(PlatformAssetBundle()).bundled(_game);
       _levels = FakeLevelRepository(bundled: _shipped);
       SharedPreferencesAsyncPlatform.instance =
           InMemorySharedPreferencesAsync.empty();

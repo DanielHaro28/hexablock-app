@@ -38,7 +38,7 @@ Las líneas modificadas de archivos existentes son las del grupo **Registro** de
 - En `hexablock-api`, agrega el `gameId` a la configuración de juegos permitidos (SEC-API-06).
 - **El contrato enumera los `gameId`**: `docs/contracts/schemas/common.schema.json` (y las condiciones de `progress.schema.json` si la variante es por niveles o por récord) rechaza un `gameId` que no esté en la lista. Se cambia en la fuente, `../hexablock-api/docs/contracts/`, y se copia a este repo con `/paired-change` (D-23). Sin esto, la variante no puede guardar ni sincronizar progreso.
 
-## 4. Herramientas: una entrada en `tools/variants.json`
+## 4. Herramientas (paso 7): una entrada en `tools/variants.json`
 
 Las herramientas leen las variantes de un solo registro (D-130). Agrega la entrada **antes** de crear la carpeta: `gameId`, el prefijo de las clases (`HexaFill`), la carpeta (`hexa_fill`), el prefijo de reglas e historias y cuántos niveles trae (o `null`). Con eso:
 
@@ -55,11 +55,11 @@ Y hay documentos que enumeran las variantes. Búscalos (`grep -rn "hexa-merge" d
 
 No son cambios del motor, pero **sí son líneas modificadas**: muéstraselas al usuario aparte en la comprobación final, para que la defensa las explique en vez de que el jurado las encuentre.
 
-## 5. Pruebas (paso 7)
+## 5. Pruebas (paso 8)
 
 Siguen la arquitectura de pruebas (D-176, `docs/testing/ESTRATEGIA-PRUEBAS.md` §5.1, y los archivos de pruebas de `EXTENSIBILITY.md`): las pruebas de las reglas pasan por la Testing API de la variante (`packages/hexa_variants/test/support/`), sus estados salen de los Mothers de `testing/hexa_variants_test_support/lib/src/<variante>/` y las de la pantalla, del driver de `app/test/support/`. Ninguna prueba arma a mano la fábrica, el motor ni un caso de uso.
 
-Las cuatro de la guía: un `group` por cada ejemplo `E-*` con su ID (`should_<resultado>_when_<condición>`, AAA), la de determinismo con semilla fija, el contrato de la fábrica (`checkVariantFamilyContract`) y el codec de ida y vuelta. Si es por niveles o por récord, también la prueba de integración de progreso de la variante: jugar hasta ganar, guardar, sincronizar y volver a leer (`docs/testing/ESTRATEGIA-PRUEBAS.md` §3).
+Las pruebas del paso 8 de la guía: las reglas con un `group` por cada ejemplo `E-*` (`should_<resultado>_when_<condición>`, AAA), el contrato de la fábrica (`checkVariantFamilyContract`), la prueba con otra figura (`*_any_shape_test.dart`, RNF-04), determinismo con semilla fija (RNF-20), las pruebas de los *mappers* de configuración y niveles (y el *codec* de ida y vuelta cuando llegue con NAV-04). Si es por niveles o por récord, también la prueba de integración de progreso de la variante: jugar hasta ganar, guardar, sincronizar y volver a leer (`docs/testing/ESTRATEGIA-PRUEBAS.md` §3).
 
 ## 6. Diagramas y documentos
 

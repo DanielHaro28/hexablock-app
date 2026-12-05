@@ -11,7 +11,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
@@ -233,7 +233,7 @@ final class HexaSortScreenDriver {
   /// keeps what an earlier test read under its own fake clock.
   static Future<FakeLevelRepository> _shippedLevels() async =>
       FakeLevelRepository(
-        bundled: await AssetLevelRepository(PlatformAssetBundle())
+        bundled: await AssetLevelReader(PlatformAssetBundle())
             .bundled(const GameKey(HexaSortModule.id, defaultTopology)),
       );
 

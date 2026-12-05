@@ -2,6 +2,8 @@
 /// (ARQ-03 §3, D-185, RN-COM-70).
 library;
 
+import 'game_keys.dart';
+
 /// A level as the contract writes it (RN-COM-70, D-47): the common part
 /// that every variant shares, and its [variant] section as plain data
 /// (D-185).
@@ -58,6 +60,12 @@ final class LevelDefinition {
 
   /// The section of its variant, as decoded from JSON (D-185).
   final Map<String, Object?> variant;
+
+  /// Whether it is a level of the game of [game] played on its cell shape,
+  /// or on any shape (RN-COM-75).
+  bool isFor(GameKey game) =>
+      gameId == game.gameId &&
+      (topology == game.topologyId || topology == anyTopology);
 
   @override
   String toString() => 'LevelDefinition($id, v$version, order $order)';

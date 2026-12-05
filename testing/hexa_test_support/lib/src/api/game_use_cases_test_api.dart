@@ -4,8 +4,10 @@ import 'package:test/test.dart';
 
 import '../application/either_values.dart';
 import '../application/fake_level_repository.dart';
+import '../application/fake_logger.dart';
 import '../application/fake_saved_game_repository.dart';
 import '../engine/fake_cell.dart';
+import '../engine/fake_clock.dart';
 import '../engine/fake_coord.dart';
 import '../engine/fake_rules.dart';
 import '../engine/fake_variant_family.dart';
@@ -49,6 +51,9 @@ final class GameUseCasesTestApi {
   Object? _error;
   Either<AppFailure, FakeState>? _undo;
   Either<AppFailure, GamePhase>? _continued;
+  Either<AppFailure, GamePhase>? _phaseChange;
+  final _clock = FakeClock();
+  bool _timed = false;
 
   /// The game is a row of [cells] empty cells (3 if no test says otherwise).
   GameUseCasesTestApi givenAGameOf(int cells) {
@@ -62,6 +67,32 @@ final class GameUseCasesTestApi {
   GameUseCasesTestApi givenTheGameCanUndo({int turns = 1}) {
     _beforeTheGameStarts('givenTheGameCanUndo');
     _undoLimit = turns;
+    return this;
+  }
+
+  /// The game measures its active time, like Hexa Fit (RN-COM-52).
+  GameUseCasesTestApi givenTheGameIsTimed() {
+    _beforeTheGameStarts('givenTheGameIsTimed');
+    _timed = true;
+    return this;
+  }
+
+  /// [time] passes on the clock of the game.
+  GameUseCasesTestApi givenTimePasses(Duration time) {
+    final _ = _game;
+    _clock.advance(time);
+    return this;
+  }
+
+  /// The device cannot write the saved game (D-172).
+  GameUseCasesTestApi givenTheSavedGameCannotBeWritten() {
+    _savedGames.failFlushes();
+    return this;
+  }
+
+  /// The player already paused the game.
+  Future<GameUseCasesTestApi> givenTheGameWasPaused() async {
+    await whenThePlayerPauses();
     return this;
   }
 
@@ -142,6 +173,22 @@ final class GameUseCasesTestApi {
     ).execute(());
   }
 
+  /// The player pauses, or the app goes to the background (RN-COM-32).
+  Future<void> whenThePlayerPauses() async {
+    _phaseChange = await _guard(PauseGameUseCase(_game, _savedGames, _key))
+        .execute(());
+  }
+
+  /// The player resumes the paused game.
+  Future<void> whenThePlayerResumes() async {
+    _phaseChange = await ResumeGameUseCase(_game).execute(());
+  }
+
+  /// The player leaves the game for good (RN-COM-35).
+  Future<void> whenThePlayerLeaves() async {
+    await LeaveGameUseCase(_savedGames, _key).execute(()).right;
+  }
+
   /// The player already undid the last turn.
   Future<GameUseCasesTestApi> givenThePlayerHasUndone() async {
     await whenThePlayerUndoes();
@@ -168,6 +215,56 @@ final class GameUseCasesTestApi {
   /// The player continues the saved game (RN-COM-34).
   Future<void> whenTheSavedGameIsContinued() =>
       _startWith(const ContinueSaved());
+
+  /// The game is paused and the use case answered so (RN-COM-31).
+  void thenThePauseIsAnswered() {
+    expect(_phaseChange, const Right<AppFailure, GamePhase>(PausedPhase()));
+    expect(_game.engine.phase, const PausedPhase());
+  }
+
+  /// The game is being played again, and the use case answered so.
+  void thenTheResumeIsAnswered() {
+    expect(_phaseChange, const Right<AppFailure, GamePhase>(PlayingPhase()));
+    expect(_game.engine.phase, const PlayingPhase());
+  }
+
+  /// The game stayed in [phase], which cannot be paused.
+  void thenTheGameStaysIn(GamePhase phase) {
+    expect(_phaseChange, Right<AppFailure, GamePhase>(phase));
+    expect(_game.engine.phase, phase);
+  }
+
+  /// The pause answered that the game could not be written, and the game is
+  /// still paused (D-172).
+  void thenThePauseFailsToSave() {
+    expect(
+      _phaseChange,
+      const Left<AppFailure, GamePhase>(PersistenceFailure()),
+    );
+    expect(_game.engine.phase, const PausedPhase());
+  }
+
+  /// The last move was rejected because the game takes no moves (RN-COM-24).
+  void thenTheMoveIsRejectedBecauseTheGameIsNotBeingPlayed() {
+    expect(
+      _result,
+      isA<RejectedMove<FakeCoord, FakeState>>().having(
+        (move) => move.reason,
+        'reason',
+        isA<NotAcceptingMoves>(),
+      ),
+    );
+  }
+
+  /// The saved game has [time] of active time (RN-COM-33, 52).
+  void thenTheSavedActiveTimeIs(Duration time) {
+    expect(_savedGames.savedAt(_key)?.activeTime, time);
+  }
+
+  /// The active time of the game is [time].
+  void thenTheActiveTimeIs(Duration time) {
+    expect(_game.timer?.activeTime, time);
+  }
 
   /// The last move was played.
   void thenTheMoveIsAccepted() {
@@ -356,12 +453,28 @@ final class GameUseCasesTestApi {
   /// [_cells] cells, whatever the `given…` say about the next new games.
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> get _game =>
       _session ??= _track(
-        FakeVariantFamily(
-          width: _cells,
-          undoLimit: _undoLimit,
-          rules: () => _rules,
-        ).createSession(NewGameOptions(seed: 1)),
+        _withTimer(
+          FakeVariantFamily(
+            width: _cells,
+            undoLimit: _undoLimit,
+            rules: () => _rules,
+          ).createSession(NewGameOptions(seed: 1)),
+        ),
       );
+
+  /// [session] with a timer over the clock of the test, if the game is
+  /// timed. A timed game of this API cannot undo.
+  GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _withTimer(
+    GameSession<FakeCoord, FakeCell, FakeMove, FakeState> session,
+  ) => _timed
+      ? GameSession(session.engine, timer: ActiveTimer(session.engine, _clock))
+      : session;
+
+  /// [useCase] behind the aspect that turns an exception into a failure, as
+  /// the composition root wraps it.
+  ICommandService<TCommand, TResult> _guard<TCommand, TResult>(
+    ICommandService<TCommand, TResult> useCase,
+  ) => ExceptionAspect(useCase, FakeLogger(), name: 'game-use-cases-test');
 
   Future<void> _startWith(StartOptions options) async {
     final family = FakeVariantFamily(

@@ -1682,6 +1682,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió la Opción B (dejar la exportación de `docs/diagrams/extensibilidad.png` para R-04 / #23 y referenciar #65 con `Refs #65`) y aprobó el plan. ⚠️ completar: pasar `architecture-reviewer` de Claude Code (D-159) y revisión de otra persona en el PR (D-62) |
 | Lecciones | (1) En el entorno local quedaba una carpeta residual sin rastrear (`packages/hexa_test_support/`) con artefactos previos a D-177 que hacía fallar `check_architecture.dart`. (2) La primera versión de la regla de partes genéricas omitía en silencio rutas inexistentes; el revisor de arquitectura lo detectó y se corrigió para fallar explícitamente |
 
+### IA-174 · API-05 · Jugar como invitado (#60) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 03-12-2026 |
+| Herramienta | Antigravity con Gemini 4 Neon (High) |
+| Prompt | Literal: «Impleta la issue API-05, fijate en los pasos que tienes que seguir de implement story» y «1A, 2A, OK, deja los comentarios en los issue que se ven afectados por las desiciones» |
+| Resultado | Issue #60 (`API-05 · Jugar como invitado`). `DriftProgressRepository.save` guarda el progreso de `ProfileId.guest` con `pending = false` y solo marca `pending = true` las cuentas (`D-209`), con precisión en `ARQ-04-APP-DATOS.md` §3 y trazabilidad de `RF-62` en `05-TRAZABILIDAD.md`. Pruebas: `GuestModeTestApi` en `testing/hexa_test_support` y `packages/hexa_application/test/use_cases/guest_mode_test.dart` (`RN-COM-81` y `RN-COM-107`: juego, récords y niveles sin sesión y bloqueo de sincronización en `SessionAspect`), `app/test/frameworks/persistence/drift_progress_repository_test.dart` (con `PersistenceTestApi`: invitado sin `pending` al crear y actualizar, y `D-49` sobre cuenta) y `app/test/frameworks/ui/screens/home_screen_test.dart` (con `HomeScreenDriver`: arranque con perfil invitado activo y las 4 variantes disponibles). Comentarios en los Issues #10, #29, #30 y #61 |
+| Modificaciones del equipo | El usuario eligió las opciones 1A (`pending = false` para `ProfileId.guest` en Drift) y 2A (cerrar `API-05` sobre la capa 2 genérica, la persistencia Drift y las variantes ya integradas en `main`), y pidió comentar los Issues afectados por `D-209`. Pruebas revisadas y aprobadas sin cambios por `@DanielHaro28` (D-59) |
+| Lecciones | `DriftProgressRepository.save` marcaba `pending = true` también para `ProfileId.guest` y las pruebas de `D-49` usaban ese perfil; al separar `pending` según el perfil sin cambiar el esquema v1 de Drift (`D-209`), el progreso de invitado queda estrictamente local (`RN-COM-81`) y preparado para marcarse pendiente al importarse a una cuenta en `API-06`. Las revisiones automáticas detectaron un `as Right` innecesario, un `!` evitable en `HomeScreenDriver`, la política `NetworkRetryPolicy` en el doble de `SyncProgress` y la falta de prueba de actualización de nivel en invitado |
+
 ### IA-175 · Ajustes de la revisión técnica de LVL-01 (#226 a #229) — solo app
 
 | Campo | Contenido |

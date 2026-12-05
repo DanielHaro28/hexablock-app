@@ -59,7 +59,7 @@ class LevelResults extends Table {
 En **una transacción**:
 1. Se lee la fila del nivel (o del récord) del perfil activo.
 2. Se consolida con el resultado nuevo usando el **mismo criterio que el servidor** (RN-COM-83; empate por `achievedAt` más antiguo).
-3. Si el resultado mejoró, se escribe la fila con `pending = true` y `revision + 1`. Si no mejoró, no se toca nada y no hay nada que enviar.
+3. Si el resultado mejoró, se escribe la fila con `revision + 1` y, si pertenece a una cuenta, con `pending = true` (para el perfil `guest` se escribe con `pending = false`, RN-COM-81, D-209; solo pasa a `pending = true` al importarlo a una cuenta, RN-COM-88, §4). Si no mejoró, no se toca nada y no hay nada que enviar.
 4. Se borra la partida guardada de esa variante y figura (RN-COM-35).
 
 La transacción es `IUnitOfWork.run` (D-158) y solo se deshace si algo lanza. Si un caso de uso que escribe en ella puede devolver un `Left` (una regla que lo detiene después de escribir), usa `runEither`, que deshace la transacción y devuelve el `Left` sin cambios (D-171).

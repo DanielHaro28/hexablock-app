@@ -35,7 +35,7 @@ package "Capa 4 · Frameworks (app/lib/frameworks, config)" {
     + registerAll(): void
   }
   class DriftSavedGameRepository<TState> <<Adapter>> {
-    - db: AppDatabase
+    - store: SavedGameStore
     + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
   }
   class DriftProgressRepository <<Adapter>> {

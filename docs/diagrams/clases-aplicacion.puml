@@ -46,8 +46,14 @@ package "Capa 4 · Frameworks (app/lib/frameworks, config)" {
   class AudioFacade <<Facade>> {
     + onEvent(e: GameEvent): void
   }
-  class DriftSavedGameRepository<TState> <<Adapter>> {
+  class SavedGameStore {
     - db: AppDatabase
+    + save(k: SavedGameKey, encode: String Function(), version: int): void
+    + delete(k: SavedGameKey): void
+    + flush(): Future<void>
+  }
+  class DriftSavedGameRepository<TState> <<Adapter>> {
+    - store: SavedGameStore
     - codec: IGameStateCodec<TState>
     + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
     + flush(): Future<void>
@@ -189,6 +195,7 @@ package "Capa 2 · Casos de uso (hexa_application)" {
     + exists(p: ProfileId): Future<bool>
   }
   interface IGameStateCodec<TState> <<interface>> {
+    + version: int
     + encode(s: TState): Map<String, Object?>
     + decode(json: Map<String, Object?>): TState
   }
@@ -250,6 +257,7 @@ AudioFacade ..> GameEvent : escucha
 GameCubit --> ICommandService : casos de uso envueltos
 DriftSavedGameRepository ..|> ISavedGameRepository
 DriftSavedGameRepository --> IGameStateCodec
+DriftSavedGameRepository --> SavedGameStore
 LinesStateCodec ..|> IGameStateCodec : «bind» TState = LinesState
 DriftProgressRepository ..|> IProgressRepository
 DriftSyncOutbox ..|> ISyncOutbox

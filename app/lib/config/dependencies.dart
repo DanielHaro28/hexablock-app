@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -78,8 +79,9 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// valid session (`SessionAspect`, D-174) and retries like the download.
 /// Whether the device has a network comes from [connectivity], by default
 /// the platform's through `connectivity_plus`; the [SyncCubit] hears it and
-/// sends the queue when the network comes back, once `main` starts it
-/// (API-08).
+/// sends the queue when the app opens with a network and when the network
+/// comes back, once `main` starts it (API-08), and each time a game saves
+/// its progress (`SyncAfterSave` in [GameWiring], RF-72, D-223).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -128,14 +130,6 @@ Future<void> registerDependencies(
       levels ??
       DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
   final seeds = newSeed ?? _secureSeed;
-  final wiring = GameWiring(
-    progress: progress,
-    profiles: profiles,
-    clock: appClock,
-    unitOfWork: unitOfWork,
-    chain: chain,
-    newSeed: seeds,
-  );
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord));
   final ApiClient api = baseUrl.isEmpty
@@ -157,6 +151,17 @@ Future<void> registerDependencies(
     name: 'SyncProgress',
     retry: const NetworkRetryPolicy(),
     requiresSession: true,
+  );
+  final sync = SyncCubit(sync: syncProgress, connectivity: network);
+  final wiring = GameWiring(
+    progress: progress,
+    profiles: profiles,
+    clock: appClock,
+    unitOfWork: unitOfWork,
+    chain: chain,
+    newSeed: seeds,
+    // A game that ended sends its progress (RF-72, D-223).
+    afterSavingProgress: () => unawaited(sync.sync()),
   );
   getIt
     ..registerSingleton<IClock>(appClock)
@@ -194,10 +199,7 @@ Future<void> registerDependencies(
       ),
     )
     ..registerSingleton<ICommandService<(), SyncReport>>(syncProgress)
-    ..registerSingleton(
-      SyncCubit(sync: syncProgress, connectivity: network),
-      dispose: (cubit) => cubit.close(),
-    )
+    ..registerSingleton(sync, dispose: (cubit) => cubit.close())
     ..registerSingleton(topologies)
     ..registerSingleton(
       VariantRegistry()

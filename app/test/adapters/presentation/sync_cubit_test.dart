@@ -52,30 +52,41 @@ void main() {
         ..thenTheStateIs(const SyncFinished(report));
     });
 
-    test('should_send_the_queue_when_asked_with_a_network', () async {
+    test('should_sync_again_when_asked_after_the_app_opened', () async {
       // Arrange
       final sync = SyncCubitTestApi().givenTheSyncReports(report);
 
       // Act
-      await sync.whenASyncIsAsked();
+      await sync.whenASyncIsAskedAfterTheAppOpened();
 
       // Assert
       sync
-        ..thenTheSyncRan(1)
+        ..thenTheSyncRan(2)
         ..thenTheStateIs(const SyncFinished(report));
     });
 
-    test('should_not_sync_when_the_network_goes_away', () async {
+    test('should_not_sync_again_when_the_network_goes_away', () async {
       // Arrange
       final sync = SyncCubitTestApi();
 
       // Act
       await sync.whenTheNetworkGoesAway();
 
+      // Assert: only the sync of the app that opened with a network
+      sync.thenTheSyncRan(1);
+    });
+
+    test('should_tell_nothing_when_there_was_nothing_to_send', () async {
+      // Arrange
+      final sync = SyncCubitTestApi()
+          .givenTheDeviceIsOffline()
+          .givenTheSyncReports(SyncReport.nothingToSend);
+
+      // Act
+      await sync.whenTheNetworkComesBack();
+
       // Assert
-      sync
-        ..thenTheSyncRan(0)
-        ..thenTheStateIs(const SyncIdle());
+      sync.thenTheStateIs(const SyncIdle());
     });
 
     test(
@@ -91,6 +102,34 @@ void main() {
         sync.thenTheSyncRan(0);
       },
     );
+  });
+
+  group('D-223', () {
+    test('should_send_the_queue_when_the_app_opens_with_a_network', () async {
+      // Arrange
+      final sync = SyncCubitTestApi().givenTheSyncReports(report);
+
+      // Act
+      await sync.whenTheAppOpens();
+
+      // Assert: once, though the network repeats its state when heard
+      sync
+        ..thenTheSyncRan(1)
+        ..thenTheStateIs(const SyncFinished(report));
+    });
+
+    test('should_send_nothing_when_the_app_opens_without_a_network', () async {
+      // Arrange
+      final sync = SyncCubitTestApi().givenTheDeviceIsOffline();
+
+      // Act
+      await sync.whenTheAppOpens();
+
+      // Assert
+      sync
+        ..thenTheSyncRan(0)
+        ..thenTheStateIs(const SyncIdle());
+    });
   });
 
   group('RN-COM-85', () {

@@ -13,7 +13,9 @@ import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
 /// changes the network or asks for a sync, and lets the sync run; and
 /// `then…` checks the last state and how many syncs ran. The sync is a
 /// stub of `SyncProgress` that counts its runs (D-56) and the network a
-/// [FakeConnectivity]; the presenter starts hearing it in each `when…`.
+/// [FakeConnectivity], which gives each new listener the state it has, as
+/// Android does; the presenter starts hearing it in each `when…`, as when
+/// the app opens.
 final class SyncCubitTestApi {
   final _network = FakeConnectivity();
   final _sync = _StubSync();
@@ -55,6 +57,9 @@ final class SyncCubitTestApi {
     return this;
   }
 
+  /// The app opens: the presenter starts hearing the network.
+  Future<void> whenTheAppOpens() => _when(() {});
+
   /// The network comes back.
   Future<void> whenTheNetworkComesBack() => _when(_network.goOnline);
 
@@ -63,6 +68,13 @@ final class SyncCubitTestApi {
 
   /// Something asks for a sync, as the end of a game.
   Future<void> whenASyncIsAsked() => _when(() => _theCubit.sync());
+
+  /// The app opens and, once its first sync ended, something asks for
+  /// another one.
+  Future<void> whenASyncIsAskedAfterTheAppOpened() => _when(() async {
+    await pumpEventQueue();
+    await _theCubit.sync();
+  });
 
   /// The network comes back, and a sync is asked twice while the first
   /// one runs.

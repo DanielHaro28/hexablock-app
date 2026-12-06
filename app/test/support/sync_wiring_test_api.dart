@@ -12,6 +12,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'fake_server.dart';
+import 'problem_json_mother.dart';
 
 /// The sync of the progress as the app wires it (API-03, D-176,
 /// ESTRATEGIA-PRUEBAS §5.1): `SyncProgress` as `registerDependencies`
@@ -74,6 +75,13 @@ final class SyncWiringTestApi {
   /// The server answers [json] to the sync.
   SyncWiringTestApi givenTheServerAnswers(Object? json) {
     _server.answersJson(200, json);
+    return this;
+  }
+
+  /// The server rejects the session: it answers 401 `unauthorized`
+  /// (SEC-MOB-04).
+  SyncWiringTestApi givenTheServerRejectsTheSession() {
+    _server.answersJson(401, ProblemJsonMother.unauthorized());
     return this;
   }
 
@@ -150,6 +158,20 @@ final class SyncWiringTestApi {
       const Left<AppFailure, SyncReport>(SessionFailure(expired: false)),
     );
     expect(_server.requests, isEmpty);
+  }
+
+  /// The sync failed because the session expired: the player has to sign
+  /// in again (RN-COM-87).
+  void thenTheSessionExpired() {
+    expect(
+      _result,
+      const Left<AppFailure, SyncReport>(SessionFailure(expired: true)),
+    );
+  }
+
+  /// The device no longer keeps a session (SEC-MOB-04).
+  void thenTheSessionIsForgotten() {
+    expect(_sessions.session, isNull);
   }
 
   /// The only request went to [path] of the API.

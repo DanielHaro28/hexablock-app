@@ -145,6 +145,48 @@ void main() {
     );
 
     test(
+      'should_keep_the_newer_record_pending_when_it_changed_while_it_was_sent',
+      () async {
+        // Arrange
+        final newer = ProgressMother.record(score: 700);
+        final outbox = SyncOutboxTestApi()
+            .givenTheAccountSaved(otherGame, ProgressMother.record(score: 300))
+            .givenTheAccountSavesWhileItIsSent(otherGame, newer);
+
+        // Act
+        await outbox.whenTheServerAnswers(
+          otherGame,
+          ProgressMother.record(score: 500),
+        );
+
+        // Assert
+        outbox.thenTheConfirmedResultsAre(0);
+        await outbox.thenTheAccountHas(otherGame, newer);
+        await outbox.thenStillPendingIn(otherGame, {const ResultKey.record()});
+      },
+    );
+
+    test(
+      'should_not_count_a_result_again_when_two_syncs_keep_the_same_answer',
+      () async {
+        // Arrange
+        final outbox = SyncOutboxTestApi().givenTheAccountSaved(
+          game,
+          ProgressMother.levels({'lvl-001': level1}),
+        );
+
+        // Act
+        await outbox.whenTheSameAnswerIsKeptTwice(
+          game,
+          ProgressMother.levels({'lvl-001': better}),
+        );
+
+        // Assert
+        outbox.thenTheConfirmedResultsAre(0);
+      },
+    );
+
+    test(
       'should_leave_a_level_pending_when_the_answer_does_not_have_it',
       () async {
         // Arrange
@@ -176,7 +218,7 @@ void main() {
       );
 
       // Act
-      await outbox.whenThePendingResultsAreRead();
+      await outbox.whenThePendingResultsOfTheGuestAreRead();
 
       // Assert
       outbox.thenThePendingResultsAre([]);

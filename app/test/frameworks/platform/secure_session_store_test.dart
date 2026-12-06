@@ -83,6 +83,24 @@ void main() {
     );
 
     test(
+      'should_read_no_session_and_clear_it_when_the_token_is_empty',
+      () async {
+        // Arrange
+        final store = SessionStoreTestApi().givenTheStoredValueIs(
+          '{"accessToken": "  ", "expiresAt": "2026-12-14T12:00:00.000Z"}',
+        );
+
+        // Act
+        await store.whenTheSessionIsRead();
+
+        // Assert
+        store
+          ..thenNoSessionIsRead()
+          ..thenTheStorageHoldsNoSession();
+      },
+    );
+
+    test(
       'should_read_no_session_and_keep_it_when_the_platform_fails',
       () async {
         // Arrange: a locked keychain may open later

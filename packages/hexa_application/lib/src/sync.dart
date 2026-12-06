@@ -41,11 +41,14 @@ final class PendingProgress {
   /// The pending [progress] of [game], read at [revisions].
   ///
   /// Throws an [ArgumentError] if [revisions] does not name exactly the
-  /// results of [progress].
+  /// results of [progress], or [progress] has none: a request without
+  /// results would send nothing.
   PendingProgress(this.game, this.progress, Map<ResultKey, int> revisions)
     : revisions = Map<ResultKey, int>.unmodifiable(revisions) {
     final keys = resultsOf(progress);
-    if (keys.length != revisions.length || !keys.every(revisions.containsKey)) {
+    if (keys.isEmpty ||
+        keys.length != revisions.length ||
+        !keys.every(revisions.containsKey)) {
       throw ArgumentError.value(
         revisions.keys.toList(),
         'revisions',

@@ -4,7 +4,8 @@ import 'package:hexa_application/hexa_application.dart';
 
 /// The network of the device, switched by hand (D-56, ESTRATEGIA-PRUEBAS
 /// §4): a test calls [goOffline] or [goOnline], and [changes] reports it
-/// only when the value changes, like `ConnectivityAdapter`.
+/// only when the value changes. As `ConnectivityAdapter` does on Android,
+/// [changes] first gives each new listener the state the device has.
 final class FakeConnectivity implements IConnectivity {
   /// A device that has a network, unless it starts offline with `false`.
   FakeConnectivity([this._online = true]);
@@ -25,7 +26,14 @@ final class FakeConnectivity implements IConnectivity {
   Future<bool> isOnline() async => _online;
 
   @override
-  Stream<bool> get changes => _changes.stream;
+  Stream<bool> get changes => Stream.multi((listener) {
+    listener.add(_online);
+    final forwarded = _changes.stream.listen(
+      listener.add,
+      onDone: listener.close,
+    );
+    listener.onCancel = forwarded.cancel;
+  }, isBroadcast: true);
 
   /// Closes [changes].
   Future<void> close() => _changes.close();

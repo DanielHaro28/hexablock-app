@@ -225,6 +225,27 @@ void main() {
           ..thenStillPendingIn(game, {const ResultKey.record()});
       },
     );
+
+    test(
+      'should_confirm_the_first_game_when_only_the_second_one_fails',
+      () async {
+        // Arrange
+        const failure = NetworkException();
+        final sync = SyncTestApi()
+            .givenTheDeviceHas(game, ProgressMother.record(score: 300))
+            .givenTheDeviceHas(otherGame, ProgressMother.record(score: 200))
+            .givenTheApiFailsFor(otherGame, failure);
+
+        // Act
+        await sync.whenTheProgressIsSynced();
+
+        // Assert
+        sync
+          ..thenTheFailureComesThrough(failure)
+          ..thenNothingIsPendingIn(game)
+          ..thenStillPendingIn(otherGame, {const ResultKey.record()});
+      },
+    );
   });
 
   group('RN-COM-87', () {
@@ -261,6 +282,37 @@ void main() {
       sync
         ..thenNothingReachedTheApi()
         ..thenTheGuestStillHas(game, guestRecord);
+    });
+
+    test(
+      'should_not_send_the_progress_of_another_account_on_the_device',
+      () async {
+        // Arrange
+        final otherRecord = ProgressMother.record(score: 900);
+        final sync = SyncTestApi().givenAnotherAccountHas(game, otherRecord);
+
+        // Act
+        await sync.whenTheProgressIsSynced();
+
+        // Assert
+        sync
+          ..thenNothingReachedTheApi()
+          ..thenTheOtherAccountStillWaits(game, otherRecord);
+      },
+    );
+
+    test('should_send_nothing_when_the_guest_is_playing', () async {
+      // Arrange
+      final sync = SyncTestApi().givenTheGuestPlaysWithPending(
+        game,
+        ProgressMother.record(score: 700),
+      );
+
+      // Act
+      await sync.whenTheProgressIsSynced();
+
+      // Assert
+      sync.thenNothingReachedTheApi();
     });
   });
 }

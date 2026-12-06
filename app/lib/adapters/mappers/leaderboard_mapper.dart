@@ -24,15 +24,21 @@ final class LeaderboardMapper {
     'me',
   };
 
-  static const _entryKeys = {
-    'rank',
-    'displayName',
-    'score',
-    'stars',
-    'timeMs',
-    'moves',
-    'completedLevels',
-    'totalStars',
+  /// The kinds of ranking of one level: they come with a `levelId`, and the
+  /// others without one.
+  static const _ofALevel = {
+    LeaderboardKind.levelByStars,
+    LeaderboardKind.levelByMoves,
+  };
+
+  /// The metrics each kind of ranking gives in every entry, and the ones it
+  /// may give (`leaderboard.schema.json`, RN-COM-101 to 104). An entry with
+  /// another metric, or without one of these, is not of that ranking.
+  static const _metrics = {
+    LeaderboardKind.highScore: ({'score'}, <String>{}),
+    LeaderboardKind.levelByStars: ({'stars', 'timeMs', 'moves'}, <String>{}),
+    LeaderboardKind.levelByMoves: ({'moves', 'score'}, <String>{}),
+    LeaderboardKind.completedLevels: ({'completedLevels'}, {'totalStars'}),
   };
 
   /// `displayName` of `common.schema.json`: 3 to 20 letters (with accented
@@ -51,24 +57,20 @@ final class LeaderboardMapper {
     }
     if (json['gameId'] != query.game.gameId ||
         json['topology'] != query.game.topologyId ||
-        json['levelId'] != query.levelId) {
+        json['levelId'] != query.levelId ||
+        json['limit'] != query.limit ||
+        json['offset'] != query.offset) {
       return null;
     }
     final kind = _kind(json['kind']);
+    if (kind == null || (query.levelId != null) != _ofALevel.contains(kind)) {
+      return null;
+    }
     final total = _count(json['total']);
-    final entries = _entries(json['entries']);
+    final entries = _entries(json['entries'], kind, query.limit);
     final me = json['me'];
-    final mine = me == null ? null : _entry(me);
-    final limit = json['limit'];
-    final offset = json['offset'];
-    if (kind == null ||
-        total == null ||
-        entries == null ||
-        (me != null && mine == null) ||
-        limit is! int ||
-        limit < 1 ||
-        limit > LeaderboardQuery.maxLimit ||
-        _count(offset) == null) {
+    final mine = me == null ? null : _entry(me, kind);
+    if (total == null || entries == null || (me != null && mine == null)) {
       return null;
     }
     return LeaderboardPage(
@@ -89,51 +91,47 @@ final class LeaderboardMapper {
     _ => null,
   };
 
-  static List<LeaderboardEntry>? _entries(Object? json) {
-    if (json is! List<Object?> || json.length > LeaderboardQuery.maxLimit) {
-      return null;
-    }
+  /// The entries of a page of [kind] with at most [limit] of them.
+  static List<LeaderboardEntry>? _entries(
+    Object? json,
+    LeaderboardKind kind,
+    int limit,
+  ) {
+    if (json is! List<Object?> || json.length > limit) return null;
     final entries = <LeaderboardEntry>[];
     for (final item in json) {
-      final entry = _entry(item);
+      final entry = _entry(item, kind);
       if (entry == null) return null;
       entries.add(entry);
     }
     return entries;
   }
 
-  static LeaderboardEntry? _entry(Object? json) {
-    if (json is! Map<Object?, Object?> ||
-        !json.keys.every(_entryKeys.contains)) {
+  /// An entry of a ranking of [kind]: its rank, its public name and exactly
+  /// the metrics [kind] gives, each a whole number (`null` is not one).
+  static LeaderboardEntry? _entry(Object? json, LeaderboardKind kind) {
+    if (json is! Map<Object?, Object?>) return null;
+    final (required, optional) = _metrics[kind]!;
+    final metrics = {...json.keys}..removeAll(const {'rank', 'displayName'});
+    if (!metrics.containsAll(required) ||
+        !metrics.every(
+          (key) => required.contains(key) || optional.contains(key),
+        ) ||
+        !metrics.every((key) => _count(json[key]) != null)) {
       return null;
     }
     final rank = json['rank'];
     final name = json['displayName'];
     if (rank is! int || rank < 1 || name is! String) return null;
     if (!_displayName.hasMatch(name)) return null;
-    final stars = json['stars'];
-    if (stars != null && (stars is! int || stars < 1 || stars > 3)) {
-      return null;
-    }
-    final optional = [
-      for (final key in const [
-        'score',
-        'timeMs',
-        'moves',
-        'completedLevels',
-        'totalStars',
-      ])
-        json[key],
-    ];
-    if (optional.any((value) => value != null && _count(value) == null)) {
-      return null;
-    }
+    final stars = json['stars'] as int?;
+    if (stars != null && (stars < 1 || stars > 3)) return null;
     final timeMs = json['timeMs'] as int?;
     return LeaderboardEntry(
       rank: rank,
       displayName: name,
       score: json['score'] as int?,
-      stars: stars as int?,
+      stars: stars,
       time: timeMs == null ? null : Duration(milliseconds: timeMs),
       moves: json['moves'] as int?,
       completedLevels: json['completedLevels'] as int?,

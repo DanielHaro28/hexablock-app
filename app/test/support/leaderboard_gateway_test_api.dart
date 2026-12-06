@@ -14,7 +14,8 @@ import 'fake_server.dart';
 /// returns this API so the calls chain; a single `when…` asks for a
 /// ranking; `then…` checks the page, the request or the exception. This
 /// class builds the gateway over the real `DioApiClient` and a
-/// [FakeServer], so no test opens a connection.
+/// [FakeServer], so no test opens a connection. A test fails if the
+/// gateway threw and no `then…` expected it.
 final class LeaderboardGatewayTestApi {
   static const _baseUrl = 'https://hexablock-api.example';
 
@@ -23,6 +24,7 @@ final class LeaderboardGatewayTestApi {
   LeaderboardQuery? _query;
   LeaderboardPage? _page;
   Object? _error;
+  bool _errorExpected = false;
 
   /// The server answers 200 with [page], which may not be a page of the
   /// contract.
@@ -41,6 +43,7 @@ final class LeaderboardGatewayTestApi {
   }) async {
     final client = DioApiClient(_baseUrl, adapter: _server);
     addTearDown(client.close);
+    addTearDown(_noErrorWasMissed);
     final query = LeaderboardQuery(
       GameKey(gameId, topologyId),
       levelId: levelId,
@@ -89,6 +92,7 @@ final class LeaderboardGatewayTestApi {
   /// The answer did not follow the contract: a [NetworkException] with
   /// `timeout`, the error of an answer the app cannot use (D-204, D-211).
   void thenTheAnswerIsNotUnderstood() {
+    _errorExpected = true;
     expect(
       _error,
       isA<NetworkException>().having(
@@ -97,5 +101,14 @@ final class LeaderboardGatewayTestApi {
         isTrue,
       ),
     );
+  }
+
+  /// A test whose `then…` only looks at the request still fails if the
+  /// gateway threw, so a fixture that is not the page asked for is never
+  /// hidden.
+  void _noErrorWasMissed() {
+    if (_error != null && !_errorExpected) {
+      fail('the gateway threw $_error, and no then… expected it');
+    }
   }
 }

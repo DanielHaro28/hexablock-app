@@ -9,6 +9,7 @@ void main() {
       ('the_limit_is_0', 0, 0),
       ('the_limit_is_over_100', 101, 0),
       ('the_offset_is_negative', 20, -1),
+      ('the_offset_is_over_100000', 20, 100001),
     ]) {
       test('should_refuse_the_query_when_$name', () {
         // Arrange

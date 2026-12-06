@@ -25,8 +25,8 @@ final class LeaderboardQuery {
   /// with at most [limit] entries.
   ///
   /// Throws an [ArgumentError] if [limit] is not between 1 and [maxLimit]
-  /// or [offset] is negative: the screen asks for fixed pages, so that is
-  /// a programming error.
+  /// or [offset] is not between 0 and [maxOffset]: the screen asks for
+  /// fixed pages, so that is a programming error.
   LeaderboardQuery(
     this.game, {
     this.levelId,
@@ -34,7 +34,7 @@ final class LeaderboardQuery {
     this.offset = 0,
   }) {
     RangeError.checkValueInInterval(limit, 1, maxLimit, 'limit');
-    RangeError.checkNotNegative(offset, 'offset');
+    RangeError.checkValueInInterval(offset, 0, maxOffset, 'offset');
   }
 
   /// The entries of a page when the screen does not say (the contract's
@@ -43,6 +43,9 @@ final class LeaderboardQuery {
 
   /// The most entries the API gives in one page.
   static const maxLimit = 100;
+
+  /// The farthest page the API gives (`Offset` in `openapi.yaml`).
+  static const maxOffset = 100000;
 
   /// The variant and the cell shape (rankings are split by shape, D-27).
   final GameKey game;

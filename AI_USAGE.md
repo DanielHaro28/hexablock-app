@@ -1868,6 +1868,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | El orden importa por seguridad: si se activara primero al invitado y después fallara olvidar la sesión, el dispositivo mostraría al invitado con el token de la cuenta guardado (SEC-MOB-04). Olvidando primero la sesión, un fallo no cambia nada |
 
+### IA-186 · NAV-07: `GetLeaderboardUseCase` y `HttpLeaderboardGateway` (#30) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | PR apilado sobre la base de red (#233), con `Refs #30`: `LeaderboardCubit` y la pantalla siguen con @dicpc (D-78). En la capa 2: `LeaderboardQuery`, `LeaderboardEntry`, `LeaderboardPage`, `LeaderboardKind`, el puerto `ILeaderboardGateway` y `GetLeaderboardUseCase`. En la capa 3: `HttpLeaderboardGateway` (`GET /v1/leaderboard/{gameId}` con `ApiClient.getJson`) y `LeaderboardMapper`, que comprueba el esquema y que la página sea la pedida. El *composition root* lo registra con `NetworkRetryPolicy`. D-212 queda abierta en PENDIENTES (el ranking sin conexión), con la opción A recomendada. Pruebas: 8 de la capa 2 (`LeaderboardTestApi`, `LeaderboardMother` y `LeaderboardQuery` directo) y 13 del *gateway* (`LeaderboardGatewayTestApi`, `LeaderboardJsonMother` sobre los ejemplos E-COM-3). ARQ-03 §4 y §5, trazabilidad de RF-74, ESTRATEGIA §5.1 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-212) |
+| Lecciones | (1) La historia y la arquitectura no decían lo mismo del ranking sin conexión (un criterio de la historia contra una caché *Could* en ARQ-03): no se eligió en silencio, se abrió D-212 y se hizo lo que no depende de ella. (2) El ejemplo de Fit del contrato trae `me`; la primera prueba lo comparaba como si no viniera y falló: los ejemplos del contrato se leen enteros antes de escribir lo que se espera |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

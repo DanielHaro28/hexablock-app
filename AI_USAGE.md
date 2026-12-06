@@ -1835,6 +1835,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | DanielHaro28 revisó la resolución el 05-12 y no pidió cambios. A pedido de `architecture-reviewer`, Claude cambió el parámetro sin uso de Sort por `_`, arregló el salto de línea de un comentario y anotó en D-194 que el botón de deshacer se oculta con el aviso de victoria. Después, por la revisión de DavidCR20 del 04-12, Claude agregó `thenTheBoardIgnoresTaps` a la prueba de tocar después de ganar (falla si se quita `!phase.acceptsMoves` de `GamePage`, comprobado) y corrigió las lecciones de IA-156. DanielHaro28 revisó esa prueba (D-59) y decidió integrar el PR sin esperar la nueva revisión de DavidCR20, con el CI en verde |
 | Lecciones | Un aviso que solo existía en una rama apilada y otro en un PR de otra persona terminaron siendo uno: acordar la pieza común antes de que las dos ramas lleguen a `main` dejó el conflicto en una sola función |
 
+### IA-187 · API-03 (1/3): `SyncProgressUseCase` y sus puertos (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Primer PR apilado de API-03 sobre la base de red (#233), con `Refs #10`. En la capa 2: `ResultKey`, `PendingProgress`, `GameProgress` y `SyncReport`; los puertos `ISyncOutbox` (`pending`, `markSent`) e `IProgressGateway` (`push`), y `SyncProgressUseCase`, que manda una petición por `gameId` con solo lo pendiente y guarda lo consolidado. En `hexa_test_support`: `FakeSyncOutbox` (con revisión por resultado, como Drift), `FakeProgressGateway`, `SyncTestApi` y los juegos de prueba de `ProgressMother`. Pruebas: 11 del caso de uso y 4 de los objetos de valor. ARQ-03 §3 y §4, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El puerto de ARQ-03 pedía `markPending`, pero desde D-209 la marca la pone el repositorio al guardar: se dejó fuera y se corrigió la fila en vez de agregar un método que nadie llamaría. Lo consolidado lo calcula el servidor, así que el caso de uso no necesita el criterio de cada variante para guardar la respuesta |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

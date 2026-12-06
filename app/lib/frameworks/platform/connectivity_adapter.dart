@@ -11,7 +11,8 @@ import 'package:hexa_application/hexa_application.dart';
 ///
 /// It never throws, as [IConnectivity] asks: when the platform fails,
 /// [isOnline] is `true` and the request decides, and [changes] skips the
-/// failure.
+/// failure. On Android, [changes] first gives the state the device already
+/// has, as the system reports it to each new listener.
 final class ConnectivityAdapter implements IConnectivity {
   /// The network of the device, as [_connectivity] reports it.
   ConnectivityAdapter(this._connectivity);
@@ -30,7 +31,7 @@ final class ConnectivityAdapter implements IConnectivity {
   @override
   Stream<bool> get changes => _connectivity.onConnectivityChanged
       .map(_online)
-      .handleError((Object _) {}, test: (error) => error is Exception)
+      .handleError((Object _) {})
       .distinct();
 
   static bool _online(List<ConnectivityResult> connections) =>

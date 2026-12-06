@@ -12,7 +12,10 @@ abstract interface class IConnectivity {
   /// cannot tell, it is `true`, and the request decides.
   Future<bool> isOnline();
 
-  /// Each change of [isOnline], and nothing else: two values in a row are
-  /// never the same. It never fails.
+  /// The network of the device as it changes. Right after a listener
+  /// starts, the first value may be the state the device already has, as
+  /// Android reports it when it is listened to; after it, each value is a
+  /// change, so two in a row are never the same. A listener compares each
+  /// value with the last one it knew. It never fails.
   Stream<bool> get changes;
 }

@@ -1868,14 +1868,14 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | Leer la revisión y después escribir habría dejado una ventana entre los dos pasos; un `UPDATE` con la revisión en el `WHERE` cierra esa ventana sin bloquear la tabla. La prueba de D-49 guarda un nivel nuevo entre la lectura y la respuesta, y falla si se quita esa condición |
 
-### IA-192 · API-08 (1/2): `IConnectivity` y `ConnectivityAdapter` (#62) — solo app
+### IA-201 · API-08 (1/2): `IConnectivity` y `ConnectivityAdapter` (#62) — solo app
 
 | Campo | Contenido |
 |---|---|
 | Fecha | 05-12-2026 |
 | Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
 | Prompt | Literal: "sigue con lo de la conexión API-08" (antes: "Actualiza primero con la ultima version del repo") |
-| Resultado | Primer PR apilado de API-08, sobre API-03 3/3 (#245), con `Refs #62`. El puerto `IConnectivity` (`isOnline()`, `changes`) en la capa 2, `FakeConnectivity` en `hexa_test_support` y `ConnectivityAdapter` en `frameworks/platform/` sobre `connectivity_plus` 7.3.2, registrado en el *composition root*. Dependencia nueva verificada en pub.dev (SEC-AGT-04): publicador `fluttercommunity.dev`, Flutter Favorite, 160/160 puntos, unas 4,9 M de descargas en 30 días, código en `fluttercommunity/plus_plugins`; en desarrollo, `connectivity_plus_platform_interface` 2.1.0, del mismo publicador. Pruebas: 6 del adaptador (`ConnectivityTestApi`, con la plataforma falsa). ARQ-01 §4 y §5, ARQ-03 §4, trazabilidad de RF-63. El número salta el anterior, que ya usan dos ramas abiertas de otros integrantes |
+| Resultado | Primer PR apilado de API-08, sobre API-03 3/3 (#245), con `Refs #62`. El puerto `IConnectivity` (`isOnline()`, `changes`) en la capa 2, `FakeConnectivity` en `hexa_test_support` y `ConnectivityAdapter` en `frameworks/platform/` sobre `connectivity_plus` 7.3.2, registrado en el *composition root*. Dependencia nueva verificada en pub.dev (SEC-AGT-04): publicador `fluttercommunity.dev`, Flutter Favorite, 160/160 puntos, unas 4,9 M de descargas en 30 días, código en `fluttercommunity/plus_plugins`; en desarrollo, `connectivity_plus_platform_interface` 2.1.0, del mismo publicador. Pruebas: 6 del adaptador (`ConnectivityTestApi`, con la plataforma falsa). ARQ-01 §4 y §5, ARQ-03 §4, trazabilidad de RF-63. Se abrió como IA-192 y pasó a IA-201 porque #247 también usaba IA-192 (revisión de @DanielHaro28); el ID nunca llegó a `main`. Por la misma revisión: el puerto dice que `changes` puede dar primero el estado que ya tiene el dispositivo, como lo hace Android al empezar a escucharlo, `FakeConnectivity` lo imita, y el adaptador descarta también los `Error` de la plataforma |
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | El plugin solo sabe qué conexiones tiene el dispositivo, no si la API responde; por eso el puerto no promete más que eso y una petición que no llega sigue siendo un error de red como cualquier otro |
 

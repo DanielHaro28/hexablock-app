@@ -66,6 +66,8 @@ La transacción es `IUnitOfWork.run` (D-158) y solo se deshace si algo lanza. Si
 
 ## 4. Sincronizar (`SyncProgressUseCase`, RN-COM-86, D-49)
 
+Lo implementan `SyncProgressUseCase` (capa 2), `HttpProgressGateway` (capa 3) y `DriftSyncOutbox` (capa 4), que lee las marcas `pending` y quita cada una con un `UPDATE … WHERE revision = …` (API-03).
+
 1. Por cada `gameId` con filas `pending`, se arma el cuerpo de `PUT /v1/me/progress/{gameId}`. Las filas se agrupan por figura, con la forma de `progressUpdate`: el mapa `levels` lleva **solo** los niveles pendientes.
 2. Con la respuesta se consolida cada fila con lo que devolvió el servidor.
 3. Se quita la marca `pending` **solo si `revision` no cambió desde que se armó el envío**. Si el jugador mejoró el nivel mientras la petición viajaba, la fila sigue pendiente y sale en la próxima sincronización. Así nunca se pierde un cambio.

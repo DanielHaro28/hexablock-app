@@ -1879,6 +1879,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-212) |
 | Lecciones | (1) La historia y la arquitectura no decían lo mismo del ranking sin conexión (un criterio de la historia contra una caché *Could* en ARQ-03): no se eligió en silencio, se abrió D-212 y se hizo lo que no depende de ella. (2) El ejemplo de Fit del contrato trae `me`; la primera prueba lo comparaba como si no viniera y falló: los ejemplos del contrato se leen enteros antes de escribir lo que se espera |
 
+### IA-187 · API-03 (1/3): `SyncProgressUseCase` y sus puertos (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Primer PR apilado de API-03 sobre la base de red (#233), con `Refs #10`. En la capa 2: `ResultKey`, `PendingProgress`, `GameProgress` y `SyncReport`; los puertos `ISyncOutbox` (`pending`, `markSent`) e `IProgressGateway` (`push`), y `SyncProgressUseCase`, que manda una petición por `gameId` con solo lo pendiente y guarda lo consolidado. En `hexa_test_support`: `FakeSyncOutbox` (con revisión por resultado, como Drift), `FakeProgressGateway`, `SyncTestApi` y los juegos de prueba de `ProgressMother`. Pruebas: 11 del caso de uso y 4 de los objetos de valor. ARQ-03 §3 y §4, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El puerto de ARQ-03 pedía `markPending`, pero desde D-209 la marca la pone el repositorio al guardar: se dejó fuera y se corrigió la fila en vez de agregar un método que nadie llamaría. Lo consolidado lo calcula el servidor, así que el caso de uso no necesita el criterio de cada variante para guardar la respuesta |
+
 ### IA-203 · NAV-07: el ranking sin conexión, con `LeaderboardCacheProxy` e `ILeaderboardCache` (#30, D-212) — solo app
 
 | Campo | Contenido |

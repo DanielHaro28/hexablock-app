@@ -104,7 +104,9 @@ final class ProgressMapper {
     return HighScoreProgress(score, achievedAt);
   }
 
-  /// [json] as an attempt with the same fields as [sent], or `null`.
+  /// [json] as an attempt with the same fields as [sent], or `null`: each
+  /// of them a whole number, never `null`, so a confirmed sync never
+  /// erases a metric of the device.
   static LevelAttempt? _attempt(Object? json, LevelAttempt sent) {
     if (json is! Map<Object?, Object?>) return null;
     final expected = _attemptOf(sent).keys.toSet();
@@ -112,18 +114,18 @@ final class ProgressMapper {
       return null;
     }
     final achievedAt = _instant(json['achievedAt']);
-    final values = {for (final key in _attemptKeys) key: json[key]};
-    if (achievedAt == null ||
-        values.values.any((value) => value != null && _count(value) == null)) {
-      return null;
-    }
-    final stars = values['stars'] as int?;
+    final values = {
+      for (final key in _attemptKeys.intersection(expected))
+        key: _count(json[key]),
+    };
+    if (achievedAt == null || values.containsValue(null)) return null;
+    final stars = values['stars'];
     if (stars != null && (stars < 1 || stars > 3)) return null;
     return LevelAttempt(
-      moves: values['moves']! as int,
+      moves: values['moves']!,
       stars: stars,
-      timeMs: values['timeMs'] as int?,
-      score: values['score'] as int?,
+      timeMs: values['timeMs'],
+      score: values['score'],
       achievedAt: achievedAt,
     );
   }
@@ -132,14 +134,30 @@ final class ProgressMapper {
   static int? _count(Object? json) => json is int && json >= 0 ? json : null;
 
   /// The instant in [json], or `null` if it is not an RFC 3339 instant in
-  /// UTC (`common.schema.json`, D-46).
+  /// UTC (`common.schema.json`, D-46). A date that does not exist, as
+  /// February 31, is refused: Dart would move it to the next month.
   static DateTime? _instant(Object? json) {
-    if (json is! String || !_utcInstant.hasMatch(json)) return null;
-    return DateTime.tryParse(json);
+    if (json is! String) return null;
+    final parts = _utcInstant.firstMatch(json);
+    final instant = DateTime.tryParse(json);
+    if (parts == null || instant == null) return null;
+    final written = [for (var i = 1; i <= 6; i++) int.parse(parts[i]!)];
+    final read = [
+      instant.year,
+      instant.month,
+      instant.day,
+      instant.hour,
+      instant.minute,
+      instant.second,
+    ];
+    for (var i = 0; i < written.length; i++) {
+      if (written[i] != read[i]) return null;
+    }
+    return instant;
   }
 
   static final _utcInstant = RegExp(
-    r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$',
+    r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?Z$',
   );
 
   /// [instant] as the contract writes it: in UTC, with its milliseconds

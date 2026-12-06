@@ -1857,6 +1857,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | (1) El doble de perfiles reemplazaba el perfil entero al activarlo, y Drift conserva su fecha: una prueba de «un perfil que ya estaba» habría pasado con el doble y no con el dispositivo. Se ajustó el doble al contrato y se escribió el contrato en el puerto. (2) El inicio de sesión no comprueba la contraseña antes de enviar, a diferencia del registro: la API responde igual a un correo desconocido y a una contraseña equivocada (SEC-API-02), y un aviso local de «contraseña corta» sería un mensaje distinto del único que pide D-210 |
 
+### IA-185 · API-07: `LogoutUseCase` (#11) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal, el mismo de IA-184: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | PR apilado sobre el de inicio de sesión (#240), con `Refs #11`: el botón de la pantalla de cuenta va con NAV-06 (@dicpc). `LogoutUseCase` (capa 2) olvida la sesión y después activa el perfil invitado (RN-COM-89, D-06); el de la cuenta queda en el dispositivo. No llama a la API, que no guarda sesiones. `InMemorySessionStore` puede fallar como el almacenamiento seguro. El *composition root* registra `ICommandService<(), Profile>`. Pruebas: 7 con `AccountTestApi`. ARQ-03 §3 y trazabilidad de RF-71 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El orden importa por seguridad: si se activara primero al invitado y después fallara olvidar la sesión, el dispositivo mostraría al invitado con el token de la cuenta guardado (SEC-MOB-04). Olvidando primero la sesión, un fallo no cambia nada |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

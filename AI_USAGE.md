@@ -1846,6 +1846,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | DanielHaro28 revisó la resolución el 05-12 y no pidió cambios. A pedido de `architecture-reviewer`, Claude cambió el parámetro sin uso de Sort por `_`, arregló el salto de línea de un comentario y anotó en D-194 que el botón de deshacer se oculta con el aviso de victoria. Después, por la revisión de DavidCR20 del 04-12, Claude agregó `thenTheBoardIgnoresTaps` a la prueba de tocar después de ganar (falla si se quita `!phase.acceptsMoves` de `GamePage`, comprobado) y corrigió las lecciones de IA-156. DanielHaro28 revisó esa prueba (D-59) y decidió integrar el PR sin esperar la nueva revisión de DavidCR20, con el CI en verde |
 | Lecciones | Un aviso que solo existía en una rama apilada y otro en un PR de otra persona terminaron siendo uno: acordar la pieza común antes de que las dos ramas lleguen a `main` dejó el conflicto en una sola función |
 
+### IA-184 · API-02: `LoginUseCase` y el inicio de sesión de `HttpAuthGateway` (#59) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | PR apilado sobre el de registro (#235), con `Refs #59`: la pantalla de inicio de sesión y su presentador siguen con @dicpc (D-78). En la capa 2: `Credentials` (su `toString` no muestra el correo ni la contraseña), `IAuthGateway.login` y `LoginUseCase`, que activa el perfil de la cuenta y guarda la sesión; si el perfil ya estaba en el dispositivo, conserva su fecha y toma el nombre visible de la API. `IProfileRepository.activate` deja escrito lo que ya hacía Drift (un perfil guardado conserva su tipo y su fecha), y `FakeProfileRepository` hace lo mismo. En la capa 3: `HttpAuthGateway.login` (`POST /v1/auth/login` con `ApiClient.postJson`). El *composition root* registra `ICommandService<Credentials, Profile>` con `NetworkRetryPolicy.connectionOnly` (D-184). Pruebas: 9 del caso de uso con `AccountTestApi`, 2 de `Credentials` y `NewAccount` (SEC-WEB-06) y 8 del *gateway* con `AuthGatewayTestApi` (D-210, D-183 y D-184 incluidos; la cifra de 11 y 6 que decía antes estaba mal, la corrigió la revisión de @DanielHaro28). ARQ-03 §3 y §4, trazabilidad de RF-71 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El doble de perfiles reemplazaba el perfil entero al activarlo, y Drift conserva su fecha: una prueba de «un perfil que ya estaba» habría pasado con el doble y no con el dispositivo. Se ajustó el doble al contrato y se escribió el contrato en el puerto. (2) El inicio de sesión no comprueba la contraseña antes de enviar, a diferencia del registro: la API responde igual a un correo desconocido y a una contraseña equivocada (SEC-API-02), y un aviso local de «contraseña corta» sería un mensaje distinto del único que pide D-210 |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -8,10 +8,12 @@ import '../engine/fake_clock.dart';
 import '../mothers/account_mother.dart';
 import '../mothers/profile_mother.dart';
 
-/// Creating an account as a test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1).
+/// Creating an account and signing in, as a test sees it (D-176,
+/// ESTRATEGIA-PRUEBAS §5.1).
 ///
 /// A test only says what happens: `given…` sets what the API answers and
-/// returns this API so the calls chain; `when…` sends what the player wrote;
+/// what the device already has, and returns this API so the calls chain;
+/// `when…` sends what the player wrote;
 /// `then…` checks what the player gets, the profile and the session left on
 /// the device, and what reached the API. This class builds the use case over
 /// doubles in memory (D-56); the clock reads [ProfileMother.createdAt], so a
@@ -32,6 +34,24 @@ final class AccountTestApi {
     return this;
   }
 
+  /// The API accepts the credentials of the account of the tests and
+  /// gives it [displayName] ([AccountMother.displayName] by default).
+  AccountTestApi givenTheApiSignsTheAccountIn({
+    String displayName = AccountMother.displayName,
+  }) {
+    _auth.answer = AccountMother.signedIn(displayName: displayName);
+    return this;
+  }
+
+  /// The device already has [profile], as when the account signed in here
+  /// before and then signed out: the guest is the active profile again.
+  AccountTestApi givenTheDeviceHas(Profile profile) {
+    _profiles
+      ..keep(profile)
+      ..activateTheGuest();
+    return this;
+  }
+
   /// The API refuses the account: the gateway throws [refusal].
   AccountTestApi givenTheApiRefuses(AppException refusal) {
     _auth.failure = refusal;
@@ -43,6 +63,17 @@ final class AccountTestApi {
     final register = RegisterUseCase(_auth, _sessions, _profiles, _clock);
     try {
       _result = await register.execute(account ?? AccountMother.newAccount());
+    } on Object catch (error) {
+      _error = error;
+    }
+  }
+
+  /// The player signs in with [credentials] ([AccountMother.credentials]
+  /// by default).
+  Future<void> whenThePlayerSignsIn([Credentials? credentials]) async {
+    final login = LoginUseCase(_auth, _sessions, _profiles, _clock);
+    try {
+      _result = await login.execute(credentials ?? AccountMother.credentials());
     } on Object catch (error) {
       _error = error;
     }
@@ -86,9 +117,16 @@ final class AccountTestApi {
     expect(_auth.registered, [account]);
   }
 
+  /// The API was asked to sign in with [credentials], and nothing else.
+  void thenTheApiWasAskedToSignInWith(Credentials credentials) {
+    expect(_auth.signedIn, [credentials]);
+    expect(_auth.registered, isEmpty);
+  }
+
   /// Nothing reached the API.
   void thenNothingReachedTheApi() {
     expect(_auth.registered, isEmpty);
+    expect(_auth.signedIn, isEmpty);
   }
 
   void _expectNoError() {

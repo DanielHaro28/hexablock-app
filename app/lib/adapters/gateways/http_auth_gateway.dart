@@ -5,13 +5,14 @@ import 'package:hexa_application/hexa_application.dart';
 import '../mappers/display_name.dart';
 import 'api_client.dart';
 
-/// The accounts of the API over HTTP (ARQ-03 §4, API-01).
+/// The accounts of the API over HTTP (ARQ-03 §4, API-01, API-02).
 ///
 /// What the API refuses comes from [ApiClient] as the [AppException] of
 /// ARQ-03 §2. An answer that does not follow the contract is a
 /// `NetworkException` with `timeout`, like any other answer the app cannot
 /// use (D-204, D-211): the account may exist, so `Register` does not send
-/// it again (D-184).
+/// it again (D-184). A wrong email or password at login comes from
+/// [ApiClient] as an error of the whole form (D-210).
 final class HttpAuthGateway implements IAuthGateway {
   /// The accounts of the API that [_api] talks to, with sessions that start
   /// at the time of [_clock].
@@ -27,9 +28,21 @@ final class HttpAuthGateway implements IAuthGateway {
       'password': account.password,
       'displayName': account.displayName,
     });
-    return _signedInOf(body, now: _clock.now()) ??
-        (throw const NetworkException(timeout: true));
+    return _signedIn(body);
   }
+
+  @override
+  Future<SignedIn> login(Credentials credentials) async {
+    final body = await _api.postJson('/v1/auth/login', {
+      'email': credentials.email,
+      'password': credentials.password,
+    });
+    return _signedIn(body);
+  }
+
+  SignedIn _signedIn(Object? body) =>
+      _signedInOf(body, now: _clock.now()) ??
+      (throw const NetworkException(timeout: true));
 }
 
 /// The longest session the contract gives: `expiresIn` is 86400 (D-44).

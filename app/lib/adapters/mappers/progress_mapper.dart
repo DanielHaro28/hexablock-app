@@ -23,13 +23,17 @@ final class ProgressMapper {
   /// The most levels a section holds (`progress.schema.json`).
   static const maxLevels = 1000;
 
+  /// The most shapes a game holds: the schema sets no limit, so the app
+  /// takes as many as games (SEC-MOB-06).
+  static const maxSections = 20;
+
   static const _attemptKeys = {'stars', 'timeMs', 'moves', 'score'};
 
   static final _gameId = RegExp(r'^[a-z][a-z0-9-]{0,39}$');
   static final _topology = RegExp(r'^[a-z]{1,20}$');
   static final _levelId = RegExp(r'^[a-z]+-[a-z]+-[0-9]{3,4}$');
   static final _utcInstant = RegExp(
-    r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$',
+    r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?Z$',
   );
 
   /// The body of `PUT /v1/me/progress/{gameId}` for [update]: its
@@ -74,20 +78,26 @@ final class ProgressMapper {
     return read;
   }
 
-  /// [json] as a `gameProgress`, or `null`.
+  /// [json] as a `gameProgress`, or `null`: all its sections of the same
+  /// kind, as a game keeps either records or levels (D-45).
   static GameProgress? _game(Object? json) {
     if (json is! Map<Object?, Object?> || json.length != 2) return null;
     final gameId = json['gameId'];
     final sections = json['sections'];
     if (gameId is! String ||
         !_gameId.hasMatch(gameId) ||
-        sections is! Map<Object?, Object?>) {
+        sections is! Map<Object?, Object?> ||
+        sections.length > maxSections) {
       return null;
     }
     final read = <String, VariantProgress>{};
     for (final MapEntry(:key, :value) in sections.entries) {
       final section = _section(value);
       if (key is! String || !_topology.hasMatch(key) || section == null) {
+        return null;
+      }
+      if (read.isNotEmpty &&
+          read.values.first.runtimeType != section.runtimeType) {
         return null;
       }
       read[key] = section;
@@ -129,7 +139,8 @@ final class ProgressMapper {
   }
 
   /// [json] as an attempt: its moves and date, and the stars, time and
-  /// score the variant gives, or `null`.
+  /// score the variant gives, or `null`. A field that is there is a whole
+  /// number: `null` is not one, so it never erases a metric of the device.
   static LevelAttempt? _attempt(Object? json) {
     if (json is! Map<Object?, Object?> ||
         !json.keys.every(
@@ -138,20 +149,21 @@ final class ProgressMapper {
       return null;
     }
     final achievedAt = _instant(json['achievedAt']);
-    final moves = _count(json['moves']);
-    final values = {for (final key in _attemptKeys) key: json[key]};
-    if (achievedAt == null ||
-        moves == null ||
-        values.values.any((value) => value != null && _count(value) == null)) {
+    final values = {
+      for (final key in _attemptKeys)
+        if (json.containsKey(key)) key: _count(json[key]),
+    };
+    final moves = values['moves'];
+    if (achievedAt == null || moves == null || values.containsValue(null)) {
       return null;
     }
-    final stars = values['stars'] as int?;
+    final stars = values['stars'];
     if (stars != null && (stars < 1 || stars > 3)) return null;
     return LevelAttempt(
       moves: moves,
       stars: stars,
-      timeMs: values['timeMs'] as int?,
-      score: values['score'] as int?,
+      timeMs: values['timeMs'],
+      score: values['score'],
       achievedAt: achievedAt,
     );
   }
@@ -210,10 +222,26 @@ final class ProgressMapper {
   static int? _count(Object? json) => json is int && json >= 0 ? json : null;
 
   /// The instant in [json], or `null` if it is not an RFC 3339 instant in
-  /// UTC (`common.schema.json`, D-46).
+  /// UTC (`common.schema.json`, D-46). A date that does not exist, as
+  /// February 31, is refused: Dart would move it to the next month.
   static DateTime? _instant(Object? json) {
-    if (json is! String || !_utcInstant.hasMatch(json)) return null;
-    return DateTime.tryParse(json);
+    if (json is! String) return null;
+    final parts = _utcInstant.firstMatch(json);
+    final instant = DateTime.tryParse(json);
+    if (parts == null || instant == null) return null;
+    final written = [for (var i = 1; i <= 6; i++) int.parse(parts[i]!)];
+    final read = [
+      instant.year,
+      instant.month,
+      instant.day,
+      instant.hour,
+      instant.minute,
+      instant.second,
+    ];
+    for (var i = 0; i < written.length; i++) {
+      if (written[i] != read[i]) return null;
+    }
+    return instant;
   }
 
   /// [instant] as the contract writes it: in UTC, with its milliseconds

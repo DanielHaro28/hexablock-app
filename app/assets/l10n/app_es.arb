@@ -16,13 +16,17 @@
   "@recordLabel": {
     "description": "Label of the record marker on the game screen: the best score saved for this game and cell shape."
   },
+  "movesLabel": "MOVIMIENTOS",
+  "@movesLabel": {
+    "description": "Label of the moves marker on the game screen of a game that counts its moves, such as Hexa Sort (DIS-09)."
+  },
   "undoAction": "Deshacer",
   "@undoAction": {
     "description": "Button of the game screen that undoes the last move, in a game that allows it (RN-COM-60)."
   },
   "victoryTitle": "¡Ganaste!",
   "@victoryTitle": {
-    "description": "Notice shown in place of the tray when the player wins the game (RN-COM-31)."
+    "description": "Title of the notice shown in place of the tray when the player wins the game, unless the game gives its own (RN-COM-31, D-194)."
   },
   "keepPlayingAction": "Seguir jugando",
   "@keepPlayingAction": {
@@ -51,6 +55,10 @@
   "gameOverTitle": "Sin movimientos",
   "@gameOverTitle": {
     "description": "Shown in place of the tray when the game is over because no move is left (HL-05)."
+  },
+  "levelClearedTitle": "¡Nivel superado!",
+  "@levelClearedTitle": {
+    "description": "Title of the victory notice of a game won by levels, such as Hexa Sort (HS-05, D-194)."
   },
   "goalsProgress": "Metas {met}/{goals}",
   "levelNotAvailable": "Este nivel ya no está disponible.",

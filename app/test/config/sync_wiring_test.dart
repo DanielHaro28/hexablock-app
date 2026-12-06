@@ -52,6 +52,28 @@ void main() {
     );
   });
 
+  group('RN-COM-87', () {
+    test(
+      'should_forget_the_session_and_keep_the_queue_when_the_server_rejects_it',
+      () async {
+        // Arrange
+        final sync = SyncWiringTestApi()
+            .givenTheAccountIsSignedIn()
+            .givenTheAccountSaved(lines, record)
+            .givenTheServerRejectsTheSession();
+
+        // Act
+        await sync.whenTheProgressIsSynced();
+
+        // Assert
+        sync
+          ..thenTheSessionExpired()
+          ..thenTheSessionIsForgotten();
+        await sync.thenTheQueueStillHas(lines);
+      },
+    );
+  });
+
   group('D-174', () {
     test('should_ask_to_sign_in_when_there_is_no_session', () async {
       // Arrange

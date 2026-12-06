@@ -21,13 +21,19 @@ final class FakeProgressGateway implements IProgressGateway {
   /// then.
   AppException? failure;
 
+  /// The games whose request throws [failure]; every game when empty.
+  final failingGames = <String>{};
+
   /// Runs while a request travels, before the API answers: what the player
   /// does on the device in that time.
   void Function()? whilePushing;
 
   @override
   Future<GameProgress> push(GameProgress update) async {
-    if (failure case final failure?) throw failure;
+    if (failure case final failure?
+        when failingGames.isEmpty || failingGames.contains(update.gameId)) {
+      throw failure;
+    }
     pushed.add(update);
     whilePushing?.call();
     return GameProgress(update.gameId, {
@@ -51,7 +57,7 @@ final class FakeProgressGateway implements IProgressGateway {
             for (final MapEntry(:key, :value) in levels.entries)
               key: best[key] ?? value,
           }),
-        (_, final HighScoreProgress best) => best,
+        (HighScoreProgress(), final HighScoreProgress best) => best,
         _ => sent,
       };
 }

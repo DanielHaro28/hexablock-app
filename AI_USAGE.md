@@ -1912,6 +1912,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | Leer la revisión y después escribir habría dejado una ventana entre los dos pasos; un `UPDATE` con la revisión en el `WHERE` cierra esa ventana sin bloquear la tabla. La prueba de D-49 guarda un nivel nuevo entre la lectura y la respuesta, y falla si se quita esa condición |
 
+### IA-190 · API-03 (4/5): `pullAll` del *gateway* de progreso y D-213 (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Cuarto PR apilado de API-03, sobre el tercero, con `Refs #10`. `IProgressGateway.pullAll` y su implementación en `HttpProgressGateway` (`GET /v1/me/progress`); `ProgressMapper` lee el `allProgress` con la misma lectura de secciones que la respuesta del envío. D-213 queda abierta en PENDIENTES (cómo elige la app el mejor intento de un nivel al descargar y al importar), con la opción A recomendada. Pruebas: 9 del *gateway* (`ProgressGatewayTestApi`, `ProgressJsonMother` sobre `E-COM-2.server.progress.json` y `lines.progress.json`). ARQ-03 §5, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-213) |
+| Lecciones | El tercer criterio de API-03 (la consolidación local da lo mismo que la del servidor) no se puede cumplir sin el criterio de cada variante en la capa 2, que hoy solo viaja dentro de un resultado. Se abrió D-213 antes de escribir la descarga, y se hizo primero lo que no depende de ella |
+
 ### IA-203 · NAV-07: el ranking sin conexión, con `LeaderboardCacheProxy` e `ILeaderboardCache` (#30, D-212) — solo app
 
 | Campo | Contenido |

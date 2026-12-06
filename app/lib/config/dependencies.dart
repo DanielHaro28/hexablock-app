@@ -25,6 +25,7 @@ import '../frameworks/persistence/drift_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
+import '../frameworks/persistence/memory_leaderboard_cache.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
 import '../frameworks/platform/secure_session_store.dart';
@@ -166,12 +167,16 @@ Future<void> registerDependencies(
         describe: const LevelDownloadDescriber(),
       ),
     )
-    // The ranking screen of NAV-07 resolves it by its type (RF-74).
+    // The ranking screen of NAV-07 resolves it by its type (RF-74). Without
+    // a connection it gives the last page downloaded (D-212).
     ..registerSingleton<ICommandService<LeaderboardQuery, LeaderboardPage>>(
-      chain.wrap(
-        GetLeaderboardUseCase(HttpLeaderboardGateway(api)),
-        name: 'GetLeaderboard',
-        retry: const NetworkRetryPolicy(),
+      LeaderboardCacheProxy(
+        chain.wrap(
+          GetLeaderboardUseCase(HttpLeaderboardGateway(api)),
+          name: 'GetLeaderboard',
+          retry: const NetworkRetryPolicy(),
+        ),
+        MemoryLeaderboardCache(),
       ),
     )
     ..registerSingleton(topologies)

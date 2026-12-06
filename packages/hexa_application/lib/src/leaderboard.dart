@@ -150,13 +150,16 @@ final class LeaderboardEntry {
 final class LeaderboardPage {
   /// The page of the ranking of [query] ordered as [kind] says: [entries]
   /// from the API, out of [total], and the player's own position [me] if
-  /// they are signed in and ranked (RN-COM-106).
+  /// they are signed in and ranked (RN-COM-106). It is [cached] when the
+  /// API could not be reached and this is the last page downloaded
+  /// (D-212).
   LeaderboardPage({
     required this.query,
     required this.kind,
     required this.total,
     required List<LeaderboardEntry> entries,
     this.me,
+    this.cached = false,
   }) : entries = List.unmodifiable(entries);
 
   /// What was asked for.
@@ -175,6 +178,21 @@ final class LeaderboardPage {
   /// guest or a player without a result (RN-COM-106, RN-COM-107).
   final LeaderboardEntry? me;
 
+  /// Whether the API could not be reached and this is the last page
+  /// downloaded for [query]: the screen shows it with a notice (NAV-07,
+  /// D-212). A page from the API is never [cached].
+  final bool cached;
+
+  /// This same page, marked as the last one downloaded ([cached]).
+  LeaderboardPage asCached() => LeaderboardPage(
+    query: query,
+    kind: kind,
+    total: total,
+    entries: entries,
+    me: me,
+    cached: true,
+  );
+
   @override
   bool operator ==(Object other) =>
       other is LeaderboardPage &&
@@ -182,16 +200,17 @@ final class LeaderboardPage {
       other.kind == kind &&
       other.total == total &&
       other.me == me &&
+      other.cached == cached &&
       _sameEntries(other.entries, entries);
 
   @override
   int get hashCode =>
-      Object.hash(query, kind, total, me, Object.hashAll(entries));
+      Object.hash(query, kind, total, me, cached, Object.hashAll(entries));
 
   @override
   String toString() =>
       'LeaderboardPage(${query.game}, ${kind.name}, ${entries.length} of '
-      '$total)';
+      '$total${cached ? ', cached' : ''})';
 
   static bool _sameEntries(List<LeaderboardEntry> a, List<LeaderboardEntry> b) {
     if (a.length != b.length) return false;

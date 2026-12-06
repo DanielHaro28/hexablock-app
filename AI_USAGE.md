@@ -1846,6 +1846,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-212) |
 | Lecciones | (1) La historia y la arquitectura no decían lo mismo del ranking sin conexión (un criterio de la historia contra una caché *Could* en ARQ-03): no se eligió en silencio, se abrió D-212 y se hizo lo que no depende de ella. (2) El ejemplo de Fit del contrato trae `me`; la primera prueba lo comparaba como si no viniera y falló: los ejemplos del contrato se leen enteros antes de escribir lo que se espera |
 
+### IA-203 · NAV-07: el ranking sin conexión, con `LeaderboardCacheProxy` e `ILeaderboardCache` (#30, D-212) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 06-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal, salvo los IDs de las otras dos decisiones, que se cierran en otros PR: "Apruebo D-212, [la del progreso] y [la de sincronización] con la opción A si tu lo recomiendas. […] Entonces nada, continúa, y continúa con lo que faltó." |
+| Resultado | PR apilado sobre el del caso de uso del ranking (#242), con `Refs #30`: la pantalla y su presentador siguen con @dicpc (D-78). Implementa D-212 (opción A). En la capa 2: el puerto `ILeaderboardCache` (`read(query)` y `write(query, page)`, que nunca lanza), `LeaderboardPage.cached` con `asCached()`, y `LeaderboardCacheProxy`, un `Aspect` que envuelve la cadena entera de `GetLeaderboard`: guarda cada página que llega y, si la consulta termina en un `NetworkFailure` que no es un 429, devuelve la última página de esa consulta marcada como `cached`. En la capa 4: `MemoryLeaderboardCache` (hasta 50 páginas, olvida la usada hace más tiempo) y su registro en `registerDependencies`. Pruebas: 8 del Proxy con `LeaderboardCacheTestApi` sobre el caso de uso real, `ExceptionAspect` y los dobles `FakeLeaderboardGateway` y `FakeLeaderboardCache`; 6 de `MemoryLeaderboardCache` con `MemoryLeaderboardCacheTestApi`; 2 del cableado con `LeaderboardWiringTestApi`, con el cliente real y un `FakeServer`. ARQ-03 §4, §5.1, §5.3 y §7; ESTRATEGIA §5.1; trazabilidad de RF-74 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) La primera versión del puerto guardaba la página bajo su propia `query`, y el Proxy la buscaba con la consulta pedida: si el *mapper* armara la página con otra consulta, la caché nunca la encontraría. Se siguió la firma de D-212, `write(query, page)`, que guarda bajo la consulta pedida. (2) Las primeras APIs de prueba tenían `given…` asíncronos y las pruebas quedaban con `await` anidados. Ahora los `given…` anotan pasos que el `when…` ejecuta en orden, y el doble de la caché recibe sus páginas sin esperar. (3) La prueba de «la página leída hace poco se conserva» se comprobó a mano: falla si `read` no la mueve al final |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

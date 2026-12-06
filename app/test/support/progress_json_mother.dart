@@ -42,6 +42,24 @@ abstract final class ProgressJsonMother {
     return json;
   }
 
+  /// The answer to a sync that sent level `sort-any-002` of Hexa Sort on
+  /// `hex`, an attempt with moves and score and without stars or time.
+  static Map<String, Object?> sortAnswer() => {
+    'gameId': 'hexa-sort',
+    'sections': {
+      'hex': {
+        'kind': 'levels',
+        'levels': {
+          'sort-any-002': {
+            'moves': 12,
+            'score': 240,
+            'achievedAt': '2026-11-10T15:00:00Z',
+          },
+        },
+      },
+    },
+  };
+
   /// [json] with the section of [topology] as a copy that can be changed.
   static Map<String, Object?> _section(
     Map<String, Object?> json,

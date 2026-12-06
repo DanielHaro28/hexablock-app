@@ -102,6 +102,31 @@ void main() {
       },
     );
 
+    test(
+      'should_read_a_level_with_moves_and_score_when_it_has_no_stars',
+      () async {
+        // Arrange
+        final sort = GameProgress('hexa-sort', {
+          'hex': ProgressMother.levels({
+            'sort-any-002': ProgressMother.attempt(
+              moves: 12,
+              score: 240,
+              at: DateTime.utc(2026, 11, 10, 15),
+            ),
+          }),
+        });
+        final api = ProgressGatewayTestApi().givenTheServerAnswers(
+          ProgressJsonMother.sortAnswer(),
+        );
+
+        // Act
+        await api.whenTheProgressIsSent(sort);
+
+        // Assert
+        api.thenTheAnswerIs(sort);
+      },
+    );
+
     test('should_read_the_records_when_the_server_answers', () async {
       // Arrange
       final api = ProgressGatewayTestApi().givenTheServerAnswers(
@@ -197,6 +222,34 @@ void main() {
         ProgressJsonMother.fitAnswerWithFirstAttempt(
           three,
           (attempt) => attempt['moves'] = -1,
+        ),
+      ),
+      (
+        'the_moves_are_null',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['moves'] = null,
+        ),
+      ),
+      (
+        'the_stars_are_null',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['stars'] = null,
+        ),
+      ),
+      (
+        'the_time_is_null',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['timeMs'] = null,
+        ),
+      ),
+      (
+        'a_date_does_not_exist',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['achievedAt'] = '2026-02-31T00:00:00Z',
         ),
       ),
       ('it_is_not_an_object', <Object?>[]),

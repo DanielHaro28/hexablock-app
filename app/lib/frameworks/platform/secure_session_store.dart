@@ -52,13 +52,16 @@ final class SecureSessionStore implements ISessionStore {
   @override
   Future<void> clear() => _guard(() => _storage.delete(key: sessionKey));
 
-  /// The session in [stored], or `null` if it is not one.
+  /// The session in [stored], or `null` if it is not one: an empty token
+  /// would send `Authorization: Bearer ` with nothing after it.
   static Session? _decode(String stored) {
     try {
-      if (jsonDecode(stored) case {
-        'accessToken': final String accessToken,
-        'expiresAt': final String expiresAt,
-      }) {
+      if (jsonDecode(stored)
+          case {
+            'accessToken': final String accessToken,
+            'expiresAt': final String expiresAt,
+          }
+          when accessToken.trim().isNotEmpty) {
         return Session(
           accessToken: accessToken,
           expiresAt: DateTime.parse(expiresAt).toUtc(),

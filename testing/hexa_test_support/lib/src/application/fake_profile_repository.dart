@@ -29,10 +29,28 @@ final class FakeProfileRepository implements IProfileRepository {
   Future<Profile> active() async => _active;
 
   @override
-  Future<void> activate(Profile profile) async {
-    _profiles[profile.id] = profile;
-    _active = profile;
+  Future<void> activate(Profile profile) async => keep(profile);
+
+  /// What [activate] does, at once, for the `given…` of a test: stores
+  /// [profile] and makes it the active one. As on the device, a profile
+  /// already stored keeps its kind and its date.
+  void keep(Profile profile) {
+    final stored = switch (_profiles[profile.id]) {
+      final Profile before => Profile(
+        id: before.id,
+        kind: before.kind,
+        displayName: profile.displayName,
+        createdAt: before.createdAt,
+      ),
+      null => profile,
+    };
+    _profiles[profile.id] = stored;
+    _active = stored;
   }
+
+  /// Makes the guest the active profile again, as after a logout, keeping
+  /// the other profiles stored.
+  void activateTheGuest() => _active = _guest;
 
   @override
   Future<Profile> guest() async => _guest;

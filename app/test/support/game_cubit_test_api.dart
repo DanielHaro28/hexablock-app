@@ -286,6 +286,22 @@ final class GameCubitTestApi {
   Future<void> whenTheGameStarts() =>
       _when('whenTheGameStarts', (cubit) => cubit.start());
 
+  /// The app is hidden while the game is still starting.
+  Future<void> whenTheAppIsHiddenWhileStarting() =>
+      _when('whenTheAppIsHiddenWhileStarting', (cubit) async {
+        final starting = cubit.start();
+        await cubit.pause();
+        await starting;
+      });
+
+  /// The screen closes while the game is still starting.
+  Future<void> whenTheScreenClosesWhileStarting() =>
+      _when('whenTheScreenClosesWhileStarting', (cubit) async {
+        final starting = cubit.start();
+        await cubit.close();
+        await starting;
+      });
+
   /// The player puts a piece on [cell].
   Future<void> whenThePlayerPlays(int cell) =>
       _when('whenThePlayerPlays', (cubit) => cubit.submit(_on(cell)));
@@ -475,6 +491,17 @@ final class GameCubitTestApi {
   void thenAFreshGameIsPlayed() {
     expect(_ready.state, FakeState(_emptyBoard));
     expect(_ready.phase, const PlayingPhase());
+  }
+
+  /// A fresh game is on screen, paused.
+  void thenAFreshGameIsPaused() {
+    expect(_ready.state, FakeState(_emptyBoard));
+    expect(_ready.phase, const PausedPhase());
+  }
+
+  /// The saved game is still the one with [score] points.
+  void thenTheSavedGameStillHas(int score) {
+    expect(_savedGames?.savedAt(_key)?.state.score, score);
   }
 
   /// The board shows a piece on [cell].

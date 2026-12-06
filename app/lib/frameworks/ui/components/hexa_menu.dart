@@ -84,6 +84,9 @@ class HexaMenu extends StatelessWidget {
     return Directionality(
       textDirection: align == HexaMenuAlign.end ? reversed : direction,
       child: MenuAnchor(
+        // The tap that closes the menu does nothing else: under it there may
+        // be a card that would start a game.
+        consumeOutsideTap: true,
         style: const MenuStyle(
           backgroundColor: transparent,
           shadowColor: transparent,

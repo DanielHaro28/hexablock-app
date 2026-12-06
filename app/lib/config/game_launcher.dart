@@ -13,13 +13,13 @@ typedef SeedSource = int Function();
 /// hexagons (RN-TOP-30).
 const defaultTopology = 'hex';
 
-/// The screen of a new game of [gameId], or with [resume] of its saved one, on the default cell shape, with
+/// The screen of a new game of [gameId] on the default cell shape, with
 /// what `registerDependencies` registered in [getIt], on the level [levelId]
-/// for a game played by levels.
+/// for a game played by levels. With [resume] it is the saved game instead.
 ///
-/// The home screen opens it from the card of a game without levels
-/// (NAV-01), through `pageFor`; the level selection opens it with the level the
-/// player chose (HS-01).
+/// The home screen opens it from the card of a game without levels or with
+/// a saved game (NAV-01, DIS-11), through `pageFor`; the level selection
+/// opens it with the level the player chose (HS-01).
 Widget openGame(
   GetIt getIt,
   String gameId, {

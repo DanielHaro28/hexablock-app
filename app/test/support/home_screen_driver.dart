@@ -103,6 +103,28 @@ final class HomeScreenDriver {
     return this;
   }
 
+  /// The player left the first level of Hexa Sort paused, and the app went
+  /// back home without ending it (RN-COM-33).
+  HomeScreenDriver givenAnUnfinishedHexaSortLevel() {
+    _afterOpening.add((tester) async {
+      await _tap(HomeKeys.card(_sort));
+      await _tap(LevelSelectKeys.play);
+      await tester.tap(find.byKey(GamePageKeys.pause));
+      await _settle();
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .popUntil((route) => route.isFirst);
+      await _settle();
+    });
+    return this;
+  }
+
+  /// The player already tapped the card of Hexa Merge.
+  HomeScreenDriver givenThePlayerOpenedHexaMerge() {
+    _afterOpening.add((tester) => _tap(HomeKeys.card(_merge)));
+    return this;
+  }
+
   /// The player already opened the temporary screen of Hexa Fit.
   HomeScreenDriver givenThePlayerOpenedHexaFit() {
     _afterOpening.add((tester) => _tap(HomeKeys.card(_fit)));
@@ -194,6 +216,22 @@ final class HomeScreenDriver {
       progress,
       isA<HighScoreProgress>().having((saved) => saved.score, 'score', score),
     );
+  }
+
+  /// The player opens the settings and goes back home.
+  Future<void> whenThePlayerOpensTheSettingsAndGoesBack() async {
+    await whenThePlayerTapsSettings();
+    await whenThePlayerGoesBack();
+  }
+
+  /// A paused game is on the display.
+  void thenAPausedGameIsShown() {
+    expect(find.byKey(GamePageKeys.pauseSheet), findsOneWidget);
+  }
+
+  /// The home says nothing about a saved game.
+  void thenThereIsNoNotice() {
+    expect(find.byKey(HomeKeys.unreadableSave), findsNothing);
   }
 
   /// The player taps the card of Hexa Lines twice, before the first tap's
@@ -354,6 +392,9 @@ final class HomeScreenDriver {
     _opened = true;
     final getIt = _getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
+    // The bundle keeps what an earlier test was still reading, which would
+    // never answer in this one.
+    rootBundle.clear();
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     await _tester.runAsync(() async {

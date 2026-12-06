@@ -30,7 +30,7 @@ abstract interface class ISavedGameIndex {
 /// - keeps the failed operation as the pending one of its key, so the next
 ///   operation on that key replaces it (a save writes the whole game) or
 ///   [flush] writes it again, and keeps the queue working;
-/// - answers [load] and [exists] with what is pending before what is
+/// - answers [load], [exists] and [contains] with what is pending before what is
 ///   written, so a finished game whose removal failed is not offered to
 ///   continue while the app runs.
 ///

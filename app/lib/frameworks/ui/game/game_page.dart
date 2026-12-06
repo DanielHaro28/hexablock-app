@@ -187,7 +187,11 @@ final class GamePage<
   ) {
     if (screen case GameNotStarted(failure: _noSavedGame)) {
       final navigator = Navigator.of(context);
-      if (navigator.canPop()) navigator.pop(RouteResult.savedGameUnreadable);
+      // Only this screen: the player may already be leaving it.
+      final isCurrent = ModalRoute.of(context)?.isCurrent ?? false;
+      if (isCurrent && navigator.canPop()) {
+        navigator.pop(RouteResult.savedGameUnreadable);
+      }
     }
   }
 

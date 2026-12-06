@@ -19,8 +19,9 @@ import 'home_game.dart';
 import 'home_keys.dart';
 
 /// The home screen (NAV-01): the suite's name, settings and one card per
-/// game of the catalog. A game without levels opens a new game; one with
-/// levels opens its level selection (RN-COM-02). The account and
+/// game of the catalog. A card with a saved game continues it, and offers a
+/// new one in its menu (DIS-11). Otherwise a game without levels opens a
+/// new game and one with levels opens its level selection (RN-COM-02). The account and
 /// leaderboard buttons arrive with NAV-06 and NAV-07 (D-154).
 ///
 /// It reads the footers from the [HomeCubit] in its context and reads them
@@ -215,7 +216,12 @@ class HomeView extends StatelessWidget {
       title: title,
       description: game.descriptionOf(texts),
       artwork: game.artwork,
-      onTap: () => saved ? onContinue(game) : onPlay(game),
+      onTap: () {
+        // Until the cards are read, a saved game would not be known of, and
+        // a tap would replace it with a new one.
+        if (state is HomeLoading) return;
+        saved ? onContinue(game) : onPlay(game);
+      },
       footer: switch (status) {
         null || HomeUnknownStatus() => null,
         HomeNewGame() => HexaCardNew(texts.homeNew),

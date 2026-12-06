@@ -177,6 +177,9 @@ package "Capa 2 · Casos de uso (hexa_application)" {
   class LeaveGameUseCase<TState> {
     + execute(): Future<Either<AppFailure, ()>>
   }
+  class HasSavedGameUseCase {
+    + execute(k: SavedGameKey): Future<Either<AppFailure, bool>>
+  }
   class SaveProgressUseCase {
     + execute(r: GameResult): Future<Either<AppFailure, VariantProgress>>
   }
@@ -187,6 +190,9 @@ package "Capa 2 · Casos de uso (hexa_application)" {
     + execute(c: Credentials): Future<Either<AppFailure, Profile>>
   }
 
+  interface ISavedGameIndex <<interface>> {
+    + contains(k: SavedGameKey): Future<bool>
+  }
   interface ISavedGameRepository<TState> <<interface>> {
     + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
     + flush(): Future<void>
@@ -255,6 +261,7 @@ AudioFacade ..> GameEvent : escucha
 
 ' ===== Capa 3 → capa 2 =====
 GameCubit --> ICommandService : casos de uso envueltos
+SavedGameStore ..|> ISavedGameIndex
 DriftSavedGameRepository ..|> ISavedGameRepository
 DriftSavedGameRepository --> IGameStateCodec
 DriftSavedGameRepository --> SavedGameStore
@@ -307,6 +314,7 @@ UndoMoveUseCase ..|> ICommandService
 PauseGameUseCase ..|> ICommandService
 ResumeGameUseCase ..|> ICommandService
 LeaveGameUseCase ..|> ICommandService
+HasSavedGameUseCase ..|> ICommandService
 SaveProgressUseCase ..|> ICommandService
 SyncProgressUseCase ..|> ICommandService
 LoginUseCase ..|> ICommandService
@@ -315,6 +323,8 @@ ApplyMoveUseCase --> ISavedGameRepository
 UndoMoveUseCase --> ISavedGameRepository
 PauseGameUseCase --> ISavedGameRepository
 LeaveGameUseCase --> ISavedGameRepository
+HasSavedGameUseCase --> ISavedGameIndex
+ISavedGameRepository --|> ISavedGameIndex
 SaveProgressUseCase --> IProgressRepository
 SaveProgressUseCase --> ISyncOutbox
 SaveProgressUseCase --> IUnitOfWork : lee, consolida y escribe (D-158)

@@ -18,6 +18,9 @@ final class FakeServer implements HttpClientAdapter {
   /// The URL of each request, oldest first.
   final List<Uri> requests = [];
 
+  /// The last request, with its method, headers and body, or `null`.
+  RequestOptions? lastRequest;
+
   /// How many pieces of the answer the client read.
   int piecesRead = 0;
 
@@ -59,6 +62,10 @@ final class FakeServer implements HttpClientAdapter {
       _answer = () async =>
           throw DioException(requestOptions: RequestOptions(), type: failure);
 
+  /// The request fails with [error], as the network of the device throws
+  /// it (dio wraps what is not a [DioException]).
+  void failsWith(Object error) => _answer = () async => throw error;
+
   /// The server answers 200 and then never sends the body.
   void stallsTheBody() =>
       _answer = () async =>
@@ -74,6 +81,7 @@ final class FakeServer implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) {
     requests.add(options.uri);
+    lastRequest = options;
     final answer = _firstAnswers.isNotEmpty
         ? _firstAnswers.removeAt(0)
         : _answer ?? (throw StateError('no given… set an answer'));

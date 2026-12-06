@@ -77,6 +77,7 @@ export 'src/mothers/board_mother.dart';
 export 'src/mothers/level_mother.dart';
 export 'src/mothers/profile_mother.dart';
 export 'src/mothers/progress_mother.dart';
+export 'src/mothers/session_mother.dart';
 export 'src/mothers/settings_mother.dart';
 export 'src/mothers/shape_mother.dart';
 export 'src/mothers/snapshot_mother.dart';

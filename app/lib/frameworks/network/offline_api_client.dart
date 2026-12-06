@@ -18,6 +18,10 @@ final class OfflineApiClient implements ApiClient {
     Map<String, String> query = const {},
   }) => Future.error(const NetworkException());
 
+  @override
+  Future<Object?> postJson(String path, Map<String, Object?> body) =>
+      Future.error(const NetworkException());
+
   /// It keeps no connection: there is nothing to close.
   @override
   void close() {}

@@ -180,4 +180,23 @@ void main() {
       account.thenNoSessionIsKept();
     });
   });
+
+  group('D-174', () {
+    test(
+      'should_let_the_error_through_when_the_session_cannot_be_kept',
+      () async {
+        // Arrange: the API creates the account, the secure storage fails;
+        // the player signs in later to get a session
+        final account = AccountTestApi()
+            .givenTheApiCreatesTheAccount()
+            .givenTheSessionCannotChange();
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        account.thenTheRefusalComesThrough(const PersistenceException());
+      },
+    );
+  });
 }

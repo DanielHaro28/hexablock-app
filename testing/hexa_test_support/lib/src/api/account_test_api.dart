@@ -9,12 +9,12 @@ import '../mothers/account_mother.dart';
 import '../mothers/profile_mother.dart';
 import '../mothers/session_mother.dart';
 
-/// Creating an account and signing in, as a test sees it (D-176,
-/// ESTRATEGIA-PRUEBAS §5.1).
+/// Creating an account, signing in and signing out, as a test sees it
+/// (D-176, ESTRATEGIA-PRUEBAS §5.1).
 ///
 /// A test only says what happens: `given…` sets what the API answers and
 /// what the device already has, and returns this API so the calls chain;
-/// `when…` sends what the player wrote;
+/// `when…` sends what the player wrote, or signs out;
 /// `then…` checks what the player gets, the profile and the session left on
 /// the device, and what reached the API. This class builds the use case over
 /// doubles in memory (D-56); the clock reads [ProfileMother.createdAt], so a

@@ -49,6 +49,17 @@ void main() {
   });
 
   group('RN-COM-89', () {
+    test('should_stay_the_guest_when_the_guest_signs_out', () async {
+      // Arrange: nobody signed in, as when the player signs out twice
+      final account = AccountTestApi();
+
+      // Act
+      await account.whenThePlayerSignsOut();
+
+      // Assert
+      account.thenThePlayerPlaysAs(ProfileMother.guest());
+    });
+
     test('should_play_as_the_guest_when_the_player_signs_out', () async {
       // Arrange
       final account = AccountTestApi().givenTheAccountIsSignedIn();

@@ -22,12 +22,16 @@ abstract final class AuthResponseMother {
   /// otherwise.
   static Map<String, Object?> of({
     String? accessToken,
+    Object? tokenType = 'Bearer',
     Object? expiresIn = 86400,
+    Object? displayName,
+    Map<String, Object?> extra = const {},
   }) => {
     'accessToken': accessToken ?? token,
-    'tokenType': 'Bearer',
+    'tokenType': tokenType,
     'expiresIn': expiresIn,
-    'displayName': AccountMother.displayName,
+    'displayName': displayName ?? AccountMother.displayName,
+    ...extra,
   };
 
   static String _part(Map<String, Object?> json) =>

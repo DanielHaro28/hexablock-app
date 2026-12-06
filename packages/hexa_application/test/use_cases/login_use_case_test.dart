@@ -1,0 +1,137 @@
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:test/test.dart';
+
+void main() {
+  group('RF-71', () {
+    test('should_sign_the_player_in_with_the_account_when_the_credentials_are_right', () async {
+      // Arrange
+      final account = AccountTestApi().givenTheApiSignsTheAccountIn();
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      account.thenThePlayerIsSignedInAs(ProfileMother.account());
+    });
+
+    test(
+      'should_make_the_account_the_active_profile_when_the_player_signs_in',
+      () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiSignsTheAccountIn();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        await account.thenTheActiveProfileIs(ProfileMother.account());
+      },
+    );
+
+    test(
+      'should_send_what_the_player_wrote_when_the_player_signs_in',
+      () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiSignsTheAccountIn();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        account.thenTheApiWasAskedToSignInWith(AccountMother.credentials());
+      },
+    );
+
+    test(
+      'should_keep_the_date_of_the_profile_when_the_account_was_on_the_device',
+      () async {
+        // Arrange
+        final before = DateTime.utc(2026, 11, 2);
+        final account = AccountTestApi()
+            .givenTheDeviceHas(ProfileMother.account(at: before))
+            .givenTheApiSignsTheAccountIn();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        account.thenThePlayerIsSignedInAs(ProfileMother.account(at: before));
+      },
+    );
+
+    test(
+      'should_take_the_name_the_api_gives_when_the_account_was_on_the_device',
+      () async {
+        // Arrange
+        final account = AccountTestApi()
+            .givenTheDeviceHas(ProfileMother.account(displayName: 'Ana'))
+            .givenTheApiSignsTheAccountIn(displayName: 'Ana Sofía');
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        await account.thenTheActiveProfileIs(
+          ProfileMother.account(displayName: 'Ana Sofía'),
+        );
+      },
+    );
+  });
+
+  group('SEC-MOB-01', () {
+    test('should_keep_the_session_when_the_player_signs_in', () async {
+      // Arrange
+      final account = AccountTestApi().givenTheApiSignsTheAccountIn();
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      account.thenTheSessionKeptIs(SessionMother.of());
+    });
+  });
+
+  group('D-210', () {
+    const wrong = ValidationException({'': 'invalid-credentials'});
+
+    test(
+      'should_let_the_error_of_the_form_through_when_the_credentials_are_wrong',
+      () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiRefuses(wrong);
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        account.thenTheRefusalComesThrough(wrong);
+      },
+    );
+
+    test(
+      'should_keep_the_guest_signed_in_when_the_credentials_are_wrong',
+      () async {
+        // Arrange
+        final account = AccountTestApi().givenTheApiRefuses(wrong);
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        await account.thenTheActiveProfileIs(ProfileMother.guest());
+      },
+    );
+
+    test('should_keep_no_session_when_the_credentials_are_wrong', () async {
+      // Arrange
+      final account = AccountTestApi().givenTheApiRefuses(wrong);
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      account.thenNoSessionIsKept();
+    });
+  });
+}

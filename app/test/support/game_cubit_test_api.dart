@@ -51,6 +51,7 @@ final class GameCubitTestApi {
   bool _canKeepPlaying = false;
   bool _keepsARecord = false;
   VariantProgress? _savedRecord;
+  int? _savedScore;
   bool _startFails = false;
   bool _movesFail = false;
   bool _checksFail = false;
@@ -117,6 +118,13 @@ final class GameCubitTestApi {
     _beforeTheWhen('givenTheRecord');
     _keepsARecord = true;
     _savedRecord = ProgressMother.record(score: score);
+    return this;
+  }
+
+  /// The player left a game unfinished with [score] points (RN-COM-33).
+  GameCubitTestApi givenAGameWasSavedWith({required int score}) {
+    _beforeTheWhen('givenAGameWasSavedWith');
+    _savedScore = score;
     return this;
   }
 
@@ -462,6 +470,13 @@ final class GameCubitTestApi {
     expect(_screen, _Ready(FakeState(_emptyBoard), const PlayingPhase()));
   }
 
+  /// The game on screen is a fresh one, not the saved one: it is being
+  /// played, from an empty board and no points.
+  void thenAFreshGameIsPlayed() {
+    expect(_ready.state, FakeState(_emptyBoard));
+    expect(_ready.phase, const PlayingPhase());
+  }
+
   /// The board shows a piece on [cell].
   void thenTheCellIsTaken(int cell) {
     expect(_ready.state.board.cell(_at(cell)), const FakeCell('x'));
@@ -624,6 +639,12 @@ final class GameCubitTestApi {
   /// The presenter, wired as the composition root does (ARQ-03 §4).
   _Cubit _build() {
     final savedGames = _savedGames = FakeSavedGameRepository<FakeState>();
+    if (_savedScore case final score?) {
+      savedGames.scheduleSave(
+        _key,
+        SavedGame(FakeState(_emptyBoard, score: score)),
+      );
+    }
     if (_writingFails) savedGames.failFlushes();
     final family = FakeVariantFamily(
       width: _cells,
@@ -654,7 +675,10 @@ final class GameCubitTestApi {
           _startFails
               ? _Throwing(const PersistenceException())
               : StartGameUseCase(family, savedGames, _key),
-          onCall: () => _gamesStarted++,
+          // Reading the saved game before a new one (D-221) is not one.
+          onCall: (command) {
+            if (command is StartNew) _gamesStarted++;
+          },
           failAfterFirst: _newGamesFail,
         ),
       ),
@@ -802,13 +826,13 @@ final class _Counted<TCommand, TResult>
   _Counted(this._inner, {required this.onCall, this.failAfterFirst = false});
 
   final ICommandService<TCommand, TResult> _inner;
-  final void Function() onCall;
+  final void Function(TCommand command) onCall;
   final bool failAfterFirst;
   int _calls = 0;
 
   @override
   Future<Either<AppFailure, TResult>> execute(TCommand command) async {
-    onCall();
+    onCall(command);
     if (failAfterFirst && _calls++ > 0) {
       throw const PersistenceException();
     }

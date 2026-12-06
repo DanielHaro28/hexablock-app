@@ -151,6 +151,31 @@ void main() {
     });
   });
 
+  group('D-220', () {
+    testWidgets(
+      'should_keep_the_saved_game_and_the_record_when_back_is_pressed_on_the_victory',
+      (tester) async {
+        // Arrange
+        final game = HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.aboutToWin())
+            .givenTheRecord(100)
+            .givenTheGameIsSaved();
+        await game.givenTheScreenIsOpen();
+        await game.givenThePlayerSwiped(degrees: 0);
+        final pause = GamePauseDriver(tester);
+
+        // Act
+        await pause.whenThePlayerPressesBack();
+
+        // Assert
+        pause.thenThePlayerIsAtTheMenu();
+        game
+          ..thenTheGameIsStillSaved()
+          ..thenTheSavedRecordIs(100);
+      },
+    );
+  });
+
   group('RN-COM-24', () {
     testWidgets('should_ignore_a_swipe_when_the_game_is_paused', (
       tester,

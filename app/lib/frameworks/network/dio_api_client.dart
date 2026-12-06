@@ -207,9 +207,11 @@ final class DioApiClient implements ApiClient {
         // A 400 without the `errors` of a Problem Details, as a proxy may
         // send it, is an answer the app cannot use (D-204). Every answer
         // here came from the server, so it is a `timeout` (D-211).
-        400 => switch (_problem(bytes)) {
-          final problem when problem['errors'] is List<Object?> =>
-            throw ValidationException(_fields(problem)),
+        // A 400 whose `errors` name no field the app can show is the same.
+        400 => switch (_fields(_problem(bytes))) {
+          final fields when fields.isNotEmpty => throw ValidationException(
+            fields,
+          ),
           _ => throw const NetworkException(timeout: true),
         },
         // A wrong email or password at login is not an expired session: it

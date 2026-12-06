@@ -57,12 +57,15 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// would also have to stop the drags meanwhile.
 ///
 /// When the player wins, a notice takes the place of the tray and offers to
-/// keep playing, if the victory allows it, or a new game (RN-HM-51); the
-/// victory screen of the design comes with PRG-01.
+/// keep playing, if the victory allows it, or a new game (RN-HM-51). It says
+/// what the variant gives ([victoryTitleOf]), such as "Level cleared!", or
+/// "You won!" (D-194); the victory sheet of the design comes with PRG-01.
 ///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
-/// PRG-02.
+/// PRG-02. Both notices wait for the animation of the last move to end.
+/// While the game accepts no moves, the board ignores the taps on its
+/// cells.
 ///
 /// A game that can undo (D-33) shows the undo button above the actions,
 /// enabled only when there is a turn to undo (RN-HM-81); the screen does
@@ -77,7 +80,8 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 ///
 /// The markers are the score and, for a variant that keeps one
 /// ([showsRecord]), the saved record beside it (RN-HL-70, page 26 of the
-/// design); with no record saved yet, it reads 0.
+/// design); with no record saved yet, it reads 0. A variant that counts its
+/// moves ([movesOf]) shows them before the score (DIS-09, D-194).
 ///
 /// It reads the [GameCubit] above it. Pause and "how to play" (NAV-04,
 /// NAV-05) come with their stories.
@@ -102,6 +106,8 @@ final class GamePage<
     this.onCellTap,
     this.framesOf,
     this.showsRecord = false,
+    this.movesOf,
+    this.victoryTitleOf,
     super.key,
   });
 
@@ -144,6 +150,14 @@ final class GamePage<
   /// Whether the variant keeps a record, shown beside the score.
   final bool showsRecord;
 
+  /// The moves of the game, shown before the score, or `null` if the
+  /// variant shows none.
+  final int Function(TState state)? movesOf;
+
+  /// What the victory notice says in [state], or `null` for the common
+  /// "You won!" (D-194).
+  final String Function(AppLocalizations texts, TState state)? victoryTitleOf;
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
@@ -173,104 +187,98 @@ final class GamePage<
                     :final canUndo,
                     :final events,
                   ) =>
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _TopBar(title: titleOf(texts), accent: accent),
-                        const SizedBox(height: HexaSpacing.s16),
-                        _Markers(
-                          score: state.score,
-                          record: showsRecord ? record ?? 0 : null,
-                        ),
-                        if (statusOf case final statusOf?) ...[
-                          const SizedBox(height: HexaSpacing.s12),
-                          statusOf(context, state),
-                        ],
-                        const SizedBox(height: HexaSpacing.s16),
-                        Expanded(
-                          child: Semantics(
-                            label: texts.boardLabel,
-                            child: _Panel(
-                              bordered: true,
-                              child: MoveAnimation<C, TCell>(
-                                events: events,
-                                frames:
-                                    framesOf?.call(state, events) ?? const [],
-                                board: state.board,
-                                builder: (context, board, {required playing}) =>
-                                    BoardView<C, TCell>(
-                                      key: GamePageKeys.board,
-                                      board: board,
-                                      layout: layout,
-                                      painter: cellPainter,
-                                      onCellTap: playing ? null : onCellTap,
-                                      preview: switch ((preview, previewOf)) {
-                                        (final preview?, final previewOf?) =>
-                                          previewOf(state, preview),
-                                        _ => null,
-                                      },
-                                      decorate: switch (boardDecoratorOf) {
-                                        null => null,
-                                        final decorate =>
-                                          (geometry, board) => decorate(
-                                            context,
-                                            state,
-                                            geometry,
-                                            board,
-                                          ),
-                                      },
-                                    ),
+                    MoveAnimation<C, TCell>(
+                      events: events,
+                      frames: framesOf?.call(state, events) ?? const [],
+                      board: state.board,
+                      builder: (context, board, {required playing}) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _TopBar(title: titleOf(texts), accent: accent),
+                          const SizedBox(height: HexaSpacing.s16),
+                          _Markers(
+                            moves: movesOf?.call(state),
+                            score: state.score,
+                            record: showsRecord ? record ?? 0 : null,
+                          ),
+                          if (statusOf case final statusOf?) ...[
+                            const SizedBox(height: HexaSpacing.s12),
+                            statusOf(context, state),
+                          ],
+                          const SizedBox(height: HexaSpacing.s16),
+                          Expanded(
+                            child: Semantics(
+                              label: texts.boardLabel,
+                              child: _Panel(
+                                bordered: true,
+                                child: BoardView<C, TCell>(
+                                  key: GamePageKeys.board,
+                                  board: board,
+                                  layout: layout,
+                                  painter: cellPainter,
+                                  onCellTap: playing || !phase.acceptsMoves
+                                      ? null
+                                      : onCellTap,
+                                  preview: switch ((preview, previewOf)) {
+                                    (final preview?, final previewOf?) =>
+                                      previewOf(state, preview),
+                                    _ => null,
+                                  },
+                                  decorate: switch (boardDecoratorOf) {
+                                    null => null,
+                                    final decorate =>
+                                      (geometry, board) => decorate(
+                                        context,
+                                        state,
+                                        geometry,
+                                        board,
+                                      ),
+                                  },
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        if (phase case VictoryPhase(:final canContinue)) ...[
-                          const SizedBox(height: HexaSpacing.s16),
-                          _VictoryNotice<C, TCell, TMove, TState>(
-                            canContinue: canContinue,
-                            key: GamePageKeys.victory,
-                          ),
-                        ] else if (phase is GameOverPhase) ...[
-                          const SizedBox(height: HexaSpacing.s16),
-                          _GameOverNotice(
-                            texts.gameOverTitle,
-                            key: GamePageKeys.gameOver,
-                          ),
-                        ] else if (trayOf case final trayOf?) ...[
-                          const SizedBox(height: HexaSpacing.s16),
-                          Semantics(
-                            label: texts.trayLabel,
-                            child: _Panel(child: trayOf(context, state)),
-                          ),
-                        ],
-                        // The victory notice offers the choice first; undo
-                        // comes back when the player keeps playing
-                        // (RN-HM-83).
-                        if (canUndo != null && phase is! VictoryPhase) ...[
-                          const SizedBox(height: HexaSpacing.s16),
-                          // Merge undoes one turn and then disables it;
-                          // a variant that cannot undo shows no button
-                          // (RoundIconButton, D-33).
-                          Center(
-                            child: HexaRoundIconButton(
-                              icon: HexaIconName.undo,
-                              label: texts.undoAction,
-                              onPressed: canUndo
-                                  ? context
-                                        .read<
-                                          GameCubit<C, TCell, TMove, TState>
-                                        >()
-                                        .undo
-                                  : null,
-                              key: GamePageKeys.undo,
+                          if (_endNotice(texts, state, phase, playing: playing)
+                              case final notice?) ...[
+                            const SizedBox(height: HexaSpacing.s16),
+                            notice,
+                          ] else if (trayOf case final trayOf?) ...[
+                            const SizedBox(height: HexaSpacing.s16),
+                            Semantics(
+                              label: texts.trayLabel,
+                              child: _Panel(child: trayOf(context, state)),
                             ),
-                          ),
+                          ],
+                          // The victory notice offers the choice first; undo
+                          // comes back when the player keeps playing
+                          // (RN-HM-83).
+                          if (canUndo != null &&
+                              (playing || phase is! VictoryPhase)) ...[
+                            const SizedBox(height: HexaSpacing.s16),
+                            // Merge undoes one turn and then disables it;
+                            // a variant that cannot undo shows no button
+                            // (RoundIconButton, D-33).
+                            Center(
+                              child: HexaRoundIconButton(
+                                icon: HexaIconName.undo,
+                                label: texts.undoAction,
+                                onPressed: canUndo
+                                    ? context
+                                          .read<
+                                            GameCubit<C, TCell, TMove, TState>
+                                          >()
+                                          .undo
+                                    : null,
+                                key: GamePageKeys.undo,
+                              ),
+                            ),
+                          ],
+                          if (actionsOf case final actionsOf?) ...[
+                            const SizedBox(height: HexaSpacing.s16),
+                            actionsOf(context, state),
+                          ],
                         ],
-                        if (actionsOf case final actionsOf?) ...[
-                          const SizedBox(height: HexaSpacing.s16),
-                          actionsOf(context, state),
-                        ],
-                      ],
+                      ),
                     ),
                 },
               ),
@@ -278,6 +286,28 @@ final class GamePage<
       ),
     );
   }
+
+  /// The notice that takes the place of the tray once the game is won or
+  /// over, or `null` while it goes on or the last move is still [playing]
+  /// (D-141, D-194).
+  Widget? _endNotice(
+    AppLocalizations texts,
+    TState state,
+    GamePhase phase, {
+    required bool playing,
+  }) => switch (phase) {
+    _ when playing => null,
+    VictoryPhase(:final canContinue) => _VictoryNotice<C, TCell, TMove, TState>(
+      title: victoryTitleOf?.call(texts, state) ?? texts.victoryTitle,
+      canContinue: canContinue,
+      key: GamePageKeys.victory,
+    ),
+    GameOverPhase() => _GameOverNotice(
+      texts.gameOverTitle,
+      key: GamePageKeys.gameOver,
+    ),
+    _ => null,
+  };
 }
 
 /// The failure of a level that is no longer there (D-167).
@@ -303,38 +333,51 @@ final class _TopBar extends StatelessWidget {
   );
 }
 
-/// The score and, if [record] is not `null`, the record beside it.
+/// The score, with the [moves] before it and the [record] after it when
+/// they are not `null`, side by side.
 final class _Markers extends StatelessWidget {
-  const _Markers({required this.score, required this.record});
+  const _Markers({
+    required this.moves,
+    required this.score,
+    required this.record,
+  });
 
+  final int? moves;
   final int score;
   final int? record;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final scoreMarker = _Marker(
-      label: texts.scoreLabel,
-      value: score,
-      valueKey: GamePageKeys.score,
-    );
-    return switch (record) {
-      null => scoreMarker,
-      final record => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: scoreMarker),
-          const SizedBox(width: HexaSpacing.s16),
-          Expanded(
-            child: _Marker(
-              label: texts.recordLabel,
-              value: record,
-              valueKey: GamePageKeys.record,
-            ),
-          ),
-        ],
+    final markers = [
+      if (moves case final moves?)
+        _Marker(
+          label: texts.movesLabel,
+          value: moves,
+          valueKey: GamePageKeys.moves,
+        ),
+      _Marker(
+        label: texts.scoreLabel,
+        value: score,
+        valueKey: GamePageKeys.score,
       ),
-    };
+      if (record case final record?)
+        _Marker(
+          label: texts.recordLabel,
+          value: record,
+          valueKey: GamePageKeys.record,
+        ),
+    ];
+    if (markers case [final only]) return only;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (index, marker) in markers.indexed) ...[
+          if (index > 0) const SizedBox(width: HexaSpacing.s16),
+          Expanded(child: marker),
+        ],
+      ],
+    );
   }
 }
 
@@ -410,7 +453,7 @@ final class _Panel extends StatelessWidget {
   }
 }
 
-/// Says that the game is over, as soon as it is (a live region, so a screen
+/// Says that the game is over as soon as it is (a live region, so a screen
 /// reader announces it).
 final class _GameOverNotice extends StatelessWidget {
   const _GameOverNotice(this.title, {super.key});
@@ -426,10 +469,10 @@ final class _GameOverNotice extends StatelessWidget {
   );
 }
 
-/// Says that the player won, as soon as they do (a live region), and lets
-/// them keep playing if the victory allows it (RN-COM-31, RN-HM-51) or
-/// start a new game, if the screen offers one. It takes the place of the
-/// tray, like the game over notice.
+/// Says that the player won, with the variant's [title], as soon as they
+/// do (a live region), and lets them keep playing if the victory allows it
+/// (RN-COM-31, RN-HM-51) or start a new game, if the screen offers one. It
+/// takes the place of the tray, like the game over notice.
 final class _VictoryNotice<
   C extends Coord,
   TCell extends Object,
@@ -437,7 +480,14 @@ final class _VictoryNotice<
   TState extends GameState<C, TCell>
 >
     extends StatelessWidget {
-  const _VictoryNotice({required this.canContinue, super.key});
+  const _VictoryNotice({
+    required this.title,
+    required this.canContinue,
+    super.key,
+  });
+
+  /// What the notice says, such as "Level cleared!" (D-194).
+  final String title;
 
   final bool canContinue;
 
@@ -451,9 +501,7 @@ final class _VictoryNotice<
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Text(texts.victoryTitle, style: HexaTypography.subtitle),
-            ),
+            Center(child: Text(title, style: HexaTypography.subtitle)),
             if (canContinue) ...[
               const SizedBox(height: HexaSpacing.s12),
               HexaPillButton(

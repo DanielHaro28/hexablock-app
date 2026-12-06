@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:hexa_application/hexa_application.dart';
 
+import '../mappers/display_name.dart';
 import 'api_client.dart';
 
 /// The accounts of the API over HTTP (ARQ-03 §4, API-01, API-02).
@@ -44,11 +45,16 @@ final class HttpAuthGateway implements IAuthGateway {
       (throw const NetworkException(timeout: true));
 }
 
+/// The longest session the contract gives: `expiresIn` is 86400 (D-44).
+const _maxExpiresIn = 86400;
+
 /// The [SignedIn] of an `AuthResponse` of the contract received at [now],
-/// or `null` if [body] is not one.
+/// or `null` if [body] is not one: with exactly its four keys and a
+/// `displayName` as `common.schema.json` writes it (SEC-MOB-06).
 ///
 /// - The session ends `expiresIn` seconds after [now], so no layer reads
-///   the `exp` of the token (D-44, D-174).
+///   the `exp` of the token (D-44, D-174). A longer one than the contract
+///   gives is refused, so no date can overflow.
 /// - The account is the `sub` of the token: the id of its local profile
 ///   (ARQ-04 §2). The token is only read, never checked: the API checks it
 ///   on every request, and a wrong one is a 401 (SEC-MOB-04).
@@ -59,7 +65,10 @@ SignedIn? _signedInOf(Object? body, {required DateTime now}) => switch (body) {
     'expiresIn': final int seconds,
     'displayName': final String displayName,
   }
-      when seconds > 0 =>
+      when body.length == 4 &&
+          seconds > 0 &&
+          seconds <= _maxExpiresIn &&
+          isDisplayName(displayName) =>
     switch (_subjectOf(token)) {
       final String subject => SignedIn(
         account: ProfileId(subject),
@@ -74,7 +83,9 @@ SignedIn? _signedInOf(Object? body, {required DateTime now}) => switch (body) {
   _ => null,
 };
 
-/// The `sub` of the payload of the JWT [token], or `null` if it has none.
+/// The `sub` of the payload of the JWT [token], or `null` if it has none
+/// or it is the id of the guest, which would take the local profile of the
+/// guest (D-06).
 String? _subjectOf(String token) {
   final parts = token.split('.');
   if (parts.length != 3) return null;
@@ -83,7 +94,9 @@ String? _subjectOf(String token) {
       base64Url.decode(base64Url.normalize(parts[1])),
     );
     return switch (jsonDecode(payload)) {
-      {'sub': final String subject} when subject.isNotEmpty => subject,
+      {'sub': final String subject}
+          when subject.isNotEmpty && subject != ProfileId.guest.value =>
+        subject,
       _ => null,
     };
   } on FormatException {

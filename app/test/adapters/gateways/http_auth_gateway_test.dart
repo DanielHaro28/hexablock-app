@@ -139,6 +139,30 @@ void main() {
     });
   });
 
+  group('D-184', () {
+    test('should_say_it_may_have_reached_the_api_when_the_login_answer_never_comes', () async {
+      // Arrange
+      final api = AuthGatewayTestApi().givenTheAnswerNeverComes();
+
+      // Act
+      await api.whenThePlayerSignsIn();
+
+      // Assert
+      api.thenItMayHaveReachedTheApi();
+    });
+
+    test('should_say_it_may_have_reached_the_api_when_the_register_answer_never_comes', () async {
+      // Arrange
+      final api = AuthGatewayTestApi().givenTheAnswerNeverComes();
+
+      // Act
+      await api.whenThePlayerRegisters();
+
+      // Assert
+      api.thenItMayHaveReachedTheApi();
+    });
+  });
+
   group('D-183', () {
     test('should_ask_to_wait_when_there_were_too_many_attempts', () async {
       // Arrange
@@ -207,6 +231,30 @@ void main() {
       ),
       ('expires_in_is_not_a_number', AuthResponseMother.of(expiresIn: '1d')),
       ('expires_in_is_not_positive', AuthResponseMother.of(expiresIn: 0)),
+      (
+        'expires_in_is_longer_than_the_contract_gives',
+        AuthResponseMother.of(expiresIn: 86401),
+      ),
+      (
+        'expires_in_would_overflow_the_date',
+        AuthResponseMother.of(expiresIn: 9007199254740991),
+      ),
+      (
+        'the_subject_is_the_guest',
+        AuthResponseMother.of(
+          accessToken: AuthResponseMother.tokenWith({'sub': 'guest'}),
+        ),
+      ),
+      ('the_display_name_is_empty', AuthResponseMother.of(displayName: '')),
+      (
+        'the_display_name_breaks_the_pattern',
+        AuthResponseMother.of(displayName: ' Ana'),
+      ),
+      ('the_token_type_is_not_bearer', AuthResponseMother.of(tokenType: 'Mac')),
+      (
+        'it_has_a_key_the_contract_does_not_name',
+        AuthResponseMother.of(extra: {'refreshToken': 'test-refresh-token'}),
+      ),
     ]) {
       test('should_not_trust_the_answer_when_$name', () async {
         // Arrange

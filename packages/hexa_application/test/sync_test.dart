@@ -39,6 +39,18 @@ void main() {
       expect(build, throwsArgumentError);
     });
 
+    test('should_refuse_a_progress_without_results', () {
+      // Arrange
+      final progress = LevelsProgress(const {});
+
+      // Act
+      PendingProgress build() =>
+          PendingProgress(ProgressMother.game, progress, const {});
+
+      // Assert
+      expect(build, throwsArgumentError);
+    });
+
     test('should_name_each_level_when_the_progress_has_levels', () {
       // Arrange
       final progress = ProgressMother.levels({

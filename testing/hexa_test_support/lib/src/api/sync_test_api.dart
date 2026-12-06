@@ -20,8 +20,12 @@ import '../mothers/profile_mother.dart';
 final class SyncTestApi {
   static final _account = ProfileMother.account();
 
+  /// Another account that signed in on the same device before.
+  static const _otherAccount = ProfileId('user-2');
+
   final _outbox = FakeSyncOutbox();
   final _api = FakeProgressGateway();
+  Profile _active = _account;
 
   Either<AppFailure, SyncReport>? _result;
   Object? _error;
@@ -40,6 +44,24 @@ final class SyncTestApi {
   /// The guest has [progress] in [game]: it never syncs (RN-COM-81, D-209).
   SyncTestApi givenTheGuestHas(GameKey game, VariantProgress progress) {
     _outbox.keep(ProfileId.guest, game, progress, pending: false);
+    return this;
+  }
+
+  /// Another account that used this device has [progress] in [game],
+  /// still pending: it waits for that account to sign in again.
+  SyncTestApi givenAnotherAccountHas(GameKey game, VariantProgress progress) {
+    _outbox.keep(_otherAccount, game, progress);
+    return this;
+  }
+
+  /// The guest is playing, with [progress] in [game] marked as pending, as
+  /// no save of the guest does (D-209): the use case still sends nothing.
+  SyncTestApi givenTheGuestPlaysWithPending(
+    GameKey game,
+    VariantProgress progress,
+  ) {
+    _outbox.keep(ProfileId.guest, game, progress);
+    _active = ProfileMother.guest();
     return this;
   }
 
@@ -66,6 +88,15 @@ final class SyncTestApi {
     return this;
   }
 
+  /// The API cannot be reached for [game] only: its request throws
+  /// [failure], and the other games go through.
+  SyncTestApi givenTheApiFailsFor(GameKey game, AppException failure) {
+    _api
+      ..failure = failure
+      ..failingGames.add(game.gameId);
+    return this;
+  }
+
   /// The progress of the account is synced.
   Future<void> whenTheProgressIsSynced() async {
     final sync = SyncProgressUseCase(
@@ -73,7 +104,7 @@ final class SyncTestApi {
       _outbox,
       FakeProfileRepository(
         guestCreatedAt: ProfileMother.createdAt,
-        active: _account,
+        active: _active,
       ),
     );
     try {
@@ -118,6 +149,12 @@ final class SyncTestApi {
   /// aspect to turn into a failure (D-161).
   void thenTheFailureComesThrough(AppException failure) {
     expect(_error, same(failure));
+  }
+
+  /// The other account still has [progress] in [game], pending.
+  void thenTheOtherAccountStillWaits(GameKey game, VariantProgress progress) {
+    expect(_outbox.progressOf(_otherAccount, game), progress);
+    expect(_outbox.pendingOf(_otherAccount, game), isNotEmpty);
   }
 
   /// The progress of the guest in [game] is still [progress].

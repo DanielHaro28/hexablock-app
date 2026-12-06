@@ -1,6 +1,7 @@
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
+import '../game_keys.dart';
 import '../ports/profile_repository.dart';
 import '../ports/progress_gateway.dart';
 import '../ports/sync_outbox.dart';
@@ -19,7 +20,8 @@ import '../sync.dart';
 /// exception aspect to turn into a failure (D-161). The results of that
 /// game and of the ones after it stay pending, and syncing again is safe
 /// (RN-COM-84). It runs only with a session: `SessionAspect` stops it
-/// before without one (D-174), and a guest has nothing pending (D-209).
+/// before without one (D-174). A guest has nothing pending (D-209), and
+/// even so the use case never sends what belongs to the guest (RN-COM-81).
 final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
   /// Sends the pending results of the active profile of [_profiles], read
   /// from [_outbox], through [_progress].
@@ -32,6 +34,9 @@ final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
   @override
   Future<Either<AppFailure, SyncReport>> execute(() command) async {
     final profile = (await _profiles.active()).id;
+    if (profile == ProfileId.guest) {
+      return const Right(SyncReport.nothingToSend);
+    }
     final pending = await _outbox.pending(profile);
     var sent = 0;
     var confirmed = 0;

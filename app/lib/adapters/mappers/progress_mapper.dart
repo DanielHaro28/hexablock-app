@@ -2,21 +2,39 @@ import 'package:hexa_application/hexa_application.dart';
 
 /// Writes the progress the app sends to the API and reads what comes back,
 /// as `docs/contracts/schemas/progress.schema.json` says (RN-COM-83 to 86,
-/// D-45, D-46).
+/// 90, D-45, D-46).
 ///
 /// It names no variant (RNF-07): a section is a record or levels, as the
 /// progress of the device is, and an attempt carries the fields the
 /// variant gave it. What the API answers to a sync is the consolidated
 /// value of what was sent (RN-COM-86), so [readAnswer] only takes an
 /// answer with the same `gameId`, the same shapes, the same kind of
-/// section and the same levels, each with the same fields. Anything else
-/// never reaches the device (SEC-MOB-06): it gives `null` and never says
-/// why, so no value of the answer reaches a log.
+/// section and the same levels, each with the same fields. Anything that
+/// does not follow the contract never reaches the device (SEC-MOB-06): the
+/// mapper gives `null` and never says why, so no value of the answer
+/// reaches a log.
 final class ProgressMapper {
   /// The mapper.
   const ProgressMapper();
 
+  /// The most games an `allProgress` holds (`progress.schema.json`).
+  static const maxGames = 20;
+
+  /// The most levels a section holds (`progress.schema.json`).
+  static const maxLevels = 1000;
+
+  /// The most shapes a game holds: the schema sets no limit, so the app
+  /// takes as many as games (SEC-MOB-06).
+  static const maxSections = 20;
+
   static const _attemptKeys = {'stars', 'timeMs', 'moves', 'score'};
+
+  static final _gameId = RegExp(r'^[a-z][a-z0-9-]{0,39}$');
+  static final _topology = RegExp(r'^[a-z]{1,20}$');
+  static final _levelId = RegExp(r'^[a-z]+-[a-z]+-[0-9]{3,4}$');
+  static final _utcInstant = RegExp(
+    r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?Z$',
+  );
 
   /// The body of `PUT /v1/me/progress/{gameId}` for [update]: its
   /// `progressUpdate`.
@@ -30,24 +48,152 @@ final class ProgressMapper {
   /// The `gameProgress` in [json] that answers [sent], or `null` if [json]
   /// is not one or does not answer exactly what was sent.
   GameProgress? readAnswer(Object? json, GameProgress sent) {
-    if (json is! Map<Object?, Object?> ||
-        json.length != 2 ||
-        json['gameId'] != sent.gameId) {
+    final answer = _game(json);
+    if (answer == null ||
+        answer.gameId != sent.gameId ||
+        answer.sections.length != sent.sections.length) {
       return null;
     }
+    for (final MapEntry(:key, :value) in sent.sections.entries) {
+      final section = answer.sections[key];
+      if (section == null || !_answers(section, value)) return null;
+    }
+    return answer;
+  }
+
+  /// The progress of every game in [json], the `allProgress` of
+  /// `GET /v1/me/progress` (RN-COM-90), or `null` if [json] is not one.
+  List<GameProgress>? readAll(Object? json) {
+    if (json is! Map<Object?, Object?> || json.length != 1) return null;
+    final games = json['games'];
+    if (games is! List<Object?> || games.length > maxGames) return null;
+    final read = <GameProgress>[];
+    for (final item in games) {
+      final game = _game(item);
+      if (game == null || read.any((other) => other.gameId == game.gameId)) {
+        return null;
+      }
+      read.add(game);
+    }
+    return read;
+  }
+
+  /// [json] as a `gameProgress`, or `null`: all its sections of the same
+  /// kind, as a game keeps either records or levels (D-45).
+  static GameProgress? _game(Object? json) {
+    if (json is! Map<Object?, Object?> || json.length != 2) return null;
+    final gameId = json['gameId'];
     final sections = json['sections'];
-    if (sections is! Map<Object?, Object?> ||
-        sections.length != sent.sections.length) {
+    if (gameId is! String ||
+        !_gameId.hasMatch(gameId) ||
+        sections is! Map<Object?, Object?> ||
+        sections.length > maxSections) {
       return null;
     }
     final read = <String, VariantProgress>{};
-    for (final MapEntry(:key, :value) in sent.sections.entries) {
-      final section = _read(sections[key], value);
-      if (section == null) return null;
+    for (final MapEntry(:key, :value) in sections.entries) {
+      final section = _section(value);
+      if (key is! String || !_topology.hasMatch(key) || section == null) {
+        return null;
+      }
+      if (read.isNotEmpty &&
+          read.values.first.runtimeType != section.runtimeType) {
+        return null;
+      }
       read[key] = section;
     }
-    return GameProgress(sent.gameId, read);
+    return GameProgress(gameId, read);
   }
+
+  /// [json] as a section, a record or levels, or `null`.
+  static VariantProgress? _section(Object? json) {
+    if (json is! Map<Object?, Object?> || json.length != 2) return null;
+    switch (json['kind']) {
+      case 'highScore':
+        return _record(json['best']);
+      case 'levels':
+        final levels = json['levels'];
+        if (levels is! Map<Object?, Object?> || levels.length > maxLevels) {
+          return null;
+        }
+        final read = <String, LevelAttempt>{};
+        for (final MapEntry(:key, :value) in levels.entries) {
+          final attempt = _attempt(value);
+          if (key is! String || !_levelId.hasMatch(key) || attempt == null) {
+            return null;
+          }
+          read[key] = attempt;
+        }
+        return LevelsProgress(read);
+      default:
+        return null;
+    }
+  }
+
+  static HighScoreProgress? _record(Object? json) {
+    if (json is! Map<Object?, Object?> || json.length != 2) return null;
+    final score = _count(json['score']);
+    final achievedAt = _instant(json['achievedAt']);
+    if (score == null || achievedAt == null) return null;
+    return HighScoreProgress(score, achievedAt);
+  }
+
+  /// [json] as an attempt: its moves and date, and the stars, time and
+  /// score the variant gives, or `null`. A field that is there is a whole
+  /// number: `null` is not one, so it never erases a metric of the device.
+  static LevelAttempt? _attempt(Object? json) {
+    if (json is! Map<Object?, Object?> ||
+        !json.keys.every(
+          (key) => key == 'achievedAt' || _attemptKeys.contains(key),
+        )) {
+      return null;
+    }
+    final achievedAt = _instant(json['achievedAt']);
+    final values = {
+      for (final key in _attemptKeys)
+        if (json.containsKey(key)) key: _count(json[key]),
+    };
+    final moves = values['moves'];
+    if (achievedAt == null || moves == null || values.containsValue(null)) {
+      return null;
+    }
+    final stars = values['stars'];
+    if (stars != null && (stars < 1 || stars > 3)) return null;
+    return LevelAttempt(
+      moves: moves,
+      stars: stars,
+      timeMs: values['timeMs'],
+      score: values['score'],
+      achievedAt: achievedAt,
+    );
+  }
+
+  /// Whether [answer] answers [sent]: the same kind and, for levels, the
+  /// same levels, each with the same fields.
+  static bool _answers(VariantProgress answer, VariantProgress sent) =>
+      switch ((answer, sent)) {
+        (HighScoreProgress(), HighScoreProgress()) => true,
+        (
+          LevelsProgress(levels: final read),
+          LevelsProgress(levels: final levels),
+        ) =>
+          read.length == levels.length &&
+              levels.entries.every(
+                (entry) => switch (read[entry.key]) {
+                  final LevelAttempt attempt => _sameFields(
+                    attempt,
+                    entry.value,
+                  ),
+                  null => false,
+                },
+              ),
+        _ => false,
+      };
+
+  static bool _sameFields(LevelAttempt a, LevelAttempt b) =>
+      (a.stars == null) == (b.stars == null) &&
+      (a.timeMs == null) == (b.timeMs == null) &&
+      (a.score == null) == (b.score == null);
 
   static Map<String, Object?> _sectionOf(VariantProgress progress) =>
       switch (progress) {
@@ -71,64 +217,6 @@ final class ProgressMapper {
     if (attempt.score case final score?) 'score': score,
     'achievedAt': _instantOf(attempt.achievedAt),
   };
-
-  /// [json] as the section that answers [sent], or `null`.
-  static VariantProgress? _read(Object? json, VariantProgress sent) {
-    if (json is! Map<Object?, Object?> || json.length != 2) return null;
-    switch (sent) {
-      case HighScoreProgress():
-        if (json['kind'] != 'highScore') return null;
-        return _record(json['best']);
-      case LevelsProgress(:final levels):
-        final answered = json['levels'];
-        if (json['kind'] != 'levels' ||
-            answered is! Map<Object?, Object?> ||
-            answered.length != levels.length) {
-          return null;
-        }
-        final read = <String, LevelAttempt>{};
-        for (final MapEntry(:key, :value) in levels.entries) {
-          final attempt = _attempt(answered[key], value);
-          if (attempt == null) return null;
-          read[key] = attempt;
-        }
-        return LevelsProgress(read);
-    }
-  }
-
-  static HighScoreProgress? _record(Object? json) {
-    if (json is! Map<Object?, Object?> || json.length != 2) return null;
-    final score = _count(json['score']);
-    final achievedAt = _instant(json['achievedAt']);
-    if (score == null || achievedAt == null) return null;
-    return HighScoreProgress(score, achievedAt);
-  }
-
-  /// [json] as an attempt with the same fields as [sent], or `null`: each
-  /// of them a whole number, never `null`, so a confirmed sync never
-  /// erases a metric of the device.
-  static LevelAttempt? _attempt(Object? json, LevelAttempt sent) {
-    if (json is! Map<Object?, Object?>) return null;
-    final expected = _attemptOf(sent).keys.toSet();
-    if (json.length != expected.length || !json.keys.every(expected.contains)) {
-      return null;
-    }
-    final achievedAt = _instant(json['achievedAt']);
-    final values = {
-      for (final key in _attemptKeys.intersection(expected))
-        key: _count(json[key]),
-    };
-    if (achievedAt == null || values.containsValue(null)) return null;
-    final stars = values['stars'];
-    if (stars != null && (stars < 1 || stars > 3)) return null;
-    return LevelAttempt(
-      moves: values['moves']!,
-      stars: stars,
-      timeMs: values['timeMs'],
-      score: values['score'],
-      achievedAt: achievedAt,
-    );
-  }
 
   /// [json] if it is a whole number of at least 0, or `null`.
   static int? _count(Object? json) => json is int && json >= 0 ? json : null;
@@ -155,10 +243,6 @@ final class ProgressMapper {
     }
     return instant;
   }
-
-  static final _utcInstant = RegExp(
-    r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?Z$',
-  );
 
   /// [instant] as the contract writes it: in UTC, with its milliseconds
   /// only if it has them (`2026-11-10T14:12:00Z`).

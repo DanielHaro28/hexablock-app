@@ -7,15 +7,17 @@ import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 import 'fake_server.dart';
 import 'problem_json_mother.dart';
 
-/// Syncing the progress through `HttpProgressGateway`, as a test sees it
-/// (D-176, ESTRATEGIA-PRUEBAS §5.1): the request that goes out and the
-/// [GameProgress] it reads from the answer (RN-COM-86, D-204, SEC-MOB-06).
+/// The progress of the account through `HttpProgressGateway`, as a test
+/// sees it (D-176, ESTRATEGIA-PRUEBAS §5.1): the request that goes out and
+/// the [GameProgress] it reads from the answer (RN-COM-86, 90, D-204,
+/// SEC-MOB-06).
 ///
 /// A test only says what happens: `given…` sets the session and how the
 /// server answers and returns this API so the calls chain; a single
-/// `when…` sends an update; and `then…` checks the request, what was read
-/// or the exception thrown. This class builds the gateway over the real
-/// `DioApiClient` and a [FakeServer], so no test opens a connection.
+/// `when…` sends an update or reads all the progress; and `then…` checks
+/// the request, what was read or the exception thrown. This class builds
+/// the gateway over the real `DioApiClient` and a [FakeServer], so no test
+/// opens a connection.
 ///
 /// The `AppException` of the `when…` is kept for the `then…` that expects
 /// it; if none did, the test fails when it ends.
@@ -27,6 +29,7 @@ final class ProgressGatewayTestApi {
 
   bool _acted = false;
   GameProgress? _answer;
+  List<GameProgress>? _all;
   Object? _error;
   bool _errorExpected = false;
 
@@ -53,7 +56,12 @@ final class ProgressGatewayTestApi {
   }
 
   /// The gateway sends [update].
-  Future<void> whenTheProgressIsSent(GameProgress update) async {
+  Future<void> whenTheProgressIsSent(GameProgress update) =>
+      _when((gateway) async => _answer = await gateway.push(update));
+
+  Future<void> _when(
+    Future<void> Function(HttpProgressGateway gateway) action,
+  ) async {
     _before();
     _acted = true;
     addTearDown(_end);
@@ -64,10 +72,26 @@ final class ProgressGatewayTestApi {
     );
     addTearDown(client.close);
     try {
-      _answer = await HttpProgressGateway(client).push(update);
+      await action(HttpProgressGateway(client));
     } on AppException catch (error) {
       _error = error;
     }
+  }
+
+  /// The gateway reads all the progress of the account (RN-COM-90).
+  Future<void> whenAllTheProgressIsRead() =>
+      _when((gateway) async => _all = await gateway.pullAll());
+
+  /// The only request was a `GET` of [path] of the API.
+  void thenTheGetWentTo(String path) {
+    expect(_server.requests, [Uri.parse('$_baseUrl$path')]);
+    expect(_server.lastRequest?.method, 'GET');
+  }
+
+  /// All the progress read is [games], in this order.
+  void thenAllTheProgressIs(List<GameProgress> games) {
+    expect(_error, isNull, reason: 'the when… failed: $_error');
+    expect(_all, games);
   }
 
   /// The only request was a `PUT` to [path] of the API, with [body] as

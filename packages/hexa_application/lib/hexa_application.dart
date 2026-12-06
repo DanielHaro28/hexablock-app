@@ -4,6 +4,7 @@
 /// there is no use case per game (RNF-07).
 library;
 
+export 'src/account.dart';
 export 'src/aspects/aspect.dart';
 export 'src/aspects/aspect_chain.dart';
 export 'src/aspects/command_describer.dart';
@@ -23,6 +24,7 @@ export 'src/errors.dart';
 export 'src/game_keys.dart';
 export 'src/leaderboard.dart';
 export 'src/level.dart';
+export 'src/ports/auth_gateway.dart';
 export 'src/ports/clock.dart';
 export 'src/ports/delay.dart';
 export 'src/ports/leaderboard_cache.dart';
@@ -50,6 +52,9 @@ export 'src/use_cases/get_leaderboard_use_case.dart';
 export 'src/use_cases/get_progress_use_case.dart';
 export 'src/use_cases/get_settings_use_case.dart';
 export 'src/use_cases/load_levels_use_case.dart';
+export 'src/use_cases/login_use_case.dart';
+export 'src/use_cases/logout_use_case.dart';
+export 'src/use_cases/register_use_case.dart';
 export 'src/use_cases/save_progress_use_case.dart';
 export 'src/use_cases/start_game_use_case.dart';
 export 'src/use_cases/undo_move_use_case.dart';

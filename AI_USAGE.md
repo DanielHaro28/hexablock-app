@@ -1769,6 +1769,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 eligió la opción A del plazo de D-203 y de D-208 (04-12). @DanielHaro28 revisó las pruebas escritas por la IA y las aprobó sin cambios (D-59, registrado el 04-12) |
 | Lecciones | (1) La primera prueba de «no volver a leer» pasaba también sin el arreglo, porque el último estado del *stream* llega después del `await`; se vio al correrla contra el código anterior y ahora espera ese estado. (2) El 400 del cursor se ve en el código de `hexablock-api` (`ListLevelsUseCase`), no en el contrato, que lista el 400 pero no dice que un cursor que cumple el patrón puede rechazarse: conviene leer la API, no solo `openapi.yaml`, al escribir un *gateway*. (3) `security-reviewer` y `architecture-reviewer` vieron que unir las cargas y saltar la relectura dejaba viejo el progreso al volver de una partida durante la descarga; ahora la carga unida relee. También pidieron exigir `errors` en el 400, Mothers en vez de JSON en las Testing API y las pruebas del segundo rechazo del cursor y de la URL base con `/` final |
 
+### IA-178 · API-01: `RegisterUseCase`, `IAuthGateway` y `HttpAuthGateway` (#58) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 04-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "sigue con los casos de uso de la API" |
+| Resultado | PR apilado sobre la base de red (#233), con `Refs #58`: la pantalla de registro y su presentador siguen con @dicpc (D-78). En la capa 2: `NewAccount` (su `toString` no muestra el correo ni la contraseña), `SignedIn`, `PasswordRule` (15 a 128 caracteres contados como la API, D-52), el puerto `IAuthGateway` y `RegisterUseCase`, que comprueba la contraseña antes de enviar, activa el perfil de la cuenta y guarda la sesión. En la capa 3: `HttpAuthGateway` (`POST /v1/auth/register` con `ApiClient.postJson`; la sesión vence `expiresIn` segundos después de `IClock.now()` y la cuenta es el `sub` del JWT, como dice ARQ-04 §2, sin verificar la firma). El *composition root* registra el *gateway* y el caso de uso con `NetworkRetryPolicy.connectionOnly` (D-184). Pruebas: `AccountTestApi`, `FakeAuthGateway` y `AccountMother` en `hexa_test_support`; `AuthGatewayTestApi` (sobre `DioApiClient` y el `FakeServer` de LVL-01) y `AuthResponseMother` en la app. ARQ-03 §3 y §4, trazabilidad de RF-70 y ESTRATEGIA §5.1 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) ARQ-03 decía `Credentials` para registrarse y para iniciar sesión, pero el registro lleva el nombre visible: se separó en `NewAccount`, y `Credentials` queda para API-02. (2) El contrato no devuelve el id de la cuenta y ARQ-04 dice que el perfil es el `sub` del JWT; D-174 solo prohíbe que la capa 2 lea el token, así que lo lee el *gateway*. (3) Los dos números siguientes ya los habían tomado #223 y #224, que no están en `main`: antes de numerar se revisan también los PR abiertos, no solo `main`. (4) Al quedar una sola base de red (D-211), el *gateway* pasó de dio y `callApi` a `ApiClient.postJson`, y una respuesta que no cumple el contrato dejó de ser una `FormatException` (que terminaba en `UnexpectedFailure`) para ser una `NetworkException(timeout: true)`, como dice ARQ-03 §2: la cuenta pudo crearse y el jugador ve «sin conexión», no un error genérico |
+
 ### IA-179 · La base de red de la app: cliente HTTP, traductor de errores y sesión segura (#231, T-16) — solo app
 
 | Campo | Contenido |
@@ -1834,6 +1845,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | PR #216: `main` (con #207 a #209, LVL-01 y NAV-03) unido a la rama, con conflictos resueltos en `GamePage`, los ARB, `LevelJsonMother`, `DECISIONES.md`, `PENDIENTES.md`, `05-TRAZABILIDAD.md` y este archivo. **Precisión de D-194 aplicada:** `GamePage` tiene un solo aviso de victoria, el `_VictoryNotice` de #209, que espera a que termine la animación como el de derrota; su título lo da el parámetro opcional `victoryTitleOf(texts, state)` y sin él dice «¡Ganaste!». Sort pasa `levelClearedTitle`. Se quitó `GamePageKeys.levelCleared`: el driver de Sort busca el aviso de victoria y su título. El botón de deshacer sigue oculto con el aviso de victoria en pantalla (RN-HM-83). D-194 dice que la precisión quedó aplicada y que DavidCR20 la aceptó en #209 |
 | Modificaciones del equipo | DanielHaro28 revisó la resolución el 05-12 y no pidió cambios. A pedido de `architecture-reviewer`, Claude cambió el parámetro sin uso de Sort por `_`, arregló el salto de línea de un comentario y anotó en D-194 que el botón de deshacer se oculta con el aviso de victoria. Después, por la revisión de DavidCR20 del 04-12, Claude agregó `thenTheBoardIgnoresTaps` a la prueba de tocar después de ganar (falla si se quita `!phase.acceptsMoves` de `GamePage`, comprobado) y corrigió las lecciones de IA-156. DanielHaro28 revisó esa prueba (D-59) y decidió integrar el PR sin esperar la nueva revisión de DavidCR20, con el CI en verde |
 | Lecciones | Un aviso que solo existía en una rama apilada y otro en un PR de otra persona terminaron siendo uno: acordar la pieza común antes de que las dos ramas lleguen a `main` dejó el conflicto en una sola función |
+
+### IA-184 · API-02: `LoginUseCase` y el inicio de sesión de `HttpAuthGateway` (#59) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | PR apilado sobre el de registro (#235), con `Refs #59`: la pantalla de inicio de sesión y su presentador siguen con @dicpc (D-78). En la capa 2: `Credentials` (su `toString` no muestra el correo ni la contraseña), `IAuthGateway.login` y `LoginUseCase`, que activa el perfil de la cuenta y guarda la sesión; si el perfil ya estaba en el dispositivo, conserva su fecha y toma el nombre visible de la API. `IProfileRepository.activate` deja escrito lo que ya hacía Drift (un perfil guardado conserva su tipo y su fecha), y `FakeProfileRepository` hace lo mismo. En la capa 3: `HttpAuthGateway.login` (`POST /v1/auth/login` con `ApiClient.postJson`). El *composition root* registra `ICommandService<Credentials, Profile>` con `NetworkRetryPolicy.connectionOnly` (D-184). Pruebas: 9 del caso de uso con `AccountTestApi`, 2 de `Credentials` y `NewAccount` (SEC-WEB-06) y 8 del *gateway* con `AuthGatewayTestApi` (D-210, D-183 y D-184 incluidos; la cifra de 11 y 6 que decía antes estaba mal, la corrigió la revisión de @DanielHaro28). ARQ-03 §3 y §4, trazabilidad de RF-71 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El doble de perfiles reemplazaba el perfil entero al activarlo, y Drift conserva su fecha: una prueba de «un perfil que ya estaba» habría pasado con el doble y no con el dispositivo. Se ajustó el doble al contrato y se escribió el contrato en el puerto. (2) El inicio de sesión no comprueba la contraseña antes de enviar, a diferencia del registro: la API responde igual a un correo desconocido y a una contraseña equivocada (SEC-API-02), y un aviso local de «contraseña corta» sería un mensaje distinto del único que pide D-210 |
+
+### IA-185 · API-07: `LogoutUseCase` (#11) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal, el mismo de IA-184: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | PR apilado sobre el de inicio de sesión (#240), con `Refs #11`: el botón de la pantalla de cuenta va con NAV-06 (@dicpc). `LogoutUseCase` (capa 2) olvida la sesión y después activa el perfil invitado (RN-COM-89, D-06); el de la cuenta queda en el dispositivo. No llama a la API, que no guarda sesiones. `InMemorySessionStore` puede fallar como el almacenamiento seguro. El *composition root* registra `ICommandService<(), Profile>`. Pruebas: 7 con `AccountTestApi`. ARQ-03 §3 y trazabilidad de RF-71 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El orden importa por seguridad: si se activara primero al invitado y después fallara olvidar la sesión, el dispositivo mostraría al invitado con el token de la cuenta guardado (SEC-MOB-04). Olvidando primero la sesión, un fallo no cambia nada |
 
 ### IA-186 · NAV-07: `GetLeaderboardUseCase` y `HttpLeaderboardGateway` (#30) — solo app
 

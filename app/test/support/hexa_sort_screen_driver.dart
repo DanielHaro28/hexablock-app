@@ -11,6 +11,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
+import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
@@ -135,6 +136,14 @@ final class HexaSortScreenDriver {
     await _tester.pumpAndSettle();
   }
 
+  /// The player taps [cell] and looks at the screen while its cascade still
+  /// plays (D-194).
+  Future<void> whenThePlayerTapsAndTheCascadeStillPlays(HexCoord cell) async {
+    await _tapAt(cell);
+    await _tester.pump();
+    await _tester.pump(_aFrame);
+  }
+
   /// While the cascade played, the board showed [frames] in this order: each
   /// one says what some cells held (`null` for an empty cell), and boards
   /// that change none of them are not counted.
@@ -166,6 +175,48 @@ final class HexaSortScreenDriver {
   /// The score marker reads [score] (RN-HS-60).
   void thenTheScoreReads(int score) {
     expect(_tester.widget<Text>(find.byKey(GamePageKeys.score)).data, '$score');
+  }
+
+  /// The moves marker reads [moves]: the stacks placed (RN-HS-61, DIS-09).
+  void thenTheMovesRead(int moves) {
+    expect(_tester.widget<Text>(find.byKey(GamePageKeys.moves)).data, '$moves');
+  }
+
+  /// The screen says that the level is cleared, in place of the tray
+  /// (HS-05).
+  void thenTheLevelIsCleared() {
+    final notice = find.byKey(GamePageKeys.victory);
+    expect(notice, findsOneWidget);
+    final texts = AppLocalizations.of(_tester.element(notice));
+    expect(
+      find.descendant(of: notice, matching: find.text(texts.levelClearedTitle)),
+      findsOneWidget,
+    );
+    expect(find.byKey(SortKeys.tray), findsNothing);
+  }
+
+  /// The screen says that the game is over, in place of the tray (HS-05,
+  /// D-141).
+  void thenTheGameIsOver() {
+    expect(find.byKey(GamePageKeys.gameOver), findsOneWidget);
+    expect(find.byKey(SortKeys.tray), findsNothing);
+  }
+
+  /// The screen does not say yet how the game ended: the tray is still there
+  /// (D-194).
+  void thenTheEndIsNotShownYet() {
+    expect(find.byKey(GamePageKeys.victory), findsNothing);
+    expect(find.byKey(GamePageKeys.gameOver), findsNothing);
+    expect(find.byKey(SortKeys.tray), findsOneWidget);
+  }
+
+  /// The board takes no taps on its cells: the screen cut them off, not
+  /// only the engine (HS-05, D-194).
+  void thenTheBoardIgnoresTaps() {
+    expect(
+      _tester.widget<_Board>(find.byKey(GamePageKeys.board)).onCellTap,
+      isNull,
+    );
   }
 
   /// The board has [count] cells in all.

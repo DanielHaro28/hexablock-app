@@ -1934,6 +1934,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | El plugin solo sabe qué conexiones tiene el dispositivo, no si la API responde; por eso el puerto no promete más que eso y una petición que no llega sigue siendo un error de red como cualquier otro |
 
+### IA-202 · API-08 (2/2): `SyncCubit` envía la cola al abrir la app, al volver la red y al terminar una partida (D-223, #62) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "sigue con lo de la conexión API-08" |
+| Resultado | Segundo PR de API-08, sobre el primero, con `Refs #62`: falta el aviso en pantalla, que pinta quien hace la pantalla de cuenta. `SyncCubit` (capa 3): escucha `IConnectivity` y ejecuta `SyncProgress` cuando la red vuelve, sin bloquear el juego; sin red no envía; con la sesión vencida pide iniciar sesión y no toca la cola; dos sincronizaciones nunca corren a la vez. Lo registra el *composition root* y lo arranca `main.dart`. Se abrió la decisión de sincronizar también al terminar una partida y al abrir la app con red, que después se cerró como D-223 con la opción A. Pruebas: 10 del presentador (`SyncCubitTestApi`, con un *stub* de `SyncProgress` y `FakeConnectivity`) y 2 de cableado sobre Drift y el cliente real (`SyncWiringTestApi`). ARQ-03 §4, ARQ-04 §4, ESTRATEGIA §5.1, trazabilidad de RF-63 y RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59). El usuario aprobó la opción A el 06-12. Por la revisión de @DanielHaro28: la decisión y esta entrada tomaron los IDs libres D-223 e IA-202, porque #250 y #247 ya usaban los primeros que tuvieron; `start()` lee la red antes de escucharla, y `FakeConnectivity` repite el estado al empezar a escucharla, como Android, para que la prueba lo vea; un `sync()` que llega justo al terminar una corrida ya no se pierde (el bucle se marca como terminado en el mismo paso que ve que no hay más pedidos); y sin nada que enviar el estado vuelve a `SyncIdle`. Con la opción A: `SyncAfterSave` en `GameWiring` y el envío al abrir la app con red, con sus pruebas |
+| Lecciones | Se comprobó que las pruebas fallan si se quita la protección contra dos sincronizaciones a la vez o la consulta de la red. RF-72 nombra dos momentos y la historia solo uno; el otro y el arranque de la app se abrieron como decisión en lugar de decidirlos en el código. Un doble que no se comportaba como la plataforma (Android repite el estado de la red al empezar a escucharla) escondía un envío al abrir la app que el PR decía no hacer: lo encontró la revisión, no las pruebas |
+
 ### IA-203 · NAV-07: el ranking sin conexión, con `LeaderboardCacheProxy` e `ILeaderboardCache` (#30, D-212) — solo app
 
 | Campo | Contenido |

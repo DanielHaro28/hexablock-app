@@ -2,6 +2,15 @@ import 'package:hexa_engine/hexa_engine.dart';
 
 import '../game_keys.dart';
 
+/// Whether there is a game to continue, without reading it (D-218): the
+/// home screen asks about every variant and knows none of their states.
+abstract interface class ISavedGameIndex {
+  /// Whether [key] has a saved game, counting its pending save or removal
+  /// first (D-172). It does not read the game, so one that turns out to be
+  /// damaged counts too.
+  Future<bool> contains(SavedGameKey key);
+}
+
 /// Where the game in progress is kept on the device (D-37, ARQ-03 §4).
 ///
 /// [scheduleSave] and [delete] do not wait: the adapter queues them, keeps
@@ -28,7 +37,8 @@ import '../game_keys.dart';
 /// If the app dies with a removal still pending, the finished game is on
 /// disk when it opens again: an accepted risk, since avoiding it is the
 /// option of D-110 that was discarded.
-abstract interface class ISavedGameRepository<TState> {
+abstract interface class ISavedGameRepository<TState>
+    implements ISavedGameIndex {
   /// Queues [game] as the saved game of [key], replacing the one before.
   /// It never throws (D-172).
   void scheduleSave(SavedGameKey key, SavedGame<TState> game);

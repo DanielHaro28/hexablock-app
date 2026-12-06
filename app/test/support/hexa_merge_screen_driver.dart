@@ -26,7 +26,6 @@ import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
-import 'failing_progress_repository.dart';
 import 'merge_config_json_mother.dart';
 import 'screen_over_menu.dart';
 
@@ -66,7 +65,6 @@ final class HexaMergeScreenDriver {
   Board<HexCoord, Tile>? _afterTheFirstSwipe;
   FakeProgressRepository _progress = FakeProgressRepository();
   bool _open = false;
-  bool _recordFails = false;
 
   /// The game on screen is [state] (one of `MergeStateMother`).
   HexaMergeScreenDriver givenTheGame(MergeState<HexCoord> state) {
@@ -90,7 +88,7 @@ final class HexaMergeScreenDriver {
   /// The record of the player cannot be saved: the device refuses it.
   HexaMergeScreenDriver givenTheRecordCannotBeSaved() {
     _beforeTheScreenOpens('givenTheRecordCannotBeSaved');
-    _recordFails = true;
+    _progress.failSaves();
     return this;
   }
 
@@ -293,9 +291,6 @@ final class HexaMergeScreenDriver {
     _open = true;
     final saved = FakeSavedGameRepository<MergeState<HexCoord>>();
     final profiles = FakeProfileRepository();
-    final IProgressRepository progress = _recordFails
-        ? FailingProgressRepository(_progress)
-        : _progress;
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
       startGame: StubStartGame(_rules, _game, undoLimit: 1),
@@ -342,13 +337,13 @@ final class HexaMergeScreenDriver {
       record: RecordUseCases(
         game: _key.game,
         getProgress: ExceptionAspect(
-          GetProgressUseCase(progress, profiles),
+          GetProgressUseCase(_progress, profiles),
           FakeLogger(),
           name: 'test',
         ),
         saveProgress: ExceptionAspect(
           SaveProgressUseCase(
-            progress,
+            _progress,
             profiles,
             FakeClock(),
             FakeUnitOfWork(),

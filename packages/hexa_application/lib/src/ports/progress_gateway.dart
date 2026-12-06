@@ -12,4 +12,10 @@ abstract interface class IProgressGateway {
   /// contract does not allow, and a `SessionExpiredException` if it
   /// rejects the session (RN-COM-87).
   Future<GameProgress> push(GameProgress update);
+
+  /// All the progress the account has in the API: one entry per game, with
+  /// every shape it played (`GET /v1/me/progress`, RN-COM-90).
+  ///
+  /// Throws as [push] does.
+  Future<List<GameProgress>> pullAll();
 }

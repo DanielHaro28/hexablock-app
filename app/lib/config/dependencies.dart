@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adapters/gateways/api_client.dart';
 import '../adapters/gateways/http_level_gateway.dart';
+import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../frameworks/network/dio_api_client.dart';
@@ -23,6 +24,7 @@ import '../frameworks/persistence/asset_level_reader.dart';
 import '../frameworks/persistence/drift_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
+import '../frameworks/persistence/drift_sync_outbox.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
@@ -67,6 +69,10 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// waiting with [delay], by default a [SystemDelay]) and its log
 /// (`LevelDownloadDescriber`, D-200). A build without a base URL works
 /// offline (`OfflineApiClient`, D-207).
+///
+/// And the sync of the progress (API-03): `SyncProgressUseCase` over the
+/// `HttpProgressGateway` and the `DriftSyncOutbox`, which runs only with a
+/// valid session (`SessionAspect`, D-174) and retries like the download.
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -163,6 +169,19 @@ Future<void> registerDependencies(
         name: 'DownloadLevels',
         retry: const NetworkRetryPolicy(),
         describe: const LevelDownloadDescriber(),
+      ),
+    )
+    // Only with a valid session (D-174), and safe to retry (RN-COM-84).
+    ..registerSingleton<ICommandService<(), SyncReport>>(
+      chain.wrap(
+        SyncProgressUseCase(
+          HttpProgressGateway(api),
+          DriftSyncOutbox(database),
+          profiles,
+        ),
+        name: 'SyncProgress',
+        retry: const NetworkRetryPolicy(),
+        requiresSession: true,
       ),
     )
     ..registerSingleton(topologies)

@@ -209,6 +209,36 @@ void main() {
       api.thenTheRequestCarriedTheTokenOf(session);
     });
 
+    test('should_send_the_token_when_all_the_progress_is_read', () async {
+      // Arrange
+      final session = SessionMother.of();
+      final api = ProgressGatewayTestApi()
+          .givenTheSession(session)
+          .givenTheServerAnswers(ProgressJsonMother.all([]));
+
+      // Act
+      await api.whenAllTheProgressIsRead();
+
+      // Assert
+      api.thenTheRequestCarriedTheTokenOf(session);
+    });
+
+    test(
+      'should_forget_the_session_when_the_server_rejects_the_read',
+      () async {
+        // Arrange
+        final api = ProgressGatewayTestApi()
+            .givenTheSession(SessionMother.of())
+            .givenTheServerRejectsTheSession();
+
+        // Act
+        await api.whenAllTheProgressIsRead();
+
+        // Assert
+        api.thenTheSessionExpired();
+      },
+    );
+
     test('should_forget_the_session_when_the_server_rejects_it', () async {
       // Arrange
       final api = ProgressGatewayTestApi()
@@ -358,6 +388,44 @@ void main() {
             (attempt) => attempt['email'] = 'ana@hexablock.test',
           ),
         ]),
+      ),
+      (
+        'the_stars_of_an_attempt_are_null',
+        ProgressJsonMother.all([
+          ProgressJsonMother.fitOnTheServerWithFirstAttempt(
+            (attempt) => attempt['stars'] = null,
+          ),
+        ]),
+      ),
+      (
+        'a_game_mixes_records_and_levels',
+        ProgressJsonMother.all([
+          ProgressJsonMother.linesProgress()
+            ..['sections'] = {
+              ...(ProgressJsonMother.linesProgress()['sections']!
+                  as Map<String, Object?>),
+              'tri': <String, Object?>{
+                'kind': 'levels',
+                'levels': <String, Object?>{},
+              },
+            },
+        ]),
+      ),
+      (
+        'a_game_has_more_than_20_shapes',
+        ProgressJsonMother.all([
+          ProgressJsonMother.linesProgress()
+            ..['sections'] = {
+              for (var i = 0; i < 21; i++)
+                'shape${String.fromCharCode(97 + i)}':
+                    (ProgressJsonMother.linesProgress()['sections']!
+                        as Map<String, Object?>)['hex'],
+            },
+        ]),
+      ),
+      (
+        'it_has_a_key_the_contract_does_not_name',
+        ProgressJsonMother.all([])..['extra'] = 1,
       ),
     ]) {
       test('should_not_trust_all_the_progress_when_$name', () async {

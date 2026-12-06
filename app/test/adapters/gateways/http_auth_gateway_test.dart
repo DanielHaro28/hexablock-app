@@ -139,6 +139,30 @@ void main() {
     });
   });
 
+  group('D-184', () {
+    test('should_say_it_may_have_reached_the_api_when_the_login_answer_never_comes', () async {
+      // Arrange
+      final api = AuthGatewayTestApi().givenTheAnswerNeverComes();
+
+      // Act
+      await api.whenThePlayerSignsIn();
+
+      // Assert
+      api.thenItMayHaveReachedTheApi();
+    });
+
+    test('should_say_it_may_have_reached_the_api_when_the_register_answer_never_comes', () async {
+      // Arrange
+      final api = AuthGatewayTestApi().givenTheAnswerNeverComes();
+
+      // Act
+      await api.whenThePlayerRegisters();
+
+      // Assert
+      api.thenItMayHaveReachedTheApi();
+    });
+  });
+
   group('D-183', () {
     test('should_ask_to_wait_when_there_were_too_many_attempts', () async {
       // Arrange

@@ -48,6 +48,10 @@ final class FakeProfileRepository implements IProfileRepository {
     _active = stored;
   }
 
+  /// Makes the guest the active profile again, as after a logout, keeping
+  /// the other profiles stored.
+  void activateTheGuest() => _active = _guest;
+
   @override
   Future<Profile> guest() async => _guest;
 }

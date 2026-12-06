@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
@@ -60,6 +61,12 @@ final class AuthGatewayTestApi {
     return this;
   }
 
+  /// The request went out, and no answer came before the time ran out.
+  AuthGatewayTestApi givenTheAnswerNeverComes() {
+    _server.fails(DioExceptionType.receiveTimeout);
+    return this;
+  }
+
   /// The player asks for [AccountMother.newAccount].
   Future<void> whenThePlayerRegisters() =>
       _when((gateway) => gateway.register(AccountMother.newAccount()));
@@ -117,6 +124,19 @@ final class AuthGatewayTestApi {
         (error) => error.fields,
         'fields',
         fields,
+      ),
+    );
+  }
+
+  /// A [NetworkException] with `timeout` was thrown: the request may have
+  /// reached the API, so the aspect does not send it again (D-184).
+  void thenItMayHaveReachedTheApi() {
+    expect(
+      _error,
+      isA<NetworkException>().having(
+        (error) => error.timeout,
+        'timeout',
+        isTrue,
       ),
     );
   }

@@ -44,9 +44,11 @@ final class AccountTestApi {
   }
 
   /// The device already has [profile], as when the account signed in here
-  /// before.
+  /// before and then signed out: the guest is the active profile again.
   AccountTestApi givenTheDeviceHas(Profile profile) {
-    _profiles.keep(profile);
+    _profiles
+      ..keep(profile)
+      ..activateTheGuest();
     return this;
   }
 

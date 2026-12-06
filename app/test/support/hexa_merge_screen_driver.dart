@@ -27,6 +27,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'merge_config_json_mother.dart';
+import 'screen_over_menu.dart';
 
 typedef _Cubit = GameCubit<HexCoord, Tile, Slide, MergeState<HexCoord>>;
 typedef _Board = BoardView<HexCoord, Tile>;
@@ -64,6 +65,7 @@ final class HexaMergeScreenDriver {
   Board<HexCoord, Tile>? _afterTheFirstSwipe;
   FakeProgressRepository _progress = FakeProgressRepository();
   bool _open = false;
+  final _saved = FakeSavedGameRepository<MergeState<HexCoord>>();
 
   /// The game on screen is [state] (one of `MergeStateMother`).
   HexaMergeScreenDriver givenTheGame(MergeState<HexCoord> state) {
@@ -82,6 +84,40 @@ final class HexaMergeScreenDriver {
       ),
     });
     return this;
+  }
+
+  /// The record of the player cannot be saved: the device refuses it.
+  HexaMergeScreenDriver givenTheRecordCannotBeSaved() {
+    _beforeTheScreenOpens('givenTheRecordCannotBeSaved');
+    _progress.failSaves();
+    return this;
+  }
+
+  /// The device keeps the given game, as after the turn that led to it
+  /// (RN-COM-33).
+  HexaMergeScreenDriver givenTheGameIsSaved() {
+    _beforeTheScreenOpens('givenTheGameIsSaved');
+    _saved.scheduleSave(_key, SavedGame(_game));
+    return this;
+  }
+
+  /// The screen is already open, over the menu.
+  Future<HexaMergeScreenDriver> givenTheScreenIsOpen() async {
+    await _openTheScreen();
+    return this;
+  }
+
+  /// The saved game is still the given one.
+  void thenTheGameIsStillSaved() {
+    expect(_saved.savedAt(_key)?.state, _game);
+  }
+
+  /// The device keeps [score] as the record.
+  void thenTheSavedRecordIs(int score) {
+    expect(
+      _progress.savedAt(ProfileId.guest, _key.game),
+      isA<HighScoreProgress>().having((saved) => saved.score, 'score', score),
+    );
   }
 
   /// The device is in [language] (`es` or `en`, RNF-50).
@@ -267,14 +303,13 @@ final class HexaMergeScreenDriver {
   Future<void> _openTheScreen() async {
     if (_open) return;
     _open = true;
-    final saved = FakeSavedGameRepository<MergeState<HexCoord>>();
     final profiles = FakeProfileRepository();
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
       startGame: StubStartGame(_rules, _game, undoLimit: 1),
       options: StartNew(NewGameOptions(seed: MergeStateMother.seed)),
       applyMoveFor: (session) => ExceptionAspect(
-        ApplyMoveUseCase(session, saved, _key),
+        ApplyMoveUseCase(session, _saved, _key),
         FakeLogger(),
         name: 'test',
       ),
@@ -284,7 +319,7 @@ final class HexaMergeScreenDriver {
         name: 'test',
       ),
       pauseGameFor: (session) => ExceptionAspect(
-        PauseGameUseCase(session, saved, _key),
+        PauseGameUseCase(session, _saved, _key),
         FakeLogger(),
         name: 'test',
       ),
@@ -294,18 +329,18 @@ final class HexaMergeScreenDriver {
         name: 'test',
       ),
       leaveGame: ExceptionAspect(
-        LeaveGameUseCase(saved, _key),
+        LeaveGameUseCase(_saved, _key),
         FakeLogger(),
         name: 'test',
       ),
       restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
       undoMoveFor: (session) => ExceptionAspect(
-        UndoMoveUseCase(session, saved, _key),
+        UndoMoveUseCase(session, _saved, _key),
         FakeLogger(),
         name: 'test',
       ),
       continuePlayingFor: (session) => ExceptionAspect(
-        ContinuePlayingUseCase(session, saved, _key),
+        ContinuePlayingUseCase(session, _saved, _key),
         FakeLogger(),
         name: 'test',
       ),
@@ -333,15 +368,13 @@ final class HexaMergeScreenDriver {
     );
     addTearDown(cubit.close);
     await cubit.start();
-    await _tester.pumpWidget(
-      HexaBlockApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: const MergeGameScreen<HexCoord>(layout: _layout),
-        ),
+    await openOverTheMenu(
+      _tester,
+      BlocProvider.value(
+        value: cubit,
+        child: const MergeGameScreen<HexCoord>(layout: _layout),
       ),
     );
-    await _tester.pumpAndSettle();
   }
 
   /// The rules of Hexa Merge on hexagons as the shipped configuration sets

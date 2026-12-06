@@ -61,5 +61,17 @@
   "settingsAccountSection": "ACCOUNT",
   "settingsAccountGuest": "Play without an account, or create one to save your progress in the cloud",
   "settingsSignIn": "Sign in",
-  "settingsVersion": "Version {version}"
+  "settingsVersion": "Version {version}",
+  "pauseAction": "Pause",
+  "pausedTitle": "Game paused",
+  "pausedBody": "Take your time, we'll be right here.",
+  "resumeAction": "Continue",
+  "restartLevelAction": "Restart level",
+  "backToMenuAction": "Back to menu",
+  "leaveGameTitle": "Leave this game?",
+  "leaveGameKeepsRecord": "This game ends here. Your score ({score}) doesn't beat your best ({record}).",
+  "leaveGameNewRecord": "This game ends here. {score} will be your new best!",
+  "leaveAction": "Leave",
+  "recordNotSaved": "We couldn't save your best. If you leave again, it will be lost.",
+  "pauseAbiLabel": "Abi the little bee, hugging a cup"
 }

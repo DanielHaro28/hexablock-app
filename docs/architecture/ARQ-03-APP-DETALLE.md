@@ -288,7 +288,7 @@ Como `ApplyMoveUseCase` es genérico, sus aspectos aplican a las 4 variantes sin
 |---|---|---|
 | Arranque (`main.dart`) | Manejadores globales de errores (`installErrorHandlers`: los errores fuera de los casos de uso van al mismo `ILogger`, D-163), base de datos, adaptadores, `ILogger`, `IMetrics`, `AspectChain`, casos de uso que no dependen de una partida, Cubits de pantalla; registro de **topologías con su layout** (`TopologyEntry`, D-29) y de **módulos de variante** (`VariantModule`) | `app/lib/config/`, con `get_it` (*lazy singletons*) |
 | Al abrir una partida | `topologyRegistry[figura].accept(OpenGame(module, opciones))` → el módulo crea su `VariantFamily<C>`, la `GameSession`, el codec del estado, los casos de uso de partida envueltos por `AspectChain` y el `GameCubit` | `VariantModule.open<C>()` (ARQ-02 §3.1) |
-| Al pasar a segundo plano | Un `WidgetsBindingObserver` llama a `PauseGameUseCase`, que pausa, guarda un `snapshot()` nuevo y hace `flush()` de la partida guardada | `app/lib/frameworks/lifecycle/` |
+| Al pasar a segundo plano | Un `WidgetsBindingObserver` (`PauseOnBackground`, en la pantalla de partida) llama a `GameCubit.pause()`, que con `PauseGameUseCase` pausa, guarda un `snapshot()` nuevo y hace `flush()` de la partida guardada, y muestra la hoja de pausa | `app/lib/frameworks/lifecycle/` |
 
 ## 7. Mapa completo de patrones de la app (para el README)
 

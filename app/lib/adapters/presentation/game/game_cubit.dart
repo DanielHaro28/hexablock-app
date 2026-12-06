@@ -161,6 +161,10 @@ final class GameCubit<
   /// Whether leaving is on its way, so a second tap does not leave twice.
   bool _leaving = false;
 
+  // While the game that replaces this one is being created: its saved game
+  // is already gone, so a pause waits for the new one (RN-COM-35).
+  bool _replacing = false;
+
   /// Whether the player was already told that the record could not be saved
   /// when leaving: asking again leaves anyway (D-216).
   bool _leaveWarned = false;
@@ -206,6 +210,9 @@ final class GameCubit<
   /// Whether the player can ask for a new game from the screen.
   bool get offersNewGame => _newGameOptions != null;
 
+  /// Whether the game keeps a record, which leaving it may beat (RN-HL-71).
+  bool get keepsRecord => _recordUseCases != null;
+
   /// Ends this game and starts a new one (RN-HM-51). Does nothing if the
   /// screen offers no new game, or while a new game is already on its way
   /// (a second tap).
@@ -236,10 +243,12 @@ final class GameCubit<
 
   /// Ends this game and starts the one of [options], as [newGame] says.
   Future<void> _startAnother(StartOptions Function() options) async {
-    if (_startingANewGame) return;
+    if (_startingANewGame || _leaving) return;
     _startingANewGame = true;
+    _replacing = true;
     try {
       final result = await _startGame.execute(options());
+      _replacing = false;
       if (isClosed) {
         if (result case Right(:final value)) await value.engine.close();
         return;
@@ -263,8 +272,14 @@ final class GameCubit<
           await _show(session, failure: failure);
         case Left(value: final error):
           _showFailure(error);
+          // The game stays, so a pause asked meanwhile is for it.
+          if (_pauseAsked) {
+            _pauseAsked = false;
+            await pause();
+          }
       }
     } finally {
+      _replacing = false;
       _startingANewGame = false;
     }
   }
@@ -309,7 +324,7 @@ final class GameCubit<
   Future<void> pause() async {
     final session = _session;
     final pauseGame = _pauseGame;
-    if (session == null || pauseGame == null) {
+    if (session == null || pauseGame == null || _replacing) {
       _pauseAsked = true;
       return;
     }
@@ -321,6 +336,8 @@ final class GameCubit<
 
   /// Resumes the paused game. Does nothing in any other phase.
   Future<void> resume() async {
+    // Nothing brings back a game the player is leaving (D-216).
+    if (_leaving) return;
     _pauseAsked = false;
     final session = _session;
     final resumeGame = _resumeGame;
@@ -340,7 +357,7 @@ final class GameCubit<
   Future<bool> leave() async {
     final session = _session;
     if (session == null) return true;
-    if (_leaving) return false;
+    if (_leaving || _startingANewGame) return false;
     _leaving = true;
     try {
       if (session.engine.phase is PlayingPhase) await pause();

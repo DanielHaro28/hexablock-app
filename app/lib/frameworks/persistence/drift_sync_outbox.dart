@@ -112,7 +112,8 @@ final class DriftSyncOutbox implements ISyncOutbox {
   );
 
   /// Keeps [record] and clears the mark if the record of [profile] in
-  /// [game] is still at [revision]; gives how many rows changed.
+  /// [game] is still pending at [revision]; gives how many rows changed. A
+  /// row already confirmed is not counted again, even at the same revision.
   Future<int> _keepRecord(
     ProfileId profile,
     GameKey game,
@@ -124,7 +125,8 @@ final class DriftSyncOutbox implements ISyncOutbox {
                 row.profileId.equals(profile.value) &
                 row.gameId.equals(game.gameId) &
                 row.topology.equals(game.topologyId) &
-                row.revision.equals(revision),
+                row.revision.equals(revision) &
+                row.pending.equals(true),
           ))
           .write(
             RecordsCompanion(
@@ -135,7 +137,8 @@ final class DriftSyncOutbox implements ISyncOutbox {
           );
 
   /// Keeps [attempt] and clears the mark if level [levelId] of [profile]
-  /// in [game] is still at [revision]; gives how many rows changed.
+  /// in [game] is still pending at [revision]; gives how many rows
+  /// changed.
   Future<int> _keepLevel(
     ProfileId profile,
     GameKey game,
@@ -149,7 +152,8 @@ final class DriftSyncOutbox implements ISyncOutbox {
                 row.gameId.equals(game.gameId) &
                 row.topology.equals(game.topologyId) &
                 row.levelId.equals(levelId) &
-                row.revision.equals(revision),
+                row.revision.equals(revision) &
+                row.pending.equals(true),
           ))
           .write(
             LevelResultsCompanion(

@@ -84,6 +84,25 @@ final class SyncOutboxTestApi {
   Future<void> whenThePendingResultsAreRead() =>
       _when(() async => _pending = await _outbox.pending(_account.id));
 
+  /// The queue of the guest is read: what a sync would send if the guest
+  /// were the active profile.
+  Future<void> whenThePendingResultsOfTheGuestAreRead() =>
+      _when(() async => _pending = await _outbox.pending(ProfileId.guest));
+
+  /// The queue of the account is read and sent twice before either answer
+  /// is kept, as two syncs that overlap, and the server answers
+  /// [consolidated] to both; the confirmed results are those of the second
+  /// one.
+  Future<void> whenTheSameAnswerIsKeptTwice(
+    GameKey game,
+    VariantProgress consolidated,
+  ) => _when(() async {
+    final sent = (await _outbox.pending(_account.id))
+        .singleWhere((pending) => pending.game == game);
+    await _outbox.markSent(_account.id, sent, consolidated);
+    _confirmed = await _outbox.markSent(_account.id, sent, consolidated);
+  });
+
   /// The queue of the account is read and sent, and the server answers
   /// [consolidated] for the results of [game].
   Future<void> whenTheServerAnswers(

@@ -10,6 +10,7 @@ import '../../../theme/hexa_typography.dart';
 import '../../components/hexa_abi.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_menu.dart';
+import '../../components/hexa_stat_chip.dart';
 import '../../components/hexa_top_bar.dart';
 import '../../components/hexa_variant_card.dart';
 import '../../navigation/app_navigator.dart';
@@ -18,13 +19,16 @@ import 'home_game.dart';
 import 'home_keys.dart';
 
 /// The home screen (NAV-01): the suite's name, settings and one card per
-/// game of the catalog. A game without levels opens a new game; one with
-/// levels opens its level selection (RN-COM-02). The account and
+/// game of the catalog. A card with a saved game continues it, and offers a
+/// new one in its menu (DIS-11). Otherwise a game without levels opens a
+/// new game and one with levels opens its level selection (RN-COM-02). The account and
 /// leaderboard buttons arrive with NAV-06 and NAV-07 (D-154).
 ///
 /// It reads the footers from the [HomeCubit] in its context and reads them
-/// again when the player comes back, since a game may leave a new record.
-class HomeScreen extends StatelessWidget {
+/// again when the player comes back, since a game may leave a new record or
+/// be left unfinished. If the saved game it offered could not be opened, it
+/// says so until the player opens another screen (D-222).
+class HomeScreen extends StatefulWidget {
   /// The home screen of [games], moving with [navigator].
   const HomeScreen({required this.games, required this.navigator, super.key});
 
@@ -34,27 +38,42 @@ class HomeScreen extends StatelessWidget {
   /// Opens the other screens.
   final AppNavigator navigator;
 
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+final class _HomeScreenState extends State<HomeScreen> {
+  bool _unreadableSave = false;
+
   Future<void> _open(BuildContext context, AppRoute route) async {
     // A second tap before the transition ends would open a second screen,
     // and Back would return to the first one instead of the home.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final cubit = context.read<HomeCubit>();
-    await navigator.push(context, route);
+    setState(() => _unreadableSave = false);
+    final result = await widget.navigator.push(context, route);
+    if (mounted) {
+      setState(
+        () => _unreadableSave = result == RouteResult.savedGameUnreadable,
+      );
+    }
     if (!cubit.isClosed) await cubit.load();
   }
 
   @override
   Widget build(BuildContext context) => BlocBuilder<HomeCubit, HomeState>(
     builder: (context, state) => HomeView(
-      games: games,
+      games: widget.games,
       state: state,
+      showsUnreadableSave: _unreadableSave,
       onSettings: () => _open(context, const SettingsRoute()),
       onPlay: (game) => _open(
         context,
         game.byLevels ? LevelSelectRoute(game.gameId) : GameRoute(game.gameId),
       ),
-      // NAV-04 resumes a saved game, paused; until then no card offers it.
-      onContinue: (game) => _open(context, GameRoute(game.gameId)),
+      // The saved game comes back paused (RN-COM-34).
+      onContinue: (game) =>
+          _open(context, GameRoute(game.gameId, resume: true)),
     ),
   );
 }
@@ -69,6 +88,7 @@ class HomeView extends StatelessWidget {
     required this.onSettings,
     required this.onPlay,
     required this.onContinue,
+    this.showsUnreadableSave = false,
     super.key,
   });
 
@@ -87,6 +107,9 @@ class HomeView extends StatelessWidget {
   /// Resumes the saved game of [game].
   final void Function(HomeGame game) onContinue;
 
+  /// Whether to say that a saved game could not be opened (D-222).
+  final bool showsUnreadableSave;
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
@@ -104,6 +127,23 @@ class HomeView extends StatelessWidget {
                 onPressed: onSettings,
               ),
             ),
+            if (showsUnreadableSave)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: HexaSpacing.s16,
+                  vertical: HexaSpacing.s8,
+                ),
+                child: Center(
+                  child: Semantics(
+                    key: HomeKeys.unreadableSave,
+                    liveRegion: true,
+                    child: HexaStatChip(
+                      text: texts.homeUnreadableSave,
+                      color: colors.coral,
+                    ),
+                  ),
+                ),
+              ),
             Expanded(
               child: SingleChildScrollView(
                 key: HomeKeys.scroll,
@@ -176,7 +216,12 @@ class HomeView extends StatelessWidget {
       title: title,
       description: game.descriptionOf(texts),
       artwork: game.artwork,
-      onTap: () => saved ? onContinue(game) : onPlay(game),
+      onTap: () {
+        // Until the cards are read, a saved game would not be known of, and
+        // a tap would replace it with a new one.
+        if (state is HomeLoading) return;
+        saved ? onContinue(game) : onPlay(game);
+      },
       footer: switch (status) {
         null || HomeUnknownStatus() => null,
         HomeNewGame() => HexaCardNew(texts.homeNew),

@@ -65,6 +65,7 @@ final class PersistenceTestApi {
   bool _loaded = false;
   SavedGame<String>? _gameLoaded;
   bool _gameRead = false;
+  bool? _contains;
   Object? _unitResult;
   bool _unitRan = false;
   Object? _error;
@@ -315,6 +316,12 @@ final class PersistenceTestApi {
       });
 
   /// The game saved for [game] is loaded.
+  Future<void> whenItIsAskedWhetherItContains(GameKey game) =>
+      _when('whenItIsAskedWhetherItContains', () async {
+        _contains = await _savedGames.contains(_guestGame(game));
+      });
+
+  /// The saved game of [game] is loaded.
   Future<void> whenTheGameIsLoaded(GameKey game) =>
       _when('whenTheGameIsLoaded', () async {
         _gameLoaded = await _savedGames.load(_guestGame(game));
@@ -501,6 +508,11 @@ final class PersistenceTestApi {
   }
 
   /// The game the `when…` loaded has [state], or there is none.
+  void thenItContainsTheGame(bool expected) {
+    _expectNoError();
+    expect(_contains, expected);
+  }
+
   void thenTheLoadedGameIs(String? state) {
     _expectNoError();
     if (!_gameRead) fail('No when… loaded a saved game');

@@ -107,6 +107,8 @@ Future<void> registerDependencies(
       levels ??
       DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
   final seeds = newSeed ?? _secureSeed;
+  // One queue for every game (D-172).
+  final savedGames = SavedGameStore(database, appClock, appLogger);
   final wiring = GameWiring(
     progress: progress,
     profiles: profiles,
@@ -114,8 +116,7 @@ Future<void> registerDependencies(
     unitOfWork: unitOfWork,
     chain: chain,
     newSeed: seeds,
-    // One queue for every game (D-172).
-    savedGames: SavedGameStore(database, appClock, appLogger),
+    savedGames: savedGames,
   );
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
@@ -135,6 +136,7 @@ Future<void> registerDependencies(
     ..registerSingleton<IProfileRepository>(profiles)
     ..registerSingleton<IProgressRepository>(progress)
     ..registerSingleton<IUnitOfWork>(unitOfWork)
+    ..registerSingleton<ISavedGameIndex>(savedGames)
     ..registerSingleton<ISettingsRepository>(settings)
     ..registerSingleton(
       SettingsCubit(

@@ -10,6 +10,9 @@ abstract final class HomeKeys {
   /// What scrolls: everything under the top bar.
   static const scroll = ValueKey<String>('home-scroll');
 
+  /// The notice of a saved game that could not be opened (D-222).
+  static const unreadableSave = ValueKey<String>('home-unreadable-save');
+
   /// The card of the game [gameId].
   static ValueKey<String> card(String gameId) =>
       ValueKey<String>('home-card-$gameId');

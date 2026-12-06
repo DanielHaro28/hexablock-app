@@ -101,4 +101,45 @@ void main() {
       home.thenTheCardsShow(const HomeRecord(320), const HomeNewGame());
     });
   });
+
+  group('DIS-11', () {
+    test('should_offer_to_continue_when_a_game_is_saved', () async {
+      // Arrange
+      final home = HomeCubitTestApi()
+          .givenARecordOf(100)
+          .givenASavedGameOf(HomeCubitTestApi.endless);
+
+      // Act
+      await home.whenTheHomeLoads();
+
+      // Assert
+      home.thenTheCardsShow(const HomeSavedGame(), const HomeNewGame());
+    });
+
+    test('should_offer_to_continue_a_level_when_it_is_saved', () async {
+      // Arrange
+      final home = HomeCubitTestApi().givenASavedGameOf(
+        HomeCubitTestApi.byLevels,
+      );
+
+      // Act
+      await home.whenTheHomeLoads();
+
+      // Assert
+      home.thenTheCardsShow(const HomeNewGame(), const HomeSavedGame());
+    });
+
+    test('should_show_the_progress_when_saved_games_cannot_be_read', () async {
+      // Arrange
+      final home = HomeCubitTestApi()
+          .givenARecordOf(100)
+          .givenTheSavedGamesCannotBeRead();
+
+      // Act
+      await home.whenTheHomeLoads();
+
+      // Assert
+      home.thenTheCardsShow(const HomeRecord(100), const HomeNewGame());
+    });
+  });
 }

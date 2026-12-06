@@ -142,6 +142,10 @@
   "@homeNewGame": {
     "description": "Menu item of a game card with a saved game."
   },
+  "homeUnreadableSave": "No pudimos abrir tu partida guardada.",
+  "@homeUnreadableSave": {
+    "description": "Notice on the home screen when a saved game was damaged or too old to read."
+  },
   "homeMoreOptions": "Más opciones de {game}",
   "@homeMoreOptions": {
     "description": "Spoken name of the menu button of a game card.",

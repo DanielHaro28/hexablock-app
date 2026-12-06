@@ -32,6 +32,7 @@
   "homeNew": "New",
   "homeContinue": "Continue",
   "homeNewGame": "New game",
+  "homeUnreadableSave": "We couldn't open your saved game.",
   "homeMoreOptions": "More options for {game}",
   "homeNumberGroupSeparator": ",",
   "navigationBack": "Back",

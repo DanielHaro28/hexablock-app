@@ -5,7 +5,8 @@ import 'package:hexa_engine/hexa_engine.dart';
 /// test of any variant sets the board and the tray it needs, with no
 /// generator involved.
 ///
-/// It plays with [rules] and ignores the start options.
+/// It plays with [rules] and starts that game whatever the options, except
+/// that it has no saved game to continue.
 final class StubStartGame<
   C extends Coord,
   TCell extends Object,
@@ -31,6 +32,10 @@ final class StubStartGame<
   Future<Either<AppFailure, GameSession<C, TCell, TMove, TState>>> execute(
     StartOptions command,
   ) async {
+    // It keeps no saved game (D-221).
+    if (command is ContinueSaved) {
+      return const Left(RuleFailure(StartGameUseCase.noSavedGame));
+    }
     final engine = GameEngine(rules, state);
     return Right(switch (undoLimit) {
       null => GameSession(engine),

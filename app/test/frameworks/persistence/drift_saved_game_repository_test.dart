@@ -120,6 +120,62 @@ void main() {
     });
   });
 
+  group('D-218', () {
+    test('should_contain_the_game_when_it_is_stored', () async {
+      // Arrange
+      final persistence = PersistenceTestApi()
+          .givenTheGameWasSaved(lines, 'lines')
+          .givenTheWritesFinished();
+
+      // Act
+      await persistence.whenItIsAskedWhetherItContains(lines);
+
+      // Assert
+      persistence.thenItContainsTheGame(true);
+    });
+
+    test('should_not_contain_the_game_when_another_one_is_stored', () async {
+      // Arrange
+      final persistence = PersistenceTestApi()
+          .givenTheGameWasSaved(merge, 'merge')
+          .givenTheWritesFinished();
+
+      // Act
+      await persistence.whenItIsAskedWhetherItContains(lines);
+
+      // Assert
+      persistence.thenItContainsTheGame(false);
+    });
+
+    test('should_contain_the_game_when_its_write_is_pending', () async {
+      // Arrange
+      final persistence = PersistenceTestApi()
+          .givenTheSavedGameWritesFail()
+          .givenTheGameWasSaved(lines, 'pending');
+
+      // Act
+      await persistence.whenItIsAskedWhetherItContains(lines);
+
+      // Assert
+      persistence.thenItContainsTheGame(true);
+    });
+
+    test('should_not_contain_the_game_when_its_removal_is_pending', () async {
+      // Arrange
+      final persistence = PersistenceTestApi()
+          .givenTheGameWasSaved(lines, 'finished')
+          .givenTheWritesFinished()
+          .givenTheSavedGameWritesFail()
+          .givenTheGameWasDeleted(lines);
+
+      // Act
+      await persistence.whenItIsAskedWhetherItContains(lines);
+
+      // Assert
+      persistence.thenItContainsTheGame(false);
+    });
+  });
+
   group('D-172', () {
     test('should_only_warn_with_the_error_type_when_a_write_fails', () async {
       // Arrange

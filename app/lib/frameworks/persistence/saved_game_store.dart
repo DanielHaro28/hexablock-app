@@ -16,7 +16,7 @@ typedef SavedGameRecord = ({String stateJson, int codecVersion, int savedAt});
 /// only the last operation of each key, writes it after the caller's turn
 /// and, if that fails, keeps it pending and logs a warning with the type of
 /// the error only.
-final class SavedGameStore {
+final class SavedGameStore implements ISavedGameIndex {
   /// The queue over [_db], logging to [_logger].
   SavedGameStore(this._db, this._clock, this._logger);
 
@@ -91,6 +91,21 @@ final class SavedGameStore {
             codecVersion: row.codecVersion,
             savedAt: row.savedAt,
           );
+  });
+
+  /// Whether [key] has a saved game: the pending operation counts before
+  /// the row, whose state is not read.
+  @override
+  Future<bool> contains(SavedGameKey key) => runDrift(() async {
+    final pending = _pending[key];
+    if (pending != null) return pending.record != null;
+    final table = _db.savedGames;
+    final row =
+        await (_db.selectOnly(table)
+              ..addColumns([table.gameId])
+              ..where(_matches(table, key)))
+            .getSingleOrNull();
+    return row != null;
   });
 
   /// Whether [profile] has a saved game, counting the pending operations

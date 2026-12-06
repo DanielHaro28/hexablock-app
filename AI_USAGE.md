@@ -1857,6 +1857,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió dejar que Atrás en la victoria conserve la partida guardada (D-220) entre tres opciones. Falta revisar el texto que la IA escribió para el récord que no se pudo guardar, que no está en el diseño, y las pruebas escritas por la IA: ⚠️ completar |
 | Lecciones | Las primeras pruebas de pantalla se escribieron antes del código, pero no se corrieron para verlas fallar. La IA dejó que continuar, reiniciar o salir se cruzaran mientras otra acción seguía en curso, y una prueba de reinicio que pasaba aunque el tablero no cambiara: lo encontró `architecture-reviewer` |
 
+### IA-200 · Continuar y Nueva partida desde Inicio (NAV-04, 4/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal: «Sí, sigue con la 4», sobre el plan en 4 PR de «/implement-story NAV-04» aprobado antes (IA-195). Después, las respuestas sobre dónde guardar el récord de la partida reemplazada («En GameCubit») y qué hacer con una partida dañada («Volver a Inicio»), y sobre el récord tras una victoria: «Sí, dejarlo así» |
+| Resultado | Issue app `#27`, parte 4 de 4: `ISavedGameIndex` y `HasSavedGameUseCase`; «Continuar» y «Nueva partida» en las tarjetas de Inicio; el récord de la partida reemplazada; la vuelta a Inicio con aviso; textos en es y en; pruebas del caso de uso, del almacenamiento, de los cubits y de la pantalla; D-221, D-222, ARQ-03, el diagrama de aplicación y la trazabilidad |
+| Modificaciones del equipo | @dicpc eligió guardar el récord en `GameCubit` (D-221) y volver a Inicio con aviso (D-222), y confirmó que el récord de una victoria reemplazada no incluya la jugada ganadora (D-220). La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | Tocar una tarjeta antes de que Inicio terminara de leer borraba la partida guardada, y cerrar su menú tocándola la abría: lo primero lo encontró `architecture-reviewer`, y las pruebas confirmaron ambos. La IA había dicho al proponer D-220 que el récord de la victoria se guardaría, y no era del todo así; lo corrigió al ver la revisión |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -1987,6 +1998,9 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA descartaba una partida ilegible borrando su clave aunque entretanto se hubiera pedido guardar otra, que se perdía (IA-197) | `architecture-reviewer` y `security-reviewer` antes del PR | Solo se borra si la clave no tuvo otra operación desde que se empezó a leer, con una prueba que primero falló |
 | La IA dejó que continuar o reiniciar actuaran mientras la partida se estaba cerrando, y que una pausa al pasar a segundo plano durante un reinicio se perdiera (IA-199) | `architecture-reviewer` antes del PR | El cubit ignora esas acciones mientras sale o reinicia y aplica la pausa a la partida nueva, con pruebas (tres fallaban antes; la de salir durante un reinicio ya pasaba por casualidad) |
 | La IA escribió una prueba de reinicio que no hacía ninguna jugada antes, así que pasaba aunque reiniciar no cambiara nada (IA-199) | `architecture-reviewer` antes del PR | La prueba desliza el tablero antes de reiniciar y comprueba que vuelve a quedar como al principio |
+| La IA dejó que una tarjeta de Inicio respondiera antes de saber si había partida guardada: un toque empezaba una nueva y la borraba (IA-200) | `architecture-reviewer` antes del PR | La tarjeta no abre nada mientras carga, con una prueba que primero falló |
+| La IA usó el menú de la tarjeta sin consumir el toque que lo cierra, así que tocar la tarjeta para cerrarlo abría la partida (IA-200) | `architecture-reviewer` antes del PR | `HexaMenu` consume ese toque, con una prueba que primero falló |
+| La IA recomendó dejar Atrás en la victoria diciendo que «Nueva partida» guardaría ese récord, sin notar que la partida guardada es la del turno anterior (IA-199, IA-200) | La revisión de la parte 4 | Se le explicó a la persona, que mantuvo la opción, y D-220 lo dice |
 
 ### 4.3 Reflexión del equipo
 

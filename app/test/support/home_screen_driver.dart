@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -5,8 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/codecs/cell_json.dart';
+import 'package:hexablock_app/adapters/codecs/merge_state_codec.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
+import 'package:hexablock_app/frameworks/persistence/app_database.dart';
+import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -71,6 +79,30 @@ final class HomeScreenDriver {
     return this;
   }
 
+  /// The player left a game of Hexa Merge unfinished with [score] points
+  /// (RN-COM-33).
+  HomeScreenDriver givenAnUnfinishedHexaMergeGame({required int score}) {
+    _beforeOpening.add(
+      (getIt) => _keep(
+        getIt,
+        (codec) => jsonEncode({
+          'state': codec.encode(
+            MergeStateMother.row([null, null, 2, 2, 4], score: score),
+          ),
+          'undo': null,
+          'activeTimeMs': null,
+        }),
+      ),
+    );
+    return this;
+  }
+
+  /// The saved game of Hexa Merge cannot be read (ARQ-04 §8).
+  HomeScreenDriver givenADamagedHexaMergeGame() {
+    _beforeOpening.add((getIt) => _keep(getIt, (_) => '{}'));
+    return this;
+  }
+
   /// The player already opened the temporary screen of Hexa Fit.
   HomeScreenDriver givenThePlayerOpenedHexaFit() {
     _afterOpening.add((tester) => _tap(HomeKeys.card(_fit)));
@@ -108,6 +140,60 @@ final class HomeScreenDriver {
   Future<void> whenThePlayerTapsHexaMerge() async {
     await _open();
     await _tap(HomeKeys.card(_merge));
+  }
+
+  /// The player chooses «New game» in the menu of the Hexa Merge card
+  /// (DIS-11).
+  Future<void> whenThePlayerAsksForANewHexaMergeGame() async {
+    await _open();
+    await _tester.ensureVisible(find.byKey(HomeKeys.card(_merge)));
+    await _tester.tap(_inCard(_merge, ComponentKeys.menuButton));
+    await _settle();
+    await _tester.tap(find.byKey(ComponentKeys.menuItem(0)));
+    await _settle();
+  }
+
+  /// The card of Hexa Merge offers [text] in its footer.
+  void thenTheHexaMergeFooterSays(String text) {
+    expect(_footerOf(_merge), text);
+  }
+
+  /// The saved game is on the display, paused (RN-COM-34).
+  void thenTheGameIsShownPaused(String score) {
+    expect(find.byKey(GamePageKeys.pauseSheet), findsOneWidget);
+    expect(_text(GamePageKeys.score), score);
+  }
+
+  /// A game is on the display and nothing pauses it.
+  void thenAGameIsBeingPlayed() {
+    expect(find.byKey(GamePageKeys.board), findsOneWidget);
+    expect(find.byKey(GamePageKeys.pauseSheet), findsNothing);
+  }
+
+  /// The home says [text] about a saved game it could not open (D-222).
+  void thenTheNoticeSays(String text) {
+    expect(
+      find.descendant(
+        of: find.byKey(HomeKeys.unreadableSave),
+        matching: find.text(text),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// The device keeps [score] as the record of Hexa Merge.
+  Future<void> thenTheHexaMergeRecordIs(int score) async {
+    final getIt = _getIt ?? fail('The app was never opened');
+    final progress = await _tester.runAsync(
+      () => getIt<IProgressRepository>().load(
+        ProfileId.guest,
+        const GameKey(_merge, _shape),
+      ),
+    );
+    expect(
+      progress,
+      isA<HighScoreProgress>().having((saved) => saved.score, 'score', score),
+    );
   }
 
   /// The player taps the card of Hexa Lines twice, before the first tap's
@@ -335,6 +421,32 @@ final class HomeScreenDriver {
       );
       await _tester.pump(const Duration(milliseconds: 100));
     }
+  }
+
+  /// Writes the saved game of Hexa Merge that [stateJson] gives, as an
+  /// earlier run of the app would have.
+  static Future<void> _keep(
+    GetIt getIt,
+    String Function(MergeStateCodec<HexCoord> codec) stateJson,
+  ) async {
+    final codec = MergeStateCodec<HexCoord>(
+      CellJson<HexCoord>(
+        const HexTopology(),
+        (values) => HexCoord(values[0], values[1]),
+        (cell) => [cell.q, cell.r],
+      ),
+    );
+    final store = SavedGameStore(
+      getIt<AppDatabase>(),
+      getIt<IClock>(),
+      getIt<ILogger>(),
+    );
+    store.save(
+      const SavedGameKey(ProfileId.guest, GameKey(_merge, _shape)),
+      () => stateJson(codec),
+      codec.version,
+    );
+    await store.flush();
   }
 
   static Future<void> _save(GetIt getIt, int score) =>

@@ -23,6 +23,7 @@ import '../frameworks/persistence/drift_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
+import '../frameworks/persistence/saved_game_store.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
 import '../frameworks/platform/system_clock.dart';
@@ -113,9 +114,11 @@ Future<void> registerDependencies(
     unitOfWork: unitOfWork,
     chain: chain,
     newSeed: seeds,
+    // One queue for every game (D-172).
+    savedGames: SavedGameStore(database, appClock, appLogger),
   );
   final topologies = TopologyRegistry()
-    ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord));
+    ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
   final ApiClient api = baseUrl.isEmpty
       ? const OfflineApiClient()
       : DioApiClient(baseUrl, adapter: httpAdapter);
@@ -180,5 +183,8 @@ HexCoord _hexCoord(List<int> cell) => switch (cell) {
   [final q, final r] => HexCoord(q, r),
   _ => throw const FormatException('expected [q, r]'),
 };
+
+/// Writes a hexagon cell as [_hexCoord] reads it (D-219).
+List<int> _hexCell(HexCoord cell) => [cell.q, cell.r];
 
 int _secureSeed() => Random.secure().nextInt(Xorshift32.maxSeed + 1);

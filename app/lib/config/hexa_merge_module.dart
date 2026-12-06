@@ -4,6 +4,8 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../adapters/codecs/cell_json.dart';
+import '../adapters/codecs/merge_state_codec.dart';
 import '../adapters/mappers/merge_config_mapper.dart';
 import '../frameworks/ui/hexa_merge/merge_game_screen.dart';
 import 'game_wiring.dart';
@@ -50,6 +52,9 @@ final class HexaMergeModule implements VariantModule {
         ),
         key,
         options,
+        codec: MergeStateCodec<C>(
+          CellJson(entry.topology, entry.coordOf, entry.cellOf),
+        ),
         keepsRecord: true,
         // Keep playing or a new game after the victory (RN-HM-51).
         offersNewGame: true,

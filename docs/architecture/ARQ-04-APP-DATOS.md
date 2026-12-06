@@ -110,6 +110,7 @@ La versión 1 es la de PRG-03 (`app/drift_schemas/drift_schema_v1.json`). La **v
 
 `saved_games.state_json` no es parte del contrato con la API: nunca sale del teléfono. Lo escribe y lo lee el `IGameStateCodec<TState>` de cada variante (ARQ-03-APP, puertos). Reglas:
 - guarda el estado completo, el estado del generador (RN-COM-42), el historial de deshacer y el tiempo activo (D-37). El historial es un `UndoSnapshot`: los estados a los que se puede deshacer y rehacer, escritos con el mismo codec del estado, sin movimientos (D-107). El estado actual no se repite en él; la escritura va en la cola del repositorio, fuera del turno. Lo que se escribe es el `SavedGame<TState>` de `GameSession.snapshot()` (D-113), y el codec de una variante con cronómetro siempre escribe su tiempo activo, porque continuar sin él le daría a Fit un tiempo de cero (RN-HF-62);
-- `codec_version` sube cuando cambia el formato. Si una versión nueva del APK no puede leer una partida vieja, la descarta con un aviso; el progreso no se toca, porque vive en otras tablas;
+- `codec_version` sube cuando cambia el formato. Si una versión nueva del APK no puede leer una partida vieja, la descarta con un aviso; el progreso no se toca, porque vive en otras tablas. Una fila de otra versión o dañada se borra, se registra como advertencia solo con el tipo del error (D-172) y `load` devuelve «no hay partida»; el aviso al jugador va en la pantalla de inicio (NAV-04);
+- las celdas se escriben como en los archivos de configuración (`[q, r]`, D-219) y una partida de Hexa Sort lleva su nivel completo (RN-COM-115, D-165);
 - cada codec tiene una prueba de ida y vuelta: guardar, leer y comparar que el estado sea idéntico, incluida la siguiente pieza que sale del generador.
 

@@ -1,0 +1,179 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart';
+import 'package:hexa_application/hexa_application.dart';
+
+import 'app_database.dart';
+import 'drift_error.dart';
+
+/// A saved game as its row keeps it.
+typedef SavedGameRecord = ({String stateJson, int codecVersion, int savedAt});
+
+/// The queue of the saved games over `saved_games` (D-110, D-172).
+///
+/// There is one for the app, so the writes of every game screen go in order
+/// and a write still pending outlives the screen that asked for it. It keeps
+/// only the last operation of each key, writes it after the caller's turn
+/// and, if that fails, keeps it pending and logs a warning with the type of
+/// the error only.
+final class SavedGameStore {
+  /// The queue over [_db], logging to [_logger].
+  SavedGameStore(this._db, this._clock, this._logger);
+
+  final AppDatabase _db;
+  final IClock _clock;
+  final ILogger _logger;
+
+  final Map<SavedGameKey, _Write> _pending = {};
+
+  // How many operations each key was asked for.
+  final Map<SavedGameKey, int> _revisions = {};
+
+  // Ends when every write asked for so far was tried; it never fails. It is
+  // `null` until the first one, so the queue runs in the zone of whoever
+  // writes and not in the one that built the store.
+  Future<void>? _queue;
+
+  Future<void> get _previous => _queue ?? Future<void>.value();
+
+  /// Queues the game that [encode] writes as the saved game of [key].
+  /// [encode] runs later, in the queue.
+  void save(SavedGameKey key, String Function() encode, int codecVersion) {
+    final savedAt = _clock.now().toUtc().millisecondsSinceEpoch;
+    _schedule(
+      key,
+      _Write(
+        () =>
+            (stateJson: encode(), codecVersion: codecVersion, savedAt: savedAt),
+      ),
+    );
+  }
+
+  /// Queues the removal of the saved game of [key].
+  void delete(SavedGameKey key) => _schedule(key, const _Write(null));
+
+  /// Which operations [key] had so far, to give to [discard].
+  int revisionOf(SavedGameKey key) => _revisions[key] ?? 0;
+
+  /// Removes the saved game of [key], which cannot be read any more because
+  /// of [error] (ARQ-04 §8), unless [key] had another operation after
+  /// [revision]: what was read is then not what is kept any more.
+  void discard(SavedGameKey key, Object error, {required int revision}) {
+    _warn('Saved game discarded', error);
+    if (revisionOf(key) == revision) delete(key);
+  }
+
+  /// Writes what is pending, the writes that failed before included, and
+  /// throws a [PersistenceException] if any of them fails.
+  Future<void> flush() {
+    final flushed = _previous.then((_) async {
+      var failed = false;
+      for (final MapEntry(:key, :value) in _pending.entries.toList()) {
+        if (!await _apply(key, value)) failed = true;
+      }
+      if (failed) throw const PersistenceException();
+    });
+    _queue = flushed.then<void>((_) {}, onError: (Object _) {});
+    return flushed;
+  }
+
+  /// The saved game of [key]: the pending operation counts before the row.
+  Future<SavedGameRecord?> read(SavedGameKey key) => runDrift(() async {
+    final pending = _pending[key];
+    if (pending != null) return pending.record?.call();
+    final row = await (_db.select(
+      _db.savedGames,
+    )..where((row) => _matches(row, key))).getSingleOrNull();
+    return row == null
+        ? null
+        : (
+            stateJson: row.stateJson,
+            codecVersion: row.codecVersion,
+            savedAt: row.savedAt,
+          );
+  });
+
+  /// Whether [profile] has a saved game, counting the pending operations
+  /// before the rows.
+  Future<bool> exists(ProfileId profile) => runDrift(() async {
+    // Taken before reading: a write that ends meanwhile says the same.
+    final pending = {
+      for (final MapEntry(:key, :value) in _pending.entries)
+        if (key.profile == profile) key.game: value.record != null,
+    };
+    // Only the key of each row: its state may be large.
+    final table = _db.savedGames;
+    final rows =
+        await (_db.selectOnly(table)
+              ..addColumns([table.gameId, table.topology])
+              ..where(table.profileId.equals(profile.value)))
+            .get();
+    final games = {
+      for (final row in rows)
+        GameKey(row.read(table.gameId)!, row.read(table.topology)!): true,
+      ...pending,
+    };
+    return games.containsValue(true);
+  });
+
+  void _schedule(SavedGameKey key, _Write write) {
+    _pending[key] = write;
+    _revisions[key] = revisionOf(key) + 1;
+    _queue = _previous
+        .then<void>((_) => _apply(key, write))
+        .then<void>((_) {}, onError: (Object _) {});
+  }
+
+  /// Writes [write] unless a newer operation replaced it; whether nothing
+  /// failed.
+  Future<bool> _apply(SavedGameKey key, _Write write) async {
+    if (!identical(_pending[key], write)) return true;
+    try {
+      await _persist(key, write.record?.call());
+    } catch (error) {
+      _warn('Saved game write failed', error);
+      return false;
+    }
+    if (identical(_pending[key], write)) _pending.remove(key);
+    return true;
+  }
+
+  Future<void> _persist(SavedGameKey key, SavedGameRecord? record) async {
+    if (record == null) {
+      await (_db.delete(
+        _db.savedGames,
+      )..where((row) => _matches(row, key))).go();
+      return;
+    }
+    await _db
+        .into(_db.savedGames)
+        .insertOnConflictUpdate(
+          SavedGamesCompanion.insert(
+            profileId: key.profile.value,
+            gameId: key.game.gameId,
+            topology: key.game.topologyId,
+            stateJson: record.stateJson,
+            codecVersion: record.codecVersion,
+            savedAt: record.savedAt,
+          ),
+        );
+  }
+
+  // Only the type: the message of a database error may hold the statement
+  // and its values (D-172).
+  void _warn(String message, Object error) => _logger.log(
+    LogEntry.warning(message, {'errorType': '${error.runtimeType}'}),
+  );
+
+  static Expression<bool> _matches(SavedGames row, SavedGameKey key) =>
+      row.profileId.equals(key.profile.value) &
+      row.gameId.equals(key.game.gameId) &
+      row.topology.equals(key.game.topologyId);
+}
+
+/// A pending operation of a key: the row to write, or `null` to remove it.
+final class _Write {
+  const _Write(this.record);
+
+  final SavedGameRecord Function()? record;
+}

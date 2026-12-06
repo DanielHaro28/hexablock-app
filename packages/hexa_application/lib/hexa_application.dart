@@ -23,6 +23,7 @@ export 'src/game_keys.dart';
 export 'src/level.dart';
 export 'src/ports/clock.dart';
 export 'src/ports/delay.dart';
+export 'src/ports/game_state_codec.dart';
 export 'src/ports/level_gateway.dart';
 export 'src/ports/level_repository.dart';
 export 'src/ports/level_validator.dart';

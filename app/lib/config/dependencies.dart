@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart' show HttpClientAdapter;
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
@@ -29,6 +30,7 @@ import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_sync_outbox.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/persistence/memory_leaderboard_cache.dart';
+import '../frameworks/platform/connectivity_adapter.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
 import '../frameworks/platform/secure_session_store.dart';
@@ -76,6 +78,8 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// And the sync of the progress (API-03): `SyncProgressUseCase` over the
 /// `HttpProgressGateway` and the `DriftSyncOutbox`, which runs only with a
 /// valid session (`SessionAspect`, D-174) and retries like the download.
+/// Whether the device has a network comes from [connectivity], by default
+/// the platform's through `connectivity_plus` (API-08).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -92,6 +96,7 @@ Future<void> registerDependencies(
   String baseUrl = apiBaseUrl,
   HttpClientAdapter? httpAdapter,
   IDelay? delay,
+  IConnectivity? connectivity,
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
   final sortConfig = await _json(bundle, HexaSortModule.configAsset);
@@ -175,6 +180,9 @@ Future<void> registerDependencies(
     // sends nothing, so it has no retry policy.
     ..registerSingleton<ICommandService<(), Profile>>(
       chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+    )
+    ..registerSingleton<IConnectivity>(
+      connectivity ?? ConnectivityAdapter(Connectivity()),
     )
     ..registerSingleton(
       SettingsCubit(

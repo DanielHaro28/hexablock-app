@@ -59,6 +59,7 @@ export 'src/api/undo_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';
 export 'src/application/either_values.dart';
 export 'src/application/fake_auth_gateway.dart';
+export 'src/application/fake_connectivity.dart';
 export 'src/application/fake_delay.dart';
 export 'src/application/fake_leaderboard_cache.dart';
 export 'src/application/fake_leaderboard_gateway.dart';

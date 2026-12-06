@@ -1890,6 +1890,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | El puerto de ARQ-03 pedía `markPending`, pero desde D-209 la marca la pone el repositorio al guardar: se dejó fuera y se corrigió la fila en vez de agregar un método que nadie llamaría. Lo consolidado lo calcula el servidor, así que el caso de uso no necesita el criterio de cada variante para guardar la respuesta |
 
+### IA-188 · API-03 (2/3): `HttpProgressGateway` y `ProgressMapper` (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Segundo PR apilado de API-03, sobre el primero, con `Refs #10`. `ApiClient.putJson`, en `DioApiClient` y en `OfflineApiClient`. `HttpProgressGateway.push` (`PUT /v1/me/progress/{gameId}`) y `ProgressMapper`, que escribe el `progressUpdate` y solo acepta la respuesta que contesta exactamente lo enviado. Pruebas: 3 del `PUT` en `dio_api_client_test` y 17 del *gateway* (`ProgressGatewayTestApi`, `ProgressJsonMother` sobre `sync.progress-update.json`, `lines.progress.json` y E-COM-2). ARQ-03 §4 y §5, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | Antes de decidir cuán estricta es la lectura de la respuesta se leyó `SyncProgressUseCase` de `hexablock-api`: devuelve las mismas figuras y los mismos niveles que se enviaron, así que exigirlo no rompe nada y deja fuera cualquier respuesta ajena. El ejemplo del contrato escribe las fechas sin milisegundos y `toIso8601String` los agrega: se escriben solo si los hay, para que el cuerpo sea igual al del ejemplo |
+
 ### IA-203 · NAV-07: el ranking sin conexión, con `LeaderboardCacheProxy` e `ILeaderboardCache` (#30, D-212) — solo app
 
 | Campo | Contenido |

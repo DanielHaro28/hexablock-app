@@ -519,6 +519,43 @@ void main() {
     });
   });
 
+  group('API-03', () {
+    test('should_put_the_body_as_json_when_putting', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(200, {'ok': true});
+
+      // Act
+      await api.whenPutting('/v1/me/progress/hexa-lines', {'sections': {}});
+
+      // Assert
+      api.thenThePutCarried({'sections': <String, Object?>{}});
+    });
+
+    test('should_give_the_json_when_the_put_is_answered_200', () async {
+      // Arrange
+      final api = ApiClientTestApi().givenTheServerAnswers(200, {'ok': true});
+
+      // Act
+      await api.whenPutting('/v1/me/progress/hexa-lines', {'sections': {}});
+
+      // Assert
+      api.thenTheJsonIs({'ok': true});
+    });
+
+    test('should_send_the_token_when_it_puts_with_a_session', () async {
+      // Arrange
+      final api = ApiClientTestApi()
+          .givenTheSession(SessionMother.of())
+          .givenTheServerAnswers(200, {'ok': true});
+
+      // Act
+      await api.whenPutting('/v1/me/progress/hexa-lines', {'sections': {}});
+
+      // Assert
+      api.thenTheRequestCarriedTheToken(SessionMother.of().accessToken);
+    });
+  });
+
   group('SEC-MOB-01', () {
     test('should_send_the_token_when_the_player_is_signed_in', () async {
       // Arrange

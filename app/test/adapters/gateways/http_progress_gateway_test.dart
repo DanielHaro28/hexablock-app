@@ -1,0 +1,285 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+
+import '../../support/progress_gateway_test_api.dart';
+import '../../support/progress_json_mother.dart';
+
+/// `HttpProgressGateway` against the contract (`openapi.yaml`,
+/// `syncProgress`): what it sends, what it reads of the answer and what it
+/// refuses.
+void main() {
+  LevelAttempt fit(int stars, int timeMs, int moves, String at) =>
+      ProgressMother.attempt(
+        stars: stars,
+        timeMs: timeMs,
+        moves: moves,
+        at: DateTime.parse(at),
+      );
+
+  // The values of E-COM-2, on the device and consolidated.
+  final level3 = fit(1, 180000, 15, '2026-11-10T14:12:00Z');
+  final sentByTheDevice = GameProgress('hexa-fit', {
+    'hex': ProgressMother.levels({
+      'fit-hex-001': fit(2, 30000, 4, '2026-11-10T14:00:00Z'),
+      'fit-hex-002': fit(3, 35000, 2, '2026-11-10T14:05:00Z'),
+      'fit-hex-003': level3,
+    }),
+  });
+  final consolidated = GameProgress('hexa-fit', {
+    'hex': ProgressMother.levels({
+      'fit-hex-001': fit(3, 38000, 3, '2026-11-09T20:00:00Z'),
+      'fit-hex-002': fit(3, 28000, 3, '2026-11-09T20:10:00Z'),
+      'fit-hex-003': level3,
+    }),
+  });
+  final onlyLevel3 = GameProgress('hexa-fit', {
+    'hex': ProgressMother.levels({'fit-hex-003': level3}),
+  });
+  final linesRecords = GameProgress('hexa-lines', {
+    'hex': ProgressMother.record(
+      score: 1240,
+      at: DateTime.utc(2026, 11, 12, 18, 30),
+    ),
+    'square': ProgressMother.record(
+      score: 860,
+      at: DateTime.utc(2026, 11, 13, 9, 15),
+    ),
+  });
+
+  group('RN-COM-86', () {
+    test(
+      'should_send_only_the_level_that_changed_as_the_contract_writes_it',
+      () async {
+        // Arrange
+        final api = ProgressGatewayTestApi().givenTheServerAnswers(
+          ProgressJsonMother.fitAnswer(['fit-hex-003']),
+        );
+
+        // Act
+        await api.whenTheProgressIsSent(onlyLevel3);
+
+        // Assert
+        api.thenThePutWentTo(
+          '/v1/me/progress/hexa-fit',
+          ProgressJsonMother.fitUpdate(),
+        );
+      },
+    );
+
+    test('should_send_a_section_per_shape_when_two_records_changed', () async {
+      // Arrange
+      final api = ProgressGatewayTestApi().givenTheServerAnswers(
+        ProgressJsonMother.linesProgress(),
+      );
+
+      // Act
+      await api.whenTheProgressIsSent(linesRecords);
+
+      // Assert
+      api.thenThePutWentTo('/v1/me/progress/hexa-lines', {
+        'sections': ProgressJsonMother.linesProgress()['sections'],
+      });
+    });
+
+    test(
+      'should_read_the_consolidated_levels_when_the_server_answers',
+      () async {
+        // Arrange
+        final api = ProgressGatewayTestApi().givenTheServerAnswers(
+          ProgressJsonMother.fitAnswer([
+            'fit-hex-001',
+            'fit-hex-002',
+            'fit-hex-003',
+          ]),
+        );
+
+        // Act
+        await api.whenTheProgressIsSent(sentByTheDevice);
+
+        // Assert
+        api.thenTheAnswerIs(consolidated);
+      },
+    );
+
+    test(
+      'should_read_a_level_with_moves_and_score_when_it_has_no_stars',
+      () async {
+        // Arrange
+        final sort = GameProgress('hexa-sort', {
+          'hex': ProgressMother.levels({
+            'sort-any-002': ProgressMother.attempt(
+              moves: 12,
+              score: 240,
+              at: DateTime.utc(2026, 11, 10, 15),
+            ),
+          }),
+        });
+        final api = ProgressGatewayTestApi().givenTheServerAnswers(
+          ProgressJsonMother.sortAnswer(),
+        );
+
+        // Act
+        await api.whenTheProgressIsSent(sort);
+
+        // Assert
+        api.thenTheAnswerIs(sort);
+      },
+    );
+
+    test('should_read_the_records_when_the_server_answers', () async {
+      // Arrange
+      final api = ProgressGatewayTestApi().givenTheServerAnswers(
+        ProgressJsonMother.linesProgress(),
+      );
+
+      // Act
+      await api.whenTheProgressIsSent(linesRecords);
+
+      // Assert
+      api.thenTheAnswerIs(linesRecords);
+    });
+  });
+
+  group('RN-COM-87', () {
+    test('should_send_the_token_when_the_player_is_signed_in', () async {
+      // Arrange
+      final session = SessionMother.of();
+      final api = ProgressGatewayTestApi()
+          .givenTheSession(session)
+          .givenTheServerAnswers(ProgressJsonMother.fitAnswer(['fit-hex-003']));
+
+      // Act
+      await api.whenTheProgressIsSent(onlyLevel3);
+
+      // Assert
+      api.thenTheRequestCarriedTheTokenOf(session);
+    });
+
+    test('should_forget_the_session_when_the_server_rejects_it', () async {
+      // Arrange
+      final api = ProgressGatewayTestApi()
+          .givenTheSession(SessionMother.of())
+          .givenTheServerRejectsTheSession();
+
+      // Act
+      await api.whenTheProgressIsSent(onlyLevel3);
+
+      // Assert
+      api.thenTheSessionExpired();
+    });
+  });
+
+  group('SEC-MOB-06', () {
+    final three = ['fit-hex-001', 'fit-hex-002', 'fit-hex-003'];
+    for (final (name, answer) in [
+      (
+        'it_is_of_another_game',
+        ProgressJsonMother.fitAnswer(three)..['gameId'] = 'hexa-sort',
+      ),
+      (
+        'a_level_that_was_sent_is_missing',
+        ProgressJsonMother.fitAnswer(['fit-hex-001', 'fit-hex-002']),
+      ),
+      (
+        'it_has_a_level_that_was_not_sent',
+        ProgressJsonMother.fitAnswer([...three, 'fit-hex-004']),
+      ),
+      (
+        'a_section_that_was_sent_is_missing',
+        ProgressJsonMother.fitAnswer(three)..['sections'] = <String, Object?>{},
+      ),
+      (
+        'an_attempt_has_a_field_that_was_not_sent',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['score'] = 10,
+        ),
+      ),
+      (
+        'an_attempt_has_no_date',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt.remove('achievedAt'),
+        ),
+      ),
+      (
+        'a_date_is_not_in_utc',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['achievedAt'] = '2026-11-09T20:00:00-04:00',
+        ),
+      ),
+      (
+        'an_attempt_has_4_stars',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['stars'] = 4,
+        ),
+      ),
+      (
+        'the_moves_are_negative',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['moves'] = -1,
+        ),
+      ),
+      (
+        'the_moves_are_null',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['moves'] = null,
+        ),
+      ),
+      (
+        'the_stars_are_null',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['stars'] = null,
+        ),
+      ),
+      (
+        'the_time_is_null',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['timeMs'] = null,
+        ),
+      ),
+      (
+        'a_date_does_not_exist',
+        ProgressJsonMother.fitAnswerWithFirstAttempt(
+          three,
+          (attempt) => attempt['achievedAt'] = '2026-02-31T00:00:00Z',
+        ),
+      ),
+      ('it_is_not_an_object', <Object?>[]),
+    ]) {
+      test('should_not_trust_the_answer_when_$name', () async {
+        // Arrange
+        final api = ProgressGatewayTestApi().givenTheServerAnswers(answer);
+
+        // Act
+        await api.whenTheProgressIsSent(sentByTheDevice);
+
+        // Assert
+        api.thenTheAnswerIsNotUnderstood();
+      });
+    }
+
+    test('should_not_trust_the_answer_when_a_record_comes_as_levels', () async {
+      // Arrange
+      final api = ProgressGatewayTestApi().givenTheServerAnswers(
+        ProgressJsonMother.fitAnswer(['fit-hex-003'])
+          ..['gameId'] = 'hexa-lines',
+      );
+
+      // Act
+      await api.whenTheProgressIsSent(
+        GameProgress('hexa-lines', {'hex': ProgressMother.record()}),
+      );
+
+      // Assert
+      api.thenTheAnswerIsNotUnderstood();
+    });
+  });
+}

@@ -39,6 +39,12 @@ abstract interface class ApiClient {
   /// [path] follows the same rule as in [getJson].
   Future<Object?> postJson(String path, Map<String, Object?> body);
 
+  /// The JSON body of a successful `PUT` of [body], as JSON, to [path]
+  /// (API-03).
+  ///
+  /// [path] follows the same rule as in [getJson].
+  Future<Object?> putJson(String path, Map<String, Object?> body);
+
   /// Closes the connections the client keeps open, when the app's
   /// dependencies are disposed. A gateway never calls it.
   void close();

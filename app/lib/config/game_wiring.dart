@@ -37,16 +37,17 @@ final class GameWiring {
     required this.newSeed,
   });
 
-  /// Where the records are kept (RN-HL-70, RN-HM-70).
+  /// Where the records and the completed levels are kept (RN-HL-70,
+  /// RN-HM-70, RN-COM-73).
   final IProgressRepository progress;
 
-  /// The active profile, owner of the records.
+  /// The active profile, owner of the records and the completed levels.
   final IProfileRepository profiles;
 
   /// The dates of the records.
   final IClock clock;
 
-  /// Each save of a record runs inside one of its units (D-158).
+  /// Each save of the progress runs inside one of its units (D-158).
   final IUnitOfWork unitOfWork;
 
   /// Wraps every use case with the aspects of ARQ-03 §5.3.
@@ -66,6 +67,11 @@ final class GameWiring {
   /// start (`LevelCatalogStartGame`, D-188). A variant whose screen shows
   /// no record (Hexa Sort, DIS-09) passes `keepsRecord: false`.
   ///
+  /// A variant played by levels gives [levelResultOf]: what a won game is
+  /// worth, with its level, its attempt and the variant's rule of the best
+  /// attempt. The level is then kept as completed when the player wins it
+  /// (RN-COM-73, D-195, D-219).
+  ///
   /// With [offersNewGame], the screen offers a new game with a new seed
   /// (RN-HM-51). A variant by levels also needs its level (D-125), so it
   /// does not offer one this way.
@@ -79,8 +85,13 @@ final class GameWiring {
     SavedGameKey key,
     StartOptions options, {
     required bool keepsRecord,
+    LevelCompletedResult Function(TState won)? levelResultOf,
     bool offersNewGame = false,
   }) {
+    final saveProgress = chain.wrap(
+      SaveProgressUseCase(progress, profiles, clock, unitOfWork),
+      name: 'SaveProgress',
+    );
     // In memory until NAV-04 brings Drift saved_games + codec (D-136, D-156).
     final savedGames = MemorySavedGameRepository<TState>();
     return GameCubit<C, TCell, TMove, TState>(
@@ -124,12 +135,15 @@ final class GameWiring {
                 GetProgressUseCase(progress, profiles),
                 name: 'GetProgress',
               ),
-              saveProgress: chain.wrap(
-                SaveProgressUseCase(progress, profiles, clock, unitOfWork),
-                name: 'SaveProgress',
-              ),
+              saveProgress: saveProgress,
             )
           : null,
+      level: levelResultOf == null
+          ? null
+          : LevelProgressUseCases(
+              resultOf: levelResultOf,
+              saveProgress: saveProgress,
+            ),
     );
   }
 }

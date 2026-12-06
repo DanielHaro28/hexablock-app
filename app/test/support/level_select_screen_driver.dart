@@ -144,10 +144,11 @@ final class LevelSelectScreenDriver {
     await _tap(GamePageKeys.backToLevels);
   }
 
-  /// The player leaves the game with the back of the device.
+  /// The game screen closes, as when the player goes back from a game that
+  /// ended; Back on a game in progress pauses it instead (D-217).
   Future<void> whenThePlayerLeavesTheGame() async {
     await _open();
-    await _tester.binding.handlePopRoute();
+    _tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await _settle();
   }
 

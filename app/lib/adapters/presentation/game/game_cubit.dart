@@ -206,6 +206,9 @@ final class GameCubit<
   /// Whether the player can ask for a new game from the screen.
   bool get offersNewGame => _newGameOptions != null;
 
+  /// Whether the game keeps a record, which leaving it may beat (RN-HL-71).
+  bool get keepsRecord => _recordUseCases != null;
+
   /// Ends this game and starts a new one (RN-HM-51). Does nothing if the
   /// screen offers no new game, or while a new game is already on its way
   /// (a second tap).

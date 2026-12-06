@@ -1,0 +1,346 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+
+import '../../../support/game_pause_driver.dart';
+import '../../../support/hexa_merge_screen_driver.dart';
+import '../../../support/hexa_sort_screen_driver.dart';
+
+/// Pausing a game and leaving it on the game screen (NAV-04): the pause
+/// sheet, the confirmation that keeps the record, the Back button and the
+/// automatic pause (D-215, D-216, D-217).
+void main() {
+  /// Hexa Merge open on a game with [score] points and a record of
+  /// [record], and the driver that pauses it.
+  Future<(HexaMergeScreenDriver, GamePauseDriver)> merge(
+    WidgetTester tester, {
+    int score = 3420,
+    int record = 12850,
+    String language = 'es',
+    bool recordFails = false,
+  }) async {
+    final game = HexaMergeScreenDriver(tester)
+        .givenTheGame(MergeStateMother.row([null, null, 2, 2, 4], score: score))
+        .givenTheRecord(record)
+        .givenTheLanguage(language);
+    if (recordFails) game.givenTheRecordCannotBeSaved();
+    await game.givenTheScreenIsOpen();
+    return (game, GamePauseDriver(tester));
+  }
+
+  group('RN-COM-31', () {
+    testWidgets('should_show_the_pause_sheet_when_the_player_pauses', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+
+      // Act
+      await pause.whenThePlayerPauses();
+
+      // Assert
+      pause
+        ..thenThePauseSheetIsShown()
+        ..thenItShows([
+          'Partida en pausa',
+          'Tómate tu tiempo, aquí te esperamos.',
+          'Continuar',
+          'Nueva partida',
+          'Volver al menú',
+        ]);
+    });
+
+    testWidgets(
+      'should_show_the_texts_in_english_when_the_device_is_in_english',
+      (tester) async {
+        // Arrange
+        final (_, pause) = await merge(tester, language: 'en');
+
+        // Act
+        await pause.whenThePlayerPauses();
+
+        // Assert
+        pause.thenItShows([
+          'Game paused',
+          "Take your time, we'll be right here.",
+          'Continue',
+          'New game',
+          'Back to menu',
+        ]);
+      },
+    );
+
+    testWidgets('should_go_back_to_the_game_when_the_player_continues', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await pause.whenThePlayerContinues();
+
+      // Assert
+      pause.thenNoSheetIsShown();
+    });
+
+    testWidgets('should_continue_when_the_player_taps_outside_the_sheet', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await pause.whenThePlayerTapsOutsideTheSheet();
+
+      // Assert
+      pause.thenNoSheetIsShown();
+    });
+
+    testWidgets('should_start_another_game_when_the_player_restarts', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await pause.whenThePlayerRestarts();
+
+      // Assert
+      pause
+        ..thenNoSheetIsShown()
+        ..thenThePlayerIsStillInTheGame();
+    });
+  });
+
+  group('D-215 · 360 dp', () {
+    for (final language in ['es', 'en']) {
+      testWidgets('should_fit_when_the_screen_is_360_wide_in_$language', (
+        tester,
+      ) async {
+        // Arrange
+        GamePauseDriver(tester).givenAScreenOf(const Size(360, 640));
+        final (_, pause) = await merge(tester, language: language);
+        await pause.givenTheGameIsPaused();
+
+        // Act
+        await pause.whenThePlayerGoesToTheMenu();
+
+        // Assert
+        pause
+          ..thenItAsksToLeave()
+          ..thenNothingOverflows();
+      });
+    }
+  });
+
+  group('RN-COM-30', () {
+    testWidgets('should_offer_no_pause_when_the_game_is_won', (tester) async {
+      // Arrange
+      final game = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.aboutToWin());
+      final pause = GamePauseDriver(tester);
+
+      // Act
+      await game.whenThePlayerSwipes(degrees: 0);
+
+      // Assert
+      pause.thenThereIsNoPauseButton();
+    });
+  });
+
+  group('RN-COM-24', () {
+    testWidgets('should_ignore_a_swipe_when_the_game_is_paused', (
+      tester,
+    ) async {
+      // Arrange
+      final (game, pause) = await merge(tester);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await game.whenThePlayerSwipes(degrees: 0);
+
+      // Assert
+      game.thenTheBoardIsUnchanged();
+    });
+  });
+
+  group('RN-COM-32', () {
+    testWidgets('should_pause_when_the_app_goes_to_the_background', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+
+      // Act
+      await pause.whenTheAppGoesToTheBackground();
+
+      // Assert
+      pause.thenThePauseSheetIsShown();
+    });
+  });
+
+  group('D-217', () {
+    testWidgets('should_pause_when_back_is_pressed_during_the_game', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+
+      // Act
+      await pause.whenThePlayerPressesBack();
+
+      // Assert
+      pause
+        ..thenThePauseSheetIsShown()
+        ..thenThePlayerIsStillInTheGame();
+    });
+
+    testWidgets('should_continue_when_back_is_pressed_in_pause', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await pause.whenThePlayerPressesBack();
+
+      // Assert
+      pause
+        ..thenNoSheetIsShown()
+        ..thenThePlayerIsStillInTheGame();
+    });
+  });
+
+  group('RN-HM-70', () {
+    testWidgets('should_say_the_record_stays_when_the_score_is_lower', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await pause.whenThePlayerGoesToTheMenu();
+
+      // Assert
+      pause
+        ..thenItAsksToLeave()
+        ..thenItShows([
+          '¿Salir de la partida?',
+          'La partida termina aquí. Tu puntaje (3420) no supera tu récord '
+              '(12850).',
+          'Seguir jugando',
+          'Salir',
+        ]);
+    });
+
+    testWidgets('should_announce_a_new_record_when_the_score_is_higher', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester, score: 5210, record: 4096);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await pause.whenThePlayerGoesToTheMenu();
+
+      // Assert
+      pause.thenItShows([
+        'La partida termina aquí. ¡5210 será tu nuevo récord!',
+      ]);
+    });
+
+    testWidgets('should_save_the_record_and_leave_when_confirmed', (
+      tester,
+    ) async {
+      // Arrange
+      final (game, pause) = await merge(tester, score: 5210, record: 4096);
+      await pause.givenThePlayerAskedForTheMenu();
+
+      // Act
+      await pause.whenThePlayerLeaves();
+
+      // Assert
+      pause.thenThePlayerIsAtTheMenu();
+      game.thenTheSavedRecordIs(5210);
+    });
+
+    testWidgets('should_go_on_playing_when_the_player_chooses_to', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+      await pause.givenThePlayerAskedForTheMenu();
+
+      // Act
+      await pause.whenThePlayerChoosesToKeepPlaying();
+
+      // Assert
+      pause
+        ..thenNoSheetIsShown()
+        ..thenThePlayerIsStillInTheGame();
+    });
+  });
+
+  group('D-216', () {
+    testWidgets('should_warn_and_stay_when_the_record_cannot_be_saved', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(
+        tester,
+        score: 5210,
+        record: 4096,
+        recordFails: true,
+      );
+      await pause.givenThePlayerAskedForTheMenu();
+
+      // Act
+      await pause.whenThePlayerLeaves();
+
+      // Assert
+      pause
+        ..thenItAsksToLeave()
+        ..thenItShows([
+          'No pudimos guardar tu récord. Si sales de nuevo, se perderá.',
+        ]);
+    });
+
+    testWidgets('should_leave_without_asking_when_the_game_has_levels', (
+      tester,
+    ) async {
+      // Arrange
+      final game = HexaSortScreenDriver(tester).givenTheLanguage('es');
+      await game.givenTheLevelIsOpen('sort-hex-007');
+      final pause = GamePauseDriver(tester);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await pause.whenThePlayerGoesToTheMenu();
+
+      // Assert
+      pause.thenThePlayerIsAtTheMenu();
+    });
+  });
+
+  group('D-215', () {
+    testWidgets('should_offer_to_restart_the_level_when_it_has_levels', (
+      tester,
+    ) async {
+      // Arrange
+      final game = HexaSortScreenDriver(tester).givenTheLanguage('es');
+      await game.givenTheLevelIsOpen('sort-hex-007');
+      final pause = GamePauseDriver(tester);
+
+      // Act
+      await pause.whenThePlayerPauses();
+
+      // Assert
+      pause.thenItShows(['Reiniciar nivel']);
+    });
+  });
+}

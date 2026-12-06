@@ -19,9 +19,10 @@ import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
-import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'screen_over_menu.dart';
 
 typedef _Board = BoardView<HexCoord, ColorStack>;
 typedef _Tray = ShapeView<HexCoord, ColorStack>;
@@ -72,16 +73,14 @@ final class HexaSortScreenDriver {
     levels!.download([
       for (final json in _downloadedLater) const LevelMapper().fromJson(json),
     ]);
-    await _tester.pumpWidget(
-      HexaBlockApp(
-        home: openGame(
-          getIt ?? fail('The app did not start'),
-          HexaSortModule.id,
-          levelId: levelId,
-        ),
+    await openOverTheMenu(
+      _tester,
+      openGame(
+        getIt ?? fail('The app did not start'),
+        HexaSortModule.id,
+        levelId: levelId,
       ),
     );
-    await _tester.pumpAndSettle();
   }
 
   /// The player already opened the Hexa Sort level [levelId] (HS-01).

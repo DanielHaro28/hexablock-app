@@ -333,6 +333,176 @@ void main() {
       app.thenTheScoreReads(104);
     });
   });
+
+  group('DIS-09', () {
+    testWidgets('should_show_no_moves_when_the_level_opens', (tester) async {
+      // Arrange
+      final app = HexaSortScreenDriver(tester);
+
+      // Act
+      await app.whenThePlayerOpensTheLevel('sort-hex-007');
+
+      // Assert
+      app.thenTheMovesRead(0);
+    });
+
+    testWidgets('should_count_one_move_when_a_stack_is_placed', (tester) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLevelIsOpen('sort-hex-007');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(0, -1));
+
+      // Assert
+      app.thenTheMovesRead(1);
+    });
+
+    testWidgets('should_label_the_moves_when_the_device_is_in_spanish', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaSortScreenDriver(tester).givenTheLanguage('es');
+
+      // Act
+      await app.whenThePlayerOpensTheLevel('sort-hex-007');
+
+      // Assert
+      app.thenItShows('MOVIMIENTOS');
+    });
+
+    testWidgets('should_label_the_moves_when_the_device_is_in_english', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaSortScreenDriver(tester).givenTheLanguage('en');
+
+      // Act
+      await app.whenThePlayerOpensTheLevel('sort-hex-007');
+
+      // Assert
+      app.thenItShows('MOVES');
+    });
+  });
+
+  group('RN-HS-52', () {
+    testWidgets('should_say_the_level_is_cleared_when_its_goals_are_met', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpen('sort-hex-902');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert
+      app.thenTheLevelIsCleared();
+    });
+
+    testWidgets('should_wait_for_the_cascade_when_it_wins_the_level', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpen('sort-hex-902');
+
+      // Act
+      await app.whenThePlayerTapsAndTheCascadeStillPlays(const HexCoord(1, -1));
+
+      // Assert: the move is already counted, its end is not said yet.
+      app
+        ..thenTheMovesRead(1)
+        ..thenTheEndIsNotShownYet();
+    });
+
+    testWidgets('should_say_level_cleared_when_the_device_is_in_spanish', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpen('sort-hex-902');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert
+      app.thenItShows('¡Nivel superado!');
+    });
+
+    testWidgets('should_say_level_cleared_when_the_device_is_in_english', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('en')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpen('sort-hex-902');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert
+      app.thenItShows('Level cleared!');
+    });
+  });
+
+  group('RN-HS-53', () {
+    testWidgets('should_say_the_game_is_over_when_the_board_fills', (
+      tester,
+    ) async {
+      // Arrange: sort-hex-903 offers GGGYYY first, and its red on (0,0)
+      // takes nothing from it.
+      final app = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex903OneEmptyCell(),
+          )
+          .givenTheLevelIsOpen('sort-hex-903');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, 0));
+
+      // Assert
+      app.thenTheGameIsOver();
+    });
+  });
+
+  group('HS-05', () {
+    testWidgets('should_change_nothing_when_a_cell_is_tapped_after_winning', (
+      tester,
+    ) async {
+      // Arrange
+      final opened = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpen('sort-hex-902');
+      final app = await opened.givenThePlayerPlacedOn(const HexCoord(1, -1));
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(0, -1));
+
+      // Assert
+      app
+        ..thenTheCellIsEmpty(const HexCoord(0, -1))
+        ..thenTheMovesRead(1)
+        ..thenTheScoreReads(104)
+        ..thenTheLevelIsCleared()
+        ..thenTheBoardIgnoresTaps();
+    });
+  });
 }
 
 ColorStack _of(String tiles) => ColorStackMother.of(tiles);

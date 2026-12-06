@@ -194,6 +194,8 @@ void main() {
       ('is_empty', ''),
       ('is_html', '<html>'),
       ('is_json_without_errors', '{"error":"x"}'),
+      ('has_empty_errors', '{"errors":[]}'),
+      ('has_errors_without_a_pointer', '{"errors":[{"code":"too-long"}]}'),
     ]) {
       test('should_fail_with_a_network_exception_when_a_400_$name', () async {
         // Arrange

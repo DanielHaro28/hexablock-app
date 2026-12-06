@@ -1879,6 +1879,72 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-212) |
 | Lecciones | (1) La historia y la arquitectura no decían lo mismo del ranking sin conexión (un criterio de la historia contra una caché *Could* en ARQ-03): no se eligió en silencio, se abrió D-212 y se hizo lo que no depende de ella. (2) El ejemplo de Fit del contrato trae `me`; la primera prueba lo comparaba como si no viniera y falló: los ejemplos del contrato se leen enteros antes de escribir lo que se espera |
 
+### IA-187 · API-03 (1/3): `SyncProgressUseCase` y sus puertos (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Primer PR apilado de API-03 sobre la base de red (#233), con `Refs #10`. En la capa 2: `ResultKey`, `PendingProgress`, `GameProgress` y `SyncReport`; los puertos `ISyncOutbox` (`pending`, `markSent`) e `IProgressGateway` (`push`), y `SyncProgressUseCase`, que manda una petición por `gameId` con solo lo pendiente y guarda lo consolidado. En `hexa_test_support`: `FakeSyncOutbox` (con revisión por resultado, como Drift), `FakeProgressGateway`, `SyncTestApi` y los juegos de prueba de `ProgressMother`. Pruebas: 11 del caso de uso y 4 de los objetos de valor. ARQ-03 §3 y §4, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El puerto de ARQ-03 pedía `markPending`, pero desde D-209 la marca la pone el repositorio al guardar: se dejó fuera y se corrigió la fila en vez de agregar un método que nadie llamaría. Lo consolidado lo calcula el servidor, así que el caso de uso no necesita el criterio de cada variante para guardar la respuesta |
+
+### IA-188 · API-03 (2/3): `HttpProgressGateway` y `ProgressMapper` (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Segundo PR apilado de API-03, sobre el primero, con `Refs #10`. `ApiClient.putJson`, en `DioApiClient` y en `OfflineApiClient`. `HttpProgressGateway.push` (`PUT /v1/me/progress/{gameId}`) y `ProgressMapper`, que escribe el `progressUpdate` y solo acepta la respuesta que contesta exactamente lo enviado. Pruebas: 3 del `PUT` en `dio_api_client_test` y 17 del *gateway* (`ProgressGatewayTestApi`, `ProgressJsonMother` sobre `sync.progress-update.json`, `lines.progress.json` y E-COM-2). ARQ-03 §4 y §5, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | Antes de decidir cuán estricta es la lectura de la respuesta se leyó `SyncProgressUseCase` de `hexablock-api`: devuelve las mismas figuras y los mismos niveles que se enviaron, así que exigirlo no rompe nada y deja fuera cualquier respuesta ajena. El ejemplo del contrato escribe las fechas sin milisegundos y `toIso8601String` los agrega: se escriben solo si los hay, para que el cuerpo sea igual al del ejemplo |
+
+### IA-189 · API-03 (3/3): `DriftSyncOutbox` y el registro de `SyncProgress` (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Tercer PR apilado de API-03, sobre el segundo, con `Refs #10`. `DriftSyncOutbox` lee las filas `pending` de `records` y `level_results` y guarda la respuesta con un `UPDATE … WHERE revision = …`. El *composition root* registra `SyncProgressUseCase` con `NetworkRetryPolicy` y `requiresSession`. Pruebas: 9 de la cola (`SyncOutboxTestApi`, sobre `DriftProgressRepository` para que las marcas sean las reales) y 2 del cableado (`SyncWiringTestApi`, con `FakeServer`). ARQ-03 §4, ARQ-04 §4, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | Leer la revisión y después escribir habría dejado una ventana entre los dos pasos; un `UPDATE` con la revisión en el `WHERE` cierra esa ventana sin bloquear la tabla. La prueba de D-49 guarda un nivel nuevo entre la lectura y la respuesta, y falla si se quita esa condición |
+
+### IA-190 · API-03 (4/5): `pullAll` del *gateway* de progreso y D-213 (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Cuarto PR apilado de API-03, sobre el tercero, con `Refs #10`. `IProgressGateway.pullAll` y su implementación en `HttpProgressGateway` (`GET /v1/me/progress`); `ProgressMapper` lee el `allProgress` con la misma lectura de secciones que la respuesta del envío. D-213 queda abierta en PENDIENTES (cómo elige la app el mejor intento de un nivel al descargar y al importar), con la opción A recomendada. Pruebas: 9 del *gateway* (`ProgressGatewayTestApi`, `ProgressJsonMother` sobre `E-COM-2.server.progress.json` y `lines.progress.json`). ARQ-03 §5, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-213) |
+| Lecciones | El tercer criterio de API-03 (la consolidación local da lo mismo que la del servidor) no se puede cumplir sin el criterio de cada variante en la capa 2, que hoy solo viaja dentro de un resultado. Se abrió D-213 antes de escribir la descarga, y se hizo primero lo que no depende de ella |
+
+### IA-201 · API-08 (1/2): `IConnectivity` y `ConnectivityAdapter` (#62) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "sigue con lo de la conexión API-08" (antes: "Actualiza primero con la ultima version del repo") |
+| Resultado | Primer PR apilado de API-08, sobre API-03 3/3 (#245), con `Refs #62`. El puerto `IConnectivity` (`isOnline()`, `changes`) en la capa 2, `FakeConnectivity` en `hexa_test_support` y `ConnectivityAdapter` en `frameworks/platform/` sobre `connectivity_plus` 7.3.2, registrado en el *composition root*. Dependencia nueva verificada en pub.dev (SEC-AGT-04): publicador `fluttercommunity.dev`, Flutter Favorite, 160/160 puntos, unas 4,9 M de descargas en 30 días, código en `fluttercommunity/plus_plugins`; en desarrollo, `connectivity_plus_platform_interface` 2.1.0, del mismo publicador. Pruebas: 6 del adaptador (`ConnectivityTestApi`, con la plataforma falsa). ARQ-01 §4 y §5, ARQ-03 §4, trazabilidad de RF-63. El ID que tuvo al abrirse lo usaba también #247, así que tomó el libre IA-201 (revisión de @DanielHaro28); el anterior nunca llegó a `main`. Por la misma revisión: el puerto dice que `changes` puede dar primero el estado que ya tiene el dispositivo, como lo hace Android al empezar a escucharlo, `FakeConnectivity` lo imita, y el adaptador descarta también los `Error` de la plataforma |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El plugin solo sabe qué conexiones tiene el dispositivo, no si la API responde; por eso el puerto no promete más que eso y una petición que no llega sigue siendo un error de red como cualquier otro |
+
+### IA-202 · API-08 (2/2): `SyncCubit` envía la cola al abrir la app, al volver la red y al terminar una partida (D-223, #62) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "sigue con lo de la conexión API-08" |
+| Resultado | Segundo PR de API-08, sobre el primero, con `Refs #62`: falta el aviso en pantalla, que pinta quien hace la pantalla de cuenta. `SyncCubit` (capa 3): escucha `IConnectivity` y ejecuta `SyncProgress` cuando la red vuelve, sin bloquear el juego; sin red no envía; con la sesión vencida pide iniciar sesión y no toca la cola; dos sincronizaciones nunca corren a la vez. Lo registra el *composition root* y lo arranca `main.dart`. Se abrió la decisión de sincronizar también al terminar una partida y al abrir la app con red, que después se cerró como D-223 con la opción A. Pruebas: 10 del presentador (`SyncCubitTestApi`, con un *stub* de `SyncProgress` y `FakeConnectivity`) y 2 de cableado sobre Drift y el cliente real (`SyncWiringTestApi`). ARQ-03 §4, ARQ-04 §4, ESTRATEGIA §5.1, trazabilidad de RF-63 y RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59). El usuario aprobó la opción A el 06-12. Por la revisión de @DanielHaro28: la decisión y esta entrada tomaron los IDs libres D-223 e IA-202, porque #250 y #247 ya usaban los primeros que tuvieron; `start()` lee la red antes de escucharla, y `FakeConnectivity` repite el estado al empezar a escucharla, como Android, para que la prueba lo vea; un `sync()` que llega justo al terminar una corrida ya no se pierde (el bucle se marca como terminado en el mismo paso que ve que no hay más pedidos); y sin nada que enviar el estado vuelve a `SyncIdle`. Con la opción A: `SyncAfterSave` en `GameWiring` y el envío al abrir la app con red, con sus pruebas |
+| Lecciones | Se comprobó que las pruebas fallan si se quita la protección contra dos sincronizaciones a la vez o la consulta de la red. RF-72 nombra dos momentos y la historia solo uno; el otro y el arranque de la app se abrieron como decisión en lugar de decidirlos en el código. Un doble que no se comportaba como la plataforma (Android repite el estado de la red al empezar a escucharla) escondía un envío al abrir la app que el PR decía no hacer: lo encontró la revisión, no las pruebas |
+
 ### IA-203 · NAV-07: el ranking sin conexión, con `LeaderboardCacheProxy` e `ILeaderboardCache` (#30, D-212) — solo app
 
 | Campo | Contenido |

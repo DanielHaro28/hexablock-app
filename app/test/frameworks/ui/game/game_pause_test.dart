@@ -101,17 +101,17 @@ void main() {
     testWidgets('should_start_another_game_when_the_player_restarts', (
       tester,
     ) async {
-      // Arrange
-      final (_, pause) = await merge(tester);
+      // Arrange: a swipe changed the board of the game.
+      final (game, pause) = await merge(tester);
+      await game.givenThePlayerSwiped(degrees: 0);
       await pause.givenTheGameIsPaused();
 
       // Act
       await pause.whenThePlayerRestarts();
 
-      // Assert
-      pause
-        ..thenNoSheetIsShown()
-        ..thenThePlayerIsStillInTheGame();
+      // Assert: the board is the one the game starts with.
+      pause.thenNoSheetIsShown();
+      game.thenTheBoardIsUnchanged();
     });
   });
 
@@ -324,6 +324,46 @@ void main() {
 
       // Assert
       pause.thenThePlayerIsAtTheMenu();
+    });
+  });
+
+  group('D-216 · again', () {
+    testWidgets('should_leave_when_asked_again_after_the_warning', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(
+        tester,
+        score: 5210,
+        record: 4096,
+        recordFails: true,
+      );
+      await pause.givenThePlayerAskedForTheMenu();
+      await pause.givenThePlayerWasWarned();
+
+      // Act
+      await pause.whenThePlayerLeaves();
+
+      // Assert
+      pause.thenThePlayerIsAtTheMenu();
+    });
+  });
+
+  group('D-217 · confirmation', () {
+    testWidgets('should_continue_when_back_is_pressed_in_the_confirmation', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester);
+      await pause.givenThePlayerAskedForTheMenu();
+
+      // Act
+      await pause.whenThePlayerPressesBack();
+
+      // Assert
+      pause
+        ..thenNoSheetIsShown()
+        ..thenThePlayerIsStillInTheGame();
     });
   });
 

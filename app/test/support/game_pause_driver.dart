@@ -40,6 +40,12 @@ final class GamePauseDriver {
     return this;
   }
 
+  /// The player already tried to leave and was warned.
+  Future<GamePauseDriver> givenThePlayerWasWarned() async {
+    await whenThePlayerLeaves();
+    return this;
+  }
+
   Future<void> whenThePlayerPauses() => _tap(GamePageKeys.pause);
 
   Future<void> whenThePlayerContinues() => _tap(GamePageKeys.resume);

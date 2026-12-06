@@ -40,19 +40,27 @@ abstract final class GamePageKeys {
   /// The button of the victory notice that starts a new game (RN-HM-51).
   static const newGame = ValueKey<String>('game-new-game');
 
+  /// The pause button of the top bar.
   static const pause = ValueKey<String>('game-pause');
 
+  /// The sheet of a paused game.
   static const pauseSheet = ValueKey<String>('game-pause-sheet');
 
+  /// Continue, on the pause sheet.
   static const resume = ValueKey<String>('game-resume');
 
+  /// New game or restart level, on the pause sheet.
   static const restart = ValueKey<String>('game-restart');
 
+  /// Back to the menu, on the pause sheet.
   static const backToMenu = ValueKey<String>('game-back-to-menu');
 
+  /// The confirmation to leave a game.
   static const leaveSheet = ValueKey<String>('game-leave-sheet');
 
+  /// Keep playing, on the confirmation.
   static const stay = ValueKey<String>('game-stay');
 
+  /// Leave, on the confirmation.
   static const leave = ValueKey<String>('game-leave');
 }

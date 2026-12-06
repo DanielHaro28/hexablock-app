@@ -42,7 +42,7 @@ final class PauseOverlay extends StatefulWidget {
   final VoidCallback onResume;
 
   /// Starts the game, or its level, again.
-  final VoidCallback onRestart;
+  final Future<void> Function() onRestart;
 
   /// Ends the game and goes to the menu; `false` if the game is still on
   /// screen because its record could not be saved.
@@ -55,14 +55,22 @@ final class PauseOverlay extends StatefulWidget {
 class _PauseOverlayState extends State<PauseOverlay> {
   bool _confirming = false;
   bool _notSaved = false;
-  bool _leaving = false;
+  // Leaving or restarting: the other of the two waits.
+  bool _busy = false;
 
   Future<void> _leave() async {
-    if (_leaving) return;
-    _leaving = true;
+    if (_busy) return;
+    _busy = true;
     final left = await widget.onLeave();
-    _leaving = false;
+    _busy = false;
     if (mounted && !left) setState(() => _notSaved = true);
+  }
+
+  Future<void> _restart() async {
+    if (_busy) return;
+    _busy = true;
+    await widget.onRestart();
+    _busy = false;
   }
 
   @override
@@ -113,7 +121,7 @@ class _PauseOverlayState extends State<PauseOverlay> {
           key: GamePageKeys.restart,
           text: widget.restartText,
           variant: HexaPillVariant.secondary,
-          onPressed: widget.onRestart,
+          onPressed: _restart,
         ),
         _TextAction(
           key: GamePageKeys.backToMenu,

@@ -224,7 +224,8 @@ final class GamePage<
     );
   }
 
-  /// Ends the game and goes back to the menu, the first screen (D-216).
+  /// Ends the game (D-216) and goes back to the menu, the app's first
+  /// screen.
   Future<bool> _leave(
     BuildContext context,
     GameCubit<C, TCell, TMove, TState> cubit,

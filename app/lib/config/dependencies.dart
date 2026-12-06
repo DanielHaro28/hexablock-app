@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -18,6 +19,7 @@ import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
+import '../adapters/presentation/sync/sync_cubit.dart';
 import '../frameworks/network/dio_api_client.dart';
 import '../frameworks/network/offline_api_client.dart';
 import '../frameworks/persistence/app_database.dart';
@@ -76,7 +78,10 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// `HttpProgressGateway` and the `DriftSyncOutbox`, which runs only with a
 /// valid session (`SessionAspect`, D-174) and retries like the download.
 /// Whether the device has a network comes from [connectivity], by default
-/// the platform's through `connectivity_plus` (API-08).
+/// the platform's through `connectivity_plus`; the [SyncCubit] hears it and
+/// sends the queue when the app opens with a network and when the network
+/// comes back, once `main` starts it (API-08), and each time a game saves
+/// its progress (`SyncAfterSave` in [GameWiring], RF-72, D-223).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -125,14 +130,6 @@ Future<void> registerDependencies(
       levels ??
       DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
   final seeds = newSeed ?? _secureSeed;
-  final wiring = GameWiring(
-    progress: progress,
-    profiles: profiles,
-    clock: appClock,
-    unitOfWork: unitOfWork,
-    chain: chain,
-    newSeed: seeds,
-  );
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord));
   final ApiClient api = baseUrl.isEmpty
@@ -142,6 +139,30 @@ Future<void> registerDependencies(
   // One validator per variant played by levels (D-205).
   final ILevelValidator levelValidator = LevelValidatorRegistry()
     ..add(HexaSortModule.id, SortLevelValidator(sortConfig, topologies));
+  final IConnectivity network =
+      connectivity ?? ConnectivityAdapter(Connectivity());
+  // Only with a valid session (D-174), and safe to retry (RN-COM-84).
+  final syncProgress = chain.wrap(
+    SyncProgressUseCase(
+      HttpProgressGateway(api),
+      DriftSyncOutbox(database),
+      profiles,
+    ),
+    name: 'SyncProgress',
+    retry: const NetworkRetryPolicy(),
+    requiresSession: true,
+  );
+  final sync = SyncCubit(sync: syncProgress, connectivity: network);
+  final wiring = GameWiring(
+    progress: progress,
+    profiles: profiles,
+    clock: appClock,
+    unitOfWork: unitOfWork,
+    chain: chain,
+    newSeed: seeds,
+    // A game that ended sends its progress (RF-72, D-223).
+    afterSavingProgress: () => unawaited(sync.sync()),
+  );
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -153,9 +174,7 @@ Future<void> registerDependencies(
     ..registerSingleton<IUnitOfWork>(unitOfWork)
     ..registerSingleton<ISettingsRepository>(settings)
     ..registerSingleton<ISessionStore>(sessionStore)
-    ..registerSingleton<IConnectivity>(
-      connectivity ?? ConnectivityAdapter(Connectivity()),
-    )
+    ..registerSingleton<IConnectivity>(network)
     ..registerSingleton(
       SettingsCubit(
         getSettings: chain.wrap(
@@ -179,19 +198,8 @@ Future<void> registerDependencies(
         describe: const LevelDownloadDescriber(),
       ),
     )
-    // Only with a valid session (D-174), and safe to retry (RN-COM-84).
-    ..registerSingleton<ICommandService<(), SyncReport>>(
-      chain.wrap(
-        SyncProgressUseCase(
-          HttpProgressGateway(api),
-          DriftSyncOutbox(database),
-          profiles,
-        ),
-        name: 'SyncProgress',
-        retry: const NetworkRetryPolicy(),
-        requiresSession: true,
-      ),
-    )
+    ..registerSingleton<ICommandService<(), SyncReport>>(syncProgress)
+    ..registerSingleton(sync, dispose: (cubit) => cubit.close())
     ..registerSingleton(topologies)
     ..registerSingleton(
       VariantRegistry()

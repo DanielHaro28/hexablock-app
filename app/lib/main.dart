@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 
 import 'adapters/presentation/settings/settings_cubit.dart';
+import 'adapters/presentation/sync/sync_cubit.dart';
 import 'config/dependencies.dart';
 import 'frameworks/platform/error_handlers.dart';
 import 'frameworks/platform/platform_logger.dart';
@@ -14,7 +17,9 @@ import 'frameworks/ui/navigation/app_navigator.dart';
 ///
 /// It sends the errors outside the use cases to the log first (D-163), so
 /// a failure while starting is logged too. Then it registers the
-/// topologies, the variant modules and the navigator, and opens the home
+/// topologies, the variant modules and the navigator, starts the sync of
+/// the progress, which sends the queue each time the network comes back
+/// without making the game wait (API-08, RN-COM-86), and opens the home
 /// screen (NAV-01).
 Future<void> main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
@@ -25,5 +30,6 @@ Future<void> main() async {
   // The language the player chose, before the first frame (RN-COM-110).
   final settings = getIt<SettingsCubit>();
   await settings.load();
+  unawaited(getIt<SyncCubit>().start());
   runApp(HexaBlockApp(settings: settings, home: getIt<AppNavigator>().home));
 }

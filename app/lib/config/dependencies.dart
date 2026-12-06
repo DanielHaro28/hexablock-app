@@ -13,6 +13,7 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adapters/gateways/api_client.dart';
+import '../adapters/gateways/http_auth_gateway.dart';
 import '../adapters/gateways/http_leaderboard_gateway.dart';
 import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
@@ -129,6 +130,7 @@ Future<void> registerDependencies(
       ? const OfflineApiClient()
       : DioApiClient(baseUrl, adapter: httpAdapter, sessions: sessionStore);
   final ILevelGateway levelGateway = HttpLevelGateway(api);
+  final IAuthGateway auth = HttpAuthGateway(api, appClock);
   // One validator per variant played by levels (D-205).
   final ILevelValidator levelValidator = LevelValidatorRegistry()
     ..add(HexaSortModule.id, SortLevelValidator(sortConfig, topologies));
@@ -143,6 +145,30 @@ Future<void> registerDependencies(
     ..registerSingleton<IUnitOfWork>(unitOfWork)
     ..registerSingleton<ISettingsRepository>(settings)
     ..registerSingleton<ISessionStore>(sessionStore)
+    ..registerSingleton<IAuthGateway>(auth)
+    // The screen of API-01 resolves it by its type (D-184: a timeout is not
+    // sent again).
+    ..registerSingleton<ICommandService<NewAccount, Profile>>(
+      chain.wrap(
+        RegisterUseCase(auth, sessionStore, profiles, appClock),
+        name: 'Register',
+        retry: NetworkRetryPolicy.connectionOnly,
+      ),
+    )
+    // The screen of API-02 resolves it by its type (D-184: a timeout is not
+    // sent again).
+    ..registerSingleton<ICommandService<Credentials, Profile>>(
+      chain.wrap(
+        LoginUseCase(auth, sessionStore, profiles, appClock),
+        name: 'Login',
+        retry: NetworkRetryPolicy.connectionOnly,
+      ),
+    )
+    // The account screen of NAV-06 resolves it by its type (API-07). It
+    // sends nothing, so it has no retry policy.
+    ..registerSingleton<ICommandService<(), Profile>>(
+      chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+    )
     ..registerSingleton(
       SettingsCubit(
         getSettings: chain.wrap(

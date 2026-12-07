@@ -19,6 +19,8 @@ import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dar
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_server.dart';
+
 /// The base size of the design system.
 const _base = Size(390, 844);
 
@@ -31,6 +33,10 @@ const _base = Size(390, 844);
 /// does one thing more; and `then…` checks what the screen shows. The driver
 /// finds every part of the screen by its key (`LevelSelectKeys`,
 /// `GamePageKeys`), and the player's levels by their number.
+///
+/// The app is built without `API_BASE_URL`, so it plays offline (D-207),
+/// unless a test says what the server publishes: then the API is a
+/// [FakeServer], so no test opens a connection (LVL-01).
 ///
 /// The app opens on the first `when…`.
 final class LevelSelectScreenDriver {
@@ -46,6 +52,7 @@ final class LevelSelectScreenDriver {
   int _completed = 0;
   bool _readingFails = false;
   final _steps = <Future<void> Function()>[];
+  FakeServer? _server;
 
   late final FakeLevelRepository _levels;
   late final GetIt _getIt;
@@ -67,6 +74,16 @@ final class LevelSelectScreenDriver {
   /// The player completed the first [count] levels.
   LevelSelectScreenDriver givenTheFirstLevelsAreCompleted(int count) {
     _completed = count;
+    return this;
+  }
+
+  /// The server publishes the levels [levels], as the contract writes them,
+  /// since the last download (LVL-01, RN-COM-77).
+  LevelSelectScreenDriver givenTheServerPublishes(
+    List<Map<String, Object?>> levels,
+  ) {
+    _server = FakeServer()
+      ..answersJson(200, {'levels': levels, 'nextCursor': 'c1'});
     return this;
   }
 
@@ -178,6 +195,24 @@ final class LevelSelectScreenDriver {
         _tester.getCenter(find.byKey(LevelSelectKeys.level(level.id))).dy,
     ];
     expect(heights, [...heights]..sort((a, b) => b.compareTo(a)));
+  }
+
+  /// The screen lists the level [id], which the app does not ship, as the
+  /// level [number] in the state [state].
+  void thenTheLevelIsListedAs(
+    String id, {
+    required int number,
+    required HexaLevelBubbleState state,
+  }) {
+    final bubble = _bubble(id);
+    expect(bubble.level, number);
+    expect(bubble.state, state);
+  }
+
+  /// The screen does not list the level [id], which the app does not ship.
+  void thenTheLevelIsNotThere(String id) {
+    expect(find.byKey(LevelSelectKeys.path), findsOneWidget);
+    expect(find.byKey(LevelSelectKeys.level(id)), findsNothing);
   }
 
   /// The levels are not on the display.
@@ -333,6 +368,10 @@ final class LevelSelectScreenDriver {
         databaseExecutor: NativeDatabase.memory(),
         logger: FakeLogger(),
         levels: _levels,
+        baseUrl: _server == null ? '' : 'https://api.test',
+        httpAdapter: _server,
+        // The retries of a failed download wait on a fake clock (D-162).
+        delay: FakeDelay(FakeClock()),
       );
       for (var number = 1; number <= _completed; number++) {
         await _save(number);

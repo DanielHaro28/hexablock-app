@@ -7,7 +7,9 @@ abstract interface class IProfileRepository {
   /// the guest profile).
   Future<Profile> active();
 
-  /// Stores or updates [profile] and sets it as the active profile.
+  /// Stores [profile] and sets it as the active profile. A profile already
+  /// on the device keeps its kind and the date it was created here: only
+  /// its display name changes.
   Future<void> activate(Profile profile);
 
   /// The local guest profile, which always exists (D-05).

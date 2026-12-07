@@ -1,5 +1,7 @@
 import 'package:hexa_application/hexa_application.dart';
 
+import 'display_name.dart';
+
 /// Reads a page of a ranking of the contract
 /// (`docs/contracts/schemas/leaderboard.schema.json`, RN-COM-100 to 107)
 /// into a [LeaderboardPage].
@@ -40,12 +42,6 @@ final class LeaderboardMapper {
     LeaderboardKind.levelByMoves: ({'moves', 'score'}, <String>{}),
     LeaderboardKind.completedLevels: ({'completedLevels'}, {'totalStars'}),
   };
-
-  /// `displayName` of `common.schema.json`: 3 to 20 letters (with accented
-  /// Latin ones), digits, `_`, `-`, `.` and inner spaces (RN-COM-109).
-  static final _displayName = RegExp(
-    r'^[A-Za-z0-9À-ÖØ-öø-ÿ_.-][A-Za-z0-9À-ÖØ-öø-ÿ_. -]{1,18}[A-Za-z0-9À-ÖØ-öø-ÿ_.-]$',
-  );
 
   /// The page of [query] in [json], or `null` if [json] is not a page of
   /// the contract or is the page of another ranking.
@@ -123,7 +119,7 @@ final class LeaderboardMapper {
     final rank = json['rank'];
     final name = json['displayName'];
     if (rank is! int || rank < 1 || name is! String) return null;
-    if (!_displayName.hasMatch(name)) return null;
+    if (!isDisplayName(name)) return null;
     final stars = json['stars'] as int?;
     if (stars != null && (stars < 1 || stars > 3)) return null;
     final timeMs = json['timeMs'] as int?;

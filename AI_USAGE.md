@@ -1956,6 +1956,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
 | Lecciones | (1) La primera versión del puerto guardaba la página bajo su propia `query`, y el Proxy la buscaba con la consulta pedida: si el *mapper* armara la página con otra consulta, la caché nunca la encontraría. Se siguió la firma de D-212, `write(query, page)`, que guarda bajo la consulta pedida. (2) Las primeras APIs de prueba tenían `given…` asíncronos y las pruebas quedaban con `await` anidados. Ahora los `given…` anotan pasos que el `when…` ejecuta en orden, y el doble de la caché recibe sus páginas sin esperar. (3) La prueba de «la página leída hace poco se conserva» se comprobó a mano: falla si `read` no la mueve al final |
 
+### IA-204 · NAV-07: el *mapper* del ranking usa `isDisplayName` (#30) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 06-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Te autorizo, integra los PR en ese orden". El cambio quedó anotado en la revisión de #242 para cuando #235 y #242 estuvieran en `main` |
+| Resultado | Refactor sin cambio de comportamiento. `LeaderboardMapper` tenía su propia copia de la expresión del `displayName` de `common.schema.json` (RN-COM-109); ahora usa `isDisplayName` de `adapters/mappers/display_name.dart`, la misma que usa `HttpAuthGateway`. Así el contrato del nombre público está escrito en un solo lugar. Sin pruebas nuevas: la de «un nombre demasiado largo» de `http_leaderboard_gateway_test` (SEC-MOB-06) y las de `http_auth_gateway_test` ya lo cubren, y pasan igual |
+| Modificaciones del equipo | ⚠️ completar (revisión del PR por un compañero, D-62) |
+| Lecciones | Las dos ramas copiaron la misma expresión porque se escribieron en paralelo. Al llegar las dos a `main` se dejó una sola |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

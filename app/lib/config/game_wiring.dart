@@ -4,6 +4,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import '../adapters/presentation/game/game_cubit.dart';
 import '../adapters/repositories/memory_saved_game_repository.dart';
 import 'game_launcher.dart' show SeedSource;
+import 'sync_after_save.dart';
 
 /// Builds the use case that starts the games of a variant over the
 /// [savedGames] of its presenter (see [GameWiring.cubitFor]).
@@ -35,6 +36,7 @@ final class GameWiring {
     required this.unitOfWork,
     required this.chain,
     required this.newSeed,
+    this.afterSavingProgress = _nothing,
   });
 
   /// Where the records are kept (RN-HL-70, RN-HM-70).
@@ -54,6 +56,12 @@ final class GameWiring {
 
   /// Draws the seed of a new game started from the game screen (RN-COM-45).
   final SeedSource newSeed;
+
+  /// Runs, without being waited for, each time a game saved its progress:
+  /// the app asks for a sync there (RF-72, D-223).
+  final void Function() afterSavingProgress;
+
+  static void _nothing() {}
 
   /// The presenter of a game saved under [key] and started with [options]
   /// by the use case that [startGameFor] builds over the saved games of the
@@ -124,9 +132,12 @@ final class GameWiring {
                 GetProgressUseCase(progress, profiles),
                 name: 'GetProgress',
               ),
-              saveProgress: chain.wrap(
-                SaveProgressUseCase(progress, profiles, clock, unitOfWork),
-                name: 'SaveProgress',
+              saveProgress: SyncAfterSave(
+                chain.wrap(
+                  SaveProgressUseCase(progress, profiles, clock, unitOfWork),
+                  name: 'SaveProgress',
+                ),
+                afterSavingProgress,
               ),
             )
           : null,

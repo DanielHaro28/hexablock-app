@@ -71,7 +71,8 @@ final class HttpLevelGateway implements ILevelGateway {
               levels.length <= LevelPage.maxLevels &&
               _isCursor(next) =>
         _page(levels, next),
-      _ => throw const NetworkException(),
+      // The answer came from the server, so it is a `timeout` (D-211).
+      _ => throw const NetworkException(timeout: true),
     };
   }
 

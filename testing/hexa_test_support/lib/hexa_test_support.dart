@@ -10,7 +10,9 @@
 /// `UnitOfWorkTestApi` for a unit whose work returns an `Either`,
 /// `UndoTestApi` for undo and redo, `TimerTestApi` for the active time,
 /// `SessionTestApi` for a game session and what it saves,
-/// `SettingsTestApi` for reading and changing the settings and
+/// `SettingsTestApi` for reading and changing the settings,
+/// `LeaderboardTestApi` for reading a ranking, `LeaderboardCacheTestApi`
+/// for reading one with and without a connection, and
 /// `AspectsTestApi` for a use case wrapped with its aspects. They are, with
 /// each package's `test/support/`, where a test builds a use case, a
 /// `GameCubit` or a `GameEngine`; the doubles that start a game
@@ -21,7 +23,9 @@
 ///
 /// In-memory repositories (`FakeSavedGameRepository`,
 /// `FakeProgressRepository`, `FakeProfileRepository`,
-/// `FakeLevelRepository`), a server of levels (`FakeLevelGateway`) and
+/// `FakeLevelRepository`), a server of levels (`FakeLevelGateway`), the
+/// rankings of the API and their last pages (`FakeLeaderboardGateway`,
+/// `FakeLeaderboardCache`),
 /// a level validator (`FakeLevelValidator`), a unit of work (`FakeUnitOfWork`), a session
 /// store (`InMemorySessionStore`), a settings repository
 /// (`InMemorySettingsRepository`), `.right` to read a service that
@@ -37,27 +41,37 @@
 /// Only ever a `dev_dependency`.
 library;
 
+export 'src/api/account_test_api.dart';
 export 'src/api/aspects_test_api.dart';
 export 'src/api/game_engine_test_api.dart';
 export 'src/api/game_use_cases_test_api.dart';
 export 'src/api/guest_mode_test_api.dart';
+export 'src/api/leaderboard_cache_test_api.dart';
+export 'src/api/leaderboard_test_api.dart';
 export 'src/api/level_download_test_api.dart';
 export 'src/api/levels_test_api.dart';
 export 'src/api/progress_test_api.dart';
 export 'src/api/session_test_api.dart';
 export 'src/api/settings_test_api.dart';
+export 'src/api/sync_test_api.dart';
 export 'src/api/timer_test_api.dart';
 export 'src/api/undo_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';
 export 'src/application/either_values.dart';
+export 'src/application/fake_auth_gateway.dart';
+export 'src/application/fake_connectivity.dart';
 export 'src/application/fake_delay.dart';
+export 'src/application/fake_leaderboard_cache.dart';
+export 'src/application/fake_leaderboard_gateway.dart';
 export 'src/application/fake_level_gateway.dart';
 export 'src/application/fake_level_repository.dart';
 export 'src/application/fake_logger.dart';
 export 'src/application/fake_metrics.dart';
 export 'src/application/fake_profile_repository.dart';
+export 'src/application/fake_progress_gateway.dart';
 export 'src/application/fake_progress_repository.dart';
 export 'src/application/fake_saved_game_repository.dart';
+export 'src/application/fake_sync_outbox.dart';
 export 'src/application/fake_unit_of_work.dart';
 export 'src/application/in_memory_session_store.dart';
 export 'src/application/in_memory_settings_repository.dart';
@@ -73,10 +87,13 @@ export 'src/engine/fake_variant_family.dart';
 export 'src/engine/stub_piece_source.dart';
 export 'src/engine/topology_contract.dart';
 export 'src/engine/variant_family_contract.dart';
+export 'src/mothers/account_mother.dart';
 export 'src/mothers/board_mother.dart';
+export 'src/mothers/leaderboard_mother.dart';
 export 'src/mothers/level_mother.dart';
 export 'src/mothers/profile_mother.dart';
 export 'src/mothers/progress_mother.dart';
+export 'src/mothers/session_mother.dart';
 export 'src/mothers/settings_mother.dart';
 export 'src/mothers/shape_mother.dart';
 export 'src/mothers/snapshot_mother.dart';

@@ -11,7 +11,7 @@ La guía es `docs/EXTENSIBILITY.md` §2; síguela paso a paso y en orden. Sus ru
 
 ## 0. Antes de escribir
 
-- **Reglas primero.** Si no existe `docs/requirements/02-RN-<VARIANTE>.md`, redáctalo con el usuario: las reglas de juego las decide el equipo, no las inventes (CLAUDE.md, regla 5). De ellas sale qué archivos opcionales hacen falta: si hay azar (fuente de piezas, `IRandomSeeded`), si es por niveles (`ILevelBased`, constructor de niveles) y, si es por niveles, su regla del mejor intento como lista de criterios en orden (`CriteriaProgressModel`, D-219): compárala con las que ya declaran las otras variantes (`sortBestAttempt`) y reutiliza la que coincida.
+- **Reglas primero.** Si no existe `docs/requirements/02-RN-<VARIANTE>.md`, redáctalo con el usuario: las reglas de juego las decide el equipo, no las inventes (CLAUDE.md, regla 5). De ellas sale qué archivos opcionales hacen falta: si hay azar (fuente de piezas, `IRandomSeeded`), si es por niveles (`ILevelBased`, constructor de niveles) y, si es por niveles, su regla del mejor intento como lista de criterios en orden (`CriteriaProgressModel`, D-230): compárala con las que ya declaran las otras variantes (`sortBestAttempt`) y reutiliza la que coincida.
 - **Ramas.** `feat/<variante>` desde `main` actualizado. Si llegas al paso 6, la misma rama en `../hexablock-api` (`/paired-change`).
 - Resume el plan al usuario (archivos por capa, qué opcionales lleva y por qué) y espera el "ok".
 

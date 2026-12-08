@@ -1,7 +1,7 @@
 import 'progress_model.dart';
 
 /// One criterion of the best attempt: a value of the attempt and whether
-/// fewer or more of it is better (D-219).
+/// fewer or more of it is better (D-230).
 ///
 /// `TAttempt` has no constraint, like in [IProgressModel]: each variant
 /// says which values of its attempt count.
@@ -29,7 +29,7 @@ final class Criterion<TAttempt> {
 
 /// The progress model of a variant played by levels, built from its
 /// [criteria] in order: the first one that is not a tie decides (D-99,
-/// D-219).
+/// D-230).
 ///
 /// It is one class for every variant: each variant only declares its
 /// criteria, which are its rule of the best attempt (for example, fewer

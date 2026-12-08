@@ -46,6 +46,14 @@ final class SettingsTestApi {
             .right,
   );
 
+  /// The player turns the sound effects [on] or off.
+  Future<void> whenTheSoundEffectsAreTurned({required bool on}) =>
+      _change(SoundEffectsChange(on: on));
+
+  /// The player turns the music [on] or off.
+  Future<void> whenTheMusicIsTurned({required bool on}) =>
+      _change(MusicChange(on: on));
+
   /// The app shows its texts in [language].
   void thenTheAppIsIn(AppLanguage language) {
     _expectNoError();
@@ -68,6 +76,9 @@ final class SettingsTestApi {
   void thenTheStorageErrorComesThrough() {
     expect(_error, isA<PersistenceException>());
   }
+
+  Future<void> _change(SettingsChange change) =>
+      _run(() => UpdateSettingsUseCase(_repository).execute(change).right);
 
   Future<void> _run(Future<Settings> Function() action) async {
     try {

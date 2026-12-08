@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'adapters/presentation/settings/settings_cubit.dart';
 import 'adapters/presentation/sync/sync_cubit.dart';
 import 'config/dependencies.dart';
+import 'frameworks/audio/audio_facade.dart';
 import 'frameworks/platform/error_handlers.dart';
 import 'frameworks/platform/platform_logger.dart';
 import 'frameworks/ui/hexablock_app.dart';
@@ -30,6 +31,15 @@ Future<void> main() async {
   // The language the player chose, before the first frame (RN-COM-110).
   final settings = getIt<SettingsCubit>();
   await settings.load();
+  final audio = getIt<AudioFacade>();
+  // Not awaited: the first screen does not wait for the sounds.
+  unawaited(audio.preload(effectsOf(getIt)));
   unawaited(getIt<SyncCubit>().start());
-  runApp(HexaBlockApp(settings: settings, home: getIt<AppNavigator>().home));
+  runApp(
+    HexaBlockApp(
+      settings: settings,
+      audio: audio,
+      home: getIt<AppNavigator>().home,
+    ),
+  );
 }

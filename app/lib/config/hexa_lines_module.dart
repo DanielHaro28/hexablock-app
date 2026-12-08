@@ -4,7 +4,11 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../adapters/codecs/cell_json.dart';
+import '../adapters/codecs/lines_state_codec.dart';
 import '../adapters/mappers/lines_config_mapper.dart';
+import '../frameworks/audio/event_sounds.dart';
+import '../frameworks/ui/hexa_lines/lines_event_sounds.dart';
 import '../frameworks/ui/hexa_lines/lines_game_screen.dart';
 import 'game_wiring.dart';
 import 'topology_entry.dart';
@@ -31,6 +35,9 @@ final class HexaLinesModule implements VariantModule {
   String get gameId => id;
 
   @override
+  EventSounds get sounds => const LinesEventSounds();
+
+  @override
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
     final config = const LinesConfigMapper().fromJson(
       _config,
@@ -51,9 +58,12 @@ final class HexaLinesModule implements VariantModule {
             ),
             key,
             options,
+            codec: LinesStateCodec<C>(
+              CellJson(entry.topology, entry.coordOf, entry.cellOf),
+            ),
             keepsRecord: true,
           )..start(),
-      child: LinesGameScreen<C>(layout: entry.layout),
+      child: LinesGameScreen<C>(layout: entry.layout, sounds: sounds),
     );
   }
 }

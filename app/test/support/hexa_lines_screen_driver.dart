@@ -23,6 +23,7 @@ import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -361,6 +362,22 @@ final class HexaLinesScreenDriver {
         FakeLogger(),
         name: 'test',
       ),
+      pauseGameFor: (session) => ExceptionAspect(
+        PauseGameUseCase(session, saved, _key),
+        FakeLogger(),
+        name: 'test',
+      ),
+      resumeGameFor: (session) => ExceptionAspect(
+        ResumeGameUseCase(session),
+        FakeLogger(),
+        name: 'test',
+      ),
+      leaveGame: ExceptionAspect(
+        LeaveGameUseCase(saved, _key),
+        FakeLogger(),
+        name: 'test',
+      ),
+      restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
       record: RecordUseCases(
         game: _key.game,
         getProgress: ExceptionAspect(
@@ -387,7 +404,10 @@ final class HexaLinesScreenDriver {
       HexaBlockApp(
         home: BlocProvider.value(
           value: cubit,
-          child: const LinesGameScreen<HexCoord>(layout: _layout),
+          child: const LinesGameScreen<HexCoord>(
+            layout: _layout,
+            sounds: LinesEventSounds(),
+          ),
         ),
       ),
     );

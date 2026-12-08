@@ -2,7 +2,7 @@
 
 > Exigido por el enunciado §3.1 y §4.3. Explica, paso a paso, **qué archivos se crean**, **qué líneas de registro y de configuración cambian** y **qué no se toca** para agregar una 5ª variante, otra figura de celda o un cambio de regla pequeño. La regla de oro: **el motor (`packages/hexa_engine`) y los casos de uso (`packages/hexa_application`) no se modifican nunca**.
 >
-> Las rutas son las del código real, con Hexa Lines como modelo: donde esta guía dice `hexa_fill`, mira el archivo equivalente de `hexa_lines`. Unas pocas piezas ya están decididas pero llegan con su historia, y la guía lo dice en cada caso: `EventSounds` (NAV-02) y el *codec* de la partida guardada (NAV-04).
+> Las rutas son las del código real, con Hexa Lines como modelo: donde esta guía dice `hexa_fill`, mira el archivo equivalente de `hexa_lines`. Una pieza ya está decidida pero llega con su historia, y la guía lo dice: el *codec* de la partida guardada (NAV-04).
 >
 > **Última actualización:** 2026-12-03 (revisión de TEC-02: comprobación de variantes en las partes genéricas de la app, `VALIDATED` en `levelcheck.py` y piezas ya integradas en `main`) · 2026-11-30 (D-176: la prueba del contrato de la fábrica pide la fábrica a la Testing API, como la de Hexa Lines) · 2026-11-29 (D-176: las pruebas y el Mother de una figura nueva, subtarea 8/10 de #174) · 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
 
@@ -56,7 +56,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | `hexa_fill_rules.dart` | `HexaFillRules<C> extends GameRules<C, FillColor, FillMove<C>, FillState<C>>`: `rejectionOf`, `apply`, `validMoves` y, si hacen falta, `resolve`, `afterResolve` y `evaluate`. Nunca `playTurn` (D-36) | `GameRules` (Strategy + Template Method) |
 | `fill_scoring.dart` | `FillScoring<C> implements IScoringPolicy<FillState<C>, FillEvent<C>>`, con los valores leídos de configuración (RNF-11, D-139) | `IScoringPolicy` (D-98) |
 | `fill_piece_source.dart` (si hay azar) | `FillPieceSource implements IPieceSource<FillPiece>`: recibe el generador del estado y devuelve la pieza y el generador siguiente (D-97) | `IPieceSource` |
-| `fill_best_attempt.dart` (si es por niveles) | `fillBestAttempt<TAttempt>(…)`: su regla del mejor intento como una lista de criterios en orden, `CriteriaProgressModel([Criterion.more(…), Criterion.fewer(…)])`, genérica en el intento como `sortBestAttempt` (D-219). Si su lista es la de otra variante, reutiliza esa función. Una regla que no sea una lista de valores numéricos implementa `IProgressModel` directamente. Una variante con récord no lo necesita (D-143) | `IProgressModel` (D-99, D-219) |
+| `fill_best_attempt.dart` (si es por niveles) | `fillBestAttempt<TAttempt>(…)`: su regla del mejor intento como una lista de criterios en orden, `CriteriaProgressModel([Criterion.more(…), Criterion.fewer(…)])`, genérica en el intento como `sortBestAttempt` (D-230). Si su lista es la de otra variante, reutiliza esa función. Una regla que no sea una lista de valores numéricos implementa `IProgressModel` directamente. Una variante con récord no lo necesita (D-143) | `IProgressModel` (D-99, D-230) |
 | `fill_level.dart` y `fill_level_builder.dart` (si es por niveles) | El nivel del dominio y su Builder, que lo arma y valida | Builder |
 | `hexa_fill_factory.dart` | `HexaFillFactory<C> implements VariantFamily<C, FillColor, FillMove<C>, FillState<C>>`: reglas, puntuación, fuente de piezas, estado inicial (D-93) y `GameSession` nueva o continuada (`GameEngine.paused`, D-111, D-116), con **solo** las capacidades que tenga (D-33). Si es por niveles, recibe el catálogo de niveles de la figura y busca el nivel por `options.levelId` (D-125) | `VariantFamily` (Abstract Factory) |
 
@@ -82,7 +82,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 |---|---|
 | `app/lib/adapters/mappers/fill_config_mapper.dart` | Lee `hexa-fill.json` con el `CoordOf` de la figura (`coord_of.dart`), como `lines_config_mapper.dart` (D-132) |
 | `app/lib/adapters/mappers/fill_level_mapper.dart` (si es por niveles) | Lee cada nivel en `FillLevel<C>` para el catálogo de la fábrica (D-125) |
-| El *codec* de su estado | `IGameStateCodec<FillState<C>>`, para la partida guardada (D-37); llega con NAV-04 para todas las variantes (D-156) |
+| El *codec* de su estado | `IGameStateCodec<FillState<C>>`, en `app/lib/adapters/codecs/`, para la partida guardada (D-37, D-156). Escribe las celdas con `CellJson` (D-219), como `lines_state_codec.dart`, y tiene su prueba de ida y vuelta (ARQ-04 §8). El módulo la pasa a `GameWiring.cubitFor` |
 
 | Modificar (si es por niveles) | Qué cambia |
 |---|---|
@@ -93,9 +93,9 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | Crear | Qué implementa |
 |---|---|
 | `app/lib/frameworks/ui/hexa_fill/` | Su pantalla y su *painter* de celda, como `lines_game_screen.dart` y `lines_cell_painter.dart`: cómo se dibuja una `FillColor` en una celda de **cualquier** figura (el *layout* lo pone la topología) |
-| `app/lib/frameworks/ui/hexa_fill/fill_event_sounds.dart` | `FillEventSounds implements EventSounds`: qué sonido toca cada `FillEvent`; los del motor los cubre `CommonEventSounds` (D-166; `EventSounds` llega con NAV-02) |
+| `app/lib/frameworks/ui/hexa_fill/fill_event_sounds.dart` | `FillEventSounds implements EventSounds`: qué sonido toca cada `FillEvent`; los del motor los cubre `CommonEventSounds` (D-166; el contrato está en `frameworks/audio/event_sounds.dart`) |
 | `app/lib/config/fill_level_validator.dart` (si es por niveles) | `FillLevelValidator implements ILevelValidator`: arma cada nivel descargado con su *mapper* y su builder sobre la topología del juego (visitando su `TopologyEntry`) y devuelve `false`, sin lanzar, si no se puede, como `sort_level_validator.dart` (RN-COM-71, 76, D-200, D-205) |
-| `app/lib/config/hexa_fill_module.dart` | `HexaFillModule implements VariantModule`: su `gameId`, sus `sounds` y `open<C>()`, que crea `HexaFillFactory<C>` y pide su `GameCubit` a `GameWiring.cubitFor` (ARQ-02 §3.1), como `hexa_lines_module.dart`. El módulo solo da lo suyo: el caso de uso de inicio, como función de la partida guardada (`(savedGames) => StartGameUseCase(family, savedGames, key)`), y si su pantalla muestra récord (`keepsRecord`). `GameWiring` arma una sola vez para todas las variantes la partida guardada, los demás casos de uso envueltos por `AspectChain` y el récord, así que la variante no los copia. Si es por niveles, su inicio es `LevelCatalogStartGame` con una función que arma la fábrica con el catálogo de los niveles leídos (D-188), y pasa `levelResultOf`, el `LevelCompletedResult` de su victoria con su `fillBestAttempt<LevelAttempt>`, para que el nivel ganado quede completado y desbloquee el siguiente (RN-COM-73, D-195, D-219), como `hexa_sort_module.dart` |
+| `app/lib/config/hexa_fill_module.dart` | `HexaFillModule implements VariantModule`: su `gameId`, sus `sounds` y `open<C>()`, que crea `HexaFillFactory<C>` y pide su `GameCubit` a `GameWiring.cubitFor` (ARQ-02 §3.1), como `hexa_lines_module.dart`. El módulo solo da lo suyo: el caso de uso de inicio, como función de la partida guardada (`(savedGames) => StartGameUseCase(family, savedGames, key)`), y si su pantalla muestra récord (`keepsRecord`). `GameWiring` arma una sola vez para todas las variantes la partida guardada, los demás casos de uso envueltos por `AspectChain` y el récord, así que la variante no los copia. Si es por niveles, su inicio es `LevelCatalogStartGame` con una función que arma la fábrica con el catálogo de los niveles leídos (D-188), y pasa `levelResultOf`, el `LevelCompletedResult` de su victoria con su `fillBestAttempt<LevelAttempt>`, para que el nivel ganado quede completado y desbloquee el siguiente (RN-COM-73, D-195, D-230), como `hexa_sort_module.dart` |
 
 | Modificar | Cambio |
 |---|---|
@@ -182,7 +182,7 @@ En ningún caso se modifica `GameEngine`, `Board` ni un caso de uso.
 | Modificar | Cambio |
 |---|---|
 | `packages/hexa_topologies/lib/hexa_topologies.dart` | Los `export` de la figura |
-| `app/lib/config/dependencies.dart` | Una línea en el registro: `..add(const TopologyEntry(XTopology(), XLayout(), _xCoord))`, con el `CoordOf` que lee una celda `[…]` de la configuración. El *Visitor* (D-29) recupera el tipo `XCoord`, sin `switch` |
+| `app/lib/config/dependencies.dart` | Una línea en el registro: `..add(const TopologyEntry(XTopology(), XLayout(), _xCoord, _xCell))`, con el `CoordOf` que lee una celda `[…]` de la configuración y el `CellOf` que la escribe igual (D-219). El *Visitor* (D-29) recupera el tipo `XCoord`, sin `switch` |
 | `tool/check_architecture.dart` | Los nombres de la figura (`XCoord`, `XTopology`) en `_shapeIds`, para que el motor no pueda nombrarlos (RNF-04) |
 
 Ninguna variante cambia: sus reglas usan las operaciones de `GridTopology`, así que funcionan con la figura nueva.

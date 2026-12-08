@@ -4,7 +4,11 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../adapters/codecs/cell_json.dart';
+import '../adapters/codecs/merge_state_codec.dart';
 import '../adapters/mappers/merge_config_mapper.dart';
+import '../frameworks/audio/event_sounds.dart';
+import '../frameworks/ui/hexa_merge/merge_event_sounds.dart';
 import '../frameworks/ui/hexa_merge/merge_game_screen.dart';
 import 'game_wiring.dart';
 import 'topology_entry.dart';
@@ -32,6 +36,9 @@ final class HexaMergeModule implements VariantModule {
   String get gameId => id;
 
   @override
+  EventSounds get sounds => const MergeEventSounds();
+
+  @override
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
     final config = const MergeConfigMapper().fromJson(
       _config,
@@ -50,11 +57,14 @@ final class HexaMergeModule implements VariantModule {
         ),
         key,
         options,
+        codec: MergeStateCodec<C>(
+          CellJson(entry.topology, entry.coordOf, entry.cellOf),
+        ),
         keepsRecord: true,
         // Keep playing or a new game after the victory (RN-HM-51).
         offersNewGame: true,
       )..start(),
-      child: MergeGameScreen<C>(layout: entry.layout),
+      child: MergeGameScreen<C>(layout: entry.layout, sounds: sounds),
     );
   }
 }

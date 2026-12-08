@@ -1769,6 +1769,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 eligió la opción A del plazo de D-203 y de D-208 (04-12). @DanielHaro28 revisó las pruebas escritas por la IA y las aprobó sin cambios (D-59, registrado el 04-12) |
 | Lecciones | (1) La primera prueba de «no volver a leer» pasaba también sin el arreglo, porque el último estado del *stream* llega después del `await`; se vio al correrla contra el código anterior y ahora espera ese estado. (2) El 400 del cursor se ve en el código de `hexablock-api` (`ListLevelsUseCase`), no en el contrato, que lista el 400 pero no dice que un cursor que cumple el patrón puede rechazarse: conviene leer la API, no solo `openapi.yaml`, al escribir un *gateway*. (3) `security-reviewer` y `architecture-reviewer` vieron que unir las cargas y saltar la relectura dejaba viejo el progreso al volver de una partida durante la descarga; ahora la carga unida relee. También pidieron exigir `errors` en el 400, Mothers en vez de JSON en las Testing API y las pruebas del segundo rechazo del cursor y de la URL base con `/` final |
 
+### IA-178 · API-01: `RegisterUseCase`, `IAuthGateway` y `HttpAuthGateway` (#58) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 04-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "sigue con los casos de uso de la API" |
+| Resultado | PR apilado sobre la base de red (#233), con `Refs #58`: la pantalla de registro y su presentador siguen con @dicpc (D-78). En la capa 2: `NewAccount` (su `toString` no muestra el correo ni la contraseña), `SignedIn`, `PasswordRule` (15 a 128 caracteres contados como la API, D-52), el puerto `IAuthGateway` y `RegisterUseCase`, que comprueba la contraseña antes de enviar, activa el perfil de la cuenta y guarda la sesión. En la capa 3: `HttpAuthGateway` (`POST /v1/auth/register` con `ApiClient.postJson`; la sesión vence `expiresIn` segundos después de `IClock.now()` y la cuenta es el `sub` del JWT, como dice ARQ-04 §2, sin verificar la firma). El *composition root* registra el *gateway* y el caso de uso con `NetworkRetryPolicy.connectionOnly` (D-184). Pruebas: `AccountTestApi`, `FakeAuthGateway` y `AccountMother` en `hexa_test_support`; `AuthGatewayTestApi` (sobre `DioApiClient` y el `FakeServer` de LVL-01) y `AuthResponseMother` en la app. ARQ-03 §3 y §4, trazabilidad de RF-70 y ESTRATEGIA §5.1 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) ARQ-03 decía `Credentials` para registrarse y para iniciar sesión, pero el registro lleva el nombre visible: se separó en `NewAccount`, y `Credentials` queda para API-02. (2) El contrato no devuelve el id de la cuenta y ARQ-04 dice que el perfil es el `sub` del JWT; D-174 solo prohíbe que la capa 2 lea el token, así que lo lee el *gateway*. (3) Los dos números siguientes ya los habían tomado #223 y #224, que no están en `main`: antes de numerar se revisan también los PR abiertos, no solo `main`. (4) Al quedar una sola base de red (D-211), el *gateway* pasó de dio y `callApi` a `ApiClient.postJson`, y una respuesta que no cumple el contrato dejó de ser una `FormatException` (que terminaba en `UnexpectedFailure`) para ser una `NetworkException(timeout: true)`, como dice ARQ-03 §2: la cuenta pudo crearse y el jugador ve «sin conexión», no un error genérico |
+
+### IA-179 · La base de red de la app: cliente HTTP, traductor de errores y sesión segura (#231, T-16) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 03-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Quiero continuar donde nos quedamos con respecto a todo este proyecto de desarrollo, el desarrollo de lo de las APIs, etcétera. Dime qué falta con respecto a las APIs y ya estaba todo listo. Y ya mis compañeros revisaron algunas cosas y me mandaron unos PRs a revisar, a arreglar, para luego mergearlos. Entonces vamos a mergear lo que falta, vamos a arreglar lo que falta y terminar lo que falta. También hay que tratar todo el tema de las conexiones de las APIs. ¿A qué me refiero yo con eso? Es decir, cómo se conecta la API en general con las pantallas y todo el funcionamiento, cómo se guardan las cosas, etcétera, sabes, como que ese otro apartado de APIs para que todo funcione correctamente, obviamente respetando la arquitectura Clean Code y todas las reglas que tenemos en el repo, que es importante que siempre tomes en cuenta, sin dejar deuda técnica en nada de eso, ok. Entonces dame eso." Y, a la pregunta de qué parte tomar: "Base + casos de uso (Recomendado)" |
+| Resultado | Issue #231 (T-16), creado para esta base, y aviso en #58, #59, #29, #30, #11, #10, #61, #62 y #63 de qué parte toma cada uno. `dio` 5.11 y `flutter_secure_storage` 11.2 (y `flutter_secure_storage_platform_interface` para las pruebas), verificados en pub.dev (SEC-AGT-04). `SecureSessionStore` (capa 4) implementa `ISessionStore` según D-174. `createApiClient` y `SessionInterceptor` (capa 4) usan la URL de `API_BASE_URL` (SEC-MOB-02), ponen el token y lo borran ante el 401 de un token rechazado (SEC-MOB-04). `callApi` y `appExceptionOf` (capa 3) siguen la tabla de ARQ-03 §2: 400 con `errors`, 401, 409, 429 con `Retry-After` (D-183), sin red y tiempos agotados (D-184). El *composition root* registra la sesión y el cliente, y le da la sesión a `AspectChain`. D-211 y D-210 se abrieron y, con la autorización del usuario, se cerraron con la recomendación: 500 y 503 como sin red, y el login fallido como error del formulario. A pedido del usuario («que los errores que se muestren no muestren errores genéricos [...] sino un mensaje de error coherente y que lo diga la aplicación»), `failureText` da la frase de la app para cada `AppFailure`, en los dos idiomas. Pruebas con `SessionStoreTestApi` y `ApiTestApi`, `SessionMother` y `ProblemJsonMother` (sobre los ejemplos del contrato) **04-12, una sola base:** #228 (LVL-01 3/4) había hecho su propio cliente (`ApiClient` y `DioApiClient`, D-203) antes que este PR. Con la autorización del usuario («sigue con lo recomendado»), este PR pasa a ir sobre #229 y deja el de D-203: se borran `createApiClient`, `SessionInterceptor` y `callApi`, y `DioApiClient` suma `postJson`, la sesión (token y olvido ante un 401), D-210 y la precisión del `timeout` (D-211, reescrita). `HttpLevelGateway` marca con `timeout` una página que no cumple el contrato. Las pruebas de red son ahora las de `ApiClientTestApi` de #228, con 9 casos nuevos |
+| Modificaciones del equipo | El usuario aceptó las recomendaciones de D-210 (B) y D-211 (A) y pidió que ningún error se muestre como uno de la plataforma o del navegador, sino con un texto de la app: de ahí `failureText`. La decisión y esta entrada se renumeraron a D-211 e IA-179: #232 había tomado D-209 e IA-174, y #229 integró antes en `main` su propia IA-175. El usuario (DavidCR20) revisó las pruebas escritas por Claude y las aprobó sin cambios el 04-12 (D-59). El 04-12 el usuario aceptó la recomendación de quedarse con la base de D-203 y pasarle lo de esta (D-211 reescrita), y el 05-12 revisó y aprobó sin cambios las pruebas de red nuevas de `dio_api_client_test` (API-01, SEC-MOB-01, SEC-MOB-04, D-210 y los dos casos nuevos de D-184) y las de @DanielHaro28 que pasaron a esperar `timeout` (D-59) |
+| Lecciones | (1) El contrato responde un login fallido con 401 `invalid-credentials`, y la tabla de ARQ-03 §2 llevaba todo 401 a «tu sesión expiró». No se eligió en silencio: se propuso D-210 y el usuario la cerró. (2) ARQ-03 tampoco decía qué hacer con 403, 404, 413, 5xx ni con un 400 sin `errors`: con D-211, el servidor caído se trata como sin red y lo demás como un error de programación. (3) Un tiempo agotado al **conectar** no llegó al servidor, así que no lleva `timeout: true`; así `Register` y `Login` lo pueden reintentar sin romper D-184 (3) Al empezar API-01 se releyó el aviso de T-09 en #58: todo error después de enviar la petición debe ser `timeout: true`, o `Register` reintentaría un registro que llegó. Un 500 o 503, la conexión que el servidor cierra antes de responder (el `connectionError` de dio con un `HttpException`) y la que se corta mientras se lee la respuesta (un `unknown` con un `IOException`) eran un error de red sin `timeout` o quedaban sin traducir; ahora son `timeout: true`, con sus pruebas. Conviene releer los avisos de los Issues que dependen de una base antes de darla por terminada (4) Dos PR hicieron el mismo cliente HTTP en paralelo porque el aviso de qué tomaba cada uno llegó después de que #228 ya estaba abierto: antes de crear una base compartida conviene buscar en los PR abiertos (`gh pr list`, `gh pr diff --name-only`) si otro ya la empezó |
+
 ### IA-180 · Esfuerzo medio en los subagentes revisores — solo app
 
 | Campo | Contenido |
@@ -1823,6 +1845,138 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | PR #216: `main` (con #207 a #209, LVL-01 y NAV-03) unido a la rama, con conflictos resueltos en `GamePage`, los ARB, `LevelJsonMother`, `DECISIONES.md`, `PENDIENTES.md`, `05-TRAZABILIDAD.md` y este archivo. **Precisión de D-194 aplicada:** `GamePage` tiene un solo aviso de victoria, el `_VictoryNotice` de #209, que espera a que termine la animación como el de derrota; su título lo da el parámetro opcional `victoryTitleOf(texts, state)` y sin él dice «¡Ganaste!». Sort pasa `levelClearedTitle`. Se quitó `GamePageKeys.levelCleared`: el driver de Sort busca el aviso de victoria y su título. El botón de deshacer sigue oculto con el aviso de victoria en pantalla (RN-HM-83). D-194 dice que la precisión quedó aplicada y que DavidCR20 la aceptó en #209 |
 | Modificaciones del equipo | DanielHaro28 revisó la resolución el 05-12 y no pidió cambios. A pedido de `architecture-reviewer`, Claude cambió el parámetro sin uso de Sort por `_`, arregló el salto de línea de un comentario y anotó en D-194 que el botón de deshacer se oculta con el aviso de victoria. Después, por la revisión de DavidCR20 del 04-12, Claude agregó `thenTheBoardIgnoresTaps` a la prueba de tocar después de ganar (falla si se quita `!phase.acceptsMoves` de `GamePage`, comprobado) y corrigió las lecciones de IA-156. DanielHaro28 revisó esa prueba (D-59) y decidió integrar el PR sin esperar la nueva revisión de DavidCR20, con el CI en verde |
 | Lecciones | Un aviso que solo existía en una rama apilada y otro en un PR de otra persona terminaron siendo uno: acordar la pieza común antes de que las dos ramas lleguen a `main` dejó el conflicto en una sola función |
+
+### IA-184 · API-02: `LoginUseCase` y el inicio de sesión de `HttpAuthGateway` (#59) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | PR apilado sobre el de registro (#235), con `Refs #59`: la pantalla de inicio de sesión y su presentador siguen con @dicpc (D-78). En la capa 2: `Credentials` (su `toString` no muestra el correo ni la contraseña), `IAuthGateway.login` y `LoginUseCase`, que activa el perfil de la cuenta y guarda la sesión; si el perfil ya estaba en el dispositivo, conserva su fecha y toma el nombre visible de la API. `IProfileRepository.activate` deja escrito lo que ya hacía Drift (un perfil guardado conserva su tipo y su fecha), y `FakeProfileRepository` hace lo mismo. En la capa 3: `HttpAuthGateway.login` (`POST /v1/auth/login` con `ApiClient.postJson`). El *composition root* registra `ICommandService<Credentials, Profile>` con `NetworkRetryPolicy.connectionOnly` (D-184). Pruebas: 9 del caso de uso con `AccountTestApi`, 2 de `Credentials` y `NewAccount` (SEC-WEB-06) y 8 del *gateway* con `AuthGatewayTestApi` (D-210, D-183 y D-184 incluidos; la cifra de 11 y 6 que decía antes estaba mal, la corrigió la revisión de @DanielHaro28). ARQ-03 §3 y §4, trazabilidad de RF-71 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) El doble de perfiles reemplazaba el perfil entero al activarlo, y Drift conserva su fecha: una prueba de «un perfil que ya estaba» habría pasado con el doble y no con el dispositivo. Se ajustó el doble al contrato y se escribió el contrato en el puerto. (2) El inicio de sesión no comprueba la contraseña antes de enviar, a diferencia del registro: la API responde igual a un correo desconocido y a una contraseña equivocada (SEC-API-02), y un aviso local de «contraseña corta» sería un mensaje distinto del único que pide D-210 |
+
+### IA-185 · API-07: `LogoutUseCase` (#11) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal, el mismo de IA-184: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | PR apilado sobre el de inicio de sesión (#240), con `Refs #11`: el botón de la pantalla de cuenta va con NAV-06 (@dicpc). `LogoutUseCase` (capa 2) olvida la sesión y después activa el perfil invitado (RN-COM-89, D-06); el de la cuenta queda en el dispositivo. No llama a la API, que no guarda sesiones. `InMemorySessionStore` puede fallar como el almacenamiento seguro. El *composition root* registra `ICommandService<(), Profile>`. Pruebas: 7 con `AccountTestApi`. ARQ-03 §3 y trazabilidad de RF-71 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El orden importa por seguridad: si se activara primero al invitado y después fallara olvidar la sesión, el dispositivo mostraría al invitado con el token de la cuenta guardado (SEC-MOB-04). Olvidando primero la sesión, un fallo no cambia nada |
+
+### IA-186 · NAV-07: `GetLeaderboardUseCase` y `HttpLeaderboardGateway` (#30) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | PR apilado sobre la base de red (#233), con `Refs #30`: `LeaderboardCubit` y la pantalla siguen con @dicpc (D-78). En la capa 2: `LeaderboardQuery`, `LeaderboardEntry`, `LeaderboardPage`, `LeaderboardKind`, el puerto `ILeaderboardGateway` y `GetLeaderboardUseCase`. En la capa 3: `HttpLeaderboardGateway` (`GET /v1/leaderboard/{gameId}` con `ApiClient.getJson`) y `LeaderboardMapper`, que comprueba el esquema y que la página sea la pedida. El *composition root* lo registra con `NetworkRetryPolicy`. D-212 queda abierta en PENDIENTES (el ranking sin conexión), con la opción A recomendada. Pruebas: 8 de la capa 2 (`LeaderboardTestApi`, `LeaderboardMother` y `LeaderboardQuery` directo) y 13 del *gateway* (`LeaderboardGatewayTestApi`, `LeaderboardJsonMother` sobre los ejemplos E-COM-3). ARQ-03 §4 y §5, trazabilidad de RF-74, ESTRATEGIA §5.1 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-212) |
+| Lecciones | (1) La historia y la arquitectura no decían lo mismo del ranking sin conexión (un criterio de la historia contra una caché *Could* en ARQ-03): no se eligió en silencio, se abrió D-212 y se hizo lo que no depende de ella. (2) El ejemplo de Fit del contrato trae `me`; la primera prueba lo comparaba como si no viniera y falló: los ejemplos del contrato se leen enteros antes de escribir lo que se espera |
+
+### IA-187 · API-03 (1/3): `SyncProgressUseCase` y sus puertos (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Primer PR apilado de API-03 sobre la base de red (#233), con `Refs #10`. En la capa 2: `ResultKey`, `PendingProgress`, `GameProgress` y `SyncReport`; los puertos `ISyncOutbox` (`pending`, `markSent`) e `IProgressGateway` (`push`), y `SyncProgressUseCase`, que manda una petición por `gameId` con solo lo pendiente y guarda lo consolidado. En `hexa_test_support`: `FakeSyncOutbox` (con revisión por resultado, como Drift), `FakeProgressGateway`, `SyncTestApi` y los juegos de prueba de `ProgressMother`. Pruebas: 11 del caso de uso y 4 de los objetos de valor. ARQ-03 §3 y §4, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El puerto de ARQ-03 pedía `markPending`, pero desde D-209 la marca la pone el repositorio al guardar: se dejó fuera y se corrigió la fila en vez de agregar un método que nadie llamaría. Lo consolidado lo calcula el servidor, así que el caso de uso no necesita el criterio de cada variante para guardar la respuesta |
+
+### IA-188 · API-03 (2/3): `HttpProgressGateway` y `ProgressMapper` (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Segundo PR apilado de API-03, sobre el primero, con `Refs #10`. `ApiClient.putJson`, en `DioApiClient` y en `OfflineApiClient`. `HttpProgressGateway.push` (`PUT /v1/me/progress/{gameId}`) y `ProgressMapper`, que escribe el `progressUpdate` y solo acepta la respuesta que contesta exactamente lo enviado. Pruebas: 3 del `PUT` en `dio_api_client_test` y 17 del *gateway* (`ProgressGatewayTestApi`, `ProgressJsonMother` sobre `sync.progress-update.json`, `lines.progress.json` y E-COM-2). ARQ-03 §4 y §5, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | Antes de decidir cuán estricta es la lectura de la respuesta se leyó `SyncProgressUseCase` de `hexablock-api`: devuelve las mismas figuras y los mismos niveles que se enviaron, así que exigirlo no rompe nada y deja fuera cualquier respuesta ajena. El ejemplo del contrato escribe las fechas sin milisegundos y `toIso8601String` los agrega: se escriben solo si los hay, para que el cuerpo sea igual al del ejemplo |
+
+### IA-189 · API-03 (3/3): `DriftSyncOutbox` y el registro de `SyncProgress` (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Tercer PR apilado de API-03, sobre el segundo, con `Refs #10`. `DriftSyncOutbox` lee las filas `pending` de `records` y `level_results` y guarda la respuesta con un `UPDATE … WHERE revision = …`. El *composition root* registra `SyncProgressUseCase` con `NetworkRetryPolicy` y `requiresSession`. Pruebas: 9 de la cola (`SyncOutboxTestApi`, sobre `DriftProgressRepository` para que las marcas sean las reales) y 2 del cableado (`SyncWiringTestApi`, con `FakeServer`). ARQ-03 §4, ARQ-04 §4, ESTRATEGIA §5.1, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | Leer la revisión y después escribir habría dejado una ventana entre los dos pasos; un `UPDATE` con la revisión en el `WHERE` cierra esa ventana sin bloquear la tabla. La prueba de D-49 guarda un nivel nuevo entre la lectura y la respuesta, y falla si se quita esa condición |
+
+### IA-190 · API-03 (4/5): `pullAll` del *gateway* de progreso y D-213 (#10) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Aprobamos, bros, y vamos a continuar con lo que queda para terminar. Vamos primero con lo que bloquean para desbloquear el resto de cosas. Sigue avanzando con buenas prácticas hasta terminar lo de la app y todo eso." |
+| Resultado | Cuarto PR apilado de API-03, sobre el tercero, con `Refs #10`. `IProgressGateway.pullAll` y su implementación en `HttpProgressGateway` (`GET /v1/me/progress`); `ProgressMapper` lee el `allProgress` con la misma lectura de secciones que la respuesta del envío. D-213 queda abierta en PENDIENTES (cómo elige la app el mejor intento de un nivel al descargar y al importar), con la opción A recomendada. Pruebas: 9 del *gateway* (`ProgressGatewayTestApi`, `ProgressJsonMother` sobre `E-COM-2.server.progress.json` y `lines.progress.json`). ARQ-03 §5, trazabilidad de RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59, y la respuesta del equipo a D-213) |
+| Lecciones | El tercer criterio de API-03 (la consolidación local da lo mismo que la del servidor) no se puede cumplir sin el criterio de cada variante en la capa 2, que hoy solo viaja dentro de un resultado. Se abrió D-213 antes de escribir la descarga, y se hizo primero lo que no depende de ella |
+
+### IA-201 · API-08 (1/2): `IConnectivity` y `ConnectivityAdapter` (#62) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "sigue con lo de la conexión API-08" (antes: "Actualiza primero con la ultima version del repo") |
+| Resultado | Primer PR apilado de API-08, sobre API-03 3/3 (#245), con `Refs #62`. El puerto `IConnectivity` (`isOnline()`, `changes`) en la capa 2, `FakeConnectivity` en `hexa_test_support` y `ConnectivityAdapter` en `frameworks/platform/` sobre `connectivity_plus` 7.3.2, registrado en el *composition root*. Dependencia nueva verificada en pub.dev (SEC-AGT-04): publicador `fluttercommunity.dev`, Flutter Favorite, 160/160 puntos, unas 4,9 M de descargas en 30 días, código en `fluttercommunity/plus_plugins`; en desarrollo, `connectivity_plus_platform_interface` 2.1.0, del mismo publicador. Pruebas: 6 del adaptador (`ConnectivityTestApi`, con la plataforma falsa). ARQ-01 §4 y §5, ARQ-03 §4, trazabilidad de RF-63. El ID que tuvo al abrirse lo usaba también #247, así que tomó el libre IA-201 (revisión de @DanielHaro28); el anterior nunca llegó a `main`. Por la misma revisión: el puerto dice que `changes` puede dar primero el estado que ya tiene el dispositivo, como lo hace Android al empezar a escucharlo, `FakeConnectivity` lo imita, y el adaptador descarta también los `Error` de la plataforma |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | El plugin solo sabe qué conexiones tiene el dispositivo, no si la API responde; por eso el puerto no promete más que eso y una petición que no llega sigue siendo un error de red como cualquier otro |
+
+### IA-202 · API-08 (2/2): `SyncCubit` envía la cola al abrir la app, al volver la red y al terminar una partida (D-223, #62) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "sigue con lo de la conexión API-08" |
+| Resultado | Segundo PR de API-08, sobre el primero, con `Refs #62`: falta el aviso en pantalla, que pinta quien hace la pantalla de cuenta. `SyncCubit` (capa 3): escucha `IConnectivity` y ejecuta `SyncProgress` cuando la red vuelve, sin bloquear el juego; sin red no envía; con la sesión vencida pide iniciar sesión y no toca la cola; dos sincronizaciones nunca corren a la vez. Lo registra el *composition root* y lo arranca `main.dart`. Se abrió la decisión de sincronizar también al terminar una partida y al abrir la app con red, que después se cerró como D-223 con la opción A. Pruebas: 10 del presentador (`SyncCubitTestApi`, con un *stub* de `SyncProgress` y `FakeConnectivity`) y 2 de cableado sobre Drift y el cliente real (`SyncWiringTestApi`). ARQ-03 §4, ARQ-04 §4, ESTRATEGIA §5.1, trazabilidad de RF-63 y RF-72 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59). El usuario aprobó la opción A el 06-12. Por la revisión de @DanielHaro28: la decisión y esta entrada tomaron los IDs libres D-223 e IA-202, porque #250 y #247 ya usaban los primeros que tuvieron; `start()` lee la red antes de escucharla, y `FakeConnectivity` repite el estado al empezar a escucharla, como Android, para que la prueba lo vea; un `sync()` que llega justo al terminar una corrida ya no se pierde (el bucle se marca como terminado en el mismo paso que ve que no hay más pedidos); y sin nada que enviar el estado vuelve a `SyncIdle`. Con la opción A: `SyncAfterSave` en `GameWiring` y el envío al abrir la app con red, con sus pruebas |
+| Lecciones | Se comprobó que las pruebas fallan si se quita la protección contra dos sincronizaciones a la vez o la consulta de la red. RF-72 nombra dos momentos y la historia solo uno; el otro y el arranque de la app se abrieron como decisión en lugar de decidirlos en el código. Un doble que no se comportaba como la plataforma (Android repite el estado de la red al empezar a escucharla) escondía un envío al abrir la app que el PR decía no hacer: lo encontró la revisión, no las pruebas |
+
+### IA-203 · NAV-07: el ranking sin conexión, con `LeaderboardCacheProxy` e `ILeaderboardCache` (#30, D-212) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 06-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal, salvo los IDs de las otras dos decisiones, que se cierran en otros PR: "Apruebo D-212, [la del progreso] y [la de sincronización] con la opción A si tu lo recomiendas. […] Entonces nada, continúa, y continúa con lo que faltó." |
+| Resultado | PR apilado sobre el del caso de uso del ranking (#242), con `Refs #30`: la pantalla y su presentador siguen con @dicpc (D-78). Implementa D-212 (opción A). En la capa 2: el puerto `ILeaderboardCache` (`read(query)` y `write(query, page)`, que nunca lanza), `LeaderboardPage.cached` con `asCached()`, y `LeaderboardCacheProxy`, un `Aspect` que envuelve la cadena entera de `GetLeaderboard`: guarda cada página que llega y, si la consulta termina en un `NetworkFailure` que no es un 429, devuelve la última página de esa consulta marcada como `cached`. En la capa 4: `MemoryLeaderboardCache` (hasta 50 páginas, olvida la usada hace más tiempo) y su registro en `registerDependencies`. Pruebas: 8 del Proxy con `LeaderboardCacheTestApi` sobre el caso de uso real, `ExceptionAspect` y los dobles `FakeLeaderboardGateway` y `FakeLeaderboardCache`; 6 de `MemoryLeaderboardCache` con `MemoryLeaderboardCacheTestApi`; 2 del cableado con `LeaderboardWiringTestApi`, con el cliente real y un `FakeServer`. ARQ-03 §4, §5.1, §5.3 y §7; ESTRATEGIA §5.1; trazabilidad de RF-74 |
+| Modificaciones del equipo | ⚠️ completar (revisión de las pruebas por una persona, D-59) |
+| Lecciones | (1) La primera versión del puerto guardaba la página bajo su propia `query`, y el Proxy la buscaba con la consulta pedida: si el *mapper* armara la página con otra consulta, la caché nunca la encontraría. Se siguió la firma de D-212, `write(query, page)`, que guarda bajo la consulta pedida. (2) Las primeras APIs de prueba tenían `given…` asíncronos y las pruebas quedaban con `await` anidados. Ahora los `given…` anotan pasos que el `when…` ejecuta en orden, y el doble de la caché recibe sus páginas sin esperar. (3) La prueba de «la página leída hace poco se conserva» se comprobó a mano: falla si `read` no la mueve al final |
+
+### IA-204 · NAV-07: el *mapper* del ranking usa `isDisplayName` (#30) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 06-12-2026 |
+| Herramienta | Claude Code con Claude Opus 5.5 (`claude-opus-5-5`), con los permisos y hooks de `.claude/` |
+| Prompt | Literal: "Te autorizo, integra los PR en ese orden". El cambio quedó anotado en la revisión de #242 para cuando #235 y #242 estuvieran en `main` |
+| Resultado | Refactor sin cambio de comportamiento. `LeaderboardMapper` tenía su propia copia de la expresión del `displayName` de `common.schema.json` (RN-COM-109); ahora usa `isDisplayName` de `adapters/mappers/display_name.dart`, la misma que usa `HttpAuthGateway`. Así el contrato del nombre público está escrito en un solo lugar. Sin pruebas nuevas: la de «un nombre demasiado largo» de `http_leaderboard_gateway_test` (SEC-MOB-06) y las de `http_auth_gateway_test` ya lo cubren, y pasan igual |
+| Modificaciones del equipo | ⚠️ completar (revisión del PR por un compañero, D-62) |
+| Lecciones | Las dos ramas copiaron la misma expresión porque se escribieron en paralelo. Al llegar las dos a `main` se dejó una sola |
+
+### IA-196 · Descargar los niveles nuevos al abrir la selección de niveles (#63, LVL-01 5/5) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de varios mensajes: DanielHaro28 preguntó qué le quedaba de la parte de API de la app; dijo que la 5/5 de LVL-01 no se podía hacer sin HF-01 y preguntó por qué algo depende de una variante si cada variante guarda su propia lógica; ante las dos opciones de Claude (hacer la 5/5 ya con `Refs #63` o esperar a HF-01) eligió la primera, con el literal «1.» |
+| Resultado | Issue #63. `app_pages.dart`: la selección de niveles recibe el servicio `DownloadLevels` ya registrado con sus aspectos, así que al abrirla muestra los niveles que tiene y después los nuevos del servidor (D-206); cada nivel lo valida el validador que registró su variante (D-205), y Hexa Fit agrega el suyo en HF-01 sin tocar la descarga. Pruebas de pantalla en `level_select_screen_test` (grupo `LVL-01`, con un `FakeServer`): el nivel nuevo aparece como nivel 11, sin conexión quedan los que había y el nivel roto no aparece; `LevelSelectScreenDriver` suma `givenTheServerPublishes`, `thenTheLevelIsListedAs` y `thenTheLevelIsNotThere`; `LevelJsonMother` suma `sortHex011` y su versión rota. `HomeScreenDriver` corre sin conexión y con `FakeDelay`. Fila RF-80 de `05-TRAZABILIDAD.md`. `architecture-reviewer` y `security-reviewer` sin bloqueantes |
+| Modificaciones del equipo | DanielHaro28 decidió no esperar a HF-01: la 5/5 cita #63 sin cerrarla, y #63 se cierra cuando Hexa Fit registre su validador. Revisó las pruebas escritas por la IA (D-59). Las sugerencias opcionales de `architecture-reviewer` (constantes para el `id` del nivel y la URL falsa, un ayudante para contar los niveles incluidos) no se aplicaron |
+| Lecciones | La explicación de la IA presentó la espera por HF-01 como una dependencia, cuando la arquitectura ya la evitaba (D-205): la pregunta del usuario mostró que era una cuestión de alcance de la historia, no de acoplamiento. Activar la descarga en una pantalla compartida rompió una prueba de otra pantalla (el inicio) que la abría sin red: los reintentos dejaban un temporizador real pendiente |
 
 ### IA-198 · Guardar el nivel completado al ganar y el criterio del mejor intento por criterios en orden (#222, PRG-04) — solo app
 
@@ -1960,6 +2114,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA cerró el cliente HTTP en el `dispose` de `get_it` preguntando por su tipo concreto (`if (api case final DioApiClient client)`), y escribió en las pruebas del validador JSON que ya tenía un método en `LevelJsonMother` (IA-172) | `architecture-reviewer` antes del PR | `ApiClient.close()` (vacío en `OfflineApiClient`) y la prueba usa `LevelJsonMother.sortHex008WithAStackOutsideTheBoard` |
 | La primera versión de la regla de partes genéricas en `check_architecture.dart` omitía en silencio carpetas o archivos inexistentes (IA-173) | Subagente de revisión de arquitectura siguiendo `.claude/agents/architecture-reviewer.md` | Falla explícitamente con el aviso `RNF-03` si falta alguna de las rutas genéricas esperadas |
 | La IA escribió en `release.yml` (TEC-04) una verificación de la firma con `keytool -printcert -jarfile`, que responde «Not a signed jar file» a un APK firmado sin v1: ningún release habría pasado (IA-181) | Build de release local antes de subir el primer tag | `apksigner verify --print-certs` de las *build-tools* |
+| `appExceptionOf` daba un 500 o 503 y los cortes de conexión después de enviar como un error de red sin `timeout` (o sin traducir), y `NetworkRetryPolicy.connectionOnly` los habría reintentado en `Register` (IA-179) | Claude, al releer el aviso de T-09 en #58 antes de escribir `RegisterUseCase` | `NetworkException(timeout: true)` para todo error después de enviar, con pruebas en `group('D-184')` (D-184, D-211) |
+| Al conectar la descarga de LVL-01 5/5, la IA editó `app_pages.dart` con un reemplazo de texto que no coincidió por los finales de línea CRLF y siguió sin notarlo; además, su primera prueba publicaba `sort-hex-007` y `sort-hex-008`, que la app ya trae, y no probaba un nivel nuevo (IA-196) | El registro de los aspectos en la prueba mostraba que `DownloadLevels` nunca empezaba, y `git diff` estaba vacío; después, la burbuja del nivel descargado decía 7 y no 11 | Edición con la herramienta de edición, comprobada con `git diff`, y `LevelJsonMother.sortHex011`, un nivel que la app no trae |
 | El criterio del mejor intento de Sort recomendado en la configuración (capa 4), fuera del dominio, por leer D-156 como si decidiera dónde vive la regla (IA-198) | Pregunta de @DanielHaro28: decidir el mejor intento es responsabilidad del dominio | La regla de cada variante en su carpeta de `hexa_variants`, genérica en el intento, sobre una sola clase del motor que compara por criterios en orden (D-219) |
 
 ### 4.3 Reflexión del equipo

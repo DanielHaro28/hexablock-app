@@ -2,17 +2,24 @@
 /// Adapter, D-203).
 ///
 /// A gateway only names a path of the contract (`docs/contracts/`) and its
-/// query, and reads the JSON that comes back: it never sees dio, the base
-/// URL, the time limits nor the size limit. The implementation translates
+/// query or body, and reads the JSON that comes back: it never sees dio,
+/// the base URL, the time limits, the size limit nor the session token
+/// (SEC-MOB-01). The implementation translates
 /// every error into the `AppException` of ARQ-03 §2 (D-39, D-161, D-204):
 ///
-/// - no network, a refused connection or a broken certificate, a 5xx, a
-///   status the app does not expect, or an answer that is too large or is
-///   not JSON: a `NetworkException`;
-/// - a request that timed out: a `NetworkException` with `timeout`;
+/// - a request that never went out (no network, a connection that does not
+///   open in time, a broken certificate): a `NetworkException`;
+/// - a request that went out and may have reached the server (it timed
+///   out, the connection broke, or the server answered a 5xx, a status the
+///   app does not expect, or an answer that is too large or is not JSON):
+///   a `NetworkException` with `timeout`, so `Register` and `Login` do not
+///   send it again (D-184, D-211);
 /// - 429: a `NetworkException` with what `Retry-After` asked to wait
 ///   (`Duration.zero` if it is missing or cannot be read, D-183);
-/// - 401: a `SessionExpiredException`;
+/// - 401 `invalid-credentials` of a login: a `ValidationException` of the
+///   whole form, with the empty pointer (D-210);
+/// - any other 401: a `SessionExpiredException`, and the session it sent is
+///   forgotten (SEC-MOB-04);
 /// - 409: a `ConflictException` with the `code` of the Problem Details;
 /// - 400: a `ValidationException` with the `code` of each field.
 ///
@@ -25,6 +32,18 @@ abstract interface class ApiClient {
   /// a single `/` and has no scheme, host, query nor fragment, or this
   /// throws an [ArgumentError] (a programming error).
   Future<Object?> getJson(String path, {Map<String, String> query});
+
+  /// The JSON body of a successful `POST` of [body], as JSON, to [path]
+  /// (API-01, API-02).
+  ///
+  /// [path] follows the same rule as in [getJson].
+  Future<Object?> postJson(String path, Map<String, Object?> body);
+
+  /// The JSON body of a successful `PUT` of [body], as JSON, to [path]
+  /// (API-03).
+  ///
+  /// [path] follows the same rule as in [getJson].
+  Future<Object?> putJson(String path, Map<String, Object?> body);
 
   /// Closes the connections the client keeps open, when the app's
   /// dependencies are disposed. A gateway never calls it.

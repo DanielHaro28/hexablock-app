@@ -387,4 +387,41 @@ void main() {
       });
     }
   });
+
+  group('D-235', () {
+    testWidgets(
+      'should_say_new_record_when_the_score_of_the_victory_beats_the_saved_record',
+      (tester) async {
+        // Arrange: the 2048 scores more than the record, which is only
+        // saved once the game ends (RN-HM-70)
+        final screen = HexaMergeScreenDriver(tester)
+            .givenTheRecord(1000)
+            .givenTheGame(MergeStateMother.aboutToWin());
+
+        // Act
+        await screen.whenThePlayerSwipes(degrees: 0);
+
+        // Assert: the sheet shows the saved record, as the markers do
+        screen
+          ..thenTheVictoryShowsTheScoreAndTheRecord()
+          ..thenTheVictorySaysNewRecord();
+      },
+    );
+
+    testWidgets(
+      'should_not_say_new_record_when_the_score_of_the_victory_does_not_beat_the_record',
+      (tester) async {
+        // Arrange
+        final screen = HexaMergeScreenDriver(tester)
+            .givenTheRecord(100000)
+            .givenTheGame(MergeStateMother.aboutToWin());
+
+        // Act
+        await screen.whenThePlayerSwipes(degrees: 0);
+
+        // Assert
+        screen.thenTheVictoryDoesNotSayNewRecord();
+      },
+    );
+  });
 }

@@ -23,6 +23,7 @@ final class SheetDialogDriver extends ComponentDriver {
   int _tapsBehind = 0;
   int _dismissals = 0;
   bool _dismissible = false;
+  double _textScale = 1;
 
   /// Tapping the dimmed screen closes the sheet, as the pause does
   /// (D-217).
@@ -48,14 +49,35 @@ final class SheetDialogDriver extends ComponentDriver {
     return this;
   }
 
-  /// The sheet shows [stats], label to value, side by side.
-  SheetDialogDriver givenTheStats(Map<String, String> stats) {
+  /// The sheet shows [stats], label to value, side by side, and under them
+  /// a chip that says [chip], if given (D-235).
+  SheetDialogDriver givenTheStats(Map<String, String> stats, {String? chip}) {
     _sections.add(
-      SheetStats([
-        for (final MapEntry(:key, :value) in stats.entries)
-          SheetStat(label: key, value: value),
-      ]),
+      SheetStats(
+        [
+          for (final MapEntry(:key, :value) in stats.entries)
+            SheetStat(label: key, value: value),
+        ],
+        chip: chip == null
+            ? null
+            : SheetChip(text: chip, color: HexaColors.crema.gameMerge),
+      ),
     );
+    return this;
+  }
+
+  /// The sheet is shown on a narrow phone, 360 dp wide (RNF-51).
+  SheetDialogDriver givenANarrowPhone() {
+    tester.view
+      ..devicePixelRatio = 3
+      ..physicalSize = const Size(360 * 3, 740 * 3);
+    addTearDown(tester.view.reset);
+    return this;
+  }
+
+  /// The player reads at [scale] times the normal text size.
+  SheetDialogDriver givenATextScaleOf(double scale) {
+    _textScale = scale;
     return this;
   }
 
@@ -74,28 +96,39 @@ final class SheetDialogDriver extends ComponentDriver {
 
   /// The sheet over a screen that counts the taps it gets.
   @override
-  Widget build() => Stack(
-    fit: StackFit.expand,
-    children: [
-      GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _tapsBehind++,
-      ),
-      HexaSheetDialog(
-        title: '¡Nivel superado!',
-        mascot: AbiPose.celebrate,
-        mascotLabel: 'Abi, la abejita, celebrando',
-        sections: _sections,
-        onDismiss: _dismissible ? () => _dismissals++ : null,
-        actions: [
-          HexaPillButton(
-            text: 'Siguiente nivel',
-            onPressed: () => _actionRuns++,
+  Widget build() => Builder(
+    builder: (context) => MediaQuery(
+      data: MediaQuery.of(context)
+          .copyWith(textScaler: TextScaler.linear(_textScale)),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _tapsBehind++,
+          ),
+          HexaSheetDialog(
+            title: '¡Nivel superado!',
+            mascot: AbiPose.celebrate,
+            mascotLabel: 'Abi, la abejita, celebrando',
+            sections: _sections,
+            onDismiss: _dismissible ? () => _dismissals++ : null,
+            actions: [
+              HexaPillButton(
+                text: 'Siguiente nivel',
+                onPressed: () => _actionRuns++,
+              ),
+            ],
           ),
         ],
       ),
-    ],
+    ),
   );
+
+  /// Everything the sheet shows fits: no text or card overflows.
+  void thenEverythingFits() {
+    expect(tester.takeException(), isNull);
+  }
 
   /// The player taps the dimmed screen, above the sheet.
   Future<void> whenThePlayerTapsTheDimmedScreen() async {

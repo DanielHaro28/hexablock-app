@@ -1,0 +1,86 @@
+import 'package:flutter/widgets.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../components/sheet_sections.dart';
+import 'game_page_keys.dart';
+
+/// What a sheet at the end of a game is built with (D-234): the [context]
+/// of the screen, its [texts], the [state] of the game, the [accent] of the
+/// variant and its saved [record].
+///
+/// A variant reads from it what its sections show, so a datum added later
+/// breaks the signature of no variant.
+final class SheetData<TState> {
+  /// The data of a sheet over [state].
+  const SheetData({
+    required this.context,
+    required this.texts,
+    required this.state,
+    required this.accent,
+    required this.record,
+  });
+
+  /// The context of the game screen, to read its colors.
+  final BuildContext context;
+
+  /// The texts, in the player's language.
+  final AppLocalizations texts;
+
+  /// The game as it ended.
+  final TState state;
+
+  /// The color of the variant.
+  final Color accent;
+
+  /// The saved record (0 if none is saved yet), or `null` if the variant
+  /// keeps none (RN-HL-70). The game only beats it once it ends (RN-HL-71,
+  /// RN-HM-70), so a sheet may show a score above it (D-235).
+  final int? record;
+}
+
+/// What a variant says when its game ends (D-234; D-194, D-227): the title
+/// and the body of the victory sheet; each is `null` for what every game
+/// shows. PRG-02 adds the body of the defeat sheet here.
+///
+/// A variant passes one to `GamePage` instead of one parameter per sheet,
+/// so a new ending changes no other variant.
+final class GameEndings<TState> {
+  /// The endings of a variant.
+  const GameEndings({this.victoryTitleOf, this.victorySectionsOf});
+
+  /// What the victory sheet says, or `null` for the common "You won!"
+  /// (D-194).
+  final String Function(SheetData<TState> data)? victoryTitleOf;
+
+  /// The body of the victory sheet, top to bottom, or `null` for the score
+  /// and the record (D-227). A variant picks the sections of the design
+  /// system (`SheetStats`, `SheetStars`, `SheetChip`, `SheetNote`) or
+  /// writes its own `SheetSection`: the sheet does not change.
+  final List<SheetSection> Function(SheetData<TState> data)? victorySectionsOf;
+}
+
+/// The score of [data] and, for a variant that keeps one, its saved record
+/// beside it (D-227), with the chip «¡Nuevo récord!» under them when the
+/// score beats the record (D-235): what every game with a score shows,
+/// and what a variant with sections of its own can show among them.
+///
+/// The record is the saved one, as the markers show it: it only changes
+/// once the game ends (RN-HL-70, RN-HL-71, RN-HM-70), and the chip says
+/// why the score is above it.
+SheetStats scoreStatsOf(SheetData<GameState<Coord, Object>> data) {
+  final SheetData(:texts, :state, :record) = data;
+  return SheetStats(
+    [
+      SheetStat(label: texts.scoreLabel, value: '${state.score}'),
+      if (record != null) SheetStat(label: texts.recordLabel, value: '$record'),
+    ],
+    chip: record != null && state.score > record
+        ? SheetChip(
+            text: texts.newRecordChip,
+            color: data.accent,
+            key: GamePageKeys.newRecord,
+          )
+        : null,
+  );
+}

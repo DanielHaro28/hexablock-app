@@ -12,6 +12,7 @@ import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
 import '../board/topology_layout.dart';
 import '../components/sheet_sections.dart';
+import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import 'sort_cell_painter.dart';
 import 'sort_keys.dart';
@@ -55,19 +56,24 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
       onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
       framesOf: SortTransferFrames.of,
       movesOf: (state) => state.moves,
-      victoryTitleOf: (texts, _) => texts.levelClearedTitle,
-      // The goals met, the moves and the score (RN-HS-61, DIS-09); the best
-      // of the level comes after PRG-04.
-      victorySectionsOf: (texts, state) => [
-        SheetChip(
-          text: texts.goalsProgress(state.goalsMet, state.goals),
-          color: HexaColors.of(context).gameSort,
-        ),
-        SheetStats([
-          SheetStat(label: texts.movesLabel, value: '${state.moves}'),
-          SheetStat(label: texts.scoreLabel, value: '${state.score}'),
-        ]),
-      ],
+      endings: GameEndings(
+        victoryTitleOf: (data) => data.texts.levelClearedTitle,
+        // The goals met, the moves and the score (RN-HS-61, DIS-09); the
+        // best of the level comes after PRG-04.
+        victorySectionsOf: (data) {
+          final SheetData(:texts, :state) = data;
+          return [
+            SheetChip(
+              text: texts.goalsProgress(state.goalsMet, state.goals),
+              color: data.accent,
+            ),
+            SheetStats([
+              SheetStat(label: texts.movesLabel, value: '${state.moves}'),
+              SheetStat(label: texts.scoreLabel, value: '${state.score}'),
+            ]),
+          ];
+        },
+      ),
       statusOf: (context, state) =>
           _Goals(met: state.goalsMet, goals: state.goals),
       // Any cell gives the board's outline: a level has at least two

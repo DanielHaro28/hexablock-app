@@ -62,6 +62,7 @@ final class GameCubitTestApi {
   VariantProgress? _savedRecord;
   bool _playedByLevels = false;
   bool _levelIsUnsaved = false;
+  bool _levelSavingWaits = false;
   int? _savedScore;
   bool _startFails = false;
   bool _movesFail = false;
@@ -154,6 +155,16 @@ final class GameCubitTestApi {
     _savedRecord = ProgressMother.levels({
       level: ProgressMother.attempt(moves: moves, score: score),
     });
+    return this;
+  }
+
+  /// The game is played by levels and saving a won level waits until the
+  /// test lets it go: `whenThe…BeforeTheLevelIsSaved`. It cannot go with
+  /// [givenSavingTheRecordWaits].
+  GameCubitTestApi givenSavingTheLevelWaits() {
+    _beforeTheWhen('givenSavingTheLevelWaits');
+    _playedByLevels = true;
+    _levelSavingWaits = true;
     return this;
   }
 
@@ -448,6 +459,22 @@ final class GameCubitTestApi {
         (_heldSave ?? fail('Use givenSavingTheRecordWaits')).release();
       });
 
+  /// The player starts a new game and only then the won level is saved
+  /// ([givenSavingTheLevelWaits]).
+  Future<void> whenThePlayerStartsANewGameBeforeTheLevelIsSaved() =>
+      _when('whenThePlayerStartsANewGameBeforeTheLevelIsSaved', (cubit) async {
+        await cubit.newGame();
+        (_heldSave ?? fail('Use givenSavingTheLevelWaits')).release();
+      });
+
+  /// The screen closes and only then the won level is saved
+  /// ([givenSavingTheLevelWaits]).
+  Future<void> whenTheScreenClosesBeforeTheLevelIsSaved() =>
+      _when('whenTheScreenClosesBeforeTheLevelIsSaved', (cubit) async {
+        await cubit.close();
+        (_heldSave ?? fail('Use givenSavingTheLevelWaits')).release();
+      });
+
   /// The app goes to the background while the game is being restarted.
   Future<void> whenTheAppIsHiddenWhileRestarting() => _when(
     'whenTheAppIsHiddenWhileRestarting',
@@ -718,6 +745,16 @@ final class GameCubitTestApi {
     );
   }
 
+  /// Since the `when…`, the screen showed no failure.
+  void thenNoFailureWasShown() {
+    expect([for (final screen in _shown) ?_failureOf(screen)], isEmpty);
+  }
+
+  static AppFailure? _failureOf(_Screen screen) => switch (screen) {
+    _Ready(:final failure) => failure,
+    _ => null,
+  };
+
   /// The device keeps no completed level.
   void thenNoLevelIsSaved() {
     expect(_savedProgress, isNot(isA<LevelsProgress>()));
@@ -865,16 +902,7 @@ final class GameCubitTestApi {
                 score: won.score,
                 model: _bestAttempt,
               ),
-              saveProgress: _guarded(
-                _levelIsUnsaved
-                    ? _Throwing(const PersistenceException())
-                    : SaveProgressUseCase(
-                        progress,
-                        profiles,
-                        _clock,
-                        FakeUnitOfWork(),
-                      ),
-              ),
+              saveProgress: _guarded(_levelSave(progress, profiles)),
             )
           : null,
     );
@@ -885,6 +913,22 @@ final class GameCubitTestApi {
       await cubit.close();
     });
     return cubit;
+  }
+
+  /// What saves a won level: it fails with [givenTheLevelCannotBeSaved],
+  /// and waits with [givenSavingTheLevelWaits].
+  ICommandService<GameResult, VariantProgress> _levelSave(
+    FakeProgressRepository progress,
+    FakeProfileRepository profiles,
+  ) {
+    final ICommandService<GameResult, VariantProgress> save = _levelIsUnsaved
+        ? _Throwing(const PersistenceException())
+        : SaveProgressUseCase(progress, profiles, _clock, FakeUnitOfWork());
+    if (!_levelSavingWaits) return save;
+    if (_heldSave != null) {
+      throw StateError('Only one save waits: the record or the level');
+    }
+    return _heldSave = _HeldSave(save);
   }
 
   /// [service] wrapped by the aspect that turns an exception into a

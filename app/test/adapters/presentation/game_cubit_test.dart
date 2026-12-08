@@ -1347,7 +1347,7 @@ void main() {
       await screen.whenTheScreenClosesBeforeTheLevelIsSaved();
 
       // Assert
-      screen.thenNoFailureWasShown();
+      screen.thenNoFailureWasEverShown();
     });
 
     test('should_save_the_won_level_when_the_screen_closes_first', () async {

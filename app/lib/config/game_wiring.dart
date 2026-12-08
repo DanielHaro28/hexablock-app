@@ -86,7 +86,8 @@ final class GameWiring {
   /// A variant played by levels gives [levelResultOf]: what a won game is
   /// worth, with its level, its attempt and the variant's rule of the best
   /// attempt. The level is then kept as completed when the player wins it
-  /// (RN-COM-73, D-195, D-230).
+  /// (RN-COM-73, D-195, D-230). A game keeps its record or its levels,
+  /// never both: [keepsRecord] goes with no [levelResultOf].
   ///
   /// With [offersNewGame], the screen offers a new game with a new seed
   /// (RN-HM-51). A variant by levels also needs its level (D-125), so it

@@ -135,7 +135,8 @@ final class GameCubit<
   /// A presenter that starts the game with `options`.
   ///
   /// A game keeps its [record] or its [level]s, never both: they are two
-  /// shapes of the progress of one game (D-142, D-195).
+  /// shapes of the progress of one game (D-142, D-195). An assert checks
+  /// it while debugging and in the tests.
   GameCubit({
     required this._startGame,
     required this._options,

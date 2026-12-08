@@ -746,7 +746,7 @@ final class GameCubitTestApi {
   }
 
   /// Since the `when…`, the screen showed no failure.
-  void thenNoFailureWasShown() {
+  void thenNoFailureWasEverShown() {
     expect([for (final screen in _shown) ?_failureOf(screen)], isEmpty);
   }
 
@@ -788,7 +788,7 @@ final class GameCubitTestApi {
     String name,
     FutureOr<void> Function(_Cubit) action,
   ) async {
-    if (_cubit != null) {
+    if (_cubit != null || _refusal != null) {
       throw StateError('$name: a test has a single when… (Khorikov, p. 43-44)');
     }
     final cubit = _cubit = _build();
@@ -971,7 +971,9 @@ final class GameCubitTestApi {
   }
 
   void _beforeTheWhen(String name) {
-    if (_cubit != null) throw StateError('$name: it goes before the when…');
+    if (_cubit != null || _refusal != null) {
+      throw StateError('$name: it goes before the when…');
+    }
   }
 
   _Cubit get _built => _cubit ?? fail('No when… ran yet');

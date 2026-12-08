@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
 
 import '../../support/hexa_sort_screen_driver.dart';
 import '../../support/level_json_mother.dart';
@@ -509,23 +510,26 @@ void main() {
       'should_show_the_level_completed_and_open_the_next_one_when_the_player_'
       'wins_it',
       (tester) async {
-        // Arrange: sort-hex-902 has the order of sort-hex-007, so
-        // sort-hex-008 comes after it.
+        // Arrange: sort-hex-902 has the order of sort-hex-007, so it opens
+        // after the first seven and sort-hex-008 comes after it.
         final app = await HexaSortScreenDriver(tester)
+            .givenTheFirstLevelsAreCompleted(7)
             .givenALevelDownloadedAfterTheAppStarted(
               LevelJsonMother.sortHex902OneGoal(),
             )
-            .givenTheLevelIsOpen('sort-hex-902');
+            .givenTheLevelIsOpenFromTheSelection('sort-hex-902');
+        await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
 
         // Act
-        await app.whenThePlayerTaps(const HexCoord(1, -1));
+        await app.whenThePlayerGoesBackToTheLevels();
 
         // Assert
-        app.thenTheLevelIsCleared();
-        await app.thenTheLevelSelectionShowsItCompletedAndOpens(
-          'sort-hex-902',
-          next: 'sort-hex-008',
-        );
+        app
+          ..thenTheLevelIsShownAs('sort-hex-902', HexaLevelBubbleState.done)
+          ..thenTheLevelIsShownAs(
+            'sort-hex-008',
+            HexaLevelBubbleState.available,
+          );
       },
     );
   });

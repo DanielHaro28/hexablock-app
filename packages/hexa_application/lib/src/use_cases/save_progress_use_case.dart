@@ -22,8 +22,9 @@ import '../progress_consolidation.dart';
 /// saved at the same time (by a sync or a guest import) cannot be lost
 /// between the read and the write (ARQ-04 §3, D-158).
 ///
-/// The sync outbox arrives with API-03; the saved game is removed by
-/// `ApplyMoveUseCase` when the game ends (D-110).
+/// Saving the progress also queues it to sync (ARQ-04 §4), so a result
+/// that equals the saved one is not written again. The saved game is
+/// removed by `ApplyMoveUseCase` when the game ends (D-110).
 final class SaveProgressUseCase
     implements ICommandService<GameResult, VariantProgress> {
   /// Keeps the results of the active profile from [_profiles] in [_progress],
@@ -56,11 +57,10 @@ final class SaveProgressUseCase
         final HighScoreProgress? current,
       ):
         final record = HighScoreProgress(score, _clock.now());
+        // Compared by value with the saved one: one that equals it is not
+        // written again, so it is not queued to sync again either.
         if (current != null &&
-            !identical(
-              ProgressConsolidation.bestRecord(current, record),
-              record,
-            )) {
+            ProgressConsolidation.bestRecord(current, record) == current) {
           return current;
         }
         await _progress.save(profile, game, record);
@@ -70,14 +70,12 @@ final class SaveProgressUseCase
         final existing = current?.levels[result.levelId];
         if (current != null &&
             existing != null &&
-            !identical(
-              ProgressConsolidation.bestAttempt(
-                existing,
-                attempt,
-                result.model,
-              ),
-              attempt,
-            )) {
+            ProgressConsolidation.bestAttempt(
+                  existing,
+                  attempt,
+                  result.model,
+                ) ==
+                existing) {
           return current;
         }
         final updated = LevelsProgress({

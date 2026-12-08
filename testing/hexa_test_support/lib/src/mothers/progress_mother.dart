@@ -51,17 +51,22 @@ abstract final class ProgressMother {
   static LevelsProgress levels(Map<String, LevelAttempt> attempts) =>
       LevelsProgress(attempts);
 
+  /// The time of an attempt without one: longer than any game.
+  static const _noTime = 1 << 52;
+
   /// A rule of the best attempt that only counts moves: fewer is better.
   static final IProgressModel<LevelAttempt> fewestMoves = CriteriaProgressModel(
     [Criterion.fewer((LevelAttempt attempt) => attempt.moves)],
   );
 
   /// A rule of the best attempt by more stars, then less time, then fewer
-  /// moves: the one of E-COM-2, without naming its variant (RNF-04).
+  /// moves: the one of E-COM-2, without naming its variant (RNF-04). An
+  /// attempt without stars or time compares as the worst, as in the rule
+  /// the app registers, never as the best.
   static final IProgressModel<LevelAttempt> byStarsTimeMoves =
       CriteriaProgressModel([
         Criterion.more((LevelAttempt attempt) => attempt.stars ?? 0),
-        Criterion.fewer((LevelAttempt attempt) => attempt.timeMs ?? 0),
+        Criterion.fewer((LevelAttempt attempt) => attempt.timeMs ?? _noTime),
         Criterion.fewer((LevelAttempt attempt) => attempt.moves),
       ]);
 }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/home/home_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/home/home_state.dart';
@@ -28,6 +29,16 @@ final class _UnreadableProgress implements IProgressRepository {
   @override
   Future<void> remove(ProfileId profile, GameKey game) =>
       Future.error(StateError('the database cannot be written'));
+}
+
+/// A check for saved games that fails, as a broken local database.
+final class _UnreadableSavedGames
+    implements ICommandService<SavedGameKey, bool> {
+  const _UnreadableSavedGames();
+
+  @override
+  Future<Either<AppFailure, bool>> execute(SavedGameKey command) =>
+      Future.error(StateError('the database cannot be read'));
 }
 
 /// A step that a `given…` runs, before the `when…`.
@@ -59,6 +70,8 @@ final class HomeCubitTestApi {
 
   final _repository = FakeProgressRepository();
   bool _unreadable = false;
+  final _savedGames = FakeSavedGameRepository<Object>();
+  bool _savedGamesUnreadable = false;
   final _steps = <_Step>[];
 
   HomeCubit? _cubit;
@@ -96,6 +109,21 @@ final class HomeCubitTestApi {
   /// The device cannot read the progress (RNF-35).
   HomeCubitTestApi givenTheProgressCannotBeRead() {
     _unreadable = true;
+    return this;
+  }
+
+  /// The guest left [game] unfinished (RN-COM-33).
+  HomeCubitTestApi givenASavedGameOf(String game) {
+    _savedGames.scheduleSave(
+      SavedGameKey(ProfileId.guest, GameKey(game, shape)),
+      const SavedGame(Object()),
+    );
+    return this;
+  }
+
+  /// The device cannot tell whether there are saved games (RNF-35).
+  HomeCubitTestApi givenTheSavedGamesCannotBeRead() {
+    _savedGamesUnreadable = true;
     return this;
   }
 
@@ -146,6 +174,13 @@ final class HomeCubitTestApi {
     final cubit = HomeCubit(
       gameIds: const [endless, byLevels],
       topologyId: shape,
+      hasSavedGame: ExceptionAspect(
+        _savedGamesUnreadable
+            ? const _UnreadableSavedGames()
+            : HasSavedGameUseCase(_savedGames),
+        FakeLogger(),
+        name: 'test',
+      ),
       getProgress: ExceptionAspect(
         GetProgressUseCase(progress, FakeProfileRepository()),
         FakeLogger(),

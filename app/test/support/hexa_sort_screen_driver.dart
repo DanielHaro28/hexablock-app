@@ -17,11 +17,17 @@ import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
+import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
+import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'screen_over_menu.dart';
 
 typedef _Board = BoardView<HexCoord, ColorStack>;
 typedef _Tray = ShapeView<HexCoord, ColorStack>;
@@ -45,8 +51,8 @@ final class HexaSortScreenDriver {
 
   final List<Map<String, Object?>> _downloadedLater = [];
 
-  /// The app the player opened, with its device (the database in memory).
-  GetIt? _app;
+  /// How many of the first shipped levels the player completed before.
+  int _completedBefore = 0;
 
   /// The boards drawn while the player watched (RN-HS-45).
   final List<Board<HexCoord, ColorStack>> _drawn = [];
@@ -67,26 +73,42 @@ final class HexaSortScreenDriver {
     return this;
   }
 
+  /// The player already completed the first [count] levels the app ships,
+  /// in order (RN-COM-73).
+  HexaSortScreenDriver givenTheFirstLevelsAreCompleted(int count) {
+    _completedBefore = count;
+    return this;
+  }
+
   /// The app starts and the player opens the Hexa Sort level [levelId], as
   /// the level selection does (HS-01).
   Future<void> whenThePlayerOpensTheLevel(String levelId) async {
-    final levels = await _tester.runAsync(_shippedLevels);
-    final getIt = _app = await _tester.runAsync(
-      () => _appDependencies(levels!),
+    final getIt = await _startTheApp();
+    await openOverTheMenu(
+      _tester,
+      openGame(getIt, HexaSortModule.id, levelId: levelId),
     );
-    levels!.download([
-      for (final json in _downloadedLater) const LevelMapper().fromJson(json),
-    ]);
-    await _tester.pumpWidget(
-      HexaBlockApp(
-        home: openGame(
-          getIt ?? fail('The app did not start'),
-          HexaSortModule.id,
-          levelId: levelId,
-        ),
-      ),
-    );
-    await _tester.pumpAndSettle();
+  }
+
+  /// The player already opened the Hexa Sort level [levelId] from the level
+  /// selection: the app's menu, the game's card, the level and «Play».
+  Future<HexaSortScreenDriver> givenTheLevelIsOpenFromTheSelection(
+    String levelId,
+  ) async {
+    final getIt = await _startTheApp();
+    await _tester.pumpWidget(HexaBlockApp(home: getIt<AppNavigator>().home));
+    await _settleWithTheDevice();
+    await _tap(HomeKeys.card(HexaSortModule.id));
+    await _tap(LevelSelectKeys.level(levelId));
+    await _tap(LevelSelectKeys.play);
+    return this;
+  }
+
+  /// The player goes back, with the system's Back, from the game to the
+  /// level selection under it.
+  Future<void> whenThePlayerGoesBackToTheLevels() async {
+    await _tester.binding.handlePopRoute();
+    await _settleWithTheDevice();
   }
 
   /// The player already opened the Hexa Sort level [levelId] (HS-01).
@@ -200,50 +222,16 @@ final class HexaSortScreenDriver {
     expect(find.byKey(SortKeys.tray), findsNothing);
   }
 
-  /// The level selection shows [levelId] completed, and the level after it
-  /// in [order], [next], available (RN-COM-73, RN-HS-70): the device kept
-  /// the won level with the moves and the score on screen (RN-HS-71).
-  Future<void> thenTheLevelSelectionShowsItCompletedAndOpens(
-    String levelId, {
-    required String next,
-  }) async {
-    final app = _app ?? fail('The app did not start');
-    const game = GameKey(HexaSortModule.id, defaultTopology);
-    final (progress, levels) = (await _tester.runAsync(
-      () async => (
-        await app<IProgressRepository>().load(ProfileId.guest, game),
-        await LoadLevelsUseCase(
-          app<ILevelRepository>(),
-          app<IProgressRepository>(),
-          app<IProfileRepository>(),
-        ).execute(game),
-      ),
-    ))!;
+  /// The level selection shows the bubble of the level [levelId] as
+  /// [state] (RN-COM-73, RN-HS-70).
+  void thenTheLevelIsShownAs(String levelId, HexaLevelBubbleState state) {
     expect(
-      progress,
-      isA<LevelsProgress>().having(
-        (saved) => saved.levels[levelId],
-        levelId,
-        isA<LevelAttempt>()
-            .having((attempt) => '${attempt.moves}', 'moves', _movesOnScreen)
-            .having((attempt) => '${attempt.score}', 'score', _scoreOnScreen),
-      ),
+      _tester
+          .widget<HexaLevelBubble>(find.byKey(LevelSelectKeys.level(levelId)))
+          .state,
+      state,
     );
-    final statuses = switch (levels) {
-      Right(value: final summaries) => {
-        for (final summary in summaries) summary.level.id: summary.status,
-      },
-      Left(value: final failure) => fail('The levels were not read: $failure'),
-    };
-    expect(statuses[levelId], LevelStatus.completed);
-    expect(statuses[next], LevelStatus.available);
   }
-
-  String? get _movesOnScreen =>
-      _tester.widget<Text>(find.byKey(GamePageKeys.moves)).data;
-
-  String? get _scoreOnScreen =>
-      _tester.widget<Text>(find.byKey(GamePageKeys.score)).data;
 
   /// The screen says that the game is over, in place of the tray (HS-05,
   /// D-141).
@@ -332,11 +320,52 @@ final class HexaSortScreenDriver {
   /// opens: reading the asset bundle is real work, which the test's fake
   /// clock would never finish. A bundle of its own, since `rootBundle`
   /// keeps what an earlier test read under its own fake clock.
-  static Future<FakeLevelRepository> _shippedLevels() async =>
-      FakeLevelRepository(
-        bundled: await AssetLevelReader(PlatformAssetBundle())
-            .bundled(const GameKey(HexaSortModule.id, defaultTopology)),
+  static const _game = GameKey(HexaSortModule.id, defaultTopology);
+
+  /// Starts the app's dependencies with the shipped levels, the ones
+  /// downloaded later and the levels completed before.
+  Future<GetIt> _startTheApp() async {
+    return (await _tester.runAsync(() async {
+      final shipped = await AssetLevelReader(PlatformAssetBundle())
+          .bundled(_game);
+      final levels = FakeLevelRepository(bundled: shipped);
+      final getIt = await _appDependencies(levels);
+      levels.download([
+        for (final json in _downloadedLater) const LevelMapper().fromJson(json),
+      ]);
+      if (_completedBefore > 0) {
+        final inOrder = [...shipped]
+          ..sort((a, b) => a.order.compareTo(b.order));
+        await getIt<IProgressRepository>().save(
+          ProfileId.guest,
+          _game,
+          ProgressMother.levels({
+            for (final level in inOrder.take(_completedBefore))
+              level.id: ProgressMother.attempt(),
+          }),
+        );
+      }
+      return getIt;
+    }))!;
+  }
+
+  Future<void> _tap(Key key) async {
+    await _tester.ensureVisible(find.byKey(key));
+    await _tester.pump();
+    await _tester.tap(find.byKey(key));
+    await _settleWithTheDevice();
+  }
+
+  /// Lets the database in memory answer and the screen animate, a few
+  /// frames at a time: the database runs outside the test's fake clock.
+  Future<void> _settleWithTheDevice() async {
+    for (var i = 0; i < 12; i++) {
+      await _tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
+      await _tester.pump(const Duration(milliseconds: 50));
+    }
+  }
 
   /// The dependencies of the app, as `main` registers them, with [levels].
   Future<GetIt> _appDependencies(ILevelRepository levels) async {
@@ -353,6 +382,8 @@ final class HexaSortScreenDriver {
       databaseExecutor: NativeDatabase.memory(),
       logger: FakeLogger(),
       levels: levels,
+      // The retries of a failed download wait on a fake clock (D-162).
+      delay: FakeDelay(FakeClock()),
     );
     return getIt;
   }

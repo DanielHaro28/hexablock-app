@@ -1,16 +1,18 @@
+import 'dart:convert';
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
-import 'package:hexablock_app/adapters/repositories/memory_saved_game_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_profile_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_progress_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_saved_game_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_unit_of_work.dart';
+import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
 
 /// What the device keeps, as a test sees it (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1): the profiles, the progress and the units of work over the Drift
@@ -42,7 +44,11 @@ final class PersistenceTestApi {
   /// at [ProgressMother.now].
   final _clock = FakeClock(startDate: ProgressMother.now);
 
-  final _savedGames = MemorySavedGameRepository<String>();
+  /// What the saved games log.
+  final _logger = FakeLogger();
+
+  /// Makes the writes of saved games fail when a test asks it to.
+  final _writes = _FailingSavedGameWrites();
 
   // What the `given…` do on the device once it is built, in order.
   final _steps = <Future<void> Function()>[];
@@ -52,6 +58,7 @@ final class PersistenceTestApi {
   DriftProfileRepository? _profiles;
   DriftProgressRepository? _progress;
   DriftUnitOfWork? _unitOfWork;
+  DriftSavedGameRepository<String>? _savedGameRepository;
 
   Profile? _profileRead;
   VariantProgress? _progressLoaded;
@@ -59,6 +66,7 @@ final class PersistenceTestApi {
   bool _loaded = false;
   SavedGame<String>? _gameLoaded;
   bool _gameRead = false;
+  bool? _contains;
   Object? _unitResult;
   bool _unitRan = false;
   Object? _error;
@@ -178,7 +186,59 @@ final class PersistenceTestApi {
 
   /// What was saved and deleted reached the storage.
   PersistenceTestApi givenTheWritesFinished() =>
-      _step('givenTheWritesFinished', _savedGames.flush);
+      _step('givenTheWritesFinished', () => _savedGames.flush());
+
+  /// A game saved with its undo history and its active time (D-37).
+  PersistenceTestApi givenTheGameWasSavedWithItsHistory(
+    GameKey game,
+    String state, {
+    required List<String> undo,
+    required List<String> redo,
+    required Duration activeTime,
+  }) => _step(
+    'givenTheGameWasSavedWithItsHistory',
+    () async => _savedGames.scheduleSave(
+      _guestGame(game),
+      SavedGame(
+        state,
+        undo: UndoSnapshot(undoStates: undo, redoStates: redo),
+        activeTime: activeTime,
+      ),
+    ),
+  );
+
+  /// From now on, the database refuses to write the saved games: all of
+  /// them, or the ones of [game].
+  PersistenceTestApi givenTheSavedGameWritesFail([GameKey? game]) => _step(
+    'givenTheSavedGameWritesFail',
+    () async => _writes.fail(game?.gameId),
+  );
+
+  PersistenceTestApi givenTheSavedGameWritesSucceedAgain() => _step(
+    'givenTheSavedGameWritesSucceedAgain',
+    () async => _writes.succeed(),
+  );
+
+  /// A row of the guest as some version of the app left it on the device.
+  PersistenceTestApi givenTheDeviceStoresARow(
+    GameKey game, {
+    required String stateJson,
+    int codecVersion = 1,
+  }) => _step(
+    'givenTheDeviceStoresARow',
+    () => _theDb
+        .into(_theDb.savedGames)
+        .insert(
+          SavedGamesCompanion.insert(
+            profileId: ProfileId.guest.value,
+            gameId: game.gameId,
+            topology: game.topologyId,
+            stateJson: stateJson,
+            codecVersion: codecVersion,
+            savedAt: 0,
+          ),
+        ),
+  );
 
   /// The active profile is read.
   Future<void> whenTheActiveProfileIsRead() => _when(
@@ -245,10 +305,37 @@ final class PersistenceTestApi {
       _when('whenTheAppIsReopened', () async {
         final file = _file ?? fail('The database is not a file');
         await _theDb.close();
-        _use(AppDatabase(NativeDatabase(file), clock: _clock));
+        _use(NativeDatabase(file));
       }, onAFile: true);
 
+  /// Saves [state] and lets the queue write it, without waiting with a
+  /// flush.
+  Future<void> whenTheGameIsSaved(GameKey game, String state) =>
+      _when('whenTheGameIsSaved', () async {
+        _savedGames.scheduleSave(_guestGame(game), SavedGame(state));
+        await pumpEventQueue();
+      });
+
+  Future<void> whenTheSavedGamesAreFlushed() =>
+      _when('whenTheSavedGamesAreFlushed', () => _savedGames.flush());
+
+  /// [game] is saved with [state] while the saved one is still being read.
+  Future<void> whenTheGameIsSavedWhileItIsLoaded(GameKey game, String state) =>
+      _when('whenTheGameIsSavedWhileItIsLoaded', () async {
+        final loading = _savedGames.load(_guestGame(game));
+        _savedGames.scheduleSave(_guestGame(game), SavedGame(state));
+        _gameLoaded = await loading;
+        _gameRead = true;
+        await _savedGames.flush();
+      });
+
   /// The game saved for [game] is loaded.
+  Future<void> whenItIsAskedWhetherItContains(GameKey game) =>
+      _when('whenItIsAskedWhetherItContains', () async {
+        _contains = await _savedGames.contains(_guestGame(game));
+      });
+
+  /// The saved game of [game] is loaded.
   Future<void> whenTheGameIsLoaded(GameKey game) =>
       _when('whenTheGameIsLoaded', () async {
         _gameLoaded = await _savedGames.load(_guestGame(game));
@@ -440,11 +527,62 @@ final class PersistenceTestApi {
     expect([...records, ...levels], isEmpty);
   }
 
+  /// The answer to whether the repository contains the game is [expected].
+  void thenItContainsTheGame(bool expected) {
+    _expectNoError();
+    expect(_contains, expected);
+  }
+
   /// The game the `when…` loaded has [state], or there is none.
   void thenTheLoadedGameIs(String? state) {
     _expectNoError();
     if (!_gameRead) fail('No when… loaded a saved game');
     expect(_gameLoaded?.state, state);
+  }
+
+  /// The loaded game keeps the undo history and the active time (D-37).
+  void thenTheLoadedHistoryIs({
+    required List<String> undo,
+    required List<String> redo,
+    required Duration activeTime,
+  }) {
+    _expectNoError();
+    final loaded = _gameLoaded ?? fail('No saved game was loaded');
+    expect(loaded.undo?.undoStates, undo);
+    expect(loaded.undo?.redoStates, redo);
+    expect(loaded.activeTime, activeTime);
+  }
+
+  /// The row of [game] on the device holds [state], or there is no row.
+  Future<void> thenTheDeviceStoresTheGame(GameKey game, String? state) async {
+    final row =
+        await (_theDb.select(_theDb.savedGames)
+              ..where((row) => row.gameId.equals(game.gameId))
+              ..where((row) => row.topology.equals(game.topologyId)))
+            .getSingleOrNull();
+    expect(switch (row) {
+      null => null,
+      _ => _TextCodec.textOf(row.stateJson),
+    }, state);
+  }
+
+  /// A warning was logged, and no warning carries more than the type of the
+  /// error: no message, no saved state, no game and no profile (D-172).
+  void thenTheWarningsCarryOnlyTheErrorType() {
+    final warnings = [
+      for (final entry in _logger.entries)
+        if (entry.level == LogLevel.warning) entry,
+    ];
+    expect(warnings, isNotEmpty);
+    for (final warning in warnings) {
+      expect(warning.data.keys, ['errorType']);
+      expect(warning.error, isNull);
+      expect(warning.stackTrace, isNull);
+      final text = '${warning.message} ${warning.data.values.join(' ')}';
+      for (final private in ['hexa-', 'guest', _secret, 'saved_games']) {
+        expect(text, isNot(contains(private)));
+      }
+    }
   }
 
   /// Whether the guest has a saved game is [exists] (RN-COM-33).
@@ -483,12 +621,7 @@ final class PersistenceTestApi {
     _beforeTheWhen(name);
     _acted = true;
     addTearDown(_end);
-    _use(
-      AppDatabase(
-        onAFile ? NativeDatabase(_newFile()) : NativeDatabase.memory(),
-        clock: _clock,
-      ),
-    );
+    _use(onAFile ? NativeDatabase(_newFile()) : NativeDatabase.memory());
     for (final step in _steps) {
       await step();
     }
@@ -510,8 +643,13 @@ final class PersistenceTestApi {
     return _file = File('${folder.path}/hexablock.sqlite');
   }
 
-  void _use(AppDatabase db) {
+  void _use(QueryExecutor executor) {
+    final db = AppDatabase(executor.interceptWith(_writes), clock: _clock);
     _db = db;
+    _savedGameRepository = DriftSavedGameRepository(
+      SavedGameStore(db, _clock, _logger),
+      const _TextCodec(),
+    );
     _profiles = DriftProfileRepository(db);
     _progress = DriftProgressRepository(db);
     _unitOfWork = DriftUnitOfWork(db);
@@ -565,4 +703,82 @@ final class PersistenceTestApi {
 
   DriftUnitOfWork get _theUnitOfWork =>
       _unitOfWork ?? fail('No when… built the database');
+
+  DriftSavedGameRepository<String> get _savedGames =>
+      _savedGameRepository ?? fail('No when… built the database');
+}
+
+/// Text that a failed write holds and no log may repeat.
+const _secret = 'secret-state';
+
+/// The codec of a saved game whose state is a text.
+final class _TextCodec implements IGameStateCodec<String> {
+  const _TextCodec();
+
+  static String textOf(String stateJson) =>
+      ((jsonDecode(stateJson) as Map<String, Object?>)['state']!
+              as Map<String, Object?>)['text']!
+          as String;
+
+  @override
+  int get version => 1;
+
+  @override
+  Map<String, Object?> encode(String state) => {'text': state};
+
+  @override
+  String decode(Map<String, Object?> json) => switch (json) {
+    {'text': final String text} => text,
+    _ => throw const FormatException('expected a text'),
+  };
+}
+
+/// Refuses the writes of saved games while a test asks for it, with an
+/// error that holds what no log may repeat.
+final class _FailingSavedGameWrites extends QueryInterceptor {
+  bool _failing = false;
+  String? _gameId;
+
+  void fail(String? gameId) {
+    _failing = true;
+    _gameId = gameId;
+  }
+
+  void succeed() => _failing = false;
+
+  void _check(String statement, List<Object?> args) {
+    if (!_failing || !statement.contains('saved_games')) return;
+    if (_gameId != null && !args.contains(_gameId)) return;
+    throw Exception('$_secret: $statement $args');
+  }
+
+  @override
+  Future<int> runInsert(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    _check(statement, args);
+    return super.runInsert(executor, statement, args);
+  }
+
+  @override
+  Future<int> runUpdate(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    _check(statement, args);
+    return super.runUpdate(executor, statement, args);
+  }
+
+  @override
+  Future<int> runDelete(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) async {
+    _check(statement, args);
+    return super.runDelete(executor, statement, args);
+  }
 }

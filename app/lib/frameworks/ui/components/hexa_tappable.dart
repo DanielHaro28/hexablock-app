@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../audio/app_sounds.dart';
+import '../../audio/audio_scope.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_shadows.dart';
@@ -13,7 +15,8 @@ import 'component_keys.dart';
 /// Disabled ([onTap] `null`), it draws `bg` with a dashed 2 dp `ink-soft`
 /// border, never a global opacity. Focused, a 3 dp `ink` ring with 3 dp of
 /// separation. It uses Material's [InkWell] for focus, keyboard and
-/// semantics (D-148), without its ripple.
+/// semantics (D-148), without its ripple. A tap sounds like a click, if there
+/// is audio above it (D-199).
 class HexaTappable extends StatefulWidget {
   /// A tappable [child] shaped by [borderRadius].
   const HexaTappable({
@@ -102,7 +105,13 @@ class _HexaTappableState extends State<HexaTappable> {
       type: MaterialType.transparency,
       shape: shape,
       child: InkWell(
-        onTap: widget.onTap,
+        onTap: switch (widget.onTap) {
+          null => null,
+          final onTap => () {
+            AudioScope.maybeOf(context)?.play(AppSounds.click);
+            onTap();
+          },
+        },
         customBorder: shape,
         splashFactory: NoSplash.splashFactory,
         highlightColor: const Color(0x00000000),

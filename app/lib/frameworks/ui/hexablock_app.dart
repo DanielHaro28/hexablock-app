@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../adapters/presentation/settings/settings_cubit.dart';
 import '../../adapters/presentation/settings/settings_state.dart';
+import '../audio/audio_facade.dart';
+import '../audio/audio_scope.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/hexa_colors.dart';
 import '../theme/hexa_theme.dart';
@@ -20,8 +22,14 @@ import '../theme/hexa_theme.dart';
 /// choose, the app follows the device: Spanish or English if the device uses
 /// one of them, English otherwise.
 class HexaBlockApp extends StatelessWidget {
-  /// The app showing [home], in the language of [settings] if it is given.
-  const HexaBlockApp({required this.home, this.settings, super.key});
+  /// The app showing [home], in the language of [settings] if it is given,
+  /// with the sound of [audio] if it is given.
+  const HexaBlockApp({
+    required this.home,
+    this.settings,
+    this.audio,
+    super.key,
+  });
 
   /// The first screen.
   final Widget home;
@@ -29,6 +37,9 @@ class HexaBlockApp extends StatelessWidget {
   /// What the player chose in the settings; without it the app follows the
   /// device.
   final SettingsCubit? settings;
+
+  /// The audio of the app; without it the app is silent.
+  final AudioFacade? audio;
 
   /// The app's texts and Material's, from `material_ui`: not the legacy
   /// ones that the generated `AppLocalizations.localizationsDelegates`
@@ -39,7 +50,16 @@ class HexaBlockApp extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => switch (audio) {
+    null => _localized(context),
+    final audio => AudioScope(
+      audio: audio,
+      settings: settings,
+      child: _localized(context),
+    ),
+  };
+
+  Widget _localized(BuildContext context) {
     final cubit = settings;
     if (cubit == null) return _app(context, null);
     return BlocProvider.value(

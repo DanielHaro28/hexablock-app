@@ -9,4 +9,16 @@ abstract final class SettingsMother {
   /// A player who chose [language] (Spanish by default).
   static Settings inLanguage([AppLanguage language = AppLanguage.es]) =>
       Settings(language: language);
+
+  /// A player who chose which sounds to hear (both on by default), and
+  /// [language] if any.
+  static Settings withAudio({
+    bool soundEffectsOn = true,
+    bool musicOn = true,
+    AppLanguage? language,
+  }) => Settings(
+    language: language,
+    soundEffectsOn: soundEffectsOn,
+    musicOn: musicOn,
+  );
 }

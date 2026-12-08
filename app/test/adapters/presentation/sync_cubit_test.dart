@@ -295,5 +295,59 @@ void main() {
         sync.thenTheDownloadRan(1);
       },
     );
+
+    test('should_download_once_when_the_network_comes_back_while_the_account'
+        '_signs_in', () async {
+      // Arrange
+      final sync = SyncCubitTestApi();
+
+      // Act
+      await sync.whenTheNetworkComesBackWhileTheAccountSignsIn();
+
+      // Assert
+      sync.thenTheDownloadRan(1);
+    });
+
+    test('should_download_for_the_new_account_after_the_running_download_when'
+        '_another_account_signs_in', () async {
+      // Arrange
+      final sync = SyncCubitTestApi();
+
+      // Act
+      await sync.whenAnotherAccountSignsInWhileTheDownloadRuns();
+
+      // Assert
+      sync
+        ..thenTheDownloadRan(2)
+        ..thenTheDownloadsNeverOverlapped();
+    });
+
+    test('should_not_download_again_when_the_network_comes_back_after_the'
+        '_download_of_the_new_account_worked', () async {
+      // Arrange
+      final sync = SyncCubitTestApi().givenTheFirstDownloadFails(
+        const NetworkFailure(timeout: false),
+      );
+
+      // Act
+      await sync.whenTheNetworkComesBackAfterAnotherAccountSignedIn();
+
+      // Assert
+      sync.thenTheDownloadRan(2);
+    });
+
+    test('should_download_again_when_the_network_came_back_while_a_download'
+        '_that_failed_ran', () async {
+      // Arrange
+      final sync = SyncCubitTestApi().givenTheFirstDownloadFails(
+        const NetworkFailure(timeout: false),
+      );
+
+      // Act
+      await sync.whenTheNetworkComesBackWhileTheDownloadRuns();
+
+      // Assert
+      sync.thenTheDownloadRan(2);
+    });
   });
 }

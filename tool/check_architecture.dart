@@ -4,7 +4,8 @@
 // The dependency rule itself is enforced by pub (each package can only import
 // what its pubspec declares). This script adds what pub cannot see:
 // identifiers in code, forbidden platform APIs, `playTurn` overrides, the
-// logger outside the aspects, imports from layer 3 into layer 4, tests that
+// logger outside the aspects, imports from layer 3 into layer 4, the audio
+// library outside its adapter (D-150), tests that
 // build what they test instead of using a Testing API (D-176) and test
 // helpers that could reach production (Martin, cap. 28, p. 253).
 import 'dart:convert';
@@ -148,6 +149,14 @@ final _testOnlyImport = RegExp(
   r'''(\.\./)+([^'"]*/)?(test|testing)/|file:[^'"]*/(test|testing)/)''',
 );
 
+/// D-150: the one file that may call the audio library; the rest of the app
+/// goes through `AudioFacade`.
+const _audioAdapter = 'app/lib/frameworks/audio/audioplayers_device.dart';
+
+final _audioLibraryImport = RegExp(
+  r'''^\s*(import|export)\b.*?['"]package:audioplayers''',
+);
+
 final _failures = <String>[];
 
 void main() {
@@ -180,6 +189,9 @@ void main() {
   for (final file in _dartFiles('packages/hexa_application/lib')) {
     _checkIdentifiers(file, [..._variantIds, ..._shapeIds], 'RNF-07');
     _checkLogger(file);
+  }
+  for (final file in _dartFiles('app/lib')) {
+    _checkAudioLibrary(file);
   }
   for (final dir in [
     'app/lib/adapters/presentation/game',
@@ -420,6 +432,16 @@ List<String> _packageDirs(String subfolder) => [
     if (package is Directory)
       [_slash(package.path), if (subfolder.isNotEmpty) subfolder].join('/'),
 ];
+
+void _checkAudioLibrary(File file) {
+  if (_slash(file.path) == _audioAdapter) return;
+  final lines = _codeLines(file);
+  for (var i = 0; i < lines.length; i++) {
+    if (_audioLibraryImport.hasMatch(lines[i])) {
+      _fail(file, i, 'only $_audioAdapter imports audioplayers (D-150)');
+    }
+  }
+}
 
 /// RNF-50: every ARB file of a folder has the same keys.
 void _checkArbParity() {

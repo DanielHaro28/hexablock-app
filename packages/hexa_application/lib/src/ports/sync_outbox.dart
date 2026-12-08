@@ -34,7 +34,8 @@ abstract interface class ISyncOutbox {
   ///
   /// Each result of [results] takes its value and is not pending, as the
   /// server has nothing to learn from it; every other result of [game]
-  /// stays as it is, pending or not.
+  /// stays as it is, pending or not. [results] holds at least one result:
+  /// with none there is nothing to keep, and the caller does not call.
   Future<int> keepConfirmed(
     ProfileId profile,
     GameKey game,

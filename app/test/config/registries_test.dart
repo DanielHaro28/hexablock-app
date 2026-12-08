@@ -14,6 +14,8 @@ final class _CoordType implements TopologyEntryVisitor<Type> {
   Type visit<C extends Coord>(TopologyEntry<C> entry) => C;
 }
 
+List<int> _cell(HexCoord cell) => [cell.q, cell.r];
+
 HexCoord _hex(List<int> cell) => HexCoord(cell[0], cell[1]);
 
 void main() {
@@ -21,7 +23,7 @@ void main() {
     test('should_visit_with_the_real_coordinate_when_added_without_a_type', () {
       // Arrange
       final registry = TopologyRegistry()
-        ..add(const TopologyEntry(HexTopology(), HexLayout(), _hex));
+        ..add(const TopologyEntry(HexTopology(), HexLayout(), _hex, _cell));
 
       // Act
       final type = registry['hex'].accept(const _CoordType());
@@ -44,11 +46,12 @@ void main() {
     test('should_throw_a_state_error_when_a_topology_is_added_twice', () {
       // Arrange
       final registry = TopologyRegistry()
-        ..add(const TopologyEntry(HexTopology(), HexLayout(), _hex));
+        ..add(const TopologyEntry(HexTopology(), HexLayout(), _hex, _cell));
 
       // Act
-      void addAgain() =>
-          registry.add(const TopologyEntry(HexTopology(), HexLayout(), _hex));
+      void addAgain() => registry.add(
+        const TopologyEntry(HexTopology(), HexLayout(), _hex, _cell),
+      );
 
       // Assert
       expect(addAgain, throwsStateError);

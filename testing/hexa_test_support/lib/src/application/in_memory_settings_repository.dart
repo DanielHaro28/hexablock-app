@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_application/hexa_application.dart';
 
 /// A settings repository in memory for tests (D-56).
@@ -15,10 +17,18 @@ final class InMemorySettingsRepository implements ISettingsRepository {
   /// Whether the storage fails.
   bool failing = false;
 
+  /// While set, the next read answers what was kept when it was asked, but
+  /// only once the gate completes: a slow device.
+  Completer<void>? readGate;
+
   @override
   Future<Settings> read() async {
     _failIfAsked();
-    return saved;
+    final kept = saved;
+    final gate = readGate;
+    readGate = null;
+    if (gate != null) await gate.future;
+    return kept;
   }
 
   @override

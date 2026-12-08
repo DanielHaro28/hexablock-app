@@ -1,0 +1,75 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+
+import '../../support/state_codec_test_api.dart';
+
+/// `LinesStateCodec` writes and reads a saved game of Hexa Lines
+/// (ARQ-04 §8, D-37).
+void main() {
+  group('RN-COM-42', () {
+    test('should_read_the_same_state_when_it_was_written', () {
+      // Arrange: a used slot, a score, a streak and a generator that moved.
+      final codec = StateCodecTestApi.lines().givenTheState(
+        LinesStateMother.exampleHl2(
+          tray: [LinesPieceMother.triangle(), null, LinesPieceMother.lineOf3()],
+          streak: 2,
+        ).copyWith(score: 40, random: Xorshift32(7).next().$2),
+      );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenTheStateReadIsTheSame();
+    });
+
+    test('should_draw_the_same_next_piece_when_it_was_written', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines().givenTheState(
+        LinesStateMother.state(random: Xorshift32(1234)),
+      );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenTheNextDrawIsTheSame(
+        (state) => LinesPieceMother.source().next(state.random),
+      );
+    });
+
+    for (final (name, field, value) in <(String, String, Object?)>[
+      ('the_board_is_missing', 'board', null),
+      (
+        'a_cell_is_not_q_r',
+        'tray',
+        [
+          null,
+          null,
+          {
+            'shape': [
+              [1],
+            ],
+            'color': 'red',
+          },
+        ],
+      ),
+      ('the_generator_is_out_of_range', 'random', 0),
+      ('the_score_is_not_a_number', 'score', 'ten'),
+    ]) {
+      test('should_refuse_to_read_when_$name', () {
+        // Arrange
+        final codec = StateCodecTestApi.lines()
+            .givenTheState(LinesStateMother.state())
+            .givenTheSavedFieldIs([field], value);
+
+        // Act
+        codec.whenItIsSavedAndReadBack();
+
+        // Assert
+        codec.thenItIsRefused();
+      });
+    }
+  });
+}

@@ -69,4 +69,69 @@ void main() {
       preferences.thenAPersistenceErrorIsThrown();
     });
   });
+
+  group('RN-COM-111', () {
+    test('should_keep_the_music_off_when_the_app_opens_again', () async {
+      // Arrange
+      final preferences = SettingsRepositoryTestApi();
+
+      // Act
+      await preferences.whenTheSettingsAreSavedAndReadAgain(
+        SettingsMother.withAudio(musicOn: false),
+      );
+
+      // Assert
+      preferences.thenTheSettingsReadAre(
+        SettingsMother.withAudio(musicOn: false),
+      );
+    });
+
+    test(
+      'should_have_both_sounds_on_when_only_the_language_was_saved',
+      () async {
+        // Arrange
+        final preferences = SettingsRepositoryTestApi()
+            .givenTheStoredLanguageIs('en');
+
+        // Act
+        await preferences.whenTheSettingsAreRead();
+
+        // Assert
+        preferences.thenTheSettingsReadAre(
+          SettingsMother.withAudio(language: AppLanguage.en),
+        );
+      },
+    );
+
+    test('should_keep_the_audio_choices_when_the_app_opens_again', () async {
+      // Arrange
+      final preferences = SettingsRepositoryTestApi();
+
+      // Act
+      await preferences.whenTheSettingsAreSavedAndReadAgain(
+        SettingsMother.withAudio(soundEffectsOn: false),
+      );
+
+      // Assert
+      preferences.thenTheSettingsReadAre(
+        SettingsMother.withAudio(soundEffectsOn: false),
+      );
+    });
+
+    test(
+      'should_throw_a_persistence_error_when_a_switch_cannot_be_saved',
+      () async {
+        // Arrange
+        final preferences = SettingsRepositoryTestApi().givenThePlatformFails();
+
+        // Act
+        await preferences.whenTheSettingsAreSaved(
+          SettingsMother.withAudio(musicOn: false),
+        );
+
+        // Assert
+        preferences.thenAPersistenceErrorIsThrown();
+      },
+    );
+  });
 }

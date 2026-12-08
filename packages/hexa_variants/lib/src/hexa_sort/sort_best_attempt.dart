@@ -6,7 +6,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 ///
 /// It reads the [moves] and the [score] of whatever attempt the caller
 /// keeps, so the rule stays in the domain while the app keeps its own
-/// attempt (D-219).
+/// attempt (D-230).
 IProgressModel<TAttempt> sortBestAttempt<TAttempt>({
   required int Function(TAttempt attempt) moves,
   required int Function(TAttempt attempt) score,

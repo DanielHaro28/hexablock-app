@@ -6,7 +6,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 ///
 /// It reads the [stars], the [timeMs] and the [moves] of whatever attempt
 /// the caller keeps, so the rule stays in the domain while the app keeps
-/// its own attempt (D-213, D-219). It comes before the rest of the variant
+/// its own attempt (D-213, D-230). It comes before the rest of the variant
 /// so the app consolidates the progress of Hexa Fit that it downloads
 /// (E-COM-2).
 IProgressModel<TAttempt> fitBestAttempt<TAttempt>({

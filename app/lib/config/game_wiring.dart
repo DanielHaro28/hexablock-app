@@ -2,7 +2,8 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import '../adapters/presentation/game/game_cubit.dart';
-import '../adapters/repositories/memory_saved_game_repository.dart';
+import '../frameworks/persistence/drift_saved_game_repository.dart';
+import '../frameworks/persistence/saved_game_store.dart';
 import 'game_launcher.dart' show SeedSource;
 import 'sync_after_save.dart';
 
@@ -20,8 +21,9 @@ typedef StartGameFor<
 /// What every variant module needs to build the presenter of its game
 /// (ARQ-03 §4, §6): the progress repository and the active profile for the
 /// records, the clock that dates them, the unit of work around each save
-/// (D-158), the [AspectChain] that wraps every use case (ARQ-03 §5.3) and
-/// the seed of each new game the player asks for (RN-COM-45).
+/// (D-158), the queue of the saved games (D-37), the [AspectChain] that wraps
+/// every use case (ARQ-03 §5.3) and the seed of each new game the player asks
+/// for (RN-COM-45).
 ///
 /// A module gives only what is its own (the configuration, the factory and
 /// the screen); the use cases of the game are wired here once for every
@@ -36,6 +38,7 @@ final class GameWiring {
     required this.unitOfWork,
     required this.chain,
     required this.newSeed,
+    required this.savedGames,
     this.afterSavingProgress = _nothing,
   });
 
@@ -58,6 +61,9 @@ final class GameWiring {
   /// Draws the seed of a new game started from the game screen (RN-COM-45).
   final SeedSource newSeed;
 
+  /// The queue of the saved games, shared by every game (D-172).
+  final SavedGameStore savedGames;
+
   /// Runs, without being waited for, each time a game saved its progress:
   /// the app asks for a sync there (RF-72, D-223).
   final void Function() afterSavingProgress;
@@ -69,6 +75,8 @@ final class GameWiring {
   /// presenter; it keeps the record of the game (a high score, D-142) only
   /// when [keepsRecord].
   ///
+  /// [codec] writes the states of the variant on the device (D-156).
+  ///
   /// A variant without levels starts with its family
   /// (`(savedGames) => StartGameUseCase(family, savedGames, key)`); one
   /// played by levels builds its family from the levels it reads at each
@@ -78,7 +86,8 @@ final class GameWiring {
   /// A variant played by levels gives [levelResultOf]: what a won game is
   /// worth, with its level, its attempt and the variant's rule of the best
   /// attempt. The level is then kept as completed when the player wins it
-  /// (RN-COM-73, D-195, D-219).
+  /// (RN-COM-73, D-195, D-230). A game keeps its record or its levels,
+  /// never both: [keepsRecord] goes with no [levelResultOf].
   ///
   /// With [offersNewGame], the screen offers a new game with a new seed
   /// (RN-HM-51). A variant by levels also needs its level (D-125), so it
@@ -92,20 +101,22 @@ final class GameWiring {
     StartGameFor<C, TCell, TMove, TState> startGameFor,
     SavedGameKey key,
     StartOptions options, {
+    required IGameStateCodec<TState> codec,
     required bool keepsRecord,
     LevelCompletedResult Function(TState won)? levelResultOf,
     bool offersNewGame = false,
   }) {
-    // A game that saved its progress asks for a sync (RF-72, D-223).
-    final saveProgress = SyncAfterSave(
-      chain.wrap(
-        SaveProgressUseCase(progress, profiles, clock, unitOfWork),
-        name: 'SaveProgress',
-      ),
-      afterSavingProgress,
-    );
-    // In memory until NAV-04 brings Drift saved_games + codec (D-136, D-156).
-    final savedGames = MemorySavedGameRepository<TState>();
+    // A game that saved its progress asks for a sync (RF-72, D-223). Built
+    // only for a game that keeps a record or its levels, never both.
+    ICommandService<GameResult, VariantProgress> saveProgress() =>
+        SyncAfterSave(
+          chain.wrap(
+            SaveProgressUseCase(progress, profiles, clock, unitOfWork),
+            name: 'SaveProgress',
+          ),
+          afterSavingProgress,
+        );
+    final savedGames = DriftSavedGameRepository<TState>(this.savedGames, codec);
     return GameCubit<C, TCell, TMove, TState>(
       startGame: chain.wrap(
         startGameFor(savedGames),
@@ -137,6 +148,18 @@ final class GameWiring {
         ContinuePlayingUseCase(session, savedGames, key),
         name: 'ContinuePlaying',
       ),
+      pauseGameFor: (session) => chain.wrap(
+        PauseGameUseCase(session, savedGames, key),
+        name: 'PauseGame',
+      ),
+      resumeGameFor: (session) =>
+          chain.wrap(ResumeGameUseCase(session), name: 'ResumeGame'),
+      leaveGame: chain.wrap(
+        LeaveGameUseCase(savedGames, key),
+        name: 'LeaveGame',
+      ),
+      restartOptions: (levelId) =>
+          StartNew(NewGameOptions(seed: newSeed(), levelId: levelId)),
       newGameOptions: offersNewGame
           ? () => StartNew(NewGameOptions(seed: newSeed()))
           : null,
@@ -147,14 +170,14 @@ final class GameWiring {
                 GetProgressUseCase(progress, profiles),
                 name: 'GetProgress',
               ),
-              saveProgress: saveProgress,
+              saveProgress: saveProgress(),
             )
           : null,
       level: levelResultOf == null
           ? null
           : LevelProgressUseCases(
               resultOf: levelResultOf,
-              saveProgress: saveProgress,
+              saveProgress: saveProgress(),
             ),
     );
   }

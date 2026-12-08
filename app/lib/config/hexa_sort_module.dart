@@ -4,9 +4,13 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../adapters/codecs/cell_json.dart';
+import '../adapters/codecs/sort_state_codec.dart';
 import '../adapters/mappers/board_config_mapper.dart';
 import '../adapters/mappers/sort_level_mapper.dart';
 import '../adapters/mappers/sort_scoring_mapper.dart';
+import '../frameworks/audio/event_sounds.dart';
+import '../frameworks/ui/hexa_sort/sort_event_sounds.dart';
 import '../frameworks/ui/hexa_sort/sort_game_screen.dart';
 import 'game_wiring.dart';
 import 'level_catalog_start_game.dart';
@@ -22,7 +26,7 @@ import 'variant_module.dart';
 /// The other use cases of the game come from the app's [GameWiring], without
 /// a record: the screen of Hexa Sort shows none (DIS-09). A won level is
 /// kept as completed with its attempt, compared by the best attempt of
-/// Hexa Sort (RN-HS-70, 71, D-219).
+/// Hexa Sort (RN-HS-70, 71, D-230).
 final class HexaSortModule implements VariantModule {
   /// The module, with the decoded `assets/config/hexa-sort.json` and the
   /// levels of [_levels], whose games are wired by [_wiring].
@@ -36,7 +40,7 @@ final class HexaSortModule implements VariantModule {
   static const configAsset = 'assets/config/hexa-sort.json';
 
   /// The best attempt of a level (RN-HS-71) over the attempts the app
-  /// keeps (D-219): what a won level is compared with, and the rule the
+  /// keeps (D-230): what a won level is compared with, and the rule the
   /// download of the progress consolidates Hexa Sort with (D-213).
   static final bestAttempt = sortBestAttempt<LevelAttempt>(
     moves: (attempt) => attempt.moves,
@@ -51,6 +55,9 @@ final class HexaSortModule implements VariantModule {
 
   @override
   String get gameId => id;
+
+  @override
+  EventSounds get sounds => const SortEventSounds();
 
   @override
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
@@ -79,6 +86,9 @@ final class HexaSortModule implements VariantModule {
             ),
             key,
             options,
+            codec: SortStateCodec<C>(
+              CellJson(entry.topology, entry.coordOf, entry.cellOf),
+            ),
             keepsRecord: false,
             levelResultOf: (won) => LevelCompletedResult(
               key.game,
@@ -88,7 +98,7 @@ final class HexaSortModule implements VariantModule {
               model: bestAttempt,
             ),
           )..start(),
-      child: SortGameScreen<C>(layout: entry.layout),
+      child: SortGameScreen<C>(layout: entry.layout, sounds: sounds),
     );
   }
 }

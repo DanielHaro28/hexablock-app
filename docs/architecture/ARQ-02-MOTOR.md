@@ -184,7 +184,7 @@ En el dominio, el Visitor lo usan las herramientas que trabajan con cualquier fi
 ```dart
 // app/lib/config (composition root): no switch, no casts
 final class TopologyEntry<C extends Coord> {
-  const TopologyEntry(this.topology, this.layout);
+  const TopologyEntry(this.topology, this.layout, this.coordOf, this.cellOf);
   final GridTopology<C> topology;
   final TopologyLayout<C> layout; // where each cell is drawn, which cell was tapped
   R accept<R>(TopologyEntryVisitor<R> visitor) => visitor.visit<C>(this);
@@ -824,7 +824,7 @@ final class LinesScoring<C extends Coord> implements IScoringPolicy<LinesState<C
 
 **El progreso es un criterio.** El mismo `compare` elige el mejor intento completo (RN-COM-83) y ordena un ranking por nivel (E-COM-3). La forma del progreso (récord o niveles, D-45) la da `ILevelBased` (D-33); la consolidación (E-COM-2) se escribe sobre este criterio.
 
-**Una variante por niveles declara su criterio como una lista (D-219).** `CriteriaProgressModel<TAttempt>` compara por `Criterion.fewer` y `Criterion.more` en orden: el primero que no empata decide. La regla de cada variante vive en su carpeta, genérica en el intento, porque el intento que se guarda (`LevelAttempt`) es de la capa 2 (D-156); la configuración la conecta:
+**Una variante por niveles declara su criterio como una lista (D-230).** `CriteriaProgressModel<TAttempt>` compara por `Criterion.fewer` y `Criterion.more` en orden: el primero que no empata decide. La regla de cada variante vive en su carpeta, genérica en el intento, porque el intento que se guarda (`LevelAttempt`) es de la capa 2 (D-156); la configuración la conecta:
 
 ```dart
 // hexa_variants/hexa_sort (RN-HS-71)

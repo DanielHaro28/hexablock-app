@@ -3,13 +3,13 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
 void main() {
-  // More points first, then fewer moves: two criteria in order (D-219).
+  // More points first, then fewer moves: two criteria in order (D-230).
   final IProgressModel<FakeAttempt> model = CriteriaProgressModel([
     Criterion.more((attempt) => attempt.points),
     Criterion.fewer((attempt) => attempt.moves),
   ]);
 
-  group('D-219', () {
+  group('D-230', () {
     test('should_prefer_the_attempt_the_first_criterion_favors_when_it_is_'
         'not_a_tie', () {
       // Arrange

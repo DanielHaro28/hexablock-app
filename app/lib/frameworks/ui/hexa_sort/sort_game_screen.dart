@@ -4,6 +4,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
+import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
@@ -33,7 +34,10 @@ import 'sort_tray.dart';
 /// tapping the board does nothing.
 final class SortGameScreen<C extends Coord> extends StatelessWidget {
   /// The screen of a game drawn with [layout].
-  const SortGameScreen({required this.layout, super.key});
+  const SortGameScreen({required this.layout, required this.sounds, super.key});
+
+  /// What each event of the game sounds like (D-166).
+  final EventSounds sounds;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
@@ -46,6 +50,7 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
       titleOf: (texts) => texts.gameTitleHexaSort,
       accent: HexaColors.of(context).gameSort,
       layout: layout,
+      sounds: sounds,
       cellPainter: const SortCellPainter(),
       onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
       framesOf: SortTransferFrames.of,

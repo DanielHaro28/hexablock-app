@@ -2000,6 +2000,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 y @DavidCR20 pidieron los cambios en sus reseñas, hechas con IA según dicen. @dicpc aceptó la recomendación de aplicar los obligatorios y los menores y de que Merge suene en la segunda parte, y autorizó publicar la respuesta. No se agregó la lista de subtareas al Issue. ⚠️ completar: falta la revisión humana de las pruebas (D-59) y probar los interruptores en un celular |
 | Lecciones | (1) La cola que Claude hizo para los cambios no cubría la carga ni dos toques sobre el mismo interruptor: lo vieron las reseñas. (2) Claude agregó las decisiones al final de `DECISIONES.md`, que cae en la sección del profesor, y el chequeo de IDs no lo detecta. (3) La prueba de la carga tardía se comprobó quitando el arreglo para ver que fallaba |
 
+### IA-192 · Reproducción del audio: música, efectos y licencias (NAV-02, subtarea 2/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`); subagentes `architecture-reviewer`, `security-reviewer` y de lectura web |
+| Prompt | Literal, además del pedido de NAV-02 de la entrada de la primera parte: la lista de audios con su uso ("Week 29: music; OmhLab: merge y clear; drop: place; click: ui click; jingles PIZZI02: victoria; jingles PIZZI03: perdida"); "Licencias", con los archivos de licencia; "Usa este", con `pop_4.wav` y el enlace de CC0; "Puedo correr la app fon flutter run y probar?"; "Ya la probe y todo suena muy bieb. Haz el commit y abre el PR"; la página del paquete de `pop_4.wav`; "Dice CC0"; `/ai-usage` |
+| Resultado | Issue #25. `audioplayers` 6.8.1 (D-150), `AudioFacade` sobre `AudioDevice`, `AudioScope` (ajustes y segundo plano), `EventSounds` por variante y `CommonEventSounds` (D-166), sonido al animar cada paso del movimiento, clic en los controles y los audios con `app/assets/audio/LICENSES.md`; la música se recodificó para caber en 1 MB (D-73). **Pruebas:** la fachada con un dispositivo falso, qué suena en cada evento, que cada archivo exista, el momento del sonido en la animación, el ciclo de vida y una pantalla de Merge. **Documentos:** D-199 precisada, `EXTENSIBILITY.md` y trazabilidad |
+| Modificaciones del equipo | @dicpc eligió los audios y sus usos, cambió Blueberries por una pista de Abstraction y sumó clic, victoria y derrota. Cambió «Combine Pop», de Envato, por `pop_4.wav` después de que la IA avisó que no se podía subir a un repo público, y confirmó en la página del paquete que es CC0. Probó la app y dio por buenos los sonidos antes de abrir el PR. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) El revisor de arquitectura encontró dos errores de la IA: con dos eventos iguales, el segundo sonaba antes de tiempo, y un fallo del audio quedaba guardado hasta reiniciar. (2) `AudioPool` en baja latencia no recupera sus reproductores solo: se vio leyendo el código del paquete. (3) El APK no compiló en el entorno de la IA ("Unable to establish loopback connection"), y la IA no puede escuchar: el sonido lo comprobó una persona. (4) La licencia de `pop_4.wav` no se pudo verificar desde la IA |
+
+### IA-207 · Revisión de #247: integrar `main` y no repetir sonidos (NAV-02, subtarea 2/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 07-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: "Listo, pero hay conflictos"; "Listo" (después de integrar #225, para actualizar #247 y atender la revisión) |
+| Resultado | Issue #25. *Merge* de `main` en la rama (sin *rebase*, D-137), con los conflictos resueltos dejando los dos lados; en `game_page.dart` los sonidos pasaron a la estructura nueva, con `MoveAnimation` alrededor de toda la columna. **Código:** `MoveAnimation` ya no reporta los eventos con los que se construye, así que un sonido no se repite si la pantalla se reconstruye después de una jugada; `check_architecture.dart` prohíbe importar `audioplayers` fuera de su adaptador (D-150). **Pruebas:** una nueva, vista fallar antes del arreglo, y la regla comprobada con un archivo que la rompe |
+| Modificaciones del equipo | @DanielHaro28 pidió los puntos en su reseña, hecha con IA según dice. No se aplicó detener la voz más vieja sin `await`: la librería pone `stop` y `start` en el mismo candado, así que no adelanta el sonido. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) Al escribir la regla nueva desde un *script*, un `` quedó como carácter de control y la regla no detectaba nada, con todo en verde: se vio al probarla con un archivo que debía fallar |
+
 ### IA-208 · PRG-01: la hoja de victoria con las secciones de cada variante y «Siguiente nivel» (#54) — solo app
 
 | Campo | Contenido |
@@ -2142,6 +2164,9 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA escribió colores con opacidad en el widget cuando ya había tokens del tema para eso, y uno no coincidía con el del sistema (IA-168) | El revisor `architecture-reviewer` | Se usan `track`, `cellEmpty` y `tileStroke` |
 | La IA puso las decisiones nuevas al final de `DECISIONES.md`, dentro de las respuestas del profesor (IA-168) | Las reseñas del PR | Pasaron a las decisiones del equipo (IA-194) |
 | La cola de cambios de los ajustes dejaba fuera la carga, así que una respuesta tardía podía pisar un cambio, y dos toques rápidos en un interruptor pedían lo mismo (IA-168) | Las reseñas del PR | La carga y los cambios van en una sola cola y el valor se decide al ejecutar; pruebas nuevas (IA-194) |
+| Dos eventos iguales de una cascada hacían sonar el segundo antes de su cuadro, que quedaba mudo (IA-192) | El revisor `architecture-reviewer` | Cada cuadro avisa una sola vez; prueba con dos eventos iguales, comprobada quitando el arreglo |
+| El adaptador de audio guardaba también un fallo, así que un error al configurar o cargar dejaba sin sonido hasta reiniciar (IA-192) | El revisor `architecture-reviewer` | Un fallo no se guarda y la siguiente llamada reintenta |
+| `MoveAnimation` reportaba los eventos con los que se construía, así que una pantalla reconstruida habría repetido el sonido de la última jugada (IA-192) | La reseña de #247 | No reporta al construirse; prueba comprobada antes del arreglo (IA-207) |
 | «Siguiente nivel» con `pushReplacement` dejaba la selección de niveles sin recargar al volver del nivel nuevo (PRG-01) | `architecture-reviewer` antes del PR; las pruebas abrían la partida sin pasar por la selección | `AppNavigator.replace` pasa la espera a la ruta nueva (`Route.popped`) y `push` espera la cadena; prueba que abre el nivel desde la selección (IA-208) |
 
 ### 4.3 Reflexión del equipo

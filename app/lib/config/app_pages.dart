@@ -15,7 +15,9 @@ import '../frameworks/ui/screens/placeholder/placeholder_screen.dart';
 import '../frameworks/ui/screens/settings/settings_screen.dart';
 import 'app_version.dart';
 import 'game_catalog.dart';
+import 'game_exits_wiring.dart';
 import 'game_launcher.dart';
+import 'load_levels.dart';
 import 'registries.dart';
 
 /// Builds the screen of each [route] (D-149): one exhaustive `switch`, so a
@@ -46,20 +48,17 @@ Widget pageFor(GetIt getIt, AppRoute route) {
     ),
     GameRoute(:final gameId, :final levelId, :final resume)
         when getIt<VariantRegistry>().contains(gameId) =>
-      openGame(getIt, gameId, levelId: levelId, resume: resume),
+      gameWithExits(
+        getIt,
+        route,
+        openGame(getIt, gameId, levelId: levelId, resume: resume),
+      ),
     LevelSelectRoute(:final gameId)
         when getIt<VariantRegistry>().contains(gameId) =>
       BlocProvider(
         create: (_) => LevelSelectCubit(
           game: GameKey(gameId, defaultTopology),
-          loadLevels: getIt<AspectChain>().wrap(
-            LoadLevelsUseCase(
-              getIt<ILevelRepository>(),
-              getIt<IProgressRepository>(),
-              getIt<IProfileRepository>(),
-            ),
-            name: 'LoadLevels',
-          ),
+          loadLevels: loadLevelsOf(getIt),
           // The new levels of the game, checked by the validator its
           // module registered (LVL-01, D-205, D-206).
           downloadLevels: getIt<ICommandService<GameKey, LevelDownload>>(),

@@ -45,4 +45,7 @@ abstract final class AppSizes {
 
   /// The gaps between those dashes.
   static const double dashGap = 4;
+
+  /// The handle on top of a sheet (SheetDialog: 40 × 5).
+  static const sheetHandle = Size(40, 5);
 }

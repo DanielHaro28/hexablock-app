@@ -11,6 +11,7 @@ import '../components/hexa_abi.dart';
 import '../components/hexa_pill_button.dart';
 import '../components/hexa_sheet_dialog.dart';
 import '../components/hexa_tappable.dart';
+import '../components/sheet_sections.dart';
 import 'game_page_keys.dart';
 import 'pause_sound_switches.dart';
 
@@ -85,9 +86,13 @@ class _PauseOverlayState extends State<PauseOverlay> {
       return HexaSheetDialog(
         key: GamePageKeys.leaveSheet,
         title: texts.leaveGameTitle,
-        body: scores.score > scores.record
-            ? texts.leaveGameNewRecord(scores.score)
-            : texts.leaveGameKeepsRecord(scores.score, scores.record),
+        sections: [
+          SheetBody(
+            scores.score > scores.record
+                ? texts.leaveGameNewRecord(scores.score)
+                : texts.leaveGameKeepsRecord(scores.score, scores.record),
+          ),
+        ],
         mascot: AbiPose.cup,
         mascotLabel: texts.pauseAbiLabel,
         notice: _notSaved ? texts.recordNotSaved : null,
@@ -113,15 +118,16 @@ class _PauseOverlayState extends State<PauseOverlay> {
     final settings = context.watch<SettingsCubit?>();
     return HexaSheetDialog(
       key: GamePageKeys.pauseSheet,
-      controls: settings == null
-          ? null
-          : PauseSoundSwitches(settings: settings),
       notice: switch (settings?.state.failedChange) {
         SoundEffectsChange() || MusicChange() => texts.settingsSaveFailed,
         LanguageChange() || null => null,
       },
       title: texts.pausedTitle,
-      body: texts.pausedBody,
+      sections: [
+        SheetBody(texts.pausedBody),
+        if (settings != null)
+          SheetControls(PauseSoundSwitches(settings: settings)),
+      ],
       mascot: AbiPose.cup,
       mascotLabel: texts.pauseAbiLabel,
       onDismiss: widget.onResume,

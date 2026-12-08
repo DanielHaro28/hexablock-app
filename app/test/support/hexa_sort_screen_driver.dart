@@ -12,12 +12,14 @@ import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
+import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -51,6 +53,14 @@ final class HexaSortScreenDriver {
 
   final List<Map<String, Object?>> _downloadedLater = [];
 
+  /// The app's dependencies, once the level is open from the level
+  /// selection.
+  GetIt? _getIt;
+
+  /// Whether the progress of the levels cannot be read, so neither can
+  /// the levels with their status ([givenTheLevelsCannotBeRead]).
+  bool _levelsUnreadable = false;
+
   /// How many of the first shipped levels the player completed before.
   int _completedBefore = 0;
 
@@ -70,6 +80,15 @@ final class HexaSortScreenDriver {
     Map<String, Object?> json,
   ) {
     _downloadedLater.add(json);
+    return this;
+  }
+
+  /// The levels with their status cannot be read when the level opens from
+  /// the level selection: the database loses the table of the results of
+  /// the levels just before, so the game starts but the level after it is
+  /// unknown (D-228).
+  HexaSortScreenDriver givenTheLevelsCannotBeRead() {
+    _levelsUnreadable = true;
     return this;
   }
 
@@ -115,6 +134,118 @@ final class HexaSortScreenDriver {
   Future<HexaSortScreenDriver> givenTheLevelIsOpen(String levelId) async {
     await whenThePlayerOpensTheLevel(levelId);
     return this;
+  }
+
+  /// The app starts on the home screen, and the player opens the level
+  /// selection of Hexa Sort and, from it, the level [levelId], as they do
+  /// (HS-01): every level before it is already completed, so it can be
+  /// played (RN-COM-73). The victory can then go on to another level or
+  /// back (PRG-01, D-228).
+  Future<HexaSortScreenDriver> givenTheLevelIsOpenFromTheLevelSelection(
+    String levelId,
+  ) async {
+    final levels = await _tester.runAsync(() async {
+      final shipped = await AssetLevelReader(PlatformAssetBundle())
+          .bundled(_game);
+      return FakeLevelRepository(bundled: shipped);
+    });
+    levels!.download([
+      for (final json in _downloadedLater) const LevelMapper().fromJson(json),
+    ]);
+    final getIt = _getIt = await _tester.runAsync(() async {
+      final getIt = await _appDependencies(levels);
+      final all = joinLevels(
+        await levels.bundled(_game),
+        await levels.downloaded(_game),
+      );
+      await getIt<IProgressRepository>().save(
+        ProfileId.guest,
+        _game,
+        ProgressMother.levels({
+          for (final level in all.takeWhile((level) => level.id != levelId))
+            level.id: ProgressMother.attempt(),
+        }),
+      );
+      return getIt;
+    });
+    await _tester.pumpWidget(HexaBlockApp(home: getIt!<AppNavigator>().home));
+    await _settleWithTheDatabase();
+    for (final key in [
+      HomeKeys.card(HexaSortModule.id),
+      LevelSelectKeys.level(levelId),
+      LevelSelectKeys.play,
+    ]) {
+      if (key == LevelSelectKeys.play && _levelsUnreadable) {
+        await _tester.runAsync(() => _loseTheLevelResults(getIt));
+      }
+      await _tester.ensureVisible(find.byKey(key));
+      await _tester.pump();
+      await _tester.tap(find.byKey(key));
+      await _settleWithTheDatabase();
+    }
+    return this;
+  }
+
+  /// The player taps «Next level» on the victory (PRG-01).
+  Future<void> whenThePlayerTapsNextLevel() =>
+      _tapOnTheVictory(GamePageKeys.nextLevel);
+
+  /// The player already tapped «Next level» on the victory (PRG-01).
+  Future<HexaSortScreenDriver> givenThePlayerTappedNextLevel() async {
+    await whenThePlayerTapsNextLevel();
+    return this;
+  }
+
+  /// The guest's progress says that [levelId] is completed, saved while a
+  /// game was open (D-197). Winning a level does not save it until PRG-04.
+  Future<HexaSortScreenDriver> givenTheLevelWasCompletedMeanwhile(
+    String levelId,
+  ) async {
+    final getIt = _getIt ?? fail('Open the level from the level selection');
+    await _tester.runAsync(() async {
+      final saved = await getIt<IProgressRepository>().load(
+        ProfileId.guest,
+        _game,
+      );
+      await getIt<IProgressRepository>().save(
+        ProfileId.guest,
+        _game,
+        ProgressMother.levels({
+          if (saved case LevelsProgress(:final levels)) ...levels,
+          levelId: ProgressMother.attempt(),
+        }),
+      );
+    });
+    return this;
+  }
+
+  /// The player taps «See all levels» on the victory of the last level.
+  Future<void> whenThePlayerTapsAllTheLevels() =>
+      _tapOnTheVictory(GamePageKeys.allLevels);
+
+  /// The player taps «Replay level» on the victory.
+  Future<void> whenThePlayerRepeatsTheLevel() =>
+      _tapOnTheVictory(GamePageKeys.repeatLevel);
+
+  /// The player taps «Back to menu» on the victory.
+  Future<void> whenThePlayerGoesBackToTheMenu() =>
+      _tapOnTheVictory(GamePageKeys.backToMenu);
+
+  Future<void> _tapOnTheVictory(Key key) async {
+    await _tester.ensureVisible(find.byKey(key));
+    await _tester.tap(find.byKey(key));
+    await _settleWithTheDatabase();
+  }
+
+  /// Lets the in-memory database answer, which runs outside the test's
+  /// fake clock, and the screen animate, a few frames at a time.
+  Future<void> _settleWithTheDatabase() async {
+    for (var i = 0; i < 12; i++) {
+      await _tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await _tester.pump(const Duration(milliseconds: 50));
+    }
   }
 
   /// The player taps the center of [cell] on the board (HS-02), and the
@@ -222,6 +353,61 @@ final class HexaSortScreenDriver {
     expect(find.byKey(SortKeys.tray), findsNothing);
   }
 
+  /// The victory sheet shows [text] (PRG-01).
+  void thenTheVictoryShows(String text) {
+    expect(
+      find.descendant(
+        of: find.byKey(GamePageKeys.victory),
+        matching: find.text(text),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// The victory sheet shows the moves and the score of the game, each
+  /// under its label, as the markers read them (RN-HS-61, DIS-09).
+  void thenTheVictoryShowsTheMovesAndTheScoreOfTheGame() {
+    final texts = AppLocalizations.of(
+      _tester.element(find.byKey(GamePageKeys.victory)),
+    );
+    for (final (label, marker) in [
+      (texts.movesLabel, GamePageKeys.moves),
+      (texts.scoreLabel, GamePageKeys.score),
+    ]) {
+      thenTheVictoryShows(label);
+      thenTheVictoryShows(_tester.widget<Text>(find.byKey(marker)).data!);
+    }
+  }
+
+  /// The victory sheet offers the buttons [actions], in this order.
+  void thenTheVictoryOffers(List<String> actions) {
+    expect([
+      for (final button in _tester.widgetList<HexaPillButton>(
+        find.descendant(
+          of: find.byKey(GamePageKeys.victory),
+          matching: find.byType(HexaPillButton),
+        ),
+      ))
+        button.text,
+    ], actions);
+  }
+
+  /// No victory is shown: the game goes on.
+  void thenNoVictoryIsShown() {
+    expect(find.byKey(GamePageKeys.victory), findsNothing);
+    expect(find.byKey(SortKeys.tray), findsOneWidget);
+  }
+
+  /// The level selection is on the display, with no game over it.
+  void thenTheLevelSelectionIsShown() {
+    expect(find.byKey(LevelSelectKeys.path), findsOneWidget);
+    expect(find.byKey(GamePageKeys.board), findsNothing);
+  }
+
+  /// The level selection shows [levelId] as completed (RN-COM-74).
+  void thenTheLevelIsListedAsCompleted(String levelId) =>
+      thenTheLevelIsShownAs(levelId, HexaLevelBubbleState.done);
+
   /// The level selection shows the bubble of the level [levelId] as
   /// [state] (RN-COM-73, RN-HS-70).
   void thenTheLevelIsShownAs(String levelId, HexaLevelBubbleState state) {
@@ -231,6 +417,13 @@ final class HexaSortScreenDriver {
           .state,
       state,
     );
+  }
+
+  /// The home screen is on the display, alone (D-149).
+  void thenTheHomeIsShown() {
+    expect(find.byKey(HomeKeys.title), findsOneWidget);
+    expect(find.byKey(LevelSelectKeys.path), findsNothing);
+    expect(find.byKey(GamePageKeys.board), findsNothing);
   }
 
   /// The screen says that the game is over, in place of the tray (HS-05,
@@ -365,6 +558,13 @@ final class HexaSortScreenDriver {
       );
       await _tester.pump(const Duration(milliseconds: 50));
     }
+  }
+
+  /// The database of [getIt] loses the table of the results of the levels,
+  /// so the levels with their status cannot be read.
+  static Future<void> _loseTheLevelResults(GetIt getIt) {
+    final db = getIt<AppDatabase>();
+    return db.customStatement('DROP TABLE ${db.levelResults.actualTableName}');
   }
 
   /// The dependencies of the app, as `main` registers them, with [levels].

@@ -1,70 +1,104 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
 import 'hexa_abi.dart';
+import 'sheet_sections.dart';
 
 /// The bottom sheet of the design system (SheetDialog) over its scrim: the
-/// mascot, a title, a body and the actions at full width. It covers whatever
-/// is behind it, which neither taps nor screen readers reach meanwhile.
+/// victory of a game (PRG-01), its pause and the confirmation to leave it
+/// (NAV-04), and later its defeat.
+///
+/// Abi in [mascot] on top, then the [title], the [sections] it is given, in
+/// order (D-227), the [notice] if something went wrong, and the [actions],
+/// at most two full-width PillButtons and one quiet link. `surface`, with
+/// the top corners of a card, a handle and a gap of 16 between its parts;
+/// it scrolls when the screen is short. It covers whatever is behind it,
+/// which neither taps nor screen readers reach meanwhile.
 class HexaSheetDialog extends StatelessWidget {
-  /// A sheet that asks [title] and offers [actions]; tapping the dimmed
-  /// screen calls [onDismiss].
+  /// A sheet titled [title], with [sections] and [actions].
   const HexaSheetDialog({
     required this.title,
-    required this.body,
     required this.mascot,
     required this.mascotLabel,
     required this.actions,
-    required this.onDismiss,
-    this.controls,
+    this.sections = const [],
     this.notice,
+    this.onDismiss,
     super.key,
   });
 
-  /// The title of the sheet.
+  /// What the sheet says first, such as «¡Nivel superado!» or «Pausa».
   final String title;
 
-  /// What it says under the title.
-  final String body;
-
-  /// How Abi is drawn.
+  /// How Abi looks: celebrating for a victory, with the cup for a pause.
   final AbiPose mascot;
 
   /// What a screen reader says for Abi.
   final String mascotLabel;
 
-  /// What the player can change without leaving the sheet, between the body
-  /// and the actions, or `null`.
-  final Widget? controls;
+  /// The body, top to bottom (D-227): the sheet knows none of them.
+  final List<SheetSection> sections;
 
   /// Something that went wrong, announced when it appears, or `null`.
   final String? notice;
 
-  /// The buttons, one per row.
+  /// The buttons, top to bottom.
   final List<Widget> actions;
 
-  /// What tapping outside the sheet does.
-  final VoidCallback onDismiss;
-
-  /// The handle at the top of the sheet.
-  static const handleSize = Size(40, 5);
+  /// What tapping the dimmed screen does, or `null` if it does nothing.
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
     final colors = HexaColors.of(context);
+    final corner = Radius.circular(HexaRadii.of(context).card);
+    final scrim = ColoredBox(color: colors.scrim);
+    final parts = [
+      Center(
+        child: HexaAbi(
+          pose: mascot,
+          label: mascotLabel,
+          size: HexaAbi.dialogSize,
+        ),
+      ),
+      Semantics(
+        header: true,
+        child: Text(
+          title,
+          textAlign: TextAlign.center,
+          style: HexaTypography.title,
+        ),
+      ),
+      ...sections,
+      if (notice case final notice?)
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            notice,
+            textAlign: TextAlign.center,
+            style: HexaTypography.bodyStrong,
+          ),
+        ),
+      ...actions,
+    ];
     return BlockSemantics(
       child: Stack(
         children: [
           Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: onDismiss,
-              child: ColoredBox(color: colors.scrim),
-            ),
+            // The scrim takes the taps itself, so without [onDismiss] they
+            // still never reach the game.
+            child: onDismiss == null
+                ? scrim
+                : GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: onDismiss,
+                    child: scrim,
+                  ),
           ),
           Align(
             alignment: Alignment.bottomCenter,
@@ -76,13 +110,13 @@ class HexaSheetDialog extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: colors.surface,
-                  borderRadius: BorderRadius.vertical(
-                    top: Radius.circular(HexaRadii.of(context).card),
+                  borderRadius: BorderRadius.only(
+                    topLeft: corner,
+                    topRight: corner,
                   ),
                 ),
                 child: SafeArea(
                   top: false,
-                  // It scrolls on a screen too short for it.
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(
                       HexaSpacing.s24,
@@ -90,7 +124,27 @@ class HexaSheetDialog extends StatelessWidget {
                       HexaSpacing.s24,
                       HexaSpacing.s32,
                     ),
-                    child: _content(colors),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: colors.handle,
+                              shape: const StadiumBorder(),
+                            ),
+                            child: SizedBox.fromSize(
+                              size: AppSizes.sheetHandle,
+                            ),
+                          ),
+                        ),
+                        for (final part in parts) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          part,
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -100,56 +154,4 @@ class HexaSheetDialog extends StatelessWidget {
       ),
     );
   }
-
-  Widget _content(HexaColors colors) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Center(
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: colors.handle,
-            shape: const StadiumBorder(),
-          ),
-          child: SizedBox.fromSize(size: handleSize),
-        ),
-      ),
-      const SizedBox(height: HexaSpacing.s16),
-      Center(
-        child: HexaAbi(
-          pose: mascot,
-          label: mascotLabel,
-          size: HexaAbi.dialogSize,
-        ),
-      ),
-      const SizedBox(height: HexaSpacing.s16),
-      Text(title, textAlign: TextAlign.center, style: HexaTypography.title),
-      const SizedBox(height: HexaSpacing.s8),
-      Text(
-        body,
-        textAlign: TextAlign.center,
-        style: HexaTypography.body.copyWith(color: colors.inkSoft),
-      ),
-      if (controls case final controls?) ...[
-        const SizedBox(height: HexaSpacing.s24),
-        controls,
-        const SizedBox(height: HexaSpacing.s8),
-      ],
-      if (notice case final notice?) ...[
-        const SizedBox(height: HexaSpacing.s12),
-        Semantics(
-          liveRegion: true,
-          child: Text(
-            notice,
-            textAlign: TextAlign.center,
-            style: HexaTypography.bodyStrong,
-          ),
-        ),
-      ],
-      for (final action in actions) ...[
-        const SizedBox(height: HexaSpacing.s16),
-        action,
-      ],
-    ],
-  );
 }

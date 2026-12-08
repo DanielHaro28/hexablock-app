@@ -56,4 +56,8 @@ abstract final class ComponentKeys {
 
   /// The note that says why a group of chips is locked.
   static const chipsNote = ValueKey<String>('hexa-chips-note');
+
+  /// The star at [index] of a star row, first to last.
+  static ValueKey<String> star(int index) =>
+      ValueKey<String>('hexa-star-$index');
 }

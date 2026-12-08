@@ -1,4 +1,5 @@
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 
 import 'level_mother.dart';
 
@@ -49,4 +50,18 @@ abstract final class ProgressMother {
   /// The progress of a game played by levels: the best attempt of each one.
   static LevelsProgress levels(Map<String, LevelAttempt> attempts) =>
       LevelsProgress(attempts);
+
+  /// A rule of the best attempt that only counts moves: fewer is better.
+  static final IProgressModel<LevelAttempt> fewestMoves = CriteriaProgressModel(
+    [Criterion.fewer((LevelAttempt attempt) => attempt.moves)],
+  );
+
+  /// A rule of the best attempt by more stars, then less time, then fewer
+  /// moves: the one of E-COM-2, without naming its variant (RNF-04).
+  static final IProgressModel<LevelAttempt> byStarsTimeMoves =
+      CriteriaProgressModel([
+        Criterion.more((LevelAttempt attempt) => attempt.stars ?? 0),
+        Criterion.fewer((LevelAttempt attempt) => attempt.timeMs ?? 0),
+        Criterion.fewer((LevelAttempt attempt) => attempt.moves),
+      ]);
 }

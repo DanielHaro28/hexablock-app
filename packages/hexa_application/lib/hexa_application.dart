@@ -45,6 +45,7 @@ export 'src/ports/sync_outbox.dart';
 export 'src/ports/unit_of_work.dart';
 export 'src/profile.dart';
 export 'src/progress.dart';
+export 'src/progress_consolidation.dart';
 export 'src/session.dart';
 export 'src/settings.dart';
 export 'src/sync.dart';

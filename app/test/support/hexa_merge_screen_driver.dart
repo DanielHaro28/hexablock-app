@@ -15,6 +15,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/merge_config_mapper.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_merge_module.dart';
 import 'package:hexablock_app/frameworks/audio/audio_facade.dart';
@@ -71,6 +72,7 @@ final class HexaMergeScreenDriver {
   bool _open = false;
   final _saved = FakeSavedGameRepository<MergeState<HexCoord>>();
   final _device = FakeAudioDevice();
+  InMemorySettingsRepository? _settings;
 
   /// The game on screen is [state] (one of `MergeStateMother`).
   HexaMergeScreenDriver givenTheGame(MergeState<HexCoord> state) {
@@ -104,6 +106,53 @@ final class HexaMergeScreenDriver {
     _beforeTheScreenOpens('givenTheGameIsSaved');
     _saved.scheduleSave(_key, SavedGame(_game));
     return this;
+  }
+
+  /// The player already chose which sounds to hear (RN-COM-111).
+  HexaMergeScreenDriver givenTheSounds({
+    required bool effectsOn,
+    required bool musicOn,
+  }) {
+    _beforeTheScreenOpens('givenTheSounds');
+    _settings = InMemorySettingsRepository(
+      saved: Settings(soundEffectsOn: effectsOn, musicOn: musicOn),
+    );
+    return this;
+  }
+
+  /// From now on the device cannot keep the settings.
+  void givenTheSettingsCannotBeSaved() {
+    _settingsGiven.failing = true;
+  }
+
+  /// The device keeps these sounds.
+  void thenTheKeptSoundsAre({required bool effectsOn, required bool musicOn}) {
+    final saved = _settingsGiven.saved;
+    expect((saved.soundEffectsOn, saved.musicOn), (effectsOn, musicOn));
+  }
+
+  InMemorySettingsRepository get _settingsGiven =>
+      _settings ?? fail('givenTheSounds was not called');
+
+  /// The settings of the app over the given repository, already read.
+  Future<SettingsCubit?> _settingsCubit() async {
+    final repository = _settings;
+    if (repository == null) return null;
+    final cubit = SettingsCubit(
+      getSettings: ExceptionAspect(
+        GetSettingsUseCase(repository),
+        FakeLogger(),
+        name: 'test',
+      ),
+      updateSettings: ExceptionAspect(
+        UpdateSettingsUseCase(repository),
+        FakeLogger(),
+        name: 'test',
+      ),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    return cubit;
   }
 
   /// The screen is already open, over the menu.
@@ -382,6 +431,7 @@ final class HexaMergeScreenDriver {
     await openOverTheMenu(
       _tester,
       audio: audio,
+      settings: await _settingsCubit(),
       BlocProvider.value(
         value: cubit,
         child: const MergeGameScreen<HexCoord>(

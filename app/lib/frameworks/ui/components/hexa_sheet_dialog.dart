@@ -19,6 +19,7 @@ class HexaSheetDialog extends StatelessWidget {
     required this.mascotLabel,
     required this.actions,
     required this.onDismiss,
+    this.controls,
     this.notice,
     super.key,
   });
@@ -34,6 +35,10 @@ class HexaSheetDialog extends StatelessWidget {
 
   /// What a screen reader says for Abi.
   final String mascotLabel;
+
+  /// What the player can change without leaving the sheet, between the body
+  /// and the actions, or `null`.
+  final Widget? controls;
 
   /// Something that went wrong, announced when it appears, or `null`.
   final String? notice;
@@ -125,6 +130,11 @@ class HexaSheetDialog extends StatelessWidget {
         textAlign: TextAlign.center,
         style: HexaTypography.body.copyWith(color: colors.inkSoft),
       ),
+      if (controls case final controls?) ...[
+        const SizedBox(height: HexaSpacing.s24),
+        controls,
+        const SizedBox(height: HexaSpacing.s8),
+      ],
       if (notice case final notice?) ...[
         const SizedBox(height: HexaSpacing.s12),
         Semantics(

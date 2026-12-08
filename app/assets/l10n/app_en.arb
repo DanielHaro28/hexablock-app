@@ -75,6 +75,7 @@
   "leaveAction": "Leave",
   "recordNotSaved": "We couldn't save your best. If you leave again, it will be lost.",
   "pauseAbiLabel": "Abi the little bee, hugging a cup",
+  "pauseSoundLabel": "Sound",
   "failureOffline": "No connection. Check your internet and try again.",
   "failureTooManyRequests": "Too many attempts. Wait a moment and try again.",
   "failureSessionExpired": "Your session expired. Please sign in again.",

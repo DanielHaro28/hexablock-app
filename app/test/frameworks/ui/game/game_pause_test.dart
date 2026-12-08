@@ -28,6 +28,127 @@ void main() {
     return (game, GamePauseDriver(tester));
   }
 
+  /// Hexa Merge paused, with the sound effects and the music as given.
+  Future<(HexaMergeScreenDriver, GamePauseDriver)> pausedWithSounds(
+    WidgetTester tester, {
+    bool effectsOn = true,
+    bool musicOn = false,
+    String language = 'es',
+  }) async {
+    final game = HexaMergeScreenDriver(tester)
+        .givenTheGame(MergeStateMother.row([null, null, 2, 2, 4], score: 8))
+        .givenTheSounds(effectsOn: effectsOn, musicOn: musicOn)
+        .givenTheLanguage(language);
+    await game.givenTheScreenIsOpen();
+    final pause = await GamePauseDriver(tester).givenTheGameIsPaused();
+    return (game, pause);
+  }
+
+  group('RN-COM-111 · D-215', () {
+    testWidgets('should_show_what_sounds_are_on_when_the_game_is_paused', (
+      tester,
+    ) async {
+      // Arrange
+      final game = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.row([null, null, 2, 2, 4], score: 8))
+          .givenTheSounds(effectsOn: true, musicOn: false)
+          .givenTheLanguage('es');
+      await game.givenTheScreenIsOpen();
+      final pause = GamePauseDriver(tester);
+
+      // Act
+      await pause.whenThePlayerPauses();
+
+      // Assert
+      pause
+        ..thenTheSoundSwitchesAre(sound: true, music: false)
+        ..thenItShows(['Sonido', 'Música']);
+    });
+
+    testWidgets('should_turn_off_only_the_effects_when_sound_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final (game, pause) = await pausedWithSounds(tester, musicOn: true);
+
+      // Act
+      await pause.whenThePlayerTapsSound();
+
+      // Assert
+      game.thenTheKeptSoundsAre(effectsOn: false, musicOn: true);
+      pause
+        ..thenTheSoundSwitchesAre(sound: false, music: true)
+        ..thenThePauseSheetIsShown();
+    });
+
+    testWidgets('should_turn_on_only_the_music_when_music_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final (game, pause) = await pausedWithSounds(tester);
+
+      // Act
+      await pause.whenThePlayerTapsMusic();
+
+      // Assert
+      game.thenTheKeptSoundsAre(effectsOn: true, musicOn: true);
+      pause.thenTheSoundSwitchesAre(sound: true, music: true);
+    });
+
+    testWidgets('should_say_so_when_the_choice_cannot_be_saved', (
+      tester,
+    ) async {
+      // Arrange
+      final (game, pause) = await pausedWithSounds(tester);
+      game.givenTheSettingsCannotBeSaved();
+
+      // Act
+      await pause.whenThePlayerTapsMusic();
+
+      // Assert
+      pause
+        ..thenTheSoundSwitchesAre(sound: true, music: false)
+        ..thenItShows(['No pudimos guardar el cambio. Prueba de nuevo.']);
+    });
+
+    testWidgets('should_name_the_switches_in_english_on_an_english_device', (
+      tester,
+    ) async {
+      // Arrange and Act
+      final (_, pause) = await pausedWithSounds(tester, language: 'en');
+
+      // Assert
+      pause.thenItShows(['Sound', 'Music']);
+    });
+
+    testWidgets('should_fit_when_the_screen_is_360_by_640', (tester) async {
+      // Arrange
+      final screen = GamePauseDriver(tester)
+          .givenAScreenOf(const Size(360, 640));
+
+      // Act
+      await pausedWithSounds(tester);
+
+      // Assert
+      screen.thenNothingOverflows();
+    });
+
+    testWidgets('should_leave_them_out_of_the_confirmation_to_leave', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await pausedWithSounds(tester);
+
+      // Act
+      await pause.whenThePlayerGoesToTheMenu();
+
+      // Assert
+      pause
+        ..thenItAsksToLeave()
+        ..thenThereAreNoSoundSwitches();
+    });
+  });
+
   group('RN-COM-31', () {
     testWidgets('should_show_the_pause_sheet_when_the_player_pauses', (
       tester,

@@ -1,5 +1,8 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
 
+import '../../../adapters/presentation/settings/settings_cubit.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
@@ -9,6 +12,7 @@ import '../components/hexa_pill_button.dart';
 import '../components/hexa_sheet_dialog.dart';
 import '../components/hexa_tappable.dart';
 import 'game_page_keys.dart';
+import 'pause_sound_switches.dart';
 
 /// What the confirmation to leave says about the record.
 typedef LeaveScores = ({int score, int record});
@@ -104,8 +108,18 @@ class _PauseOverlayState extends State<PauseOverlay> {
         ],
       );
     }
+    // Without settings above, as in a test that is not about sound, the
+    // sheet has no switches.
+    final settings = context.watch<SettingsCubit?>();
     return HexaSheetDialog(
       key: GamePageKeys.pauseSheet,
+      controls: settings == null
+          ? null
+          : PauseSoundSwitches(settings: settings),
+      notice: switch (settings?.state.failedChange) {
+        SoundEffectsChange() || MusicChange() => texts.settingsSaveFailed,
+        LanguageChange() || null => null,
+      },
       title: texts.pausedTitle,
       body: texts.pausedBody,
       mascot: AbiPose.cup,

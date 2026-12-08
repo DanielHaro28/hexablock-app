@@ -16,11 +16,19 @@ final class _UnreadableProgress implements IProgressRepository {
       Future.error(StateError('the database cannot be read'));
 
   @override
+  Future<Map<GameKey, VariantProgress>> all(ProfileId profile) =>
+      Future.error(StateError('the database cannot be read'));
+
+  @override
   Future<void> save(
     ProfileId profile,
     GameKey game,
     VariantProgress progress,
   ) => Future.error(StateError('the database cannot be written'));
+
+  @override
+  Future<void> remove(ProfileId profile, GameKey game) =>
+      Future.error(StateError('the database cannot be written'));
 }
 
 /// A check for saved games that fails, as a broken local database.

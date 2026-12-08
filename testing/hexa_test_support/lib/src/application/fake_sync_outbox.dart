@@ -9,7 +9,8 @@ import 'package:hexa_application/hexa_application.dart';
 final class FakeSyncOutbox implements ISyncOutbox {
   final _rows = <(ProfileId, GameKey, ResultKey), _Row>{};
 
-  /// What [pending] or [markSent] throws, if set.
+  /// What [pending], [markSent] and [keepConfirmed] throw, if set, and
+  /// forgetting the progress of a profile through [repository].
   AppException? failure;
 
   /// Keeps [progress] of [profile] in [game], as saving it does: each of
@@ -155,16 +156,41 @@ final class _OutboxRepository implements IProgressRepository {
       _outbox.progressOf(profile, game);
 
   @override
+  Future<Map<GameKey, VariantProgress>> all(ProfileId profile) async => {
+    for (final (owner, game, _) in _outbox._rows.keys)
+      if (owner == profile)
+        if (_outbox.progressOf(profile, game) case final progress?)
+          game: progress,
+  };
+
+  @override
   Future<void> save(
     ProfileId profile,
     GameKey game,
     VariantProgress progress,
-  ) async => _outbox.keep(
-    profile,
-    game,
-    progress,
-    pending: profile != ProfileId.guest,
-  );
+  ) async {
+    // As `DriftProgressRepository` does, a result that did not change (a
+    // level's attempt or the record) keeps its pending mark and revision.
+    final before = _outbox.progressOf(profile, game);
+    final changed = switch ((before, progress)) {
+      (LevelsProgress(levels: final old), LevelsProgress(:final levels)) =>
+        LevelsProgress({
+          for (final MapEntry(:key, :value) in levels.entries)
+            if (old[key] != value) key: value,
+        }),
+      (final HighScoreProgress old, HighScoreProgress()) when old == progress =>
+        null,
+      _ => progress,
+    };
+    if (changed == null) return;
+    _outbox.keep(profile, game, changed, pending: profile != ProfileId.guest);
+  }
+
+  @override
+  Future<void> remove(ProfileId profile, GameKey game) async {
+    if (_outbox.failure case final failure?) throw failure;
+    _outbox._rows.removeWhere((key, _) => key.$1 == profile && key.$2 == game);
+  }
 }
 
 /// A result kept on the device: a [HighScoreProgress] or a [LevelAttempt].

@@ -58,6 +58,7 @@ import 'hexa_sort_module.dart';
 import 'pull_after_login.dart';
 import 'registries.dart';
 import 'sort_level_validator.dart';
+import 'sync_after_import.dart';
 import 'topology_entry.dart';
 
 export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
@@ -288,6 +289,30 @@ Future<void> registerDependencies(
       ),
     )
     ..registerSingleton<ICommandService<(), SyncReport>>(syncProgress)
+    // The screen of API-02 asks the player, after a sign-in, whether to
+    // import the guest's progress when it has some (RN-COM-88, D-05). The
+    // import runs only with a session and sends what changed the account
+    // (D-226); it reads and writes on the device, so it has no retry
+    // policy. Each has a command of its own, so no other use case without
+    // parameters collides with them in get_it.
+    ..registerSingleton<ICommandService<CheckGuestProgress, bool>>(
+      chain.wrap(HasGuestProgressUseCase(progress), name: 'HasGuestProgress'),
+    )
+    ..registerSingleton<ICommandService<ImportGuestProgress, GuestImport>>(
+      SyncAfterImport(
+        chain.wrap(
+          ImportGuestProgressUseCase(
+            progress,
+            bestAttempts,
+            profiles,
+            unitOfWork,
+          ),
+          name: 'ImportGuestProgress',
+          requiresSession: true,
+        ),
+        () => unawaited(sync.sync()),
+      ),
+    )
     ..registerSingleton(sync, dispose: (cubit) => cubit.close())
     ..registerSingleton(topologies)
     ..registerSingleton(

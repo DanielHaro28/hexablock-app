@@ -45,11 +45,16 @@ final class SyncWiringTestApi {
   final _sessions = InMemorySessionStore();
   final _clock = FakeClock(startDate: ProgressMother.now);
   final _saved = <(GameKey, VariantProgress)>[];
+  final _confirmed = <(GameKey, VariantProgress)>[];
+  final _guest = <(GameKey, VariantProgress)>[];
   final _network = FakeConnectivity();
 
   GetIt? _getIt;
   Either<AppFailure, SyncReport>? _result;
   Either<AppFailure, Profile>? _signIn;
+  Either<AppFailure, GuestImport>? _imported;
+  Either<AppFailure, bool>? _hasProgress;
+  Object? _registrationError;
 
   /// The account is signed in with a session that is still valid.
   SyncWiringTestApi givenTheAccountIsSignedIn() {
@@ -87,6 +92,22 @@ final class SyncWiringTestApi {
     for (final (game, progress) in _read(json)) {
       givenTheAccountSaved(game, progress);
     }
+    return this;
+  }
+
+  /// The account already has [json], a `gameProgress` of the contract, on
+  /// the device, confirmed by the server: nothing of it is pending.
+  SyncWiringTestApi givenTheAccountHasConfirmedTheJson(
+    Map<String, Object?> json,
+  ) {
+    _confirmed.addAll(_read(json));
+    return this;
+  }
+
+  /// The guest played [json], a `gameProgress` of the contract, on the
+  /// device before the account signed in (RN-COM-88).
+  SyncWiringTestApi givenTheGuestSavedTheJson(Map<String, Object?> json) {
+    _guest.addAll(_read(json));
     return this;
   }
 
@@ -156,6 +177,45 @@ final class SyncWiringTestApi {
     await ended;
   }
 
+  /// The player accepts to import the guest's progress with the import the
+  /// app registers; the sync it starts ends (RN-COM-88).
+  Future<void> whenTheGuestProgressIsImported() async {
+    final getIt = await _register();
+    final ended = getIt<SyncCubit>().stream.firstWhere(
+      (state) => state is! SyncRunning,
+    );
+    _imported = await getIt<ICommandService<ImportGuestProgress, GuestImport>>()
+        .execute(const ImportGuestProgress());
+    if (_imported case Right(value: GuestImport(saved: > 0))) {
+      await ended;
+    } else {
+      // No sync starts: the stream closes at the end of the test.
+      ended.ignore();
+    }
+  }
+
+  /// The app asks, with the question it registers, whether the guest has
+  /// progress to import (RN-COM-88).
+  Future<void> whenItAsksWhetherTheGuestHasProgress() async {
+    final getIt = await _register();
+    _hasProgress = await getIt<ICommandService<CheckGuestProgress, bool>>()
+        .execute(const CheckGuestProgress());
+  }
+
+  /// Another use case without parameters is registered beside the app's,
+  /// one that answers a flag and one that answers a number, as a future
+  /// story would add them.
+  Future<void> whenOtherUseCasesWithoutParametersAreRegistered() async {
+    final getIt = await _register();
+    try {
+      getIt
+        ..registerSingleton<ICommandService<(), bool>>(const _Answers(true))
+        ..registerSingleton<ICommandService<(), int>>(const _Answers(1));
+    } on Object catch (error) {
+      _registrationError = error;
+    }
+  }
+
   Future<GetIt> _register() async {
     final getIt = _getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
@@ -179,7 +239,36 @@ final class SyncWiringTestApi {
     for (final (game, progress) in _saved) {
       await getIt<IProgressRepository>().save(_account.id, game, progress);
     }
+    final outbox = DriftSyncOutbox(getIt<AppDatabase>());
+    for (final (game, progress) in _confirmed) {
+      await outbox.keepConfirmed(_account.id, game, progress);
+    }
+    for (final (game, progress) in _guest) {
+      await getIt<IProgressRepository>().save(ProfileId.guest, game, progress);
+    }
     return getIt;
+  }
+
+  /// The app learns that the guest [has] progress to import, or not.
+  void thenTheGuestHasProgress({required bool has}) {
+    expect(_hasProgress, Right<AppFailure, bool>(has));
+  }
+
+  /// The other use cases were registered, and the guest's question and
+  /// import are still the app's.
+  void thenEachUseCaseKeepsItsOwnRegistration() {
+    expect(_registrationError, isNull);
+    final getIt = _getIt ?? (throw StateError('no when… ran'));
+    expect(getIt<ICommandService<(), bool>>(), isA<_Answers<bool>>());
+    expect(getIt<ICommandService<(), int>>(), isA<_Answers<int>>());
+    expect(
+      getIt<ICommandService<CheckGuestProgress, bool>>(),
+      isNot(isA<_Answers<bool>>()),
+    );
+    expect(
+      getIt<ICommandService<ImportGuestProgress, GuestImport>>(),
+      isNotNull,
+    );
   }
 
   /// The sync of the app tells the player [state] (API-08).
@@ -225,6 +314,43 @@ final class SyncWiringTestApi {
   /// The account signed in, whatever came after (D-224).
   void thenTheAccountSignedIn() {
     expect(_signIn, isA<Right<AppFailure, Profile>>());
+  }
+
+  /// The import took [taken] games and shapes of the guest, and [saved] of
+  /// them changed the account's progress (RN-COM-88).
+  void thenTheImportTook(int taken, {required int saved}) {
+    expect(
+      _imported,
+      Right<AppFailure, GuestImport>(GuestImport(taken: taken, saved: saved)),
+    );
+  }
+
+  /// The import was stopped because there is no session, before anything
+  /// changed or went out (D-174).
+  void thenTheImportAsksToSignIn() {
+    expect(
+      _imported,
+      const Left<AppFailure, GuestImport>(SessionFailure(expired: false)),
+    );
+    expect(_server.requests, isEmpty);
+  }
+
+  /// The guest has [json], a `gameProgress` of the contract, on the device.
+  Future<void> thenTheGuestHasTheJson(Map<String, Object?> json) async {
+    for (final (game, progress) in _read(json)) {
+      expect(
+        await _theGetIt<IProgressRepository>().load(ProfileId.guest, game),
+        progress,
+      );
+    }
+  }
+
+  /// The guest has no progress left on the device (D-226).
+  Future<void> thenTheGuestHasNoProgress() async {
+    expect(
+      await _theGetIt<IProgressRepository>().all(ProfileId.guest),
+      isEmpty,
+    );
   }
 
   /// The sync reports [report].
@@ -286,4 +412,14 @@ final class SyncWiringTestApi {
 
   T _theGetIt<T extends Object>() =>
       (_getIt ?? (throw StateError('no when… ran')))<T>();
+}
+
+/// A use case without parameters that answers [_answer].
+final class _Answers<T> implements ICommandService<(), T> {
+  const _Answers(this._answer);
+
+  final T _answer;
+
+  @override
+  Future<Either<AppFailure, T>> execute(() command) async => Right(_answer);
 }

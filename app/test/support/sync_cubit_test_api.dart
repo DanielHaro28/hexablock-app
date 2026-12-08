@@ -19,6 +19,7 @@ import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
 final class SyncCubitTestApi {
   final _network = FakeConnectivity();
   final _sync = _StubSync();
+  final _pull = _StubPull();
   SyncCubit? _cubit;
 
   /// The device has no network.
@@ -57,6 +58,13 @@ final class SyncCubitTestApi {
     return this;
   }
 
+  /// The first download of the progress ends with [failure]; the next ones
+  /// work.
+  SyncCubitTestApi givenTheFirstDownloadFails(AppFailure failure) {
+    _pull.firstAnswer = Left(failure);
+    return this;
+  }
+
   /// The app opens: the presenter starts hearing the network.
   Future<void> whenTheAppOpens() => _when(() {});
 
@@ -87,6 +95,18 @@ final class SyncCubitTestApi {
     held.complete();
   });
 
+  /// The account signs in, as the login asks the presenter (D-224).
+  Future<void> whenTheAccountSignsIn() =>
+      _when(() => _theCubit.pullAfterSignIn());
+
+  /// The account signs in; then the network goes away and comes back.
+  Future<void> whenTheNetworkComesBackAfterASignIn() => _when(() async {
+    await _theCubit.pullAfterSignIn();
+    _network.goOffline();
+    await pumpEventQueue();
+    _network.goOnline();
+  });
+
   /// The presenter is closed, and then the network comes back.
   Future<void> whenTheNetworkComesBackAfterItCloses() => _when(() async {
     await _theCubit.close();
@@ -99,13 +119,20 @@ final class SyncCubitTestApi {
   /// The sync ran [times] times.
   void thenTheSyncRan(int times) => expect(_sync.runs, times);
 
+  /// The download of the progress ran [times] times.
+  void thenTheDownloadRan(int times) => expect(_pull.runs, times);
+
   SyncCubit get _theCubit => _cubit ?? (throw StateError('no when… ran'));
 
   Future<void> _when(FutureOr<void> Function() action) async {
     if (_cubit != null) {
       throw StateError('a test has a single when… (Khorikov, p. 43-44)');
     }
-    final cubit = _cubit = SyncCubit(sync: _sync, connectivity: _network);
+    final cubit = _cubit = SyncCubit(
+      sync: _sync,
+      pull: _pull,
+      connectivity: _network,
+    );
     addTearDown(() async {
       if (_sync.held case final held? when !held.isCompleted) held.complete();
       await cubit.close();
@@ -129,5 +156,19 @@ final class _StubSync implements ICommandService<(), SyncReport> {
     runs++;
     if (held case final held? when !held.isCompleted) await held.future;
     return answer;
+  }
+}
+
+/// `PullProgress` as the presenter sees it: it answers [firstAnswer] the
+/// first time, if set, and then that it took nothing; it counts its runs.
+final class _StubPull implements ICommandService<(), int> {
+  Either<AppFailure, int>? firstAnswer;
+  int runs = 0;
+
+  @override
+  Future<Either<AppFailure, int>> execute(() command) async {
+    runs++;
+    if (firstAnswer case final answer? when runs == 1) return answer;
+    return const Right(0);
   }
 }

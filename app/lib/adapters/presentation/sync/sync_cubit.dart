@@ -110,14 +110,27 @@ final class SyncFailed extends SyncState {
 ///
 /// Two syncs never run at once: a [sync] while another one runs makes one
 /// more run once it ends, for what was saved meanwhile (ARQ-04 §4, step 3).
+///
+/// When the account signs in, [pullAfterSignIn] downloads its progress
+/// with `PullProgress` and then sends the queue (RN-COM-90, D-224). If the
+/// download could not run or failed, it runs again the next time the
+/// network comes back while the app is open; a download stopped for lack
+/// of a session waits for the next sign-in instead (D-174).
 final class SyncCubit extends Cubit<SyncState> {
-  /// The presenter that runs `SyncProgress` when the network of the device
-  /// is there.
-  SyncCubit({required this._sync, required this._connectivity})
-    : super(const SyncIdle());
+  /// The presenter that runs `SyncProgress` and, after a sign-in,
+  /// `PullProgress` ([_pull]), when the network of the device is there.
+  SyncCubit({
+    required this._sync,
+    required this._pull,
+    required this._connectivity,
+  }) : super(const SyncIdle());
 
   final ICommandService<(), SyncReport> _sync;
+  final ICommandService<(), int> _pull;
   final IConnectivity _connectivity;
+
+  /// Whether the download of the last sign-in has still to run.
+  bool _pullPending = false;
 
   bool _started = false;
   StreamSubscription<bool>? _changes;
@@ -157,6 +170,15 @@ final class SyncCubit extends Cubit<SyncState> {
     return _running = _loop();
   }
 
+  /// Downloads the progress of the account that just signed in, if the
+  /// device has a network, and then sends the queue (D-224). Nobody has to
+  /// wait for it; what it downloads does not change the state.
+  Future<void> pullAfterSignIn() async {
+    _pullPending = true;
+    await _pullIfPending();
+    await sync();
+  }
+
   @override
   Future<void> close() async {
     await _changes?.cancel();
@@ -166,7 +188,21 @@ final class SyncCubit extends Cubit<SyncState> {
   void _networkChanged(bool online) {
     final cameBack = online && !_online;
     _online = online;
-    if (cameBack) unawaited(sync());
+    if (cameBack) unawaited(_pullIfPending().then((_) => sync()));
+  }
+
+  /// Runs the download of the last sign-in if it has still to run and the
+  /// device has a network. It stays pending if the download fails, unless
+  /// it failed for lack of a session (D-174).
+  Future<void> _pullIfPending() async {
+    if (!_pullPending || isClosed || !await _connectivity.isOnline()) return;
+    if (isClosed) return;
+    _pullPending = false;
+    final result = await _pull.execute(());
+    if (result case Left(value: final failure)
+        when failure is! SessionFailure) {
+      _pullPending = true;
+    }
   }
 
   /// Runs while a [sync] asked for it. [_looping] turns `false` in the same

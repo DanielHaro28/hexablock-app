@@ -22,6 +22,16 @@ abstract final class ProgressJsonMother {
   static Map<String, Object?> fitOnTheServer() =>
       _read('$_examples/E-COM-2.server.progress.json');
 
+  /// `E-COM-2.device.progress.json`: what the device has of Hexa Fit in
+  /// E-COM-2.
+  static Map<String, Object?> fitOnTheDevice() =>
+      _read('$_examples/E-COM-2.device.progress.json');
+
+  /// `E-COM-2.consolidated.progress.json`: the device and the server of
+  /// E-COM-2 consolidated.
+  static Map<String, Object?> fitConsolidated() =>
+      _read('$_examples/E-COM-2.consolidated.progress.json');
+
   /// The `allProgress` of `GET /v1/me/progress` with [games].
   static Map<String, Object?> all(List<Object?> games) => {'games': games};
 

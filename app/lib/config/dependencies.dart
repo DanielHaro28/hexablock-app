@@ -12,6 +12,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants/hexa_variants.dart' show fitBestAttempt;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adapters/gateways/api_client.dart';
@@ -47,6 +48,7 @@ import 'game_wiring.dart';
 import 'hexa_lines_module.dart';
 import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
+import 'pull_after_login.dart';
 import 'registries.dart';
 import 'sort_level_validator.dart';
 import 'topology_entry.dart';
@@ -84,7 +86,10 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// the platform's through `connectivity_plus`; the [SyncCubit] hears it and
 /// sends the queue when the app opens with a network and when the network
 /// comes back, once `main` starts it (API-08), and each time a game saves
-/// its progress (`SyncAfterSave` in [GameWiring], RF-72, D-223).
+/// its progress (`SyncAfterSave` in [GameWiring], RF-72, D-223). An
+/// account that signs in downloads its progress (`PullAfterLogin`, the
+/// rule of the best attempt of each variant in a `ProgressModelRegistry`,
+/// RN-COM-90, D-213, D-224).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -145,18 +150,39 @@ Future<void> registerDependencies(
     ..add(HexaSortModule.id, SortLevelValidator(sortConfig, topologies));
   final IConnectivity network =
       connectivity ?? ConnectivityAdapter(Connectivity());
+  final IProgressGateway progressGateway = HttpProgressGateway(api);
+  final ISyncOutbox outbox = DriftSyncOutbox(database);
   // Only with a valid session (D-174), and safe to retry (RN-COM-84).
   final syncProgress = chain.wrap(
-    SyncProgressUseCase(
-      HttpProgressGateway(api),
-      DriftSyncOutbox(database),
-      profiles,
-    ),
+    SyncProgressUseCase(progressGateway, outbox, profiles),
     name: 'SyncProgress',
     retry: const NetworkRetryPolicy(),
     requiresSession: true,
   );
-  final sync = SyncCubit(sync: syncProgress, connectivity: network);
+  // The rule of the best attempt of each variant played by levels (D-213).
+  final IProgressModels bestAttempts = ProgressModelRegistry()
+    ..add(HexaSortModule.id, HexaSortModule.bestAttempt)
+    ..add(_hexaFitId, _fitBestAttempt);
+  // The download at sign-in (RN-COM-90, D-224): only with a valid session,
+  // and safe to retry, as it only reads.
+  final pullProgress = chain.wrap(
+    PullProgressUseCase(
+      progressGateway,
+      progress,
+      outbox,
+      bestAttempts,
+      profiles,
+      unitOfWork,
+    ),
+    name: 'PullProgress',
+    retry: const NetworkRetryPolicy(),
+    requiresSession: true,
+  );
+  final sync = SyncCubit(
+    sync: syncProgress,
+    pull: pullProgress,
+    connectivity: network,
+  );
   final wiring = GameWiring(
     progress: progress,
     profiles: profiles,
@@ -190,11 +216,15 @@ Future<void> registerDependencies(
     )
     // The screen of API-02 resolves it by its type (D-184: a timeout is not
     // sent again).
+    // An account that signs in downloads its progress (D-224).
     ..registerSingleton<ICommandService<Credentials, Profile>>(
-      chain.wrap(
-        LoginUseCase(auth, sessionStore, profiles, appClock),
-        name: 'Login',
-        retry: NetworkRetryPolicy.connectionOnly,
+      PullAfterLogin(
+        chain.wrap(
+          LoginUseCase(auth, sessionStore, profiles, appClock),
+          name: 'Login',
+          retry: NetworkRetryPolicy.connectionOnly,
+        ),
+        () => unawaited(sync.pullAfterSignIn()),
       ),
     )
     // The account screen of NAV-06 resolves it by its type (API-07). It
@@ -250,6 +280,19 @@ Future<void> registerDependencies(
     ..registerSingleton<SeedSource>(seeds)
     ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));
 }
+
+/// The `gameId` of Hexa Fit, whose rule of the best attempt comes before
+/// its module (D-213); HF-01 moves both to `HexaFitModule`.
+const _hexaFitId = 'hexa-fit';
+
+/// The best attempt of a level of Hexa Fit (RN-HF-71) over the attempts the
+/// app keeps. Every attempt of Hexa Fit has its stars and its time
+/// (RN-HF-62); the fields are optional only for variants without them.
+final _fitBestAttempt = fitBestAttempt<LevelAttempt>(
+  stars: (attempt) => attempt.stars ?? 0,
+  timeMs: (attempt) => attempt.timeMs ?? 0,
+  moves: (attempt) => attempt.moves,
+);
 
 Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>
     switch (jsonDecode(await bundle.loadString(asset))) {

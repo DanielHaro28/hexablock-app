@@ -36,8 +36,9 @@ final class HexaSortModule implements VariantModule {
   static const configAsset = 'assets/config/hexa-sort.json';
 
   /// The best attempt of a level (RN-HS-71) over the attempts the app
-  /// keeps (D-219).
-  static final _bestAttempt = sortBestAttempt<LevelAttempt>(
+  /// keeps (D-219): what a won level is compared with, and the rule the
+  /// download of the progress consolidates Hexa Sort with (D-213).
+  static final bestAttempt = sortBestAttempt<LevelAttempt>(
     moves: (attempt) => attempt.moves,
     // Every attempt of Hexa Sort has a score (RN-HS-60); the field is
     // optional only for variants that do not score.
@@ -84,7 +85,7 @@ final class HexaSortModule implements VariantModule {
               levelId: won.levelId,
               moves: won.moves,
               score: won.score,
-              model: _bestAttempt,
+              model: bestAttempt,
             ),
           )..start(),
       child: SortGameScreen<C>(layout: entry.layout),

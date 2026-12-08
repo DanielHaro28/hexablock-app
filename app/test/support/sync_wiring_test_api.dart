@@ -1,9 +1,11 @@
+import 'package:dio/dio.dart' show DioExceptionType;
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/mappers/progress_mapper.dart';
 import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
@@ -11,6 +13,7 @@ import 'package:hexablock_app/frameworks/persistence/drift_sync_outbox.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'auth_response_mother.dart';
 import 'fake_server.dart';
 import 'problem_json_mother.dart';
 
@@ -29,6 +32,11 @@ import 'problem_json_mother.dart';
 /// The device has a network unless a `given…` says otherwise, through a
 /// [FakeConnectivity]: `whenTheNetworkComesBack` starts the `SyncCubit`
 /// the app registers and gives the network back (API-08).
+///
+/// `whenTheAccountSignsIn` signs in with the `Login` the app registers,
+/// which downloads the progress of the account and then sends the queue
+/// (RN-COM-90, D-224). The progress of a `given…` written as JSON is read
+/// with the app's `ProgressMapper`, as the contract writes it.
 final class SyncWiringTestApi {
   static const _baseUrl = 'https://api.test';
   static final _account = ProfileMother.account();
@@ -41,6 +49,7 @@ final class SyncWiringTestApi {
 
   GetIt? _getIt;
   Either<AppFailure, SyncReport>? _result;
+  Either<AppFailure, Profile>? _signIn;
 
   /// The account is signed in with a session that is still valid.
   SyncWiringTestApi givenTheAccountIsSignedIn() {
@@ -72,6 +81,35 @@ final class SyncWiringTestApi {
     return this;
   }
 
+  /// The account saved [json], a `gameProgress` of the contract, since the
+  /// last sync.
+  SyncWiringTestApi givenTheAccountSavedTheJson(Map<String, Object?> json) {
+    for (final (game, progress) in _read(json)) {
+      givenTheAccountSaved(game, progress);
+    }
+    return this;
+  }
+
+  /// The server keeps [json], a `gameProgress` of the contract: it answers
+  /// the sign-in and then the download with it.
+  SyncWiringTestApi givenTheServerKeepsAtSignIn(Map<String, Object?> json) {
+    _server
+      ..firstAnswersJson(200, AuthResponseMother.of())
+      ..firstAnswersJson(200, {
+        'games': [json],
+      });
+    return this;
+  }
+
+  /// The server answers the sign-in, and then the network fails: the
+  /// download and the sync cannot reach the API.
+  SyncWiringTestApi givenTheNetworkFailsAfterTheSignIn() {
+    _server
+      ..firstAnswersJson(200, AuthResponseMother.of())
+      ..fails(DioExceptionType.connectionError);
+    return this;
+  }
+
   /// The server answers [json] to the sync.
   SyncWiringTestApi givenTheServerAnswers(Object? json) {
     _server.answersJson(200, json);
@@ -99,6 +137,22 @@ final class SyncWiringTestApi {
     await cubit.start();
     final ended = cubit.stream.firstWhere((state) => state is! SyncRunning);
     _network.goOnline();
+    await ended;
+  }
+
+  /// The account signs in with the `Login` the app registers; the
+  /// download and the sync it starts end.
+  Future<void> whenTheAccountSignsIn() async {
+    final getIt = await _register();
+    final ended = getIt<SyncCubit>().stream.firstWhere(
+      (state) => state is! SyncRunning,
+    );
+    _signIn = await getIt<ICommandService<Credentials, Profile>>().execute(
+      const Credentials(
+        email: AccountMother.email,
+        password: AccountMother.password,
+      ),
+    );
     await ended;
   }
 
@@ -145,6 +199,34 @@ final class SyncWiringTestApi {
     expect(pending.map((entry) => entry.game), contains(game));
   }
 
+  /// The account has [json], a `gameProgress` of the contract, on the
+  /// device.
+  Future<void> thenTheAccountHasTheJson(Map<String, Object?> json) async {
+    for (final (game, progress) in _read(json)) {
+      await thenTheAccountHas(game, progress);
+    }
+  }
+
+  /// Nothing of the account is waiting in the queue.
+  Future<void> thenTheQueueIsEmpty() async {
+    expect(
+      await DriftSyncOutbox(_theGetIt<AppDatabase>()).pending(_account.id),
+      isEmpty,
+    );
+  }
+
+  /// The requests went to [paths] of the API, in this order.
+  void thenTheRequestsWentTo(List<String> paths) {
+    expect(_server.requests, [
+      for (final path in paths) Uri.parse('$_baseUrl$path'),
+    ]);
+  }
+
+  /// The account signed in, whatever came after (D-224).
+  void thenTheAccountSignedIn() {
+    expect(_signIn, isA<Right<AppFailure, Profile>>());
+  }
+
   /// The sync reports [report].
   void thenTheReportIs(SyncReport report) {
     expect(_result, Right<AppFailure, SyncReport>(report));
@@ -185,6 +267,21 @@ final class SyncWiringTestApi {
       await _theGetIt<IProgressRepository>().load(_account.id, game),
       progress,
     );
+  }
+
+  /// The game, shape and progress of each section of [json].
+  static Iterable<(GameKey, VariantProgress)> _read(Map<String, Object?> json) {
+    final games =
+        const ProgressMapper().readAll({
+          'games': [json],
+        }) ??
+        (throw ArgumentError.value(json, 'json', 'is not a gameProgress'));
+    return [
+      for (final game in games)
+        for (final MapEntry(key: topologyId, value: progress)
+            in game.sections.entries)
+          (GameKey(game.gameId, topologyId), progress),
+    ];
   }
 
   T _theGetIt<T extends Object>() =>

@@ -507,12 +507,13 @@ final class PersistenceTestApi {
     expect([...records, ...levels], isEmpty);
   }
 
-  /// The game the `when…` loaded has [state], or there is none.
+  /// The answer to whether the repository contains the game is [expected].
   void thenItContainsTheGame(bool expected) {
     _expectNoError();
     expect(_contains, expected);
   }
 
+  /// The game the `when…` loaded has [state], or there is none.
   void thenTheLoadedGameIs(String? state) {
     _expectNoError();
     if (!_gameRead) fail('No when… loaded a saved game');

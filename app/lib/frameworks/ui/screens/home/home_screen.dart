@@ -52,12 +52,14 @@ final class _HomeScreenState extends State<HomeScreen> {
     final cubit = context.read<HomeCubit>();
     setState(() => _unreadableSave = false);
     final result = await widget.navigator.push(context, route);
-    if (mounted) {
-      setState(
-        () => _unreadableSave = result == RouteResult.savedGameUnreadable,
-      );
-    }
     if (!cubit.isClosed) await cubit.load();
+    // The notice comes with the cards read again, so it never shows beside a
+    // card that still offers to continue that game (D-222).
+    if (result == RouteResult.savedGameUnreadable &&
+        context.mounted &&
+        (ModalRoute.of(context)?.isCurrent ?? true)) {
+      setState(() => _unreadableSave = true);
+    }
   }
 
   @override

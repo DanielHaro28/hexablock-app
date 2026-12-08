@@ -41,4 +41,79 @@ void main() {
       settings.thenTheStorageErrorComesThrough();
     });
   });
+
+  group('RN-COM-111', () {
+    test('should_keep_the_effects_on_when_the_music_is_turned_off', () async {
+      // Arrange
+      final settings = SettingsTestApi();
+
+      // Act
+      await settings.whenTheMusicIsTurned(on: false);
+
+      // Assert
+      settings.thenTheSavedSettingsAre(
+        SettingsMother.withAudio(musicOn: false),
+      );
+    });
+
+    test('should_keep_the_music_on_when_the_effects_are_turned_off', () async {
+      // Arrange
+      final settings = SettingsTestApi();
+
+      // Act
+      await settings.whenTheSoundEffectsAreTurned(on: false);
+
+      // Assert
+      settings.thenTheSavedSettingsAre(
+        SettingsMother.withAudio(soundEffectsOn: false),
+      );
+    });
+
+    test('should_turn_the_music_on_again_when_the_player_asks', () async {
+      // Arrange
+      final settings = SettingsTestApi().givenTheDeviceKeeps(
+        SettingsMother.withAudio(musicOn: false),
+      );
+
+      // Act
+      await settings.whenTheMusicIsTurned(on: true);
+
+      // Assert
+      settings.thenTheSettingsAre(SettingsMother.withAudio());
+    });
+
+    test('should_keep_the_audio_choices_when_the_language_changes', () async {
+      // Arrange
+      final settings = SettingsTestApi().givenTheDeviceKeeps(
+        SettingsMother.withAudio(soundEffectsOn: false, musicOn: false),
+      );
+
+      // Act
+      await settings.whenTheLanguageIsChosen(AppLanguage.es);
+
+      // Assert
+      settings.thenTheSavedSettingsAre(
+        SettingsMother.withAudio(
+          soundEffectsOn: false,
+          musicOn: false,
+          language: AppLanguage.es,
+        ),
+      );
+    });
+
+    test('should_keep_the_language_when_the_music_is_turned_off', () async {
+      // Arrange
+      final settings = SettingsTestApi().givenTheDeviceKeeps(
+        SettingsMother.inLanguage(AppLanguage.es),
+      );
+
+      // Act
+      await settings.whenTheMusicIsTurned(on: false);
+
+      // Assert
+      settings.thenTheSavedSettingsAre(
+        SettingsMother.withAudio(musicOn: false, language: AppLanguage.es),
+      );
+    });
+  });
 }

@@ -5,6 +5,8 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../adapters/mappers/lines_config_mapper.dart';
+import '../frameworks/audio/event_sounds.dart';
+import '../frameworks/ui/hexa_lines/lines_event_sounds.dart';
 import '../frameworks/ui/hexa_lines/lines_game_screen.dart';
 import 'game_wiring.dart';
 import 'topology_entry.dart';
@@ -31,6 +33,9 @@ final class HexaLinesModule implements VariantModule {
   String get gameId => id;
 
   @override
+  EventSounds get sounds => const LinesEventSounds();
+
+  @override
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
     final config = const LinesConfigMapper().fromJson(
       _config,
@@ -53,7 +58,7 @@ final class HexaLinesModule implements VariantModule {
             options,
             keepsRecord: true,
           )..start(),
-      child: LinesGameScreen<C>(layout: entry.layout),
+      child: LinesGameScreen<C>(layout: entry.layout, sounds: sounds),
     );
   }
 }

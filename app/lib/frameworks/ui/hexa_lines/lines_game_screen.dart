@@ -4,6 +4,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
+import '../../audio/event_sounds.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/topology_layout.dart';
 import '../game/game_page.dart';
@@ -21,7 +22,14 @@ import 'lines_tray.dart';
 /// asks for a preview, and letting the piece go plays the move.
 final class LinesGameScreen<C extends Coord> extends StatefulWidget {
   /// The screen of a game drawn with [layout].
-  const LinesGameScreen({required this.layout, super.key});
+  const LinesGameScreen({
+    required this.layout,
+    required this.sounds,
+    super.key,
+  });
+
+  /// What each event of the game sounds like (D-166).
+  final EventSounds sounds;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
@@ -52,6 +60,7 @@ final class _LinesGameScreenState<C extends Coord>
       titleOf: (texts) => texts.gameTitleHexaLines,
       accent: HexaColors.of(context).gameLines,
       layout: widget.layout,
+      sounds: widget.sounds,
       cellPainter: const LinesCellPainter(),
       showsRecord: true,
       previewOf: linesPreviewOf,

@@ -184,7 +184,7 @@ En el dominio, el Visitor lo usan las herramientas que trabajan con cualquier fi
 ```dart
 // app/lib/config (composition root): no switch, no casts
 final class TopologyEntry<C extends Coord> {
-  const TopologyEntry(this.topology, this.layout);
+  const TopologyEntry(this.topology, this.layout, this.coordOf, this.cellOf);
   final GridTopology<C> topology;
   final TopologyLayout<C> layout; // where each cell is drawn, which cell was tapped
   R accept<R>(TopologyEntryVisitor<R> visitor) => visitor.visit<C>(this);

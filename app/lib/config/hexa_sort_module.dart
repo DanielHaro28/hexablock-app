@@ -4,6 +4,8 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../adapters/codecs/cell_json.dart';
+import '../adapters/codecs/sort_state_codec.dart';
 import '../adapters/mappers/board_config_mapper.dart';
 import '../adapters/mappers/sort_level_mapper.dart';
 import '../adapters/mappers/sort_scoring_mapper.dart';
@@ -72,6 +74,9 @@ final class HexaSortModule implements VariantModule {
             ),
             key,
             options,
+            codec: SortStateCodec<C>(
+              CellJson(entry.topology, entry.coordOf, entry.cellOf),
+            ),
             keepsRecord: false,
           )..start(),
       child: SortGameScreen<C>(layout: entry.layout, sounds: sounds),

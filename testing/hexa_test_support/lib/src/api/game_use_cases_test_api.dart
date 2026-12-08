@@ -54,6 +54,7 @@ final class GameUseCasesTestApi {
   Either<AppFailure, GamePhase>? _phaseChange;
   final _clock = FakeClock();
   bool _timed = false;
+  bool? _hasSavedGame;
 
   /// The game is a row of [cells] empty cells (3 if no test says otherwise).
   GameUseCasesTestApi givenAGameOf(int cells) {
@@ -187,6 +188,11 @@ final class GameUseCasesTestApi {
   /// The player leaves the game for good (RN-COM-35).
   Future<void> whenThePlayerLeaves() async {
     await LeaveGameUseCase(_savedGames, _key).execute(()).right;
+  }
+
+  /// The home asks whether there is a game to continue (D-218).
+  Future<void> whenItIsAskedForASavedGame() async {
+    _hasSavedGame = await HasSavedGameUseCase(_savedGames).execute(_key).right;
   }
 
   /// The repository writes the saves that were waiting (D-37).
@@ -438,6 +444,11 @@ final class GameUseCasesTestApi {
   void thenTheGameWentOnBeforeTheSave() {
     expect(_continued, const Right<AppFailure, GamePhase>(PlayingPhase()));
     expect(_savedGames.savedAt(_key), isNull);
+  }
+
+  /// The answer to whether there is a game to continue is [expected].
+  void thenThereIsAGameToContinue(bool expected) {
+    expect(_hasSavedGame, expected);
   }
 
   /// There is no saved game left to continue.

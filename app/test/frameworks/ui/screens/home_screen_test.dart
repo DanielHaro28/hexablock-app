@@ -309,6 +309,34 @@ void main() {
       // Assert
       home.thenItAsked(['new hexa-lines']);
     });
+
+    testWidgets('should_only_close_the_menu_when_the_card_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester)..givenASavedGame();
+
+      // Act
+      await home.whenThePlayerClosesTheMenuByTappingTheCard();
+
+      // Assert
+      home.thenItAsked([]);
+    });
+  });
+
+  group('RN-COM-34 · loading', () {
+    testWidgets('should_open_nothing_when_tapped_before_the_cards_are_read', (
+      tester,
+    ) async {
+      // Arrange: no card state yet, so a saved game is not known of.
+      final home = HomeViewDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsTheCard();
+
+      // Assert
+      home.thenItAsked([]);
+    });
   });
 
   group('RN-COM-81', () {
@@ -331,5 +359,102 @@ void main() {
         ]);
       },
     );
+  });
+
+  group('RN-COM-34', () {
+    testWidgets('should_offer_to_continue_when_a_game_was_left_unfinished', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)
+          .givenAnUnfinishedHexaMergeGame(score: 300);
+
+      // Act
+      await home.whenTheAppOpens();
+
+      // Assert
+      home.thenTheHexaMergeFooterSays('Continuar');
+    });
+
+    testWidgets('should_resume_the_game_paused_when_its_card_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)
+          .givenAnUnfinishedHexaMergeGame(score: 300);
+
+      // Act
+      await home.whenThePlayerTapsHexaMerge();
+
+      // Assert
+      home.thenTheGameIsShownPaused('300');
+    });
+  });
+
+  group('D-221', () {
+    testWidgets('should_keep_the_record_when_a_new_game_replaces_it', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)
+          .givenAnUnfinishedHexaMergeGame(score: 300);
+
+      // Act
+      await home.whenThePlayerAsksForANewHexaMergeGame();
+
+      // Assert
+      home.thenAGameIsBeingPlayed();
+      await home.thenTheHexaMergeRecordIs(300);
+    });
+  });
+
+  group('D-222', () {
+    testWidgets('should_go_home_with_a_notice_when_the_game_is_damaged', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester).givenADamagedHexaMergeGame();
+
+      // Act
+      await home.whenThePlayerTapsHexaMerge();
+
+      // Assert
+      home
+        ..thenTheHomeIsShown()
+        ..thenTheNoticeSays('No pudimos abrir tu partida guardada.')
+        ..thenTheHexaMergeFooterSays('Nuevo');
+    });
+  });
+
+  group('RN-COM-34 · levels', () {
+    testWidgets('should_resume_the_level_paused_when_its_card_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)..givenAnUnfinishedHexaSortLevel();
+
+      // Act
+      await home.whenThePlayerTapsHexaSort();
+
+      // Assert
+      home.thenAPausedGameIsShown();
+    });
+  });
+
+  group('D-222 · afterwards', () {
+    testWidgets('should_drop_the_notice_when_another_screen_is_opened', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)
+        ..givenADamagedHexaMergeGame()
+        ..givenThePlayerOpenedHexaMerge();
+
+      // Act
+      await home.whenThePlayerOpensTheSettingsAndGoesBack();
+
+      // Assert
+      home.thenThereIsNoNotice();
+    });
   });
 }

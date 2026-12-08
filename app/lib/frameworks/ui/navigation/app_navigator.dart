@@ -20,10 +20,11 @@ final class AppNavigator {
   Widget get home => _pageFor(const HomeRoute());
 
   /// Opens [route] on top of the current screen and completes when the
-  /// player comes back from it.
-  Future<void> push(BuildContext context, AppRoute route) =>
-      Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => _pageFor(route)));
+  /// player comes back from it, with what that screen told, if anything.
+  Future<RouteResult?> push(BuildContext context, AppRoute route) =>
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute<RouteResult>(builder: (_) => _pageFor(route)));
 
   /// Goes back to the previous screen.
   void back(BuildContext context) => Navigator.of(context).maybePop();

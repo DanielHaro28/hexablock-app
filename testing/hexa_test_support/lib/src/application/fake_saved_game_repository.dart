@@ -56,6 +56,9 @@ final class FakeSavedGameRepository<TState>
   Future<SavedGame<TState>?> load(SavedGameKey key) async => _saved[key];
 
   @override
+  Future<bool> contains(SavedGameKey key) async => _saved.containsKey(key);
+
+  @override
   Future<bool> exists(ProfileId profile) async =>
       _saved.keys.any((key) => key.profile == profile);
 }

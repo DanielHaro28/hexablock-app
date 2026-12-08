@@ -51,6 +51,7 @@ final class GameCubitTestApi {
   bool _canKeepPlaying = false;
   bool _keepsARecord = false;
   VariantProgress? _savedRecord;
+  int? _savedScore;
   bool _startFails = false;
   bool _movesFail = false;
   bool _checksFail = false;
@@ -117,6 +118,13 @@ final class GameCubitTestApi {
     _beforeTheWhen('givenTheRecord');
     _keepsARecord = true;
     _savedRecord = ProgressMother.record(score: score);
+    return this;
+  }
+
+  /// The player left a game unfinished with [score] points (RN-COM-33).
+  GameCubitTestApi givenAGameWasSavedWith({required int score}) {
+    _beforeTheWhen('givenAGameWasSavedWith');
+    _savedScore = score;
     return this;
   }
 
@@ -218,6 +226,13 @@ final class GameCubitTestApi {
   GameCubitTestApi givenTheGameIsStarting() =>
       _onItsWay('givenTheGameIsStarting', (cubit) => cubit.start());
 
+  /// The player confirmed leaving and the record is still being saved (see
+  /// [givenSavingTheRecordWaits]). It must be the last `given…`.
+  GameCubitTestApi givenThePlayerIsLeaving() => _onItsWay(
+    'givenThePlayerIsLeaving',
+    (cubit) async => _left = await cubit.leave(),
+  );
+
   /// The player resumed the paused game.
   GameCubitTestApi givenThePlayerResumed() =>
       _step('givenThePlayerResumed', (cubit) => _await(cubit.resume()));
@@ -270,6 +285,22 @@ final class GameCubitTestApi {
   /// The game starts, or does not (ARQ-A-08).
   Future<void> whenTheGameStarts() =>
       _when('whenTheGameStarts', (cubit) => cubit.start());
+
+  /// The app is hidden while the game is still starting.
+  Future<void> whenTheAppIsHiddenWhileStarting() =>
+      _when('whenTheAppIsHiddenWhileStarting', (cubit) async {
+        final starting = cubit.start();
+        await cubit.pause();
+        await starting;
+      });
+
+  /// The screen closes while the game is still starting.
+  Future<void> whenTheScreenClosesWhileStarting() =>
+      _when('whenTheScreenClosesWhileStarting', (cubit) async {
+        final starting = cubit.start();
+        await cubit.close();
+        await starting;
+      });
 
   /// The player puts a piece on [cell].
   Future<void> whenThePlayerPlays(int cell) =>
@@ -347,6 +378,34 @@ final class GameCubitTestApi {
     (cubit) async => _left = await cubit.leave(),
   );
 
+  /// The player taps "keep playing" and only then the record is saved.
+  Future<void> whenThePlayerResumesBeforeTheRecordIsSaved() =>
+      _when('whenThePlayerResumesBeforeTheRecordIsSaved', (cubit) async {
+        await cubit.resume();
+        (_heldSave ?? fail('Use givenSavingTheRecordWaits')).release();
+      });
+
+  /// The player restarts and only then the record is saved.
+  Future<void> whenThePlayerRestartsBeforeTheRecordIsSaved() =>
+      _when('whenThePlayerRestartsBeforeTheRecordIsSaved', (cubit) async {
+        await cubit.restart();
+        (_heldSave ?? fail('Use givenSavingTheRecordWaits')).release();
+      });
+
+  /// The app goes to the background while the game is being restarted.
+  Future<void> whenTheAppIsHiddenWhileRestarting() => _when(
+    'whenTheAppIsHiddenWhileRestarting',
+    (cubit) => Future.wait([cubit.restart(), cubit.pause()]),
+  );
+
+  /// The player asks to leave while the game is being restarted.
+  Future<void> whenThePlayerLeavesWhileRestarting() =>
+      _when('whenThePlayerLeavesWhileRestarting', (cubit) async {
+        final restarting = cubit.restart();
+        _left = await cubit.leave();
+        await restarting;
+      });
+
   /// The game is paused (RN-COM-31).
   void thenTheGameIsPaused() {
     expect(_ready.phase, const PausedPhase());
@@ -385,6 +444,11 @@ final class GameCubitTestApi {
     expect(_gamesStarted, 2);
   }
 
+  /// The first game is still the only one started.
+  void thenTheGameWasNotReplaced() {
+    expect(_gamesStarted, 1);
+  }
+
   /// No game was started after the first one, and the screen offers none.
   void thenNoNewGameWasStarted() {
     expect(_gamesStarted, 1);
@@ -420,6 +484,24 @@ final class GameCubitTestApi {
   /// played, with no events, preview, failure or record.
   void thenTheNewGameIsShown() {
     expect(_screen, _Ready(FakeState(_emptyBoard), const PlayingPhase()));
+  }
+
+  /// The game on screen is a fresh one, not the saved one: it is being
+  /// played, from an empty board and no points.
+  void thenAFreshGameIsPlayed() {
+    expect(_ready.state, FakeState(_emptyBoard));
+    expect(_ready.phase, const PlayingPhase());
+  }
+
+  /// A fresh game is on screen, paused.
+  void thenAFreshGameIsPaused() {
+    expect(_ready.state, FakeState(_emptyBoard));
+    expect(_ready.phase, const PausedPhase());
+  }
+
+  /// The saved game is still the one with [score] points.
+  void thenTheSavedGameStillHas(int score) {
+    expect(_savedGames?.savedAt(_key)?.state.score, score);
   }
 
   /// The board shows a piece on [cell].
@@ -584,6 +666,12 @@ final class GameCubitTestApi {
   /// The presenter, wired as the composition root does (ARQ-03 §4).
   _Cubit _build() {
     final savedGames = _savedGames = FakeSavedGameRepository<FakeState>();
+    if (_savedScore case final score?) {
+      savedGames.scheduleSave(
+        _key,
+        SavedGame(FakeState(_emptyBoard, score: score)),
+      );
+    }
     if (_writingFails) savedGames.failFlushes();
     final family = FakeVariantFamily(
       width: _cells,
@@ -614,7 +702,10 @@ final class GameCubitTestApi {
           _startFails
               ? _Throwing(const PersistenceException())
               : StartGameUseCase(family, savedGames, _key),
-          onCall: () => _gamesStarted++,
+          // Reading the saved game before a new one (D-221) is not one.
+          onCall: (command) {
+            if (command is StartNew) _gamesStarted++;
+          },
           failAfterFirst: _newGamesFail,
         ),
       ),
@@ -762,13 +853,13 @@ final class _Counted<TCommand, TResult>
   _Counted(this._inner, {required this.onCall, this.failAfterFirst = false});
 
   final ICommandService<TCommand, TResult> _inner;
-  final void Function() onCall;
+  final void Function(TCommand command) onCall;
   final bool failAfterFirst;
   int _calls = 0;
 
   @override
   Future<Either<AppFailure, TResult>> execute(TCommand command) async {
-    onCall();
+    onCall(command);
     if (failAfterFirst && _calls++ > 0) {
       throw const PersistenceException();
     }

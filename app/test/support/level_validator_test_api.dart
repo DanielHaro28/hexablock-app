@@ -56,6 +56,7 @@ final class LevelValidatorTestApi {
           HexTopology(),
           HexLayout(),
           LinesConfigJsonMother.hexCell,
+          _writeCell,
         ),
       );
     final validators = LevelValidatorRegistry()
@@ -87,3 +88,5 @@ final class LevelValidatorTestApi {
     expect(_accepted, isFalse);
   }
 }
+
+List<int> _writeCell(HexCoord cell) => [cell.q, cell.r];

@@ -19,6 +19,7 @@ import '../board/topology_layout.dart';
 import '../components/hexa_abi.dart';
 import '../components/hexa_icon.dart';
 import '../components/hexa_pill_button.dart';
+import '../components/hexa_quiet_link.dart';
 import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_sheet_dialog.dart';
 import '../components/sheet_sections.dart';
@@ -627,7 +628,7 @@ final class _VictorySheet<
                 key: GamePageKeys.newGame,
               ),
             if (toMenu != null)
-              _QuietLink(
+              HexaQuietLink(
                 text: texts.backToMenuAction,
                 onTap: toMenu,
                 key: GamePageKeys.backToMenu,
@@ -637,28 +638,6 @@ final class _VictorySheet<
       ),
     );
   }
-}
-
-/// A quiet action under the buttons of a sheet, such as «Volver al menú»:
-/// its text in `body-strong`, on a target of at least 48 dp.
-final class _QuietLink extends StatelessWidget {
-  const _QuietLink({required this.text, required this.onTap, super.key});
-
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: HexaSizes.touch),
-        child: Center(child: Text(text, style: HexaTypography.bodyStrong)),
-      ),
-    ),
-  );
 }
 
 /// The chosen level is no longer there: the button goes back to the level

@@ -17,6 +17,10 @@ import 'hexa_stat_chip.dart';
 /// sections without changing the sheet, nor the game screen, nor the other
 /// games (open for extension, closed for change).
 ///
+/// A section only draws what it is given, already in the player's
+/// language: it keeps no state and reads no presenter, so it does not tie
+/// the sheet to a game.
+///
 /// [HexaSheetDialog]: the sheet of the victory, `hexa_sheet_dialog.dart`.
 abstract class SheetSection extends StatelessWidget {
   /// A section of the sheet.

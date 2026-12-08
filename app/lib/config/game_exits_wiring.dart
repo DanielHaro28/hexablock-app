@@ -6,6 +6,7 @@ import '../frameworks/ui/game/game_exits.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/navigation/app_route.dart';
 import 'game_launcher.dart';
+import 'load_levels.dart';
 
 /// The game of [route] with the ways out its route allows (PRG-01, D-228).
 ///
@@ -14,7 +15,8 @@ import 'game_launcher.dart';
 /// in its place, straight away. The next level is the one after it in the
 /// order the level selection shows ([LoadLevelsUseCase], RN-COM-72), read
 /// when the game opens; on the last level, or if the levels cannot be read,
-/// there is none and the victory offers all the levels instead.
+/// there is none and the victory offers all the levels instead. Winning a
+/// level unlocks exactly that one (RN-COM-73), so it can always be played.
 Widget gameWithExits(GetIt getIt, GameRoute route, Widget game) {
   final navigator = getIt<AppNavigator>();
   final levelId = route.levelId;
@@ -28,14 +30,7 @@ Widget gameWithExits(GetIt getIt, GameRoute route, Widget game) {
     navigator: navigator,
     gameId: route.gameId,
     levelId: levelId,
-    loadLevels: getIt<AspectChain>().wrap(
-      LoadLevelsUseCase(
-        getIt<ILevelRepository>(),
-        getIt<IProgressRepository>(),
-        getIt<IProfileRepository>(),
-      ),
-      name: 'LoadLevels',
-    ),
+    loadLevels: loadLevelsOf(getIt),
     child: game,
   );
 }
@@ -60,8 +55,13 @@ final class _LevelGameExits extends StatefulWidget {
 }
 
 final class _LevelGameExitsState extends State<_LevelGameExits> {
-  /// The level after this one, or `null` while it is read, on the last
-  /// level and if the levels cannot be read.
+  /// Whether the levels were read: until then the victory offers neither
+  /// the next level nor all of them, so it does not offer one and then
+  /// the other.
+  bool _read = false;
+
+  /// The level after this one, or `null` on the last level and if the
+  /// levels cannot be read.
   String? _nextLevelId;
 
   @override
@@ -79,8 +79,11 @@ final class _LevelGameExitsState extends State<_LevelGameExits> {
       Left() => const <String>[],
     };
     final index = ids.indexOf(widget.levelId);
-    if (!mounted || index < 0 || index + 1 >= ids.length) return;
-    setState(() => _nextLevelId = ids[index + 1]);
+    if (!mounted) return;
+    setState(() {
+      _read = true;
+      if (index >= 0 && index + 1 < ids.length) _nextLevelId = ids[index + 1];
+    });
   }
 
   void _open(String levelId) => widget.navigator.replace(
@@ -93,7 +96,7 @@ final class _LevelGameExitsState extends State<_LevelGameExits> {
     final next = _nextLevelId;
     return GameExits(
       toNextLevel: next == null ? null : () => _open(next),
-      toLevels: () => widget.navigator.back(context),
+      toLevels: _read ? () => widget.navigator.back(context) : null,
       toRetryLevel: () => _open(widget.levelId),
       toMenu: () => widget.navigator.backToHome(context),
       child: widget.child,

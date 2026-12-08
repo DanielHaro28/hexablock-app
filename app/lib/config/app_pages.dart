@@ -17,6 +17,7 @@ import 'app_version.dart';
 import 'game_catalog.dart';
 import 'game_exits_wiring.dart';
 import 'game_launcher.dart';
+import 'load_levels.dart';
 import 'registries.dart';
 
 /// Builds the screen of each [route] (D-149): one exhaustive `switch`, so a
@@ -49,14 +50,7 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       BlocProvider(
         create: (_) => LevelSelectCubit(
           game: GameKey(gameId, defaultTopology),
-          loadLevels: getIt<AspectChain>().wrap(
-            LoadLevelsUseCase(
-              getIt<ILevelRepository>(),
-              getIt<IProgressRepository>(),
-              getIt<IProfileRepository>(),
-            ),
-            name: 'LoadLevels',
-          ),
+          loadLevels: loadLevelsOf(getIt),
           // The new levels of the game, checked by the validator its
           // module registered (LVL-01, D-205, D-206).
           downloadLevels: getIt<ICommandService<GameKey, LevelDownload>>(),

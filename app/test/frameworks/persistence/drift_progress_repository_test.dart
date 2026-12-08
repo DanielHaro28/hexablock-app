@@ -354,6 +354,27 @@ void main() {
       },
     );
 
+    test('should_keep_the_record_as_it_was_when_the_same_record_is_saved'
+        '_again', () async {
+      // Arrange
+      final record = ProgressMother.record(score: 100, at: date);
+      final persistence = PersistenceTestApi()
+          .givenTheActiveProfileIs(account)
+          .givenTheProgressWasSaved(account.id, linesHex, record)
+          .givenTheRecordWasSynced(account.id, linesHex);
+
+      // Act
+      await persistence.whenTheProgressIsSaved(account.id, linesHex, record);
+
+      // Assert
+      await persistence.thenTheRecordIsAtRevision(
+        account.id,
+        linesHex,
+        1,
+        pending: false,
+      );
+    });
+
     test('should_store_the_new_record_when_a_record_is_saved_again', () async {
       // Arrange
       final persistence = PersistenceTestApi()
@@ -633,6 +654,31 @@ void main() {
 
       // Assert
       persistence.thenAllTheProgressReadIs({linesHex: record, sortHex: levels});
+    });
+
+    test('should_read_one_query_per_table_when_it_reads_several_games_and'
+        '_shapes', () async {
+      // Arrange
+      final record = ProgressMother.record(score: 1240, at: date);
+      final levels = ProgressMother.levels({
+        'sort-hex-001': ProgressMother.attempt(moves: 7, at: date),
+      });
+      final persistence = PersistenceTestApi()
+          .givenTheProgressWasSaved(ProfileId.guest, linesHex, record)
+          .givenTheProgressWasSaved(ProfileId.guest, mergeHex, record)
+          .givenTheProgressWasSaved(ProfileId.guest, sortHex, levels);
+
+      // Act
+      await persistence.whenAllTheProgressIsRead(ProfileId.guest);
+
+      // Assert
+      persistence
+        ..thenAllTheProgressReadIs({
+          linesHex: record,
+          mergeHex: record,
+          sortHex: levels,
+        })
+        ..thenTheDatabaseWasReadWith(2);
     });
 
     test('should_read_nothing_when_the_profile_has_no_progress', () async {

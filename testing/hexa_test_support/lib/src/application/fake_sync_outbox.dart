@@ -169,8 +169,8 @@ final class _OutboxRepository implements IProgressRepository {
     GameKey game,
     VariantProgress progress,
   ) async {
-    // As `DriftProgressRepository` does, a level whose attempt did not
-    // change keeps its pending mark and its revision.
+    // As `DriftProgressRepository` does, a result that did not change (a
+    // level's attempt or the record) keeps its pending mark and revision.
     final before = _outbox.progressOf(profile, game);
     final changed = switch ((before, progress)) {
       (LevelsProgress(levels: final old), LevelsProgress(:final levels)) =>
@@ -178,8 +178,11 @@ final class _OutboxRepository implements IProgressRepository {
           for (final MapEntry(:key, :value) in levels.entries)
             if (old[key] != value) key: value,
         }),
+      (final HighScoreProgress old, HighScoreProgress()) when old == progress =>
+        null,
       _ => progress,
     };
+    if (changed == null) return;
     _outbox.keep(profile, game, changed, pending: profile != ProfileId.guest);
   }
 

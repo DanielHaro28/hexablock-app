@@ -18,31 +18,12 @@ final class DriftProgressRepository implements IProgressRepository {
       final record = await (_db.select(
         _db.records,
       )..where((row) => _matchesRecord(row, profile, game))).getSingleOrNull();
-      if (record != null) {
-        return HighScoreProgress(
-          record.score,
-          DateTime.fromMillisecondsSinceEpoch(record.achievedAt, isUtc: true),
-        );
-      }
+      if (record != null) return _recordOf(record);
 
       final levelRows = await (_db.select(
         _db.levelResults,
       )..where((row) => _matchesLevelGame(row, profile, game))).get();
-      if (levelRows.isEmpty) return null;
-
-      return LevelsProgress({
-        for (final row in levelRows)
-          row.levelId: LevelAttempt(
-            moves: row.moves,
-            stars: row.stars,
-            timeMs: row.timeMs,
-            score: row.score,
-            achievedAt: DateTime.fromMillisecondsSinceEpoch(
-              row.achievedAt,
-              isUtc: true,
-            ),
-          ),
-      });
+      return levelRows.isEmpty ? null : _levelsOf(levelRows);
     },
   );
 
@@ -55,13 +36,17 @@ final class DriftProgressRepository implements IProgressRepository {
       final levels = await (_db.select(
         _db.levelResults,
       )..where((row) => row.profileId.equals(profile.value))).get();
-      final games = {
-        for (final row in records) GameKey(row.gameId, row.topology),
-        for (final row in levels) GameKey(row.gameId, row.topology),
-      };
+      // Built from these two reads, as [load] reads one game: a record
+      // wins over levels of the same game and shape.
+      final levelsByGame = <GameKey, List<LevelResultRow>>{};
+      for (final row in levels) {
+        (levelsByGame[GameKey(row.gameId, row.topology)] ??= []).add(row);
+      }
       return {
-        for (final game in games)
-          if (await load(profile, game) case final progress?) game: progress,
+        for (final MapEntry(key: game, value: rows) in levelsByGame.entries)
+          game: _levelsOf(rows),
+        for (final row in records)
+          GameKey(row.gameId, row.topology): _recordOf(row),
       };
     }),
   );
@@ -95,6 +80,13 @@ final class DriftProgressRepository implements IProgressRepository {
               await (_db.select(_db.records)
                     ..where((row) => _matchesRecord(row, profile, game)))
                   .getSingleOrNull();
+          // As a level: a record that did not change stays as it was.
+          if (existing != null &&
+              existing.score == score &&
+              existing.achievedAt ==
+                  achievedAt.toUtc().millisecondsSinceEpoch) {
+            return;
+          }
           await _db
               .into(_db.records)
               .insertOnConflictUpdate(
@@ -162,6 +154,26 @@ final class DriftProgressRepository implements IProgressRepository {
       row.profileId.equals(profile.value) &
       row.gameId.equals(game.gameId) &
       row.topology.equals(game.topologyId);
+
+  static HighScoreProgress _recordOf(RecordRow row) => HighScoreProgress(
+    row.score,
+    DateTime.fromMillisecondsSinceEpoch(row.achievedAt, isUtc: true),
+  );
+
+  static LevelsProgress _levelsOf(Iterable<LevelResultRow> rows) =>
+      LevelsProgress({
+        for (final row in rows)
+          row.levelId: LevelAttempt(
+            moves: row.moves,
+            stars: row.stars,
+            timeMs: row.timeMs,
+            score: row.score,
+            achievedAt: DateTime.fromMillisecondsSinceEpoch(
+              row.achievedAt,
+              isUtc: true,
+            ),
+          ),
+      });
 
   static bool _sameAttempt(LevelResultRow row, LevelAttempt attempt) =>
       row.moves == attempt.moves &&

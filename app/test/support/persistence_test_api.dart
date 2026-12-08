@@ -50,6 +50,9 @@ final class PersistenceTestApi {
   /// Makes the writes of saved games fail when a test asks it to.
   final _writes = _FailingSavedGameWrites();
 
+  /// Counts what the `when…` reads from the database.
+  final _reads = _CountedReads();
+
   // What the `given…` do on the device once it is built, in order.
   final _steps = <Future<void> Function()>[];
 
@@ -159,6 +162,19 @@ final class PersistenceTestApi {
               ..where((row) => row.levelId.equals(levelId)))
             .write(const LevelResultsCompanion(pending: Value(false))),
   );
+
+  /// The record of [profile] in [game] was already sent to the server, so
+  /// it is no longer pending (D-49).
+  PersistenceTestApi givenTheRecordWasSynced(ProfileId profile, GameKey game) =>
+      _step(
+        'givenTheRecordWasSynced',
+        () =>
+            (_theDb.update(_theDb.records)
+                  ..where((row) => row.profileId.equals(profile.value))
+                  ..where((row) => row.gameId.equals(game.gameId))
+                  ..where((row) => row.topology.equals(game.topologyId)))
+                .write(const RecordsCompanion(pending: Value(false))),
+      );
 
   /// The guest saved [state] as the game of [game] (RN-COM-33).
   PersistenceTestApi givenTheGameWasSaved(GameKey game, String state) => _step(
@@ -475,6 +491,13 @@ final class PersistenceTestApi {
     expect(_allLoaded, progress);
   }
 
+  /// The `when…` read the database with [count] queries, whatever the
+  /// number of games and shapes (D-225).
+  void thenTheDatabaseWasReadWith(int count) {
+    _expectNoError();
+    expect(_reads.count, count);
+  }
+
   /// The record of [profile] for [game] waits to be sent, at [revision]
   /// (D-49).
   Future<void> thenTheRecordIsPendingAtRevision(
@@ -625,6 +648,7 @@ final class PersistenceTestApi {
     for (final step in _steps) {
       await step();
     }
+    _reads.count = 0;
     try {
       await action();
     } on AppException catch (error) {
@@ -644,7 +668,10 @@ final class PersistenceTestApi {
   }
 
   void _use(QueryExecutor executor) {
-    final db = AppDatabase(executor.interceptWith(_writes), clock: _clock);
+    final db = AppDatabase(
+      executor.interceptWith(_writes).interceptWith(_reads),
+      clock: _clock,
+    );
     _db = db;
     _savedGameRepository = DriftSavedGameRepository(
       SavedGameStore(db, _clock, _logger),
@@ -780,5 +807,20 @@ final class _FailingSavedGameWrites extends QueryInterceptor {
   ) async {
     _check(statement, args);
     return super.runDelete(executor, statement, args);
+  }
+}
+
+/// Counts the queries that read the database.
+final class _CountedReads extends QueryInterceptor {
+  int count = 0;
+
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) {
+    count++;
+    return super.runSelect(executor, statement, args);
   }
 }

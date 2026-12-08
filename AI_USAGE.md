@@ -1967,6 +1967,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar (revisión del PR por un compañero, D-62) |
 | Lecciones | Las dos ramas copiaron la misma expresión porque se escribieron en paralelo. Al llegar las dos a `main` se dejó una sola |
 
+### IA-196 · Descargar los niveles nuevos al abrir la selección de niveles (#63, LVL-01 5/5) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de varios mensajes: DanielHaro28 preguntó qué le quedaba de la parte de API de la app; dijo que la 5/5 de LVL-01 no se podía hacer sin HF-01 y preguntó por qué algo depende de una variante si cada variante guarda su propia lógica; ante las dos opciones de Claude (hacer la 5/5 ya con `Refs #63` o esperar a HF-01) eligió la primera, con el literal «1.» |
+| Resultado | Issue #63. `app_pages.dart`: la selección de niveles recibe el servicio `DownloadLevels` ya registrado con sus aspectos, así que al abrirla muestra los niveles que tiene y después los nuevos del servidor (D-206); cada nivel lo valida el validador que registró su variante (D-205), y Hexa Fit agrega el suyo en HF-01 sin tocar la descarga. Pruebas de pantalla en `level_select_screen_test` (grupo `LVL-01`, con un `FakeServer`): el nivel nuevo aparece como nivel 11, sin conexión quedan los que había y el nivel roto no aparece; `LevelSelectScreenDriver` suma `givenTheServerPublishes`, `thenTheLevelIsListedAs` y `thenTheLevelIsNotThere`; `LevelJsonMother` suma `sortHex011` y su versión rota. `HomeScreenDriver` corre sin conexión y con `FakeDelay`. Fila RF-80 de `05-TRAZABILIDAD.md`. `architecture-reviewer` y `security-reviewer` sin bloqueantes |
+| Modificaciones del equipo | DanielHaro28 decidió no esperar a HF-01: la 5/5 cita #63 sin cerrarla, y #63 se cierra cuando Hexa Fit registre su validador. Revisó las pruebas escritas por la IA (D-59). Las sugerencias opcionales de `architecture-reviewer` (constantes para el `id` del nivel y la URL falsa, un ayudante para contar los niveles incluidos) no se aplicaron |
+| Lecciones | La explicación de la IA presentó la espera por HF-01 como una dependencia, cuando la arquitectura ya la evitaba (D-205): la pregunta del usuario mostró que era una cuestión de alcance de la historia, no de acoplamiento. Activar la descarga en una pantalla compartida rompió una prueba de otra pantalla (el inicio) que la abría sin red: los reintentos dejaban un temporizador real pendiente |
+
 ### IA-168 · Sonidos del juego e interruptores de audio de Ajustes (NAV-02, subtarea 1/2) — solo app
 
 | Campo | Contenido |
@@ -2115,6 +2126,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La primera versión de la regla de partes genéricas en `check_architecture.dart` omitía en silencio carpetas o archivos inexistentes (IA-173) | Subagente de revisión de arquitectura siguiendo `.claude/agents/architecture-reviewer.md` | Falla explícitamente con el aviso `RNF-03` si falta alguna de las rutas genéricas esperadas |
 | La IA escribió en `release.yml` (TEC-04) una verificación de la firma con `keytool -printcert -jarfile`, que responde «Not a signed jar file» a un APK firmado sin v1: ningún release habría pasado (IA-181) | Build de release local antes de subir el primer tag | `apksigner verify --print-certs` de las *build-tools* |
 | `appExceptionOf` daba un 500 o 503 y los cortes de conexión después de enviar como un error de red sin `timeout` (o sin traducir), y `NetworkRetryPolicy.connectionOnly` los habría reintentado en `Register` (IA-179) | Claude, al releer el aviso de T-09 en #58 antes de escribir `RegisterUseCase` | `NetworkException(timeout: true)` para todo error después de enviar, con pruebas en `group('D-184')` (D-184, D-211) |
+| Al conectar la descarga de LVL-01 5/5, la IA editó `app_pages.dart` con un reemplazo de texto que no coincidió por los finales de línea CRLF y siguió sin notarlo; además, su primera prueba publicaba `sort-hex-007` y `sort-hex-008`, que la app ya trae, y no probaba un nivel nuevo (IA-196) | El registro de los aspectos en la prueba mostraba que `DownloadLevels` nunca empezaba, y `git diff` estaba vacío; después, la burbuja del nivel descargado decía 7 y no 11 | Edición con la herramienta de edición, comprobada con `git diff`, y `LevelJsonMother.sortHex011`, un nivel que la app no trae |
 | Al apagar los efectos y la música casi a la vez, un cambio se perdía: cada uno leía y escribía todos los ajustes (IA-168) | El revisor `architecture-reviewer` | `SettingsCubit` hace los cambios uno tras otro; prueba que apaga los dos sin esperar |
 | La IA escribió colores con opacidad en el widget cuando ya había tokens del tema para eso, y uno no coincidía con el del sistema (IA-168) | El revisor `architecture-reviewer` | Se usan `track`, `cellEmpty` y `tileStroke` |
 | La IA puso las decisiones nuevas al final de `DECISIONES.md`, dentro de las respuestas del profesor (IA-168) | Las reseñas del PR | Pasaron a las decisiones del equipo (IA-194) |

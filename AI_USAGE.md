@@ -2011,6 +2011,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió los audios y sus usos, cambió Blueberries por una pista de Abstraction y sumó clic, victoria y derrota. Cambió «Combine Pop», de Envato, por `pop_4.wav` después de que la IA avisó que no se podía subir a un repo público, y confirmó en la página del paquete que es CC0. Probó la app y dio por buenos los sonidos antes de abrir el PR. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
 | Lecciones | (1) El revisor de arquitectura encontró dos errores de la IA: con dos eventos iguales, el segundo sonaba antes de tiempo, y un fallo del audio quedaba guardado hasta reiniciar. (2) `AudioPool` en baja latencia no recupera sus reproductores solo: se vio leyendo el código del paquete. (3) El APK no compiló en el entorno de la IA ("Unable to establish loopback connection"), y la IA no puede escuchar: el sonido lo comprobó una persona. (4) La licencia de `pop_4.wav` no se pudo verificar desde la IA |
 
+### IA-207 · Revisión de #247: integrar `main` y no repetir sonidos (NAV-02, subtarea 2/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 07-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: "Listo, pero hay conflictos"; "Listo" (después de integrar #225, para actualizar #247 y atender la revisión) |
+| Resultado | Issue #25. *Merge* de `main` en la rama (sin *rebase*, D-137), con los conflictos resueltos dejando los dos lados; en `game_page.dart` los sonidos pasaron a la estructura nueva, con `MoveAnimation` alrededor de toda la columna. **Código:** `MoveAnimation` ya no reporta los eventos con los que se construye, así que un sonido no se repite si la pantalla se reconstruye después de una jugada; `check_architecture.dart` prohíbe importar `audioplayers` fuera de su adaptador (D-150). **Pruebas:** una nueva, vista fallar antes del arreglo, y la regla comprobada con un archivo que la rompe |
+| Modificaciones del equipo | @DanielHaro28 pidió los puntos en su reseña, hecha con IA según dice. No se aplicó detener la voz más vieja sin `await`: la librería pone `stop` y `start` en el mismo candado, así que no adelanta el sonido. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) Al escribir la regla nueva desde un *script*, un `` quedó como carácter de control y la regla no detectaba nada, con todo en verde: se vio al probarla con un archivo que debía fallar |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2144,6 +2155,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La cola de cambios de los ajustes dejaba fuera la carga, así que una respuesta tardía podía pisar un cambio, y dos toques rápidos en un interruptor pedían lo mismo (IA-168) | Las reseñas del PR | La carga y los cambios van en una sola cola y el valor se decide al ejecutar; pruebas nuevas (IA-194) |
 | Dos eventos iguales de una cascada hacían sonar el segundo antes de su cuadro, que quedaba mudo (IA-192) | El revisor `architecture-reviewer` | Cada cuadro avisa una sola vez; prueba con dos eventos iguales, comprobada quitando el arreglo |
 | El adaptador de audio guardaba también un fallo, así que un error al configurar o cargar dejaba sin sonido hasta reiniciar (IA-192) | El revisor `architecture-reviewer` | Un fallo no se guarda y la siguiente llamada reintenta |
+| `MoveAnimation` reportaba los eventos con los que se construía, así que una pantalla reconstruida habría repetido el sonido de la última jugada (IA-192) | La reseña de #247 | No reporta al construirse; prueba comprobada antes del arreglo (IA-207) |
 
 ### 4.3 Reflexión del equipo
 

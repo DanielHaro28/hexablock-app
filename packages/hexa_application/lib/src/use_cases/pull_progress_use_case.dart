@@ -30,7 +30,8 @@ import '../progress_consolidation.dart';
 /// rest is kept (D-224). If the API fails, what it throws comes out of the
 /// use case and the device does not change (D-161). It runs only with a
 /// session (`SessionAspect`, D-174), and a guest downloads nothing
-/// (RN-COM-81).
+/// (RN-COM-81). If the active profile changed while the download
+/// travelled, it keeps nothing.
 final class PullProgressUseCase implements ICommandService<(), int> {
   /// Downloads through [_gateway] the progress of the active profile of
   /// [_profiles], compares it with [_progress] by the rules of [_models]
@@ -58,6 +59,9 @@ final class PullProgressUseCase implements ICommandService<(), int> {
     final all = await _gateway.pullAll();
     return Right(
       await _unitOfWork.run(() async {
+        // Another account may have signed in while the download travelled:
+        // what it brought belongs to the account before (SEC-MOB-01).
+        if ((await _profiles.active()).id != profile) return 0;
         var taken = 0;
         for (final game in all) {
           final model = _models.of(game.gameId);

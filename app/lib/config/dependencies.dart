@@ -285,12 +285,16 @@ Future<void> registerDependencies(
 /// its module (D-213); HF-01 moves both to `HexaFitModule`.
 const _hexaFitId = 'hexa-fit';
 
+/// The time of an attempt of Hexa Fit without one: longer than any game.
+const _noTime = 1 << 52;
+
 /// The best attempt of a level of Hexa Fit (RN-HF-71) over the attempts the
 /// app keeps. Every attempt of Hexa Fit has its stars and its time
-/// (RN-HF-62); the fields are optional only for variants without them.
+/// (RN-HF-62); the fields are optional only for variants without them, and
+/// one that lacks them compares as the worst, never as the best.
 final _fitBestAttempt = fitBestAttempt<LevelAttempt>(
   stars: (attempt) => attempt.stars ?? 0,
-  timeMs: (attempt) => attempt.timeMs ?? 0,
+  timeMs: (attempt) => attempt.timeMs ?? _noTime,
   moves: (attempt) => attempt.moves,
 );
 

@@ -36,6 +36,7 @@ final class SyncTestApi {
 
   final _rules = <String, IProgressModel<LevelAttempt>?>{};
   IProgressModel<LevelAttempt> _rule = ProgressMother.fewestMoves;
+  bool _switchWhilePulling = false;
 
   Either<AppFailure, SyncReport>? _result;
   Either<AppFailure, int>? _pulled;
@@ -138,17 +139,29 @@ final class SyncTestApi {
     return this;
   }
 
+  /// While the download travels, the account signs out and another one
+  /// signs in.
+  SyncTestApi givenAnotherAccountSignsInWhileItIsDownloaded() {
+    _switchWhilePulling = true;
+    return this;
+  }
+
   /// The account signed in and its progress is downloaded.
   Future<void> whenTheProgressIsDownloaded() async {
+    final profiles = FakeProfileRepository(
+      guestCreatedAt: ProfileMother.createdAt,
+      active: _active,
+    );
+    if (_switchWhilePulling) {
+      _api.whilePulling = () =>
+          profiles.activate(ProfileMother.account(id: _otherAccount.value));
+    }
     final pull = PullProgressUseCase(
       _api,
       _outbox.repository,
       _outbox,
       _Rules(_rules, _rule),
-      FakeProfileRepository(
-        guestCreatedAt: ProfileMother.createdAt,
-        active: _active,
-      ),
+      profiles,
       FakeUnitOfWork(),
     );
     try {

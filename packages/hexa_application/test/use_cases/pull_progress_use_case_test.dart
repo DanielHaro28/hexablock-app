@@ -230,6 +230,24 @@ void main() {
     });
   });
 
+  group('SEC-MOB-01', () {
+    test('should_keep_nothing_when_another_account_signs_in_while_it_is'
+        '_downloaded', () async {
+      // Arrange
+      final api = SyncTestApi()
+          .givenAnotherAccountSignsInWhileItIsDownloaded()
+          .givenTheServerHas(ProgressMother.game, ProgressMother.record());
+
+      // Act
+      await api.whenTheProgressIsDownloaded();
+
+      // Assert
+      api
+        ..thenTheDeviceHasNothingIn(ProgressMother.game)
+        ..thenTheDownloadTook(0);
+    });
+  });
+
   group('D-161', () {
     test('should_let_the_failure_come_through_when_the_api_fails', () async {
       // Arrange

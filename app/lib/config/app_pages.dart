@@ -15,6 +15,7 @@ import '../frameworks/ui/screens/placeholder/placeholder_screen.dart';
 import '../frameworks/ui/screens/settings/settings_screen.dart';
 import 'app_version.dart';
 import 'game_catalog.dart';
+import 'game_exits_wiring.dart';
 import 'game_launcher.dart';
 import 'registries.dart';
 
@@ -42,7 +43,7 @@ Widget pageFor(GetIt getIt, AppRoute route) {
     ),
     GameRoute(:final gameId, :final levelId)
         when getIt<VariantRegistry>().contains(gameId) =>
-      openGame(getIt, gameId, levelId: levelId),
+      gameWithExits(getIt, route, openGame(getIt, gameId, levelId: levelId)),
     LevelSelectRoute(:final gameId)
         when getIt<VariantRegistry>().contains(gameId) =>
       BlocProvider(

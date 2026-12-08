@@ -25,6 +25,14 @@ final class AppNavigator {
       Navigator.of(context)
           .push(MaterialPageRoute<void>(builder: (_) => _pageFor(route)));
 
+  /// Opens [route] in place of the current screen, such as the next level
+  /// in place of the one just won (D-228): the screen under it stays, and
+  /// the [push] that opened the current one completes.
+  Future<void> replace(BuildContext context, AppRoute route) =>
+      Navigator.of(context).pushReplacement<void, void>(
+        MaterialPageRoute<void>(builder: (_) => _pageFor(route)),
+      );
+
   /// Goes back to the previous screen.
   void back(BuildContext context) => Navigator.of(context).maybePop();
 

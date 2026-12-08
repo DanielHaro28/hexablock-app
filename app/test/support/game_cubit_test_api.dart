@@ -88,6 +88,7 @@ final class GameCubitTestApi {
   FakeProgressRepository? _progress;
   _Cubit? _cubit;
   _HeldSave? _heldSave;
+  AssertionError? _refusal;
   final _inFlight = <Future<void>>[];
   final _shown = <_Screen>[];
   StreamSubscription<_Screen>? _watching;
@@ -325,6 +326,17 @@ final class GameCubitTestApi {
   /// The screen creates its presenter, which does not start the game yet.
   Future<void> whenTheScreenIsCreated() =>
       _when('whenTheScreenIsCreated', (_) {});
+
+  /// The screen tries to create its presenter, which may refuse what it
+  /// was given.
+  Future<void> whenTheScreenTriesToBeCreated() async {
+    _beforeTheWhen('whenTheScreenTriesToBeCreated');
+    try {
+      _cubit = _build();
+    } on AssertionError catch (refusal) {
+      _refusal = refusal;
+    }
+  }
 
   /// The game starts, or does not (ARQ-A-08).
   Future<void> whenTheGameStarts() =>
@@ -660,6 +672,13 @@ final class GameCubitTestApi {
   /// The device keeps the record of [score] that it had before.
   void thenTheSavedRecordIsStill(int score) {
     expect(_savedProgress, ProgressMother.record(score: score));
+  }
+
+  /// The presenter was not created: what it was given does not go
+  /// together.
+  void thenTheScreenRefusesIt() {
+    expect(_refusal, isNotNull);
+    expect(_cubit, isNull);
   }
 
   /// The device keeps no record.

@@ -1257,6 +1257,24 @@ void main() {
     );
   });
 
+  group('RN-COM-73 · record or levels', () {
+    test(
+      'should_refuse_a_game_that_keeps_both_a_record_and_its_levels',
+      () async {
+        // Arrange: both would be saved for the same game, in two shapes
+        final screen = GameCubitTestApi()
+            .givenTheGameKeepsARecord()
+            .givenTheGameIsPlayedByLevels();
+
+        // Act
+        await screen.whenTheScreenTriesToBeCreated();
+
+        // Assert
+        screen.thenTheScreenRefusesIt();
+      },
+    );
+  });
+
   group('RNF-35 (level)', () {
     test(
       'should_show_the_failure_and_keep_the_victory_when_the_level_cannot_be_'

@@ -133,6 +133,9 @@ final class GameCubit<
 >
     extends Cubit<GameScreenState<C, TMove, TState>> {
   /// A presenter that starts the game with `options`.
+  ///
+  /// A game keeps its [record] or its [level]s, never both: they are two
+  /// shapes of the progress of one game (D-142, D-195).
   GameCubit({
     required this._startGame,
     required this._options,
@@ -147,7 +150,11 @@ final class GameCubit<
     this._newGameOptions,
     RecordUseCases? record,
     LevelProgressUseCases<TState>? level,
-  }) : _recordUseCases = record,
+  }) : assert(
+         record == null || level == null,
+         'A game keeps a record or its levels, not both',
+       ),
+       _recordUseCases = record,
        _levelUseCases = level,
        super(GameLoading<C, TMove, TState>());
 

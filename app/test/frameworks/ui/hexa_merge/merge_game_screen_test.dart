@@ -214,6 +214,20 @@ void main() {
       },
     );
 
+    testWidgets('should_show_the_score_and_the_record_when_the_player_wins', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.aboutToWin());
+
+      // Act
+      await screen.whenThePlayerSwipes(degrees: 0);
+
+      // Assert: what every game shows unless it says otherwise (PRG-01)
+      screen.thenTheVictoryShowsTheScoreAndTheRecord();
+    });
+
     testWidgets('should_go_on_with_the_2048_when_the_player_keeps_playing', (
       tester,
     ) async {

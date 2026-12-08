@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -19,7 +21,12 @@ import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
+import 'package:hexablock_app/frameworks/ui/navigation/app_route.dart';
+import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
+import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -88,6 +95,74 @@ final class HexaSortScreenDriver {
   Future<HexaSortScreenDriver> givenTheLevelIsOpen(String levelId) async {
     await whenThePlayerOpensTheLevel(levelId);
     return this;
+  }
+
+  /// The app starts on the home screen, and the player opens the level
+  /// selection of Hexa Sort and, from it, the level [levelId], so the
+  /// victory can go on to another level or back (PRG-01, D-228).
+  Future<HexaSortScreenDriver> givenTheLevelIsOpenFromTheLevelSelection(
+    String levelId,
+  ) async {
+    final levels = await _tester.runAsync(_shippedLevels);
+    final getIt = await _tester.runAsync(() => _appDependencies(levels!));
+    levels!.download([
+      for (final json in _downloadedLater) const LevelMapper().fromJson(json),
+    ]);
+    final navigator = getIt!<AppNavigator>();
+    await _tester.pumpWidget(HexaBlockApp(home: navigator.home));
+    await _settleWithTheDatabase();
+    unawaited(
+      navigator.push(
+        _tester.element(find.byKey(HomeKeys.title)),
+        const LevelSelectRoute(HexaSortModule.id),
+      ),
+    );
+    await _settleWithTheDatabase();
+    unawaited(
+      navigator.push(
+        _tester.element(find.byKey(LevelSelectKeys.path)),
+        GameRoute(HexaSortModule.id, levelId: levelId),
+      ),
+    );
+    await _settleWithTheDatabase();
+    return this;
+  }
+
+  /// The player taps «Next level» on the victory (PRG-01).
+  Future<void> whenThePlayerTapsNextLevel() => _tapOnTheVictory(
+    GamePageKeys.nextLevel,
+  );
+
+  /// The player taps «See all levels» on the victory of the last level.
+  Future<void> whenThePlayerTapsAllTheLevels() => _tapOnTheVictory(
+    GamePageKeys.allLevels,
+  );
+
+  /// The player taps «Replay level» on the victory.
+  Future<void> whenThePlayerRepeatsTheLevel() => _tapOnTheVictory(
+    GamePageKeys.repeatLevel,
+  );
+
+  /// The player taps «Back to menu» on the victory.
+  Future<void> whenThePlayerGoesBackToTheMenu() => _tapOnTheVictory(
+    GamePageKeys.backToMenu,
+  );
+
+  Future<void> _tapOnTheVictory(Key key) async {
+    await _tester.ensureVisible(find.byKey(key));
+    await _tester.tap(find.byKey(key));
+    await _settleWithTheDatabase();
+  }
+
+  /// Lets the in-memory database answer, which runs outside the test's
+  /// fake clock, and the screen animate, a few frames at a time.
+  Future<void> _settleWithTheDatabase() async {
+    for (var i = 0; i < 12; i++) {
+      await _tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await _tester.pump(const Duration(milliseconds: 50));
+    }
   }
 
   /// The player taps the center of [cell] on the board (HS-02), and the
@@ -193,6 +268,62 @@ final class HexaSortScreenDriver {
       findsOneWidget,
     );
     expect(find.byKey(SortKeys.tray), findsNothing);
+  }
+
+  /// The victory sheet shows [text] (PRG-01).
+  void thenTheVictoryShows(String text) {
+    expect(
+      find.descendant(
+        of: find.byKey(GamePageKeys.victory),
+        matching: find.text(text),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// The victory sheet shows the moves and the score of the game, each
+  /// under its label, as the markers read them (RN-HS-61, DIS-09).
+  void thenTheVictoryShowsTheMovesAndTheScoreOfTheGame() {
+    final texts = AppLocalizations.of(_tester.element(find.byKey(GamePageKeys.victory)));
+    for (final (label, marker) in [
+      (texts.movesLabel, GamePageKeys.moves),
+      (texts.scoreLabel, GamePageKeys.score),
+    ]) {
+      thenTheVictoryShows(label);
+      thenTheVictoryShows(_tester.widget<Text>(find.byKey(marker)).data!);
+    }
+  }
+
+  /// The victory sheet offers the buttons [actions], in this order.
+  void thenTheVictoryOffers(List<String> actions) {
+    expect([
+      for (final button in _tester.widgetList<HexaPillButton>(
+        find.descendant(
+          of: find.byKey(GamePageKeys.victory),
+          matching: find.byType(HexaPillButton),
+        ),
+      ))
+        button.text,
+    ], actions);
+  }
+
+  /// No victory is shown: the game goes on.
+  void thenNoVictoryIsShown() {
+    expect(find.byKey(GamePageKeys.victory), findsNothing);
+    expect(find.byKey(SortKeys.tray), findsOneWidget);
+  }
+
+  /// The level selection is on the display, with no game over it.
+  void thenTheLevelSelectionIsShown() {
+    expect(find.byKey(LevelSelectKeys.path), findsOneWidget);
+    expect(find.byKey(GamePageKeys.board), findsNothing);
+  }
+
+  /// The home screen is on the display, alone (D-149).
+  void thenTheHomeIsShown() {
+    expect(find.byKey(HomeKeys.title), findsOneWidget);
+    expect(find.byKey(LevelSelectKeys.path), findsNothing);
+    expect(find.byKey(GamePageKeys.board), findsNothing);
   }
 
   /// The screen says that the game is over, in place of the tray (HS-05,

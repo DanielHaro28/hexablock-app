@@ -17,6 +17,7 @@ import 'package:hexablock_app/adapters/mappers/merge_config_mapper.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_merge_module.dart';
+import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
@@ -171,6 +172,25 @@ final class HexaMergeScreenDriver {
   /// The screen does not say that the player won.
   void thenNoVictoryIsShown() {
     expect(find.byKey(GamePageKeys.victory), findsNothing);
+  }
+
+  /// The victory sheet shows the score and the record, each under its
+  /// label, as the markers read them (PRG-01, SheetDialog).
+  void thenTheVictoryShowsTheScoreAndTheRecord() {
+    final victory = find.byKey(GamePageKeys.victory);
+    final texts = AppLocalizations.of(_tester.element(victory));
+    for (final (label, marker) in [
+      (texts.scoreLabel, GamePageKeys.score),
+      (texts.recordLabel, GamePageKeys.record),
+    ]) {
+      final value = _tester.widget<Text>(find.byKey(marker)).data!;
+      for (final text in [label, value]) {
+        expect(
+          find.descendant(of: victory, matching: find.text(text)),
+          findsWidgets,
+        );
+      }
+    }
   }
 
   /// The victory notice offers to keep playing and a new game (RN-HM-51).

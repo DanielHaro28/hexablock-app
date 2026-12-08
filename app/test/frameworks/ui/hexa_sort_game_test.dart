@@ -13,6 +13,170 @@ import '../../support/level_json_mother.dart';
 /// The stacks of each level come from its seed; the ones below were
 /// computed with `tools/reference-sim/levelkit.py` (`tray_sequence`).
 void main() {
+  group('PRG-01', () {
+    testWidgets(
+      'should_show_the_goals_the_moves_and_the_score_when_the_level_is_cleared',
+      (tester) async {
+        // Arrange
+        final app = await HexaSortScreenDriver(tester)
+            .givenTheLanguage('es')
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortHex902OneGoal(),
+            )
+            .givenTheLevelIsOpen('sort-hex-902');
+
+        // Act
+        await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+        // Assert (RN-HS-61)
+        app
+          ..thenTheVictoryShows('Metas 1/1')
+          ..thenTheVictoryShowsTheMovesAndTheScoreOfTheGame();
+      },
+    );
+
+    testWidgets(
+      'should_offer_the_next_level_and_to_repeat_it_when_the_level_is_cleared',
+      (tester) async {
+        // Arrange
+        final app = await HexaSortScreenDriver(tester)
+            .givenTheLanguage('es')
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortHex902OneGoal(),
+            )
+            .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-902');
+
+        // Act
+        await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+        // Assert
+        app
+          ..thenTheVictoryOffers(['Siguiente nivel', 'Repetir nivel'])
+          ..thenItShows('Volver al menú');
+      },
+    );
+
+    testWidgets('should_open_the_next_level_when_the_player_taps_next_level', (
+      tester,
+    ) async {
+      // Arrange: the level after sort-hex-902 (order 7) is sort-hex-008
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-902');
+      await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
+
+      // Act
+      await app.whenThePlayerTapsNextLevel();
+
+      // Assert: a new game of its 8 goals, straight away (D-228)
+      app
+        ..thenNoVictoryIsShown()
+        ..thenTheGoalsRead('Metas 0/8')
+        ..thenTheMovesRead(0);
+    });
+
+    testWidgets(
+      'should_offer_all_the_levels_instead_when_the_last_level_is_cleared',
+      (tester) async {
+        // Arrange
+        final app = await HexaSortScreenDriver(tester)
+            .givenTheLanguage('es')
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortHex904LastOneGoal(),
+            )
+            .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-904');
+
+        // Act
+        await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+        // Assert
+        app.thenTheVictoryOffers(['Ver todos los niveles', 'Repetir nivel']);
+      },
+    );
+
+    testWidgets(
+      'should_show_the_level_selection_when_the_player_taps_all_the_levels',
+      (tester) async {
+        // Arrange
+        final app = await HexaSortScreenDriver(tester)
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortHex904LastOneGoal(),
+            )
+            .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-904');
+        await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
+
+        // Act
+        await app.whenThePlayerTapsAllTheLevels();
+
+        // Assert
+        app.thenTheLevelSelectionIsShown();
+      },
+    );
+
+    testWidgets('should_start_the_level_again_when_the_player_repeats_it', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-902');
+      await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
+
+      // Act
+      await app.whenThePlayerRepeatsTheLevel();
+
+      // Assert
+      app
+        ..thenNoVictoryIsShown()
+        ..thenTheGoalsRead('Metas 0/1')
+        ..thenTheMovesRead(0);
+    });
+
+    testWidgets('should_show_the_home_when_the_player_goes_back_to_the_menu', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-902');
+      await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
+
+      // Act
+      await app.whenThePlayerGoesBackToTheMenu();
+
+      // Assert
+      app.thenTheHomeIsShown();
+    });
+
+    testWidgets('should_say_the_actions_in_english_when_the_device_is', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('en')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-902');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert (RNF-50)
+      app
+        ..thenTheVictoryOffers(['Next level', 'Replay level'])
+        ..thenItShows('Back to menu');
+    });
+  });
+
   group('HS-01', () {
     testWidgets('should_show_the_goals_of_the_level_when_it_opens', (
       tester,

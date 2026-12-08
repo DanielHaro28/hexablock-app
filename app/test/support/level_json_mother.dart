@@ -96,6 +96,11 @@ abstract final class LevelJsonMother {
     return json;
   }
 
+  /// [sortHex902OneGoal] as `sort-hex-904`, the last level of the game
+  /// (`order` 99): the same move wins it (PRG-01).
+  static Map<String, Object?> sortHex904LastOneGoal() =>
+      sortHex902OneGoal()..addAll({'id': 'sort-hex-904', 'order': 99});
+
   /// [sortHex007] as `sort-hex-903`, on a board of two cells, (0,0) and
   /// (1,0), with a red on (0,0): the GGGYYY it offers first fills the board
   /// on (1,0) and loses the level (HS-05).

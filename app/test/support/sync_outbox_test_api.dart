@@ -115,6 +115,16 @@ final class SyncOutboxTestApi {
     _confirmed = await _outbox.markSent(_account.id, sent, consolidated);
   });
 
+  /// The account signed in and the device keeps [results] of [game], which
+  /// the server has and the device did not (RN-COM-90).
+  Future<void> whenTheServerResultsAreKept(
+    GameKey game,
+    VariantProgress results,
+  ) => _when(
+    () async =>
+        _confirmed = await _outbox.keepConfirmed(_account.id, game, results),
+  );
+
   /// The queue of the account is [pending], in this order.
   void thenThePendingResultsAre(List<PendingProgress> pending) {
     _expectNoError();
@@ -123,6 +133,12 @@ final class SyncOutboxTestApi {
 
   /// [count] results stopped being pending.
   void thenTheConfirmedResultsAre(int count) {
+    _expectNoError();
+    expect(_confirmed, count);
+  }
+
+  /// The device wrote [count] results of the server.
+  void thenTheKeptResultsAre(int count) {
     _expectNoError();
     expect(_confirmed, count);
   }

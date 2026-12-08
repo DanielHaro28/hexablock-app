@@ -16,6 +16,10 @@ import 'drift_error.dart';
 /// it keeps its newer value and stays pending (ARQ-04 §4, step 3). The
 /// revision does not move when the answer is kept: it counts the changes
 /// of the device, and the answer is not one.
+///
+/// What the download at sign-in takes from the server (RN-COM-90) is
+/// written with `keepConfirmed`: without the mark, and moving the revision,
+/// so an answer to a sync that left before it cannot overwrite it.
 final class DriftSyncOutbox implements ISyncOutbox {
   /// The outbox over [_db].
   const DriftSyncOutbox(this._db);
@@ -108,6 +112,73 @@ final class DriftSyncOutbox implements ISyncOutbox {
         };
       }
       return confirmed;
+    }),
+  );
+
+  @override
+  Future<int> keepConfirmed(
+    ProfileId profile,
+    GameKey game,
+    VariantProgress results,
+  ) => runDrift(
+    () => _db.transaction(() async {
+      switch (results) {
+        case HighScoreProgress(:final score, :final achievedAt):
+          final before =
+              await (_db.select(_db.records)..where(
+                    (row) =>
+                        row.profileId.equals(profile.value) &
+                        row.gameId.equals(game.gameId) &
+                        row.topology.equals(game.topologyId),
+                  ))
+                  .getSingleOrNull();
+          await _db
+              .into(_db.records)
+              .insertOnConflictUpdate(
+                RecordsCompanion.insert(
+                  profileId: profile.value,
+                  gameId: game.gameId,
+                  topology: game.topologyId,
+                  score: score,
+                  achievedAt: _millisOf(achievedAt),
+                  pending: const Value(false),
+                  revision: Value((before?.revision ?? 0) + 1),
+                ),
+              );
+          return 1;
+        case LevelsProgress(:final levels):
+          final before = {
+            for (final row
+                in await (_db.select(_db.levelResults)..where(
+                      (row) =>
+                          row.profileId.equals(profile.value) &
+                          row.gameId.equals(game.gameId) &
+                          row.topology.equals(game.topologyId),
+                    ))
+                    .get())
+              row.levelId: row.revision,
+          };
+          for (final MapEntry(key: levelId, value: attempt) in levels.entries) {
+            await _db
+                .into(_db.levelResults)
+                .insertOnConflictUpdate(
+                  LevelResultsCompanion.insert(
+                    profileId: profile.value,
+                    gameId: game.gameId,
+                    topology: game.topologyId,
+                    levelId: levelId,
+                    stars: Value(attempt.stars),
+                    timeMs: Value(attempt.timeMs),
+                    moves: attempt.moves,
+                    score: Value(attempt.score),
+                    achievedAt: _millisOf(attempt.achievedAt),
+                    pending: const Value(false),
+                    revision: Value((before[levelId] ?? 0) + 1),
+                  ),
+                );
+          }
+          return levels.length;
+      }
     }),
   );
 

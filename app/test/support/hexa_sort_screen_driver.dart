@@ -145,9 +145,8 @@ final class HexaSortScreenDriver {
     String levelId,
   ) async {
     final levels = await _tester.runAsync(() async {
-      final shipped = await AssetLevelReader(
-        PlatformAssetBundle(),
-      ).bundled(_game);
+      final shipped = await AssetLevelReader(PlatformAssetBundle())
+          .bundled(_game);
       return FakeLevelRepository(bundled: shipped);
     });
     levels!.download([
@@ -426,6 +425,7 @@ final class HexaSortScreenDriver {
     expect(find.byKey(LevelSelectKeys.path), findsNothing);
     expect(find.byKey(GamePageKeys.board), findsNothing);
   }
+
   /// The screen says that the game is over, in place of the tray (HS-05,
   /// D-141).
   void thenTheGameIsOver() {

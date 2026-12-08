@@ -89,3 +89,31 @@ final class LevelValidatorRegistry implements ILevelValidator {
   bool accepts(LevelDefinition level, GameKey game) =>
       _validators[game.gameId]?.accepts(level, game) ?? false;
 }
+
+/// The rule of the best attempt of each variant played by levels, by
+/// `gameId` (D-213): the [IProgressModels] that `PullProgressUseCase`
+/// consolidates the downloaded levels with.
+///
+/// It gives each game the rule its variant declares in `hexa_variants`, so
+/// the use case knows no variant (RNF-07). A variant played by levels
+/// registers its rule here, as it registers its level validator (D-205); a
+/// game without one is not played by levels, and its levels are not
+/// consolidated (D-224).
+final class ProgressModelRegistry implements IProgressModels {
+  final Map<String, IProgressModel<LevelAttempt>> _models = {};
+
+  /// Registers [model] as the rule of the best attempt of [gameId].
+  ///
+  /// Throws a [StateError] if [gameId] already has one.
+  void add(String gameId, IProgressModel<LevelAttempt> model) {
+    if (_models.containsKey(gameId)) {
+      throw StateError(
+        'variant $gameId already has a rule of the best attempt',
+      );
+    }
+    _models[gameId] = model;
+  }
+
+  @override
+  IProgressModel<LevelAttempt>? of(String gameId) => _models[gameId];
+}

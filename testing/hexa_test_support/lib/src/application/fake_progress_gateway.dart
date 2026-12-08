@@ -28,6 +28,9 @@ final class FakeProgressGateway implements IProgressGateway {
   /// does on the device in that time.
   void Function()? whilePushing;
 
+  /// Runs while [pullAll] travels, before the API answers.
+  Future<void> Function()? whilePulling;
+
   @override
   Future<GameProgress> push(GameProgress update) async {
     if (failure case final failure?
@@ -45,6 +48,7 @@ final class FakeProgressGateway implements IProgressGateway {
   @override
   Future<List<GameProgress>> pullAll() async {
     if (failure case final failure?) throw failure;
+    await whilePulling?.call();
     return List.unmodifiable(stored);
   }
 

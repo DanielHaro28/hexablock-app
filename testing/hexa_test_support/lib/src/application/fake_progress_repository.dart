@@ -4,12 +4,16 @@ import 'package:hexa_application/hexa_application.dart';
 ///
 /// It keeps the progress by profile and game, as the real one does, so a
 /// test checks what was saved and not how many times (Khorikov, p. 37).
+/// Like the real one, each save also leaves the progress queued to sync
+/// (ARQ-04 §4), even if it did not change.
 final class FakeProgressRepository implements IProgressRepository {
   /// An empty repository, or one that already has [saved].
   FakeProgressRepository([Map<(ProfileId, GameKey), VariantProgress>? saved])
     : _saved = {...?saved};
 
   final Map<(ProfileId, GameKey), VariantProgress> _saved;
+
+  final _queued = <(ProfileId, GameKey)>{};
 
   bool _savesFail = false;
 
@@ -20,9 +24,20 @@ final class FakeProgressRepository implements IProgressRepository {
   VariantProgress? savedAt(ProfileId profile, GameKey game) =>
       _saved[(profile, game)];
 
+  /// Whether a save left the progress of [profile] in [game] queued to
+  /// sync.
+  bool isQueued(ProfileId profile, GameKey game) =>
+      _queued.contains((profile, game));
+
   @override
   Future<VariantProgress?> load(ProfileId profile, GameKey game) async =>
       _saved[(profile, game)];
+
+  @override
+  Future<Map<GameKey, VariantProgress>> all(ProfileId profile) async => {
+    for (final MapEntry(key: (owner, game), :value) in _saved.entries)
+      if (owner == profile) game: value,
+  };
 
   @override
   Future<void> save(
@@ -32,5 +47,11 @@ final class FakeProgressRepository implements IProgressRepository {
   ) async {
     if (_savesFail) throw const PersistenceException();
     _saved[(profile, game)] = progress;
+    _queued.add((profile, game));
+  }
+
+  @override
+  Future<void> remove(ProfileId profile, GameKey game) async {
+    _saved.remove((profile, game));
   }
 }

@@ -95,4 +95,30 @@ void main() {
       expect(addAgain, throwsStateError);
     });
   });
+
+  group('D-213', () {
+    test('should_throw_a_state_error_when_a_rule_is_added_twice', () {
+      // Arrange
+      final registry = ProgressModelRegistry()
+        ..add('hexa-sort', ProgressMother.fewestMoves);
+
+      // Act
+      void addAgain() => registry.add('hexa-sort', ProgressMother.fewestMoves);
+
+      // Assert
+      expect(addAgain, throwsStateError);
+    });
+
+    test('should_have_no_rule_when_the_game_is_not_played_by_levels', () {
+      // Arrange
+      final registry = ProgressModelRegistry()
+        ..add('hexa-sort', ProgressMother.fewestMoves);
+
+      // Act
+      final rule = registry.of('hexa-lines');
+
+      // Assert
+      expect(rule, isNull);
+    });
+  });
 }

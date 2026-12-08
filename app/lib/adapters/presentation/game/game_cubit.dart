@@ -544,6 +544,13 @@ final class GameCubit<
   /// victory stays and the failure is shown (RNF-35). The move is shown
   /// first, without waiting for that save, so a [preview] keeps the order
   /// it relies on.
+  ///
+  /// The player can leave the won level before it is saved, yet the level
+  /// selection still reads it saved: only microtasks run between showing
+  /// the victory and asking for the save's transaction, which the database
+  /// runs before any read asked for after it. A game that also kept a record
+  /// would save it first and open that gap, so none does (see the
+  /// constructor).
   Future<void> submit(TMove move) async {
     final session = _session;
     final applyMove = _applyMove;
@@ -723,16 +730,7 @@ final class GameCubit<
     final screen = state;
     if (screen is! GameReady<C, TMove, TState>) return;
     if (failure == null && _record == before) return;
-    emit(
-      GameReady(
-        screen.state,
-        screen.phase,
-        failure: failure,
-        preview: screen.preview,
-        record: _record,
-        canUndo: _canUndo,
-      ),
-    );
+    _showAgain(screen, failure: failure);
   }
 
   /// Keeps the level that [won], the last state of [session], completed
@@ -752,18 +750,26 @@ final class GameCubit<
     final screen = state;
     if (result case Left(value: final failure)
         when screen is GameReady<C, TMove, TState>) {
-      emit(
-        GameReady(
-          screen.state,
-          screen.phase,
-          failure: failure,
-          preview: screen.preview,
-          record: _record,
-          canUndo: _canUndo,
-        ),
-      );
+      _showAgain(screen, failure: failure);
     }
   }
+
+  /// Shows [screen] again, with its preview, the record kept and [failure]:
+  /// the events, the rejection and the failure it already showed are not
+  /// shown again.
+  void _showAgain(
+    GameReady<C, TMove, TState> screen, {
+    required AppFailure? failure,
+  }) => emit(
+    GameReady(
+      screen.state,
+      screen.phase,
+      failure: failure,
+      preview: screen.preview,
+      record: _record,
+      canUndo: _canUndo,
+    ),
+  );
 
   /// Saves the score of [finished] as the record if it beats it, and keeps
   /// the record that is saved in [_record]; returns why it could not, or

@@ -356,6 +356,29 @@ void main() {
         )
         ..thenTheImportTook(0);
     });
+
+    test('should_leave_the_levels_with_the_guest_when_the_account_has_nothing'
+        '_in_a_game_without_a_rule_of_the_best_attempt', () async {
+      // Arrange
+      final api = GuestImportTestApi()
+          .givenTheGameHasNoRuleOfTheBestAttempt(ProgressMother.otherGame)
+          .givenTheGuestHas(
+            ProgressMother.otherGame,
+            ProgressMother.levels({'a': ProgressMother.attempt(moves: 3)}),
+          );
+
+      // Act
+      await api.whenTheGuestProgressIsImported();
+
+      // Assert
+      api
+        ..thenTheAccountHasNothingIn(ProgressMother.otherGame)
+        ..thenTheGuestHas(
+          ProgressMother.otherGame,
+          ProgressMother.levels({'a': ProgressMother.attempt(moves: 3)}),
+        )
+        ..thenTheImportTook(0);
+    });
   });
 
   group('RN-COM-81', () {

@@ -77,8 +77,10 @@ final class ImportGuestProgressUseCase implements ICommandService<(), int> {
     VariantProgress guest,
     IProgressModel<LevelAttempt>? model,
   ) => switch ((account, guest, model)) {
-    // Nothing to compare with: the guest's is taken whole, even levels of a
-    // game without a rule of the best attempt.
+    // Levels of a game without a rule of the best attempt stay with the
+    // guest even when the account has nothing there, as in the download.
+    (_, LevelsProgress(), null) => null,
+    // Nothing to compare with: the guest's is taken whole.
     (null, _, _) => guest,
     (final HighScoreProgress account, final HighScoreProgress guest, _) =>
       ProgressConsolidation.bestRecord(account, guest),

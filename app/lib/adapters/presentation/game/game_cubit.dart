@@ -90,6 +90,28 @@ final class RecordUseCases {
   final ICommandService<GameResult, VariantProgress> saveProgress;
 }
 
+/// The use cases that keep a level as completed when the player wins it
+/// (RN-COM-73, D-195), for a variant played by levels.
+///
+/// The presenter does not know the variant: [resultOf] says what the
+/// victory is worth, with the level, its attempt and the variant's rule of
+/// the best attempt (D-230).
+final class LevelProgressUseCases<TState> {
+  /// Builds the result of a won game with [resultOf] and keeps it with
+  /// [saveProgress].
+  const LevelProgressUseCases({
+    required this.resultOf,
+    required this.saveProgress,
+  });
+
+  /// The completed level of the last state of a won game.
+  final LevelCompletedResult Function(TState won) resultOf;
+
+  /// Keeps the level as completed, with its attempt if it is the best one
+  /// (RN-COM-83).
+  final ICommandService<GameResult, VariantProgress> saveProgress;
+}
+
 /// The presenter of the game screen: one for the four variants
 /// (ARQ-A-08, ARQ-03 §4).
 ///
@@ -100,7 +122,9 @@ final class RecordUseCases {
 /// (D-138). A variant that keeps a record gives its [RecordUseCases]: the
 /// record is read when the game starts and kept when it ends (RN-HL-70, 71).
 /// The player can also [pause] and [resume] it, [restart] it or [leave] it
-/// (NAV-04). It shows what the use cases return and holds no rules.
+/// (NAV-04). A variant played by levels gives its [LevelProgressUseCases]:
+/// the level is kept as completed when the player wins it (RN-COM-73,
+/// D-195). It shows what the use cases return and holds no rules.
 final class GameCubit<
   C extends Coord,
   TCell extends Object,
@@ -109,6 +133,10 @@ final class GameCubit<
 >
     extends Cubit<GameScreenState<C, TMove, TState>> {
   /// A presenter that starts the game with `options`.
+  ///
+  /// A game keeps its [record] or its [level]s, never both: they are two
+  /// shapes of the progress of one game (D-142, D-195). An assert checks
+  /// it while debugging and in the tests.
   GameCubit({
     required this._startGame,
     required this._options,
@@ -122,7 +150,13 @@ final class GameCubit<
     this._continuePlayingFor,
     this._newGameOptions,
     RecordUseCases? record,
-  }) : _recordUseCases = record,
+    LevelProgressUseCases<TState>? level,
+  }) : assert(
+         record == null || level == null,
+         'A game keeps a record or its levels, not both',
+       ),
+       _recordUseCases = record,
+       _levelUseCases = level,
        super(GameLoading<C, TMove, TState>());
 
   final ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>>
@@ -145,6 +179,7 @@ final class GameCubit<
   /// screen offers none.
   final StartOptions Function()? _newGameOptions;
   final RecordUseCases? _recordUseCases;
+  final LevelProgressUseCases<TState>? _levelUseCases;
 
   GameSession<C, TCell, TMove, TState>? _session;
   ICommandService<TMove, MoveResult<C, TState>>? _applyMove;
@@ -505,9 +540,18 @@ final class GameCubit<
   /// Plays [move]. Does nothing before the game started.
   ///
   /// If the move ends the game, the score is then kept as the record when it
-  /// beats it (RN-HL-71), and the new record is shown. The move is shown
+  /// beats it (RN-HL-71), and the new record is shown. If it wins a level,
+  /// the level is kept as completed (RN-COM-73); if it cannot be saved, the
+  /// victory stays and the failure is shown (RNF-35). The move is shown
   /// first, without waiting for that save, so a [preview] keeps the order
   /// it relies on.
+  ///
+  /// The player can leave the won level before it is saved, yet the level
+  /// selection still reads it saved: only microtasks run between showing
+  /// the victory and asking for the save's transaction, which the database
+  /// runs before any read asked for after it. A game that also kept a record
+  /// would save it first and open that gap, so none does (see the
+  /// constructor).
   Future<void> submit(TMove move) async {
     final session = _session;
     final applyMove = _applyMove;
@@ -547,6 +591,15 @@ final class GameCubit<
       ),
     )) {
       await _keepRecord(session, state);
+    }
+    // Only a victory that ends the game completes the level: one that lets
+    // the player go on (RN-COM-31) is not a level's, so a game never saves
+    // two attempts. A failure to save it shows over the record's, if both
+    // failed: the player sees one, and the next save tries again.
+    if (result case Right(
+      value: AcceptedMove(:final state, outcome: Victory(canContinue: false)),
+    )) {
+      await _keepLevel(session, state);
     }
   }
 
@@ -678,17 +731,46 @@ final class GameCubit<
     final screen = state;
     if (screen is! GameReady<C, TMove, TState>) return;
     if (failure == null && _record == before) return;
-    emit(
-      GameReady(
-        screen.state,
-        screen.phase,
-        failure: failure,
-        preview: screen.preview,
-        record: _record,
-        canUndo: _canUndo,
-      ),
-    );
+    _showAgain(screen, failure: failure);
   }
+
+  /// Keeps the level that [won], the last state of [session], completed
+  /// (RN-COM-73), and shows why it could not be saved, if it could not
+  /// (RNF-35). Nothing is shown if the screen moved on to another game
+  /// meanwhile, or if it was saved: the level selection reads it again.
+  ///
+  /// The failure is shown on the last state emitted, as [_keepRecord] does.
+  Future<void> _keepLevel(
+    GameSession<C, TCell, TMove, TState> session,
+    TState won,
+  ) async {
+    final useCases = _levelUseCases;
+    if (useCases == null) return;
+    final result = await useCases.saveProgress.execute(useCases.resultOf(won));
+    if (isClosed || !identical(_session, session)) return;
+    final screen = state;
+    if (result case Left(value: final failure)
+        when screen is GameReady<C, TMove, TState>) {
+      _showAgain(screen, failure: failure);
+    }
+  }
+
+  /// Shows [screen] again, with its preview, the record kept and [failure]:
+  /// the events, the rejection and the failure it already showed are not
+  /// shown again.
+  void _showAgain(
+    GameReady<C, TMove, TState> screen, {
+    required AppFailure? failure,
+  }) => emit(
+    GameReady(
+      screen.state,
+      screen.phase,
+      failure: failure,
+      preview: screen.preview,
+      record: _record,
+      canUndo: _canUndo,
+    ),
+  );
 
   /// Saves the score of [finished] as the record if it beats it, and keeps
   /// the record that is saved in [_record]; returns why it could not, or

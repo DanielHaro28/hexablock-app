@@ -27,6 +27,7 @@ export 'src/session/game_session.dart';
 export 'src/session/new_game_options.dart';
 export 'src/session/saved_game.dart';
 export 'src/session/variant_family.dart';
+export 'src/strategy/criteria_progress_model.dart';
 export 'src/strategy/piece_source.dart';
 export 'src/strategy/progress_model.dart';
 export 'src/strategy/scoring_policy.dart';

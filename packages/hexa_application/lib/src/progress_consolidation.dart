@@ -32,26 +32,32 @@ abstract final class ProgressConsolidation {
     IProgressModel<LevelAttempt>? model,
   }) => switch ((a, b)) {
     (final HighScoreProgress a, final HighScoreProgress b) => bestRecord(a, b),
-    (LevelsProgress(levels: final a), LevelsProgress(levels: final b)) =>
-      LevelsProgress({
-        for (final levelId in {...a.keys, ...b.keys})
-          levelId: switch ((a[levelId], b[levelId])) {
-            (final first?, final second?) => bestAttempt(
-              first,
-              second,
-              model ??
-                  (throw ArgumentError.notNull('model of the best attempt')),
-            ),
-            (final only?, null) || (null, final only?) => only,
-            (null, null) => throw StateError('unreachable: $levelId'),
-          },
-      }),
+    (final LevelsProgress a, final LevelsProgress b) => bestLevels(
+      a,
+      b,
+      model ?? (throw ArgumentError.notNull('model')),
+    ),
     _ => throw ArgumentError.value(
       b,
       'b',
       'has a different shape than ${a.runtimeType}',
     ),
   };
+
+  /// The levels of [a] and of [b], each with the better of its two attempts
+  /// by [model] (RN-COM-83).
+  static LevelsProgress bestLevels(
+    LevelsProgress a,
+    LevelsProgress b,
+    IProgressModel<LevelAttempt> model,
+  ) => LevelsProgress({
+    ...a.levels,
+    for (final MapEntry(key: levelId, value: attempt) in b.levels.entries)
+      levelId: switch (a.levels[levelId]) {
+        final other? => bestAttempt(other, attempt, model),
+        null => attempt,
+      },
+  });
 
   /// The better of [a] and [b] by [model], whole; on a tie, the one
   /// achieved first (RN-COM-105), and [a] if that ties too.

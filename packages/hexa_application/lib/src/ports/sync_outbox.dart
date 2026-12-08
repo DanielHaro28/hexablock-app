@@ -27,4 +27,17 @@ abstract interface class ISyncOutbox {
     PendingProgress sent,
     VariantProgress consolidated,
   );
+
+  /// Keeps [results], which the server already has, as the progress of
+  /// [profile] in [game], and gives how many results it wrote (RN-COM-90,
+  /// ARQ-04 §4).
+  ///
+  /// Each result of [results] takes its value and is not pending, as the
+  /// server has nothing to learn from it; every other result of [game]
+  /// stays as it is, pending or not.
+  Future<int> keepConfirmed(
+    ProfileId profile,
+    GameKey game,
+    VariantProgress results,
+  );
 }

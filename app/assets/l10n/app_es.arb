@@ -36,6 +36,26 @@
   "@newGameAction": {
     "description": "Button that ends this game and starts a new one (RN-HM-51)."
   },
+  "nextLevelAction": "Siguiente nivel",
+  "@nextLevelAction": {
+    "description": "Button of the victory sheet that opens the next level of the game straight away (PRG-01, D-228)."
+  },
+  "allLevelsAction": "Ver todos los niveles",
+  "@allLevelsAction": {
+    "description": "Button of the victory sheet of the last level, which goes back to the level selection of the game (PRG-01, D-228)."
+  },
+  "repeatLevelAction": "Repetir nivel",
+  "@repeatLevelAction": {
+    "description": "Button of the victory sheet that starts the same level again (PRG-01, RN-COM-31)."
+  },
+  "backToMenuAction": "Volver al menú",
+  "@backToMenuAction": {
+    "description": "Quiet link of the victory sheet that goes back to the home screen (PRG-01, D-149)."
+  },
+  "victoryAbiLabel": "Abi, la abejita, celebrando",
+  "@victoryAbiLabel": {
+    "description": "What a screen reader says for Abi on the victory sheet (PRG-01)."
+  },
   "gameLoading": "Preparando la partida…",
   "@gameLoading": {
     "description": "Shown while a game is being created or loaded."

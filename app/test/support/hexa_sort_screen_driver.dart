@@ -19,9 +19,9 @@ import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
-import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_route.dart';
@@ -129,24 +129,20 @@ final class HexaSortScreenDriver {
   }
 
   /// The player taps «Next level» on the victory (PRG-01).
-  Future<void> whenThePlayerTapsNextLevel() => _tapOnTheVictory(
-    GamePageKeys.nextLevel,
-  );
+  Future<void> whenThePlayerTapsNextLevel() =>
+      _tapOnTheVictory(GamePageKeys.nextLevel);
 
   /// The player taps «See all levels» on the victory of the last level.
-  Future<void> whenThePlayerTapsAllTheLevels() => _tapOnTheVictory(
-    GamePageKeys.allLevels,
-  );
+  Future<void> whenThePlayerTapsAllTheLevels() =>
+      _tapOnTheVictory(GamePageKeys.allLevels);
 
   /// The player taps «Replay level» on the victory.
-  Future<void> whenThePlayerRepeatsTheLevel() => _tapOnTheVictory(
-    GamePageKeys.repeatLevel,
-  );
+  Future<void> whenThePlayerRepeatsTheLevel() =>
+      _tapOnTheVictory(GamePageKeys.repeatLevel);
 
   /// The player taps «Back to menu» on the victory.
-  Future<void> whenThePlayerGoesBackToTheMenu() => _tapOnTheVictory(
-    GamePageKeys.backToMenu,
-  );
+  Future<void> whenThePlayerGoesBackToTheMenu() =>
+      _tapOnTheVictory(GamePageKeys.backToMenu);
 
   Future<void> _tapOnTheVictory(Key key) async {
     await _tester.ensureVisible(find.byKey(key));
@@ -284,7 +280,9 @@ final class HexaSortScreenDriver {
   /// The victory sheet shows the moves and the score of the game, each
   /// under its label, as the markers read them (RN-HS-61, DIS-09).
   void thenTheVictoryShowsTheMovesAndTheScoreOfTheGame() {
-    final texts = AppLocalizations.of(_tester.element(find.byKey(GamePageKeys.victory)));
+    final texts = AppLocalizations.of(
+      _tester.element(find.byKey(GamePageKeys.victory)),
+    );
     for (final (label, marker) in [
       (texts.movesLabel, GamePageKeys.moves),
       (texts.scoreLabel, GamePageKeys.score),

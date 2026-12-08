@@ -10,6 +10,7 @@ import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
 import '../board/topology_layout.dart';
+import '../components/sheet_sections.dart';
 import '../game/game_page.dart';
 import 'sort_cell_painter.dart';
 import 'sort_keys.dart';
@@ -26,9 +27,10 @@ import 'sort_tray.dart';
 /// the cascade, one transfer after the other (HS-03, RN-HS-45). The
 /// markers are the moves and the score (RN-HS-60, 61, REVISION-DISENO
 /// DIS-09); the best attempt of the level comes with PRG-03 (RN-HS-71).
-/// When the level is won or lost, a notice takes the place of the tray and
-/// tapping the board does nothing; the victory says that the level is
-/// cleared (HS-05, D-194).
+/// When the level is lost, a notice takes the place of the tray; when it is
+/// won, the victory sheet says that the level is cleared and shows the
+/// goals, the moves and the score (HS-05, D-194, PRG-01). Either way,
+/// tapping the board does nothing.
 final class SortGameScreen<C extends Coord> extends StatelessWidget {
   /// The screen of a game drawn with [layout].
   const SortGameScreen({required this.layout, super.key});
@@ -49,6 +51,18 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
       framesOf: SortTransferFrames.of,
       movesOf: (state) => state.moves,
       victoryTitleOf: (texts, _) => texts.levelClearedTitle,
+      // The goals met, the moves and the score (RN-HS-61, DIS-09); the best
+      // of the level comes after PRG-04.
+      victorySectionsOf: (texts, state) => [
+        SheetChip(
+          text: texts.goalsProgress(state.goalsMet, state.goals),
+          color: HexaColors.of(context).gameSort,
+        ),
+        SheetStats([
+          SheetStat(label: texts.movesLabel, value: '${state.moves}'),
+          SheetStat(label: texts.scoreLabel, value: '${state.score}'),
+        ]),
+      ],
       statusOf: (context, state) =>
           _Goals(met: state.goalsMet, goals: state.goals),
       // Any cell gives the board's outline: a level has at least two

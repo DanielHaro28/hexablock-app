@@ -31,12 +31,25 @@ abstract final class GamePageKeys {
   /// The undo button, for a game that can undo (D-33, RN-COM-60).
   static const undo = ValueKey<String>('game-undo');
 
-  /// The notice that the player won (RN-COM-31, RN-HM-51).
+  /// The sheet that says the player won (RN-COM-31, RN-HM-51, PRG-01).
   static const victory = ValueKey<String>('game-victory');
 
-  /// The button of the victory notice that keeps playing (RN-HM-51).
+  /// The button of the victory sheet that keeps playing (RN-HM-51).
   static const keepPlaying = ValueKey<String>('game-keep-playing');
 
-  /// The button of the victory notice that starts a new game (RN-HM-51).
+  /// The button of the victory sheet that starts a new game (RN-HM-51).
   static const newGame = ValueKey<String>('game-new-game');
+
+  /// The button of the victory sheet that opens the next level (PRG-01).
+  static const nextLevel = ValueKey<String>('game-next-level');
+
+  /// The button of the victory sheet of the last level, back to the level
+  /// selection (PRG-01).
+  static const allLevels = ValueKey<String>('game-all-levels');
+
+  /// The button of the victory sheet that plays the level again (PRG-01).
+  static const repeatLevel = ValueKey<String>('game-repeat-level');
+
+  /// The link of the victory sheet back to the home screen (PRG-01).
+  static const backToMenu = ValueKey<String>('game-back-to-menu');
 }

@@ -56,9 +56,7 @@ class HexaStarRow extends StatelessWidget {
           for (final (index, isEarned) in earned.indexed)
             Flexible(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: HexaSpacing.s8,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: HexaSpacing.s8),
                 child: Column(
                   children: [
                     HexaIcon(

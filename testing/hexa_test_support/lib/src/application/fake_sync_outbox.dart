@@ -155,7 +155,9 @@ final class _OutboxRepository implements IProgressRepository {
   @override
   Future<Map<GameKey, VariantProgress>> all(ProfileId profile) async => {
     for (final (owner, game, _) in _outbox._rows.keys)
-      if (owner == profile) game: _outbox.progressOf(profile, game)!,
+      if (owner == profile)
+        if (_outbox.progressOf(profile, game) case final progress?)
+          game: progress,
   };
 
   @override
@@ -163,12 +165,20 @@ final class _OutboxRepository implements IProgressRepository {
     ProfileId profile,
     GameKey game,
     VariantProgress progress,
-  ) async => _outbox.keep(
-    profile,
-    game,
-    progress,
-    pending: profile != ProfileId.guest,
-  );
+  ) async {
+    // As `DriftProgressRepository` does, a level whose attempt did not
+    // change keeps its pending mark and its revision.
+    final before = _outbox.progressOf(profile, game);
+    final changed = switch ((before, progress)) {
+      (LevelsProgress(levels: final old), LevelsProgress(:final levels)) =>
+        LevelsProgress({
+          for (final MapEntry(:key, :value) in levels.entries)
+            if (old[key] != value) key: value,
+        }),
+      _ => progress,
+    };
+    _outbox.keep(profile, game, changed, pending: profile != ProfileId.guest);
+  }
 
   @override
   Future<void> remove(ProfileId profile, GameKey game) async {

@@ -59,7 +59,10 @@ final class DriftProgressRepository implements IProgressRepository {
         for (final row in records) GameKey(row.gameId, row.topology),
         for (final row in levels) GameKey(row.gameId, row.topology),
       };
-      return {for (final game in games) game: (await load(profile, game))!};
+      return {
+        for (final game in games)
+          if (await load(profile, game) case final progress?) game: progress,
+      };
     }),
   );
 

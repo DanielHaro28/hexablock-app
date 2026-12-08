@@ -122,6 +122,37 @@ void main() {
         ..thenPendingIn(ProgressMother.game, {const ResultKey.level('a')});
     });
 
+    test('should_keep_the_other_levels_of_the_account_when_the_guest_improves'
+        '_only_one', () async {
+      // Arrange
+      final api = GuestImportTestApi()
+          .givenTheAccountHas(
+            ProgressMother.game,
+            ProgressMother.levels({
+              'a': ProgressMother.attempt(moves: 5),
+              'b': ProgressMother.attempt(moves: 4),
+            }),
+          )
+          .givenTheGuestHas(
+            ProgressMother.game,
+            ProgressMother.levels({'a': ProgressMother.attempt(moves: 3)}),
+          );
+
+      // Act
+      await api.whenTheGuestProgressIsImported();
+
+      // Assert
+      api
+        ..thenTheAccountHas(
+          ProgressMother.game,
+          ProgressMother.levels({
+            'a': ProgressMother.attempt(moves: 3),
+            'b': ProgressMother.attempt(moves: 4),
+          }),
+        )
+        ..thenPendingIn(ProgressMother.game, {const ResultKey.level('a')});
+    });
+
     test('should_keep_the_attempt_of_the_account_and_send_nothing_when_the'
         '_guest_has_a_worse_one', () async {
       // Arrange

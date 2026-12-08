@@ -19,10 +19,10 @@ import '../progress_consolidation.dart';
 /// [ProgressConsolidation], the same consolidation as the server's
 /// (RN-COM-83, D-213): the levels are joined, the record is the higher
 /// one and each level keeps the better attempt by the rule of
-/// [IProgressModels]. Only the results where the guest wins are saved, and
-/// saving them for an account marks them as pending, so the next sync
-/// sends them and they count in the ranking from then on (RN-COM-86, 107,
-/// D-209). Then the guest forgets what was imported, so it is never
+/// [IProgressModels]. Saving the consolidated progress for an account
+/// marks as pending only the results where the guest won, so the next
+/// sync sends them and they count in the ranking from then on (RN-COM-86,
+/// 107, D-209). Then the guest forgets what was imported, so it is never
 /// imported twice nor into two accounts (D-226).
 ///
 /// A section the account cannot consolidate (another shape than the
@@ -58,11 +58,11 @@ final class ImportGuestProgressUseCase implements ICommandService<(), int> {
       final guest = await _progress.all(ProfileId.guest);
       for (final MapEntry(key: game, value: played) in guest.entries) {
         final current = await _progress.load(account, game);
-        final taken = _fromGuest(current, played, _models.of(game.gameId));
-        if (taken == null) continue;
-        if (taken case _Better(:final results)) {
-          await _progress.save(account, game, results);
-        }
+        final best = _consolidated(current, played, _models.of(game.gameId));
+        if (best == null) continue;
+        // The whole consolidated progress: saving keeps as they were, and
+        // not pending, the results that did not change (D-209).
+        if (best != current) await _progress.save(account, game, best);
         await _progress.remove(ProfileId.guest, game);
         imported++;
       }
@@ -70,68 +70,21 @@ final class ImportGuestProgressUseCase implements ICommandService<(), int> {
     }),
   );
 
-  /// What the account takes from [guest]: the results that beat [account],
-  /// nothing if none does, or `null` if the section cannot be consolidated
-  /// (D-224).
-  static _Taken? _fromGuest(
+  /// [account] and [guest] consolidated, or `null` if the section cannot
+  /// be consolidated (D-224).
+  static VariantProgress? _consolidated(
     VariantProgress? account,
     VariantProgress guest,
     IProgressModel<LevelAttempt>? model,
-  ) {
-    switch ((account, guest, model)) {
-      case (null, _, _):
-        return _Better(guest);
-      case (final HighScoreProgress account, final HighScoreProgress guest, _):
-        final best = ProgressConsolidation.bestRecord(account, guest);
-        return best == account ? const _Nothing() : _Better(best);
-      case (
-        final LevelsProgress account,
-        final LevelsProgress guest,
-        final model?,
-      ):
-        final best = ProgressConsolidation.bestLevels(account, guest, model);
-        final taken = {
-          for (final MapEntry(key: levelId, value: attempt)
-              in best.levels.entries)
-            if (account.levels[levelId] != attempt) levelId: attempt,
-        };
-        return taken.isEmpty
-            ? const _Nothing()
-            : _Better(LevelsProgress(taken));
-      case _:
-        // Another shape than the account's, or levels without a rule.
-        return null;
-    }
-  }
-}
-
-/// What the account takes from one section of the guest.
-sealed class _Taken {
-  const _Taken();
-}
-
-/// The account already has as much: the section is imported with nothing
-/// to save.
-final class _Nothing extends _Taken {
-  const _Nothing();
-}
-
-/// The account takes [results] from the guest.
-final class _Better extends _Taken {
-  const _Better(this.results);
-
-  final VariantProgress results;
-}
-
-/// Whether the guest has progress on the device to import, for the app to
-/// ask the player after a sign-in (RN-COM-88, D-05). It needs no session.
-final class HasGuestProgressUseCase implements ICommandService<(), bool> {
-  /// Reads the guest's progress from [_progress] (D-225).
-  HasGuestProgressUseCase(this._progress);
-
-  final IProgressRepository _progress;
-
-  @override
-  Future<Either<AppFailure, bool>> execute(() command) async =>
-      Right((await _progress.all(ProfileId.guest)).isNotEmpty);
+  ) => switch ((account, guest, model)) {
+    // Nothing to compare with: the guest's is taken whole, even levels of a
+    // game without a rule of the best attempt.
+    (null, _, _) => guest,
+    (final HighScoreProgress account, final HighScoreProgress guest, _) =>
+      ProgressConsolidation.bestRecord(account, guest),
+    (final LevelsProgress account, final LevelsProgress guest, final model?) =>
+      ProgressConsolidation.bestLevels(account, guest, model),
+    // Another shape than the account's, or levels without a rule.
+    _ => null,
+  };
 }

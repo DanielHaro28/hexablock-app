@@ -24,7 +24,9 @@ import 'variant_module.dart';
 /// starts (D-188), each read by [SortLevelMapper] on the cell shape of the
 /// game, so the factory and the level selection never see different levels.
 /// The other use cases of the game come from the app's [GameWiring], without
-/// a record: the screen of Hexa Sort shows none (DIS-09).
+/// a record: the screen of Hexa Sort shows none (DIS-09). A won level is
+/// kept as completed with its attempt, compared by the best attempt of
+/// Hexa Sort (RN-HS-70, 71, D-230).
 final class HexaSortModule implements VariantModule {
   /// The module, with the decoded `assets/config/hexa-sort.json` and the
   /// levels of [_levels], whose games are wired by [_wiring].
@@ -36,6 +38,15 @@ final class HexaSortModule implements VariantModule {
   /// The asset with the scoring values (RNF-11, D-193) and the default
   /// board per topology (RN-TOP-11).
   static const configAsset = 'assets/config/hexa-sort.json';
+
+  /// The best attempt of a level (RN-HS-71) over the attempts the app
+  /// keeps (D-230).
+  static final _bestAttempt = sortBestAttempt<LevelAttempt>(
+    moves: (attempt) => attempt.moves,
+    // Every attempt of Hexa Sort has a score (RN-HS-60); the field is
+    // optional only for variants that do not score.
+    score: (attempt) => attempt.score ?? 0,
+  );
 
   final Map<String, Object?> _config;
   final ILevelRepository _levels;
@@ -78,6 +89,13 @@ final class HexaSortModule implements VariantModule {
               CellJson(entry.topology, entry.coordOf, entry.cellOf),
             ),
             keepsRecord: false,
+            levelResultOf: (won) => LevelCompletedResult(
+              key.game,
+              levelId: won.levelId,
+              moves: won.moves,
+              score: won.score,
+              model: _bestAttempt,
+            ),
           )..start(),
       child: SortGameScreen<C>(layout: entry.layout, sounds: sounds),
     );

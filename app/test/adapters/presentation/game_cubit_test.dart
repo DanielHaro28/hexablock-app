@@ -870,6 +870,124 @@ void main() {
     );
   });
 
+  group('RN-COM-73', () {
+    test('should_save_the_level_as_completed_with_its_attempt_when_the_player_'
+        'wins_it', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenEveryMoveWins()
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen
+        ..thenTheGameIsWon()
+        ..thenTheLevelIsSavedAsCompleted(moves: 1, score: 40)
+        ..thenNoFailureIsShown();
+    });
+
+    test('should_keep_the_best_attempt_when_the_level_was_completed_better_'
+        'before', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheLevelWasCompletedBefore(moves: 1, score: 90)
+          .givenEveryMoveWins()
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen.thenTheLevelIsStillCompletedWith(moves: 1, score: 90);
+    });
+
+    test('should_keep_the_new_attempt_when_it_beats_the_one_before', () async {
+      // Arrange: fewer moves come first (RN-HS-71)
+      final screen = GameCubitTestApi()
+          .givenTheLevelWasCompletedBefore(moves: 2, score: 90)
+          .givenEveryMoveWins()
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen.thenTheLevelIsSavedAsCompleted(moves: 1, score: 40);
+    });
+
+    test(
+      'should_save_no_level_when_the_victory_lets_the_player_keep_playing',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheGameIsPlayedByLevels()
+            .givenEveryMoveWins(canKeepPlaying: true)
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert
+        screen.thenNoLevelIsSaved();
+      },
+    );
+
+    test('should_save_no_level_when_the_game_is_lost', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenAGameOf(1)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen
+        ..thenTheGameIsOver()
+        ..thenNoLevelIsSaved();
+    });
+
+    test('should_save_no_level_when_the_turn_does_not_end_the_game', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen
+        ..thenTheGameGoesOn()
+        ..thenNoLevelIsSaved();
+    });
+
+    test(
+      'should_save_no_level_when_the_game_is_not_played_by_levels',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenEveryMoveWins()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert
+        screen
+          ..thenTheGameIsWon()
+          ..thenNoLevelIsSaved();
+      },
+    );
+  });
+
   group('RN-COM-31', () {
     test('should_show_the_game_paused_when_the_player_pauses', () async {
       // Arrange
@@ -1152,6 +1270,101 @@ void main() {
         game.thenTheSavedRecordIsStill(100);
       },
     );
+  });
+
+  group('RN-COM-73 · record or levels', () {
+    test(
+      'should_refuse_a_game_that_keeps_both_a_record_and_its_levels',
+      () async {
+        // Arrange: both would be saved for the same game, in two shapes
+        final screen = GameCubitTestApi()
+            .givenTheGameKeepsARecord()
+            .givenTheGameIsPlayedByLevels();
+
+        // Act
+        await screen.whenTheScreenTriesToBeCreated();
+
+        // Assert
+        screen.thenTheScreenRefusesIt();
+      },
+    );
+  });
+
+  group('RNF-35 (level)', () {
+    test(
+      'should_show_the_failure_and_keep_the_victory_when_the_level_cannot_be_'
+      'saved',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheLevelCannotBeSaved()
+            .givenEveryMoveWins()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert
+        screen
+          ..thenTheGameIsWon()
+          ..thenTheFailureShownIs(const PersistenceFailure())
+          ..thenNoLevelIsSaved();
+      },
+    );
+  });
+
+  group('RNF-35 (level) · late save', () {
+    test('should_show_no_failure_on_the_new_game_when_the_won_level_is_not_'
+        'saved_after_it_started', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheLevelCannotBeSaved()
+          .givenSavingTheLevelWaits()
+          .givenEveryMoveWins()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerStartsANewGameBeforeTheLevelIsSaved();
+
+      // Assert
+      screen
+        ..thenTheGameGoesOn()
+        ..thenNoFailureIsShown();
+    });
+
+    test('should_show_nothing_when_the_won_level_is_not_saved_after_the_screen_'
+        'closed', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheLevelCannotBeSaved()
+          .givenSavingTheLevelWaits()
+          .givenEveryMoveWins()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenTheScreenClosesBeforeTheLevelIsSaved();
+
+      // Assert
+      screen.thenNoFailureWasEverShown();
+    });
+
+    test('should_save_the_won_level_when_the_screen_closes_first', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenSavingTheLevelWaits()
+          .givenEveryMoveWins()
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenTheScreenClosesBeforeTheLevelIsSaved();
+
+      // Assert
+      screen.thenTheLevelIsSavedAsCompleted(moves: 1, score: 40);
+    });
   });
 
   group('D-221 · edges', () {

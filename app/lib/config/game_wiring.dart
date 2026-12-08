@@ -42,16 +42,17 @@ final class GameWiring {
     this.afterSavingProgress = _nothing,
   });
 
-  /// Where the records are kept (RN-HL-70, RN-HM-70).
+  /// Where the records and the completed levels are kept (RN-HL-70,
+  /// RN-HM-70, RN-COM-73).
   final IProgressRepository progress;
 
-  /// The active profile, owner of the records.
+  /// The active profile, owner of the records and the completed levels.
   final IProfileRepository profiles;
 
   /// The dates of the records.
   final IClock clock;
 
-  /// Each save of a record runs inside one of its units (D-158).
+  /// Each save of the progress runs inside one of its units (D-158).
   final IUnitOfWork unitOfWork;
 
   /// Wraps every use case with the aspects of ARQ-03 §5.3.
@@ -82,6 +83,12 @@ final class GameWiring {
   /// start (`LevelCatalogStartGame`, D-188). A variant whose screen shows
   /// no record (Hexa Sort, DIS-09) passes `keepsRecord: false`.
   ///
+  /// A variant played by levels gives [levelResultOf]: what a won game is
+  /// worth, with its level, its attempt and the variant's rule of the best
+  /// attempt. The level is then kept as completed when the player wins it
+  /// (RN-COM-73, D-195, D-230). A game keeps its record or its levels,
+  /// never both: [keepsRecord] goes with no [levelResultOf].
+  ///
   /// With [offersNewGame], the screen offers a new game with a new seed
   /// (RN-HM-51). A variant by levels also needs its level (D-125), so it
   /// does not offer one this way.
@@ -96,8 +103,19 @@ final class GameWiring {
     StartOptions options, {
     required IGameStateCodec<TState> codec,
     required bool keepsRecord,
+    LevelCompletedResult Function(TState won)? levelResultOf,
     bool offersNewGame = false,
   }) {
+    // A game that saved its progress asks for a sync (RF-72, D-223). Built
+    // only for a game that keeps a record or its levels, never both.
+    ICommandService<GameResult, VariantProgress> saveProgress() =>
+        SyncAfterSave(
+          chain.wrap(
+            SaveProgressUseCase(progress, profiles, clock, unitOfWork),
+            name: 'SaveProgress',
+          ),
+          afterSavingProgress,
+        );
     final savedGames = DriftSavedGameRepository<TState>(this.savedGames, codec);
     return GameCubit<C, TCell, TMove, TState>(
       startGame: chain.wrap(
@@ -152,15 +170,15 @@ final class GameWiring {
                 GetProgressUseCase(progress, profiles),
                 name: 'GetProgress',
               ),
-              saveProgress: SyncAfterSave(
-                chain.wrap(
-                  SaveProgressUseCase(progress, profiles, clock, unitOfWork),
-                  name: 'SaveProgress',
-                ),
-                afterSavingProgress,
-              ),
+              saveProgress: saveProgress(),
             )
           : null,
+      level: levelResultOf == null
+          ? null
+          : LevelProgressUseCases(
+              resultOf: levelResultOf,
+              saveProgress: saveProgress(),
+            ),
     );
   }
 }

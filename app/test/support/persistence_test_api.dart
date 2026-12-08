@@ -55,6 +55,7 @@ final class PersistenceTestApi {
 
   Profile? _profileRead;
   VariantProgress? _progressLoaded;
+  Map<GameKey, VariantProgress>? _allLoaded;
   bool _loaded = false;
   SavedGame<String>? _gameLoaded;
   bool _gameRead = false;
@@ -226,6 +227,19 @@ final class PersistenceTestApi {
         _loaded = true;
       });
 
+  /// All the progress of [profile] is read (D-225).
+  Future<void> whenAllTheProgressIsRead(ProfileId profile) =>
+      _when('whenAllTheProgressIsRead', () async {
+        _allLoaded = await _theProgress.all(profile);
+      });
+
+  /// The progress of [profile] for [game] is forgotten (D-226).
+  Future<void> whenTheProgressIsRemoved(ProfileId profile, GameKey game) =>
+      _when(
+        'whenTheProgressIsRemoved',
+        () => _theProgress.remove(profile, game),
+      );
+
   /// The app closes and opens again, offline, on the same database file.
   Future<void> whenTheAppIsReopened() =>
       _when('whenTheAppIsReopened', () async {
@@ -366,6 +380,12 @@ final class PersistenceTestApi {
     _expectNoError();
     if (!_loaded) fail('No when… loaded the progress');
     expect(_progressLoaded, progress);
+  }
+
+  /// The progress the `when…` read with `all` is [progress] (D-225).
+  void thenAllTheProgressReadIs(Map<GameKey, VariantProgress> progress) {
+    _expectNoError();
+    expect(_allLoaded, progress);
   }
 
   /// The record of [profile] for [game] waits to be sent, at [revision]

@@ -47,6 +47,35 @@ final class DriftProgressRepository implements IProgressRepository {
   );
 
   @override
+  Future<Map<GameKey, VariantProgress>> all(ProfileId profile) => runDrift(
+    () => _db.transaction(() async {
+      final records = await (_db.select(
+        _db.records,
+      )..where((row) => row.profileId.equals(profile.value))).get();
+      final levels = await (_db.select(
+        _db.levelResults,
+      )..where((row) => row.profileId.equals(profile.value))).get();
+      final games = {
+        for (final row in records) GameKey(row.gameId, row.topology),
+        for (final row in levels) GameKey(row.gameId, row.topology),
+      };
+      return {for (final game in games) game: (await load(profile, game))!};
+    }),
+  );
+
+  @override
+  Future<void> remove(ProfileId profile, GameKey game) => runDrift(
+    () => _db.transaction(() async {
+      await (_db.delete(
+        _db.records,
+      )..where((row) => _matchesRecord(row, profile, game))).go();
+      await (_db.delete(
+        _db.levelResults,
+      )..where((row) => _matchesLevelGame(row, profile, game))).go();
+    }),
+  );
+
+  @override
   Future<void> save(
     ProfileId profile,
     GameKey game,

@@ -9,7 +9,8 @@ import 'package:hexa_application/hexa_application.dart';
 final class FakeSyncOutbox implements ISyncOutbox {
   final _rows = <(ProfileId, GameKey, ResultKey), _Row>{};
 
-  /// What [pending] or [markSent] throws, if set.
+  /// What [pending], [markSent] and [keepConfirmed] throw, if set, and
+  /// forgetting the progress of a profile through [repository].
   AppException? failure;
 
   /// Keeps [progress] of [profile] in [game], as saving it does: each of
@@ -152,6 +153,12 @@ final class _OutboxRepository implements IProgressRepository {
       _outbox.progressOf(profile, game);
 
   @override
+  Future<Map<GameKey, VariantProgress>> all(ProfileId profile) async => {
+    for (final (owner, game, _) in _outbox._rows.keys)
+      if (owner == profile) game: _outbox.progressOf(profile, game)!,
+  };
+
+  @override
   Future<void> save(
     ProfileId profile,
     GameKey game,
@@ -162,6 +169,12 @@ final class _OutboxRepository implements IProgressRepository {
     progress,
     pending: profile != ProfileId.guest,
   );
+
+  @override
+  Future<void> remove(ProfileId profile, GameKey game) async {
+    if (_outbox.failure case final failure?) throw failure;
+    _outbox._rows.removeWhere((key, _) => key.$1 == profile && key.$2 == game);
+  }
 }
 
 /// A result kept on the device: a [HighScoreProgress] or a [LevelAttempt].

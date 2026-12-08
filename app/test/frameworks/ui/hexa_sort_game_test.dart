@@ -79,6 +79,29 @@ void main() {
     });
 
     testWidgets(
+      'should_show_the_levels_up_to_date_when_the_player_leaves_the_next_level',
+      (tester) async {
+        // Arrange: the progress saved while the next level was open
+        final app = await HexaSortScreenDriver(tester)
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortHex902OneGoal(),
+            )
+            .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-902');
+        await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
+        await app.givenThePlayerTappedNextLevel();
+        await app.givenTheLevelWasCompletedMeanwhile('sort-hex-902');
+
+        // Act
+        await app.whenThePlayerLeavesTheGame();
+
+        // Assert: the level selection read the levels again (D-197)
+        app
+          ..thenTheLevelSelectionIsShown()
+          ..thenTheLevelIsListedAsCompleted('sort-hex-902');
+      },
+    );
+
+    testWidgets(
       'should_offer_all_the_levels_instead_when_the_last_level_is_cleared',
       (tester) async {
         // Arrange

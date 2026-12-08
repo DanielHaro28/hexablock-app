@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -19,12 +17,12 @@ import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
-import 'package:hexablock_app/frameworks/ui/navigation/app_route.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -51,6 +49,12 @@ final class HexaSortScreenDriver {
   final WidgetTester _tester;
 
   final List<Map<String, Object?>> _downloadedLater = [];
+
+  /// The app's dependencies, once the level is open from the level
+  /// selection.
+  GetIt? _getIt;
+
+  static const _game = GameKey(HexaSortModule.id, defaultTopology);
 
   /// The boards drawn while the player watched (RN-HS-45).
   final List<Board<HexCoord, ColorStack>> _drawn = [];
@@ -98,39 +102,86 @@ final class HexaSortScreenDriver {
   }
 
   /// The app starts on the home screen, and the player opens the level
-  /// selection of Hexa Sort and, from it, the level [levelId], so the
-  /// victory can go on to another level or back (PRG-01, D-228).
+  /// selection of Hexa Sort and, from it, the level [levelId], as they do
+  /// (HS-01): every level before it is already completed, so it can be
+  /// played (RN-COM-73). The victory can then go on to another level or
+  /// back (PRG-01, D-228).
   Future<HexaSortScreenDriver> givenTheLevelIsOpenFromTheLevelSelection(
     String levelId,
   ) async {
     final levels = await _tester.runAsync(_shippedLevels);
-    final getIt = await _tester.runAsync(() => _appDependencies(levels!));
     levels!.download([
       for (final json in _downloadedLater) const LevelMapper().fromJson(json),
     ]);
-    final navigator = getIt!<AppNavigator>();
-    await _tester.pumpWidget(HexaBlockApp(home: navigator.home));
+    final getIt = _getIt = await _tester.runAsync(() async {
+      final getIt = await _appDependencies(levels);
+      final all = joinLevels(
+        await levels.bundled(_game),
+        await levels.downloaded(_game),
+      );
+      await getIt<IProgressRepository>().save(
+        ProfileId.guest,
+        _game,
+        ProgressMother.levels({
+          for (final level in all.takeWhile((level) => level.id != levelId))
+            level.id: ProgressMother.attempt(),
+        }),
+      );
+      return getIt;
+    });
+    await _tester.pumpWidget(HexaBlockApp(home: getIt!<AppNavigator>().home));
     await _settleWithTheDatabase();
-    unawaited(
-      navigator.push(
-        _tester.element(find.byKey(HomeKeys.title)),
-        const LevelSelectRoute(HexaSortModule.id),
-      ),
-    );
-    await _settleWithTheDatabase();
-    unawaited(
-      navigator.push(
-        _tester.element(find.byKey(LevelSelectKeys.path)),
-        GameRoute(HexaSortModule.id, levelId: levelId),
-      ),
-    );
-    await _settleWithTheDatabase();
+    for (final key in [
+      HomeKeys.card(HexaSortModule.id),
+      LevelSelectKeys.level(levelId),
+      LevelSelectKeys.play,
+    ]) {
+      await _tester.ensureVisible(find.byKey(key));
+      await _tester.pump();
+      await _tester.tap(find.byKey(key));
+      await _settleWithTheDatabase();
+    }
     return this;
   }
 
   /// The player taps «Next level» on the victory (PRG-01).
   Future<void> whenThePlayerTapsNextLevel() =>
       _tapOnTheVictory(GamePageKeys.nextLevel);
+
+  /// The player already tapped «Next level» on the victory (PRG-01).
+  Future<HexaSortScreenDriver> givenThePlayerTappedNextLevel() async {
+    await whenThePlayerTapsNextLevel();
+    return this;
+  }
+
+  /// The guest's progress says that [levelId] is completed, saved while a
+  /// game was open (D-197).
+  Future<HexaSortScreenDriver> givenTheLevelWasCompletedMeanwhile(
+    String levelId,
+  ) async {
+    final getIt = _getIt ?? fail('Open the level from the level selection');
+    await _tester.runAsync(() async {
+      final saved = await getIt<IProgressRepository>().load(
+        ProfileId.guest,
+        _game,
+      );
+      await getIt<IProgressRepository>().save(
+        ProfileId.guest,
+        _game,
+        ProgressMother.levels({
+          if (saved case LevelsProgress(:final levels)) ...levels,
+          levelId: ProgressMother.attempt(),
+        }),
+      );
+    });
+    return this;
+  }
+
+  /// The player leaves the game with the back of the device.
+  Future<void> whenThePlayerLeavesTheGame() async {
+    await _tester.binding.handlePopRoute();
+    await _settleWithTheDatabase();
+  }
 
   /// The player taps «See all levels» on the victory of the last level.
   Future<void> whenThePlayerTapsAllTheLevels() =>
@@ -317,6 +368,16 @@ final class HexaSortScreenDriver {
     expect(find.byKey(GamePageKeys.board), findsNothing);
   }
 
+  /// The level selection shows [levelId] as completed (RN-COM-74).
+  void thenTheLevelIsListedAsCompleted(String levelId) {
+    expect(
+      _tester
+          .widget<HexaLevelBubble>(find.byKey(LevelSelectKeys.level(levelId)))
+          .state,
+      HexaLevelBubbleState.done,
+    );
+  }
+
   /// The home screen is on the display, alone (D-149).
   void thenTheHomeIsShown() {
     expect(find.byKey(HomeKeys.title), findsOneWidget);
@@ -432,6 +493,9 @@ final class HexaSortScreenDriver {
       databaseExecutor: NativeDatabase.memory(),
       logger: FakeLogger(),
       levels: levels,
+      // The retries of the download of the level selection wait on a fake
+      // clock (D-162).
+      delay: FakeDelay(FakeClock()),
     );
     return getIt;
   }

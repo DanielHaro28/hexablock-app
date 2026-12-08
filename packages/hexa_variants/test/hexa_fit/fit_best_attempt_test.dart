@@ -5,7 +5,7 @@ import 'package:test/test.dart';
 /// The best attempt of Hexa Fit is a comparator, a pure function of two
 /// attempts (RN-HF-71), so it is called directly (D-176: no Testing API for
 /// pure functions). The attempt is a record here: the criterion does not
-/// depend on how the app keeps an attempt (D-213, D-219).
+/// depend on how the app keeps an attempt (D-213, D-230).
 void main() {
   final IProgressModel<({int stars, int timeMs, int moves})> model =
       fitBestAttempt(

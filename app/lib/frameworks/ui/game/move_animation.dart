@@ -4,14 +4,18 @@ import 'package:hexa_engine/hexa_engine.dart';
 /// One frame of the animation of a move: the [board] the screen draws and
 /// for how long ([duration]).
 final class BoardFrame<C extends Coord, TCell extends Object> {
-  /// A frame that draws [board] for [duration].
-  const BoardFrame(this.board, this.duration);
+  /// A frame that draws [board] for [duration], and starts showing [event].
+  const BoardFrame(this.board, this.duration, {this.event});
 
   /// What the board shows in this frame.
   final Board<C, TCell> board;
 
   /// How long the frame stays.
   final Duration duration;
+
+  /// The event that this frame starts to show, or `null` if it goes on with
+  /// the one of the frame before.
+  final GameEvent<C>? event;
 }
 
 /// Turns the events of the last move of a game in [TState] into the frames
@@ -41,6 +45,11 @@ typedef AnimatedBoardBuilder<C extends Coord, TCell extends Object> =
 /// the [board] changed too (a new game), which ends it. While the frames
 /// play, [builder] gets `playing: true`, so the screen ignores the taps on
 /// the cells until the animation ends.
+///
+/// [onShown] gets each event of a move once, when the board shows it (D-166):
+/// with the frame that starts it, or when the animation ends if no frame
+/// does. A move with no frames gives all its events at once. The events it is
+/// first built with are not new, so it does not report them.
 final class MoveAnimation<C extends Coord, TCell extends Object>
     extends StatefulWidget {
   /// The animation of the move of [events], drawn by [builder].
@@ -49,6 +58,7 @@ final class MoveAnimation<C extends Coord, TCell extends Object>
     required this.frames,
     required this.board,
     required this.builder,
+    this.onShown,
     super.key,
   });
 
@@ -63,6 +73,9 @@ final class MoveAnimation<C extends Coord, TCell extends Object>
 
   /// Builds what draws the board.
   final AnimatedBoardBuilder<C, TCell> builder;
+
+  /// Told the events of a move as the board shows them.
+  final ValueChanged<List<GameEvent<C>>>? onShown;
 
   @override
   State<MoveAnimation<C, TCell>> createState() =>
@@ -84,10 +97,18 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   /// The index of the frame shown now, or `null` once the move is over.
   int? _shown;
 
+  /// The events of the move that the board has not shown yet.
+  final List<GameEvent<C>> _pending = [];
+
+  /// How many frames of the move have reported their event.
+  int _reported = 0;
+
   @override
   void initState() {
     super.initState();
-    _play(widget.frames);
+    // Events already there when this is built belong to a move that was
+    // shown before: it is drawn again, but not reported again.
+    _play(widget.frames, const []);
   }
 
   @override
@@ -95,7 +116,10 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     super.didUpdateWidget(oldWidget);
     if (identical(oldWidget.events, widget.events)) return;
     if (widget.frames.isNotEmpty || oldWidget.board != widget.board) {
-      _play(widget.frames);
+      _play(widget.frames, widget.events);
+    } else {
+      // Nothing new to draw, such as a rejected move.
+      _report(widget.events);
     }
   }
 
@@ -105,15 +129,20 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     super.dispose();
   }
 
-  void _play(List<BoardFrame<C, TCell>> frames) {
+  void _play(List<BoardFrame<C, TCell>> frames, List<GameEvent<C>> events) {
+    _pending.clear();
+    _reported = 0;
     _length = frames.fold(Duration.zero, (sum, frame) => sum + frame.duration);
     _frames = frames;
     if (_length == Duration.zero) {
       _clock.stop();
       _shown = null;
+      _report(events);
       return;
     }
+    _pending.addAll(events);
     _shown = 0;
+    _reportFrames(0);
     _clock
       ..duration = _length
       ..forward(from: 0);
@@ -125,14 +154,36 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     for (var index = 0; index < _frames.length; index++) {
       end += _frames[index].duration;
       if (now < end) {
-        if (index != _shown) setState(() => _shown = index);
+        if (index != _shown) {
+          setState(() => _shown = index);
+          _reportFrames(index);
+        }
         return;
       }
     }
   }
 
   void _endWhenCompleted(AnimationStatus status) {
-    if (status.isCompleted) setState(() => _shown = null);
+    if (!status.isCompleted) return;
+    setState(() => _shown = null);
+    final rest = List.of(_pending);
+    _pending.clear();
+    _report(rest);
+  }
+
+  /// Reports the events started by the frames up to [index], also by the ones
+  /// a slow device skipped.
+  void _reportFrames(int index) {
+    final reached = _frames.take(index + 1).skip(_reported);
+    _reported = index + 1;
+    _report([
+      for (final frame in reached)
+        if (frame.event case final event? when _pending.remove(event)) event,
+    ]);
+  }
+
+  void _report(List<GameEvent<C>> events) {
+    if (events.isNotEmpty) widget.onShown?.call(events);
   }
 
   @override

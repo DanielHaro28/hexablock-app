@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/frameworks/audio/app_sounds.dart';
 
 import '../../../support/hexa_merge_screen_driver.dart';
 
@@ -23,6 +24,22 @@ void main() {
         ..thenTheCellShows(const HexCoord(1, 0), 4)
         ..thenTheCellShows(const HexCoord(2, 0), 8)
         ..thenTheScoreReads('12');
+    });
+  });
+
+  group('D-199 · the sounds of a move', () {
+    testWidgets('should_sound_once_when_a_swipe_merges_two_pairs', (
+      tester,
+    ) async {
+      // Arrange: the row r = 0 is 2 . 2 4 4
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.exampleHm1());
+
+      // Act
+      await screen.whenThePlayerSwipes(degrees: 0);
+
+      // Assert
+      screen.thenTheEffectsHeardAre([AppSounds.pop]);
     });
   });
 

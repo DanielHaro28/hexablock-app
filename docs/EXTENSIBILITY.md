@@ -2,7 +2,7 @@
 
 > Exigido por el enunciado §3.1 y §4.3. Explica, paso a paso, **qué archivos se crean**, **qué líneas de registro y de configuración cambian** y **qué no se toca** para agregar una 5ª variante, otra figura de celda o un cambio de regla pequeño. La regla de oro: **el motor (`packages/hexa_engine`) y los casos de uso (`packages/hexa_application`) no se modifican nunca**.
 >
-> Las rutas son las del código real, con Hexa Lines como modelo: donde esta guía dice `hexa_fill`, mira el archivo equivalente de `hexa_lines`. Unas pocas piezas ya están decididas pero llegan con su historia, y la guía lo dice en cada caso: `EventSounds` (NAV-02) y el *codec* de la partida guardada (NAV-04).
+> Las rutas son las del código real, con Hexa Lines como modelo: donde esta guía dice `hexa_fill`, mira el archivo equivalente de `hexa_lines`. Una pieza ya está decidida pero llega con su historia, y la guía lo dice: el *codec* de la partida guardada (NAV-04).
 >
 > **Última actualización:** 2026-12-03 (revisión de TEC-02: comprobación de variantes en las partes genéricas de la app, `VALIDATED` en `levelcheck.py` y piezas ya integradas en `main`) · 2026-11-30 (D-176: la prueba del contrato de la fábrica pide la fábrica a la Testing API, como la de Hexa Lines) · 2026-11-29 (D-176: las pruebas y el Mother de una figura nueva, subtarea 8/10 de #174) · 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
 
@@ -93,7 +93,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | Crear | Qué implementa |
 |---|---|
 | `app/lib/frameworks/ui/hexa_fill/` | Su pantalla y su *painter* de celda, como `lines_game_screen.dart` y `lines_cell_painter.dart`: cómo se dibuja una `FillColor` en una celda de **cualquier** figura (el *layout* lo pone la topología) |
-| `app/lib/frameworks/ui/hexa_fill/fill_event_sounds.dart` | `FillEventSounds implements EventSounds`: qué sonido toca cada `FillEvent`; los del motor los cubre `CommonEventSounds` (D-166; `EventSounds` llega con NAV-02) |
+| `app/lib/frameworks/ui/hexa_fill/fill_event_sounds.dart` | `FillEventSounds implements EventSounds`: qué sonido toca cada `FillEvent`; los del motor los cubre `CommonEventSounds` (D-166; el contrato está en `frameworks/audio/event_sounds.dart`) |
 | `app/lib/config/fill_level_validator.dart` (si es por niveles) | `FillLevelValidator implements ILevelValidator`: arma cada nivel descargado con su *mapper* y su builder sobre la topología del juego (visitando su `TopologyEntry`) y devuelve `false`, sin lanzar, si no se puede, como `sort_level_validator.dart` (RN-COM-71, 76, D-200, D-205) |
 | `app/lib/config/hexa_fill_module.dart` | `HexaFillModule implements VariantModule`: su `gameId`, sus `sounds` y `open<C>()`, que crea `HexaFillFactory<C>` y pide su `GameCubit` a `GameWiring.cubitFor` (ARQ-02 §3.1), como `hexa_lines_module.dart`. El módulo solo da lo suyo: el caso de uso de inicio, como función de la partida guardada (`(savedGames) => StartGameUseCase(family, savedGames, key)`), y si su pantalla muestra récord (`keepsRecord`). `GameWiring` arma una sola vez para todas las variantes la partida guardada, los demás casos de uso envueltos por `AspectChain` y el récord, así que la variante no los copia. Si es por niveles, su inicio es `LevelCatalogStartGame` con una función que arma la fábrica con el catálogo de los niveles leídos (D-188), como `hexa_sort_module.dart` |
 

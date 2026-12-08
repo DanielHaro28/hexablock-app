@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../frameworks/audio/event_sounds.dart';
 import 'topology_entry.dart';
 
 /// What a variant registers in the app (ARQ-02 §3.1, EXTENSIBILITY.md): it
@@ -16,6 +17,9 @@ import 'topology_entry.dart';
 abstract interface class VariantModule {
   /// The `gameId` of the contract, such as `hexa-lines`.
   String get gameId;
+
+  /// What each event of this variant sounds like (D-166).
+  EventSounds get sounds;
 
   /// The game screen of this variant on [entry]'s cell shape, started with
   /// [options].

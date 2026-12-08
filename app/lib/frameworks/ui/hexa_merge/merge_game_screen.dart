@@ -4,6 +4,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
+import '../../audio/event_sounds.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/topology_layout.dart';
 import '../game/game_page.dart';
@@ -21,7 +22,14 @@ import 'swipe_direction.dart';
 /// It reads the `GameCubit` of Hexa Merge above it.
 final class MergeGameScreen<C extends Coord> extends StatefulWidget {
   /// The screen of a game drawn with [layout].
-  const MergeGameScreen({required this.layout, super.key});
+  const MergeGameScreen({
+    required this.layout,
+    required this.sounds,
+    super.key,
+  });
+
+  /// What each event of the game sounds like (D-166).
+  final EventSounds sounds;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
@@ -51,6 +59,7 @@ final class _MergeGameScreenState<C extends Coord>
       titleOf: (texts) => texts.gameTitleHexaMerge,
       accent: HexaColors.of(context).gameMerge,
       layout: widget.layout,
+      sounds: widget.sounds,
       cellPainter: MergeCellPainter(HexaColors.of(context)),
       showsRecord: true,
       boardDecoratorOf: (context, state, geometry, board) => _SwipeArea(

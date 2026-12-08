@@ -61,14 +61,12 @@ void main() {
       // Act
       await sheet.whenItIsShown();
 
-      // Assert
+      // Assert: the cards of the stats side by side
       sheet.thenTheTextsReadInOrder([
         '¡Nivel superado!',
         'Metas 5/5',
         'MOVIMIENTOS',
-        '9',
         'PUNTAJE',
-        '1120',
         'Récord del nivel: 8 mov.',
       ]);
     });

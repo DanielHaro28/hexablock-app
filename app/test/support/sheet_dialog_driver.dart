@@ -94,7 +94,8 @@ final class SheetDialogDriver extends ComponentDriver {
     expect(find.text(text), findsOneWidget);
   }
 
-  /// The sheet shows [texts], one under or beside the other, in this order.
+  /// The sheet shows [texts] in this order: each one under the one before,
+  /// or beside it on its right.
   void thenTheTextsReadInOrder(List<String> texts) {
     final positions = [
       for (final text in texts) tester.getTopLeft(find.text(text)),
@@ -103,7 +104,7 @@ final class SheetDialogDriver extends ComponentDriver {
       final before = positions[index - 1];
       final after = positions[index];
       expect(
-        after.dy > before.dy || (after.dy >= before.dy && after.dx > before.dx),
+        after.dy > before.dy || (after.dy == before.dy && after.dx > before.dx),
         isTrue,
         reason: '«${texts[index]}» comes after «${texts[index - 1]}»',
       );

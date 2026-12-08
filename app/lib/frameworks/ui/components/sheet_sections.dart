@@ -138,6 +138,36 @@ final class SheetChip extends SheetSection {
   );
 }
 
+/// What the sheet says under the title, centered, in `body` and
+/// `ink-soft`, such as what a pause means (the `body` of SheetDialog).
+final class SheetBody extends SheetSection {
+  /// A paragraph that says [text].
+  const SheetBody(this.text, {super.key});
+
+  /// What the paragraph says.
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    textAlign: TextAlign.center,
+    style: HexaTypography.body.copyWith(color: HexaColors.of(context).inkSoft),
+  );
+}
+
+/// What the player can change without leaving the sheet, such as the
+/// sound switches of the pause (NAV-04).
+final class SheetControls extends SheetSection {
+  /// A section that shows [child].
+  const SheetControls(this.child, {super.key});
+
+  /// The controls.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
 /// One line of text, centered, such as what was missing or the best try
 /// of the level (`note` in `ink-soft`).
 final class SheetNote extends SheetSection {

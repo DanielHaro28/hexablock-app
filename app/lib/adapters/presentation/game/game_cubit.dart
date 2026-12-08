@@ -47,6 +47,28 @@ typedef ContinuePlayingFor<
   GameSession<C, TCell, TMove, TState> session,
 );
 
+/// Builds the use case that pauses the game and writes it (RN-COM-33),
+/// already wrapped by its aspects.
+typedef PauseGameFor<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+> = ICommandService<(), GamePhase> Function(
+  GameSession<C, TCell, TMove, TState> session,
+);
+
+/// Builds the use case that resumes a paused game, already wrapped by its
+/// aspects.
+typedef ResumeGameFor<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+> = ICommandService<(), GamePhase> Function(
+  GameSession<C, TCell, TMove, TState> session,
+);
+
 /// The use cases of the record of a [game] (RN-HL-70, 71), for a variant
 /// that keeps one (D-142).
 final class RecordUseCases {
@@ -77,7 +99,8 @@ final class RecordUseCases {
 /// [CheckMoveUseCase] built by `checkMoveFor` whether it would be played
 /// (D-138). A variant that keeps a record gives its [RecordUseCases]: the
 /// record is read when the game starts and kept when it ends (RN-HL-70, 71).
-/// It shows what the use cases return and holds no rules.
+/// The player can also [pause] and [resume] it, [restart] it or [leave] it
+/// (NAV-04). It shows what the use cases return and holds no rules.
 final class GameCubit<
   C extends Coord,
   TCell extends Object,
@@ -91,6 +114,10 @@ final class GameCubit<
     required this._options,
     required this._applyMoveFor,
     required this._checkMoveFor,
+    required this._pauseGameFor,
+    required this._resumeGameFor,
+    required this._leaveGame,
+    required this._restartOptions,
     this._undoMoveFor,
     this._continuePlayingFor,
     this._newGameOptions,
@@ -103,6 +130,14 @@ final class GameCubit<
   final StartOptions _options;
   final ApplyMoveFor<C, TCell, TMove, TState> _applyMoveFor;
   final CheckMoveFor<C, TCell, TMove, TState> _checkMoveFor;
+  final PauseGameFor<C, TCell, TMove, TState> _pauseGameFor;
+  final ResumeGameFor<C, TCell, TMove, TState> _resumeGameFor;
+
+  /// Removes the saved game of the game the player leaves.
+  final ICommandService<(), ()> _leaveGame;
+
+  /// How the game starts again, on the level `levelId` if it has levels.
+  final StartOptions Function(String? levelId) _restartOptions;
   final UndoMoveFor<C, TCell, TMove, TState>? _undoMoveFor;
   final ContinuePlayingFor<C, TCell, TMove, TState>? _continuePlayingFor;
 
@@ -116,6 +151,23 @@ final class GameCubit<
   ICommandService<TMove, RejectionReason?>? _checkMove;
   ICommandService<(), TState>? _undoMove;
   ICommandService<(), GamePhase>? _continuePlaying;
+  ICommandService<(), GamePhase>? _pauseGame;
+  ICommandService<(), GamePhase>? _resumeGame;
+
+  /// Whether a pause came while no game was on screen yet, so the next one
+  /// shows paused (RN-COM-32).
+  bool _pauseAsked = false;
+
+  /// Whether leaving is on its way, so a second tap does not leave twice.
+  bool _leaving = false;
+
+  // While the game that replaces this one is being created: its saved game
+  // is already gone, so a pause waits for the new one (RN-COM-35).
+  bool _replacing = false;
+
+  /// Whether the player was already told that the record could not be saved
+  /// when leaving: asking again leaves anyway (D-216).
+  bool _leaveWarned = false;
 
   /// The saved record, as the screen shows it (RN-HL-70).
   int? _record;
@@ -136,12 +188,31 @@ final class GameCubit<
   /// that the game cannot continue.
   bool _continuing = false;
 
+  /// Keeps the record of the saved game that a new one is about to replace
+  /// (RN-HL-71, D-221): the home offers «New game» over an unfinished one.
+  /// The new game starts even if this fails; the failure is returned.
+  Future<AppFailure?> _keepSavedRecord() async {
+    if (_options is! StartNew || _recordUseCases == null) return null;
+    switch (await _startGame.execute(const ContinueSaved())) {
+      case Right(value: final session):
+        final failure = await _saveRecord(session.engine.state);
+        await session.engine.close();
+        return failure;
+      case Left(value: RuleFailure(code: StartGameUseCase.noSavedGame)):
+        return null;
+      case Left(value: final error):
+        return error;
+    }
+  }
+
   /// Starts or continues the game, with its saved record if it keeps one
   /// (RN-HL-70).
   ///
   /// A record that cannot be read does not stop the game: it starts without
   /// it and shows the failure (RNF-35).
   Future<void> start() async {
+    final lost = await _keepSavedRecord();
+    if (isClosed) return;
     final result = await _startGame.execute(_options);
     if (isClosed) {
       if (result case Right(:final value)) await value.engine.close();
@@ -149,7 +220,7 @@ final class GameCubit<
     }
     switch (result) {
       case Right(value: final session):
-        await _show(session);
+        await _show(session, failure: lost);
       case Left(value: final error):
         emit(GameNotStarted(error));
     }
@@ -157,6 +228,9 @@ final class GameCubit<
 
   /// Whether the player can ask for a new game from the screen.
   bool get offersNewGame => _newGameOptions != null;
+
+  /// Whether the game keeps a record, which leaving it may beat (RN-HL-71).
+  bool get keepsRecord => _recordUseCases != null;
 
   /// Ends this game and starts a new one (RN-HM-51). Does nothing if the
   /// screen offers no new game, or while a new game is already on its way
@@ -170,10 +244,30 @@ final class GameCubit<
   /// this game that arrives after that is dropped.
   Future<void> newGame() async {
     final newGameOptions = _newGameOptions;
-    if (newGameOptions == null || _startingANewGame) return;
+    if (newGameOptions == null) return;
+    await _startAnother(newGameOptions);
+  }
+
+  /// Restarts from the pause (NAV-04): a new game, or the same level again
+  /// in a game played by levels. This game ends as in [newGame].
+  Future<void> restart() async {
+    final session = _session;
+    if (session == null) return;
+    final levelId = switch (session.engine.state) {
+      ILevelBased(:final levelId) => levelId,
+      _ => null,
+    };
+    await _startAnother(() => _restartOptions(levelId));
+  }
+
+  /// Ends this game and starts the one of [options], as [newGame] says.
+  Future<void> _startAnother(StartOptions Function() options) async {
+    if (_startingANewGame || _leaving) return;
     _startingANewGame = true;
+    _replacing = true;
     try {
-      final result = await _startGame.execute(newGameOptions());
+      final result = await _startGame.execute(options());
+      _replacing = false;
       if (isClosed) {
         if (result case Right(:final value)) await value.engine.close();
         return;
@@ -197,8 +291,14 @@ final class GameCubit<
           await _show(session, failure: failure);
         case Left(value: final error):
           _showFailure(error);
+          // The game stays, so a pause asked meanwhile is for it.
+          if (_pauseAsked) {
+            _pauseAsked = false;
+            await pause();
+          }
       }
     } finally {
+      _replacing = false;
       _startingANewGame = false;
     }
   }
@@ -236,6 +336,106 @@ final class GameCubit<
     });
   }
 
+  /// Pauses the game and writes it (RN-COM-32, 33). The pause shows at once;
+  /// if the game cannot be written, it stays paused and shows the failure.
+  /// A pause asked while a game is starting applies when it shows. Does
+  /// nothing once the game ended or the player left it.
+  Future<void> pause() async {
+    final session = _session;
+    final pauseGame = _pauseGame;
+    if (session == null || pauseGame == null || _replacing) {
+      // Also reached after leave(), where nothing reads it: the screen closes.
+      _pauseAsked = true;
+      return;
+    }
+    final phase = session.engine.phase;
+    if (phase is! PlayingPhase && phase is! PausedPhase) return;
+    _previewVersion++;
+    await _changePhase(session, pauseGame);
+  }
+
+  /// Resumes the paused game. Does nothing in any other phase.
+  Future<void> resume() async {
+    // Nothing brings back a game the player is leaving (D-216).
+    if (_leaving) return;
+    _pauseAsked = false;
+    final session = _session;
+    final resumeGame = _resumeGame;
+    if (session == null || resumeGame == null) return;
+    if (session.engine.phase is! PausedPhase) return;
+    _leaveWarned = false;
+    await _changePhase(session, resumeGame);
+  }
+
+  /// Leaves the game for good: its score is kept as the record if it beats it
+  /// (RN-HL-71) and its saved game is removed (RN-COM-35). Returns whether the
+  /// screen may close. A game still being played is paused first, and once
+  /// left it takes no more moves or pauses, so it cannot be saved again.
+  ///
+  /// If the record cannot be saved, the first time it returns `false` and
+  /// shows the failure; asking again leaves anyway (D-216).
+  Future<bool> leave() async {
+    final session = _session;
+    if (session == null) return true;
+    if (_leaving || _startingANewGame) return false;
+    _leaving = true;
+    try {
+      if (session.engine.phase is PlayingPhase) await pause();
+      if (!_ended(session.engine.phase)) {
+        final failure = await _saveRecord(session.engine.state);
+        if (isClosed || !identical(_session, session)) return false;
+        if (failure != null && !_leaveWarned) {
+          _leaveWarned = true;
+          _showFailure(failure);
+          return false;
+        }
+      }
+      // It never fails: a removal that cannot be written stays queued (D-172).
+      await _leaveGame.execute(());
+      // Let go of the game, so a late pause cannot save it again.
+      _leave();
+      await session.engine.close();
+      return true;
+    } finally {
+      _leaving = false;
+    }
+  }
+
+  /// Runs [change], a pause or a resume, and shows the phase of [session] as
+  /// soon as it is asked: the use case changes it before its first await.
+  Future<void> _changePhase(
+    GameSession<C, TCell, TMove, TState> session,
+    ICommandService<(), GamePhase> change,
+  ) async {
+    final pending = change.execute(());
+    _showPhase(session);
+    final result = await pending;
+    if (isClosed || !identical(_session, session)) return;
+    switch (result) {
+      // Shown above: showing it again would drop what the screen got while
+      // the game was being written.
+      case Right(value: final phase):
+        if (state case GameReady(phase: final shown) when shown != phase) {
+          _showPhase(session);
+        }
+      case Left(value: final error):
+        _showPhase(session, failure: error);
+    }
+  }
+
+  void _showPhase(
+    GameSession<C, TCell, TMove, TState> session, {
+    AppFailure? failure,
+  }) => emit(
+    GameReady(
+      session.engine.state,
+      session.engine.phase,
+      failure: failure,
+      record: _record,
+      canUndo: _canUndo,
+    ),
+  );
+
   /// Shows [session], with its saved record (RN-HL-70) and [failure], if
   /// something before it failed.
   ///
@@ -256,6 +456,8 @@ final class GameCubit<
     // Only a game that can undo gets the use case and the button (D-33).
     _undoMove = session.undo == null ? null : _undoMoveFor?.call(session);
     _continuePlaying = _continuePlayingFor?.call(session);
+    _pauseGame = _pauseGameFor(session);
+    _resumeGame = _resumeGameFor(session);
     emit(
       GameReady(
         session.engine.state,
@@ -265,6 +467,10 @@ final class GameCubit<
         canUndo: _canUndo,
       ),
     );
+    if (_pauseAsked) {
+      _pauseAsked = false;
+      await pause();
+    }
   }
 
   /// Lets go of the game on screen: its use cases and its previews.
@@ -274,6 +480,9 @@ final class GameCubit<
     _checkMove = null;
     _undoMove = null;
     _continuePlaying = null;
+    _pauseGame = null;
+    _resumeGame = null;
+    _leaveWarned = false;
     _previewVersion++;
   }
 
@@ -502,11 +711,14 @@ final class GameCubit<
   /// Whether the last turn can be undone now, or `null` if the game cannot
   /// undo at all (D-33).
   ///
-  /// Not while the victory waits for the player's choice: undo comes back
-  /// when they keep playing, the winning move included (RN-HM-83, D-115).
+  /// Not while the game is paused (RN-COM-24), nor while the victory waits
+  /// for the player's choice: undo comes back when they keep playing, the
+  /// winning move included (RN-HM-83, D-115).
   bool? get _canUndo => switch ((_undoMove, _session)) {
     (_?, GameSession(:final undo?, :final engine)) =>
-      engine.phase is! VictoryPhase && undo.canUndo,
+      engine.phase is! VictoryPhase &&
+          engine.phase is! PausedPhase &&
+          undo.canUndo,
     _ => null,
   };
 

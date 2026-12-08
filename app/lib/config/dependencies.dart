@@ -38,6 +38,7 @@ import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_sync_outbox.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/persistence/memory_leaderboard_cache.dart';
+import '../frameworks/persistence/saved_game_store.dart';
 import '../frameworks/platform/connectivity_adapter.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
@@ -144,7 +145,7 @@ Future<void> registerDependencies(
       DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
   final seeds = newSeed ?? _secureSeed;
   final topologies = TopologyRegistry()
-    ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord));
+    ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
   final ApiClient api = baseUrl.isEmpty
       ? const OfflineApiClient()
       : DioApiClient(baseUrl, adapter: httpAdapter, sessions: sessionStore);
@@ -167,6 +168,8 @@ Future<void> registerDependencies(
     requiresSession: true,
   );
   final sync = SyncCubit(sync: syncProgress, connectivity: network);
+  // One queue for every game (D-172).
+  final savedGames = SavedGameStore(database, appClock, appLogger);
   final wiring = GameWiring(
     progress: progress,
     profiles: profiles,
@@ -174,6 +177,7 @@ Future<void> registerDependencies(
     unitOfWork: unitOfWork,
     chain: chain,
     newSeed: seeds,
+    savedGames: savedGames,
     // A game that ended sends its progress (RF-72, D-223).
     afterSavingProgress: () => unawaited(sync.sync()),
   );
@@ -186,6 +190,7 @@ Future<void> registerDependencies(
     ..registerSingleton<IProfileRepository>(profiles)
     ..registerSingleton<IProgressRepository>(progress)
     ..registerSingleton<IUnitOfWork>(unitOfWork)
+    ..registerSingleton<ISavedGameIndex>(savedGames)
     ..registerSingleton<ISettingsRepository>(settings)
     ..registerSingleton<ISessionStore>(sessionStore)
     ..registerSingleton<IAuthGateway>(auth)
@@ -288,5 +293,8 @@ HexCoord _hexCoord(List<int> cell) => switch (cell) {
   [final q, final r] => HexCoord(q, r),
   _ => throw const FormatException('expected [q, r]'),
 };
+
+/// Writes a hexagon cell as [_hexCoord] reads it (D-219).
+List<int> _hexCell(HexCoord cell) => [cell.q, cell.r];
 
 int _secureSeed() => Random.secure().nextInt(Xorshift32.maxSeed + 1);

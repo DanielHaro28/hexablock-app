@@ -39,12 +39,20 @@ Widget pageFor(GetIt getIt, AppRoute route) {
           ),
           name: 'GetProgress',
         ),
+        hasSavedGame: getIt<AspectChain>().wrap(
+          HasSavedGameUseCase(getIt<ISavedGameIndex>()),
+          name: 'HasSavedGame',
+        ),
       )..load(),
       child: HomeScreen(games: gameCatalog, navigator: navigator),
     ),
-    GameRoute(:final gameId, :final levelId)
+    GameRoute(:final gameId, :final levelId, :final resume)
         when getIt<VariantRegistry>().contains(gameId) =>
-      gameWithExits(getIt, route, openGame(getIt, gameId, levelId: levelId)),
+      gameWithExits(
+        getIt,
+        route,
+        openGame(getIt, gameId, levelId: levelId, resume: resume),
+      ),
     LevelSelectRoute(:final gameId)
         when getIt<VariantRegistry>().contains(gameId) =>
       BlocProvider(

@@ -20,14 +20,18 @@ final class AppNavigator {
   Widget get home => _pageFor(const HomeRoute());
 
   /// Opens [route] on top of the current screen and completes when the
-  /// player comes back from it, even if it was [replace]d on the way, such
-  /// as a level by the next ones (D-228).
+  /// player comes back from it, with what that screen told, if anything,
+  /// even if it was [replace]d on the way, such as a level by the next ones
+  /// (D-228).
   ///
   /// [replace] completes the replaced screen with the `popped` future of the
   /// new one, and a route's completer waits for a future it completes with,
-  /// so this wait follows the chain of replaced screens by itself.
-  Future<void> push(BuildContext context, AppRoute route) =>
-      Navigator.of(context).push(_pageOf(route));
+  /// so this wait follows the chain of replaced screens by itself. The
+  /// routes take any result for that, so the one told is checked here.
+  Future<RouteResult?> push(BuildContext context, AppRoute route) async {
+    final result = await Navigator.of(context).push(_pageOf(route));
+    return result is RouteResult ? result : null;
+  }
 
   /// Opens [route] in place of the current screen, such as the next level
   /// in place of the one just won (D-228). The screen under it stays, and

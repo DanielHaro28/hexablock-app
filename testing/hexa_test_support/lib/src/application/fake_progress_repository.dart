@@ -11,6 +11,11 @@ final class FakeProgressRepository implements IProgressRepository {
 
   final Map<(ProfileId, GameKey), VariantProgress> _saved;
 
+  bool _savesFail = false;
+
+  /// From now on every save throws a [PersistenceException].
+  void failSaves() => _savesFail = true;
+
   /// The progress saved for [profile] in [game], if any.
   VariantProgress? savedAt(ProfileId profile, GameKey game) =>
       _saved[(profile, game)];
@@ -25,6 +30,7 @@ final class FakeProgressRepository implements IProgressRepository {
     GameKey game,
     VariantProgress progress,
   ) async {
+    if (_savesFail) throw const PersistenceException();
     _saved[(profile, game)] = progress;
   }
 }

@@ -20,6 +20,16 @@ final class SheetDialogDriver extends ComponentDriver {
 
   final _sections = <SheetSection>[];
   int _actionRuns = 0;
+  int _tapsBehind = 0;
+  int _dismissals = 0;
+  bool _dismissible = false;
+
+  /// Tapping the dimmed screen closes the sheet, as the pause does
+  /// (D-217).
+  SheetDialogDriver givenItClosesFromOutside() {
+    _dismissible = true;
+    return this;
+  }
 
   /// The sheet shows the stars [earned], with their [labels] and the
   /// sentence a screen reader says, [spoken] (RN-HF-64).
@@ -62,16 +72,47 @@ final class SheetDialogDriver extends ComponentDriver {
     return this;
   }
 
+  /// The sheet over a screen that counts the taps it gets.
   @override
-  Widget build() => HexaSheetDialog(
-    title: '¡Nivel superado!',
-    mascot: AbiPose.celebrate,
-    mascotLabel: 'Abi, la abejita, celebrando',
-    sections: _sections,
-    actions: [
-      HexaPillButton(text: 'Siguiente nivel', onPressed: () => _actionRuns++),
+  Widget build() => Stack(
+    fit: StackFit.expand,
+    children: [
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _tapsBehind++,
+      ),
+      HexaSheetDialog(
+        title: '¡Nivel superado!',
+        mascot: AbiPose.celebrate,
+        mascotLabel: 'Abi, la abejita, celebrando',
+        sections: _sections,
+        onDismiss: _dismissible ? () => _dismissals++ : null,
+        actions: [
+          HexaPillButton(
+            text: 'Siguiente nivel',
+            onPressed: () => _actionRuns++,
+          ),
+        ],
+      ),
     ],
   );
+
+  /// The player taps the dimmed screen, above the sheet.
+  Future<void> whenThePlayerTapsTheDimmedScreen() async {
+    await show();
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pump();
+  }
+
+  /// The screen behind the sheet got no tap.
+  void thenNothingBehindWasTapped() {
+    expect(_tapsBehind, 0);
+  }
+
+  /// The sheet was asked to close [times] times.
+  void thenItWasClosed(int times) {
+    expect(_dismissals, times);
+  }
 
   /// The player taps the action of the sheet.
   Future<void> whenThePlayerTapsTheAction() async {

@@ -162,6 +162,10 @@
   "@homeNewGame": {
     "description": "Menu item of a game card with a saved game."
   },
+  "homeUnreadableSave": "No pudimos abrir tu partida guardada.",
+  "@homeUnreadableSave": {
+    "description": "Notice on the home screen when a saved game was damaged or too old to read."
+  },
   "homeMoreOptions": "Más opciones de {game}",
   "@homeMoreOptions": {
     "description": "Spoken name of the menu button of a game card.",
@@ -330,6 +334,71 @@
         "type": "String"
       }
     }
+  },
+  "pauseAction": "Pausa",
+  "@pauseAction": {
+    "description": "Button of the top bar of the game screen that pauses the game (NAV-04)."
+  },
+  "pausedTitle": "Partida en pausa",
+  "@pausedTitle": {
+    "description": "Title of the pause sheet."
+  },
+  "pausedBody": "Tómate tu tiempo, aquí te esperamos.",
+  "@pausedBody": {
+    "description": "Body of the pause sheet."
+  },
+  "resumeAction": "Continuar",
+  "@resumeAction": {
+    "description": "Button of the pause sheet that goes on with the game."
+  },
+  "restartLevelAction": "Reiniciar nivel",
+  "@restartLevelAction": {
+    "description": "Button of the pause sheet of a game played by levels (D-215)."
+  },
+  "backToMenuAction": "Volver al menú",
+  "@backToMenuAction": {
+    "description": "Action of the pause sheet that ends the game (D-216)."
+  },
+  "leaveGameTitle": "¿Salir de la partida?",
+  "@leaveGameTitle": {
+    "description": "Title of the confirmation to leave a game that keeps a record."
+  },
+  "leaveGameKeepsRecord": "La partida termina aquí. Tu puntaje ({score}) no supera tu récord ({record}).",
+  "@leaveGameKeepsRecord": {
+    "description": "Confirmation to leave when the score does not beat the record.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "record": {
+        "type": "int"
+      }
+    }
+  },
+  "leaveGameNewRecord": "La partida termina aquí. ¡{score} será tu nuevo récord!",
+  "@leaveGameNewRecord": {
+    "description": "Confirmation to leave when the score beats the record.",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "leaveAction": "Salir",
+  "@leaveAction": {
+    "description": "Button that confirms leaving the game."
+  },
+  "recordNotSaved": "No pudimos guardar tu récord. Si sales de nuevo, se perderá.",
+  "@recordNotSaved": {
+    "description": "Shown when the record cannot be saved while leaving (D-216)."
+  },
+  "pauseAbiLabel": "Abi, la abejita, abrazando una taza",
+  "@pauseAbiLabel": {
+    "description": "What a screen reader says for the mascot on the pause sheet."
+  },
+  "pauseSoundLabel": "Sonido",
+  "@pauseSoundLabel": {
+    "description": "Name under the sound effects switch of the pause sheet (D-215)."
   },
   "failureOffline": "No hay conexión. Revisa tu internet y prueba de nuevo.",
   "@failureOffline": {

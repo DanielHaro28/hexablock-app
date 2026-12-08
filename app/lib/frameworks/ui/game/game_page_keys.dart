@@ -50,6 +50,34 @@ abstract final class GamePageKeys {
   /// The button of the victory sheet that plays the level again (PRG-01).
   static const repeatLevel = ValueKey<String>('game-repeat-level');
 
-  /// The link of the victory sheet back to the home screen (PRG-01).
+  /// Back to the menu: the link of the victory sheet (PRG-01) and the
+  /// action of the pause sheet.
   static const backToMenu = ValueKey<String>('game-back-to-menu');
+
+  /// The pause button of the top bar.
+  static const pause = ValueKey<String>('game-pause');
+
+  /// The sheet of a paused game.
+  static const pauseSheet = ValueKey<String>('game-pause-sheet');
+
+  /// The sound effects switch of the pause sheet.
+  static const pauseSound = ValueKey<String>('game-pause-sound');
+
+  /// The music switch of the pause sheet.
+  static const pauseMusic = ValueKey<String>('game-pause-music');
+
+  /// Continue, on the pause sheet.
+  static const resume = ValueKey<String>('game-resume');
+
+  /// New game or restart level, on the pause sheet.
+  static const restart = ValueKey<String>('game-restart');
+
+  /// The confirmation to leave a game.
+  static const leaveSheet = ValueKey<String>('game-leave-sheet');
+
+  /// Keep playing, on the confirmation.
+  static const stay = ValueKey<String>('game-stay');
+
+  /// Leave, on the confirmation.
+  static const leave = ValueKey<String>('game-leave');
 }

@@ -8,13 +8,16 @@ import '../../theme/hexa_typography.dart';
 import 'hexa_abi.dart';
 import 'sheet_sections.dart';
 
-/// The sheet over a game for its victory (component SheetDialog, PRG-01),
-/// and later its defeat and pause.
+/// The bottom sheet of the design system (SheetDialog) over its scrim: the
+/// victory of a game (PRG-01), its pause and the confirmation to leave it
+/// (NAV-04), and later its defeat.
 ///
-/// Abi in [mascot] on top, then the [title], the [sections] the game gives,
-/// in order, and the [actions], at most two full-width PillButtons and one
-/// quiet link. `surface`, with the top corners of a card, a handle and a
-/// gap of 16 between its parts; it scrolls when the screen is short.
+/// Abi in [mascot] on top, then the [title], the [sections] it is given, in
+/// order (D-227), the [notice] if something went wrong, and the [actions],
+/// at most two full-width PillButtons and one quiet link. `surface`, with
+/// the top corners of a card, a handle and a gap of 16 between its parts;
+/// it scrolls when the screen is short. It covers whatever is behind it,
+/// which neither taps nor screen readers reach meanwhile.
 class HexaSheetDialog extends StatelessWidget {
   /// A sheet titled [title], with [sections] and [actions].
   const HexaSheetDialog({
@@ -23,13 +26,15 @@ class HexaSheetDialog extends StatelessWidget {
     required this.mascotLabel,
     required this.actions,
     this.sections = const [],
+    this.notice,
+    this.onDismiss,
     super.key,
   });
 
-  /// What the sheet says first, such as «¡Nivel superado!».
+  /// What the sheet says first, such as «¡Nivel superado!» or «Pausa».
   final String title;
 
-  /// How Abi looks: celebrating for a victory.
+  /// How Abi looks: celebrating for a victory, with the cup for a pause.
   final AbiPose mascot;
 
   /// What a screen reader says for Abi.
@@ -38,13 +43,20 @@ class HexaSheetDialog extends StatelessWidget {
   /// The body, top to bottom (D-227): the sheet knows none of them.
   final List<SheetSection> sections;
 
+  /// Something that went wrong, announced when it appears, or `null`.
+  final String? notice;
+
   /// The buttons, top to bottom.
   final List<Widget> actions;
+
+  /// What tapping the dimmed screen does, or `null` if it does nothing.
+  final VoidCallback? onDismiss;
 
   @override
   Widget build(BuildContext context) {
     final colors = HexaColors.of(context);
     final corner = Radius.circular(HexaRadii.of(context).card);
+    final scrim = ColoredBox(color: colors.scrim);
     final parts = [
       Center(
         child: HexaAbi(
@@ -55,7 +67,6 @@ class HexaSheetDialog extends StatelessWidget {
       ),
       Semantics(
         header: true,
-        liveRegion: true,
         child: Text(
           title,
           textAlign: TextAlign.center,
@@ -63,39 +74,83 @@ class HexaSheetDialog extends StatelessWidget {
         ),
       ),
       ...sections,
+      if (notice case final notice?)
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            notice,
+            textAlign: TextAlign.center,
+            style: HexaTypography.bodyStrong,
+          ),
+        ),
       ...actions,
     ];
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.only(topLeft: corner, topRight: corner),
-      ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          HexaSpacing.s24,
-          HexaSpacing.s12,
-          HexaSpacing.s24,
-          HexaSpacing.s32,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
+    return BlockSemantics(
+      child: Stack(
+        children: [
+          Positioned.fill(
+            // The scrim takes the taps itself, so without [onDismiss] they
+            // still never reach the game.
+            child: onDismiss == null
+                ? scrim
+                : GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    excludeFromSemantics: true,
+                    onTap: onDismiss,
+                    child: scrim,
+                  ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Semantics(
+              scopesRoute: true,
+              namesRoute: true,
+              explicitChildNodes: true,
+              label: title,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: colors.handle,
-                  borderRadius: BorderRadius.circular(HexaSpacing.s4),
+                  color: colors.surface,
+                  borderRadius: BorderRadius.only(
+                    topLeft: corner,
+                    topRight: corner,
+                  ),
                 ),
-                child: SizedBox.fromSize(size: AppSizes.sheetHandle),
+                child: SafeArea(
+                  top: false,
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      HexaSpacing.s24,
+                      HexaSpacing.s12,
+                      HexaSpacing.s24,
+                      HexaSpacing.s32,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: colors.handle,
+                              shape: const StadiumBorder(),
+                            ),
+                            child: SizedBox.fromSize(
+                              size: AppSizes.sheetHandle,
+                            ),
+                          ),
+                        ),
+                        for (final part in parts) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          part,
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-            for (final part in parts) ...[
-              const SizedBox(height: HexaSpacing.s16),
-              part,
-            ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

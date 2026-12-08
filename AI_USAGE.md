@@ -2022,6 +2022,61 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 pidió los puntos en su reseña, hecha con IA según dice. No se aplicó detener la voz más vieja sin `await`: la librería pone `stop` y `start` en el mismo candado, así que no adelanta el sonido. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
 | Lecciones | (1) Al escribir la regla nueva desde un *script*, un `` quedó como carácter de control y la regla no detectaba nada, con todo en verde: se vio al probarla con un archivo que debía fallar |
 
+### IA-195 · Casos de uso y presentador de la pausa (NAV-04, 1/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y el subagente `architecture-reviewer` |
+| Prompt | Paráfrasis: «/implement-story NAV-04», con este contexto: confirmar antes que la pantalla de partida de Hexa Lines y `GameCubit` estén en `main`; comparar las pantallas de pausa, salida e inicio (PNG y prototipo) con el sistema de diseño y avisar de las diferencias; usar `PauseGameUseCase` y `ResumeGameUseCase`, el observador de segundo plano, Continuar y Nueva partida en Inicio, y salir de Lines o Merge guardando el récord. Después: «Sí, apruebo todo» al plan |
+| Resultado | Issue app `#27`, parte 1 de 4: `PauseGameUseCase`, `ResumeGameUseCase` y `LeaveGameUseCase`; pausar, reanudar, reiniciar y salir en `GameCubit`; pruebas con las Testing API; D-214 a D-218, ARQ-03 §3, `clases-aplicacion.puml` y la trazabilidad. La lista de subtareas quedó en el Issue |
+| Modificaciones del equipo | @dicpc aprobó el plan en 4 PR apilados y las cinco recomendaciones (D-214, D-215, D-217, D-218 y la parte de las variantes por niveles de D-216), y eligió qué hacer cuando el récord no se puede guardar al salir (avisar, y salir al segundo toque). La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | La primera versión de `leave()` borraba la partida pero no soltaba la sesión: una pausa posterior la volvía a guardar. Las pruebas de la IA no lo cubrían; lo encontró `architecture-reviewer` y se corrigió con una prueba que primero falló |
+
+### IA-197 · Códecs y partida guardada en Drift (NAV-04, 2/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal: «Sí, sigue con la 2», sobre el plan en 4 PR de «/implement-story NAV-04» aprobado antes (IA-195). Después, la respuesta a dónde registrar cómo se escribe una celda: «En TopologyEntry» |
+| Resultado | Issue app `#27`, parte 2 de 4: el puerto `IGameStateCodec`; los códecs de Lines, Merge y Sort; `SavedGameStore` (la cola única) y `DriftSavedGameRepository`, que reemplazan al repositorio en memoria; `CellOf` en `TopologyEntry`; pruebas de ida y vuelta y de contrato con una base que falla; D-219, ARQ-02, ARQ-03, ARQ-04, EXTENSIBILITY, ESTRATEGIA-PRUEBAS, los diagramas y la trazabilidad |
+| Modificaciones del equipo | @dicpc eligió registrar la inversa de `coordOf` en `TopologyEntry` (D-219) entre tres opciones, para no cambiar el motor. La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | La cola partía de un `Future` creado al armar la app, y las pruebas de pantalla se colgaban porque corría en otra zona; se vio al correr toda la suite. Las pruebas de los códecs no seguían D-176 y descartar una partida dañada podía borrar una recién guardada: lo encontraron los dos revisores |
+
+### IA-199 · Hoja de pausa, salida de la partida y pausa automática (NAV-04, 3/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y el subagente `architecture-reviewer` |
+| Prompt | Literal: «Sí, sigue con la 3», sobre el plan en 4 PR de «/implement-story NAV-04» aprobado antes (IA-195). Después, la respuesta sobre Atrás en la pantalla de victoria: «Sí, opción A» |
+| Resultado | Issue app `#27`, parte 3 de 4: `HexaSheetDialog`, `PauseOnBackground`, la hoja de pausa y la confirmación de salida en la pantalla de partida, el botón de pausa y el botón Atrás; ajustes en `GameCubit`; textos en es y en; pruebas de pantalla y del cubit con `GamePauseDriver`; D-220, ARQ-03, ESTRATEGIA-PRUEBAS y la trazabilidad |
+| Modificaciones del equipo | @dicpc eligió dejar que Atrás en la victoria conserve la partida guardada (D-220) entre tres opciones. Falta revisar el texto que la IA escribió para el récord que no se pudo guardar, que no está en el diseño, y las pruebas escritas por la IA: ⚠️ completar |
+| Lecciones | Las primeras pruebas de pantalla se escribieron antes del código, pero no se corrieron para verlas fallar. La IA dejó que continuar, reiniciar o salir se cruzaran mientras otra acción seguía en curso, y una prueba de reinicio que pasaba aunque el tablero no cambiara: lo encontró `architecture-reviewer` |
+
+### IA-200 · Continuar y Nueva partida desde Inicio (NAV-04, 4/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal: «Sí, sigue con la 4», sobre el plan en 4 PR de «/implement-story NAV-04» aprobado antes (IA-195). Después, las respuestas sobre dónde guardar el récord de la partida reemplazada («En GameCubit») y qué hacer con una partida dañada («Volver a Inicio»), y sobre el récord tras una victoria: «Sí, dejarlo así» |
+| Resultado | Issue app `#27`, parte 4 de 4: `ISavedGameIndex` y `HasSavedGameUseCase`; «Continuar» y «Nueva partida» en las tarjetas de Inicio; el récord de la partida reemplazada; la vuelta a Inicio con aviso; textos en es y en; pruebas del caso de uso, del almacenamiento, de los cubits y de la pantalla; D-221, D-222, ARQ-03, el diagrama de aplicación y la trazabilidad |
+| Modificaciones del equipo | @dicpc eligió guardar el récord en `GameCubit` (D-221) y volver a Inicio con aviso (D-222), y confirmó que el récord de una victoria reemplazada no incluya la jugada ganadora (D-220). La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | Tocar una tarjeta antes de que Inicio terminara de leer borraba la partida guardada, y cerrar su menú tocándola la abría: lo primero lo encontró `architecture-reviewer`, y las pruebas confirmaron ambos. La IA había dicho al proponer D-220 que el récord de la victoria se guardaría, y no era del todo así; lo corrigió al ver la revisión |
+
+### IA-209 · Integrar `main` en la pila de NAV-04, atender las revisiones y sumar Sonido y Música a la pausa — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 07-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: «Ya se puede hacer merge?»; «Sí, hazlo» (resolver los conflictos y atender las revisiones, incluida la regla en `.claude/`); «Sí, agrégalos» (los interruptores de la hoja de pausa); «Sí, créalo» (el Issue de los fallos conocidos); `/ai-usage` |
+| Resultado | Issue app `#27`. *Merge* de `main` (sin *rebase*, D-137) en las cuatro ramas apiladas, con los conflictos resueltos dejando los dos lados; la pantalla de partida conserva los sonidos de NAV-02 junto a la pausa. De las revisiones: quién eligió cada decisión de D-214 a D-222, la regla de la capa 2 en `.claude/`, el aviso de partida dañada después de leer las tarjetas, una prueba de salir con un guardado en espera y comentarios. **Nuevo (parte 3):** `PauseSoundSwitches` en la hoja de pausa, el icono `music-off` del prototipo, el texto «Sonido» y siete pruebas de pantalla; D-215, DIS-27 y la trazabilidad. Issue app `#263` con tres fallos conocidos |
+| Modificaciones del equipo | @dicpc pidió resolver los conflictos y atender las revisiones, autorizó el cambio en `.claude/`, pidió sumar los dos interruptores y crear el Issue. @DanielHaro28 pidió los puntos en sus reseñas, hechas con IA según dicen. La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | (1) D-215 dejaba los interruptores fuera «hasta que NAV-02 esté en `main`»: una decisión con condición hay que volver a mirarla al integrar. (2) No todo lo que pide una reseña aplica: la carrera señalada en la pantalla de partida no puede ocurrir, porque la pantalla se suscribe en la misma construcción que crea el *cubit*, y no se cambió. Cambiar solo Inicio al perfil activo habría perdido las partidas guardadas como invitado |
+
 ### IA-208 · PRG-01: la hoja de victoria con las secciones de cada variante y «Siguiente nivel» (#54) — solo app
 
 | Campo | Contenido |
@@ -2167,6 +2222,15 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Dos eventos iguales de una cascada hacían sonar el segundo antes de su cuadro, que quedaba mudo (IA-192) | El revisor `architecture-reviewer` | Cada cuadro avisa una sola vez; prueba con dos eventos iguales, comprobada quitando el arreglo |
 | El adaptador de audio guardaba también un fallo, así que un error al configurar o cargar dejaba sin sonido hasta reiniciar (IA-192) | El revisor `architecture-reviewer` | Un fallo no se guarda y la siguiente llamada reintenta |
 | `MoveAnimation` reportaba los eventos con los que se construía, así que una pantalla reconstruida habría repetido el sonido de la última jugada (IA-192) | La reseña de #247 | No reporta al construirse; prueba comprobada antes del arreglo (IA-207) |
+| La IA dejó en `GameCubit.leave()` la sesión viva después de borrar la partida, así que una pausa al pasar a segundo plano la volvía a guardar; además se perdía una pausa pedida mientras la partida arrancaba y un guardado lento podía borrar de la pantalla el aviso del récord (IA-195) | `architecture-reviewer` antes del PR | `leave()` suelta y cierra la sesión, la pausa pedida se aplica al mostrarse la partida y una pausa ya mostrada no se vuelve a emitir; con pruebas en `game_cubit_test` |
+| La IA creó la cola de las partidas guardadas a partir de un `Future` completado en el constructor: 36 pruebas de pantalla quedaban colgadas, porque las escrituras corrían en la zona de quien armó la app (IA-197) | Toda la suite de la app, que no terminaba | La cola no crea ningún `Future` hasta la primera escritura |
+| La IA descartaba una partida ilegible borrando su clave aunque entretanto se hubiera pedido guardar otra, que se perdía (IA-197) | `architecture-reviewer` y `security-reviewer` antes del PR | Solo se borra si la clave no tuvo otra operación desde que se empezó a leer, con una prueba que primero falló |
+| La IA dejó que continuar o reiniciar actuaran mientras la partida se estaba cerrando, y que una pausa al pasar a segundo plano durante un reinicio se perdiera (IA-199) | `architecture-reviewer` antes del PR | El cubit ignora esas acciones mientras sale o reinicia y aplica la pausa a la partida nueva, con pruebas (tres fallaban antes; la de salir durante un reinicio ya pasaba por casualidad) |
+| La IA escribió una prueba de reinicio que no hacía ninguna jugada antes, así que pasaba aunque reiniciar no cambiara nada (IA-199) | `architecture-reviewer` antes del PR | La prueba desliza el tablero antes de reiniciar y comprueba que vuelve a quedar como al principio |
+| La IA dejó que una tarjeta de Inicio respondiera antes de saber si había partida guardada: un toque empezaba una nueva y la borraba (IA-200) | `architecture-reviewer` antes del PR | La tarjeta no abre nada mientras carga, con una prueba que primero falló |
+| La IA usó el menú de la tarjeta sin consumir el toque que lo cierra, así que tocar la tarjeta para cerrarlo abría la partida (IA-200) | `architecture-reviewer` antes del PR | `HexaMenu` consume ese toque, con una prueba que primero falló |
+| La IA recomendó dejar Atrás en la victoria diciendo que «Nueva partida» guardaría ese récord, sin notar que la partida guardada es la del turno anterior (IA-199, IA-200) | La revisión de la parte 4 | Se le explicó a la persona, que mantuvo la opción, y D-220 lo dice |
+| El aviso de partida dañada se mostraba un instante junto a una tarjeta que todavía ofrecía «Continuar» (IA-200) | La reseña del PR de la parte 4 | El aviso aparece después de volver a leer las tarjetas (IA-209) |
 | «Siguiente nivel» con `pushReplacement` dejaba la selección de niveles sin recargar al volver del nivel nuevo (PRG-01) | `architecture-reviewer` antes del PR; las pruebas abrían la partida sin pasar por la selección | `AppNavigator.replace` pasa la espera a la ruta nueva (`Route.popped`) y `push` espera la cadena; prueba que abre el nivel desde la selección (IA-208) |
 
 ### 4.3 Reflexión del equipo

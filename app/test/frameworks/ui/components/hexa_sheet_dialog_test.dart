@@ -98,4 +98,36 @@ void main() {
       sheet.thenTheActionRan(1);
     });
   });
+
+  group('D-229', () {
+    testWidgets('should_keep_taps_off_the_game_when_it_does_not_close', (
+      tester,
+    ) async {
+      // Arrange
+      final sheet = SheetDialogDriver(tester);
+
+      // Act
+      await sheet.whenThePlayerTapsTheDimmedScreen();
+
+      // Assert: as the victory, which waits for an action
+      sheet
+        ..thenNothingBehindWasTapped()
+        ..thenItWasClosed(0);
+    });
+
+    testWidgets('should_close_when_the_dimmed_screen_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final sheet = SheetDialogDriver(tester).givenItClosesFromOutside();
+
+      // Act
+      await sheet.whenThePlayerTapsTheDimmedScreen();
+
+      // Assert: as the pause (D-217)
+      sheet
+        ..thenItWasClosed(1)
+        ..thenNothingBehindWasTapped();
+    });
+  });
 }

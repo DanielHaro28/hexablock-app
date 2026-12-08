@@ -8,6 +8,7 @@ import '../../../adapters/presentation/game/game_screen_state.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
+import '../../lifecycle/pause_on_background.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
@@ -25,9 +26,11 @@ import '../components/hexa_quiet_link.dart';
 import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_sheet_dialog.dart';
 import '../components/sheet_sections.dart';
+import '../navigation/app_route.dart';
 import 'game_exits.dart';
 import 'game_page_keys.dart';
 import 'move_animation.dart';
+import 'pause_overlay.dart';
 
 /// Builds the variant's own part of a slot from the state of its game.
 typedef SlotBuilder<TState> = Widget Function(
@@ -93,8 +96,13 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// design); with no record saved yet, it reads 0. A variant that counts its
 /// moves ([movesOf]) shows them before the score (DIS-09, D-194).
 ///
-/// It reads the [GameCubit] above it. Pause and "how to play" (NAV-04,
-/// NAV-05) come with their stories.
+/// While the game goes on, the top bar has the pause button; a paused game
+/// shows the sheets of [PauseOverlay] over the screen. The game pauses itself
+/// when the app goes to the background (RN-COM-32), and the Back button
+/// pauses it, or continues it if it is paused (D-217).
+///
+/// It reads the [GameCubit] above it. "How to play" (NAV-05) comes with its
+/// story.
 final class GamePage<
   C extends Coord,
   TCell extends Object,
@@ -196,167 +204,246 @@ final class GamePage<
 
   @override
   Widget build(BuildContext context) {
+    final cubit = context.read<GameCubit<C, TCell, TMove, TState>>();
+    return PauseOnBackground(
+      onBackground: cubit.pause,
+      child:
+          BlocConsumer<
+            GameCubit<C, TCell, TMove, TState>,
+            GameScreenState<C, TMove, TState>
+          >(listener: _leaveIfNothingToContinue, builder: _screen),
+    );
+  }
+
+  /// A saved game that cannot be opened sends the player back, so the
+  /// screen that offered it says so (D-222).
+  void _leaveIfNothingToContinue(
+    BuildContext context,
+    GameScreenState<C, TMove, TState> screen,
+  ) {
+    if (screen case GameNotStarted(failure: _noSavedGame)) {
+      final navigator = Navigator.of(context);
+      // Only this screen: the player may already be leaving it.
+      final isCurrent = ModalRoute.of(context)?.isCurrent ?? false;
+      if (isCurrent && navigator.canPop()) {
+        navigator.pop(RouteResult.savedGameUnreadable);
+      }
+    }
+  }
+
+  /// The game, and over it the sheets while it is paused.
+  Widget _screen(
+    BuildContext context,
+    GameScreenState<C, TMove, TState> screen,
+  ) {
+    final cubit = context.read<GameCubit<C, TCell, TMove, TState>>();
+    final phase = switch (screen) {
+      GameReady(:final phase) => phase,
+      _ => null,
+    };
+    return PopScope(
+      // Back pauses a game in progress, or continues a paused one (D-217).
+      canPop: phase is! PlayingPhase && phase is! PausedPhase,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        if (phase is PausedPhase) {
+          cubit.resume();
+        } else {
+          cubit.pause();
+        }
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          _game(context, screen),
+          if (screen case GameReady(
+            :final state,
+            :final record,
+            phase: PausedPhase(),
+          ))
+            PauseOverlay(
+              restartText: state is ILevelBased
+                  ? AppLocalizations.of(context).restartLevelAction
+                  : AppLocalizations.of(context).newGameAction,
+              leaveScores: cubit.keepsRecord
+                  ? (score: state.score, record: record ?? 0)
+                  : null,
+              onResume: cubit.resume,
+              onRestart: cubit.restart,
+              onLeave: () => _leave(context, cubit),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// Ends the game (D-216) and goes back to the menu, the app's first
+  /// screen.
+  Future<bool> _leave(
+    BuildContext context,
+    GameCubit<C, TCell, TMove, TState> cubit,
+  ) async {
+    final navigator = Navigator.of(context);
+    final left = await cubit.leave();
+    if (left && navigator.mounted) {
+      navigator.popUntil((route) => route.isFirst);
+    }
+    return left;
+  }
+
+  Widget _game(BuildContext context, GameScreenState<C, TMove, TState> screen) {
     final texts = AppLocalizations.of(context);
     return ColoredBox(
       color: HexaColors.of(context).bg,
       child: SafeArea(
-        child:
-            BlocBuilder<
-              GameCubit<C, TCell, TMove, TState>,
-              GameScreenState<C, TMove, TState>
-            >(
-              builder: (context, screen) => switch (screen) {
-                GameLoading() => Padding(
-                  padding: _pagePadding,
-                  child: _Message(texts.gameLoading),
-                ),
-                GameNotStarted(failure: _levelNotFound) => const Padding(
-                  padding: _pagePadding,
-                  child: _LevelNotAvailable(key: GamePageKeys.notStarted),
-                ),
-                GameNotStarted() => Padding(
-                  padding: _pagePadding,
-                  child: _Message(
-                    texts.gameNotStarted,
-                    key: GamePageKeys.notStarted,
-                  ),
-                ),
-                GameReady(
-                  :final state,
-                  :final phase,
-                  :final preview,
-                  :final record,
-                  :final canUndo,
-                  :final events,
-                ) =>
-                  MoveAnimation<C, TCell>(
-                    events: events,
-                    frames: framesOf?.call(state, events) ?? const [],
-                    board: state.board,
-                    onShown: (events) => _play(context, events),
-                    builder: (context, board, {required playing}) => Stack(
-                      fit: StackFit.expand,
+        child: switch (screen) {
+          GameLoading() => Padding(
+            padding: _pagePadding,
+            child: _Message(texts.gameLoading),
+          ),
+          GameNotStarted(failure: _levelNotFound) => const Padding(
+            padding: _pagePadding,
+            child: _LevelNotAvailable(key: GamePageKeys.notStarted),
+          ),
+          GameNotStarted() => Padding(
+            padding: _pagePadding,
+            child: _Message(texts.gameNotStarted, key: GamePageKeys.notStarted),
+          ),
+          GameReady(
+            :final state,
+            :final phase,
+            :final preview,
+            :final record,
+            :final canUndo,
+            :final events,
+          ) =>
+            MoveAnimation<C, TCell>(
+              events: events,
+              frames: framesOf?.call(state, events) ?? const [],
+              board: state.board,
+              onShown: (events) => _play(context, events),
+              builder: (context, board, {required playing}) => Stack(
+                fit: StackFit.expand,
+                children: [
+                  Padding(
+                    padding: _pagePadding,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
-                          padding: _pagePadding,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _TopBar(title: titleOf(texts), accent: accent),
-                              const SizedBox(height: HexaSpacing.s16),
-                              _Markers(
-                                moves: movesOf?.call(state),
-                                score: state.score,
-                                record: showsRecord ? record ?? 0 : null,
-                              ),
-                              if (statusOf case final statusOf?) ...[
-                                const SizedBox(height: HexaSpacing.s12),
-                                statusOf(context, state),
-                              ],
-                              const SizedBox(height: HexaSpacing.s16),
-                              Expanded(
-                                child: Semantics(
-                                  label: texts.boardLabel,
-                                  child: _Panel(
-                                    bordered: true,
-                                    child: BoardView<C, TCell>(
-                                      key: GamePageKeys.board,
-                                      board: board,
-                                      layout: layout,
-                                      painter: cellPainter,
-                                      onCellTap: playing || !phase.acceptsMoves
-                                          ? null
-                                          : onCellTap,
-                                      preview: switch ((preview, previewOf)) {
-                                        (final preview?, final previewOf?) =>
-                                          previewOf(state, preview),
-                                        _ => null,
-                                      },
-                                      decorate: switch (boardDecoratorOf) {
-                                        null => null,
-                                        final decorate =>
-                                          (geometry, board) => decorate(
-                                            context,
-                                            state,
-                                            geometry,
-                                            board,
-                                          ),
-                                      },
+                        _TopBar(
+                          title: titleOf(texts),
+                          accent: accent,
+                          // Only a game in progress can be paused; once
+                          // paused, the button stays, behind the sheet.
+                          onPause: phase is PlayingPhase || phase is PausedPhase
+                              ? context
+                                    .read<GameCubit<C, TCell, TMove, TState>>()
+                                    .pause
+                              : null,
+                        ),
+                        const SizedBox(height: HexaSpacing.s16),
+                        _Markers(
+                          moves: movesOf?.call(state),
+                          score: state.score,
+                          record: showsRecord ? record ?? 0 : null,
+                        ),
+                        if (statusOf case final statusOf?) ...[
+                          const SizedBox(height: HexaSpacing.s12),
+                          statusOf(context, state),
+                        ],
+                        const SizedBox(height: HexaSpacing.s16),
+                        Expanded(
+                          child: Semantics(
+                            label: texts.boardLabel,
+                            child: _Panel(
+                              bordered: true,
+                              child: BoardView<C, TCell>(
+                                key: GamePageKeys.board,
+                                board: board,
+                                layout: layout,
+                                painter: cellPainter,
+                                onCellTap: playing || !phase.acceptsMoves
+                                    ? null
+                                    : onCellTap,
+                                preview: switch ((preview, previewOf)) {
+                                  (final preview?, final previewOf?) =>
+                                    previewOf(state, preview),
+                                  _ => null,
+                                },
+                                decorate: switch (boardDecoratorOf) {
+                                  null => null,
+                                  final decorate =>
+                                    (geometry, board) => decorate(
+                                      context,
+                                      state,
+                                      geometry,
+                                      board,
                                     ),
-                                  ),
-                                ),
+                                },
                               ),
-                              if (_endNotice(
-                                    texts,
-                                    state,
-                                    phase,
-                                    playing: playing,
-                                  )
-                                  case final notice?) ...[
-                                const SizedBox(height: HexaSpacing.s16),
-                                notice,
-                              ] else if (trayOf case final trayOf?
-                                  when !_won(phase, playing: playing)) ...[
-                                const SizedBox(height: HexaSpacing.s16),
-                                Semantics(
-                                  label: texts.trayLabel,
-                                  child: _Panel(child: trayOf(context, state)),
-                                ),
-                              ],
-                              // The victory notice offers the choice first; undo
-                              // comes back when the player keeps playing
-                              // (RN-HM-83).
-                              if (canUndo != null &&
-                                  (playing || phase is! VictoryPhase)) ...[
-                                const SizedBox(height: HexaSpacing.s16),
-                                // Merge undoes one turn and then disables it;
-                                // a variant that cannot undo shows no button
-                                // (RoundIconButton, D-33).
-                                Center(
-                                  child: HexaRoundIconButton(
-                                    icon: HexaIconName.undo,
-                                    label: texts.undoAction,
-                                    onPressed: canUndo
-                                        ? context
-                                              .read<
-                                                GameCubit<
-                                                  C,
-                                                  TCell,
-                                                  TMove,
-                                                  TState
-                                                >
-                                              >()
-                                              .undo
-                                        : null,
-                                    key: GamePageKeys.undo,
-                                  ),
-                                ),
-                              ],
-                              if (actionsOf case final actionsOf?) ...[
-                                const SizedBox(height: HexaSpacing.s16),
-                                actionsOf(context, state),
-                              ],
-                            ],
+                            ),
                           ),
                         ),
-                        // The sheet covers the whole screen, the padding
-                        // of the page included, as a modal sheet does
-                        // (D-149). It lies inside the stack, so all of it
-                        // takes taps.
-                        if (_victorySheet(
-                              texts,
-                              state,
-                              phase,
-                              record: record,
-                              playing: playing,
-                            )
-                            case final sheet?)
-                          Positioned.fill(child: sheet),
+                        if (_endNotice(texts, state, phase, playing: playing)
+                            case final notice?) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          notice,
+                        ] else if (trayOf case final trayOf?
+                            when !_won(phase, playing: playing)) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          Semantics(
+                            label: texts.trayLabel,
+                            child: _Panel(child: trayOf(context, state)),
+                          ),
+                        ],
+                        // The victory notice offers the choice first; undo
+                        // comes back when the player keeps playing
+                        // (RN-HM-83).
+                        if (canUndo != null &&
+                            (playing || phase is! VictoryPhase)) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          // Merge undoes one turn and then disables it;
+                          // a variant that cannot undo shows no button
+                          // (RoundIconButton, D-33).
+                          Center(
+                            child: HexaRoundIconButton(
+                              icon: HexaIconName.undo,
+                              label: texts.undoAction,
+                              onPressed: canUndo
+                                  ? context
+                                        .read<
+                                          GameCubit<C, TCell, TMove, TState>
+                                        >()
+                                        .undo
+                                  : null,
+                              key: GamePageKeys.undo,
+                            ),
+                          ),
+                        ],
+                        if (actionsOf case final actionsOf?) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          actionsOf(context, state),
+                        ],
                       ],
                     ),
                   ),
-              },
+                  // The sheet covers the game, the padding of the page
+                  // included, inside the safe area, and waits for the
+                  // last move to be shown (D-194). It lies inside the
+                  // stack, so all of it takes taps.
+                  if (_victorySheet(
+                        texts,
+                        state,
+                        phase,
+                        record: record,
+                        playing: playing,
+                      )
+                      case final sheet?)
+                    Positioned.fill(child: sheet),
+                ],
+              ),
             ),
+        },
       ),
     );
   }
@@ -416,25 +503,70 @@ final class GamePage<
 
 /// The failure of a level that is no longer there (D-167).
 const _levelNotFound = RuleFailure(StartGameUseCase.levelNotFound);
+const _noSavedGame = RuleFailure(StartGameUseCase.noSavedGame);
 
+/// The game's name with its color, and the pause button on the left.
 final class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title, required this.accent});
+  const _TopBar({
+    required this.title,
+    required this.accent,
+    required this.onPause,
+  });
 
   final String title;
   final Color accent;
 
+  /// Pauses the game, or `null` if it cannot be paused: there is no button
+  /// then, and the title stays where it was.
+  final VoidCallback? onPause;
+
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      DecoratedBox(
-        decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
-        child: const SizedBox.square(dimension: AppSizes.accentDot),
-      ),
-      const SizedBox(width: HexaSpacing.s8),
-      Text(title, style: HexaTypography.subtitle),
-    ],
-  );
+  Widget build(BuildContext context) {
+    const side = SizedBox.square(dimension: HexaSizes.touch);
+    return Row(
+      children: [
+        if (onPause case final onPause?)
+          HexaRoundIconButton(
+            key: GamePageKeys.pause,
+            icon: HexaIconName.pause,
+            label: AppLocalizations.of(context).pauseAction,
+            onPressed: onPause,
+            size: HexaRoundIconButton.compactSize,
+          )
+        else
+          side,
+        const SizedBox(width: HexaSpacing.s8),
+        Expanded(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                ),
+                child: const SizedBox.square(dimension: AppSizes.accentDot),
+              ),
+              const SizedBox(width: HexaSpacing.s8),
+              Flexible(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: HexaTypography.subtitle,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        // As wide as the button, so the title stays centred.
+        const SizedBox(width: HexaSpacing.s8),
+        side,
+      ],
+    );
+  }
 }
 
 /// The score, with the [moves] before it and the [record] after it when
@@ -614,64 +746,55 @@ final class _VictorySheet<
     // Without a way forward, a new game is the main action (D-180).
     final offersWayForward =
         canContinue || toNextLevel != null || toLevels != null;
-    // The game behind the scrim takes no taps and is not read either: a
-    // screen reader stays on the sheet, as with a modal one.
-    return BlockSemantics(
-      child: ColoredBox(
-        color: HexaColors.of(context).scrim,
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: HexaSheetDialog(
-            key: GamePageKeys.victory,
-            title: title,
-            mascot: AbiPose.celebrate,
-            mascotLabel: texts.victoryAbiLabel,
-            sections: sections,
-            actions: [
-              if (canContinue)
-                HexaPillButton(
-                  text: texts.keepPlayingAction,
-                  onPressed: cubit.continuePlaying,
-                  key: GamePageKeys.keepPlaying,
-                )
-              else if (toNextLevel != null)
-                HexaPillButton(
-                  text: texts.nextLevelAction,
-                  onPressed: toNextLevel,
-                  key: GamePageKeys.nextLevel,
-                )
-              else if (toLevels != null)
-                HexaPillButton(
-                  text: texts.allLevelsAction,
-                  onPressed: toLevels,
-                  key: GamePageKeys.allLevels,
-                ),
-              if (toRetryLevel != null)
-                HexaPillButton(
-                  text: texts.repeatLevelAction,
-                  variant: HexaPillVariant.secondary,
-                  onPressed: toRetryLevel,
-                  key: GamePageKeys.repeatLevel,
-                )
-              else if (cubit.offersNewGame)
-                HexaPillButton(
-                  text: texts.newGameAction,
-                  variant: offersWayForward
-                      ? HexaPillVariant.secondary
-                      : HexaPillVariant.primary,
-                  onPressed: cubit.newGame,
-                  key: GamePageKeys.newGame,
-                ),
-              if (toMenu != null)
-                HexaQuietLink(
-                  text: texts.backToMenuAction,
-                  onTap: toMenu,
-                  key: GamePageKeys.backToMenu,
-                ),
-            ],
+    // The scrim of the sheet keeps the game from taps and screen readers.
+    return HexaSheetDialog(
+      key: GamePageKeys.victory,
+      title: title,
+      mascot: AbiPose.celebrate,
+      mascotLabel: texts.victoryAbiLabel,
+      sections: sections,
+      actions: [
+        if (canContinue)
+          HexaPillButton(
+            text: texts.keepPlayingAction,
+            onPressed: cubit.continuePlaying,
+            key: GamePageKeys.keepPlaying,
+          )
+        else if (toNextLevel != null)
+          HexaPillButton(
+            text: texts.nextLevelAction,
+            onPressed: toNextLevel,
+            key: GamePageKeys.nextLevel,
+          )
+        else if (toLevels != null)
+          HexaPillButton(
+            text: texts.allLevelsAction,
+            onPressed: toLevels,
+            key: GamePageKeys.allLevels,
           ),
-        ),
-      ),
+        if (toRetryLevel != null)
+          HexaPillButton(
+            text: texts.repeatLevelAction,
+            variant: HexaPillVariant.secondary,
+            onPressed: toRetryLevel,
+            key: GamePageKeys.repeatLevel,
+          )
+        else if (cubit.offersNewGame)
+          HexaPillButton(
+            text: texts.newGameAction,
+            variant: offersWayForward
+                ? HexaPillVariant.secondary
+                : HexaPillVariant.primary,
+            onPressed: cubit.newGame,
+            key: GamePageKeys.newGame,
+          ),
+        if (toMenu != null)
+          HexaQuietLink(
+            text: texts.backToMenuAction,
+            onTap: toMenu,
+            key: GamePageKeys.backToMenu,
+          ),
+      ],
     );
   }
 }

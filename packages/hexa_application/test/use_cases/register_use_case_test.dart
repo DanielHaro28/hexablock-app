@@ -199,4 +199,54 @@ void main() {
       },
     );
   });
+
+  group('D-236', () {
+    test('should_keep_no_session_when_the_profile_cannot_be_activated_after_another_account', () async {
+      // Arrange: another account is signed in and the database fails, so
+      // no profile is ever active with the session of another account
+      final account = AccountTestApi()
+          .givenAnotherAccountIsSignedIn()
+          .givenTheApiCreatesTheAccount()
+          .givenTheProfileCannotBeActivated();
+
+      // Act
+      await account.whenThePlayerRegisters();
+
+      // Assert
+      account.thenNoSessionIsKept();
+    });
+
+    test(
+      'should_keep_the_session_of_the_other_account_when_the_api_refuses',
+      () async {
+        // Arrange: the gateway goes first, so a refusal changes nothing
+        final account = AccountTestApi()
+            .givenAnotherAccountIsSignedIn()
+            .givenTheApiRefuses(
+              const ValidationException({'/email': 'email-taken'}),
+            );
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        account.thenTheSessionKeptIs(
+          SessionMother.of(accessToken: AccountTestApi.previousToken),
+        );
+      },
+    );
+
+    test('should_keep_the_new_session_when_the_player_registers_over_another_account', () async {
+      // Arrange
+      final account = AccountTestApi()
+          .givenAnotherAccountIsSignedIn()
+          .givenTheApiCreatesTheAccount();
+
+      // Act
+      await account.whenThePlayerRegisters();
+
+      // Assert
+      account.thenTheSessionKeptIs(SessionMother.of());
+    });
+  });
 }

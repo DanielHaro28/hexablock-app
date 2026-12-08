@@ -17,9 +17,13 @@ import '../profile.dart';
 /// the API refuses comes out of the gateway as an exception, for
 /// `ExceptionAspect` (D-161).
 ///
-/// The profile is activated before the session is kept: if keeping the
-/// session fails, the account is active without one, and the app asks to
-/// sign in before it syncs (D-174), as when a session expires.
+/// The order is the one of `LogoutUseCase` (D-236): the gateway first, so
+/// a refusal changes nothing; then the session of any account signed in
+/// before is forgotten, so no profile is ever active with another
+/// account's session (SEC-MOB-01); then the profile is activated and its
+/// session kept. If activating or keeping fails, the device is left without
+/// a session, and the app asks to sign in before it syncs (D-174), as when
+/// a session expires.
 final class RegisterUseCase implements ICommandService<NewAccount, Profile> {
   /// Creates accounts with [_auth], keeping their session in [_sessions]
   /// and their profile in [_profiles], created at the time of [_clock].
@@ -42,6 +46,7 @@ final class RegisterUseCase implements ICommandService<NewAccount, Profile> {
       displayName: signedIn.displayName,
       createdAt: _clock.now(),
     );
+    await _sessions.clear();
     await _profiles.activate(profile);
     await _sessions.write(signedIn.session);
     return Right(profile);

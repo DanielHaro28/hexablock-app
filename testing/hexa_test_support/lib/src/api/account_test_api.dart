@@ -61,6 +61,23 @@ final class AccountTestApi {
     return this;
   }
 
+  /// Another account, `user-2`, is signed in on the device: its profile is
+  /// the active one and its session, [previousToken], is kept (D-236).
+  AccountTestApi givenAnotherAccountIsSignedIn() {
+    _profiles.keep(ProfileMother.account(id: 'user-2', displayName: 'Beto'));
+    _sessions.session = SessionMother.of(accessToken: previousToken);
+    return this;
+  }
+
+  /// The token of the account of [givenAnotherAccountIsSignedIn].
+  static const previousToken = 'test-previous-token';
+
+  /// The device cannot change the active profile: the database fails.
+  AccountTestApi givenTheProfileCannotBeActivated() {
+    _profiles.activateFailure = const PersistenceException();
+    return this;
+  }
+
   /// The device cannot change the session: the secure storage fails.
   AccountTestApi givenTheSessionCannotChange() {
     _sessions.failure = const PersistenceException();

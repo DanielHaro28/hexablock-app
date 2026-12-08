@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show HttpException;
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -20,16 +21,20 @@ import '../../adapters/gateways/api_client.dart';
 /// lists (ARQ-03 §2, D-204); the text of a Problem Details is never read,
 /// only its `code` and `errors` (D-51).
 ///
-/// It sends no credentials yet: the login (API-01, API-02) adds them here,
-/// so the gateways stay as they are.
+/// It sends the token of the account session in [ISessionStore], if there
+/// is one, as a bearer token (SEC-MOB-01), and forgets that session when
+/// the API rejects it with a 401 (SEC-MOB-04). It does not check whether
+/// the session expired: `SessionAspect` does that on the device (D-174).
 final class DioApiClient implements ApiClient {
   /// A client of the API at [baseUrl], an absolute `https` URL without user,
-  /// path, query nor fragment (or this throws an [ArgumentError]). [adapter]
-  /// replaces the network of the device and [deadline] the longest a whole
-  /// request may take ([maxDuration]), for the tests.
+  /// path, query nor fragment (or this throws an [ArgumentError]), that
+  /// sends the session of `sessions`, if any. [adapter] replaces the
+  /// network of the device and [deadline] the longest a whole request may
+  /// take ([maxDuration]), for the tests.
   DioApiClient(
     String baseUrl, {
     HttpClientAdapter? adapter,
+    ISessionStore? this._sessions,
     this.deadline = maxDuration,
   }) : _dio = Dio(
          BaseOptions(
@@ -71,6 +76,10 @@ final class DioApiClient implements ApiClient {
   static const maxRetryAfter = Duration(days: 1);
 
   final Dio _dio;
+  final ISessionStore? _sessions;
+
+  /// The header that carries the token of the session (RFC 6750).
+  static const authorization = 'authorization';
 
   // The limits of `code`, `errors` and `pointer` in
   // `docs/contracts/schemas/problem.schema.json` (D-51).
@@ -85,13 +94,47 @@ final class DioApiClient implements ApiClient {
   Future<Object?> getJson(
     String path, {
     Map<String, String> query = const {},
-  }) async {
+  }) => _request(
+    path,
+    (cancel, headers) => _dio.get<ResponseBody>(
+      path,
+      queryParameters: query,
+      cancelToken: cancel,
+      options: Options(headers: headers),
+    ),
+  );
+
+  @override
+  Future<Object?> postJson(String path, Map<String, Object?> body) => _request(
+    path,
+    (cancel, headers) => _dio.post<ResponseBody>(
+      path,
+      data: body,
+      cancelToken: cancel,
+      options: Options(headers: headers, contentType: Headers.jsonContentType),
+    ),
+  );
+
+  @override
+  Future<Object?> putJson(String path, Map<String, Object?> body) => _request(
+    path,
+    (cancel, headers) => _dio.put<ResponseBody>(
+      path,
+      data: body,
+      cancelToken: cancel,
+      options: Options(headers: headers, contentType: Headers.jsonContentType),
+    ),
+  );
+
+  Future<Object?> _request(String path, _Send send) async {
     _checkPath(path);
+    // `read` never throws: a session that cannot be read is none (D-174).
+    final session = await _sessions?.read();
     final cancel = CancelToken();
     try {
       // `timeout` cancels its timer when the answer comes first, so no
       // timer outlives the request.
-      return await _get(path, query, cancel).timeout(
+      return await _send(send, session, cancel).timeout(
         deadline,
         onTimeout: () => throw const NetworkException(timeout: true),
       );
@@ -100,36 +143,55 @@ final class DioApiClient implements ApiClient {
     }
   }
 
-  Future<Object?> _get(
-    String path,
-    Map<String, String> query,
+  Future<Object?> _send(
+    _Send send,
+    Session? session,
     CancelToken cancel,
   ) async {
     try {
-      final response = await _dio.get<ResponseBody>(
-        path,
-        queryParameters: query,
-        cancelToken: cancel,
-      );
+      final response = await send(cancel, {
+        if (session != null) authorization: 'Bearer ${session.accessToken}',
+      });
       final body = response.data;
       final bytes = body == null ? Uint8List(0) : await _read(body);
       return _answer(response.statusCode ?? 0, response.headers, bytes);
     } on DioException catch (error) {
-      throw NetworkException(timeout: _timedOut(error.type));
+      throw NetworkException(timeout: _wentOut(error));
+    } on SessionExpiredException {
+      // The API rejected the token it got: it is no use any more.
+      if (session != null) await _forgetTheSession();
+      rethrow;
     } on AppException {
       rethrow;
     } on Exception {
       // A broken connection while reading, or an answer that is not JSON.
-      throw const NetworkException();
+      throw const NetworkException(timeout: true);
     }
   }
 
-  static bool _timedOut(DioExceptionType type) => switch (type) {
+  /// Whether the request of [error] went out, so it may have reached the
+  /// server (D-184, D-211). Only a connection that never opened, or that
+  /// opened without a valid certificate, kept it on the device. dio also
+  /// says `connectionError` when the server closed the connection after
+  /// the request went out, before its answer: then it is an
+  /// [HttpException].
+  static bool _wentOut(DioException error) => switch (error.type) {
     DioExceptionType.connectionTimeout ||
-    DioExceptionType.sendTimeout ||
-    DioExceptionType.receiveTimeout => true,
-    _ => false,
+    DioExceptionType.badCertificate ||
+    DioExceptionType.cancel => false,
+    DioExceptionType.connectionError => error.error is HttpException,
+    _ => true,
   };
+
+  /// Forgets the session the API rejected. If the device cannot forget it,
+  /// the 401 still comes out: the next request is rejected the same way.
+  Future<void> _forgetTheSession() async {
+    try {
+      await _sessions?.clear();
+    } on PersistenceException {
+      // Nothing more to do here: the screen asks to sign in again.
+    }
+  }
 
   /// The bytes of [body], or a [NetworkException] as soon as they pass
   /// [maxBytes], without reading the rest.
@@ -138,12 +200,12 @@ final class DioApiClient implements ApiClient {
       body.headers['content-length']?.firstOrNull ?? '',
     );
     if (declared != null && declared > maxBytes) {
-      throw const NetworkException();
+      throw const NetworkException(timeout: true);
     }
     final bytes = BytesBuilder(copy: false);
     await for (final chunk in body.stream) {
       if (bytes.length + chunk.length > maxBytes) {
-        throw const NetworkException();
+        throw const NetworkException(timeout: true);
       }
       bytes.add(chunk);
     }
@@ -154,20 +216,31 @@ final class DioApiClient implements ApiClient {
       switch (status) {
         >= 200 && < 300 => jsonDecode(utf8.decode(bytes)),
         // A 400 without the `errors` of a Problem Details, as a proxy may
-        // send it, is an answer the app cannot use (D-204).
-        400 => switch (_problem(bytes)) {
-          final problem when problem['errors'] is List<Object?> =>
-            throw ValidationException(_fields(problem)),
-          _ => throw const NetworkException(),
+        // send it, is an answer the app cannot use (D-204). Every answer
+        // here came from the server, so it is a `timeout` (D-211).
+        // A 400 whose `errors` name no field the app can show is the same.
+        400 => switch (_fields(_problem(bytes))) {
+          final fields when fields.isNotEmpty => throw ValidationException(
+            fields,
+          ),
+          _ => throw const NetworkException(timeout: true),
         },
-        401 => throw const SessionExpiredException(),
+        // A wrong email or password at login is not an expired session: it
+        // is an error of the whole form, without saying which field
+        // (D-210, SEC-API-02).
+        401 => switch (_problem(bytes)['code']) {
+          'invalid-credentials' => throw const ValidationException({
+            '': 'invalid-credentials',
+          }),
+          _ => throw const SessionExpiredException(),
+        },
         409 => switch (_problem(bytes)['code']) {
           final String code when _code.hasMatch(code) =>
             throw ConflictException(code),
-          _ => throw const NetworkException(),
+          _ => throw const NetworkException(timeout: true),
         },
         429 => throw NetworkException(retryAfter: _retryAfter(headers)),
-        _ => throw const NetworkException(),
+        _ => throw const NetworkException(timeout: true),
       };
 
   /// The Problem Details in [bytes], or an empty map if it cannot be read.
@@ -239,3 +312,9 @@ final class DioApiClient implements ApiClient {
     }
   }
 }
+
+/// Sends one request with [headers], cancelled by [cancel].
+typedef _Send = Future<Response<ResponseBody>> Function(
+  CancelToken cancel,
+  Map<String, Object?> headers,
+);

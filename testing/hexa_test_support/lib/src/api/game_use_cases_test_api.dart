@@ -189,6 +189,9 @@ final class GameUseCasesTestApi {
     await LeaveGameUseCase(_savedGames, _key).execute(()).right;
   }
 
+  /// The repository writes the saves that were waiting (D-37).
+  Future<void> whenTheWaitingSavesAreWritten() => _savedGames.flush();
+
   /// The player already undid the last turn.
   Future<GameUseCasesTestApi> givenThePlayerHasUndone() async {
     await whenThePlayerUndoes();

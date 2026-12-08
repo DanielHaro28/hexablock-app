@@ -371,5 +371,37 @@
   "pauseAbiLabel": "Abi, la abejita, abrazando una taza",
   "@pauseAbiLabel": {
     "description": "What a screen reader says for the mascot on the pause sheet."
+  },
+  "failureOffline": "No hay conexión. Revisa tu internet y prueba de nuevo.",
+  "@failureOffline": {
+    "description": "A network failure: no network, the API did not answer or could not (ARQ-03 §2, D-211)."
+  },
+  "failureTooManyRequests": "Demasiados intentos. Espera un momento y prueba de nuevo.",
+  "@failureTooManyRequests": {
+    "description": "The API asked to wait: a 429 that is not retried (D-183)."
+  },
+  "failureSessionExpired": "Tu sesión expiró. Inicia sesión de nuevo.",
+  "@failureSessionExpired": {
+    "description": "The session of the account expired or the API rejected it (RN-COM-87, SEC-MOB-04)."
+  },
+  "failureSignInRequired": "Inicia sesión para continuar.",
+  "@failureSignInRequired": {
+    "description": "The action needs an account and nobody is signed in (D-162)."
+  },
+  "failureNotSaved": "No pudimos guardar en tu dispositivo. Prueba de nuevo.",
+  "@failureNotSaved": {
+    "description": "The device could not save (PersistenceFailure, RNF-35)."
+  },
+  "failureCheckTheData": "Revisa los datos y prueba de nuevo.",
+  "@failureCheckTheData": {
+    "description": "A form failed with a code the screen does not name (ConflictFailure, ValidationFailure)."
+  },
+  "failureNotNow": "Eso no se puede hacer ahora.",
+  "@failureNotNow": {
+    "description": "A rule of the app stopped the action, with a code the screen does not name (RuleFailure)."
+  },
+  "failureUnexpected": "Algo salió mal. Prueba de nuevo.",
+  "@failureUnexpected": {
+    "description": "Anything else: a programming error, already logged (UnexpectedFailure)."
   }
 }

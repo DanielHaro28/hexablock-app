@@ -37,7 +37,8 @@ final class SavedGameStore {
   Future<void> get _previous => _queue ?? Future<void>.value();
 
   /// Queues the game that [encode] writes as the saved game of [key].
-  /// [encode] runs later, in the queue.
+  /// [encode] runs later, in the queue, so the state it reads must be
+  /// immutable, as the states of the engine are.
   void save(SavedGameKey key, String Function() encode, int codecVersion) {
     final savedAt = _clock.now().toUtc().millisecondsSinceEpoch;
     _schedule(

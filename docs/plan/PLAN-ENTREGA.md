@@ -82,6 +82,7 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | T-13 | Fallos de persistencia que no llegan al `Either` (revisión de los aspectos, D-171, D-172) |
 | T-14 | Las métricas por dentro del registro (revisión de los aspectos, D-173) |
 | T-15 | Migrar las pruebas a la arquitectura de pruebas del curso: Testing API y Object Mother (D-176, D-177) |
+| T-16 | Base de red de la app: cliente HTTP, traductor de errores y sesión segura (ARQ-03 §2 y §4) |
 
 ### M0 · Preparación
 
@@ -183,6 +184,7 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | [app #29](https://github.com/DanielHaro28/hexablock-app/issues/29) | NAV-06 · Acceder a mi cuenta desde la app | @dicpc | 4 |
 | [app #30](https://github.com/DanielHaro28/hexablock-app/issues/30) | NAV-07 · Ver el ranking en la app | @dicpc | 6 |
 | [app #31](https://github.com/DanielHaro28/hexablock-app/issues/31) | NAV-08 · Elegir la figura de las celdas | @dicpc | 3 |
+| [app #231](https://github.com/DanielHaro28/hexablock-app/issues/231) | T-16 · Base de red de la app: cliente HTTP, traductor de errores y sesión segura | @DavidCR20 | 6 |
 | [app #58](https://github.com/DanielHaro28/hexablock-app/issues/58) | API-01 · Registrarme | @dicpc | 5 |
 | [app #59](https://github.com/DanielHaro28/hexablock-app/issues/59) | API-02 · Iniciar sesión | @dicpc | 4 |
 | [app #60](https://github.com/DanielHaro28/hexablock-app/issues/60) | API-05 · Jugar como invitado | @DanielHaro28 | 4 |

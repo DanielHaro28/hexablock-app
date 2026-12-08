@@ -17,15 +17,19 @@ import 'package:hexablock_app/adapters/mappers/merge_config_mapper.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_merge_module.dart';
+import 'package:hexablock_app/frameworks/audio/audio_facade.dart';
+import 'package:hexablock_app/frameworks/audio/sound_id.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_audio_device.dart';
 import 'merge_config_json_mother.dart';
 import 'screen_over_menu.dart';
 
@@ -66,6 +70,7 @@ final class HexaMergeScreenDriver {
   FakeProgressRepository _progress = FakeProgressRepository();
   bool _open = false;
   final _saved = FakeSavedGameRepository<MergeState<HexCoord>>();
+  final _device = FakeAudioDevice();
 
   /// The game on screen is [state] (one of `MergeStateMother`).
   HexaMergeScreenDriver givenTheGame(MergeState<HexCoord> state) {
@@ -127,6 +132,10 @@ final class HexaMergeScreenDriver {
     addTearDown(_tester.platformDispatcher.clearLocalesTestValue);
     return this;
   }
+
+  /// The effects heard were exactly [sounds].
+  void thenTheEffectsHeardAre(List<SoundId> sounds) =>
+      expect(_device.effects, sounds);
 
   /// The screen opens on the given game.
   Future<void> whenTheScreenOpens() => _openTheScreen();
@@ -368,11 +377,17 @@ final class HexaMergeScreenDriver {
     );
     addTearDown(cubit.close);
     await cubit.start();
+    final audio = AudioFacade(_device, FakeLogger());
+    await audio.apply(soundEffectsOn: true, musicOn: false);
     await openOverTheMenu(
       _tester,
+      audio: audio,
       BlocProvider.value(
         value: cubit,
-        child: const MergeGameScreen<HexCoord>(layout: _layout),
+        child: const MergeGameScreen<HexCoord>(
+          layout: _layout,
+          sounds: MergeEventSounds(),
+        ),
       ),
     );
   }

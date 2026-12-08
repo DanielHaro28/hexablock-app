@@ -325,6 +325,7 @@ final class GameCubit<
     final session = _session;
     final pauseGame = _pauseGame;
     if (session == null || pauseGame == null || _replacing) {
+      // Also reached after leave(), where nothing reads it: the screen closes.
       _pauseAsked = true;
       return;
     }

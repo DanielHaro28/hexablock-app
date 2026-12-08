@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_app/frameworks/audio/audio_facade.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,9 +8,16 @@ const menuKey = ValueKey<String>('test-menu');
 
 /// Opens [screen] as the app does, over a menu, so a test sees the player go
 /// back to it.
-Future<void> openOverTheMenu(WidgetTester tester, Widget screen) async {
+Future<void> openOverTheMenu(
+  WidgetTester tester,
+  Widget screen, {
+  AudioFacade? audio,
+}) async {
   await tester.pumpWidget(
-    const HexaBlockApp(home: SizedBox.expand(key: menuKey)),
+    HexaBlockApp(
+      audio: audio,
+      home: const SizedBox.expand(key: menuKey),
+    ),
   );
   tester
       .state<NavigatorState>(find.byType(Navigator))

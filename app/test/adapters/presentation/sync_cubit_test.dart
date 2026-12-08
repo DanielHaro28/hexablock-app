@@ -335,5 +335,19 @@ void main() {
       // Assert
       sync.thenTheDownloadRan(2);
     });
+
+    test('should_download_again_when_the_network_came_back_while_a_download'
+        '_that_failed_ran', () async {
+      // Arrange
+      final sync = SyncCubitTestApi().givenTheFirstDownloadFails(
+        const NetworkFailure(timeout: false),
+      );
+
+      // Act
+      await sync.whenTheNetworkComesBackWhileTheDownloadRuns();
+
+      // Assert
+      sync.thenTheDownloadRan(2);
+    });
   });
 }

@@ -137,6 +137,20 @@ final class SyncCubitTestApi {
         _network.goOnline();
       });
 
+  /// The account signs in and, while its download runs, the network goes
+  /// away and comes back; then the download ends.
+  Future<void> whenTheNetworkComesBackWhileTheDownloadRuns() => _when(() async {
+    final held = _pull.firstHeld = Completer<void>();
+    final signedIn = _theCubit.pullAfterSignIn();
+    await pumpEventQueue();
+    _network.goOffline();
+    await pumpEventQueue();
+    _network.goOnline();
+    await pumpEventQueue();
+    held.complete();
+    await signedIn;
+  });
+
   /// The presenter is closed, and then the network comes back.
   Future<void> whenTheNetworkComesBackAfterItCloses() => _when(() async {
     await _theCubit.close();

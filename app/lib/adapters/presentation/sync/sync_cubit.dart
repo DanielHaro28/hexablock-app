@@ -144,6 +144,10 @@ final class SyncCubit extends Cubit<SyncState> {
   /// Whether the downloads of [_pullLoop] go on: a sign-in then joins them.
   bool _pullLooping = false;
 
+  /// Whether the network came back while the current download ran: if it
+  /// fails, it runs once more instead of waiting for the next time.
+  bool _cameBackWhilePulling = false;
+
   bool _started = false;
   StreamSubscription<bool>? _changes;
 
@@ -200,7 +204,9 @@ final class SyncCubit extends Cubit<SyncState> {
   void _networkChanged(bool online) {
     final cameBack = online && !_online;
     _online = online;
-    if (cameBack) unawaited(_pullIfPending().then((_) => sync()));
+    if (!cameBack) return;
+    if (_pullLooping) _cameBackWhilePulling = true;
+    unawaited(_pullIfPending().then((_) => sync()));
   }
 
   /// Runs the download of the last sign-in if it has still to run and the
@@ -214,7 +220,8 @@ final class SyncCubit extends Cubit<SyncState> {
 
   /// Downloads while a sign-in has its download pending and the device has
   /// a network. A failed download ends the loop and stays pending, unless
-  /// another sign-in came meanwhile: that one runs now. [_pullLooping]
+  /// another sign-in came meanwhile, which runs now, or the network came
+  /// back meanwhile, which retries it once. [_pullLooping]
   /// turns `false` in the same step that sees nothing to run, as in
   /// [_loop].
   Future<void> _pullLoop() async {
@@ -224,10 +231,12 @@ final class SyncCubit extends Cubit<SyncState> {
           await _connectivity.isOnline() &&
           !isClosed) {
         final asked = _pullsAsked;
+        _cameBackWhilePulling = false;
         final result = await _pull.execute(());
         if (result case Left(value: final failure)
             when failure is! SessionFailure && asked == _pullsAsked) {
-          return;
+          if (!_cameBackWhilePulling) return;
+          continue;
         }
         _pullsDone = asked;
       }

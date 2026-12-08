@@ -60,6 +60,9 @@ Widget pageFor(GetIt getIt, AppRoute route) {
             ),
             name: 'LoadLevels',
           ),
+          // The new levels of the game, checked by the validator its
+          // module registered (LVL-01, D-205, D-206).
+          downloadLevels: getIt<ICommandService<GameKey, LevelDownload>>(),
         )..load(),
         child: LevelSelectScreen(
           game: _catalogEntry(gameId),

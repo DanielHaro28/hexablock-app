@@ -5,6 +5,8 @@ import 'package:hexa_engine/hexa_engine.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../../adapters/presentation/game/game_screen_state.dart';
+import '../../audio/audio_scope.dart';
+import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
 import '../../lifecycle/pause_on_background.dart';
 import '../../theme/app_sizes.dart';
@@ -106,6 +108,7 @@ final class GamePage<
     required this.accent,
     required this.layout,
     required this.cellPainter,
+    required this.sounds,
     this.statusOf,
     this.trayOf,
     this.actionsOf,
@@ -157,6 +160,23 @@ final class GamePage<
 
   /// Whether the variant keeps a record, shown beside the score.
   final bool showsRecord;
+
+  /// What the events of the variant sound like (D-166); those of the engine
+  /// that it does not answer sound as [CommonEventSounds] says.
+  final EventSounds sounds;
+
+  /// Plays what [events] sound like as the board shows them, each sound
+  /// once however many events ask for it (D-166).
+  void _play(BuildContext context, List<GameEvent<C>> events) {
+    final audio = AudioScope.maybeOf(context);
+    if (audio == null) return;
+    const common = CommonEventSounds();
+    final heard = {
+      for (final event in events)
+        ?(sounds.soundOf(event) ?? common.soundOf(event)),
+    };
+    heard.forEach(audio.play);
+  }
 
   /// The moves of the game, shown before the score, or `null` if the
   /// variant shows none.
@@ -283,6 +303,7 @@ final class GamePage<
                 events: events,
                 frames: framesOf?.call(state, events) ?? const [],
                 board: state.board,
+                onShown: (events) => _play(context, events),
                 builder: (context, board, {required playing}) => Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [

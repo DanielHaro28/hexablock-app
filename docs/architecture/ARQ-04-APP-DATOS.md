@@ -66,11 +66,15 @@ La transacción es `IUnitOfWork.run` (D-158) y solo se deshace si algo lanza. Si
 
 ## 4. Sincronizar (`SyncProgressUseCase`, RN-COM-86, D-49)
 
+Lo implementan `SyncProgressUseCase` (capa 2), `HttpProgressGateway` (capa 3) y `DriftSyncOutbox` (capa 4), que lee las marcas `pending` y quita cada una con un `UPDATE … WHERE revision = …` (API-03).
+
 1. Por cada `gameId` con filas `pending`, se arma el cuerpo de `PUT /v1/me/progress/{gameId}`. Las filas se agrupan por figura, con la forma de `progressUpdate`: el mapa `levels` lleva **solo** los niveles pendientes.
 2. Con la respuesta se consolida cada fila con lo que devolvió el servidor.
 3. Se quita la marca `pending` **solo si `revision` no cambió desde que se armó el envío**. Si el jugador mejoró el nivel mientras la petición viajaba, la fila sigue pendiente y sale en la próxima sincronización. Así nunca se pierde un cambio.
 4. Si la petición falla (sin red, 429, 5xx), las filas siguen pendientes. Reintentar es seguro (RN-COM-84).
 5. Si la respuesta es 401, se borra el JWT y se pide iniciar sesión; las filas pendientes no se tocan (RN-COM-87).
+
+**Cuándo se envía** (API-08, D-223): `SyncCubit` (ARQ-03 §4) ejecuta `SyncProgress` al abrir la app con red, cada vez que la red vuelve con la app abierta y cada vez que una partida guarda su progreso (`SyncAfterSave`), sin que el juego espere. Sin red no envía y las filas siguen pendientes (RN-COM-85); con la sesión vencida, `SessionAspect` lo detiene antes de leer la cola y la pantalla pide iniciar sesión (RN-COM-87).
 
 **Al iniciar sesión en un dispositivo nuevo** (RN-COM-90): `GET /v1/me/progress` → se consolida con las filas del perfil de la cuenta, sin marcarlas como pendientes. **Importar el progreso de invitado** (RN-COM-88): se consolidan las filas de `guest` en las de la cuenta y quedan pendientes.
 

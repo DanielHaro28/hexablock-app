@@ -5,6 +5,7 @@ import '../adapters/presentation/game/game_cubit.dart';
 import '../frameworks/persistence/drift_saved_game_repository.dart';
 import '../frameworks/persistence/saved_game_store.dart';
 import 'game_launcher.dart' show SeedSource;
+import 'sync_after_save.dart';
 
 /// Builds the use case that starts the games of a variant over the
 /// [savedGames] of its presenter (see [GameWiring.cubitFor]).
@@ -20,8 +21,9 @@ typedef StartGameFor<
 /// What every variant module needs to build the presenter of its game
 /// (ARQ-03 §4, §6): the progress repository and the active profile for the
 /// records, the clock that dates them, the unit of work around each save
-/// (D-158), the queue of the saved games (D-37), the [AspectChain] that wraps every use case (ARQ-03 §5.3) and
-/// the seed of each new game the player asks for (RN-COM-45).
+/// (D-158), the queue of the saved games (D-37), the [AspectChain] that wraps
+/// every use case (ARQ-03 §5.3) and the seed of each new game the player asks
+/// for (RN-COM-45).
 ///
 /// A module gives only what is its own (the configuration, the factory and
 /// the screen); the use cases of the game are wired here once for every
@@ -37,6 +39,7 @@ final class GameWiring {
     required this.chain,
     required this.newSeed,
     required this.savedGames,
+    this.afterSavingProgress = _nothing,
   });
 
   /// Where the records are kept (RN-HL-70, RN-HM-70).
@@ -59,6 +62,12 @@ final class GameWiring {
 
   /// The queue of the saved games, shared by every game (D-172).
   final SavedGameStore savedGames;
+
+  /// Runs, without being waited for, each time a game saved its progress:
+  /// the app asks for a sync there (RF-72, D-223).
+  final void Function() afterSavingProgress;
+
+  static void _nothing() {}
 
   /// The presenter of a game saved under [key] and started with [options]
   /// by the use case that [startGameFor] builds over the saved games of the
@@ -143,9 +152,12 @@ final class GameWiring {
                 GetProgressUseCase(progress, profiles),
                 name: 'GetProgress',
               ),
-              saveProgress: chain.wrap(
-                SaveProgressUseCase(progress, profiles, clock, unitOfWork),
-                name: 'SaveProgress',
+              saveProgress: SyncAfterSave(
+                chain.wrap(
+                  SaveProgressUseCase(progress, profiles, clock, unitOfWork),
+                  name: 'SaveProgress',
+                ),
+                afterSavingProgress,
               ),
             )
           : null,

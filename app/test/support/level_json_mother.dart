@@ -53,6 +53,17 @@ abstract final class LevelJsonMother {
         },
       ])..['id'] = 'sort-hex-008';
 
+  /// [sortHex007] as `sort-hex-011`, the 11th level: one the app does not
+  /// ship, after its ten levels of Hexa Sort (LVL-01).
+  static Map<String, Object?> sortHex011() =>
+      sortHex007()..addAll({'id': 'sort-hex-011', 'order': 11});
+
+  /// [sortHex008WithAStackOutsideTheBoard] as `sort-hex-011`, the 11th
+  /// level: one the app does not ship, broken (RN-COM-76).
+  static Map<String, Object?> sortHex011WithAStackOutsideTheBoard() =>
+      sortHex008WithAStackOutsideTheBoard()
+        ..addAll({'id': 'sort-hex-011', 'order': 11});
+
   /// [sortHex007] on a board of two cells with an initial stack on each:
   /// it leaves no empty cell (RN-HS-12).
   static Map<String, Object?> sortHex007WithEveryCellTaken() {

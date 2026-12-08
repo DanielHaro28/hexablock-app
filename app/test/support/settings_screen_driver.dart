@@ -3,6 +3,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
@@ -42,6 +43,41 @@ final class SettingsScreenDriver {
   /// The player chose [language] in an earlier run.
   SettingsScreenDriver givenThePlayerChose(AppLanguage language) {
     _device.saved = SettingsMother.inLanguage(language);
+    return this;
+  }
+
+  /// The player turned some sounds off in an earlier run.
+  SettingsScreenDriver givenThePlayerTurnedOff({
+    bool effects = false,
+    bool music = false,
+  }) {
+    _device.saved = SettingsMother.withAudio(
+      soundEffectsOn: !effects,
+      musicOn: !music,
+    );
+    return this;
+  }
+
+  /// The app is already open on the settings screen.
+  Future<SettingsScreenDriver> givenTheAppIsOpen() async {
+    await whenTheAppOpens();
+    return this;
+  }
+
+  /// The app is open and the player already turned the music off.
+  Future<SettingsScreenDriver> givenThePlayerTurnedTheMusicOff() async {
+    await givenTheAppIsOpen();
+    await _tap(SettingsKeys.music);
+    return this;
+  }
+
+  /// The app is open and a tap on the music could not be saved; the device
+  /// works again.
+  Future<SettingsScreenDriver> givenAFailedMusicChange() async {
+    await givenTheAppIsOpen();
+    _device.failing = true;
+    await _tap(SettingsKeys.music);
+    _device.failing = false;
     return this;
   }
 
@@ -89,6 +125,13 @@ final class SettingsScreenDriver {
     await _tester.pumpAndSettle();
   }
 
+  /// The player taps the row of the sound effects.
+  Future<void> whenThePlayerTapsTheSoundEffects() =>
+      _tap(SettingsKeys.soundEffects);
+
+  /// The player taps the row of the music.
+  Future<void> whenThePlayerTapsTheMusic() => _tap(SettingsKeys.music);
+
   /// The player taps the back button.
   Future<void> whenThePlayerTapsBack() async {
     await _tester.tap(find.byKey(ComponentKeys.topBarLeading));
@@ -135,18 +178,42 @@ final class SettingsScreenDriver {
     }
   }
 
-  /// The two sound switches are drawn but cannot be touched (NAV-02).
-  void thenTheSoundSwitchesAreDisabled(String effects, String music) {
-    for (final label in [effects, music]) {
+  /// The switches of the sound effects and the music, named [effects] and
+  /// [music], can be touched and show [effectsOn] and [musicOn].
+  void thenTheSoundSwitchesAre({
+    required bool effectsOn,
+    required bool musicOn,
+    String effects = 'Efectos de sonido',
+    String music = 'Música',
+  }) {
+    for (final (key, label, on) in [
+      (SettingsKeys.soundEffects, effects, effectsOn),
+      (SettingsKeys.music, music, musicOn),
+    ]) {
       expect(
-        _tester.getSemantics(find.bySemanticsLabel(label)),
+        _tester.getSemantics(find.byKey(key)),
         isSemantics(
           label: label,
           hasToggledState: true,
+          isToggled: on,
           hasEnabledState: true,
-          isEnabled: false,
+          isEnabled: true,
+          hasTapAction: true,
+          isFocusable: true,
         ),
         reason: label,
+      );
+      expect(
+        _tester
+            .widget<HexaIcon>(
+              find.descendant(
+                of: find.byKey(key),
+                matching: find.byType(HexaIcon),
+              ),
+            )
+            .name,
+        on ? HexaIconName.check : HexaIconName.soundOff,
+        reason: '$label knob',
       );
     }
   }
@@ -182,6 +249,22 @@ final class SettingsScreenDriver {
     expect(_textOf(SettingsKeys.saveFailed), text);
   }
 
+  /// A screen reader announces the failure as soon as it shows.
+  void thenTheSaveFailureIsAnnounced() {
+    expect(
+      _tester.getSemantics(find.byKey(SettingsKeys.saveFailed)),
+      isSemantics(isLiveRegion: true),
+    );
+  }
+
+  /// The failure is in the sound section: above the language chips.
+  void thenTheSaveFailureIsInTheSoundSection() {
+    expect(
+      _tester.getTopLeft(find.byKey(SettingsKeys.saveFailed)).dy,
+      lessThan(_tester.getTopLeft(find.byKey(SettingsKeys.languageChips)).dy),
+    );
+  }
+
   /// The screen does not say that a change failed.
   void thenNoSaveFailureIsShown() {
     expect(find.byKey(SettingsKeys.saveFailed), findsNothing);
@@ -195,6 +278,11 @@ final class SettingsScreenDriver {
   /// The player never has to scroll sideways: nothing overflows.
   void thenNothingOverflows() {
     expect(_tester.takeException(), isNull);
+  }
+
+  Future<void> _tap(Key key) async {
+    await _tester.tap(find.byKey(key));
+    await _tester.pumpAndSettle();
   }
 
   String _nameOf(AppLanguage language) => switch (language) {

@@ -9,6 +9,8 @@ import '../adapters/codecs/sort_state_codec.dart';
 import '../adapters/mappers/board_config_mapper.dart';
 import '../adapters/mappers/sort_level_mapper.dart';
 import '../adapters/mappers/sort_scoring_mapper.dart';
+import '../frameworks/audio/event_sounds.dart';
+import '../frameworks/ui/hexa_sort/sort_event_sounds.dart';
 import '../frameworks/ui/hexa_sort/sort_game_screen.dart';
 import 'game_wiring.dart';
 import 'level_catalog_start_game.dart';
@@ -43,6 +45,9 @@ final class HexaSortModule implements VariantModule {
   String get gameId => id;
 
   @override
+  EventSounds get sounds => const SortEventSounds();
+
+  @override
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
     final board = const BoardConfigMapper().boardOf(_config, entry.topology.id);
     final scoring = const SortScoringMapper().scoringOf(_config);
@@ -74,7 +79,7 @@ final class HexaSortModule implements VariantModule {
             ),
             keepsRecord: false,
           )..start(),
-      child: SortGameScreen<C>(layout: entry.layout),
+      child: SortGameScreen<C>(layout: entry.layout, sounds: sounds),
     );
   }
 }

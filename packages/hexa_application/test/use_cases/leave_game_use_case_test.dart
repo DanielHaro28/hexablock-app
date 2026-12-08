@@ -17,5 +17,20 @@ void main() {
       // Assert
       game.thenThereIsNoSavedGame();
     });
+
+    test('should_not_write_it_back_when_a_save_was_waiting', () async {
+      // Arrange
+      final game = GameUseCasesTestApi()
+          .givenTheCellIsTaken(0)
+          .givenSavingTheGameWaits()
+          .givenAnEarlierSavedGame();
+      await game.whenThePlayerLeaves();
+
+      // Act
+      await game.whenTheWaitingSavesAreWritten();
+
+      // Assert
+      game.thenThereIsNoSavedGame();
+    });
   });
 }

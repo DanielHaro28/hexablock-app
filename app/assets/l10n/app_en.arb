@@ -74,5 +74,13 @@
   "leaveGameNewRecord": "This game ends here. {score} will be your new best!",
   "leaveAction": "Leave",
   "recordNotSaved": "We couldn't save your best. If you leave again, it will be lost.",
-  "pauseAbiLabel": "Abi the little bee, hugging a cup"
+  "pauseAbiLabel": "Abi the little bee, hugging a cup",
+  "failureOffline": "No connection. Check your internet and try again.",
+  "failureTooManyRequests": "Too many attempts. Wait a moment and try again.",
+  "failureSessionExpired": "Your session expired. Please sign in again.",
+  "failureSignInRequired": "Sign in to continue.",
+  "failureNotSaved": "We couldn't save on your device. Please try again.",
+  "failureCheckTheData": "Check the details and try again.",
+  "failureNotNow": "That can't be done right now.",
+  "failureUnexpected": "Something went wrong. Please try again."
 }

@@ -1,0 +1,124 @@
+import 'package:hexa_application/hexa_application.dart';
+
+/// The sync queue of the device in memory, for the use case tests (D-56).
+///
+/// It keeps each result (a record or a level) by profile and game with its
+/// pending mark and its revision, as `level_results` and `records` do in
+/// Drift (ARQ-04 §2, D-49), so a test checks what the device ends up with
+/// and not how it was called (Khorikov, p. 37).
+final class FakeSyncOutbox implements ISyncOutbox {
+  final _rows = <(ProfileId, GameKey, ResultKey), _Row>{};
+
+  /// What [pending] or [markSent] throws, if set.
+  AppException? failure;
+
+  /// Keeps [progress] of [profile] in [game], as saving it does: each of
+  /// its results takes the next revision and is pending if [pending].
+  void keep(
+    ProfileId profile,
+    GameKey game,
+    VariantProgress progress, {
+    bool pending = true,
+  }) {
+    for (final (key, value) in _resultsOf(progress)) {
+      final before = _rows[(profile, game, key)];
+      _rows[(profile, game, key)] = _Row(
+        value,
+        pending: pending,
+        revision: (before?.revision ?? 0) + 1,
+      );
+    }
+  }
+
+  /// The progress of [profile] in [game] on the device, or `null`.
+  VariantProgress? progressOf(ProfileId profile, GameKey game) =>
+      _progressOf(_rowsOf(profile, game));
+
+  /// The results of [profile] in [game] that are still pending.
+  Set<ResultKey> pendingOf(ProfileId profile, GameKey game) => {
+    for (final MapEntry(:key, :value) in _rowsOf(profile, game).entries)
+      if (value.pending) key,
+  };
+
+  @override
+  Future<List<PendingProgress>> pending(ProfileId profile) async {
+    if (failure case final failure?) throw failure;
+    final games = {
+      for (final (owner, game, _) in _rows.keys)
+        if (owner == profile) game,
+    };
+    return [
+      for (final game in games)
+        if (_pendingOf(profile, game) case final rows when rows.isNotEmpty)
+          PendingProgress(game, _progressOf(rows)!, {
+            for (final MapEntry(:key, :value) in rows.entries)
+              key: value.revision,
+          }),
+    ];
+  }
+
+  @override
+  Future<int> markSent(
+    ProfileId profile,
+    PendingProgress sent,
+    VariantProgress consolidated,
+  ) async {
+    if (failure case final failure?) throw failure;
+    final answered = {
+      for (final (key, value) in _resultsOf(consolidated)) key: value,
+    };
+    var confirmed = 0;
+    for (final MapEntry(:key, value: revision) in sent.revisions.entries) {
+      final row = _rows[(profile, sent.game, key)];
+      final value = answered[key];
+      if (row == null || value == null || row.revision != revision) continue;
+      _rows[(profile, sent.game, key)] = _Row(
+        value,
+        pending: false,
+        revision: row.revision,
+      );
+      confirmed++;
+    }
+    return confirmed;
+  }
+
+  Map<ResultKey, _Row> _rowsOf(ProfileId profile, GameKey game) => {
+    for (final MapEntry(:key, :value) in _rows.entries)
+      if (key.$1 == profile && key.$2 == game) key.$3: value,
+  };
+
+  Map<ResultKey, _Row> _pendingOf(ProfileId profile, GameKey game) => {
+    for (final MapEntry(:key, :value) in _rowsOf(profile, game).entries)
+      if (value.pending) key: value,
+  };
+
+  static Iterable<(ResultKey, Object)> _resultsOf(VariantProgress progress) =>
+      switch (progress) {
+        HighScoreProgress() => [(const ResultKey.record(), progress)],
+        LevelsProgress(:final levels) => [
+          for (final MapEntry(:key, :value) in levels.entries)
+            (ResultKey.level(key), value),
+        ],
+      };
+
+  static VariantProgress? _progressOf(Map<ResultKey, _Row> rows) {
+    if (rows.isEmpty) return null;
+    if (rows[const ResultKey.record()]?.value case final HighScoreProgress r) {
+      return r;
+    }
+    return LevelsProgress({
+      for (final MapEntry(:key, :value) in rows.entries)
+        if (key.levelId case final levelId?)
+          levelId: value.value as LevelAttempt,
+    });
+  }
+}
+
+/// A result kept on the device: a [HighScoreProgress] or a [LevelAttempt].
+final class _Row {
+  const _Row(this.value, {required this.pending, required this.revision});
+
+  final Object value;
+  final bool pending;
+  final int revision;
+}

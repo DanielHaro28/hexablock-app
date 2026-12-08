@@ -195,6 +195,9 @@ final class GameUseCasesTestApi {
     _hasSavedGame = await HasSavedGameUseCase(_savedGames).execute(_key).right;
   }
 
+  /// The repository writes the saves that were waiting (D-37).
+  Future<void> whenTheWaitingSavesAreWritten() => _savedGames.flush();
+
   /// The player already undid the last turn.
   Future<GameUseCasesTestApi> givenThePlayerHasUndone() async {
     await whenThePlayerUndoes();
@@ -443,11 +446,12 @@ final class GameUseCasesTestApi {
     expect(_savedGames.savedAt(_key), isNull);
   }
 
-  /// There is no saved game left to continue.
+  /// The answer to whether there is a game to continue is [expected].
   void thenThereIsAGameToContinue(bool expected) {
     expect(_hasSavedGame, expected);
   }
 
+  /// There is no saved game left to continue.
   void thenThereIsNoSavedGame() {
     expect(_savedGames.savedAt(_key), isNull);
   }

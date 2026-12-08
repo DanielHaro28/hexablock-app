@@ -1,5 +1,3 @@
-import 'package:hexa_engine/hexa_engine.dart';
-
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
@@ -8,22 +6,25 @@ import '../ports/profile_repository.dart';
 import '../ports/progress_repository.dart';
 import '../ports/unit_of_work.dart';
 import '../progress.dart';
+import '../progress_consolidation.dart';
 
 /// Keeps the result of a finished game or level for the active profile if it
 /// improves the saved progress (RF-24, RF-60, RN-COM-80, 83).
 ///
 /// For a record (D-143), the score is kept only if it beats the saved one, or
 /// if there is none yet, dated with [_clock]. For a level, the attempt is
-/// compared against the saved one with the result's [IProgressModel] (and by
-/// earliest timestamp on a tie, ARQ-04 §3). It returns the progress that is
-/// kept, new or not.
+/// compared against the saved one with the result's `IProgressModel`. Both go
+/// through [ProgressConsolidation], the same consolidation as the server's,
+/// so on a tie the result saved first stays (RN-COM-105, D-213). It returns
+/// the progress that is kept, new or not.
 ///
 /// Reading, comparing and writing run as one [IUnitOfWork], so a result
 /// saved at the same time (by a sync or a guest import) cannot be lost
 /// between the read and the write (ARQ-04 §3, D-158).
 ///
-/// The sync outbox arrives with API-03; the saved game is removed by
-/// `ApplyMoveUseCase` when the game ends (D-110).
+/// Saving the progress also queues it to sync (ARQ-04 §4), so a result
+/// that equals the saved one is not written again. The saved game is
+/// removed by `ApplyMoveUseCase` when the game ends (D-110).
 final class SaveProgressUseCase
     implements ICommandService<GameResult, VariantProgress> {
   /// Keeps the results of the active profile from [_profiles] in [_progress],
@@ -51,14 +52,17 @@ final class SaveProgressUseCase
     // Exhaustive over both the incoming result and the saved progress shape
     // (D-45).
     switch ((input, saved)) {
-      case (HighScoreResult(:final score), final HighScoreProgress current)
-          when current.score >= score:
-        return current;
       case (
         HighScoreResult(:final game, :final score),
-        HighScoreProgress() || null,
+        final HighScoreProgress? current,
       ):
         final record = HighScoreProgress(score, _clock.now());
+        // Compared by value with the saved one: one that equals it is not
+        // written again, so it is not queued to sync again either.
+        if (current != null &&
+            ProgressConsolidation.bestRecord(current, record) == current) {
+          return current;
+        }
         await _progress.save(profile, game, record);
         return record;
       case (final LevelCompletedResult result, final LevelsProgress? current):
@@ -66,7 +70,12 @@ final class SaveProgressUseCase
         final existing = current?.levels[result.levelId];
         if (current != null &&
             existing != null &&
-            !_isBetter(attempt, existing, result.model)) {
+            ProgressConsolidation.bestAttempt(
+                  existing,
+                  attempt,
+                  result.model,
+                ) ==
+                existing) {
           return current;
         }
         final updated = LevelsProgress({
@@ -88,14 +97,4 @@ final class SaveProgressUseCase
     score: result.score,
     achievedAt: _clock.now(),
   );
-
-  static bool _isBetter(
-    LevelAttempt candidate,
-    LevelAttempt current,
-    IProgressModel<LevelAttempt> model,
-  ) {
-    final order = model.compare(candidate, current);
-    if (order != 0) return order < 0;
-    return candidate.achievedAt.isBefore(current.achievedAt);
-  }
 }

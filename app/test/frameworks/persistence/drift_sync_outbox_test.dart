@@ -225,6 +225,69 @@ void main() {
     });
   });
 
+  group('RN-COM-90', () {
+    test('should_keep_the_results_without_marking_them_when_the_device_had'
+        '_none', () async {
+      // Arrange
+      final outbox = SyncOutboxTestApi();
+
+      // Act
+      await outbox.whenTheServerResultsAreKept(
+        game,
+        ProgressMother.levels({'lvl-001': level1}),
+      );
+
+      // Assert
+      outbox.thenTheKeptResultsAre(1);
+      await outbox.thenTheAccountHas(
+        game,
+        ProgressMother.levels({'lvl-001': level1}),
+      );
+      await outbox.thenStillPendingIn(game, {});
+    });
+
+    test('should_clear_only_the_mark_of_the_result_it_keeps_when_others_are'
+        '_pending', () async {
+      // Arrange
+      final outbox = SyncOutboxTestApi().givenTheAccountSaved(
+        game,
+        ProgressMother.levels({'lvl-001': level1, 'lvl-002': level2}),
+      );
+
+      // Act
+      await outbox.whenTheServerResultsAreKept(
+        game,
+        ProgressMother.levels({'lvl-001': better}),
+      );
+
+      // Assert
+      await outbox.thenTheAccountHas(
+        game,
+        ProgressMother.levels({'lvl-001': better, 'lvl-002': level2}),
+      );
+      await outbox.thenStillPendingIn(game, {const ResultKey.level('lvl-002')});
+    });
+
+    test('should_replace_a_pending_record_without_the_mark_when_the_server'
+        '_has_a_higher_one', () async {
+      // Arrange
+      final outbox = SyncOutboxTestApi().givenTheAccountSaved(
+        game,
+        ProgressMother.record(score: 90),
+      );
+
+      // Act
+      await outbox.whenTheServerResultsAreKept(
+        game,
+        ProgressMother.record(score: 120),
+      );
+
+      // Assert
+      await outbox.thenTheAccountHas(game, ProgressMother.record(score: 120));
+      await outbox.thenStillPendingIn(game, {});
+    });
+  });
+
   group('D-39', () {
     test(
       'should_fail_with_a_persistence_exception_when_the_database_is_broken',

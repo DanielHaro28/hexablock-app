@@ -82,6 +82,34 @@ final class FakeSyncOutbox implements ISyncOutbox {
     return confirmed;
   }
 
+  @override
+  Future<int> keepConfirmed(
+    ProfileId profile,
+    GameKey game,
+    VariantProgress results,
+  ) async {
+    if (failure case final failure?) throw failure;
+    if (results case LevelsProgress(levels: Map(isEmpty: true))) {
+      throw StateError('keepConfirmed needs at least one result');
+    }
+    var kept = 0;
+    for (final (key, value) in _resultsOf(results)) {
+      final before = _rows[(profile, game, key)];
+      _rows[(profile, game, key)] = _Row(
+        value,
+        pending: false,
+        revision: (before?.revision ?? 0) + 1,
+      );
+      kept++;
+    }
+    return kept;
+  }
+
+  /// The device's progress as `IProgressRepository` reads it: the same
+  /// rows, as `DriftProgressRepository` and `DriftSyncOutbox` share their
+  /// tables.
+  IProgressRepository get repository => _OutboxRepository(this);
+
   Map<ResultKey, _Row> _rowsOf(ProfileId profile, GameKey game) => {
     for (final MapEntry(:key, :value) in _rows.entries)
       if (key.$1 == profile && key.$2 == game) key.$3: value,
@@ -112,6 +140,31 @@ final class FakeSyncOutbox implements ISyncOutbox {
           levelId: value.value as LevelAttempt,
     });
   }
+}
+
+/// The progress of [_outbox] read and saved as `IProgressRepository` does:
+/// a save of an account marks its results as pending, and a guest's never
+/// (D-209).
+final class _OutboxRepository implements IProgressRepository {
+  const _OutboxRepository(this._outbox);
+
+  final FakeSyncOutbox _outbox;
+
+  @override
+  Future<VariantProgress?> load(ProfileId profile, GameKey game) async =>
+      _outbox.progressOf(profile, game);
+
+  @override
+  Future<void> save(
+    ProfileId profile,
+    GameKey game,
+    VariantProgress progress,
+  ) async => _outbox.keep(
+    profile,
+    game,
+    progress,
+    pending: profile != ProfileId.guest,
+  );
 }
 
 /// A result kept on the device: a [HighScoreProgress] or a [LevelAttempt].

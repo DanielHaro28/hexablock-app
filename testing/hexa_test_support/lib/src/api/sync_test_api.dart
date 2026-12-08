@@ -1,10 +1,13 @@
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../application/fake_profile_repository.dart';
 import '../application/fake_progress_gateway.dart';
 import '../application/fake_sync_outbox.dart';
+import '../application/fake_unit_of_work.dart';
 import '../mothers/profile_mother.dart';
+import '../mothers/progress_mother.dart';
 
 /// Syncing the progress, as a test sees it (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1).
@@ -12,8 +15,12 @@ import '../mothers/profile_mother.dart';
 /// A test only says what happens: `given…` sets what the device and the
 /// server have and returns this API so the calls chain; `when…` syncs;
 /// `then…` checks what reached the API, what the device ends up with and
-/// what is still pending. This class builds the use case over the outbox
+/// what is still pending. This class builds the use cases over the outbox
 /// and the API in memory (D-56).
+///
+/// It also downloads the progress at sign-in (RN-COM-90): every game is
+/// played by levels with [ProgressMother.fewestMoves] as its rule of the
+/// best attempt, unless a `given…` says otherwise (D-213).
 ///
 /// The account of [ProfileMother.account] is the active profile: the
 /// `SessionAspect` lets the sync run only with a session (D-174).
@@ -27,7 +34,12 @@ final class SyncTestApi {
   final _api = FakeProgressGateway();
   Profile _active = _account;
 
+  final _rules = <String, IProgressModel<LevelAttempt>?>{};
+  IProgressModel<LevelAttempt> _rule = ProgressMother.fewestMoves;
+  bool _switchWhilePulling = false;
+
   Either<AppFailure, SyncReport>? _result;
+  Either<AppFailure, int>? _pulled;
   Object? _error;
 
   /// The account has [progress] in [game] on the device, saved after the
@@ -97,6 +109,68 @@ final class SyncTestApi {
     return this;
   }
 
+  /// The server keeps [progress] in [game]: what a download gives
+  /// (RN-COM-90).
+  SyncTestApi givenTheServerHas(GameKey game, VariantProgress progress) {
+    final index = _api.stored.indexWhere((all) => all.gameId == game.gameId);
+    final before = index < 0 ? null : _api.stored[index];
+    final games = GameProgress(game.gameId, {
+      ...?before?.sections,
+      game.topologyId: progress,
+    });
+    if (index < 0) {
+      _api.stored.add(games);
+    } else {
+      _api.stored[index] = games;
+    }
+    return this;
+  }
+
+  /// Every game compares its attempts by [rule] (D-213).
+  SyncTestApi givenTheBestAttemptIsBy(IProgressModel<LevelAttempt> rule) {
+    _rule = rule;
+    return this;
+  }
+
+  /// The app does not play [game] by levels: it has no rule of the best
+  /// attempt (D-224).
+  SyncTestApi givenTheGameHasNoRuleOfTheBestAttempt(GameKey game) {
+    _rules[game.gameId] = null;
+    return this;
+  }
+
+  /// While the download travels, the account signs out and another one
+  /// signs in.
+  SyncTestApi givenAnotherAccountSignsInWhileItIsDownloaded() {
+    _switchWhilePulling = true;
+    return this;
+  }
+
+  /// The account signed in and its progress is downloaded.
+  Future<void> whenTheProgressIsDownloaded() async {
+    final profiles = FakeProfileRepository(
+      guestCreatedAt: ProfileMother.createdAt,
+      active: _active,
+    );
+    if (_switchWhilePulling) {
+      _api.whilePulling = () =>
+          profiles.activate(ProfileMother.account(id: _otherAccount.value));
+    }
+    final pull = PullProgressUseCase(
+      _api,
+      _outbox.repository,
+      _outbox,
+      _Rules(_rules, _rule),
+      profiles,
+      FakeUnitOfWork(),
+    );
+    try {
+      _pulled = await pull.execute(());
+    } on Object catch (error) {
+      _error = error;
+    }
+  }
+
   /// The progress of the account is synced.
   Future<void> whenTheProgressIsSynced() async {
     final sync = SyncProgressUseCase(
@@ -127,6 +201,17 @@ final class SyncTestApi {
   /// The account has [progress] in [game] on the device.
   void thenTheDeviceHas(GameKey game, VariantProgress progress) {
     expect(_outbox.progressOf(_account.id, game), progress);
+  }
+
+  /// The account has nothing in [game] on the device.
+  void thenTheDeviceHasNothingIn(GameKey game) {
+    expect(_outbox.progressOf(_account.id, game), isNull);
+  }
+
+  /// The download took [count] results from the server.
+  void thenTheDownloadTook(int count) {
+    expect(_error, isNull, reason: 'the use case threw $_error');
+    expect(_pulled, Right<AppFailure, int>(count));
   }
 
   /// Nothing of the account in [game] is pending.
@@ -161,4 +246,17 @@ final class SyncTestApi {
   void thenTheGuestStillHas(GameKey game, VariantProgress progress) {
     expect(_outbox.progressOf(ProfileId.guest, game), progress);
   }
+}
+
+/// The rule of the best attempt of each game: [_byGame] names the ones that
+/// differ from [_rule], and `null` a game without levels.
+final class _Rules implements IProgressModels {
+  const _Rules(this._byGame, this._rule);
+
+  final Map<String, IProgressModel<LevelAttempt>?> _byGame;
+  final IProgressModel<LevelAttempt> _rule;
+
+  @override
+  IProgressModel<LevelAttempt>? of(String gameId) =>
+      _byGame.containsKey(gameId) ? _byGame[gameId] : _rule;
 }

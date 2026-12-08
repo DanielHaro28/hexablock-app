@@ -110,14 +110,43 @@ final class SyncFailed extends SyncState {
 ///
 /// Two syncs never run at once: a [sync] while another one runs makes one
 /// more run once it ends, for what was saved meanwhile (ARQ-04 §4, step 3).
+///
+/// When the account signs in, [pullAfterSignIn] downloads its progress
+/// with `PullProgress` and then sends the queue (RN-COM-90, D-224). If the
+/// download could not run or failed, it runs again the next time the
+/// network comes back while the app is open; a download stopped for lack
+/// of a session waits for the next sign-in instead (D-174). Two downloads
+/// never run at once either: a sign-in while one runs makes one more run
+/// once it ends, for the account that signed in last.
 final class SyncCubit extends Cubit<SyncState> {
-  /// The presenter that runs `SyncProgress` when the network of the device
-  /// is there.
-  SyncCubit({required this._sync, required this._connectivity})
-    : super(const SyncIdle());
+  /// The presenter that runs `SyncProgress` and, after a sign-in,
+  /// `PullProgress` ([_pull]), when the network of the device is there.
+  SyncCubit({
+    required this._sync,
+    required this._pull,
+    required this._connectivity,
+  }) : super(const SyncIdle());
 
   final ICommandService<(), SyncReport> _sync;
+  final ICommandService<(), int> _pull;
   final IConnectivity _connectivity;
+
+  /// How many sign-ins asked for a download.
+  int _pullsAsked = 0;
+
+  /// The sign-ins whose download ended, or stopped for lack of a session:
+  /// the first [_pullsDone] of [_pullsAsked].
+  int _pullsDone = 0;
+
+  /// The downloads in progress, while [_pullLooping].
+  Future<void> _pulling = Future<void>.value();
+
+  /// Whether the downloads of [_pullLoop] go on: a sign-in then joins them.
+  bool _pullLooping = false;
+
+  /// Whether the network came back while the current download ran: if it
+  /// fails, it runs once more instead of waiting for the next time.
+  bool _cameBackWhilePulling = false;
 
   bool _started = false;
   StreamSubscription<bool>? _changes;
@@ -157,6 +186,15 @@ final class SyncCubit extends Cubit<SyncState> {
     return _running = _loop();
   }
 
+  /// Downloads the progress of the account that just signed in, if the
+  /// device has a network, and then sends the queue (D-224). Nobody has to
+  /// wait for it; what it downloads does not change the state.
+  Future<void> pullAfterSignIn() async {
+    _pullsAsked++;
+    await _pullIfPending();
+    await sync();
+  }
+
   @override
   Future<void> close() async {
     await _changes?.cancel();
@@ -166,7 +204,44 @@ final class SyncCubit extends Cubit<SyncState> {
   void _networkChanged(bool online) {
     final cameBack = online && !_online;
     _online = online;
-    if (cameBack) unawaited(sync());
+    if (!cameBack) return;
+    if (_pullLooping) _cameBackWhilePulling = true;
+    unawaited(_pullIfPending().then((_) => sync()));
+  }
+
+  /// Runs the download of the last sign-in if it has still to run and the
+  /// device has a network, or joins the one that runs. It stays pending if
+  /// the download fails, unless it failed for lack of a session (D-174).
+  Future<void> _pullIfPending() {
+    if (_pullLooping) return _pulling;
+    _pullLooping = true;
+    return _pulling = _pullLoop();
+  }
+
+  /// Downloads while a sign-in has its download pending and the device has
+  /// a network. A failed download ends the loop and stays pending, unless
+  /// another sign-in came meanwhile, which runs now, or the network came
+  /// back meanwhile, which retries it once. [_pullLooping] turns `false`
+  /// in the same step that sees nothing to run, as in [_loop].
+  Future<void> _pullLoop() async {
+    try {
+      while (_pullsDone < _pullsAsked &&
+          !isClosed &&
+          await _connectivity.isOnline() &&
+          !isClosed) {
+        final asked = _pullsAsked;
+        _cameBackWhilePulling = false;
+        final result = await _pull.execute(());
+        if (result case Left(value: final failure)
+            when failure is! SessionFailure && asked == _pullsAsked) {
+          if (!_cameBackWhilePulling) return;
+          continue;
+        }
+        _pullsDone = asked;
+      }
+    } finally {
+      _pullLooping = false;
+    }
   }
 
   /// Runs while a [sync] asked for it. [_looping] turns `false` in the same

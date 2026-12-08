@@ -88,6 +88,7 @@ final class PullProgressUseCase implements ICommandService<(), int> {
   ) {
     switch ((local, server, model)) {
       case (_, LevelsProgress(), null):
+      case (_, LevelsProgress(levels: Map(isEmpty: true)), _):
         return null;
       case (null, _, _):
         return server;

@@ -228,6 +228,25 @@ void main() {
         ..thenTheDeviceHasNothingIn(ProgressMother.otherGame)
         ..thenTheDownloadTook(0);
     });
+
+    test(
+      'should_keep_nothing_when_the_server_sends_a_game_without_levels',
+      () async {
+        // Arrange
+        final api = SyncTestApi().givenTheServerHas(
+          ProgressMother.otherGame,
+          ProgressMother.levels({}),
+        );
+
+        // Act
+        await api.whenTheProgressIsDownloaded();
+
+        // Assert
+        api
+          ..thenTheDeviceHasNothingIn(ProgressMother.otherGame)
+          ..thenTheDownloadTook(0);
+      },
+    );
   });
 
   group('SEC-MOB-01', () {

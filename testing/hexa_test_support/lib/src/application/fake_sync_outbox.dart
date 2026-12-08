@@ -89,6 +89,9 @@ final class FakeSyncOutbox implements ISyncOutbox {
     VariantProgress results,
   ) async {
     if (failure case final failure?) throw failure;
+    if (results case LevelsProgress(levels: Map(isEmpty: true))) {
+      throw StateError('keepConfirmed needs at least one result');
+    }
     var kept = 0;
     for (final (key, value) in _resultsOf(results)) {
       final before = _rows[(profile, game, key)];

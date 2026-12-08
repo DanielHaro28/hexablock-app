@@ -295,6 +295,7 @@ void main() {
         sync.thenTheDownloadRan(1);
       },
     );
+
     test('should_download_once_when_the_network_comes_back_while_the_account'
         '_signs_in', () async {
       // Arrange

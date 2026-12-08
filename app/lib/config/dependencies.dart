@@ -22,6 +22,12 @@ import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
+import '../frameworks/audio/app_sounds.dart';
+import '../frameworks/audio/audio_device.dart';
+import '../frameworks/audio/audio_facade.dart';
+import '../frameworks/audio/audioplayers_device.dart';
+import '../frameworks/audio/event_sounds.dart';
+import '../frameworks/audio/sound_id.dart';
 import '../frameworks/network/dio_api_client.dart';
 import '../frameworks/network/offline_api_client.dart';
 import '../frameworks/persistence/app_database.dart';
@@ -32,6 +38,7 @@ import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_sync_outbox.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
 import '../frameworks/persistence/memory_leaderboard_cache.dart';
+import '../frameworks/persistence/saved_game_store.dart';
 import '../frameworks/platform/connectivity_adapter.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
@@ -68,6 +75,9 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// default, a secure random seed) and the [AppNavigator], which builds each
 /// screen with `pageFor` (D-149).
 ///
+/// It also registers the [AudioFacade] (NAV-02) over [audioDevice] (by
+/// default, an [AudioplayersDevice], which creates nothing until it plays).
+///
 /// It also registers the download of levels (LVL-01): the [ApiClient] of
 /// the API at [baseUrl] (by default `API_BASE_URL`, D-203), whose network
 /// [httpAdapter] replaces in the tests; the [ILevelGateway]; the level
@@ -101,6 +111,7 @@ Future<void> registerDependencies(
   String baseUrl = apiBaseUrl,
   HttpClientAdapter? httpAdapter,
   IDelay? delay,
+  AudioDevice? audioDevice,
   IConnectivity? connectivity,
 }) async {
   final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
@@ -134,7 +145,7 @@ Future<void> registerDependencies(
       DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
   final seeds = newSeed ?? _secureSeed;
   final topologies = TopologyRegistry()
-    ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord));
+    ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
   final ApiClient api = baseUrl.isEmpty
       ? const OfflineApiClient()
       : DioApiClient(baseUrl, adapter: httpAdapter, sessions: sessionStore);
@@ -157,6 +168,8 @@ Future<void> registerDependencies(
     requiresSession: true,
   );
   final sync = SyncCubit(sync: syncProgress, connectivity: network);
+  // One queue for every game (D-172).
+  final savedGames = SavedGameStore(database, appClock, appLogger);
   final wiring = GameWiring(
     progress: progress,
     profiles: profiles,
@@ -164,6 +177,7 @@ Future<void> registerDependencies(
     unitOfWork: unitOfWork,
     chain: chain,
     newSeed: seeds,
+    savedGames: savedGames,
     // A game that ended sends its progress (RF-72, D-223).
     afterSavingProgress: () => unawaited(sync.sync()),
   );
@@ -176,6 +190,7 @@ Future<void> registerDependencies(
     ..registerSingleton<IProfileRepository>(profiles)
     ..registerSingleton<IProgressRepository>(progress)
     ..registerSingleton<IUnitOfWork>(unitOfWork)
+    ..registerSingleton<ISavedGameIndex>(savedGames)
     ..registerSingleton<ISettingsRepository>(settings)
     ..registerSingleton<ISessionStore>(sessionStore)
     ..registerSingleton<IAuthGateway>(auth)
@@ -216,6 +231,10 @@ Future<void> registerDependencies(
       ),
       dispose: (cubit) => cubit.close(),
     )
+    ..registerSingleton(
+      AudioFacade(audioDevice ?? AudioplayersDevice(), appLogger),
+      dispose: (audio) => audio.dispose(),
+    )
     ..registerSingleton<ILevelRepository>(appLevels)
     ..registerSingleton<ApiClient>(api, dispose: (client) => client.close())
     ..registerSingleton<ICommandService<GameKey, LevelDownload>>(
@@ -251,6 +270,16 @@ Future<void> registerDependencies(
     ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));
 }
 
+/// Every effect the app can play, to load them at startup: the click of the
+/// interface, the end of a game and what each registered variant declares
+/// (D-166). The music is not one: it is started apart.
+Set<SoundId> effectsOf(GetIt getIt) => {
+  AppSounds.click,
+  ...const CommonEventSounds().sounds,
+  for (final module in getIt<VariantRegistry>().modules)
+    ...module.sounds.sounds,
+};
+
 Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>
     switch (jsonDecode(await bundle.loadString(asset))) {
       final Map<String, Object?> json => json,
@@ -264,5 +293,8 @@ HexCoord _hexCoord(List<int> cell) => switch (cell) {
   [final q, final r] => HexCoord(q, r),
   _ => throw const FormatException('expected [q, r]'),
 };
+
+/// Writes a hexagon cell as [_hexCoord] reads it (D-219).
+List<int> _hexCell(HexCoord cell) => [cell.q, cell.r];
 
 int _secureSeed() => Random.secure().nextInt(Xorshift32.maxSeed + 1);

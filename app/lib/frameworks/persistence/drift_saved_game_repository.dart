@@ -1,0 +1,99 @@
+import 'dart:convert';
+
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+
+import '../../adapters/codecs/saved_json.dart';
+import 'saved_game_store.dart';
+
+/// The saved games of one variant on the device (D-37, D-156, ARQ-04 §8):
+/// [IGameStateCodec] writes each state, and the app's [SavedGameStore]
+/// queues the rows (D-110, D-172).
+///
+/// A saved game that cannot be read, because another version of its codec
+/// wrote it or its row is damaged, is discarded with a warning; the
+/// progress lives in other tables.
+final class DriftSavedGameRepository<TState>
+    implements ISavedGameRepository<TState> {
+  /// The repository over [_store], writing states with [_codec].
+  const DriftSavedGameRepository(this._store, this._codec);
+
+  final SavedGameStore _store;
+  final IGameStateCodec<TState> _codec;
+
+  @override
+  void scheduleSave(SavedGameKey key, SavedGame<TState> game) =>
+      _store.save(key, () => _encode(game), _codec.version);
+
+  @override
+  void delete(SavedGameKey key) => _store.delete(key);
+
+  @override
+  Future<void> flush() => _store.flush();
+
+  @override
+  Future<SavedGame<TState>?> load(SavedGameKey key) async {
+    final revision = _store.revisionOf(key);
+    final record = await _store.read(key);
+    if (record == null) return null;
+    try {
+      if (record.codecVersion != _codec.version) {
+        throw const FormatException('another codec version');
+      }
+      return _decode(record.stateJson);
+    } on FormatException catch (error) {
+      _store.discard(key, error, revision: revision);
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> contains(SavedGameKey key) => _store.contains(key);
+
+  @override
+  Future<bool> exists(ProfileId profile) => _store.exists(profile);
+
+  String _encode(SavedGame<TState> game) => jsonEncode({
+    'state': _codec.encode(game.state),
+    'undo': switch (game.undo) {
+      null => null,
+      final undo => {
+        'undo': [for (final state in undo.undoStates) _codec.encode(state)],
+        'redo': [for (final state in undo.redoStates) _codec.encode(state)],
+      },
+    },
+    'activeTimeMs': game.activeTime?.inMilliseconds,
+  });
+
+  SavedGame<TState> _decode(String stateJson) =>
+      switch (jsonDecode(stateJson)) {
+        {
+          'state': final Map<String, Object?> state,
+          'undo': final undo,
+          'activeTimeMs': final int? activeTime,
+        } =>
+          SavedGame(
+            _codec.decode(state),
+            undo: _history(undo),
+            activeTime: activeTime == null
+                ? null
+                : Duration(milliseconds: activeTime),
+          ),
+        _ => invalidSavedGame(),
+      };
+
+  UndoSnapshot<TState>? _history(Object? json) => switch (json) {
+    null => null,
+    {'undo': final List<Object?> undo, 'redo': final List<Object?> redo} =>
+      UndoSnapshot(undoStates: _states(undo), redoStates: _states(redo)),
+    _ => invalidSavedGame(),
+  };
+
+  List<TState> _states(List<Object?> states) => [
+    for (final state in states)
+      switch (state) {
+        final Map<String, Object?> json => _codec.decode(json),
+        _ => invalidSavedGame(),
+      },
+  ];
+}

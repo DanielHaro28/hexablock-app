@@ -43,7 +43,7 @@ final class HomeViewDriver {
     return this;
   }
 
-  /// Hexa Lines has a saved game, as NAV-04 will show it.
+  /// Hexa Lines has a saved game.
   HomeViewDriver givenASavedGame() {
     _state = const HomeReady({_lines: HomeSavedGame()});
     return this;
@@ -56,6 +56,19 @@ final class HomeViewDriver {
   Future<void> whenThePlayerTapsTheCard() async {
     await _show();
     await _tester.tap(find.byKey(HomeKeys.card(_lines)));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player opens the menu of the card and closes it by tapping the
+  /// card itself.
+  Future<void> whenThePlayerClosesTheMenuByTappingTheCard() async {
+    await _show();
+    final card = find.byKey(HomeKeys.card(_lines));
+    await _tester.tap(
+      find.descendant(of: card, matching: find.byKey(ComponentKeys.menuButton)),
+    );
+    await _tester.pumpAndSettle();
+    await _tester.tapAt(_tester.getBottomRight(card) - const Offset(12, 12));
     await _tester.pumpAndSettle();
   }
 

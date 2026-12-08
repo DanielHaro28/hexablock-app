@@ -973,6 +973,290 @@ void main() {
     );
   });
 
+  group('RN-COM-31', () {
+    test('should_show_the_game_paused_when_the_player_pauses', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen
+        ..thenTheGameIsPaused()
+        ..thenTheGameIsSaved();
+    });
+
+    test('should_play_again_when_the_player_resumes', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerResumes();
+
+      // Assert
+      screen.thenTheGameGoesOn();
+    });
+
+    test('should_stay_paused_when_the_game_cannot_be_written', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheSavedGameCannotBeWritten()
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen
+        ..thenTheGameIsPaused()
+        ..thenTheFailureShownIs(const PersistenceFailure());
+    });
+
+    test('should_start_a_new_game_when_the_player_restarts', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerRestarts();
+
+      // Assert
+      screen.thenTheNewGameIsShown();
+    });
+  });
+
+  group('RN-COM-32', () {
+    test('should_start_paused_when_the_pause_comes_while_starting', () async {
+      // Arrange: the app goes to the background before the game shows
+      final screen = GameCubitTestApi().givenTheGameIsStarting();
+
+      // Act
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen.thenTheGameIsPaused();
+    });
+  });
+
+  group('D-125', () {
+    test('should_restart_the_same_level_when_the_game_has_levels', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsAtLevel('level-2')
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerRestarts();
+
+      // Assert
+      screen
+        ..thenTheGameIsAtLevel('level-2')
+        ..thenNoCellIsTaken();
+    });
+  });
+
+  group('RN-COM-35', () {
+    test('should_save_nothing_when_a_pause_comes_after_leaving', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused()
+          .givenThePlayerLeft();
+
+      // Act: the app goes to the background while the screen closes
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen.thenThereIsNoSavedGame();
+    });
+  });
+
+  group('RN-HL-71', () {
+    test('should_keep_the_record_when_the_player_leaves', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameKeepsARecord()
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenCanBeLeft()
+        ..thenTheSavedRecordIs(40)
+        ..thenThereIsNoSavedGame();
+    });
+  });
+
+  group('RN-COM-32', () {
+    test('should_pause_the_new_game_when_hidden_while_restarting', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenTheAppIsHiddenWhileRestarting();
+
+      // Assert
+      screen.thenTheGameIsPaused();
+    });
+  });
+
+  group('D-216', () {
+    test('should_stay_paused_when_resumed_while_leaving', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenSavingTheRecordWaits()
+          .givenTheGameStarted()
+          .givenThePlayerPaused()
+          .givenThePlayerIsLeaving();
+
+      // Act
+      await screen.whenThePlayerResumesBeforeTheRecordIsSaved();
+
+      // Assert
+      screen
+        ..thenTheGameIsPaused()
+        ..thenThereIsNoSavedGame();
+    });
+
+    test('should_start_no_game_when_restarted_while_leaving', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenSavingTheRecordWaits()
+          .givenTheGameStarted()
+          .givenThePlayerPaused()
+          .givenThePlayerIsLeaving();
+
+      // Act
+      await screen.whenThePlayerRestartsBeforeTheRecordIsSaved();
+
+      // Assert
+      screen
+        ..thenTheGameWasNotReplaced()
+        ..thenThereIsNoSavedGame();
+    });
+
+    test('should_stay_when_asked_to_leave_while_restarting', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerLeavesWhileRestarting();
+
+      // Assert
+      screen
+        ..thenTheScreenStays()
+        ..thenTheGameGoesOn();
+    });
+
+    test('should_stay_when_the_record_cannot_be_saved', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecordCannotBeSaved()
+          .givenTheGameStarted()
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenStays()
+        ..thenTheFailureShownIs(const PersistenceFailure())
+        ..thenTheGameIsSaved();
+    });
+
+    test('should_warn_again_when_the_player_resumed_in_between', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecordCannotBeSaved()
+          .givenTheGameStarted()
+          .givenThePlayerPaused()
+          .givenThePlayerTriedToLeave()
+          .givenThePlayerResumed();
+
+      // Act
+      await screen.whenThePlayerLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenStays()
+        ..thenTheGameIsPaused();
+    });
+
+    test('should_leave_when_the_player_insists_after_the_warning', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecordCannotBeSaved()
+          .givenTheGameStarted()
+          .givenThePlayerPaused()
+          .givenThePlayerTriedToLeave();
+
+      // Act
+      await screen.whenThePlayerLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenCanBeLeft()
+        ..thenThereIsNoSavedGame();
+    });
+  });
+
+  group('D-221', () {
+    test(
+      'should_keep_the_record_of_the_saved_game_when_a_new_one_starts',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheRecord(100)
+            .givenAGameWasSavedWith(score: 250);
+
+        // Act
+        await game.whenTheGameStarts();
+
+        // Assert
+        game
+          ..thenTheSavedRecordIs(250)
+          ..thenTheRecordShownIs(250)
+          ..thenAFreshGameIsPlayed();
+      },
+    );
+
+    test(
+      'should_leave_the_record_when_the_saved_game_did_not_beat_it',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheRecord(100)
+            .givenAGameWasSavedWith(score: 40);
+
+        // Act
+        await game.whenTheGameStarts();
+
+        // Assert
+        game.thenTheSavedRecordIsStill(100);
+      },
+    );
+  });
+
   group('RNF-35 (level)', () {
     test(
       'should_show_the_failure_and_keep_the_victory_when_the_level_cannot_be_'
@@ -994,5 +1278,46 @@ void main() {
           ..thenNoLevelIsSaved();
       },
     );
+  });
+
+  group('D-221 · edges', () {
+    test('should_start_the_new_game_when_the_record_cannot_be_saved', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheRecordCannotBeSaved()
+          .givenAGameWasSavedWith(score: 250);
+
+      // Act
+      await game.whenTheGameStarts();
+
+      // Assert
+      game.thenTheFailureShownIs(const PersistenceFailure());
+    });
+
+    test('should_pause_the_new_game_when_hidden_while_starting', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheRecord(100)
+          .givenAGameWasSavedWith(score: 250);
+
+      // Act
+      await game.whenTheAppIsHiddenWhileStarting();
+
+      // Assert
+      game.thenAFreshGameIsPaused();
+    });
+
+    test('should_keep_the_saved_game_when_closed_while_starting', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheRecord(100)
+          .givenAGameWasSavedWith(score: 250);
+
+      // Act
+      await game.whenTheScreenClosesWhileStarting();
+
+      // Assert
+      game.thenTheSavedGameStillHas(250);
+    });
   });
 }

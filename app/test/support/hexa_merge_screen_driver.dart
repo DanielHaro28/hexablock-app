@@ -15,18 +15,24 @@ import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/merge_config_mapper.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_merge_module.dart';
+import 'package:hexablock_app/frameworks/audio/audio_facade.dart';
+import 'package:hexablock_app/frameworks/audio/sound_id.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_audio_device.dart';
 import 'merge_config_json_mother.dart';
+import 'screen_over_menu.dart';
 
 typedef _Cubit = GameCubit<HexCoord, Tile, Slide, MergeState<HexCoord>>;
 typedef _Board = BoardView<HexCoord, Tile>;
@@ -64,6 +70,9 @@ final class HexaMergeScreenDriver {
   Board<HexCoord, Tile>? _afterTheFirstSwipe;
   FakeProgressRepository _progress = FakeProgressRepository();
   bool _open = false;
+  final _saved = FakeSavedGameRepository<MergeState<HexCoord>>();
+  final _device = FakeAudioDevice();
+  InMemorySettingsRepository? _settings;
 
   /// The game on screen is [state] (one of `MergeStateMother`).
   HexaMergeScreenDriver givenTheGame(MergeState<HexCoord> state) {
@@ -84,6 +93,87 @@ final class HexaMergeScreenDriver {
     return this;
   }
 
+  /// The record of the player cannot be saved: the device refuses it.
+  HexaMergeScreenDriver givenTheRecordCannotBeSaved() {
+    _beforeTheScreenOpens('givenTheRecordCannotBeSaved');
+    _progress.failSaves();
+    return this;
+  }
+
+  /// The device keeps the given game, as after the turn that led to it
+  /// (RN-COM-33).
+  HexaMergeScreenDriver givenTheGameIsSaved() {
+    _beforeTheScreenOpens('givenTheGameIsSaved');
+    _saved.scheduleSave(_key, SavedGame(_game));
+    return this;
+  }
+
+  /// The player already chose which sounds to hear (RN-COM-111).
+  HexaMergeScreenDriver givenTheSounds({
+    required bool effectsOn,
+    required bool musicOn,
+  }) {
+    _beforeTheScreenOpens('givenTheSounds');
+    _settings = InMemorySettingsRepository(
+      saved: Settings(soundEffectsOn: effectsOn, musicOn: musicOn),
+    );
+    return this;
+  }
+
+  /// From now on the device cannot keep the settings.
+  void givenTheSettingsCannotBeSaved() {
+    _settingsGiven.failing = true;
+  }
+
+  /// The device keeps these sounds.
+  void thenTheKeptSoundsAre({required bool effectsOn, required bool musicOn}) {
+    final saved = _settingsGiven.saved;
+    expect((saved.soundEffectsOn, saved.musicOn), (effectsOn, musicOn));
+  }
+
+  InMemorySettingsRepository get _settingsGiven =>
+      _settings ?? fail('givenTheSounds was not called');
+
+  /// The settings of the app over the given repository, already read.
+  Future<SettingsCubit?> _settingsCubit() async {
+    final repository = _settings;
+    if (repository == null) return null;
+    final cubit = SettingsCubit(
+      getSettings: ExceptionAspect(
+        GetSettingsUseCase(repository),
+        FakeLogger(),
+        name: 'test',
+      ),
+      updateSettings: ExceptionAspect(
+        UpdateSettingsUseCase(repository),
+        FakeLogger(),
+        name: 'test',
+      ),
+    );
+    addTearDown(cubit.close);
+    await cubit.load();
+    return cubit;
+  }
+
+  /// The screen is already open, over the menu.
+  Future<HexaMergeScreenDriver> givenTheScreenIsOpen() async {
+    await _openTheScreen();
+    return this;
+  }
+
+  /// The saved game is still the given one.
+  void thenTheGameIsStillSaved() {
+    expect(_saved.savedAt(_key)?.state, _game);
+  }
+
+  /// The device keeps [score] as the record.
+  void thenTheSavedRecordIs(int score) {
+    expect(
+      _progress.savedAt(ProfileId.guest, _key.game),
+      isA<HighScoreProgress>().having((saved) => saved.score, 'score', score),
+    );
+  }
+
   /// The device is in [language] (`es` or `en`, RNF-50).
   HexaMergeScreenDriver givenTheLanguage(String language) {
     _beforeTheScreenOpens('givenTheLanguage');
@@ -91,6 +181,10 @@ final class HexaMergeScreenDriver {
     addTearDown(_tester.platformDispatcher.clearLocalesTestValue);
     return this;
   }
+
+  /// The effects heard were exactly [sounds].
+  void thenTheEffectsHeardAre(List<SoundId> sounds) =>
+      expect(_device.effects, sounds);
 
   /// The screen opens on the given game.
   Future<void> whenTheScreenOpens() => _openTheScreen();
@@ -267,14 +361,13 @@ final class HexaMergeScreenDriver {
   Future<void> _openTheScreen() async {
     if (_open) return;
     _open = true;
-    final saved = FakeSavedGameRepository<MergeState<HexCoord>>();
     final profiles = FakeProfileRepository();
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
       startGame: StubStartGame(_rules, _game, undoLimit: 1),
       options: StartNew(NewGameOptions(seed: MergeStateMother.seed)),
       applyMoveFor: (session) => ExceptionAspect(
-        ApplyMoveUseCase(session, saved, _key),
+        ApplyMoveUseCase(session, _saved, _key),
         FakeLogger(),
         name: 'test',
       ),
@@ -283,13 +376,29 @@ final class HexaMergeScreenDriver {
         FakeLogger(),
         name: 'test',
       ),
+      pauseGameFor: (session) => ExceptionAspect(
+        PauseGameUseCase(session, _saved, _key),
+        FakeLogger(),
+        name: 'test',
+      ),
+      resumeGameFor: (session) => ExceptionAspect(
+        ResumeGameUseCase(session),
+        FakeLogger(),
+        name: 'test',
+      ),
+      leaveGame: ExceptionAspect(
+        LeaveGameUseCase(_saved, _key),
+        FakeLogger(),
+        name: 'test',
+      ),
+      restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
       undoMoveFor: (session) => ExceptionAspect(
-        UndoMoveUseCase(session, saved, _key),
+        UndoMoveUseCase(session, _saved, _key),
         FakeLogger(),
         name: 'test',
       ),
       continuePlayingFor: (session) => ExceptionAspect(
-        ContinuePlayingUseCase(session, saved, _key),
+        ContinuePlayingUseCase(session, _saved, _key),
         FakeLogger(),
         name: 'test',
       ),
@@ -317,15 +426,20 @@ final class HexaMergeScreenDriver {
     );
     addTearDown(cubit.close);
     await cubit.start();
-    await _tester.pumpWidget(
-      HexaBlockApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: const MergeGameScreen<HexCoord>(layout: _layout),
+    final audio = AudioFacade(_device, FakeLogger());
+    await audio.apply(soundEffectsOn: true, musicOn: false);
+    await openOverTheMenu(
+      _tester,
+      audio: audio,
+      settings: await _settingsCubit(),
+      BlocProvider.value(
+        value: cubit,
+        child: const MergeGameScreen<HexCoord>(
+          layout: _layout,
+          sounds: MergeEventSounds(),
         ),
       ),
     );
-    await _tester.pumpAndSettle();
   }
 
   /// The rules of Hexa Merge on hexagons as the shipped configuration sets

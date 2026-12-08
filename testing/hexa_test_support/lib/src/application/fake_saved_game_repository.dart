@@ -19,9 +19,13 @@ final class FakeSavedGameRepository<TState>
   /// The saves that wait for [flush], while [holdSaves] holds them.
   final Map<SavedGameKey, SavedGame<TState>> _waiting = {};
   bool _holding = false;
+  bool _flushFails = false;
 
   /// From now on each save waits until [flush] writes it.
   void holdSaves() => _holding = true;
+
+  /// From now on [flush] fails, as a device that cannot write (D-172).
+  void failFlushes() => _flushFails = true;
 
   /// The game saved under [key], if any.
   SavedGame<TState>? savedAt(SavedGameKey key) => _saved[key];
@@ -43,12 +47,16 @@ final class FakeSavedGameRepository<TState>
 
   @override
   Future<void> flush() async {
+    if (_flushFails) throw const PersistenceException();
     _saved.addAll(_waiting);
     _waiting.clear();
   }
 
   @override
   Future<SavedGame<TState>?> load(SavedGameKey key) async => _saved[key];
+
+  @override
+  Future<bool> contains(SavedGameKey key) async => _saved.containsKey(key);
 
   @override
   Future<bool> exists(ProfileId profile) async =>

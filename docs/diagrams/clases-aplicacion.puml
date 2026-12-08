@@ -46,8 +46,14 @@ package "Capa 4 · Frameworks (app/lib/frameworks, config)" {
   class AudioFacade <<Facade>> {
     + onEvent(e: GameEvent): void
   }
-  class DriftSavedGameRepository<TState> <<Adapter>> {
+  class SavedGameStore {
     - db: AppDatabase
+    + save(k: SavedGameKey, encode: String Function(), version: int): void
+    + delete(k: SavedGameKey): void
+    + flush(): Future<void>
+  }
+  class DriftSavedGameRepository<TState> <<Adapter>> {
+    - store: SavedGameStore
     - codec: IGameStateCodec<TState>
     + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
     + flush(): Future<void>
@@ -162,6 +168,18 @@ package "Capa 2 · Casos de uso (hexa_application)" {
   class UndoMoveUseCase<C extends Coord, TCell extends Object, TMove, TState extends GameState> {
     + execute(): Future<Either<AppFailure, TState>>
   }
+  class PauseGameUseCase<C extends Coord, TCell extends Object, TMove, TState extends GameState> {
+    + execute(): Future<Either<AppFailure, GamePhase>>
+  }
+  class ResumeGameUseCase<C extends Coord, TCell extends Object, TMove, TState extends GameState> {
+    + execute(): Future<Either<AppFailure, GamePhase>>
+  }
+  class LeaveGameUseCase<TState> {
+    + execute(): Future<Either<AppFailure, ()>>
+  }
+  class HasSavedGameUseCase {
+    + execute(k: SavedGameKey): Future<Either<AppFailure, bool>>
+  }
   class SaveProgressUseCase {
     + execute(r: GameResult): Future<Either<AppFailure, VariantProgress>>
   }
@@ -172,6 +190,9 @@ package "Capa 2 · Casos de uso (hexa_application)" {
     + execute(c: Credentials): Future<Either<AppFailure, Profile>>
   }
 
+  interface ISavedGameIndex <<interface>> {
+    + contains(k: SavedGameKey): Future<bool>
+  }
   interface ISavedGameRepository<TState> <<interface>> {
     + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
     + flush(): Future<void>
@@ -180,6 +201,7 @@ package "Capa 2 · Casos de uso (hexa_application)" {
     + exists(p: ProfileId): Future<bool>
   }
   interface IGameStateCodec<TState> <<interface>> {
+    + version: int
     + encode(s: TState): Map<String, Object?>
     + decode(json: Map<String, Object?>): TState
   }
@@ -239,8 +261,10 @@ AudioFacade ..> GameEvent : escucha
 
 ' ===== Capa 3 → capa 2 =====
 GameCubit --> ICommandService : casos de uso envueltos
+SavedGameStore ..|> ISavedGameIndex
 DriftSavedGameRepository ..|> ISavedGameRepository
 DriftSavedGameRepository --> IGameStateCodec
+DriftSavedGameRepository --> SavedGameStore
 LinesStateCodec ..|> IGameStateCodec : «bind» TState = LinesState
 DriftProgressRepository ..|> IProgressRepository
 DriftSyncOutbox ..|> ISyncOutbox
@@ -287,12 +311,20 @@ AspectChain --> IDelay
 StartGameUseCase ..|> ICommandService
 ApplyMoveUseCase ..|> ICommandService
 UndoMoveUseCase ..|> ICommandService
+PauseGameUseCase ..|> ICommandService
+ResumeGameUseCase ..|> ICommandService
+LeaveGameUseCase ..|> ICommandService
+HasSavedGameUseCase ..|> ICommandService
 SaveProgressUseCase ..|> ICommandService
 SyncProgressUseCase ..|> ICommandService
 LoginUseCase ..|> ICommandService
 StartGameUseCase --> ISavedGameRepository
 ApplyMoveUseCase --> ISavedGameRepository
 UndoMoveUseCase --> ISavedGameRepository
+PauseGameUseCase --> ISavedGameRepository
+LeaveGameUseCase --> ISavedGameRepository
+HasSavedGameUseCase --> ISavedGameIndex
+ISavedGameRepository --|> ISavedGameIndex
 SaveProgressUseCase --> IProgressRepository
 SaveProgressUseCase --> ISyncOutbox
 SaveProgressUseCase --> IUnitOfWork : lee, consolida y escribe (D-158)
@@ -306,6 +338,8 @@ LoginUseCase --> ISessionStore
 StartGameUseCase --> VariantFamily : crea la sesión
 ApplyMoveUseCase --> GameSession : usa
 UndoMoveUseCase --> GameSession : usa
+PauseGameUseCase --> GameSession : pausa
+ResumeGameUseCase --> GameSession : reanuda
 
 legend right
   **Cómo leerlo**

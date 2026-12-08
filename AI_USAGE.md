@@ -1978,6 +1978,105 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | DanielHaro28 decidió no esperar a HF-01: la 5/5 cita #63 sin cerrarla, y #63 se cierra cuando Hexa Fit registre su validador. Revisó las pruebas escritas por la IA (D-59). Las sugerencias opcionales de `architecture-reviewer` (constantes para el `id` del nivel y la URL falsa, un ayudante para contar los niveles incluidos) no se aplicaron |
 | Lecciones | La explicación de la IA presentó la espera por HF-01 como una dependencia, cuando la arquitectura ya la evitaba (D-205): la pregunta del usuario mostró que era una cuestión de alcance de la historia, no de acoplamiento. Activar la descarga en una pantalla compartida rompió una prueba de otra pantalla (el inicio) que la abría sin red: los reintentos dejaban un temporizador real pendiente |
 
+### IA-168 · Sonidos del juego e interruptores de audio de Ajustes (NAV-02, subtarea 1/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 (búsqueda de sonidos); 03-12-2026 (historia) |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`), con subagentes para leer páginas web y los revisores `architecture-reviewer` y `security-reviewer` |
+| Prompt | "busca opciones CC0 para los sonidos"; "Para la musica https://opengameart.org/content/blueberries me gusta esta. Usa los Kenney para los efectos"; "Mantener con crédito"; `/implement-story NAV-02` con contexto extra (pantallas `Ajustes` y `AjustesSilenciado`, mandan el sistema y los DIS, audio detrás de un `AudioFacade` con la librería ya decidida, silencio por separado con el mismo `ISettingsRepository`, efectos de colocar, eliminar y fusionar, detenerse si faltan los audios y no descargar sonidos sin confirmar la licencia); "Sí, empieza el PR 1"; `/ai-usage` |
+| Resultado | Issue #25, subtarea 1/2 (D-137). **Código:** `Settings` guarda los efectos y la música, encendidos por defecto, con `SoundEffectsChange` y `MusicChange`; `PrefsSettingsRepository` los escribe en las preferencias; `SettingsCubit` hace los cambios uno tras otro; los dos interruptores de Ajustes funcionan y el icono `sound-off` sale del prototipo. **Pruebas:** casos de uso, repositorio de preferencias, presentador y pantalla (RN-COM-111). **Documentos:** D-192 cerrada y D-199 nueva (qué suena, la música y Hexa Merge), DIS-27, trazabilidad de RF-04 y ARQ-03. Todavía no suena nada: la reproducción es la subtarea 2/2 y espera los archivos de audio |
+| Modificaciones del equipo | @dicpc eligió Blueberries para la música, en lugar de la pista CC0 que propuso la IA, y la mantuvo con crédito al saber que el buscador la da como CC BY 3.0; la licencia falta confirmarla en la página. Eligió los paquetes de Kenney para los efectos, no quiso todavía publicar las elecciones en el Issue y aprobó el plan con las recomendaciones de la IA (D-192 y D-199). ⚠️ completar: falta la revisión humana de las pruebas (D-59) y probar los interruptores en un celular |
+| Lecciones | (1) OpenGameArt e itch.io bloquean la lectura automática, así que las licencias de la música quedaron sin comprobar y se dijo. (2) La pista que le gustó al usuario no era CC0: hay que mirar la licencia de cada archivo, no la del sitio. (3) El revisor de arquitectura encontró dos errores que las pruebas en verde no veían (colores fuera de los tokens y un cambio perdido al apagar los dos sonidos a la vez); después se agregó la prueba que lo reproduce |
+
+### IA-194 · Revisión de #225: integrar `main` y aplicar los cambios pedidos (NAV-02, subtarea 1/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: "revisa los cambios requeridos"; "Sí, aplica todo"; "Sí, publícalo"; `/ai-usage` |
+| Resultado | Issue #25. Revisión de las dos reseñas del PR contra el código antes de tocarlo. *Merge* de `main` (sin *rebase*, D-137) con cuatro conflictos resueltos dejando los dos lados. **Código:** `SettingsCubit` corre la carga y los cambios en una sola cola que un error no atasca, y cada interruptor decide su valor cuando le toca el turno (`toggleSoundEffects`, `toggleMusic`). **Pruebas:** carga tardía, doble toque, cola tras un error, ubicación y limpieza del aviso de fallo, `musicOn` apagado y datos guardados antes de NAV-02. **Documentos:** D-192 y D-199 pasaron a las decisiones del equipo; D-199 pone el sonido de Merge en la segunda parte y anota el origen y la licencia de los audios. Respuesta publicada en el PR y nueva revisión pedida |
+| Modificaciones del equipo | @DanielHaro28 y @DavidCR20 pidieron los cambios en sus reseñas, hechas con IA según dicen. @dicpc aceptó la recomendación de aplicar los obligatorios y los menores y de que Merge suene en la segunda parte, y autorizó publicar la respuesta. No se agregó la lista de subtareas al Issue. ⚠️ completar: falta la revisión humana de las pruebas (D-59) y probar los interruptores en un celular |
+| Lecciones | (1) La cola que Claude hizo para los cambios no cubría la carga ni dos toques sobre el mismo interruptor: lo vieron las reseñas. (2) Claude agregó las decisiones al final de `DECISIONES.md`, que cae en la sección del profesor, y el chequeo de IDs no lo detecta. (3) La prueba de la carga tardía se comprobó quitando el arreglo para ver que fallaba |
+
+### IA-192 · Reproducción del audio: música, efectos y licencias (NAV-02, subtarea 2/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`); subagentes `architecture-reviewer`, `security-reviewer` y de lectura web |
+| Prompt | Literal, además del pedido de NAV-02 de la entrada de la primera parte: la lista de audios con su uso ("Week 29: music; OmhLab: merge y clear; drop: place; click: ui click; jingles PIZZI02: victoria; jingles PIZZI03: perdida"); "Licencias", con los archivos de licencia; "Usa este", con `pop_4.wav` y el enlace de CC0; "Puedo correr la app fon flutter run y probar?"; "Ya la probe y todo suena muy bieb. Haz el commit y abre el PR"; la página del paquete de `pop_4.wav`; "Dice CC0"; `/ai-usage` |
+| Resultado | Issue #25. `audioplayers` 6.8.1 (D-150), `AudioFacade` sobre `AudioDevice`, `AudioScope` (ajustes y segundo plano), `EventSounds` por variante y `CommonEventSounds` (D-166), sonido al animar cada paso del movimiento, clic en los controles y los audios con `app/assets/audio/LICENSES.md`; la música se recodificó para caber en 1 MB (D-73). **Pruebas:** la fachada con un dispositivo falso, qué suena en cada evento, que cada archivo exista, el momento del sonido en la animación, el ciclo de vida y una pantalla de Merge. **Documentos:** D-199 precisada, `EXTENSIBILITY.md` y trazabilidad |
+| Modificaciones del equipo | @dicpc eligió los audios y sus usos, cambió Blueberries por una pista de Abstraction y sumó clic, victoria y derrota. Cambió «Combine Pop», de Envato, por `pop_4.wav` después de que la IA avisó que no se podía subir a un repo público, y confirmó en la página del paquete que es CC0. Probó la app y dio por buenos los sonidos antes de abrir el PR. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) El revisor de arquitectura encontró dos errores de la IA: con dos eventos iguales, el segundo sonaba antes de tiempo, y un fallo del audio quedaba guardado hasta reiniciar. (2) `AudioPool` en baja latencia no recupera sus reproductores solo: se vio leyendo el código del paquete. (3) El APK no compiló en el entorno de la IA ("Unable to establish loopback connection"), y la IA no puede escuchar: el sonido lo comprobó una persona. (4) La licencia de `pop_4.wav` no se pudo verificar desde la IA |
+
+### IA-207 · Revisión de #247: integrar `main` y no repetir sonidos (NAV-02, subtarea 2/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 07-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: "Listo, pero hay conflictos"; "Listo" (después de integrar #225, para actualizar #247 y atender la revisión) |
+| Resultado | Issue #25. *Merge* de `main` en la rama (sin *rebase*, D-137), con los conflictos resueltos dejando los dos lados; en `game_page.dart` los sonidos pasaron a la estructura nueva, con `MoveAnimation` alrededor de toda la columna. **Código:** `MoveAnimation` ya no reporta los eventos con los que se construye, así que un sonido no se repite si la pantalla se reconstruye después de una jugada; `check_architecture.dart` prohíbe importar `audioplayers` fuera de su adaptador (D-150). **Pruebas:** una nueva, vista fallar antes del arreglo, y la regla comprobada con un archivo que la rompe |
+| Modificaciones del equipo | @DanielHaro28 pidió los puntos en su reseña, hecha con IA según dice. No se aplicó detener la voz más vieja sin `await`: la librería pone `stop` y `start` en el mismo candado, así que no adelanta el sonido. ⚠️ completar: falta la revisión humana de las pruebas (D-59) |
+| Lecciones | (1) Al escribir la regla nueva desde un *script*, un `` quedó como carácter de control y la regla no detectaba nada, con todo en verde: se vio al probarla con un archivo que debía fallar |
+
+### IA-195 · Casos de uso y presentador de la pausa (NAV-04, 1/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y el subagente `architecture-reviewer` |
+| Prompt | Paráfrasis: «/implement-story NAV-04», con este contexto: confirmar antes que la pantalla de partida de Hexa Lines y `GameCubit` estén en `main`; comparar las pantallas de pausa, salida e inicio (PNG y prototipo) con el sistema de diseño y avisar de las diferencias; usar `PauseGameUseCase` y `ResumeGameUseCase`, el observador de segundo plano, Continuar y Nueva partida en Inicio, y salir de Lines o Merge guardando el récord. Después: «Sí, apruebo todo» al plan |
+| Resultado | Issue app `#27`, parte 1 de 4: `PauseGameUseCase`, `ResumeGameUseCase` y `LeaveGameUseCase`; pausar, reanudar, reiniciar y salir en `GameCubit`; pruebas con las Testing API; D-214 a D-218, ARQ-03 §3, `clases-aplicacion.puml` y la trazabilidad. La lista de subtareas quedó en el Issue |
+| Modificaciones del equipo | @dicpc aprobó el plan en 4 PR apilados y las cinco recomendaciones (D-214, D-215, D-217, D-218 y la parte de las variantes por niveles de D-216), y eligió qué hacer cuando el récord no se puede guardar al salir (avisar, y salir al segundo toque). La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | La primera versión de `leave()` borraba la partida pero no soltaba la sesión: una pausa posterior la volvía a guardar. Las pruebas de la IA no lo cubrían; lo encontró `architecture-reviewer` y se corrigió con una prueba que primero falló |
+
+### IA-197 · Códecs y partida guardada en Drift (NAV-04, 2/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal: «Sí, sigue con la 2», sobre el plan en 4 PR de «/implement-story NAV-04» aprobado antes (IA-195). Después, la respuesta a dónde registrar cómo se escribe una celda: «En TopologyEntry» |
+| Resultado | Issue app `#27`, parte 2 de 4: el puerto `IGameStateCodec`; los códecs de Lines, Merge y Sort; `SavedGameStore` (la cola única) y `DriftSavedGameRepository`, que reemplazan al repositorio en memoria; `CellOf` en `TopologyEntry`; pruebas de ida y vuelta y de contrato con una base que falla; D-219, ARQ-02, ARQ-03, ARQ-04, EXTENSIBILITY, ESTRATEGIA-PRUEBAS, los diagramas y la trazabilidad |
+| Modificaciones del equipo | @dicpc eligió registrar la inversa de `coordOf` en `TopologyEntry` (D-219) entre tres opciones, para no cambiar el motor. La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | La cola partía de un `Future` creado al armar la app, y las pruebas de pantalla se colgaban porque corría en otra zona; se vio al correr toda la suite. Las pruebas de los códecs no seguían D-176 y descartar una partida dañada podía borrar una recién guardada: lo encontraron los dos revisores |
+
+### IA-199 · Hoja de pausa, salida de la partida y pausa automática (NAV-04, 3/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y el subagente `architecture-reviewer` |
+| Prompt | Literal: «Sí, sigue con la 3», sobre el plan en 4 PR de «/implement-story NAV-04» aprobado antes (IA-195). Después, la respuesta sobre Atrás en la pantalla de victoria: «Sí, opción A» |
+| Resultado | Issue app `#27`, parte 3 de 4: `HexaSheetDialog`, `PauseOnBackground`, la hoja de pausa y la confirmación de salida en la pantalla de partida, el botón de pausa y el botón Atrás; ajustes en `GameCubit`; textos en es y en; pruebas de pantalla y del cubit con `GamePauseDriver`; D-220, ARQ-03, ESTRATEGIA-PRUEBAS y la trazabilidad |
+| Modificaciones del equipo | @dicpc eligió dejar que Atrás en la victoria conserve la partida guardada (D-220) entre tres opciones. Falta revisar el texto que la IA escribió para el récord que no se pudo guardar, que no está en el diseño, y las pruebas escritas por la IA: ⚠️ completar |
+| Lecciones | Las primeras pruebas de pantalla se escribieron antes del código, pero no se corrieron para verlas fallar. La IA dejó que continuar, reiniciar o salir se cruzaran mientras otra acción seguía en curso, y una prueba de reinicio que pasaba aunque el tablero no cambiara: lo encontró `architecture-reviewer` |
+
+### IA-200 · Continuar y Nueva partida desde Inicio (NAV-04, 4/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal: «Sí, sigue con la 4», sobre el plan en 4 PR de «/implement-story NAV-04» aprobado antes (IA-195). Después, las respuestas sobre dónde guardar el récord de la partida reemplazada («En GameCubit») y qué hacer con una partida dañada («Volver a Inicio»), y sobre el récord tras una victoria: «Sí, dejarlo así» |
+| Resultado | Issue app `#27`, parte 4 de 4: `ISavedGameIndex` y `HasSavedGameUseCase`; «Continuar» y «Nueva partida» en las tarjetas de Inicio; el récord de la partida reemplazada; la vuelta a Inicio con aviso; textos en es y en; pruebas del caso de uso, del almacenamiento, de los cubits y de la pantalla; D-221, D-222, ARQ-03, el diagrama de aplicación y la trazabilidad |
+| Modificaciones del equipo | @dicpc eligió guardar el récord en `GameCubit` (D-221) y volver a Inicio con aviso (D-222), y confirmó que el récord de una victoria reemplazada no incluya la jugada ganadora (D-220). La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | Tocar una tarjeta antes de que Inicio terminara de leer borraba la partida guardada, y cerrar su menú tocándola la abría: lo primero lo encontró `architecture-reviewer`, y las pruebas confirmaron ambos. La IA había dicho al proponer D-220 que el récord de la victoria se guardaría, y no era del todo así; lo corrigió al ver la revisión |
+
+### IA-209 · Integrar `main` en la pila de NAV-04, atender las revisiones y sumar Sonido y Música a la pausa — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 07-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: «Ya se puede hacer merge?»; «Sí, hazlo» (resolver los conflictos y atender las revisiones, incluida la regla en `.claude/`); «Sí, agrégalos» (los interruptores de la hoja de pausa); «Sí, créalo» (el Issue de los fallos conocidos); `/ai-usage` |
+| Resultado | Issue app `#27`. *Merge* de `main` (sin *rebase*, D-137) en las cuatro ramas apiladas, con los conflictos resueltos dejando los dos lados; la pantalla de partida conserva los sonidos de NAV-02 junto a la pausa. De las revisiones: quién eligió cada decisión de D-214 a D-222, la regla de la capa 2 en `.claude/`, el aviso de partida dañada después de leer las tarjetas, una prueba de salir con un guardado en espera y comentarios. **Nuevo (parte 3):** `PauseSoundSwitches` en la hoja de pausa, el icono `music-off` del prototipo, el texto «Sonido» y siete pruebas de pantalla; D-215, DIS-27 y la trazabilidad. Issue app `#263` con tres fallos conocidos |
+| Modificaciones del equipo | @dicpc pidió resolver los conflictos y atender las revisiones, autorizó el cambio en `.claude/`, pidió sumar los dos interruptores y crear el Issue. @DanielHaro28 pidió los puntos en sus reseñas, hechas con IA según dicen. La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | (1) D-215 dejaba los interruptores fuera «hasta que NAV-02 esté en `main`»: una decisión con condición hay que volver a mirarla al integrar. (2) No todo lo que pide una reseña aplica: la carrera señalada en la pantalla de partida no puede ocurrir, porque la pantalla se suscribe en la misma construcción que crea el *cubit*, y no se cambió. Cambiar solo Inicio al perfil activo habría perdido las partidas guardadas como invitado |
+
 ### IA-198 · Guardar el nivel completado al ganar y el criterio del mejor intento por criterios en orden (#222, PRG-04) — solo app
 
 | Campo | Contenido |
@@ -1985,7 +2084,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Fecha | 05-12-2026 |
 | Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
 | Prompt | `/implement-story PRG-04`; después, en la discusión de diseño: «decidir eso de quien es reponsabilidad, no es del dominio?», «empezemos de 0, yo termino una partida del nivel x, ahora que pasa», «por que firt y sort model por separado si en una sola clase generica podemos ir al dominio a verificar cual es el mejor», «lenguaje ubicuo, que es T», «vamos con E» y «vamos» |
-| Resultado | Issue `#222` (PRG-04). `CriteriaProgressModel<TAttempt>` y `Criterion` (`fewer`, `more`) en `hexa_engine`; `sortBestAttempt<TAttempt>` en `hexa_variants` (RN-HS-71); `LevelProgressUseCases` en `GameCubit`, que guarda el nivel con `SaveProgressUseCase` al ganar con una victoria que termina la partida y muestra el fallo si no puede (RNF-35); `GameWiring.cubitFor(levelResultOf:)` y su uso en `HexaSortModule`. Pruebas: 7 del modelo (group D-219), 4 de Sort (RN-HS-71), 8 de `GameCubit` (RN-COM-73 y RNF-35 (level)) con pasos nuevos en `GameCubitTestApi`, y una de punta a punta: ganar `sort-hex-902` lo deja completado y `sort-hex-008` disponible (comprobado que falla sin la conexión del módulo). D-219 en `DECISIONES.md`, ARQ-02 §9.7, ARQ-03, EXTENSIBILITY (paso 2 y módulo), trazabilidad (RF-44, RF-61) y una línea en `/new-variant`. El mejor intento en la selección de niveles (DIS-09) queda para PRG-01 |
+| Resultado | Issue `#222` (PRG-04). `CriteriaProgressModel<TAttempt>` y `Criterion` (`fewer`, `more`) en `hexa_engine`; `sortBestAttempt<TAttempt>` en `hexa_variants` (RN-HS-71); `LevelProgressUseCases` en `GameCubit`, que guarda el nivel con `SaveProgressUseCase` al ganar con una victoria que termina la partida y muestra el fallo si no puede (RNF-35); `GameWiring.cubitFor(levelResultOf:)` y su uso en `HexaSortModule`. Pruebas: 7 del modelo (group D-230), 4 de Sort (RN-HS-71), 8 de `GameCubit` (RN-COM-73 y RNF-35 (level)) con pasos nuevos en `GameCubitTestApi`, y una de punta a punta: ganar `sort-hex-902` lo deja completado y `sort-hex-008` disponible (comprobado que falla sin la conexión del módulo). D-230 en `DECISIONES.md`, ARQ-02 §9.7, ARQ-03, EXTENSIBILITY (paso 2 y módulo), trazabilidad (RF-44, RF-61) y una línea en `/new-variant`. El mejor intento en la selección de niveles (DIS-09) queda para PRG-01 |
 | Modificaciones del equipo | @DanielHaro28 corrigió el diseño dos veces: rechazó la primera recomendación de la IA (el criterio de Sort en `app/lib/config/`) porque decidir el mejor intento es una regla de juego y es del dominio; y, en vez de una clase por variante, pidió una sola clase genérica que compare, de donde salió la opción E. Pidió nombres del lenguaje ubicuo (`TAttempt`, `CriteriaProgressModel`, del glosario). Eligió dejar DIS-09 para PRG-01. Revisó las pruebas escritas por la IA (D-59) |
 | Lecciones | La IA leyó D-156 («el intento es de la capa 2») como si decidiera también dónde vive el criterio, y por eso recomendó sacarlo del dominio; la pregunta del usuario sobre la responsabilidad lo corrigió. Repasar el flujo completo de una partida ganada antes de elegir dejó claro qué faltaba (dos piezas) y qué ya funcionaba (la selección vuelve a leer el progreso). Los revisores detectaron que guardar en cualquier victoria podía guardar dos intentos de una partida que deja seguir: se limitó a la victoria que la termina, con su prueba |
 
@@ -2116,7 +2215,23 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA escribió en `release.yml` (TEC-04) una verificación de la firma con `keytool -printcert -jarfile`, que responde «Not a signed jar file» a un APK firmado sin v1: ningún release habría pasado (IA-181) | Build de release local antes de subir el primer tag | `apksigner verify --print-certs` de las *build-tools* |
 | `appExceptionOf` daba un 500 o 503 y los cortes de conexión después de enviar como un error de red sin `timeout` (o sin traducir), y `NetworkRetryPolicy.connectionOnly` los habría reintentado en `Register` (IA-179) | Claude, al releer el aviso de T-09 en #58 antes de escribir `RegisterUseCase` | `NetworkException(timeout: true)` para todo error después de enviar, con pruebas en `group('D-184')` (D-184, D-211) |
 | Al conectar la descarga de LVL-01 5/5, la IA editó `app_pages.dart` con un reemplazo de texto que no coincidió por los finales de línea CRLF y siguió sin notarlo; además, su primera prueba publicaba `sort-hex-007` y `sort-hex-008`, que la app ya trae, y no probaba un nivel nuevo (IA-196) | El registro de los aspectos en la prueba mostraba que `DownloadLevels` nunca empezaba, y `git diff` estaba vacío; después, la burbuja del nivel descargado decía 7 y no 11 | Edición con la herramienta de edición, comprobada con `git diff`, y `LevelJsonMother.sortHex011`, un nivel que la app no trae |
-| El criterio del mejor intento de Sort recomendado en la configuración (capa 4), fuera del dominio, por leer D-156 como si decidiera dónde vive la regla (IA-198) | Pregunta de @DanielHaro28: decidir el mejor intento es responsabilidad del dominio | La regla de cada variante en su carpeta de `hexa_variants`, genérica en el intento, sobre una sola clase del motor que compara por criterios en orden (D-219) |
+| Al apagar los efectos y la música casi a la vez, un cambio se perdía: cada uno leía y escribía todos los ajustes (IA-168) | El revisor `architecture-reviewer` | `SettingsCubit` hace los cambios uno tras otro; prueba que apaga los dos sin esperar |
+| La IA escribió colores con opacidad en el widget cuando ya había tokens del tema para eso, y uno no coincidía con el del sistema (IA-168) | El revisor `architecture-reviewer` | Se usan `track`, `cellEmpty` y `tileStroke` |
+| La IA puso las decisiones nuevas al final de `DECISIONES.md`, dentro de las respuestas del profesor (IA-168) | Las reseñas del PR | Pasaron a las decisiones del equipo (IA-194) |
+| La cola de cambios de los ajustes dejaba fuera la carga, así que una respuesta tardía podía pisar un cambio, y dos toques rápidos en un interruptor pedían lo mismo (IA-168) | Las reseñas del PR | La carga y los cambios van en una sola cola y el valor se decide al ejecutar; pruebas nuevas (IA-194) |
+| Dos eventos iguales de una cascada hacían sonar el segundo antes de su cuadro, que quedaba mudo (IA-192) | El revisor `architecture-reviewer` | Cada cuadro avisa una sola vez; prueba con dos eventos iguales, comprobada quitando el arreglo |
+| El adaptador de audio guardaba también un fallo, así que un error al configurar o cargar dejaba sin sonido hasta reiniciar (IA-192) | El revisor `architecture-reviewer` | Un fallo no se guarda y la siguiente llamada reintenta |
+| `MoveAnimation` reportaba los eventos con los que se construía, así que una pantalla reconstruida habría repetido el sonido de la última jugada (IA-192) | La reseña de #247 | No reporta al construirse; prueba comprobada antes del arreglo (IA-207) |
+| La IA dejó en `GameCubit.leave()` la sesión viva después de borrar la partida, así que una pausa al pasar a segundo plano la volvía a guardar; además se perdía una pausa pedida mientras la partida arrancaba y un guardado lento podía borrar de la pantalla el aviso del récord (IA-195) | `architecture-reviewer` antes del PR | `leave()` suelta y cierra la sesión, la pausa pedida se aplica al mostrarse la partida y una pausa ya mostrada no se vuelve a emitir; con pruebas en `game_cubit_test` |
+| La IA creó la cola de las partidas guardadas a partir de un `Future` completado en el constructor: 36 pruebas de pantalla quedaban colgadas, porque las escrituras corrían en la zona de quien armó la app (IA-197) | Toda la suite de la app, que no terminaba | La cola no crea ningún `Future` hasta la primera escritura |
+| La IA descartaba una partida ilegible borrando su clave aunque entretanto se hubiera pedido guardar otra, que se perdía (IA-197) | `architecture-reviewer` y `security-reviewer` antes del PR | Solo se borra si la clave no tuvo otra operación desde que se empezó a leer, con una prueba que primero falló |
+| La IA dejó que continuar o reiniciar actuaran mientras la partida se estaba cerrando, y que una pausa al pasar a segundo plano durante un reinicio se perdiera (IA-199) | `architecture-reviewer` antes del PR | El cubit ignora esas acciones mientras sale o reinicia y aplica la pausa a la partida nueva, con pruebas (tres fallaban antes; la de salir durante un reinicio ya pasaba por casualidad) |
+| La IA escribió una prueba de reinicio que no hacía ninguna jugada antes, así que pasaba aunque reiniciar no cambiara nada (IA-199) | `architecture-reviewer` antes del PR | La prueba desliza el tablero antes de reiniciar y comprueba que vuelve a quedar como al principio |
+| La IA dejó que una tarjeta de Inicio respondiera antes de saber si había partida guardada: un toque empezaba una nueva y la borraba (IA-200) | `architecture-reviewer` antes del PR | La tarjeta no abre nada mientras carga, con una prueba que primero falló |
+| La IA usó el menú de la tarjeta sin consumir el toque que lo cierra, así que tocar la tarjeta para cerrarlo abría la partida (IA-200) | `architecture-reviewer` antes del PR | `HexaMenu` consume ese toque, con una prueba que primero falló |
+| La IA recomendó dejar Atrás en la victoria diciendo que «Nueva partida» guardaría ese récord, sin notar que la partida guardada es la del turno anterior (IA-199, IA-200) | La revisión de la parte 4 | Se le explicó a la persona, que mantuvo la opción, y D-220 lo dice |
+| El aviso de partida dañada se mostraba un instante junto a una tarjeta que todavía ofrecía «Continuar» (IA-200) | La reseña del PR de la parte 4 | El aviso aparece después de volver a leer las tarjetas (IA-209) |
+| El criterio del mejor intento de Sort recomendado en la configuración (capa 4), fuera del dominio, por leer D-156 como si decidiera dónde vive la regla (IA-198) | Pregunta de @DanielHaro28: decidir el mejor intento es responsabilidad del dominio | La regla de cada variante en su carpeta de `hexa_variants`, genérica en el intento, sobre una sola clase del motor que compara por criterios en orden (D-230) |
 
 ### 4.3 Reflexión del equipo
 

@@ -88,6 +88,7 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | T-20 | Pruebas de integración de la API con la arquitectura de pruebas del curso (D-231) |
 | T-21 | Pruebas e2e de la API con la arquitectura de pruebas del curso (D-231) |
 | T-22 | Registrar las decisiones de la revisión del 07-12 (D-232 a D-236) |
+| T-23 | Aplicar las decisiones y las correcciones de la revisión del 07-12 (D-232, D-234 a D-236) |
 
 ### M0 · Preparación
 
@@ -208,6 +209,7 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | [api #85](https://github.com/DanielHaro28/hexablock-api/issues/85) | T-20 · Pruebas de integración de la API con la arquitectura de pruebas del curso (D-231) | @DanielHaro28 | 6 |
 | [api #86](https://github.com/DanielHaro28/hexablock-api/issues/86) | T-21 · Pruebas e2e de la API con la arquitectura de pruebas del curso (D-231) | @DanielHaro28 | 12 |
 | [app #266](https://github.com/DanielHaro28/hexablock-app/issues/266) | T-22 · Registrar las decisiones de la revisión del 07-12 (D-232 a D-236) | @DanielHaro28 | 1 |
+| [app #267](https://github.com/DanielHaro28/hexablock-app/issues/267) | T-23 · Aplicar las decisiones y las correcciones de la revisión del 07-12 (D-232, D-234 a D-236) | @DanielHaro28 | 10 |
 
 ### Sin milestone (solo si sobra tiempo)
 

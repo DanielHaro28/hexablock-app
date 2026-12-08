@@ -168,6 +168,8 @@ Future<void> registerDependencies(
     requiresSession: true,
   );
   final sync = SyncCubit(sync: syncProgress, connectivity: network);
+  // One queue for every game (D-172).
+  final savedGames = SavedGameStore(database, appClock, appLogger);
   final wiring = GameWiring(
     progress: progress,
     profiles: profiles,
@@ -175,8 +177,7 @@ Future<void> registerDependencies(
     unitOfWork: unitOfWork,
     chain: chain,
     newSeed: seeds,
-    // One queue for every game (D-172).
-    savedGames: SavedGameStore(database, appClock, appLogger),
+    savedGames: savedGames,
     // A game that ended sends its progress (RF-72, D-223).
     afterSavingProgress: () => unawaited(sync.sync()),
   );
@@ -189,6 +190,7 @@ Future<void> registerDependencies(
     ..registerSingleton<IProfileRepository>(profiles)
     ..registerSingleton<IProgressRepository>(progress)
     ..registerSingleton<IUnitOfWork>(unitOfWork)
+    ..registerSingleton<ISavedGameIndex>(savedGames)
     ..registerSingleton<ISettingsRepository>(settings)
     ..registerSingleton<ISessionStore>(sessionStore)
     ..registerSingleton<IAuthGateway>(auth)

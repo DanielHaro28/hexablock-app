@@ -35,8 +35,7 @@ final class HomeRecord extends HomeCardStatus {
 }
 
 /// The game has a saved game: «Continuar», with «Nueva partida» in its menu
-/// (DIS-11). The screen draws it; NAV-04 brings the saved game it comes
-/// from, so the presenter does not produce it yet.
+/// (DIS-11).
 final class HomeSavedGame extends HomeCardStatus {
   /// A game that can be continued.
   const HomeSavedGame();

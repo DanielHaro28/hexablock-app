@@ -48,6 +48,9 @@ final class DriftSavedGameRepository<TState>
   }
 
   @override
+  Future<bool> contains(SavedGameKey key) => _store.contains(key);
+
+  @override
   Future<bool> exists(ProfileId profile) => _store.exists(profile);
 
   String _encode(SavedGame<TState> game) => jsonEncode({

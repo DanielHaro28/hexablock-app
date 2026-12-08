@@ -22,6 +22,7 @@ import '../board/topology_layout.dart';
 import '../components/hexa_icon.dart';
 import '../components/hexa_pill_button.dart';
 import '../components/hexa_round_icon_button.dart';
+import '../navigation/app_route.dart';
 import 'game_page_keys.dart';
 import 'move_animation.dart';
 import 'pause_overlay.dart';
@@ -191,11 +192,27 @@ final class GamePage<
     return PauseOnBackground(
       onBackground: cubit.pause,
       child:
-          BlocBuilder<
+          BlocConsumer<
             GameCubit<C, TCell, TMove, TState>,
             GameScreenState<C, TMove, TState>
-          >(builder: _screen),
+          >(listener: _leaveIfNothingToContinue, builder: _screen),
     );
+  }
+
+  /// A saved game that cannot be opened sends the player back, so the
+  /// screen that offered it says so (D-222).
+  void _leaveIfNothingToContinue(
+    BuildContext context,
+    GameScreenState<C, TMove, TState> screen,
+  ) {
+    if (screen case GameNotStarted(failure: _noSavedGame)) {
+      final navigator = Navigator.of(context);
+      // Only this screen: the player may already be leaving it.
+      final isCurrent = ModalRoute.of(context)?.isCurrent ?? false;
+      if (isCurrent && navigator.canPop()) {
+        navigator.pop(RouteResult.savedGameUnreadable);
+      }
+    }
   }
 
   /// The game, and over it the sheets while it is paused.
@@ -416,6 +433,7 @@ final class GamePage<
 
 /// The failure of a level that is no longer there (D-167).
 const _levelNotFound = RuleFailure(StartGameUseCase.levelNotFound);
+const _noSavedGame = RuleFailure(StartGameUseCase.noSavedGame);
 
 /// The game's name with its color, and the pause button on the left.
 final class _TopBar extends StatelessWidget {

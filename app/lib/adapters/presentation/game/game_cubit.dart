@@ -188,12 +188,31 @@ final class GameCubit<
   /// that the game cannot continue.
   bool _continuing = false;
 
+  /// Keeps the record of the saved game that a new one is about to replace
+  /// (RN-HL-71, D-221): the home offers «New game» over an unfinished one.
+  /// The new game starts even if this fails; the failure is returned.
+  Future<AppFailure?> _keepSavedRecord() async {
+    if (_options is! StartNew || _recordUseCases == null) return null;
+    switch (await _startGame.execute(const ContinueSaved())) {
+      case Right(value: final session):
+        final failure = await _saveRecord(session.engine.state);
+        await session.engine.close();
+        return failure;
+      case Left(value: RuleFailure(code: StartGameUseCase.noSavedGame)):
+        return null;
+      case Left(value: final error):
+        return error;
+    }
+  }
+
   /// Starts or continues the game, with its saved record if it keeps one
   /// (RN-HL-70).
   ///
   /// A record that cannot be read does not stop the game: it starts without
   /// it and shows the failure (RNF-35).
   Future<void> start() async {
+    final lost = await _keepSavedRecord();
+    if (isClosed) return;
     final result = await _startGame.execute(_options);
     if (isClosed) {
       if (result case Right(:final value)) await value.engine.close();
@@ -201,7 +220,7 @@ final class GameCubit<
     }
     switch (result) {
       case Right(value: final session):
-        await _show(session);
+        await _show(session, failure: lost);
       case Left(value: final error):
         emit(GameNotStarted(error));
     }

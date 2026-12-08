@@ -7,6 +7,12 @@ sealed class AppRoute {
   const AppRoute();
 }
 
+/// What a screen may tell the one that opened it when it closes.
+enum RouteResult {
+  /// The saved game could not be opened, so it was discarded (D-222).
+  savedGameUnreadable,
+}
+
 /// The home screen, the first one (NAV-01).
 final class HomeRoute extends AppRoute {
   /// The home screen.
@@ -19,11 +25,13 @@ final class HomeRoute extends AppRoute {
   int get hashCode => (HomeRoute).hashCode;
 }
 
-/// A new game of [gameId]: on the level [levelId] for a game played by
-/// levels, without one for the rest (RN-COM-02).
+/// A game of [gameId]. A new one is on the level [levelId] for a game
+/// played by levels, without one for the rest (RN-COM-02); with [resume] it
+/// is the saved one (RN-COM-34).
 final class GameRoute extends AppRoute {
-  /// A new game of [gameId], on [levelId] if it is played by levels.
-  const GameRoute(this.gameId, {this.levelId});
+  /// A new game of [gameId], on [levelId] if it is played by levels, or the
+  /// saved one with [resume].
+  const GameRoute(this.gameId, {this.levelId, this.resume = false});
 
   /// The `gameId` of the contract.
   final String gameId;
@@ -31,12 +39,18 @@ final class GameRoute extends AppRoute {
   /// The chosen level, or `null` for a game without levels.
   final String? levelId;
 
-  @override
-  bool operator ==(Object other) =>
-      other is GameRoute && other.gameId == gameId && other.levelId == levelId;
+  /// Whether the saved game is continued.
+  final bool resume;
 
   @override
-  int get hashCode => Object.hash(gameId, levelId);
+  bool operator ==(Object other) =>
+      other is GameRoute &&
+      other.gameId == gameId &&
+      other.levelId == levelId &&
+      other.resume == resume;
+
+  @override
+  int get hashCode => Object.hash(gameId, levelId, resume);
 }
 
 /// The level selection of [gameId], for a game with levels (RN-COM-02).

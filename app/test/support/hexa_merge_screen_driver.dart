@@ -22,6 +22,7 @@ import 'package:hexablock_app/frameworks/audio/sound_id.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
@@ -206,6 +207,26 @@ final class HexaMergeScreenDriver {
   void thenThePlayerCanKeepPlayingOrStartANewGame() {
     expect(find.byKey(GamePageKeys.keepPlaying), findsOneWidget);
     expect(find.byKey(GamePageKeys.newGame), findsOneWidget);
+  }
+
+  /// A screen reader reads the victory and not the board behind it, as with
+  /// a modal sheet (PRG-01, RNF-51).
+  void thenAScreenReaderHearsOnlyTheVictory() {
+    final texts = AppLocalizations.of(
+      _tester.element(find.byKey(GamePageKeys.victory)),
+    );
+    expect(find.semantics.byLabel(texts.victoryAbiLabel), findsOne);
+    expect(find.semantics.byLabel(texts.boardLabel), findsNothing);
+  }
+
+  /// The victory offers no way to keep playing, and a new game is its main
+  /// action (D-180).
+  void thenANewGameIsTheOnlyWayForward() {
+    expect(find.byKey(GamePageKeys.keepPlaying), findsNothing);
+    final newGame = _tester.widget<HexaPillButton>(
+      find.byKey(GamePageKeys.newGame),
+    );
+    expect(newGame.variant, HexaPillVariant.primary);
   }
 
   /// The undo button is shown and can be tapped (RN-HM-80).

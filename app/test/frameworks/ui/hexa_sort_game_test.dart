@@ -56,6 +56,25 @@ void main() {
       },
     );
 
+    testWidgets('should_offer_all_the_levels_when_the_levels_cannot_be_read', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelsCannotBeRead()
+          .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-902');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert: the next level is unknown (D-228)
+      app.thenTheVictoryOffers(['Ver todos los niveles', 'Repetir nivel']);
+    });
+
     testWidgets('should_open_the_next_level_when_the_player_taps_next_level', (
       tester,
     ) async {

@@ -86,9 +86,31 @@ final class _LevelGameExitsState extends State<_LevelGameExits> {
     });
   }
 
-  void _open(String levelId) => widget.navigator.replace(
-    context,
-    GameRoute(widget.gameId, levelId: levelId),
+  /// Whether the player already chose a way out: a second tap while the
+  /// screen goes away does nothing, so it never leaves twice, such as
+  /// replacing a level that is already leaving or going back past the
+  /// level selection.
+  bool _leaving = false;
+
+  void _leave(void Function(BuildContext context) go) {
+    if (_leaving) return;
+    _leaving = true;
+    go(context);
+  }
+
+  /// Goes back to the level selection. If the screen stays, the player can
+  /// choose again.
+  Future<void> _back() async {
+    if (_leaving) return;
+    _leaving = true;
+    if (!await widget.navigator.back(context)) _leaving = false;
+  }
+
+  void _open(String levelId) => _leave(
+    (context) => widget.navigator.replace(
+      context,
+      GameRoute(widget.gameId, levelId: levelId),
+    ),
   );
 
   @override
@@ -96,9 +118,9 @@ final class _LevelGameExitsState extends State<_LevelGameExits> {
     final next = _nextLevelId;
     return GameExits(
       toNextLevel: next == null ? null : () => _open(next),
-      toLevels: _read ? () => widget.navigator.back(context) : null,
+      toLevels: _read ? _back : null,
       toRetryLevel: () => _open(widget.levelId),
-      toMenu: () => widget.navigator.backToHome(context),
+      toMenu: () => _leave(widget.navigator.backToHome),
       child: widget.child,
     );
   }

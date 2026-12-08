@@ -12,6 +12,7 @@ import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
+import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
@@ -56,6 +57,10 @@ final class HexaSortScreenDriver {
 
   static const _game = GameKey(HexaSortModule.id, defaultTopology);
 
+  /// Whether the progress of the levels cannot be read, so neither can
+  /// the levels with their status ([givenTheLevelsCannotBeRead]).
+  bool _levelsUnreadable = false;
+
   /// The boards drawn while the player watched (RN-HS-45).
   final List<Board<HexCoord, ColorStack>> _drawn = [];
 
@@ -72,6 +77,15 @@ final class HexaSortScreenDriver {
     Map<String, Object?> json,
   ) {
     _downloadedLater.add(json);
+    return this;
+  }
+
+  /// The levels with their status cannot be read when the level opens from
+  /// the level selection: the database loses the table of the results of
+  /// the levels just before, so the game starts but the level after it is
+  /// unknown (D-228).
+  HexaSortScreenDriver givenTheLevelsCannotBeRead() {
+    _levelsUnreadable = true;
     return this;
   }
 
@@ -136,6 +150,9 @@ final class HexaSortScreenDriver {
       LevelSelectKeys.level(levelId),
       LevelSelectKeys.play,
     ]) {
+      if (key == LevelSelectKeys.play && _levelsUnreadable) {
+        await _tester.runAsync(() => _loseTheLevelResults(getIt));
+      }
       await _tester.ensureVisible(find.byKey(key));
       await _tester.pump();
       await _tester.tap(find.byKey(key));
@@ -477,6 +494,13 @@ final class HexaSortScreenDriver {
         bundled: await AssetLevelReader(PlatformAssetBundle())
             .bundled(const GameKey(HexaSortModule.id, defaultTopology)),
       );
+
+  /// The database of [getIt] loses the table of the results of the levels,
+  /// so the levels with their status cannot be read.
+  static Future<void> _loseTheLevelResults(GetIt getIt) {
+    final db = getIt<AppDatabase>();
+    return db.customStatement('DROP TABLE ${db.levelResults.actualTableName}');
+  }
 
   /// The dependencies of the app, as `main` registers them, with [levels].
   Future<GetIt> _appDependencies(ILevelRepository levels) async {

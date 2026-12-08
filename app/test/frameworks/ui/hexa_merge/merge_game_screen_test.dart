@@ -231,6 +231,37 @@ void main() {
       },
     );
 
+    testWidgets('should_read_only_the_victory_when_the_player_wins', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.aboutToWin());
+
+      // Act
+      await screen.whenThePlayerSwipes(degrees: 0);
+
+      // Assert (PRG-01, RNF-51)
+      screen.thenAScreenReaderHearsOnlyTheVictory();
+    });
+
+    testWidgets(
+      'should_offer_a_new_game_first_when_the_victory_leaves_no_slide',
+      (tester) async {
+        // Arrange: the 2048 fills the board with no equal neighbors
+        final screen = HexaMergeScreenDriver(tester)
+            .givenTheGame(MergeStateMother.aboutToWinWithNoSlideLeft());
+
+        // Act
+        await screen.whenThePlayerSwipes(degrees: 0);
+
+        // Assert (D-180, PRG-01)
+        screen
+          ..thenTheVictoryIsShown()
+          ..thenANewGameIsTheOnlyWayForward();
+      },
+    );
+
     testWidgets('should_show_the_score_and_the_record_when_the_player_wins', (
       tester,
     ) async {

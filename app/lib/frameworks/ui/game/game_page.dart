@@ -200,38 +200,46 @@ final class GamePage<
     return ColoredBox(
       color: HexaColors.of(context).bg,
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(HexaSpacing.s16),
-          child:
-              BlocBuilder<
-                GameCubit<C, TCell, TMove, TState>,
-                GameScreenState<C, TMove, TState>
-              >(
-                builder: (context, screen) => switch (screen) {
-                  GameLoading() => _Message(texts.gameLoading),
-                  GameNotStarted(failure: _levelNotFound) =>
-                    const _LevelNotAvailable(key: GamePageKeys.notStarted),
-                  GameNotStarted() => _Message(
+        child:
+            BlocBuilder<
+              GameCubit<C, TCell, TMove, TState>,
+              GameScreenState<C, TMove, TState>
+            >(
+              builder: (context, screen) => switch (screen) {
+                GameLoading() => Padding(
+                  padding: _pagePadding,
+                  child: _Message(texts.gameLoading),
+                ),
+                GameNotStarted(failure: _levelNotFound) => const Padding(
+                  padding: _pagePadding,
+                  child: _LevelNotAvailable(key: GamePageKeys.notStarted),
+                ),
+                GameNotStarted() => Padding(
+                  padding: _pagePadding,
+                  child: _Message(
                     texts.gameNotStarted,
                     key: GamePageKeys.notStarted,
                   ),
-                  GameReady(
-                    :final state,
-                    :final phase,
-                    :final preview,
-                    :final record,
-                    :final canUndo,
-                    :final events,
-                  ) =>
-                    MoveAnimation<C, TCell>(
-                      events: events,
-                      frames: framesOf?.call(state, events) ?? const [],
-                      board: state.board,
-                      onShown: (events) => _play(context, events),
-                      builder: (context, board, {required playing}) => Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Column(
+                ),
+                GameReady(
+                  :final state,
+                  :final phase,
+                  :final preview,
+                  :final record,
+                  :final canUndo,
+                  :final events,
+                ) =>
+                  MoveAnimation<C, TCell>(
+                    events: events,
+                    frames: framesOf?.call(state, events) ?? const [],
+                    board: state.board,
+                    onShown: (events) => _play(context, events),
+                    builder: (context, board, {required playing}) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Padding(
+                          padding: _pagePadding,
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _TopBar(title: titleOf(texts), accent: accent),
@@ -330,33 +338,31 @@ final class GamePage<
                               ],
                             ],
                           ),
-                          // The sheet covers the whole screen, the padding
-                          // of the page included, as a modal sheet does
-                          // (D-149).
-                          if (_victorySheet(
-                                texts,
-                                state,
-                                phase,
-                                record: record,
-                                playing: playing,
-                              )
-                              case final sheet?)
-                            Positioned(
-                              left: -HexaSpacing.s16,
-                              top: -HexaSpacing.s16,
-                              right: -HexaSpacing.s16,
-                              bottom: -HexaSpacing.s16,
-                              child: sheet,
-                            ),
-                        ],
-                      ),
+                        ),
+                        // The sheet covers the whole screen, the padding
+                        // of the page included, as a modal sheet does
+                        // (D-149). It lies inside the stack, so all of it
+                        // takes taps.
+                        if (_victorySheet(
+                              texts,
+                              state,
+                              phase,
+                              record: record,
+                              playing: playing,
+                            )
+                            case final sheet?)
+                          Positioned.fill(child: sheet),
+                      ],
                     ),
-                },
-              ),
-        ),
+                  ),
+              },
+            ),
       ),
     );
   }
+
+  /// The space between the edges of the screen and the game.
+  static const _pagePadding = EdgeInsets.all(HexaSpacing.s16);
 
   /// Whether the game is won and its last move already played: then the
   /// victory sheet is shown and the tray is not (D-194).
@@ -605,56 +611,65 @@ final class _VictorySheet<
     final toLevels = exits?.toLevels;
     final toRetryLevel = exits?.toRetryLevel;
     final toMenu = exits?.toMenu;
-    return ColoredBox(
-      color: HexaColors.of(context).scrim,
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: HexaSheetDialog(
-          key: GamePageKeys.victory,
-          title: title,
-          mascot: AbiPose.celebrate,
-          mascotLabel: texts.victoryAbiLabel,
-          sections: sections,
-          actions: [
-            if (canContinue)
-              HexaPillButton(
-                text: texts.keepPlayingAction,
-                onPressed: cubit.continuePlaying,
-                key: GamePageKeys.keepPlaying,
-              )
-            else if (toNextLevel != null)
-              HexaPillButton(
-                text: texts.nextLevelAction,
-                onPressed: toNextLevel,
-                key: GamePageKeys.nextLevel,
-              )
-            else if (toLevels != null)
-              HexaPillButton(
-                text: texts.allLevelsAction,
-                onPressed: toLevels,
-                key: GamePageKeys.allLevels,
-              ),
-            if (toRetryLevel != null)
-              HexaPillButton(
-                text: texts.repeatLevelAction,
-                variant: HexaPillVariant.secondary,
-                onPressed: toRetryLevel,
-                key: GamePageKeys.repeatLevel,
-              )
-            else if (cubit.offersNewGame)
-              HexaPillButton(
-                text: texts.newGameAction,
-                variant: HexaPillVariant.secondary,
-                onPressed: cubit.newGame,
-                key: GamePageKeys.newGame,
-              ),
-            if (toMenu != null)
-              HexaQuietLink(
-                text: texts.backToMenuAction,
-                onTap: toMenu,
-                key: GamePageKeys.backToMenu,
-              ),
-          ],
+    // Without a way forward, a new game is the main action (D-180).
+    final offersWayForward =
+        canContinue || toNextLevel != null || toLevels != null;
+    // The game behind the scrim takes no taps and is not read either: a
+    // screen reader stays on the sheet, as with a modal one.
+    return BlockSemantics(
+      child: ColoredBox(
+        color: HexaColors.of(context).scrim,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: HexaSheetDialog(
+            key: GamePageKeys.victory,
+            title: title,
+            mascot: AbiPose.celebrate,
+            mascotLabel: texts.victoryAbiLabel,
+            sections: sections,
+            actions: [
+              if (canContinue)
+                HexaPillButton(
+                  text: texts.keepPlayingAction,
+                  onPressed: cubit.continuePlaying,
+                  key: GamePageKeys.keepPlaying,
+                )
+              else if (toNextLevel != null)
+                HexaPillButton(
+                  text: texts.nextLevelAction,
+                  onPressed: toNextLevel,
+                  key: GamePageKeys.nextLevel,
+                )
+              else if (toLevels != null)
+                HexaPillButton(
+                  text: texts.allLevelsAction,
+                  onPressed: toLevels,
+                  key: GamePageKeys.allLevels,
+                ),
+              if (toRetryLevel != null)
+                HexaPillButton(
+                  text: texts.repeatLevelAction,
+                  variant: HexaPillVariant.secondary,
+                  onPressed: toRetryLevel,
+                  key: GamePageKeys.repeatLevel,
+                )
+              else if (cubit.offersNewGame)
+                HexaPillButton(
+                  text: texts.newGameAction,
+                  variant: offersWayForward
+                      ? HexaPillVariant.secondary
+                      : HexaPillVariant.primary,
+                  onPressed: cubit.newGame,
+                  key: GamePageKeys.newGame,
+                ),
+              if (toMenu != null)
+                HexaQuietLink(
+                  text: texts.backToMenuAction,
+                  onTap: toMenu,
+                  key: GamePageKeys.backToMenu,
+                ),
+            ],
+          ),
         ),
       ),
     );

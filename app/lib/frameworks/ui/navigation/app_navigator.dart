@@ -22,14 +22,12 @@ final class AppNavigator {
   /// Opens [route] on top of the current screen and completes when the
   /// player comes back from it, even if it was [replace]d on the way, such
   /// as a level by the next ones (D-228).
-  Future<void> push(BuildContext context, AppRoute route) async {
-    var result = await Navigator.of(context).push(_pageOf(route));
-    // A replaced screen hands over the wait for the one that took its
-    // place.
-    while (result is Future<Object?>) {
-      result = await result;
-    }
-  }
+  ///
+  /// [replace] completes the replaced screen with the `popped` future of the
+  /// new one, and a route's completer waits for a future it completes with,
+  /// so this wait follows the chain of replaced screens by itself.
+  Future<void> push(BuildContext context, AppRoute route) =>
+      Navigator.of(context).push(_pageOf(route));
 
   /// Opens [route] in place of the current screen, such as the next level
   /// in place of the one just won (D-228). The screen under it stays, and
@@ -44,8 +42,8 @@ final class AppNavigator {
   MaterialPageRoute<Object?> _pageOf(AppRoute route) =>
       MaterialPageRoute<Object?>(builder: (_) => _pageFor(route));
 
-  /// Goes back to the previous screen.
-  void back(BuildContext context) => Navigator.of(context).maybePop();
+  /// Goes back to the previous screen, and completes with whether it did.
+  Future<bool> back(BuildContext context) => Navigator.of(context).maybePop();
 
   /// Goes back to the home screen and empties the stack, as «Volver al
   /// menú» does.

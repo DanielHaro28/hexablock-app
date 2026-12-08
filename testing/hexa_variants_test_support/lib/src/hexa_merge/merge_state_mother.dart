@@ -96,6 +96,24 @@ abstract final class MergeStateMother {
   static MergeState<HexCoord> aboutToWin() =>
       row([null, null, null, 1024, 1024]);
 
+  /// A full board where `(q − r) mod 3` gives 0 → 4, 1 → 2 and 2 → 8, so
+  /// no two neighbors are equal, but the row `r = 0` is `8 4 2 1024 1024`.
+  /// Sliding east fuses the 2048 of RN-HM-50 and leaves `. 8 4 2 2048`;
+  /// the empty cell lies between an 8 and two 4, so the new 2 of the seed
+  /// fills it with no equal neighbor and no slide is left after the victory
+  /// (RN-HM-52, D-180).
+  static MergeState<HexCoord> aboutToWinWithNoSlideLeft() => state(
+    tiles: {
+      for (final cell in topology.cellsOf(board))
+        if (cell.r != 0) cell: const [4, 2, 8][(cell.q - cell.r) % 3],
+      const HexCoord(-2, 0): 8,
+      const HexCoord(-1, 0): 4,
+      const HexCoord(0, 0): 2,
+      const HexCoord(1, 0): 1024,
+      const HexCoord(2, 0): 1024,
+    },
+  );
+
   /// A 2048 already on the board, whose victory was announced: the player
   /// kept playing (RN-HM-51).
   static MergeState<HexCoord> alreadyWon() =>

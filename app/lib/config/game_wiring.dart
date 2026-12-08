@@ -122,6 +122,18 @@ final class GameWiring {
         ContinuePlayingUseCase(session, savedGames, key),
         name: 'ContinuePlaying',
       ),
+      pauseGameFor: (session) => chain.wrap(
+        PauseGameUseCase(session, savedGames, key),
+        name: 'PauseGame',
+      ),
+      resumeGameFor: (session) =>
+          chain.wrap(ResumeGameUseCase(session), name: 'ResumeGame'),
+      leaveGame: chain.wrap(
+        LeaveGameUseCase(savedGames, key),
+        name: 'LeaveGame',
+      ),
+      restartOptions: (levelId) =>
+          StartNew(NewGameOptions(seed: newSeed(), levelId: levelId)),
       newGameOptions: offersNewGame
           ? () => StartNew(NewGameOptions(seed: newSeed()))
           : null,

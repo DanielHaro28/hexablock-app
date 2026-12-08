@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
@@ -13,6 +15,7 @@ import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart
 final class SettingsCubitTestApi {
   final _repository = InMemorySettingsRepository();
   SettingsCubit? _built;
+  bool _unwrapped = false;
 
   SettingsCubit get _cubit {
     final built = _built;
@@ -24,11 +27,13 @@ final class SettingsCubitTestApi {
         logger,
         name: 'GetSettings',
       ),
-      updateSettings: ExceptionAspect(
-        UpdateSettingsUseCase(_repository),
-        logger,
-        name: 'UpdateSettings',
-      ),
+      updateSettings: _unwrapped
+          ? UpdateSettingsUseCase(_repository)
+          : ExceptionAspect(
+              UpdateSettingsUseCase(_repository),
+              logger,
+              name: 'UpdateSettings',
+            ),
     );
     addTearDown(cubit.close);
     return cubit;
@@ -54,12 +59,50 @@ final class SettingsCubitTestApi {
     return this;
   }
 
+  /// A change already threw out of the presenter, with no aspect to turn it
+  /// into a failure, and the device works again.
+  Future<SettingsCubitTestApi> givenAChangeThatThrew() async {
+    _unwrapped = true;
+    _repository.failing = true;
+    await expectLater(
+      _cubit.chooseLanguage(AppLanguage.es),
+      throwsA(isA<PersistenceException>()),
+    );
+    _repository.failing = false;
+    return this;
+  }
+
+  /// The player turns the music off while the settings are still loading.
+  Future<void> whenTheMusicIsToggledWhileLoading() async {
+    final gate = Completer<void>();
+    _repository.readGate = gate;
+    final load = _cubit.load();
+    final change = _cubit.toggleMusic();
+    await Future<void>.delayed(Duration.zero);
+    gate.complete();
+    await Future.wait([load, change]);
+  }
+
   /// The app loads the settings.
   Future<void> whenTheSettingsAreLoaded() => _cubit.load();
 
   /// The player chooses [language].
   Future<void> whenTheLanguageIsChosen(AppLanguage language) =>
       _cubit.chooseLanguage(language);
+
+  /// The player taps the switch of the sound effects.
+  Future<void> whenTheSoundEffectsAreToggled() => _cubit.toggleSoundEffects();
+
+  /// The player taps the switch of the music.
+  Future<void> whenTheMusicIsToggled() => _cubit.toggleMusic();
+
+  /// The player taps both switches without waiting in between.
+  Future<void> whenBothSoundsAreToggledAtOnce() =>
+      Future.wait([_cubit.toggleSoundEffects(), _cubit.toggleMusic()]);
+
+  /// The player taps the switch of the music twice without waiting.
+  Future<void> whenTheMusicIsToggledTwiceAtOnce() =>
+      Future.wait([_cubit.toggleMusic(), _cubit.toggleMusic()]);
 
   /// The screen shows [settings].
   void thenTheScreenShows(Settings settings) {

@@ -1978,6 +1978,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | DanielHaro28 decidió no esperar a HF-01: la 5/5 cita #63 sin cerrarla, y #63 se cierra cuando Hexa Fit registre su validador. Revisó las pruebas escritas por la IA (D-59). Las sugerencias opcionales de `architecture-reviewer` (constantes para el `id` del nivel y la URL falsa, un ayudante para contar los niveles incluidos) no se aplicaron |
 | Lecciones | La explicación de la IA presentó la espera por HF-01 como una dependencia, cuando la arquitectura ya la evitaba (D-205): la pregunta del usuario mostró que era una cuestión de alcance de la historia, no de acoplamiento. Activar la descarga en una pantalla compartida rompió una prueba de otra pantalla (el inicio) que la abría sin red: los reintentos dejaban un temporizador real pendiente |
 
+### IA-168 · Sonidos del juego e interruptores de audio de Ajustes (NAV-02, subtarea 1/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 02-12-2026 (búsqueda de sonidos); 03-12-2026 (historia) |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`), con subagentes para leer páginas web y los revisores `architecture-reviewer` y `security-reviewer` |
+| Prompt | "busca opciones CC0 para los sonidos"; "Para la musica https://opengameart.org/content/blueberries me gusta esta. Usa los Kenney para los efectos"; "Mantener con crédito"; `/implement-story NAV-02` con contexto extra (pantallas `Ajustes` y `AjustesSilenciado`, mandan el sistema y los DIS, audio detrás de un `AudioFacade` con la librería ya decidida, silencio por separado con el mismo `ISettingsRepository`, efectos de colocar, eliminar y fusionar, detenerse si faltan los audios y no descargar sonidos sin confirmar la licencia); "Sí, empieza el PR 1"; `/ai-usage` |
+| Resultado | Issue #25, subtarea 1/2 (D-137). **Código:** `Settings` guarda los efectos y la música, encendidos por defecto, con `SoundEffectsChange` y `MusicChange`; `PrefsSettingsRepository` los escribe en las preferencias; `SettingsCubit` hace los cambios uno tras otro; los dos interruptores de Ajustes funcionan y el icono `sound-off` sale del prototipo. **Pruebas:** casos de uso, repositorio de preferencias, presentador y pantalla (RN-COM-111). **Documentos:** D-192 cerrada y D-199 nueva (qué suena, la música y Hexa Merge), DIS-27, trazabilidad de RF-04 y ARQ-03. Todavía no suena nada: la reproducción es la subtarea 2/2 y espera los archivos de audio |
+| Modificaciones del equipo | @dicpc eligió Blueberries para la música, en lugar de la pista CC0 que propuso la IA, y la mantuvo con crédito al saber que el buscador la da como CC BY 3.0; la licencia falta confirmarla en la página. Eligió los paquetes de Kenney para los efectos, no quiso todavía publicar las elecciones en el Issue y aprobó el plan con las recomendaciones de la IA (D-192 y D-199). ⚠️ completar: falta la revisión humana de las pruebas (D-59) y probar los interruptores en un celular |
+| Lecciones | (1) OpenGameArt e itch.io bloquean la lectura automática, así que las licencias de la música quedaron sin comprobar y se dijo. (2) La pista que le gustó al usuario no era CC0: hay que mirar la licencia de cada archivo, no la del sitio. (3) El revisor de arquitectura encontró dos errores que las pruebas en verde no veían (colores fuera de los tokens y un cambio perdido al apagar los dos sonidos a la vez); después se agregó la prueba que lo reproduce |
+
+### IA-194 · Revisión de #225: integrar `main` y aplicar los cambios pedidos (NAV-02, subtarea 1/2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: "revisa los cambios requeridos"; "Sí, aplica todo"; "Sí, publícalo"; `/ai-usage` |
+| Resultado | Issue #25. Revisión de las dos reseñas del PR contra el código antes de tocarlo. *Merge* de `main` (sin *rebase*, D-137) con cuatro conflictos resueltos dejando los dos lados. **Código:** `SettingsCubit` corre la carga y los cambios en una sola cola que un error no atasca, y cada interruptor decide su valor cuando le toca el turno (`toggleSoundEffects`, `toggleMusic`). **Pruebas:** carga tardía, doble toque, cola tras un error, ubicación y limpieza del aviso de fallo, `musicOn` apagado y datos guardados antes de NAV-02. **Documentos:** D-192 y D-199 pasaron a las decisiones del equipo; D-199 pone el sonido de Merge en la segunda parte y anota el origen y la licencia de los audios. Respuesta publicada en el PR y nueva revisión pedida |
+| Modificaciones del equipo | @DanielHaro28 y @DavidCR20 pidieron los cambios en sus reseñas, hechas con IA según dicen. @dicpc aceptó la recomendación de aplicar los obligatorios y los menores y de que Merge suene en la segunda parte, y autorizó publicar la respuesta. No se agregó la lista de subtareas al Issue. ⚠️ completar: falta la revisión humana de las pruebas (D-59) y probar los interruptores en un celular |
+| Lecciones | (1) La cola que Claude hizo para los cambios no cubría la carga ni dos toques sobre el mismo interruptor: lo vieron las reseñas. (2) Claude agregó las decisiones al final de `DECISIONES.md`, que cae en la sección del profesor, y el chequeo de IDs no lo detecta. (3) La prueba de la carga tardía se comprobó quitando el arreglo para ver que fallaba |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2105,6 +2127,10 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA escribió en `release.yml` (TEC-04) una verificación de la firma con `keytool -printcert -jarfile`, que responde «Not a signed jar file» a un APK firmado sin v1: ningún release habría pasado (IA-181) | Build de release local antes de subir el primer tag | `apksigner verify --print-certs` de las *build-tools* |
 | `appExceptionOf` daba un 500 o 503 y los cortes de conexión después de enviar como un error de red sin `timeout` (o sin traducir), y `NetworkRetryPolicy.connectionOnly` los habría reintentado en `Register` (IA-179) | Claude, al releer el aviso de T-09 en #58 antes de escribir `RegisterUseCase` | `NetworkException(timeout: true)` para todo error después de enviar, con pruebas en `group('D-184')` (D-184, D-211) |
 | Al conectar la descarga de LVL-01 5/5, la IA editó `app_pages.dart` con un reemplazo de texto que no coincidió por los finales de línea CRLF y siguió sin notarlo; además, su primera prueba publicaba `sort-hex-007` y `sort-hex-008`, que la app ya trae, y no probaba un nivel nuevo (IA-196) | El registro de los aspectos en la prueba mostraba que `DownloadLevels` nunca empezaba, y `git diff` estaba vacío; después, la burbuja del nivel descargado decía 7 y no 11 | Edición con la herramienta de edición, comprobada con `git diff`, y `LevelJsonMother.sortHex011`, un nivel que la app no trae |
+| Al apagar los efectos y la música casi a la vez, un cambio se perdía: cada uno leía y escribía todos los ajustes (IA-168) | El revisor `architecture-reviewer` | `SettingsCubit` hace los cambios uno tras otro; prueba que apaga los dos sin esperar |
+| La IA escribió colores con opacidad en el widget cuando ya había tokens del tema para eso, y uno no coincidía con el del sistema (IA-168) | El revisor `architecture-reviewer` | Se usan `track`, `cellEmpty` y `tileStroke` |
+| La IA puso las decisiones nuevas al final de `DECISIONES.md`, dentro de las respuestas del profesor (IA-168) | Las reseñas del PR | Pasaron a las decisiones del equipo (IA-194) |
+| La cola de cambios de los ajustes dejaba fuera la carga, así que una respuesta tardía podía pisar un cambio, y dos toques rápidos en un interruptor pedían lo mismo (IA-168) | Las reseñas del PR | La carga y los cambios van en una sola cola y el valor se decide al ejecutar; pruebas nuevas (IA-194) |
 
 ### 4.3 Reflexión del equipo
 

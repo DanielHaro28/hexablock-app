@@ -115,7 +115,7 @@ Un **movimiento inválido no es un error**: el motor devuelve `RejectedMove` den
 | `LogoutUseCase` | `()` → `Profile` (el invitado). Olvida la sesión de `ISessionStore` (SEC-MOB-04) y después activa el perfil invitado, con su propio progreso (RN-COM-89, D-06). El perfil de la cuenta y su progreso quedan en el dispositivo para cuando vuelva a iniciar sesión. No envía nada: la API no guarda sesiones (el token es un JWT, D-44). Si olvidar la sesión falla, no cambia nada y sale el fallo, para que nunca quede un token en un dispositivo que muestra al invitado | `ISessionStore`, `IProfileRepository` | RF-71, RN-COM-89 (D-06) |
 | `ImportGuestProgressUseCase` | `()` → `int` (variantes consolidadas) | `IProgressRepository`, `IProfileRepository`, `ISyncOutbox` | RN-COM-88 (D-05) |
 | `GetLeaderboardUseCase` | `LeaderboardQuery` (`GameKey`, nivel, página) → `LeaderboardPage` | `ILeaderboardGateway` | RF-74, RN-COM-100 a 106 |
-| `GetSettingsUseCase` / `UpdateSettingsUseCase` | `()` → `Settings` / `SettingsChange` → `Settings` | `ISettingsRepository`. Con NAV-08 suma `ISavedGameRepository` (figura bloqueada si hay partida, RN-COM-113); hasta entonces solo conoce el idioma (D-191) | RF-02 a 04, RF-09 |
+| `GetSettingsUseCase` / `UpdateSettingsUseCase` | `()` → `Settings` / `SettingsChange` → `Settings` | `ISettingsRepository`. Con NAV-08 suma `ISavedGameRepository` (figura bloqueada si hay partida, RN-COM-113); hasta entonces solo conoce el idioma y los dos interruptores de audio (RN-COM-111) (D-191) | RF-02 a 04, RF-09 |
 
 ```dart
 // hexa_application/lib/src/use_cases/apply_move_use_case.dart

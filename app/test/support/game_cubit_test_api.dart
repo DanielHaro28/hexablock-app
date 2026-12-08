@@ -218,6 +218,13 @@ final class GameCubitTestApi {
   GameCubitTestApi givenTheGameIsStarting() =>
       _onItsWay('givenTheGameIsStarting', (cubit) => cubit.start());
 
+  /// The player confirmed leaving and the record is still being saved (see
+  /// [givenSavingTheRecordWaits]). It must be the last `given…`.
+  GameCubitTestApi givenThePlayerIsLeaving() => _onItsWay(
+    'givenThePlayerIsLeaving',
+    (cubit) async => _left = await cubit.leave(),
+  );
+
   /// The player resumed the paused game.
   GameCubitTestApi givenThePlayerResumed() =>
       _step('givenThePlayerResumed', (cubit) => _await(cubit.resume()));
@@ -347,6 +354,34 @@ final class GameCubitTestApi {
     (cubit) async => _left = await cubit.leave(),
   );
 
+  /// The player taps "keep playing" and only then the record is saved.
+  Future<void> whenThePlayerResumesBeforeTheRecordIsSaved() =>
+      _when('whenThePlayerResumesBeforeTheRecordIsSaved', (cubit) async {
+        await cubit.resume();
+        (_heldSave ?? fail('Use givenSavingTheRecordWaits')).release();
+      });
+
+  /// The player restarts and only then the record is saved.
+  Future<void> whenThePlayerRestartsBeforeTheRecordIsSaved() =>
+      _when('whenThePlayerRestartsBeforeTheRecordIsSaved', (cubit) async {
+        await cubit.restart();
+        (_heldSave ?? fail('Use givenSavingTheRecordWaits')).release();
+      });
+
+  /// The app goes to the background while the game is being restarted.
+  Future<void> whenTheAppIsHiddenWhileRestarting() => _when(
+    'whenTheAppIsHiddenWhileRestarting',
+    (cubit) => Future.wait([cubit.restart(), cubit.pause()]),
+  );
+
+  /// The player asks to leave while the game is being restarted.
+  Future<void> whenThePlayerLeavesWhileRestarting() =>
+      _when('whenThePlayerLeavesWhileRestarting', (cubit) async {
+        final restarting = cubit.restart();
+        _left = await cubit.leave();
+        await restarting;
+      });
+
   /// The game is paused (RN-COM-31).
   void thenTheGameIsPaused() {
     expect(_ready.phase, const PausedPhase());
@@ -383,6 +418,11 @@ final class GameCubitTestApi {
   /// Only one new game was started after the first one.
   void thenOnlyOneNewGameWasStarted() {
     expect(_gamesStarted, 2);
+  }
+
+  /// The first game is still the only one started.
+  void thenTheGameWasNotReplaced() {
+    expect(_gamesStarted, 1);
   }
 
   /// No game was started after the first one, and the screen offers none.

@@ -2044,6 +2044,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió registrar la inversa de `coordOf` en `TopologyEntry` (D-219) entre tres opciones, para no cambiar el motor. La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
 | Lecciones | La cola partía de un `Future` creado al armar la app, y las pruebas de pantalla se colgaban porque corría en otra zona; se vio al correr toda la suite. Las pruebas de los códecs no seguían D-176 y descartar una partida dañada podía borrar una recién guardada: lo encontraron los dos revisores |
 
+### IA-199 · Hoja de pausa, salida de la partida y pausa automática (NAV-04, 3/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y el subagente `architecture-reviewer` |
+| Prompt | Literal: «Sí, sigue con la 3», sobre el plan en 4 PR de «/implement-story NAV-04» aprobado antes (IA-195). Después, la respuesta sobre Atrás en la pantalla de victoria: «Sí, opción A» |
+| Resultado | Issue app `#27`, parte 3 de 4: `HexaSheetDialog`, `PauseOnBackground`, la hoja de pausa y la confirmación de salida en la pantalla de partida, el botón de pausa y el botón Atrás; ajustes en `GameCubit`; textos en es y en; pruebas de pantalla y del cubit con `GamePauseDriver`; D-220, ARQ-03, ESTRATEGIA-PRUEBAS y la trazabilidad |
+| Modificaciones del equipo | @dicpc eligió dejar que Atrás en la victoria conserve la partida guardada (D-220) entre tres opciones. Falta revisar el texto que la IA escribió para el récord que no se pudo guardar, que no está en el diseño, y las pruebas escritas por la IA: ⚠️ completar |
+| Lecciones | Las primeras pruebas de pantalla se escribieron antes del código, pero no se corrieron para verlas fallar. La IA dejó que continuar, reiniciar o salir se cruzaran mientras otra acción seguía en curso, y una prueba de reinicio que pasaba aunque el tablero no cambiara: lo encontró `architecture-reviewer` |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2181,6 +2192,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA dejó en `GameCubit.leave()` la sesión viva después de borrar la partida, así que una pausa al pasar a segundo plano la volvía a guardar; además se perdía una pausa pedida mientras la partida arrancaba y un guardado lento podía borrar de la pantalla el aviso del récord (IA-195) | `architecture-reviewer` antes del PR | `leave()` suelta y cierra la sesión, la pausa pedida se aplica al mostrarse la partida y una pausa ya mostrada no se vuelve a emitir; con pruebas en `game_cubit_test` |
 | La IA creó la cola de las partidas guardadas a partir de un `Future` completado en el constructor: 36 pruebas de pantalla quedaban colgadas, porque las escrituras corrían en la zona de quien armó la app (IA-197) | Toda la suite de la app, que no terminaba | La cola no crea ningún `Future` hasta la primera escritura |
 | La IA descartaba una partida ilegible borrando su clave aunque entretanto se hubiera pedido guardar otra, que se perdía (IA-197) | `architecture-reviewer` y `security-reviewer` antes del PR | Solo se borra si la clave no tuvo otra operación desde que se empezó a leer, con una prueba que primero falló |
+| La IA dejó que continuar o reiniciar actuaran mientras la partida se estaba cerrando, y que una pausa al pasar a segundo plano durante un reinicio se perdiera (IA-199) | `architecture-reviewer` antes del PR | El cubit ignora esas acciones mientras sale o reinicia y aplica la pausa a la partida nueva, con pruebas (tres fallaban antes; la de salir durante un reinicio ya pasaba por casualidad) |
+| La IA escribió una prueba de reinicio que no hacía ninguna jugada antes, así que pasaba aunque reiniciar no cambiara nada (IA-199) | `architecture-reviewer` antes del PR | La prueba desliza el tablero antes de reiniciar y comprueba que vuelve a quedar como al principio |
 
 ### 4.3 Reflexión del equipo
 

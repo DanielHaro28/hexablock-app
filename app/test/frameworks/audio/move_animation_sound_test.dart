@@ -15,6 +15,7 @@ void main() {
     ) async {
       // Arrange
       final driver = MoveAnimationDriver(tester);
+      await driver.whenAMoveArrives(const []);
 
       // Act
       await driver.whenAMoveArrives([_first, _second]);
@@ -72,6 +73,23 @@ void main() {
 
       // Assert: the second copy waits for the third frame
       driver.thenTheEventsShownAre([_first, _second]);
+    });
+
+    testWidgets('should_report_nothing_when_it_appears_after_a_move', (
+      tester,
+    ) async {
+      // Arrange
+      final driver = MoveAnimationDriver(tester);
+
+      // Act: the animation is built again with the events of the last move
+      await driver.whenAMoveArrives(
+        [_first, _second, _unframed],
+        framed: [_first, _second],
+      );
+      await driver.whenTheAnimationEnds();
+
+      // Assert
+      driver.thenTheEventsShownAre(const []);
     });
   });
 }

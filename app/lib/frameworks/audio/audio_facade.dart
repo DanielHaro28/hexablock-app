@@ -26,7 +26,8 @@ final class AudioFacade {
   bool _musicStarted = false;
   bool _musicPlaying = false;
 
-  /// The last change of the music still running, or `null`.
+  /// The last change of the music, which the next one waits for, or `null`
+  /// before the first. It is kept once it ends.
   Future<void>? _musicQueue;
 
   /// Gets [sounds] ready to be played. One that fails does not stop the

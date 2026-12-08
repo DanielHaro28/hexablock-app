@@ -48,7 +48,8 @@ typedef AnimatedBoardBuilder<C extends Coord, TCell extends Object> =
 ///
 /// [onShown] gets each event of a move once, when the board shows it (D-166):
 /// with the frame that starts it, or when the animation ends if no frame
-/// does. A move with no frames gives all its events at once.
+/// does. A move with no frames gives all its events at once. The events it is
+/// first built with are not new, so it does not report them.
 final class MoveAnimation<C extends Coord, TCell extends Object>
     extends StatefulWidget {
   /// The animation of the move of [events], drawn by [builder].
@@ -105,7 +106,9 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   @override
   void initState() {
     super.initState();
-    _play(widget.frames, widget.events);
+    // Events already there when this is built belong to a move that was
+    // shown before: it is drawn again, but not reported again.
+    _play(widget.frames, const []);
   }
 
   @override

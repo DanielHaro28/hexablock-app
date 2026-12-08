@@ -186,9 +186,9 @@ Future<void> registerDependencies(
     HexaMergeModule(mergeConfig, wiring),
   ]) {
     variants.add(module);
-    if (module case final LevelVariantModule levels) {
-      levelValidators.add(levels.gameId, levels.levelValidator);
-      bestAttempts.add(levels.gameId, levels.bestAttempt);
+    if (module case final LevelVariantModule levelModule) {
+      levelValidators.add(levelModule.gameId, levelModule.levelValidator);
+      bestAttempts.add(levelModule.gameId, levelModule.bestAttempt);
     }
   }
   // Hexa Fit has its rule before its module and its validator: HF-01

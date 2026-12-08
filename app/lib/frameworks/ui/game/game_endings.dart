@@ -67,7 +67,10 @@ final class GameEndings<TState> {
 ///
 /// The record is the saved one, as the markers show it: it only changes
 /// once the game ends (RN-HL-70, RN-HL-71, RN-HM-70), and the chip says
-/// why the score is above it.
+/// why the score is above it. Whether the score beats the record is read
+/// here, as `PauseOverlay` does for the confirmation to leave: it only
+/// chooses what the sheet says, while the record is kept by the game
+/// (D-235).
 SheetStats scoreStatsOf(SheetData<GameState<Coord, Object>> data) {
   final SheetData(:texts, :state, :record) = data;
   return SheetStats(

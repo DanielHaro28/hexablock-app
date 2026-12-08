@@ -83,6 +83,10 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | T-14 | Las métricas por dentro del registro (revisión de los aspectos, D-173) |
 | T-15 | Migrar las pruebas a la arquitectura de pruebas del curso: Testing API y Object Mother (D-176, D-177) |
 | T-16 | Base de red de la app: cliente HTTP, traductor de errores y sesión segura (ARQ-03 §2 y §4) |
+| T-18 | Aspectos de registro y métricas en la API (D-42) |
+| T-19 | Pruebas unitarias de la API con la arquitectura de pruebas del curso (D-231) |
+| T-20 | Pruebas de integración de la API con la arquitectura de pruebas del curso (D-231) |
+| T-21 | Pruebas e2e de la API con la arquitectura de pruebas del curso (D-231) |
 
 ### M0 · Preparación
 
@@ -198,6 +202,10 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | [app #78](https://github.com/DanielHaro28/hexablock-app/issues/78) | R-05 · Jugar y aprobar los 25 niveles en el APK | @DanielHaro28, @DavidCR20, @dicpc | 3 |
 | [app #152](https://github.com/DanielHaro28/hexablock-app/issues/152) | T-09 · Aspecto de reintentos para los casos de uso con red | @DanielHaro28 | 3 |
 | [app #153](https://github.com/DanielHaro28/hexablock-app/issues/153) | T-10 · Aspecto de sesión para los casos de uso que necesitan cuenta | @DanielHaro28 | 3 |
+| [api #83](https://github.com/DanielHaro28/hexablock-api/issues/83) | T-18 · Aspectos de registro y métricas en la API (D-42) | @DanielHaro28 | 4 |
+| [api #84](https://github.com/DanielHaro28/hexablock-api/issues/84) | T-19 · Pruebas unitarias de la API con la arquitectura de pruebas del curso (D-231) | @DanielHaro28 | 20 |
+| [api #85](https://github.com/DanielHaro28/hexablock-api/issues/85) | T-20 · Pruebas de integración de la API con la arquitectura de pruebas del curso (D-231) | @DanielHaro28 | 6 |
+| [api #86](https://github.com/DanielHaro28/hexablock-api/issues/86) | T-21 · Pruebas e2e de la API con la arquitectura de pruebas del curso (D-231) | @DanielHaro28 | 12 |
 
 ### Sin milestone (solo si sobra tiempo)
 

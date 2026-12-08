@@ -105,14 +105,16 @@ final class GameWiring {
     LevelCompletedResult Function(TState won)? levelResultOf,
     bool offersNewGame = false,
   }) {
-    // A game that saved its progress asks for a sync (RF-72, D-223).
-    final saveProgress = SyncAfterSave(
-      chain.wrap(
-        SaveProgressUseCase(progress, profiles, clock, unitOfWork),
-        name: 'SaveProgress',
-      ),
-      afterSavingProgress,
-    );
+    // A game that saved its progress asks for a sync (RF-72, D-223). Built
+    // only for a game that keeps a record or its levels, never both.
+    ICommandService<GameResult, VariantProgress> saveProgress() =>
+        SyncAfterSave(
+          chain.wrap(
+            SaveProgressUseCase(progress, profiles, clock, unitOfWork),
+            name: 'SaveProgress',
+          ),
+          afterSavingProgress,
+        );
     final savedGames = DriftSavedGameRepository<TState>(this.savedGames, codec);
     return GameCubit<C, TCell, TMove, TState>(
       startGame: chain.wrap(
@@ -167,14 +169,14 @@ final class GameWiring {
                 GetProgressUseCase(progress, profiles),
                 name: 'GetProgress',
               ),
-              saveProgress: saveProgress,
+              saveProgress: saveProgress(),
             )
           : null,
       level: levelResultOf == null
           ? null
           : LevelProgressUseCases(
               resultOf: levelResultOf,
-              saveProgress: saveProgress,
+              saveProgress: saveProgress(),
             ),
     );
   }

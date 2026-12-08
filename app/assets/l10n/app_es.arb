@@ -372,6 +372,10 @@
   "@pauseAbiLabel": {
     "description": "What a screen reader says for the mascot on the pause sheet."
   },
+  "pauseSoundLabel": "Sonido",
+  "@pauseSoundLabel": {
+    "description": "Name under the sound effects switch of the pause sheet (D-215)."
+  },
   "failureOffline": "No hay conexión. Revisa tu internet y prueba de nuevo.",
   "@failureOffline": {
     "description": "A network failure: no network, the API did not answer or could not (ARQ-03 §2, D-211)."

@@ -48,6 +48,10 @@ final class GamePauseDriver {
 
   Future<void> whenThePlayerPauses() => _tap(GamePageKeys.pause);
 
+  Future<void> whenThePlayerTapsSound() => _tap(GamePageKeys.pauseSound);
+
+  Future<void> whenThePlayerTapsMusic() => _tap(GamePageKeys.pauseMusic);
+
   Future<void> whenThePlayerContinues() => _tap(GamePageKeys.resume);
 
   Future<void> whenThePlayerRestarts() => _tap(GamePageKeys.restart);
@@ -109,6 +113,21 @@ final class GamePauseDriver {
 
   void thenThereIsNoPauseButton() {
     expect(find.byKey(GamePageKeys.pause), findsNothing);
+  }
+
+  /// The two sound switches of the sheet are on or off.
+  void thenTheSoundSwitchesAre({required bool sound, required bool music}) {
+    bool? on(Key key) =>
+        _tester.widget<Semantics>(find.byKey(key)).properties.toggled;
+    expect(
+      (on(GamePageKeys.pauseSound), on(GamePageKeys.pauseMusic)),
+      (sound, music),
+    );
+  }
+
+  void thenThereAreNoSoundSwitches() {
+    expect(find.byKey(GamePageKeys.pauseSound), findsNothing);
+    expect(find.byKey(GamePageKeys.pauseMusic), findsNothing);
   }
 
   /// The screen shows each of [texts].

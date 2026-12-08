@@ -46,6 +46,12 @@ abstract final class GamePageKeys {
   /// The sheet of a paused game.
   static const pauseSheet = ValueKey<String>('game-pause-sheet');
 
+  /// The sound effects switch of the pause sheet.
+  static const pauseSound = ValueKey<String>('game-pause-sound');
+
+  /// The music switch of the pause sheet.
+  static const pauseMusic = ValueKey<String>('game-pause-music');
+
   /// Continue, on the pause sheet.
   static const resume = ValueKey<String>('game-resume');
 

@@ -57,9 +57,9 @@ import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
 import 'pull_after_login.dart';
 import 'registries.dart';
-import 'sort_level_validator.dart';
 import 'sync_after_import.dart';
 import 'topology_entry.dart';
+import 'variant_module.dart';
 
 export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 
@@ -157,9 +157,44 @@ Future<void> registerDependencies(
       : DioApiClient(baseUrl, adapter: httpAdapter, sessions: sessionStore);
   final ILevelGateway levelGateway = HttpLevelGateway(api);
   final IAuthGateway auth = HttpAuthGateway(api, appClock);
-  // One validator per variant played by levels (D-205).
-  final ILevelValidator levelValidator = LevelValidatorRegistry()
-    ..add(HexaSortModule.id, SortLevelValidator(sortConfig, topologies));
+  // One queue for every game (D-172).
+  final savedGames = SavedGameStore(database, appClock, appLogger);
+  // Built below, with the download of the progress, which needs the rules
+  // of the modules; a game only calls it once it ends.
+  late final SyncCubit sync;
+  final wiring = GameWiring(
+    progress: progress,
+    profiles: profiles,
+    clock: appClock,
+    unitOfWork: unitOfWork,
+    chain: chain,
+    newSeed: seeds,
+    savedGames: savedGames,
+    // A game that ended sends its progress (RF-72, D-223).
+    afterSavingProgress: () => unawaited(sync.sync()),
+  );
+  // The modules come first: each needs only its configuration, its levels
+  // and the wiring. Those played by levels give the validator of their
+  // levels (D-205) and the rule of their best attempt (D-213), so a variant
+  // is registered in one place (D-232).
+  final variants = VariantRegistry();
+  final levelValidators = LevelValidatorRegistry();
+  final bestAttempts = ProgressModelRegistry();
+  for (final module in [
+    HexaLinesModule(linesConfig, wiring),
+    HexaSortModule(sortConfig, appLevels, wiring, topologies),
+    HexaMergeModule(mergeConfig, wiring),
+  ]) {
+    variants.add(module);
+    if (module case final LevelVariantModule levels) {
+      levelValidators.add(levels.gameId, levels.levelValidator);
+      bestAttempts.add(levels.gameId, levels.bestAttempt);
+    }
+  }
+  // Hexa Fit has its rule before its module and its validator: HF-01
+  // makes `HexaFitModule` a `LevelVariantModule` and drops this line
+  // (D-232).
+  bestAttempts.add(_hexaFitId, _fitBestAttempt);
   final IConnectivity network =
       connectivity ?? ConnectivityAdapter(Connectivity());
   final IProgressGateway progressGateway = HttpProgressGateway(api);
@@ -171,10 +206,6 @@ Future<void> registerDependencies(
     retry: const NetworkRetryPolicy(),
     requiresSession: true,
   );
-  // The rule of the best attempt of each variant played by levels (D-213).
-  final IProgressModels bestAttempts = ProgressModelRegistry()
-    ..add(HexaSortModule.id, HexaSortModule.bestAttempt)
-    ..add(_hexaFitId, _fitBestAttempt);
   // The download at sign-in (RN-COM-90, D-224): only with a valid session,
   // and safe to retry, as it only reads.
   final pullProgress = chain.wrap(
@@ -190,23 +221,10 @@ Future<void> registerDependencies(
     retry: const NetworkRetryPolicy(),
     requiresSession: true,
   );
-  final sync = SyncCubit(
+  sync = SyncCubit(
     sync: syncProgress,
     pull: pullProgress,
     connectivity: network,
-  );
-  // One queue for every game (D-172).
-  final savedGames = SavedGameStore(database, appClock, appLogger);
-  final wiring = GameWiring(
-    progress: progress,
-    profiles: profiles,
-    clock: appClock,
-    unitOfWork: unitOfWork,
-    chain: chain,
-    newSeed: seeds,
-    savedGames: savedGames,
-    // A game that ended sends its progress (RF-72, D-223).
-    afterSavingProgress: () => unawaited(sync.sync()),
   );
   getIt
     ..registerSingleton<IClock>(appClock)
@@ -270,7 +288,7 @@ Future<void> registerDependencies(
     ..registerSingleton<ApiClient>(api, dispose: (client) => client.close())
     ..registerSingleton<ICommandService<GameKey, LevelDownload>>(
       chain.wrap(
-        DownloadLevelsUseCase(levelGateway, appLevels, levelValidator),
+        DownloadLevelsUseCase(levelGateway, appLevels, levelValidators),
         name: 'DownloadLevels',
         retry: const NetworkRetryPolicy(),
         describe: const LevelDownloadDescriber(),
@@ -315,18 +333,14 @@ Future<void> registerDependencies(
     )
     ..registerSingleton(sync, dispose: (cubit) => cubit.close())
     ..registerSingleton(topologies)
-    ..registerSingleton(
-      VariantRegistry()
-        ..add(HexaLinesModule(linesConfig, wiring))
-        ..add(HexaSortModule(sortConfig, appLevels, wiring))
-        ..add(HexaMergeModule(mergeConfig, wiring)),
-    )
+    ..registerSingleton(variants)
     ..registerSingleton<SeedSource>(seeds)
     ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));
 }
 
 /// The `gameId` of Hexa Fit, whose rule of the best attempt comes before
-/// its module (D-213); HF-01 moves both to `HexaFitModule`.
+/// its module (D-213); HF-01 moves both to `HexaFitModule`, a
+/// `LevelVariantModule` (D-232).
 const _hexaFitId = 'hexa-fit';
 
 /// The time of an attempt of Hexa Fit without one: longer than any game.

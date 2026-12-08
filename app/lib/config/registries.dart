@@ -70,8 +70,9 @@ final class VariantRegistry {
 ///
 /// It hands each level to the validator of the game it is downloaded for,
 /// so the use case knows no variant (RNF-07). A variant played by levels
-/// registers its own validator here; a level of a game with none is not
-/// valid, since the app could not play it (RN-COM-71).
+/// gives its own validator from its `LevelVariantModule` (D-232); a level
+/// of a game with none is not valid, since the app could not play it
+/// (RN-COM-71).
 final class LevelValidatorRegistry implements ILevelValidator {
   final Map<String, ILevelValidator> _validators = {};
 
@@ -96,9 +97,9 @@ final class LevelValidatorRegistry implements ILevelValidator {
 ///
 /// It gives each game the rule its variant declares in `hexa_variants`, so
 /// the use case knows no variant (RNF-07). A variant played by levels
-/// registers its rule here, as it registers its level validator (D-205); a
-/// game without one is not played by levels, and its levels are not
-/// consolidated (D-224).
+/// gives its rule from its `LevelVariantModule`, with its level validator
+/// (D-205, D-232); a game without one is not played by levels, and its
+/// levels are not consolidated (D-224).
 final class ProgressModelRegistry implements IProgressModels {
   final Map<String, IProgressModel<LevelAttempt>> _models = {};
 

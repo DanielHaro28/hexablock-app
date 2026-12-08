@@ -14,6 +14,8 @@ import '../frameworks/ui/hexa_sort/sort_event_sounds.dart';
 import '../frameworks/ui/hexa_sort/sort_game_screen.dart';
 import 'game_wiring.dart';
 import 'level_catalog_start_game.dart';
+import 'registries.dart';
+import 'sort_level_validator.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
 
@@ -26,11 +28,20 @@ import 'variant_module.dart';
 /// The other use cases of the game come from the app's [GameWiring], without
 /// a record: the screen of Hexa Sort shows none (DIS-09). A won level is
 /// kept as completed with its attempt, compared by the best attempt of
-/// Hexa Sort (RN-HS-70, 71, D-230).
-final class HexaSortModule implements VariantModule {
+/// Hexa Sort (RN-HS-70, 71, D-230), the same rule the download of the
+/// progress consolidates with; and a downloaded level is checked by its
+/// [SortLevelValidator] (D-205). Both are registered from this module
+/// (D-232).
+final class HexaSortModule implements LevelVariantModule {
   /// The module, with the decoded `assets/config/hexa-sort.json` and the
-  /// levels of [_levels], whose games are wired by [_wiring].
-  const HexaSortModule(this._config, this._levels, this._wiring);
+  /// levels of [_levels], whose games are wired by [_wiring], on the cell
+  /// shapes of [_topologies], with which its downloaded levels are checked.
+  const HexaSortModule(
+    this._config,
+    this._levels,
+    this._wiring,
+    this._topologies,
+  );
 
   /// The `gameId` of Hexa Sort in the contract.
   static const id = 'hexa-sort';
@@ -42,7 +53,7 @@ final class HexaSortModule implements VariantModule {
   /// The best attempt of a level (RN-HS-71) over the attempts the app
   /// keeps (D-230): what a won level is compared with, and the rule the
   /// download of the progress consolidates Hexa Sort with (D-213).
-  static final bestAttempt = sortBestAttempt<LevelAttempt>(
+  static final _bestAttempt = sortBestAttempt<LevelAttempt>(
     moves: (attempt) => attempt.moves,
     // Every attempt of Hexa Sort has a score (RN-HS-60); the field is
     // optional only for variants that do not score.
@@ -52,6 +63,14 @@ final class HexaSortModule implements VariantModule {
   final Map<String, Object?> _config;
   final ILevelRepository _levels;
   final GameWiring _wiring;
+  final TopologyRegistry _topologies;
+
+  @override
+  IProgressModel<LevelAttempt> get bestAttempt => _bestAttempt;
+
+  @override
+  ILevelValidator get levelValidator =>
+      SortLevelValidator(_config, _topologies);
 
   @override
   String get gameId => id;
@@ -95,7 +114,7 @@ final class HexaSortModule implements VariantModule {
               levelId: won.levelId,
               moves: won.moves,
               score: won.score,
-              model: bestAttempt,
+              model: _bestAttempt,
             ),
           )..start(),
       child: SortGameScreen<C>(layout: entry.layout, sounds: sounds),

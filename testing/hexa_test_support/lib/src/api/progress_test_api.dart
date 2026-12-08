@@ -145,6 +145,13 @@ final class ProgressTestApi {
     expect(_progress.savedAt(_active, _game), progress);
   }
 
+  /// Nothing of the active profile was queued to sync: the progress was
+  /// not rewritten (ARQ-04 §4).
+  void thenNothingIsQueuedToSync() {
+    _expectNoError();
+    expect(_progress.isQueued(_active, _game), isFalse);
+  }
+
   /// [score] is the new record of the active profile, dated now: it was
   /// both kept and saved.
   void thenTheNewRecordIs(int score) {

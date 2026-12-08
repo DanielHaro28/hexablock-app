@@ -306,9 +306,7 @@ void main() {
         timeMs: 28000,
       );
 
-      // Assert: the new attempt equals the saved one, so rewriting it would
-      // not show today. When API-03 adds the sync outbox, check here that
-      // nothing was queued.
+      // Assert: nothing is queued to sync either (see RN-COM-105 below).
       progress
         ..thenTheKeptProgressIs(existing)
         ..thenTheActiveProfileHas(existing);
@@ -371,5 +369,46 @@ void main() {
           ..thenTheUnitOfWorkIsUndone();
       },
     );
+  });
+
+  group('RN-COM-105', () {
+    test('should_queue_nothing_to_sync_when_the_score_equals_the_record_at'
+        '_the_same_time', () async {
+      // Arrange
+      final record = ProgressMother.record(score: 100, at: now);
+      final progress = ProgressTestApi().givenAnActiveAccount(progress: record);
+
+      // Act
+      await progress.whenAScoreIsSaved(100);
+
+      // Assert
+      progress
+        ..thenTheKeptProgressIs(record)
+        ..thenNothingIsQueuedToSync();
+    });
+
+    test('should_queue_nothing_to_sync_when_the_attempt_equals_the_saved_one'
+        '_at_the_same_time', () async {
+      // Arrange
+      final existing = ProgressMother.levels({
+        'lvl-001': ProgressMother.attempt(moves: 3, stars: 3, timeMs: 28000),
+      });
+      final progress = ProgressTestApi()
+          .givenAnActiveAccount(progress: existing)
+          .givenTheTimeIs(earlier);
+
+      // Act
+      await progress.whenALevelIsCompleted(
+        'lvl-001',
+        moves: 3,
+        stars: 3,
+        timeMs: 28000,
+      );
+
+      // Assert
+      progress
+        ..thenTheKeptProgressIs(existing)
+        ..thenNothingIsQueuedToSync();
+    });
   });
 }

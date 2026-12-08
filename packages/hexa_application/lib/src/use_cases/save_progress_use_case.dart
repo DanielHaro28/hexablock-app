@@ -56,11 +56,10 @@ final class SaveProgressUseCase
         final HighScoreProgress? current,
       ):
         final record = HighScoreProgress(score, _clock.now());
+        // Compared by value with the saved one: one that equals it is not
+        // written again, so it is not queued to sync again either.
         if (current != null &&
-            !identical(
-              ProgressConsolidation.bestRecord(current, record),
-              record,
-            )) {
+            ProgressConsolidation.bestRecord(current, record) == current) {
           return current;
         }
         await _progress.save(profile, game, record);
@@ -70,14 +69,12 @@ final class SaveProgressUseCase
         final existing = current?.levels[result.levelId];
         if (current != null &&
             existing != null &&
-            !identical(
-              ProgressConsolidation.bestAttempt(
-                existing,
-                attempt,
-                result.model,
-              ),
-              attempt,
-            )) {
+            ProgressConsolidation.bestAttempt(
+                  existing,
+                  attempt,
+                  result.model,
+                ) ==
+                existing) {
           return current;
         }
         final updated = LevelsProgress({

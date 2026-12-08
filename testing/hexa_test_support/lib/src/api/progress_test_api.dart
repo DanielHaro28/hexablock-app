@@ -1,5 +1,4 @@
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../application/either_values.dart';
@@ -119,7 +118,7 @@ final class ProgressTestApi {
       stars: stars,
       timeMs: timeMs,
       score: score,
-      model: const _StarsTimeMovesModel(),
+      model: ProgressMother.byStarsTimeMoves,
     ),
   );
 
@@ -213,20 +212,5 @@ final class ProgressTestApi {
 
   void _expectNoError() {
     expect(_error, isNull, reason: 'saving the progress threw $_error');
-  }
-}
-
-/// Compares level attempts by stars (more is better), then time and then
-/// moves (fewer is better).
-final class _StarsTimeMovesModel implements IProgressModel<LevelAttempt> {
-  const _StarsTimeMovesModel();
-
-  @override
-  int compare(LevelAttempt a, LevelAttempt b) {
-    final stars = (b.stars ?? 0).compareTo(a.stars ?? 0);
-    if (stars != 0) return stars;
-    final time = (a.timeMs ?? 0).compareTo(b.timeMs ?? 0);
-    if (time != 0) return time;
-    return a.moves.compareTo(b.moves);
   }
 }

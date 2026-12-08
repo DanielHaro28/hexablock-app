@@ -24,8 +24,12 @@ import 'sort_tray.dart';
 /// It reads the [GameCubit] of Hexa Sort above it: tapping a cell places
 /// the stack of the tray there (HS-02, RN-HS-30); on an occupied cell the
 /// move is rejected and nothing changes (RN-HS-31). The board then shows
-/// the cascade, one transfer after the other (HS-03, RN-HS-45). The moves
-/// marker comes with the best attempt of the level (RN-HS-71, REVISION-DISENO DIS-09).
+/// the cascade, one transfer after the other (HS-03, RN-HS-45). The
+/// markers are the moves and the score (RN-HS-60, 61, REVISION-DISENO
+/// DIS-09); the best attempt of the level comes with PRG-03 (RN-HS-71).
+/// When the level is won or lost, a notice takes the place of the tray and
+/// tapping the board does nothing; the victory says that the level is
+/// cleared (HS-05, D-194).
 final class SortGameScreen<C extends Coord> extends StatelessWidget {
   /// The screen of a game drawn with [layout].
   const SortGameScreen({required this.layout, required this.sounds, super.key});
@@ -48,6 +52,8 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
       cellPainter: const SortCellPainter(),
       onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
       framesOf: SortTransferFrames.of,
+      movesOf: (state) => state.moves,
+      victoryTitleOf: (texts, _) => texts.levelClearedTitle,
       statusOf: (context, state) =>
           _Goals(met: state.goalsMet, goals: state.goals),
       // Any cell gives the board's outline: a level has at least two

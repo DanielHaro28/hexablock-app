@@ -135,10 +135,14 @@ final class LevelGatewayTestApi {
   }
 
   /// The `when…` failed with a [NetworkException], the error of an answer
-  /// the app cannot use (D-204).
+  /// the app cannot use (D-204); it came from the server, so it is a
+  /// `timeout` (D-211).
   void thenItFailsWithANetworkException() {
     _errorExpected = true;
-    expect(_error, isA<NetworkException>());
+    expect(
+      _error,
+      isA<NetworkException>().having((error) => error.timeout, 'timeout', true),
+    );
   }
 
   LevelPage get _thePage {

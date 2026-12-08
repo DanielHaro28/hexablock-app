@@ -277,6 +277,10 @@ final class HomeScreenDriver {
         newSeed: () => 1,
         databaseExecutor: NativeDatabase.memory(),
         logger: FakeLogger(),
+        // Offline (D-207): the level selection's download fails, and its
+        // retries wait on a fake clock (D-162).
+        baseUrl: '',
+        delay: FakeDelay(FakeClock()),
       );
       for (final step in _beforeOpening) {
         await step(getIt);

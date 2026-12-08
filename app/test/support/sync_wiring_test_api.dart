@@ -45,11 +45,14 @@ final class SyncWiringTestApi {
   final _sessions = InMemorySessionStore();
   final _clock = FakeClock(startDate: ProgressMother.now);
   final _saved = <(GameKey, VariantProgress)>[];
+  final _confirmed = <(GameKey, VariantProgress)>[];
+  final _guest = <(GameKey, VariantProgress)>[];
   final _network = FakeConnectivity();
 
   GetIt? _getIt;
   Either<AppFailure, SyncReport>? _result;
   Either<AppFailure, Profile>? _signIn;
+  Either<AppFailure, int>? _imported;
 
   /// The account is signed in with a session that is still valid.
   SyncWiringTestApi givenTheAccountIsSignedIn() {
@@ -87,6 +90,22 @@ final class SyncWiringTestApi {
     for (final (game, progress) in _read(json)) {
       givenTheAccountSaved(game, progress);
     }
+    return this;
+  }
+
+  /// The account already has [json], a `gameProgress` of the contract, on
+  /// the device, confirmed by the server: nothing of it is pending.
+  SyncWiringTestApi givenTheAccountHasConfirmedTheJson(
+    Map<String, Object?> json,
+  ) {
+    _confirmed.addAll(_read(json));
+    return this;
+  }
+
+  /// The guest played [json], a `gameProgress` of the contract, on the
+  /// device before the account signed in (RN-COM-88).
+  SyncWiringTestApi givenTheGuestSavedTheJson(Map<String, Object?> json) {
+    _guest.addAll(_read(json));
     return this;
   }
 
@@ -156,6 +175,22 @@ final class SyncWiringTestApi {
     await ended;
   }
 
+  /// The player accepts to import the guest's progress with the import the
+  /// app registers; the sync it starts ends (RN-COM-88).
+  Future<void> whenTheGuestProgressIsImported() async {
+    final getIt = await _register();
+    final ended = getIt<SyncCubit>().stream.firstWhere(
+      (state) => state is! SyncRunning,
+    );
+    _imported = await getIt<ICommandService<(), int>>().execute(());
+    if (_imported case Right(value: > 0)) {
+      await ended;
+    } else {
+      // No sync starts: the stream closes at the end of the test.
+      ended.ignore();
+    }
+  }
+
   Future<GetIt> _register() async {
     final getIt = _getIt = GetIt.asNewInstance();
     addTearDown(getIt.reset);
@@ -178,6 +213,13 @@ final class SyncWiringTestApi {
     await getIt<IProfileRepository>().activate(_account);
     for (final (game, progress) in _saved) {
       await getIt<IProgressRepository>().save(_account.id, game, progress);
+    }
+    final outbox = DriftSyncOutbox(getIt<AppDatabase>());
+    for (final (game, progress) in _confirmed) {
+      await outbox.keepConfirmed(_account.id, game, progress);
+    }
+    for (final (game, progress) in _guest) {
+      await getIt<IProgressRepository>().save(ProfileId.guest, game, progress);
     }
     return getIt;
   }
@@ -225,6 +267,39 @@ final class SyncWiringTestApi {
   /// The account signed in, whatever came after (D-224).
   void thenTheAccountSignedIn() {
     expect(_signIn, isA<Right<AppFailure, Profile>>());
+  }
+
+  /// The import took [count] games and shapes of the guest (RN-COM-88).
+  void thenTheImportTook(int count) {
+    expect(_imported, Right<AppFailure, int>(count));
+  }
+
+  /// The import was stopped because there is no session, before anything
+  /// changed or went out (D-174).
+  void thenTheImportAsksToSignIn() {
+    expect(
+      _imported,
+      const Left<AppFailure, int>(SessionFailure(expired: false)),
+    );
+    expect(_server.requests, isEmpty);
+  }
+
+  /// The guest has [json], a `gameProgress` of the contract, on the device.
+  Future<void> thenTheGuestHasTheJson(Map<String, Object?> json) async {
+    for (final (game, progress) in _read(json)) {
+      expect(
+        await _theGetIt<IProgressRepository>().load(ProfileId.guest, game),
+        progress,
+      );
+    }
+  }
+
+  /// The guest has no progress left on the device (D-226).
+  Future<void> thenTheGuestHasNoProgress() async {
+    expect(
+      await _theGetIt<IProgressRepository>().all(ProfileId.guest),
+      isEmpty,
+    );
   }
 
   /// The sync reports [report].

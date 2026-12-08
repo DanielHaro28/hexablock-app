@@ -2066,6 +2066,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió guardar el récord en `GameCubit` (D-221) y volver a Inicio con aviso (D-222), y confirmó que el récord de una victoria reemplazada no incluya la jugada ganadora (D-220). La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
 | Lecciones | Tocar una tarjeta antes de que Inicio terminara de leer borraba la partida guardada, y cerrar su menú tocándola la abría: lo primero lo encontró `architecture-reviewer`, y las pruebas confirmaron ambos. La IA había dicho al proponer D-220 que el récord de la victoria se guardaría, y no era del todo así; lo corrigió al ver la revisión |
 
+### IA-209 · Integrar `main` en la pila de NAV-04, atender las revisiones y sumar Sonido y Música a la pausa — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 07-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | Literal: «Ya se puede hacer merge?»; «Sí, hazlo» (resolver los conflictos y atender las revisiones, incluida la regla en `.claude/`); «Sí, agrégalos» (los interruptores de la hoja de pausa); «Sí, créalo» (el Issue de los fallos conocidos); `/ai-usage` |
+| Resultado | Issue app `#27`. *Merge* de `main` (sin *rebase*, D-137) en las cuatro ramas apiladas, con los conflictos resueltos dejando los dos lados; la pantalla de partida conserva los sonidos de NAV-02 junto a la pausa. De las revisiones: quién eligió cada decisión de D-214 a D-222, la regla de la capa 2 en `.claude/`, el aviso de partida dañada después de leer las tarjetas, una prueba de salir con un guardado en espera y comentarios. **Nuevo (parte 3):** `PauseSoundSwitches` en la hoja de pausa, el icono `music-off` del prototipo, el texto «Sonido» y siete pruebas de pantalla; D-215, DIS-27 y la trazabilidad. Issue app `#263` con tres fallos conocidos |
+| Modificaciones del equipo | @dicpc pidió resolver los conflictos y atender las revisiones, autorizó el cambio en `.claude/`, pidió sumar los dos interruptores y crear el Issue. @DanielHaro28 pidió los puntos en sus reseñas, hechas con IA según dicen. La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | (1) D-215 dejaba los interruptores fuera «hasta que NAV-02 esté en `main`»: una decisión con condición hay que volver a mirarla al integrar. (2) No todo lo que pide una reseña aplica: la carrera señalada en la pantalla de partida no puede ocurrir, porque la pantalla se suscribe en la misma construcción que crea el *cubit*, y no se cambió. Cambiar solo Inicio al perfil activo habría perdido las partidas guardadas como invitado |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2208,6 +2219,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA dejó que una tarjeta de Inicio respondiera antes de saber si había partida guardada: un toque empezaba una nueva y la borraba (IA-200) | `architecture-reviewer` antes del PR | La tarjeta no abre nada mientras carga, con una prueba que primero falló |
 | La IA usó el menú de la tarjeta sin consumir el toque que lo cierra, así que tocar la tarjeta para cerrarlo abría la partida (IA-200) | `architecture-reviewer` antes del PR | `HexaMenu` consume ese toque, con una prueba que primero falló |
 | La IA recomendó dejar Atrás en la victoria diciendo que «Nueva partida» guardaría ese récord, sin notar que la partida guardada es la del turno anterior (IA-199, IA-200) | La revisión de la parte 4 | Se le explicó a la persona, que mantuvo la opción, y D-220 lo dice |
+| El aviso de partida dañada se mostraba un instante junto a una tarjeta que todavía ofrecía «Continuar» (IA-200) | La reseña del PR de la parte 4 | El aviso aparece después de volver a leer las tarjetas (IA-209) |
 
 ### 4.3 Reflexión del equipo
 

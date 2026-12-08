@@ -4,6 +4,7 @@ import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
 import '../game_keys.dart';
+import '../guest_import.dart';
 import '../ports/profile_repository.dart';
 import '../ports/progress_models.dart';
 import '../ports/progress_repository.dart';
@@ -13,7 +14,8 @@ import '../progress_consolidation.dart';
 
 /// Takes the progress the guest played on the device into the active
 /// account, when the player accepts after signing in (RN-COM-88, D-05), and
-/// gives how many games and shapes of the guest it took.
+/// gives how many games and shapes of the guest it took and how many of
+/// them changed the account ([GuestImport]).
 ///
 /// Each game and shape of the guest is consolidated with the account's by
 /// [ProgressConsolidation], the same consolidation as the server's
@@ -33,7 +35,8 @@ import '../progress_consolidation.dart';
 /// write fails, nothing is imported (D-158). It runs only with a session
 /// (`SessionAspect`, D-174), and with the guest active it imports nothing
 /// (RN-COM-81).
-final class ImportGuestProgressUseCase implements ICommandService<(), int> {
+final class ImportGuestProgressUseCase
+    implements ICommandService<ImportGuestProgress, GuestImport> {
   /// Imports the guest's progress of [_progress] into the active profile of
   /// [_profiles], comparing the levels by the rules of [_models], inside a
   /// unit of [_unitOfWork].
@@ -50,11 +53,14 @@ final class ImportGuestProgressUseCase implements ICommandService<(), int> {
   final IUnitOfWork _unitOfWork;
 
   @override
-  Future<Either<AppFailure, int>> execute(() command) async => Right(
+  Future<Either<AppFailure, GuestImport>> execute(
+    ImportGuestProgress command,
+  ) async => Right(
     await _unitOfWork.run(() async {
       final account = (await _profiles.active()).id;
-      if (account == ProfileId.guest) return 0;
-      var imported = 0;
+      if (account == ProfileId.guest) return GuestImport.nothing;
+      var taken = 0;
+      var saved = 0;
       final guest = await _progress.all(ProfileId.guest);
       for (final MapEntry(key: game, value: played) in guest.entries) {
         final current = await _progress.load(account, game);
@@ -62,11 +68,14 @@ final class ImportGuestProgressUseCase implements ICommandService<(), int> {
         if (best == null) continue;
         // The whole consolidated progress: saving keeps as they were, and
         // not pending, the results that did not change (D-209).
-        if (best != current) await _progress.save(account, game, best);
+        if (best != current) {
+          await _progress.save(account, game, best);
+          saved++;
+        }
         await _progress.remove(ProfileId.guest, game);
-        imported++;
+        taken++;
       }
-      return imported;
+      return GuestImport(taken: taken, saved: saved);
     }),
   );
 

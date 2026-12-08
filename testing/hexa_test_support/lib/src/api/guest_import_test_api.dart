@@ -31,7 +31,7 @@ final class GuestImportTestApi {
   final _rules = <String, IProgressModel<LevelAttempt>?>{};
   IProgressModel<LevelAttempt> _rule = ProgressMother.fewestMoves;
 
-  Either<AppFailure, int>? _imported;
+  Either<AppFailure, GuestImport>? _imported;
   Either<AppFailure, bool>? _hasProgress;
   Object? _error;
 
@@ -93,7 +93,7 @@ final class GuestImportTestApi {
       _unitOfWork,
     );
     try {
-      _imported = await import.execute(());
+      _imported = await import.execute(const ImportGuestProgress());
     } on Object catch (error) {
       _error = error;
     }
@@ -102,7 +102,7 @@ final class GuestImportTestApi {
   /// The app asks whether the guest has progress to import (RN-COM-88).
   Future<void> whenItAsksWhetherTheGuestHasProgress() async {
     _hasProgress = await HasGuestProgressUseCase(_device.repository)
-        .execute(());
+        .execute(const CheckGuestProgress());
   }
 
   /// The account has [progress] in [game] on the device.
@@ -133,10 +133,14 @@ final class GuestImportTestApi {
     expect(_device.progressOf(ProfileId.guest, game), isNull);
   }
 
-  /// The import took [count] games and shapes of the guest.
-  void thenTheImportTook(int count) {
+  /// The import took [taken] games and shapes of the guest, and [saved]
+  /// of them changed the account's progress.
+  void thenTheImportTook(int taken, {required int saved}) {
     expect(_error, isNull, reason: 'the use case threw $_error');
-    expect(_imported, Right<AppFailure, int>(count));
+    expect(
+      _imported,
+      Right<AppFailure, GuestImport>(GuestImport(taken: taken, saved: saved)),
+    );
   }
 
   /// What the device threw came out of the use case, for the exception

@@ -52,7 +52,9 @@ final class SyncWiringTestApi {
   GetIt? _getIt;
   Either<AppFailure, SyncReport>? _result;
   Either<AppFailure, Profile>? _signIn;
-  Either<AppFailure, int>? _imported;
+  Either<AppFailure, GuestImport>? _imported;
+  Either<AppFailure, bool>? _hasProgress;
+  Object? _registrationError;
 
   /// The account is signed in with a session that is still valid.
   SyncWiringTestApi givenTheAccountIsSignedIn() {
@@ -182,12 +184,35 @@ final class SyncWiringTestApi {
     final ended = getIt<SyncCubit>().stream.firstWhere(
       (state) => state is! SyncRunning,
     );
-    _imported = await getIt<ICommandService<(), int>>().execute(());
-    if (_imported case Right(value: > 0)) {
+    _imported = await getIt<ICommandService<ImportGuestProgress, GuestImport>>()
+        .execute(const ImportGuestProgress());
+    if (_imported case Right(value: GuestImport(saved: > 0))) {
       await ended;
     } else {
       // No sync starts: the stream closes at the end of the test.
       ended.ignore();
+    }
+  }
+
+  /// The app asks, with the question it registers, whether the guest has
+  /// progress to import (RN-COM-88).
+  Future<void> whenItAsksWhetherTheGuestHasProgress() async {
+    final getIt = await _register();
+    _hasProgress = await getIt<ICommandService<CheckGuestProgress, bool>>()
+        .execute(const CheckGuestProgress());
+  }
+
+  /// Another use case without parameters is registered beside the app's,
+  /// one that answers a flag and one that answers a number, as a future
+  /// story would add them.
+  Future<void> whenOtherUseCasesWithoutParametersAreRegistered() async {
+    final getIt = await _register();
+    try {
+      getIt
+        ..registerSingleton<ICommandService<(), bool>>(const _Answers(true))
+        ..registerSingleton<ICommandService<(), int>>(const _Answers(1));
+    } on Object catch (error) {
+      _registrationError = error;
     }
   }
 
@@ -222,6 +247,28 @@ final class SyncWiringTestApi {
       await getIt<IProgressRepository>().save(ProfileId.guest, game, progress);
     }
     return getIt;
+  }
+
+  /// The app learns that the guest [has] progress to import, or not.
+  void thenTheGuestHasProgress({required bool has}) {
+    expect(_hasProgress, Right<AppFailure, bool>(has));
+  }
+
+  /// The other use cases were registered, and the guest's question and
+  /// import are still the app's.
+  void thenEachUseCaseKeepsItsOwnRegistration() {
+    expect(_registrationError, isNull);
+    final getIt = _getIt ?? (throw StateError('no when… ran'));
+    expect(getIt<ICommandService<(), bool>>(), isA<_Answers<bool>>());
+    expect(getIt<ICommandService<(), int>>(), isA<_Answers<int>>());
+    expect(
+      getIt<ICommandService<CheckGuestProgress, bool>>(),
+      isNot(isA<_Answers<bool>>()),
+    );
+    expect(
+      getIt<ICommandService<ImportGuestProgress, GuestImport>>(),
+      isNotNull,
+    );
   }
 
   /// The sync of the app tells the player [state] (API-08).
@@ -269,9 +316,13 @@ final class SyncWiringTestApi {
     expect(_signIn, isA<Right<AppFailure, Profile>>());
   }
 
-  /// The import took [count] games and shapes of the guest (RN-COM-88).
-  void thenTheImportTook(int count) {
-    expect(_imported, Right<AppFailure, int>(count));
+  /// The import took [taken] games and shapes of the guest, and [saved] of
+  /// them changed the account's progress (RN-COM-88).
+  void thenTheImportTook(int taken, {required int saved}) {
+    expect(
+      _imported,
+      Right<AppFailure, GuestImport>(GuestImport(taken: taken, saved: saved)),
+    );
   }
 
   /// The import was stopped because there is no session, before anything
@@ -279,7 +330,7 @@ final class SyncWiringTestApi {
   void thenTheImportAsksToSignIn() {
     expect(
       _imported,
-      const Left<AppFailure, int>(SessionFailure(expired: false)),
+      const Left<AppFailure, GuestImport>(SessionFailure(expired: false)),
     );
     expect(_server.requests, isEmpty);
   }
@@ -361,4 +412,14 @@ final class SyncWiringTestApi {
 
   T _theGetIt<T extends Object>() =>
       (_getIt ?? (throw StateError('no when… ran')))<T>();
+}
+
+/// A use case without parameters that answers [_answer].
+final class _Answers<T> implements ICommandService<(), T> {
+  const _Answers(this._answer);
+
+  final T _answer;
+
+  @override
+  Future<Either<AppFailure, T>> execute(() command) async => Right(_answer);
 }

@@ -28,7 +28,7 @@ void main() {
           ProgressMother.otherGame,
           ProgressMother.levels({'a': ProgressMother.attempt()}),
         )
-        ..thenTheImportTook(2);
+        ..thenTheImportTook(2, saved: 2);
     });
 
     test('should_leave_what_it_took_pending_when_it_imports', () async {
@@ -65,7 +65,7 @@ void main() {
       api
         ..thenTheAccountHas(ProgressMother.game, ProgressMother.record())
         ..thenPendingIn(ProgressMother.game, {})
-        ..thenTheImportTook(0);
+        ..thenTheImportTook(0, saved: 0);
     });
 
     test('should_say_the_guest_has_progress_when_it_played', () async {
@@ -175,7 +175,8 @@ void main() {
           ProgressMother.game,
           ProgressMother.levels({'a': ProgressMother.attempt(moves: 3)}),
         )
-        ..thenPendingIn(ProgressMother.game, {});
+        ..thenPendingIn(ProgressMother.game, {})
+        ..thenTheImportTook(1, saved: 0);
     });
 
     test('should_keep_the_higher_record_when_both_have_one', () async {
@@ -324,7 +325,7 @@ void main() {
           ProgressMother.game,
           ProgressMother.levels({'a': ProgressMother.attempt()}),
         )
-        ..thenTheImportTook(0);
+        ..thenTheImportTook(0, saved: 0);
     });
 
     test('should_leave_the_levels_with_the_guest_when_both_have_levels_of_a'
@@ -354,7 +355,7 @@ void main() {
           ProgressMother.otherGame,
           ProgressMother.levels({'a': ProgressMother.attempt(moves: 3)}),
         )
-        ..thenTheImportTook(0);
+        ..thenTheImportTook(0, saved: 0);
     });
 
     test('should_leave_the_levels_with_the_guest_when_the_account_has_nothing'
@@ -377,7 +378,7 @@ void main() {
           ProgressMother.otherGame,
           ProgressMother.levels({'a': ProgressMother.attempt(moves: 3)}),
         )
-        ..thenTheImportTook(0);
+        ..thenTheImportTook(0, saved: 0);
     });
   });
 
@@ -395,7 +396,7 @@ void main() {
       // Assert
       api
         ..thenTheGuestHas(ProgressMother.game, ProgressMother.record())
-        ..thenTheImportTook(0);
+        ..thenTheImportTook(0, saved: 0);
     });
   });
 

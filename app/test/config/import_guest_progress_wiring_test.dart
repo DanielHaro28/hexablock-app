@@ -28,7 +28,7 @@ void main() {
       await app.whenTheGuestProgressIsImported();
 
       // Assert
-      app.thenTheImportTook(1);
+      app.thenTheImportTook(1, saved: 1);
       await app.thenTheAccountHasTheJson(ProgressJsonMother.fitConsolidated());
       await app.thenTheGuestHasNoProgress();
     });
@@ -56,6 +56,34 @@ void main() {
           const SyncFinished(SyncReport(sent: 1, confirmed: 1)),
         );
       await app.thenTheQueueIsEmpty();
+    });
+  });
+
+  group('RN-COM-88', () {
+    test('should_say_the_guest_has_progress_when_the_app_asks_after_it'
+        '_played', () async {
+      // Arrange
+      final app = SyncWiringTestApi()
+          .givenTheAccountIsSignedIn()
+          .givenTheGuestSavedTheJson(ProgressJsonMother.fitOnTheDevice());
+
+      // Act
+      await app.whenItAsksWhetherTheGuestHasProgress();
+
+      // Assert
+      app.thenTheGuestHasProgress(has: true);
+    });
+
+    test('should_keep_each_registration_when_other_use_cases_without'
+        '_parameters_are_registered', () async {
+      // Arrange
+      final app = SyncWiringTestApi();
+
+      // Act
+      await app.whenOtherUseCasesWithoutParametersAreRegistered();
+
+      // Assert
+      app.thenEachUseCaseKeepsItsOwnRegistration();
     });
   });
 

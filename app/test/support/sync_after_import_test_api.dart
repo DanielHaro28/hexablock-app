@@ -12,11 +12,12 @@ import 'package:hexablock_app/config/sync_after_import.dart';
 final class SyncAfterImportTestApi {
   final _import = _StubImport();
   int _syncs = 0;
-  Either<AppFailure, int>? _result;
+  Either<AppFailure, GuestImport>? _result;
 
-  /// The import takes [count] games and shapes of the guest.
-  SyncAfterImportTestApi givenTheImportTakes(int count) {
-    _import.answer = Right(count);
+  /// The import takes [taken] games and shapes of the guest, and [saved]
+  /// of them change the account's progress.
+  SyncAfterImportTestApi givenTheImportTakes(int taken, {required int saved}) {
+    _import.answer = Right(GuestImport(taken: taken, saved: saved));
     return this;
   }
 
@@ -31,21 +32,27 @@ final class SyncAfterImportTestApi {
     if (_result != null) {
       throw StateError('a test has a single when… (Khorikov, p. 43-44)');
     }
-    _result = await SyncAfterImport(_import, () => _syncs++).execute(());
+    _result = await SyncAfterImport(
+      _import,
+      () => _syncs++,
+    ).execute(const ImportGuestProgress());
   }
 
   /// A sync was asked for [times] times.
   void thenASyncWasAsked(int times) => expect(_syncs, times);
 
   /// The import answered [result], as if nothing came after it.
-  void thenTheImportAnswered(Either<AppFailure, int> result) =>
+  void thenTheImportAnswered(Either<AppFailure, GuestImport> result) =>
       expect(_result, result);
 }
 
 /// An import that answers [answer].
-final class _StubImport implements ICommandService<(), int> {
-  Either<AppFailure, int> answer = const Right(1);
+final class _StubImport
+    implements ICommandService<ImportGuestProgress, GuestImport> {
+  Either<AppFailure, GuestImport> answer = const Right(GuestImport.nothing);
 
   @override
-  Future<Either<AppFailure, int>> execute(() command) async => answer;
+  Future<Either<AppFailure, GuestImport>> execute(
+    ImportGuestProgress command,
+  ) async => answer;
 }

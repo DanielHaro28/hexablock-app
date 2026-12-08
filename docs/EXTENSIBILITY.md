@@ -82,7 +82,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 |---|---|
 | `app/lib/adapters/mappers/fill_config_mapper.dart` | Lee `hexa-fill.json` con el `CoordOf` de la figura (`coord_of.dart`), como `lines_config_mapper.dart` (D-132) |
 | `app/lib/adapters/mappers/fill_level_mapper.dart` (si es por niveles) | Lee cada nivel en `FillLevel<C>` para el catálogo de la fábrica (D-125) |
-| El *codec* de su estado | `IGameStateCodec<FillState<C>>`, para la partida guardada (D-37); llega con NAV-04 para todas las variantes (D-156) |
+| El *codec* de su estado | `IGameStateCodec<FillState<C>>`, en `app/lib/adapters/codecs/`, para la partida guardada (D-37, D-156). Escribe las celdas con `CellJson` (D-219), como `lines_state_codec.dart`, y tiene su prueba de ida y vuelta (ARQ-04 §8). El módulo la pasa a `GameWiring.cubitFor` |
 
 | Modificar (si es por niveles) | Qué cambia |
 |---|---|
@@ -182,7 +182,7 @@ En ningún caso se modifica `GameEngine`, `Board` ni un caso de uso.
 | Modificar | Cambio |
 |---|---|
 | `packages/hexa_topologies/lib/hexa_topologies.dart` | Los `export` de la figura |
-| `app/lib/config/dependencies.dart` | Una línea en el registro: `..add(const TopologyEntry(XTopology(), XLayout(), _xCoord))`, con el `CoordOf` que lee una celda `[…]` de la configuración. El *Visitor* (D-29) recupera el tipo `XCoord`, sin `switch` |
+| `app/lib/config/dependencies.dart` | Una línea en el registro: `..add(const TopologyEntry(XTopology(), XLayout(), _xCoord, _xCell))`, con el `CoordOf` que lee una celda `[…]` de la configuración y el `CellOf` que la escribe igual (D-219). El *Visitor* (D-29) recupera el tipo `XCoord`, sin `switch` |
 | `tool/check_architecture.dart` | Los nombres de la figura (`XCoord`, `XTopology`) en `_shapeIds`, para que el motor no pueda nombrarlos (RNF-04) |
 
 Ninguna variante cambia: sus reglas usan las operaciones de `GridTopology`, así que funcionan con la figura nueva.

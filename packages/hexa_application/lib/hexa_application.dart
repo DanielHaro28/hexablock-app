@@ -28,6 +28,7 @@ export 'src/ports/auth_gateway.dart';
 export 'src/ports/clock.dart';
 export 'src/ports/connectivity.dart';
 export 'src/ports/delay.dart';
+export 'src/ports/game_state_codec.dart';
 export 'src/ports/leaderboard_cache.dart';
 export 'src/ports/leaderboard_gateway.dart';
 export 'src/ports/level_gateway.dart';

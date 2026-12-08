@@ -2033,6 +2033,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc aprobó el plan en 4 PR apilados y las cinco recomendaciones (D-214, D-215, D-217, D-218 y la parte de las variantes por niveles de D-216), y eligió qué hacer cuando el récord no se puede guardar al salir (avisar, y salir al segundo toque). La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
 | Lecciones | La primera versión de `leave()` borraba la partida pero no soltaba la sesión: una pausa posterior la volvía a guardar. Las pruebas de la IA no lo cubrían; lo encontró `architecture-reviewer` y se corrigió con una prueba que primero falló |
 
+### IA-197 · Códecs y partida guardada en Drift (NAV-04, 2/4) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 05-12-2026 |
+| Herramienta | Claude Code (app de escritorio) con Claude Sonnet 5.5 (`claude-sonnet-5-5`) y los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | Literal: «Sí, sigue con la 2», sobre el plan en 4 PR de «/implement-story NAV-04» aprobado antes (IA-195). Después, la respuesta a dónde registrar cómo se escribe una celda: «En TopologyEntry» |
+| Resultado | Issue app `#27`, parte 2 de 4: el puerto `IGameStateCodec`; los códecs de Lines, Merge y Sort; `SavedGameStore` (la cola única) y `DriftSavedGameRepository`, que reemplazan al repositorio en memoria; `CellOf` en `TopologyEntry`; pruebas de ida y vuelta y de contrato con una base que falla; D-219, ARQ-02, ARQ-03, ARQ-04, EXTENSIBILITY, ESTRATEGIA-PRUEBAS, los diagramas y la trazabilidad |
+| Modificaciones del equipo | @dicpc eligió registrar la inversa de `coordOf` en `TopologyEntry` (D-219) entre tres opciones, para no cambiar el motor. La revisión de las pruebas escritas por la IA está pendiente: ⚠️ completar |
+| Lecciones | La cola partía de un `Future` creado al armar la app, y las pruebas de pantalla se colgaban porque corría en otra zona; se vio al correr toda la suite. Las pruebas de los códecs no seguían D-176 y descartar una partida dañada podía borrar una recién guardada: lo encontraron los dos revisores |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2168,6 +2179,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El adaptador de audio guardaba también un fallo, así que un error al configurar o cargar dejaba sin sonido hasta reiniciar (IA-192) | El revisor `architecture-reviewer` | Un fallo no se guarda y la siguiente llamada reintenta |
 | `MoveAnimation` reportaba los eventos con los que se construía, así que una pantalla reconstruida habría repetido el sonido de la última jugada (IA-192) | La reseña de #247 | No reporta al construirse; prueba comprobada antes del arreglo (IA-207) |
 | La IA dejó en `GameCubit.leave()` la sesión viva después de borrar la partida, así que una pausa al pasar a segundo plano la volvía a guardar; además se perdía una pausa pedida mientras la partida arrancaba y un guardado lento podía borrar de la pantalla el aviso del récord (IA-195) | `architecture-reviewer` antes del PR | `leave()` suelta y cierra la sesión, la pausa pedida se aplica al mostrarse la partida y una pausa ya mostrada no se vuelve a emitir; con pruebas en `game_cubit_test` |
+| La IA creó la cola de las partidas guardadas a partir de un `Future` completado en el constructor: 36 pruebas de pantalla quedaban colgadas, porque las escrituras corrían en la zona de quien armó la app (IA-197) | Toda la suite de la app, que no terminaba | La cola no crea ningún `Future` hasta la primera escritura |
+| La IA descartaba una partida ilegible borrando su clave aunque entretanto se hubiera pedido guardar otra, que se perdía (IA-197) | `architecture-reviewer` y `security-reviewer` antes del PR | Solo se borra si la clave no tuvo otra operación desde que se empezó a leer, con una prueba que primero falló |
 
 ### 4.3 Reflexión del equipo
 

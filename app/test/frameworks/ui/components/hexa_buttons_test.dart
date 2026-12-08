@@ -3,6 +3,7 @@ import 'package:hexablock_app/frameworks/theme/hexa_metrics.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_round_icon_button.dart';
 
+import '../../../support/quiet_link_driver.dart';
 import '../../../support/round_button_driver.dart';
 import '../../../support/top_bar_driver.dart';
 
@@ -227,6 +228,45 @@ void main() {
 
       // Assert
       bar.thenTheTitleWraps();
+    });
+  });
+
+  group('HexaQuietLink', () {
+    testWidgets('should_sink_when_pressed', (tester) async {
+      // Arrange
+      final link = QuietLinkDriver(tester);
+
+      // Act
+      await link.whenThePlayerHoldsIt();
+
+      // Assert
+      link.thenItLooksPressed();
+    });
+
+    testWidgets('should_show_a_ring_when_focused_with_the_keyboard', (
+      tester,
+    ) async {
+      // Arrange
+      final link = QuietLinkDriver(tester);
+
+      // Act
+      await link.whenThePlayerFocusesItWithTab();
+
+      // Assert
+      link.thenItShowsTheFocusRing();
+    });
+
+    testWidgets('should_run_its_action_when_activated_with_the_keyboard', (
+      tester,
+    ) async {
+      // Arrange
+      final link = QuietLinkDriver(tester);
+
+      // Act
+      await link.whenThePlayerActivatesItWithTheKeyboard();
+
+      // Assert
+      link.thenItsActionRan(1);
     });
   });
 }

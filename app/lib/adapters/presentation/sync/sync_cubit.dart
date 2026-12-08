@@ -221,9 +221,8 @@ final class SyncCubit extends Cubit<SyncState> {
   /// Downloads while a sign-in has its download pending and the device has
   /// a network. A failed download ends the loop and stays pending, unless
   /// another sign-in came meanwhile, which runs now, or the network came
-  /// back meanwhile, which retries it once. [_pullLooping]
-  /// turns `false` in the same step that sees nothing to run, as in
-  /// [_loop].
+  /// back meanwhile, which retries it once. [_pullLooping] turns `false`
+  /// in the same step that sees nothing to run, as in [_loop].
   Future<void> _pullLoop() async {
     try {
       while (_pullsDone < _pullsAsked &&

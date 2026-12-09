@@ -7,9 +7,12 @@
 // logger outside the aspects, imports from layer 3 into layer 4, the audio
 // library outside its adapter (D-150), tests that
 // build what they test instead of using a Testing API (D-176) and test
-// helpers that could reach production (Martin, cap. 28, p. 253).
+// helpers that could reach production (Martin, cap. 28, p. 253), and ARB
+// files that repeat a key (#284).
 import 'dart:convert';
 import 'dart:io';
+
+import 'arb_duplicate_keys.dart';
 
 /// The variants the team's tools know (D-130): one entry per variant, with
 /// its `gameId`, the prefix of its main classes (`dart`: rules, factory and
@@ -443,7 +446,8 @@ void _checkAudioLibrary(File file) {
   }
 }
 
-/// RNF-50: every ARB file of a folder has the same keys.
+/// RNF-50: every ARB file of a folder has the same keys, and none repeats a
+/// key, which `jsonDecode` would drop without a warning (#284).
 void _checkArbParity() {
   final app = Directory('app');
   if (!app.existsSync()) return;
@@ -453,9 +457,13 @@ void _checkArbParity() {
     if (entity is! File || !path.endsWith('.arb') || path.contains('/build/')) {
       continue;
     }
+    final source = entity.readAsStringSync();
+    for (final (:key, :line, :firstLine) in duplicateArbKeys(source)) {
+      _fail(entity, line - 1, 'repeated key `$key`, first at line $firstLine');
+    }
     // Only the top-level messages count: the `@key` metadata gen-l10n reads
     // has nested keys (`description`) that are not messages.
-    final keys = switch (jsonDecode(entity.readAsStringSync())) {
+    final keys = switch (jsonDecode(source)) {
       final Map<String, Object?> arb =>
         arb.keys.where((key) => !key.startsWith('@')).toSet(),
       _ => <String>{},

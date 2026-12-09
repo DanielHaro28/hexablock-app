@@ -282,7 +282,7 @@ El dominio **no lanza excepciones de infraestructura** porque no la conoce. Los 
 | Los adaptadores no ven la capa 4 | El mismo script falla si un archivo de `app/lib/adapters/` importa algo de `frameworks/` o `package:drift` | D-156 |
 | El código generado está al día | El job `flutter` corre `build_runner` en `app/` y falla si algún `*.g.dart` cambia o aparece sin subir (#149) | ARQ-04 §6 |
 | Niveles incluidos válidos | Validador de niveles sobre `assets/levels/` | RF-83 |
-| Paridad de idiomas | Script que compara las claves de los ARB | RNF-50 |
+| Paridad de idiomas | Script que compara las claves de los ARB y falla si un ARB repite una clave (#284) | RNF-50 |
 
 > Se buscan **identificadores completos** y no palabras sueltas: buscar `sort`, `tri` o `hex` daría falsos positivos con `List.sort()`, `String` o el propio nombre `hexa_engine`.
 

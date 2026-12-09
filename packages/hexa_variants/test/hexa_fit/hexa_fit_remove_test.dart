@@ -71,6 +71,47 @@ void main() {
       },
     );
 
+    test('should_report_the_piece_and_its_cells_when_it_is_removed', () {
+      // Arrange
+      final fit = HexaFitTestApi.onHexagons().givenTheGame(
+        FitStateMother.afterStep4(),
+      );
+
+      // Act
+      fit.whenThePlayerRemoves(a);
+
+      // Assert
+      fit.thenTheTurnReports(
+        FitPieceRemoved(a, FitLevelMother.solutionOfA.toSet()),
+      );
+    });
+
+    test('should_be_equal_when_two_removals_are_of_the_same_piece', () {
+      // Arrange
+      const first = RemoveFitPiece<HexCoord>(a);
+      const same = RemoveFitPiece<HexCoord>(a);
+      const other = RemoveFitPiece<HexCoord>(b);
+
+      // Assert
+      expect(first, same);
+      expect(first.hashCode, same.hashCode);
+      expect(first, isNot(other));
+      expect(first.toString(), contains('0'));
+    });
+
+    test('should_be_equal_when_two_events_remove_the_same_cells', () {
+      // Arrange
+      final first = FitPieceRemoved(a, {const HexCoord(0, 0)});
+      final same = FitPieceRemoved(a, {const HexCoord(0, 0)});
+
+      // Assert
+      expect(first, same);
+      expect(first.hashCode, same.hashCode);
+      expect(first, isNot(FitPieceRemoved(b, {const HexCoord(0, 0)})));
+      expect(first, isNot(FitPieceRemoved(a, {const HexCoord(1, 0)})));
+      expect(first.toString(), contains('0'));
+    });
+
     test('should_reject_the_move_when_the_piece_is_in_the_tray', () {
       // Arrange
       final fit = HexaFitTestApi.onHexagons().givenTheGame(

@@ -284,6 +284,13 @@ final class HexaFitTestApi<C extends Coord> {
     }, cells);
   }
 
+  /// The turn reported [event] to the screen, the sound and the analytics.
+  void thenTheTurnReports(FitEvent<C> event) {
+    final move = _move;
+    expect(move, isA<AcceptedMove<C, FitState<C>>>());
+    expect(move!.events, contains(event));
+  }
+
   /// The move was accepted and none of [cells] is covered.
   void thenTheCellsAreEmpty(Set<C> cells) {
     expect(_move, isA<AcceptedMove<C, FitState<C>>>());

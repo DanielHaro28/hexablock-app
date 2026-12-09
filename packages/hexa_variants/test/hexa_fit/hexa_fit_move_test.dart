@@ -71,6 +71,84 @@ void main() {
         ..thenTheMovesAre(2);
     });
 
+    test('should_report_where_the_piece_was_and_where_it_is_when_moved', () {
+      // Arrange
+      final fit = singles().givenThePlayerPlaced(first, const HexCoord(0, 0));
+
+      // Act
+      fit.whenThePlayerMoves(first, const HexCoord(2, 0));
+
+      // Assert
+      fit.thenTheTurnReports(
+        FitPieceMoved(first, {const HexCoord(0, 0)}, {const HexCoord(2, 0)}),
+      );
+    });
+
+    test(
+      'should_be_equal_when_two_moves_take_the_same_piece_to_the_same_cell',
+      () {
+        // Arrange
+        const move = MoveFitPiece(first, HexCoord(2, 0));
+
+        // Assert
+        expect(move, const MoveFitPiece(first, HexCoord(2, 0)));
+        expect(
+          move.hashCode,
+          const MoveFitPiece(first, HexCoord(2, 0)).hashCode,
+        );
+        expect(move, isNot(const MoveFitPiece(second, HexCoord(2, 0))));
+        expect(move, isNot(const MoveFitPiece(first, HexCoord(1, 0))));
+        expect(move.toString(), contains('2'));
+      },
+    );
+
+    test(
+      'should_be_equal_when_two_events_move_a_piece_between_the_same_cells',
+      () {
+        // Arrange
+        final event = FitPieceMoved(
+          first,
+          {const HexCoord(0, 0)},
+          {const HexCoord(2, 0)},
+        );
+
+        // Assert
+        expect(
+          event,
+          FitPieceMoved(first, {const HexCoord(0, 0)}, {const HexCoord(2, 0)}),
+        );
+        expect(
+          event.hashCode,
+          FitPieceMoved(
+            first,
+            {const HexCoord(0, 0)},
+            {const HexCoord(2, 0)},
+          ).hashCode,
+        );
+        expect(
+          event,
+          isNot(
+            FitPieceMoved(
+              first,
+              {const HexCoord(1, 0)},
+              {const HexCoord(2, 0)},
+            ),
+          ),
+        );
+        expect(
+          event,
+          isNot(
+            FitPieceMoved(
+              first,
+              {const HexCoord(0, 0)},
+              {const HexCoord(1, 0)},
+            ),
+          ),
+        );
+        expect(event.toString(), contains('0'));
+      },
+    );
+
     test('should_reject_the_move_when_a_cell_is_outside_the_figure', () {
       // Arrange
       final fit = singles().givenThePlayerPlaced(first, const HexCoord(0, 0));

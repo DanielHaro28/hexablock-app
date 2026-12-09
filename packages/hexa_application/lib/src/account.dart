@@ -1,4 +1,5 @@
 import 'game_keys.dart';
+import 'profile.dart';
 import 'session.dart';
 
 /// What the player writes to create an account (API-01, RF-70).
@@ -122,15 +123,23 @@ abstract final class PasswordRule {
   }
 }
 
-/// An account signs in or is created only while the guest plays: one that
-/// is already signed in signs out first (D-237).
+/// An account signs in or is created only while no other account is
+/// signed in with a valid session: one that is signs out first (D-237).
 ///
 /// So a sync of that account, which reads the active profile and then
-/// sends with the session of the moment, never sends its results with the
-/// token of another account (SEC-MOB-01): signing out forgets its session
-/// before the new one exists, and the sync stops once the active profile
-/// changes.
+/// sends with the session of the moment, does not send its results with
+/// the token of another account (SEC-MOB-01): signing out forgets its
+/// session before the new one exists, and the sync stops once the active
+/// profile changes. An account whose session expired (RN-COM-87) or was
+/// never kept (D-174) signs in again: no sync of its own goes out then.
 abstract final class SignInRule {
   /// The `RuleFailure` code when an account is already signed in.
   static const signedIn = 'signed-in';
+
+  /// Whether the account of [active] is signed in with a [session] that is
+  /// still valid at [now], so no other may sign in.
+  static bool blocks(Profile active, Session? session, DateTime now) =>
+      active.kind == ProfileKind.account &&
+      session != null &&
+      session.isValidAt(now);
 }

@@ -227,5 +227,37 @@ void main() {
         SessionMother.of(accessToken: AccountTestApi.previousToken),
       );
     });
+
+    test(
+      'should_let_the_player_sign_in_when_the_session_of_the_account_expired',
+      () async {
+        // Arrange: the app asks to sign in again (RN-COM-87)
+        final account = AccountTestApi()
+            .givenTheSessionOfTheAccountExpired()
+            .givenTheApiSignsTheAccountIn();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        account.thenTheSessionKeptIs(SessionMother.of());
+      },
+    );
+
+    test(
+      'should_let_the_player_sign_in_when_the_account_has_no_session',
+      () async {
+        // Arrange: keeping the session failed before (D-174)
+        final account = AccountTestApi()
+            .givenTheAccountHasNoSession()
+            .givenTheApiSignsTheAccountIn();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        account.thenTheSessionKeptIs(SessionMother.of());
+      },
+    );
   });
 }

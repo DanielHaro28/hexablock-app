@@ -69,6 +69,21 @@ final class AccountTestApi {
     return this;
   }
 
+  /// The account of the tests is the active profile, but its session
+  /// expired (RN-COM-87): the app asks it to sign in again.
+  AccountTestApi givenTheSessionOfTheAccountExpired() {
+    _profiles.keep(ProfileMother.account());
+    _sessions.session = SessionMother.of(at: ProfileMother.createdAt);
+    return this;
+  }
+
+  /// The account of the tests is the active profile without a session, as
+  /// when keeping it failed (D-174): the app asks it to sign in again.
+  AccountTestApi givenTheAccountHasNoSession() {
+    _profiles.keep(ProfileMother.account());
+    return this;
+  }
+
   /// The guest is the active profile, but a session of another account,
   /// [previousToken], was left on the device (D-236): what signing in must
   /// never pair with the new profile.

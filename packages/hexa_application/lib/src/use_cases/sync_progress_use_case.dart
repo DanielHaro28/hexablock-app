@@ -27,8 +27,10 @@ import '../sync.dart';
 /// so before each one, and before keeping its answer, the use case checks
 /// that the account is still the active one: if another signed in
 /// meanwhile, it stops and leaves the rest pending (D-237). As an account
-/// only signs in once the one before signed out (`SignInRule`), that one's
-/// requests go out with its own token or with none.
+/// only signs in once the one before signed out or lost its session
+/// (`SignInRule`), that one's requests go out with its own token, an
+/// expired one or none, unless a whole sign-out and sign-in fit between
+/// the check and the request leaving.
 final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
   /// Sends the pending results of the active profile of [_profiles], read
   /// from [_outbox], through [_progress].

@@ -435,5 +435,101 @@
   "failureUnexpected": "Algo salió mal. Prueba de nuevo.",
   "@failureUnexpected": {
     "description": "Anything else: a programming error, already logged (UnexpectedFailure)."
+  },
+  "accountTitle": "Guarda tu panal en la nube",
+  "@accountTitle": {
+    "description": "Title of the account screen (API-01, API-02)."
+  },
+  "accountSubtitle": "Sincroniza tu progreso y aparece en la clasificación.",
+  "@accountSubtitle": {
+    "description": "Subtitle of the account screen."
+  },
+  "accountAbiLabel": "Abi, la abejita, saludando",
+  "@accountAbiLabel": {
+    "description": "Spoken description of Abi on the account screen."
+  },
+  "accountSignInTab": "Iniciar sesión",
+  "@accountSignInTab": {
+    "description": "Tab of the account screen that signs in (API-02); disabled until that story."
+  },
+  "accountCreateTab": "Crear cuenta",
+  "@accountCreateTab": {
+    "description": "Tab of the account screen that creates an account (API-01)."
+  },
+  "accountDisplayName": "Nombre de jugador",
+  "@accountDisplayName": {
+    "description": "Label of the public name field (RN-COM-109)."
+  },
+  "accountEmail": "Correo",
+  "@accountEmail": {
+    "description": "Label of the email field."
+  },
+  "accountPassword": "Contraseña",
+  "@accountPassword": {
+    "description": "Label of the password field."
+  },
+  "accountPasswordHint": "Mínimo 15 caracteres; puede ser una frase",
+  "@accountPasswordHint": {
+    "description": "Hint under the password field when creating an account (D-52)."
+  },
+  "accountShowPassword": "Mostrar la contraseña",
+  "@accountShowPassword": {
+    "description": "Spoken name of the button that shows the password."
+  },
+  "accountHidePassword": "Ocultar la contraseña",
+  "@accountHidePassword": {
+    "description": "Spoken name of the button that hides the password."
+  },
+  "accountCreate": "Crear cuenta",
+  "@accountCreate": {
+    "description": "Button that sends the form to create an account (API-01)."
+  },
+  "accountCreating": "Creando tu cuenta…",
+  "@accountCreating": {
+    "description": "The create button while the account is being created."
+  },
+  "accountContinueAsGuest": "Seguir sin cuenta",
+  "@accountContinueAsGuest": {
+    "description": "Link that closes the account screen; the player goes on as a guest (RN-COM-81)."
+  },
+  "accountClose": "Cerrar",
+  "@accountClose": {
+    "description": "Spoken name of the close button of the account screen."
+  },
+  "accountOffline": "Sin conexión. Tu progreso sigue guardado en este teléfono.",
+  "@accountOffline": {
+    "description": "Note on the account screen without a network: the form cannot be sent (API-01)."
+  },
+  "accountPasswordTooShort": "Es muy corta: usa 15 caracteres o más.",
+  "@accountPasswordTooShort": {
+    "description": "Error next to the password: fewer than 15 characters (D-52)."
+  },
+  "accountPasswordTooLong": "Es muy larga: usa 128 caracteres o menos.",
+  "@accountPasswordTooLong": {
+    "description": "Error next to the password: more than 128 characters (D-52)."
+  },
+  "accountPasswordTooCommon": "Es demasiado común; prueba una frase tuya.",
+  "@accountPasswordTooCommon": {
+    "description": "Error next to the password: the API refused it as common (too-common, SEC-API-02)."
+  },
+  "accountEmailTaken": "Ese correo ya tiene una cuenta.",
+  "@accountEmailTaken": {
+    "description": "Error next to the email: 409 email-taken."
+  },
+  "accountEmailInvalid": "Revisa el correo: no parece válido.",
+  "@accountEmailInvalid": {
+    "description": "Error next to the email: the API refused its format or length."
+  },
+  "accountDisplayNameTaken": "Ese nombre ya lo usa otra persona.",
+  "@accountDisplayNameTaken": {
+    "description": "Error next to the name: 409 display-name-taken (RN-COM-109)."
+  },
+  "accountDisplayNameLength": "Usa de 3 a 20 caracteres.",
+  "@accountDisplayNameLength": {
+    "description": "Error next to the name: too short or too long (RN-COM-109)."
+  },
+  "accountDisplayNameInvalid": "Usa letras, números, espacios, «_», «-» o «.», sin espacios al principio ni al final.",
+  "@accountDisplayNameInvalid": {
+    "description": "Error next to the name: characters the API does not accept (RN-COM-109)."
   }
 }

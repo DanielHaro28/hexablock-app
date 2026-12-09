@@ -42,7 +42,7 @@ class SettingsScreen extends StatelessWidget {
   /// The version of the app, as the footer shows it.
   final String version;
 
-  /// Opens the sign in; `null` until NAV-06 brings the account.
+  /// Opens the account screen (API-01); `null` disables the button.
   final VoidCallback? onSignIn;
 
   @override

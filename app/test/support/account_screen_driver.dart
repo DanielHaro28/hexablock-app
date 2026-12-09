@@ -1,0 +1,259 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/account/register_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
+import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
+import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/screens/account/account_keys.dart';
+import 'package:hexablock_app/frameworks/ui/screens/account/account_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A field of the account screen, as the player finds it.
+enum AccountScreenField {
+  /// «Nombre de jugador».
+  displayName(AccountKeys.displayName),
+
+  /// «Correo».
+  email(AccountKeys.email),
+
+  /// «Contraseña».
+  password(AccountKeys.password);
+
+  const AccountScreenField(this.key);
+
+  /// The key of the field on the screen.
+  final Key key;
+}
+
+/// The account screen as the player sees and touches it (D-176,
+/// ESTRATEGIA-PRUEBAS §5.1): the app root with the screen on top, its
+/// presenter over the real `RegisterUseCase` and doubles in memory (D-56).
+///
+/// `given…` sets the language of the device, what the API answers and the
+/// network, and returns this driver so the calls chain; `when…` opens the
+/// screen, fills the form and taps; `then…` checks what the player sees and
+/// whether the screen closed. The size is that of the base design, 390 by
+/// 844.
+final class AccountScreenDriver {
+  /// A driver of the account screen on the display of [_tester].
+  AccountScreenDriver(this._tester) {
+    _tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(_tester.view.reset);
+  }
+
+  final WidgetTester _tester;
+  final _auth = FakeAuthGateway();
+  final _network = FakeConnectivity();
+  final _profiles = FakeProfileRepository();
+  int _closes = 0;
+
+  /// The device is set to the language [code].
+  AccountScreenDriver givenTheDeviceLanguageIs(String code) {
+    _tester.platformDispatcher.localesTestValue = [Locale(code)];
+    addTearDown(_tester.platformDispatcher.clearLocalesTestValue);
+    return this;
+  }
+
+  /// The API creates the account the player asks for.
+  AccountScreenDriver givenTheApiCreatesTheAccount() {
+    _auth.answer = AccountMother.signedIn();
+    return this;
+  }
+
+  /// The API answers 409 with [code] (RN-COM-109).
+  AccountScreenDriver givenTheApiAnswersTaken(String code) {
+    _auth.failure = ConflictException(code);
+    return this;
+  }
+
+  /// The API answers 400 with the code of each field in [fields].
+  AccountScreenDriver givenTheApiRefuses(Map<String, String> fields) {
+    _auth.failure = ValidationException(fields);
+    return this;
+  }
+
+  /// The API answers 429: too many attempts (D-183).
+  AccountScreenDriver givenTheApiAsksToWait() {
+    _auth.failure = const NetworkException(retryAfter: Duration.zero);
+    return this;
+  }
+
+  /// The device has no network.
+  AccountScreenDriver givenThereIsNoConnection() {
+    _network.goOffline();
+    return this;
+  }
+
+  /// The screen opens.
+  Future<void> whenTheScreenOpens() async {
+    final logger = FakeLogger();
+    final settings = InMemorySettingsRepository();
+    final settingsCubit = SettingsCubit(
+      getSettings: ExceptionAspect(
+        GetSettingsUseCase(settings),
+        logger,
+        name: 'GetSettings',
+      ),
+      updateSettings: ExceptionAspect(
+        UpdateSettingsUseCase(settings),
+        logger,
+        name: 'UpdateSettings',
+      ),
+    );
+    final cubit = RegisterCubit(
+      register: ExceptionAspect(
+        RegisterUseCase(
+          _auth,
+          InMemorySessionStore(),
+          _profiles,
+          FakeClock(startDate: ProfileMother.createdAt),
+        ),
+        logger,
+        name: 'Register',
+      ),
+      connectivity: _network,
+    );
+    addTearDown(settingsCubit.close);
+    addTearDown(cubit.close);
+    await cubit.load();
+    await _tester.pumpWidget(
+      HexaBlockApp(
+        settings: settingsCubit,
+        home: BlocProvider.value(
+          value: cubit,
+          child: AccountScreen(onClose: () => _closes++),
+        ),
+      ),
+    );
+    await _tester.pumpAndSettle();
+  }
+
+  /// The screen opens and the player sends the account of the tests, with
+  /// [password] if the test says so.
+  Future<void> whenThePlayerSends({
+    String password = AccountMother.password,
+  }) async {
+    await whenTheScreenOpens();
+    await _write(AccountScreenField.displayName, AccountMother.displayName);
+    await _write(AccountScreenField.email, AccountMother.email);
+    await _write(AccountScreenField.password, password);
+    await _tap(AccountKeys.send);
+  }
+
+  /// The screen opens and the player taps «Seguir sin cuenta».
+  Future<void> whenThePlayerContinuesAsGuest() async {
+    await whenTheScreenOpens();
+    await _tap(AccountKeys.continueAsGuest);
+  }
+
+  /// The screen opens, the player writes [password] and taps the eye.
+  Future<void> whenThePlayerRevealsThePassword(String password) async {
+    await whenTheScreenOpens();
+    await _write(AccountScreenField.password, password);
+    await _tester.tap(
+      find.descendant(
+        of: find.byKey(AccountKeys.password),
+        matching: find.byKey(ComponentKeys.fieldReveal),
+      ),
+    );
+    await _tester.pumpAndSettle();
+  }
+
+  /// The screen shows the fields [labels], in order.
+  void thenTheFieldsAre(List<String> labels) {
+    for (final (field, label) in [
+      for (var i = 0; i < labels.length; i++)
+        (AccountScreenField.values[i], labels[i]),
+    ]) {
+      expect(
+        find.descendant(of: find.byKey(field.key), matching: find.text(label)),
+        findsOneWidget,
+        reason: field.name,
+      );
+    }
+  }
+
+  /// The note under [field] says [hint].
+  void thenTheHintOf(AccountScreenField field, String hint) =>
+      expect(_textUnder(field, ComponentKeys.fieldHint), hint);
+
+  /// The error under [field] says [error].
+  void thenTheErrorOf(AccountScreenField field, String error) =>
+      expect(_textUnder(field, ComponentKeys.fieldError), error);
+
+  /// No field shows an error.
+  void thenNoFieldShowsAnError() =>
+      expect(find.byKey(ComponentKeys.fieldError), findsNothing);
+
+  /// The note above the button says [text].
+  void thenTheNoticeSays(String text) => expect(
+    find.descendant(
+      of: find.byKey(AccountKeys.notice),
+      matching: find.text(text),
+    ),
+    findsOneWidget,
+  );
+
+  /// The button that sends the form can be tapped, or not.
+  void thenTheButtonIsEnabled({required bool enabled}) => expect(
+    _tester.widget<HexaPillButton>(find.byKey(AccountKeys.send)).onPressed,
+    enabled ? isNotNull : isNull,
+  );
+
+  /// The screen closed once.
+  void thenTheScreenClosed() => expect(_closes, 1);
+
+  /// The screen is still open.
+  void thenTheScreenIsOpen() => expect(_closes, 0);
+
+  /// The guest is still the active profile: no account was created.
+  Future<void> thenThePlayerIsStillTheGuest() async =>
+      expect((await _profiles.active()).isGuest, isTrue);
+
+  /// The password field shows what the player wrote, or hides it.
+  void thenThePasswordIsVisible({required bool visible}) => expect(
+    _tester
+        .widget<TextField>(
+          find.descendant(
+            of: find.byKey(AccountKeys.password),
+            matching: find.byKey(ComponentKeys.fieldInput),
+          ),
+        )
+        .obscureText,
+    !visible,
+  );
+
+  String? _textUnder(AccountScreenField field, Key part) {
+    final texts = find.descendant(
+      of: find.descendant(
+        of: find.byKey(field.key),
+        matching: find.byKey(part),
+      ),
+      matching: find.byType(Text),
+      matchRoot: true,
+    );
+    return _tester.widget<Text>(texts.last).data;
+  }
+
+  Future<void> _write(AccountScreenField field, String text) async {
+    await _tester.enterText(
+      find.descendant(
+        of: find.byKey(field.key),
+        matching: find.byKey(ComponentKeys.fieldInput),
+      ),
+      text,
+    );
+    await _tester.pump();
+  }
+
+  Future<void> _tap(Key key) async {
+    await _tester.ensureVisible(find.byKey(key));
+    await _tester.tap(find.byKey(key));
+    await _tester.pumpAndSettle();
+  }
+}

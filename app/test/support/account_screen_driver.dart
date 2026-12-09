@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -51,7 +53,6 @@ final class AccountScreenDriver {
   final _network = FakeConnectivity();
   final _profiles = FakeProfileRepository();
   final _sessions = InMemorySessionStore();
-  final _signedIn = <String?>[];
   int _closes = 0;
 
   /// The device is set to the language [code].
@@ -110,6 +111,14 @@ final class AccountScreenDriver {
     return this;
   }
 
+  /// The API takes its time: it answers only once the test ends.
+  AccountScreenDriver givenTheApiTakesItsTime() {
+    final hold = Completer<void>();
+    _auth.hold = hold;
+    addTearDown(hold.complete);
+    return this;
+  }
+
   /// The device has no network.
   AccountScreenDriver givenThereIsNoConnection() {
     _network.goOffline();
@@ -163,10 +172,7 @@ final class AccountScreenDriver {
         settings: settingsCubit,
         home: BlocProvider.value(
           value: cubit,
-          child: AccountScreen(
-            onClose: () => _closes++,
-            onSignedIn: (account) => _signedIn.add(account.displayName),
-          ),
+          child: AccountScreen(onClose: () => _closes++),
         ),
       ),
     );
@@ -180,12 +186,36 @@ final class AccountScreenDriver {
   }
 
   /// The screen opens and the player signs in with the credentials of the
-  /// tests.
-  Future<void> whenThePlayerSignsIn() async {
+  /// tests, with [password] if the test says so.
+  Future<void> whenThePlayerSignsIn({
+    String password = AccountMother.password,
+  }) async {
+    await whenTheScreenOpens();
+    await _write(AccountScreenField.email, AccountMother.email);
+    await _write(AccountScreenField.password, password);
+    await _tap(AccountKeys.send);
+  }
+
+  /// The screen opens, the player signs in and, while the request is out,
+  /// taps «Cerrar» and «Seguir sin cuenta».
+  Future<void> whenThePlayerTriesToLeaveWhileSigningIn() async {
     await whenTheScreenOpens();
     await _write(AccountScreenField.email, AccountMother.email);
     await _write(AccountScreenField.password, AccountMother.password);
-    await _tap(AccountKeys.send);
+    await _tester.tap(find.byKey(AccountKeys.send));
+    await _tester.pump();
+    for (final key in [AccountKeys.close, AccountKeys.continueAsGuest]) {
+      await _tester.ensureVisible(find.byKey(key));
+      await _tester.tap(find.byKey(key), warnIfMissed: false);
+      await _tester.pump();
+    }
+  }
+
+  /// The screen opens on «Iniciar sesión», the player shows the password
+  /// and changes to the tab «Crear cuenta».
+  Future<void> whenThePlayerShowsThePasswordAndChangesTab() async {
+    await whenThePlayerRevealsThePassword(AccountMother.password);
+    await _tap(AccountKeys.createTab);
   }
 
   /// The screen opens and the player sends the account of the tests from
@@ -298,12 +328,21 @@ final class AccountScreenDriver {
   /// The screen closed once.
   void thenTheScreenClosed() => expect(_closes, 1);
 
-  /// The screen told, once, that the account named [displayName] signed in.
-  void thenTheScreenToldTheAccountSignedIn(String displayName) =>
-      expect(_signedIn, [displayName]);
-
   /// The screen is still open.
   void thenTheScreenIsOpen() => expect(_closes, 0);
+
+  /// The back button of the system leaves the screen, or not.
+  void thenTheSystemBackLeaves({required bool leaves}) => expect(
+    _tester
+        .widget<PopScope<Object?>>(
+          find.descendant(
+            of: find.byType(AccountScreen),
+            matching: find.byWidgetPredicate((w) => w is PopScope<Object?>),
+          ),
+        )
+        .canPop,
+    leaves,
+  );
 
   /// The guest is still the active profile: no account was created.
   Future<void> thenThePlayerIsStillTheGuest() async =>

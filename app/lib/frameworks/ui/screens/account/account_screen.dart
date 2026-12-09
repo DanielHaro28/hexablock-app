@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../adapters/presentation/account/account_cubit.dart';
@@ -17,6 +16,7 @@ import '../../components/hexa_pill_button.dart';
 import '../../components/hexa_quiet_link.dart';
 import '../../components/hexa_round_icon_button.dart';
 import '../../components/hexa_stat_chip.dart';
+import '../../components/hexa_tappable.dart';
 import '../../components/hexa_text_field.dart';
 import 'account_keys.dart';
 
@@ -32,19 +32,16 @@ import 'account_keys.dart';
 /// that never says which of the two failed (D-210). The rest of the
 /// failures are shown once, above the button. Without a network the button
 /// is disabled and a note says the progress stays on the phone: the player
-/// goes on as a guest. Once the account is created or signed in, the screen
-/// tells [onSignedIn] its profile and [onClose] leaves it; the close button
-/// and «Seguir sin cuenta» leave it too.
+/// goes on as a guest. Once the account is created or signed in, [onClose]
+/// leaves it; the close button, «Seguir sin cuenta» and going back leave it
+/// too, except while a request is out. The app hears of the account from
+/// its use cases, not from the screen (`RememberSignedInAccount`).
 class AccountScreen extends StatefulWidget {
-  /// The account screen; [onSignedIn] hears the profile of the account
-  /// that signs in or is created, and [onClose] leaves it.
-  const AccountScreen({required this.onClose, this.onSignedIn, super.key});
+  /// The account screen; [onClose] leaves it.
+  const AccountScreen({required this.onClose, super.key});
 
   /// Leaves the screen.
   final VoidCallback onClose;
-
-  /// Hears the profile of the account once it is active.
-  final ValueChanged<Profile>? onSignedIn;
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -84,12 +81,9 @@ class _AccountScreenState extends State<AccountScreen> {
     return BlocConsumer<AccountCubit, AccountState>(
       listenWhen: (before, now) =>
           before.account == null && now.account != null,
-      listener: (_, state) {
+      listener: (_, _) {
         // The account exists: now the platform may offer to save it.
         TextInput.finishAutofillContext();
-        if (state.account case final account?) {
-          widget.onSignedIn?.call(account);
-        }
         widget.onClose();
       },
       builder: (context, state) {
@@ -97,121 +91,133 @@ class _AccountScreenState extends State<AccountScreen> {
         String? errorOf(AccountField field) =>
             switch (state.fieldErrors[field]) {
               null => null,
-              final code => _fieldText(texts, field, code),
+              final code => _fieldText(texts, state.mode, field, code),
             };
         final editable = !state.sending && state.account == null;
-        return ColoredBox(
-          color: colors.bg,
-          child: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(HexaSpacing.s16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: HexaRoundIconButton(
-                      key: AccountKeys.close,
-                      icon: HexaIconName.close,
-                      label: texts.accountClose,
-                      onPressed: widget.onClose,
+        // While a request is out, the screen cannot be left: leaving would
+        // lose its answer, and opening it again would send a second one.
+        final close = state.sending ? null : widget.onClose;
+        return PopScope(
+          canPop: !state.sending,
+          child: ColoredBox(
+            color: colors.bg,
+            child: SafeArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(HexaSpacing.s16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: HexaRoundIconButton(
+                        key: AccountKeys.close,
+                        icon: HexaIconName.close,
+                        label: texts.accountClose,
+                        onPressed: close,
+                      ),
                     ),
-                  ),
-                  Center(
-                    child: HexaAbi(
-                      pose: AbiPose.wave,
-                      label: texts.accountAbiLabel,
-                      size: HexaAbi.dialogSize,
+                    Center(
+                      child: HexaAbi(
+                        pose: AbiPose.wave,
+                        label: texts.accountAbiLabel,
+                        size: HexaAbi.dialogSize,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: HexaSpacing.s16),
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      texts.accountTitle,
+                    const SizedBox(height: HexaSpacing.s16),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        texts.accountTitle,
+                        textAlign: TextAlign.center,
+                        style: HexaTypography.title,
+                      ),
+                    ),
+                    const SizedBox(height: HexaSpacing.s8),
+                    Text(
+                      texts.accountSubtitle,
                       textAlign: TextAlign.center,
-                      style: HexaTypography.title,
+                      style: HexaTypography.body.copyWith(
+                        color: colors.inkSoft,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: HexaSpacing.s8),
-                  Text(
-                    texts.accountSubtitle,
-                    textAlign: TextAlign.center,
-                    style: HexaTypography.body.copyWith(color: colors.inkSoft),
-                  ),
-                  const SizedBox(height: HexaSpacing.s24),
-                  _Tabs(
-                    signIn: texts.accountSignInTab,
-                    create: texts.accountCreateTab,
-                    selected: state.mode,
-                    onChoose: editable
-                        ? context.read<AccountCubit>().choose
-                        : null,
-                  ),
-                  const SizedBox(height: HexaSpacing.s16),
-                  _Card(
-                    children: [
-                      if (!signIn) ...[
+                    const SizedBox(height: HexaSpacing.s24),
+                    _Tabs(
+                      signIn: texts.accountSignInTab,
+                      create: texts.accountCreateTab,
+                      selected: state.mode,
+                      onChoose: editable
+                          ? context.read<AccountCubit>().choose
+                          : null,
+                    ),
+                    const SizedBox(height: HexaSpacing.s16),
+                    _Card(
+                      children: [
+                        if (!signIn) ...[
+                          HexaTextField(
+                            key: AccountKeys.displayName,
+                            label: texts.accountDisplayName,
+                            controller: _displayName,
+                            error: errorOf(AccountField.displayName),
+                            enabled: editable,
+                          ),
+                          const SizedBox(height: HexaSpacing.s16),
+                        ],
                         HexaTextField(
-                          key: AccountKeys.displayName,
-                          label: texts.accountDisplayName,
-                          controller: _displayName,
-                          error: errorOf(AccountField.displayName),
+                          key: AccountKeys.email,
+                          label: texts.accountEmail,
+                          controller: _email,
+                          type: HexaTextFieldType.email,
+                          error: errorOf(AccountField.email),
                           enabled: editable,
                         ),
                         const SizedBox(height: HexaSpacing.s16),
+                        // Another tab starts with the password hidden.
+                        KeyedSubtree(
+                          key: ValueKey(state.mode),
+                          child: HexaTextField(
+                            key: AccountKeys.password,
+                            label: texts.accountPassword,
+                            controller: _password,
+                            type: HexaTextFieldType.password,
+                            hint: signIn ? null : texts.accountPasswordHint,
+                            error: state.credentialsRefused
+                                ? texts.accountCredentialsRefused
+                                : errorOf(AccountField.password),
+                            enabled: editable,
+                            revealLabel: texts.accountShowPassword,
+                            hideLabel: texts.accountHidePassword,
+                            autofillHints: signIn
+                                ? const [AutofillHints.password]
+                                : null,
+                          ),
+                        ),
                       ],
-                      HexaTextField(
-                        key: AccountKeys.email,
-                        label: texts.accountEmail,
-                        controller: _email,
-                        type: HexaTextFieldType.email,
-                        error: errorOf(AccountField.email),
-                        enabled: editable,
-                      ),
-                      const SizedBox(height: HexaSpacing.s16),
-                      HexaTextField(
-                        key: AccountKeys.password,
-                        label: texts.accountPassword,
-                        controller: _password,
-                        type: HexaTextFieldType.password,
-                        hint: signIn ? null : texts.accountPasswordHint,
-                        error: state.credentialsRefused
-                            ? texts.accountCredentialsRefused
-                            : errorOf(AccountField.password),
-                        enabled: editable,
-                        revealLabel: texts.accountShowPassword,
-                        hideLabel: texts.accountHidePassword,
-                        autofillHints: signIn
-                            ? const [AutofillHints.password]
-                            : null,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: HexaSpacing.s24),
-                  if (_notice(texts, colors, state) case final notice?) ...[
-                    notice,
-                    const SizedBox(height: HexaSpacing.s16),
-                  ],
-                  HexaPillButton(
-                    key: AccountKeys.send,
-                    text: switch ((state.mode, state.sending)) {
-                      (AccountMode.signIn, false) => texts.accountSignIn,
-                      (AccountMode.signIn, true) => texts.accountSigningIn,
-                      (AccountMode.create, false) => texts.accountCreate,
-                      (AccountMode.create, true) => texts.accountCreating,
-                    },
-                    onPressed: state.canSend ? () => _send(state.mode) : null,
-                  ),
-                  const SizedBox(height: HexaSpacing.s16),
-                  Center(
-                    child: HexaQuietLink(
-                      key: AccountKeys.continueAsGuest,
-                      text: texts.accountContinueAsGuest,
-                      onTap: widget.onClose,
                     ),
-                  ),
-                ],
+                    const SizedBox(height: HexaSpacing.s24),
+                    if (_notice(texts, colors, state) case final notice?) ...[
+                      notice,
+                      const SizedBox(height: HexaSpacing.s16),
+                    ],
+                    HexaPillButton(
+                      key: AccountKeys.send,
+                      text: switch ((state.mode, state.sending)) {
+                        (AccountMode.signIn, false) => texts.accountSignIn,
+                        (AccountMode.signIn, true) => texts.accountSigningIn,
+                        (AccountMode.create, false) => texts.accountCreate,
+                        (AccountMode.create, true) => texts.accountCreating,
+                      },
+                      onPressed: state.canSend ? () => _send(state.mode) : null,
+                    ),
+                    const SizedBox(height: HexaSpacing.s16),
+                    Center(
+                      child: HexaQuietLink(
+                        key: AccountKeys.continueAsGuest,
+                        text: texts.accountContinueAsGuest,
+                        onTap: close,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -236,7 +242,7 @@ class _AccountScreenState extends State<AccountScreen> {
         colors.mint,
       ),
       AccountState(credentialsRefused: true) => (null, null, null),
-      AccountState(failure: RuleFailure(code: SignInRule.signedIn)) => (
+      AccountState(signedInAlready: true) => (
         texts.accountSignedInAlready,
         HexaIconName.alert,
         colors.peach,
@@ -262,22 +268,28 @@ class _AccountScreenState extends State<AccountScreen> {
 
   /// The text of [code] next to [field], or the general one for a code
   /// this screen does not name.
+  ///
+  /// Signing in, the password has no rule of its own to tell (D-241): an
+  /// empty one gets the general text, never the 15 characters of creating
+  /// an account.
   static String _fieldText(
     AppLocalizations texts,
+    AccountMode mode,
     AccountField field,
     String code,
-  ) => switch ((field, code)) {
-    (AccountField.password, 'too-short') => texts.accountPasswordTooShort,
-    (AccountField.password, 'too-long') => texts.accountPasswordTooLong,
-    (AccountField.password, 'too-common') => texts.accountPasswordTooCommon,
-    (AccountField.email, 'email-taken') => texts.accountEmailTaken,
-    (AccountField.email, 'invalid-format' || 'too-short' || 'too-long') =>
+  ) => switch ((mode, field, code)) {
+    (AccountMode.signIn, AccountField.password, _) => texts.failureCheckTheData,
+    (_, AccountField.password, 'too-short') => texts.accountPasswordTooShort,
+    (_, AccountField.password, 'too-long') => texts.accountPasswordTooLong,
+    (_, AccountField.password, 'too-common') => texts.accountPasswordTooCommon,
+    (_, AccountField.email, 'email-taken') => texts.accountEmailTaken,
+    (_, AccountField.email, 'invalid-format' || 'too-short' || 'too-long') =>
       texts.accountEmailInvalid,
-    (AccountField.displayName, 'display-name-taken') =>
+    (_, AccountField.displayName, 'display-name-taken') =>
       texts.accountDisplayNameTaken,
-    (AccountField.displayName, 'too-short' || 'too-long') =>
+    (_, AccountField.displayName, 'too-short' || 'too-long') =>
       texts.accountDisplayNameLength,
-    (AccountField.displayName, 'invalid-format') =>
+    (_, AccountField.displayName, 'invalid-format') =>
       texts.accountDisplayNameInvalid,
     _ => texts.failureCheckTheData,
   };
@@ -346,41 +358,41 @@ class _Tab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HexaColors.of(context);
-    final pill = BorderRadius.circular(HexaRadii.of(context).pill);
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: onTap != null,
-      excludeSemantics: true,
-      label: text,
-      onTap: onTap,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
+    // The selected tab is a raised `primary` pill; the other one is flat on
+    // the track. Both are tappables (D-148): focus, keyboard, the click
+    // sound (D-199) and the disabled look while sending.
+    return MergeSemantics(
+      child: Semantics(
+        selected: selected,
+        inMutuallyExclusiveGroup: true,
+        child: HexaTappable(
           onTap: onTap,
-          borderRadius: pill,
-          splashFactory: NoSplash.splashFactory,
-          child: Ink(
-            height: HexaSizes.button,
-            decoration: BoxDecoration(
-              color: selected ? colors.primary : null,
-              borderRadius: pill,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (selected) ...[
-                  const HexaIcon(HexaIconName.check, size: 18),
-                  const SizedBox(width: HexaSpacing.s8),
-                ],
-                Flexible(
-                  child: Text(
-                    text,
-                    textAlign: TextAlign.center,
-                    style: HexaTypography.bodyStrong,
+          borderRadius: BorderRadius.circular(HexaRadii.of(context).pill),
+          color: selected ? colors.primary : colors.track,
+          elevated: selected,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: HexaSizes.button),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: HexaSpacing.s8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (selected) ...[
+                    const HexaIcon(
+                      HexaIconName.check,
+                      size: HexaSizes.chipIcon,
+                    ),
+                    const SizedBox(width: HexaSpacing.s8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      text,
+                      textAlign: TextAlign.center,
+                      style: HexaTypography.bodyStrong,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

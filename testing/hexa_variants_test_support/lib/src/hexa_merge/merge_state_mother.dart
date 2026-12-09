@@ -114,6 +114,21 @@ abstract final class MergeStateMother {
     },
   );
 
+  /// The full board of [aboutToWinWithNoSlideLeft] with 512 where it has
+  /// 1024: sliding east fuses a 1024, short of the target, and the new 2
+  /// leaves no slide: the game is lost (RN-HM-52).
+  static MergeState<HexCoord> oneSlideFromDefeatOnHexagons() => state(
+    tiles: {
+      for (final cell in topology.cellsOf(board))
+        if (cell.r != 0) cell: const [4, 2, 8][(cell.q - cell.r) % 3],
+      const HexCoord(-2, 0): 8,
+      const HexCoord(-1, 0): 4,
+      const HexCoord(0, 0): 2,
+      const HexCoord(1, 0): 512,
+      const HexCoord(2, 0): 512,
+    },
+  );
+
   /// A 2048 already on the board, whose victory was announced: the player
   /// kept playing (RN-HM-51).
   static MergeState<HexCoord> alreadyWon() =>

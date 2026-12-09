@@ -32,6 +32,7 @@ import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'defeat_sheet_steps.dart';
 import 'fake_audio_device.dart';
 import 'merge_config_json_mother.dart';
 import 'screen_over_menu.dart';
@@ -51,11 +52,14 @@ typedef _Board = BoardView<HexCoord, Tile>;
 /// asks it to paint. The screen opens on the first `when…`, either on a
 /// given game, played with the rules of the shipped configuration and the
 /// doubles of `hexa_test_support` (D-56), or as the app opens it.
-final class HexaMergeScreenDriver {
+final class HexaMergeScreenDriver with DefeatSheetSteps {
   /// A driver of the screen of [_tester].
   HexaMergeScreenDriver(this._tester);
 
   final WidgetTester _tester;
+
+  @override
+  WidgetTester get sheetTester => _tester;
 
   static const _layout = HexLayout();
   static const _key = SavedGameKey(
@@ -243,6 +247,17 @@ final class HexaMergeScreenDriver {
   /// The player taps "new game" on the victory notice.
   Future<void> whenThePlayerTapsNewGame() =>
       _tapAndSettle(GamePageKeys.newGame);
+
+  /// The player taps the main button of the defeat sheet (PRG-02).
+  Future<void> whenThePlayerRetries() async {
+    await _tester.ensureVisible(find.byKey(GamePageKeys.retry));
+    await _tapAndSettle(GamePageKeys.retry);
+  }
+
+  /// There is no undo button: a lost game is not undone (RN-HM-83).
+  void thenThereIsNoUndoButton() {
+    expect(find.byKey(GamePageKeys.undo), findsNothing);
+  }
 
   /// The player taps undo and swipes the board at [degrees] again.
   Future<void> whenThePlayerUndoesAndSwipesAgain({

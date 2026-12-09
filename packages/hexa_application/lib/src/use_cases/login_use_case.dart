@@ -48,6 +48,13 @@ final class LoginUseCase implements ICommandService<Credentials, Profile> {
     )) {
       return const Left(RuleFailure(SignInRule.signedIn));
     }
+    // An empty field is refused with the code the API would give, without
+    // spending one of the 5 sign-ins a minute (D-241, SEC-API-04).
+    final missing = {
+      if (command.email.isEmpty) '/email': 'too-short',
+      if (command.password.isEmpty) '/password': 'too-short',
+    };
+    if (missing.isNotEmpty) return Left(ValidationFailure(missing));
     final signedIn = await _auth.login(command);
     await _sessions.clear();
     await _profiles.activate(

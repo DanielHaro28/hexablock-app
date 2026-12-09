@@ -207,6 +207,9 @@ final class GameCubit<
   /// The saved record, as the screen shows it (RN-HL-70).
   int? _record;
 
+  /// Whether the game that just ended beat the record it had (D-239).
+  bool _newRecord = false;
+
   /// Whether an undo is on its way, so a second tap does not undo again or
   /// show that there is nothing left to undo.
   bool _undoing = false;
@@ -518,6 +521,7 @@ final class GameCubit<
     _pauseGame = null;
     _resumeGame = null;
     _leaveWarned = false;
+    _newRecord = false;
     _previewVersion++;
   }
 
@@ -532,6 +536,7 @@ final class GameCubit<
         failure: failure,
         record: screen.record,
         canUndo: _canUndo,
+        newRecord: _newRecord,
       ),
       _ => GameNotStarted(failure),
     });
@@ -560,6 +565,22 @@ final class GameCubit<
     final result = await applyMove.execute(move);
     if (isClosed || !identical(_session, session)) return;
     final engine = session.engine;
+    // The score of a game that this move ends, or `null` if it goes on.
+    final ending = switch (result) {
+      Right(
+        value: AcceptedMove(
+          :final state,
+          outcome: Defeat() || Victory(canContinue: false),
+        ),
+      ) =>
+        state,
+      _ => null,
+    };
+    // Read before the record is saved, so the end of the game says at once
+    // whether it set a new one (D-239).
+    if (ending != null && keepsRecord) {
+      _newRecord = ending.score > (_record ?? 0);
+    }
     emit(switch (result) {
       Right(value: AcceptedMove(:final state, :final events)) => GameReady(
         state,
@@ -567,6 +588,7 @@ final class GameCubit<
         events: events,
         record: _record,
         canUndo: _canUndo,
+        newRecord: _newRecord,
       ),
       Right(value: RejectedMove(:final reason, :final events)) => GameReady(
         engine.state,
@@ -584,14 +606,7 @@ final class GameCubit<
         canUndo: _canUndo,
       ),
     });
-    if (result case Right(
-      value: AcceptedMove(
-        :final state,
-        outcome: Defeat() || Victory(canContinue: false),
-      ),
-    )) {
-      await _keepRecord(session, state);
-    }
+    if (ending != null) await _keepRecord(session, ending);
     // Only a victory that ends the game completes the level: one that lets
     // the player go on (RN-COM-31) is not a level's, so a game never saves
     // two attempts. A failure to save it shows over the record's, if both
@@ -670,6 +685,7 @@ final class GameCubit<
         preview: MovePreview(move, rejection: rejection),
         record: screen.record,
         canUndo: _canUndo,
+        newRecord: screen.newRecord,
       ),
       Left(value: final error) => GameReady(
         screen.state,
@@ -677,6 +693,7 @@ final class GameCubit<
         failure: error,
         record: screen.record,
         canUndo: _canUndo,
+        newRecord: screen.newRecord,
       ),
     });
   }
@@ -695,6 +712,7 @@ final class GameCubit<
         screen.phase,
         record: screen.record,
         canUndo: _canUndo,
+        newRecord: screen.newRecord,
       ),
     );
   }
@@ -728,6 +746,9 @@ final class GameCubit<
     final before = _record;
     final failure = await _saveRecord(finished);
     if (isClosed || !identical(_session, session)) return;
+    // Not a new record if it could not be saved, or if the saved one is
+    // another, such as a higher one that could not be read at the start.
+    if (failure != null || _record != finished.score) _newRecord = false;
     final screen = state;
     if (screen is! GameReady<C, TMove, TState>) return;
     if (failure == null && _record == before) return;
@@ -769,6 +790,7 @@ final class GameCubit<
       preview: screen.preview,
       record: _record,
       canUndo: _canUndo,
+      newRecord: _newRecord,
     ),
   );
 

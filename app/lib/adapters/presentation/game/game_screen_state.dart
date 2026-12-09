@@ -53,6 +53,7 @@ final class GameReady<C extends Coord, TMove, TState>
     this.preview,
     this.record,
     this.canUndo,
+    this.newRecord = false,
   });
 
   /// The state of the game.
@@ -83,9 +84,15 @@ final class GameReady<C extends Coord, TMove, TState>
   /// undo at all: then the screen shows no undo button (D-33, RN-COM-60).
   final bool? canUndo;
 
+  /// Whether the game just ended with a score above the record it had
+  /// (PRG-02, D-239). It stays once [record] shows the new one, and is
+  /// `false` if that one could not be saved.
+  final bool newRecord;
+
   @override
   bool operator ==(Object other) =>
       other is GameReady<C, TMove, TState> &&
+      other.newRecord == newRecord &&
       other.canUndo == canUndo &&
       other.state == state &&
       other.phase == phase &&
@@ -112,13 +119,15 @@ final class GameReady<C extends Coord, TMove, TState>
     preview,
     record,
     canUndo,
+    newRecord,
     Object.hashAll(events),
   );
 
   @override
   String toString() =>
       'GameReady($phase, rejection: $rejection, failure: $failure, '
-      'preview: $preview, record: $record, canUndo: $canUndo, $state)';
+      'preview: $preview, record: $record, newRecord: $newRecord, '
+      'canUndo: $canUndo, $state)';
 }
 
 /// A move that is not played yet and whether it would be (D-138): what the

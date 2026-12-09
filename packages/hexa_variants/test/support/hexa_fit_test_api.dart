@@ -99,6 +99,19 @@ final class HexaFitTestApi<C extends Coord> {
     return this;
   }
 
+  /// [piece] was placed on [anchor] before the test starts.
+  HexaFitTestApi<C> givenThePlayerPlaced(PieceId piece, C anchor) =>
+      _played(PlaceFitPiece(piece, anchor));
+
+  /// [piece] of the tray was turned by [rotation] before the test starts.
+  HexaFitTestApi<C> givenThePlayerRotated(PieceId piece, Rotation rotation) =>
+      _played(RotateFitPiece(piece, rotation));
+
+  HexaFitTestApi<C> _played(FitMove<C> move) {
+    expect(_game.engine.submit(move), isA<AcceptedMove<C, FitState<C>>>());
+    return this;
+  }
+
   /// The figure of the level is [cells].
   HexaFitTestApi<C> givenTheFigure(List<C> cells) {
     _figure = cells;
@@ -190,6 +203,18 @@ final class HexaFitTestApi<C extends Coord> {
     _move = _game.engine.submit(RotateFitPiece(piece, rotation));
   }
 
+  /// The player takes the placed [piece] back to the tray (RN-HF-32).
+  void whenThePlayerRemoves(PieceId piece) {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(RemoveFitPiece(piece));
+  }
+
+  /// The player takes the placed [piece] to [anchor] (RN-HF-33).
+  void whenThePlayerMoves(PieceId piece, C anchor) {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(MoveFitPiece(piece, anchor));
+  }
+
   /// The player turns [piece] [times] times by [rotation], one move each.
   void whenThePlayerRotatesRepeatedly(
     PieceId piece,
@@ -249,6 +274,21 @@ final class HexaFitTestApi<C extends Coord> {
   /// [piece] has the cells [cells], whatever came before.
   void thenThePieceHasTheOrientation(PieceId piece, Set<C> cells) =>
       expect(_state.shapes[piece.value].cells, cells);
+
+  /// [piece] covers exactly [cells], whether or not the last move was
+  /// accepted.
+  void thenThePieceIsOn(PieceId piece, Set<C> cells) {
+    expect({
+      for (final MapEntry(:key, :value) in _state.board.contents.entries)
+        if (value == piece) key,
+    }, cells);
+  }
+
+  /// The move was accepted and none of [cells] is covered.
+  void thenTheCellsAreEmpty(Set<C> cells) {
+    expect(_move, isA<AcceptedMove<C, FitState<C>>>());
+    expect(cells.where((cell) => _state.board.cell(cell) != null), isEmpty);
+  }
 
   /// The move was rejected and nothing changed (RN-COM-21).
   void thenTheMoveIsRejected() {

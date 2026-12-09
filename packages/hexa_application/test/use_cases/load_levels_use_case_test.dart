@@ -121,6 +121,39 @@ void main() {
     );
   });
 
+  group('RN-HF-72', () {
+    test('should_give_the_stars_when_the_level_is_completed', () async {
+      // Arrange
+      final levels = LevelsTestApi()
+          .givenTheBundledLevels([
+            LevelMother.level(id: 'lvl-001', order: 1),
+            LevelMother.level(id: 'lvl-002', order: 2),
+          ])
+          .givenTheActiveProfileWonStars({'lvl-001': 2});
+
+      // Act
+      await levels.whenTheLevelsAreLoaded();
+
+      // Assert
+      levels
+        ..thenTheStarsOf('lvl-001', 2)
+        ..thenTheStarsOf('lvl-002', null);
+    });
+
+    test('should_give_no_stars_when_the_attempt_has_none', () async {
+      // Arrange
+      final levels = LevelsTestApi()
+          .givenTheBundledLevels([LevelMother.level(id: 'lvl-001', order: 1)])
+          .givenTheActiveProfileCompleted({'lvl-001'});
+
+      // Act
+      await levels.whenTheLevelsAreLoaded();
+
+      // Assert
+      levels.thenTheStarsOf('lvl-001', null);
+    });
+  });
+
   group('RN-COM-73', () {
     test(
       'should_lock_every_level_but_the_first_when_the_player_is_new',

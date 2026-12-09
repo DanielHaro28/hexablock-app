@@ -2209,6 +2209,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc fijó antes de empezar las referencias de diseño, qué manda ante una diferencia y que la pantalla no calcule. Eligió, entre las opciones de la IA, que el *cubit* marque el récord nuevo y que el botón diga «Nueva partida» sin niveles y «Reintentar» en un nivel, aunque la historia dice «Reintentar». Aceptó dejar fuera «Ver clasificación», deshacer tras la derrota y el espacio de miles. Revisión de las pruebas que escribió la IA (D-59): ⚠️ completar |
 | Lecciones | Antes de escribir, al leer el código, la IA vio que el chip de D-235 desaparecería en la derrota: al guardarse, el récord pasa a ser igual al puntaje. Tres pruebas suyas fallaron por errores propios (8 metas y no 5, dos `when…` en una prueba y un *widget* equivocado en el ayudante) y se corrigieron al correrlas. Las pruebas de la pantalla no ven el diseño: la IA renderizó la hoja de Hexa Lines en una prueba temporal para compararla con las capturas. El pedido llegó primero como texto pegado y la skill no se ejecutó hasta escribirla a mano |
 
+### IA-224 · Elegir un nivel de Hexa Fit: base de la variante, estrellas en la selección y pantalla inicial (#38, HF-01) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 08-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | `/implement-story HF-01` con contexto extra (paráfrasis): es la primera historia de Hexa Fit y crea la base de la variante; tomar Hexa Sort como modelo y proponer la división en PR apilados; el nivel en el dominio, genérico en `C`; `HexaFitModule` con su mapper y su validador, siguiendo los comentarios de D-232; reutilizar la selección de niveles con las estrellas; al abrir un nivel, la figura vacía y la bandeja, sin interacción hasta HF-02; avisar si las pantallas de referencia no coinciden con el sistema de diseño o los DIS. Después: «Ok, opción A» |
+| Resultado | Issue #38 en cinco PR apilados: nivel y `FitLevelBuilder`; `FitState`, el movimiento de colocar y `HexaFitFactory`; estrellas en `LevelSummary`, bajo cada nivel y en el chip de la selección; `FitLevelMapper`, `FitStateCodec` y `FitLevelValidator`, probados con E-HF-NIVEL y los 15 niveles; `HexaFitModule` y la pantalla inicial. D-240, DIS-30, trazabilidad y estrategia de pruebas |
+| Modificaciones del equipo | dicpc eligió la opción A (la fábrica y el movimiento de colocar entran en HF-01, D-240) frente a una pantalla estática. La IA escribió el código y las pruebas: ⚠️ completar la revisión de las pruebas por una persona (D-59) y qué se cambió |
+| Lecciones | La variación de la línea recta de E-HF-NIVEL en `02-RN-NIVELES.md`, como está escrita, falla por solaparse y no por la forma: la prueba sigue `check_contracts.py` y el documento compartido queda por corregir. Los errores de la IA que se detectaron están en §4.2 |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2374,6 +2385,10 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La revisión de seguridad marcó que el envío de la cola (`SyncProgressUseCase`) lee el perfil activo y después envía con el token del momento: un inicio de sesión en medio enviaría los resultados de la cuenta anterior con el token de la nueva. Es anterior a T-23, y D-236 lo reduce sin cerrarlo (IA-216) | `security-reviewer` antes del PR | D-237 (opción C con A): login y registro solo sin otra cuenta con sesión válida, y el envío se detiene si cambia el perfil activo |
 | La primera versión de D-237 rechazaba el login con cualquier cuenta activa, así que una cuenta con la sesión caducada (RN-COM-87) o sin sesión (D-174) no podía volver a entrar sin cerrar sesión (IA-216) | Segunda pasada de `security-reviewer` sobre el cambio | La regla mira si la sesión es válida, como `SessionAspect` (`SignInRule.blocks`), con dos pruebas por caso de uso |
 | La primera versión de la marca de récord nuevo se perdía si, con la partida ya terminada, llegaba un movimiento rechazado o con fallo: esas dos ramas de `GameCubit.submit` no la pasaban (IA-221) | `architecture-reviewer` antes del PR | Las dos ramas pasan `newRecord`, como las demás |
+| La partida guardada de Hexa Fit aceptaba una pieza colocada en celdas que no eran las de su forma, y el máximo de 3 estrellas quedó repetido en varios sitios (IA-224) | `architecture-reviewer` antes del PR | El codec compara las celdas de cada pieza con su forma, con una prueba; `LevelSummary.maxStars` es el único valor de la pantalla |
+| La carpeta de niveles de Hexa Fit no estaba declarada en `pubspec.yaml`: la selección no tenía niveles (IA-224) | Las pruebas de la pantalla fallaron | Se declaró `assets/levels/hexa-fit/` |
+| La IA encadenó un `git commit` después de las pruebas sin que un fallo lo detuviera, y confirmó en local un merge con marcas de conflicto (IA-224) | La salida del análisis y de las pruebas del mismo comando | Conflicto resuelto y commit reescrito antes de subir; después, cada rama de la pila se verificó por separado |
+| La IA daba por anotadas las subtareas en el Issue #38, y no estaban (IA-224) | Al leer el Issue después de abrir los PR | Se agregaron en un comentario con el enlace de cada PR |
 
 ### 4.3 Reflexión del equipo
 

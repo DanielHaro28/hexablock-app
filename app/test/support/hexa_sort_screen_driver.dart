@@ -53,10 +53,6 @@ final class HexaSortScreenDriver {
 
   final List<Map<String, Object?>> _downloadedLater = [];
 
-  /// The app's dependencies, once the level is open from the level
-  /// selection.
-  GetIt? _getIt;
-
   /// Whether the progress of the levels cannot be read, so neither can
   /// the levels with their status ([givenTheLevelsCannotBeRead]).
   bool _levelsUnreadable = false;
@@ -152,7 +148,7 @@ final class HexaSortScreenDriver {
     levels!.download([
       for (final json in _downloadedLater) const LevelMapper().fromJson(json),
     ]);
-    final getIt = _getIt = await _tester.runAsync(() async {
+    final getIt = await _tester.runAsync(() async {
       final getIt = await _appDependencies(levels);
       final all = joinLevels(
         await levels.bundled(_game),
@@ -193,29 +189,6 @@ final class HexaSortScreenDriver {
   /// The player already tapped «Next level» on the victory (PRG-01).
   Future<HexaSortScreenDriver> givenThePlayerTappedNextLevel() async {
     await whenThePlayerTapsNextLevel();
-    return this;
-  }
-
-  /// The guest's progress says that [levelId] is completed, saved while a
-  /// game was open (D-197). Winning a level does not save it until PRG-04.
-  Future<HexaSortScreenDriver> givenTheLevelWasCompletedMeanwhile(
-    String levelId,
-  ) async {
-    final getIt = _getIt ?? fail('Open the level from the level selection');
-    await _tester.runAsync(() async {
-      final saved = await getIt<IProgressRepository>().load(
-        ProfileId.guest,
-        _game,
-      );
-      await getIt<IProgressRepository>().save(
-        ProfileId.guest,
-        _game,
-        ProgressMother.levels({
-          if (saved case LevelsProgress(:final levels)) ...levels,
-          levelId: ProgressMother.attempt(),
-        }),
-      );
-    });
     return this;
   }
 

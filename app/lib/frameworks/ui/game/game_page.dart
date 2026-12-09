@@ -27,6 +27,7 @@ import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_sheet_dialog.dart';
 import '../components/sheet_sections.dart';
 import '../navigation/app_route.dart';
+import 'game_endings.dart';
 import 'game_exits.dart';
 import 'game_page_keys.dart';
 import 'move_animation.dart';
@@ -67,12 +68,14 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// would also have to stop the drags meanwhile.
 ///
 /// When the player wins, the victory sheet covers the game (PRG-01): it says
-/// what the variant gives ([victoryTitleOf]), such as "Level cleared!", or
-/// "You won!" (D-194), shows the sections the variant gives
-/// ([victorySectionsOf], D-227) and offers what comes next: keep playing, if
-/// the victory allows it (RN-HM-51), the next level or all of them, the
-/// same level again, a new game, and the menu, as the [GameExits] above
-/// the screen allow (D-228).
+/// the title the variant gives in its [endings] (D-234), such as "Level
+/// cleared!", or "You won!" (D-194), shows the sections the variant gives
+/// there (D-227) and offers what comes next: keep playing, if the victory
+/// allows it (RN-HM-51), the next level or all of them, the same level
+/// again, a new game, and the menu, as the [GameExits] above the screen
+/// allow (D-228). Without sections, it shows the score and, for a variant
+/// that keeps one, the saved record, with a chip when the score beats it
+/// (D-235).
 ///
 /// When the game is over, a notice takes the place of the tray, so no piece
 /// can be dragged any more (HL-05, D-141); the defeat screen comes with
@@ -126,8 +129,7 @@ final class GamePage<
     this.framesOf,
     this.showsRecord = false,
     this.movesOf,
-    this.victoryTitleOf,
-    this.victorySectionsOf,
+    this.endings,
     super.key,
   });
 
@@ -191,16 +193,9 @@ final class GamePage<
   /// variant shows none.
   final int Function(TState state)? movesOf;
 
-  /// What the victory notice says in [state], or `null` for the common
-  /// "You won!" (D-194).
-  final String Function(AppLocalizations texts, TState state)? victoryTitleOf;
-
-  /// The body of the victory sheet in [state], top to bottom, or `null` for
-  /// the score and the record (D-227). A variant picks the sections of the
-  /// design system (`SheetStats`, `SheetStars`, `SheetChip`, `SheetNote`)
-  /// or writes its own `SheetSection`: the sheet does not change.
-  final List<SheetSection> Function(AppLocalizations texts, TState state)?
-  victorySectionsOf;
+  /// What the sheets at the end of the game say, or `null` for what every
+  /// game shows (D-234).
+  final GameEndings<TState>? endings;
 
   @override
   Widget build(BuildContext context) {
@@ -432,10 +427,14 @@ final class GamePage<
                   // last move to be shown (D-194). It lies inside the
                   // stack, so all of it takes taps.
                   if (_victorySheet(
-                        texts,
-                        state,
+                        SheetData(
+                          context: context,
+                          texts: texts,
+                          state: state,
+                          accent: accent,
+                          record: showsRecord ? record ?? 0 : null,
+                        ),
                         phase,
-                        record: record,
                         playing: playing,
                       )
                       case final sheet?)
@@ -458,28 +457,20 @@ final class GamePage<
 
   /// The victory sheet over the game once it is won, or `null` while it
   /// goes on or the last move is still [playing] (D-194, PRG-01). Its body
-  /// is what the variant gives ([victorySectionsOf]); without it, the score
-  /// and, for a variant that keeps one, the record (D-227).
+  /// is what the variant gives ([GameEndings.victorySectionsOf]); without
+  /// it, the score and, for a variant that keeps one, the record (D-227,
+  /// D-235).
   Widget? _victorySheet(
-    AppLocalizations texts,
-    TState state,
+    SheetData<TState> data,
     GamePhase phase, {
-    required int? record,
     required bool playing,
   }) => switch (phase) {
     VictoryPhase(:final canContinue) when !playing =>
       _VictorySheet<C, TCell, TMove, TState>(
-        title: victoryTitleOf?.call(texts, state) ?? texts.victoryTitle,
+        title: endings?.victoryTitleOf?.call(data) ?? data.texts.victoryTitle,
         canContinue: canContinue,
         sections:
-            victorySectionsOf?.call(texts, state) ??
-            [
-              SheetStats([
-                SheetStat(label: texts.scoreLabel, value: '${state.score}'),
-                if (showsRecord)
-                  SheetStat(label: texts.recordLabel, value: '${record ?? 0}'),
-              ]),
-            ],
+            endings?.victorySectionsOf?.call(data) ?? [scoreStatsOf(data)],
       ),
     _ => null,
   };

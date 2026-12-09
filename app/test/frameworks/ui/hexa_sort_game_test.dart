@@ -102,7 +102,7 @@ void main() {
       'should_show_the_levels_up_to_date_when_the_player_comes_back_from_the_next_level',
       (tester) async {
         // Arrange: the last level, opened in place of the one before, and
-        // the progress saved while it was open
+        // won: its victory saved it while the level selection was below
         final app = await HexaSortScreenDriver(tester)
             .givenALevelDownloadedAfterTheAppStarted(
               LevelJsonMother.sortHex905BeforeTheLastOneGoal(),
@@ -113,7 +113,6 @@ void main() {
             .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-905');
         await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
         await app.givenThePlayerTappedNextLevel();
-        await app.givenTheLevelWasCompletedMeanwhile('sort-hex-905');
         await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
 
         // Act
@@ -122,7 +121,7 @@ void main() {
         // Assert: the level selection read the levels again (D-197)
         app
           ..thenTheLevelSelectionIsShown()
-          ..thenTheLevelIsListedAsCompleted('sort-hex-905');
+          ..thenTheLevelIsListedAsCompleted('sort-hex-904');
       },
     );
 

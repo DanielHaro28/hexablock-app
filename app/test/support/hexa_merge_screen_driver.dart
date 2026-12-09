@@ -264,6 +264,29 @@ final class HexaMergeScreenDriver {
     expect(find.byKey(GamePageKeys.victory), findsOneWidget);
   }
 
+  /// The victory sheet says «¡Nuevo récord!» under the score and the
+  /// record (D-235).
+  void thenTheVictorySaysNewRecord() {
+    final victory = find.byKey(GamePageKeys.victory);
+    final chip = find.descendant(
+      of: victory,
+      matching: find.byKey(GamePageKeys.newRecord),
+    );
+    expect(chip, findsOneWidget);
+    final texts = AppLocalizations.of(_tester.element(victory));
+    expect(
+      find.descendant(of: chip, matching: find.text(texts.newRecordChip)),
+      findsOneWidget,
+    );
+  }
+
+  /// The victory sheet is shown without the chip «¡Nuevo récord!»
+  /// (D-235).
+  void thenTheVictoryDoesNotSayNewRecord() {
+    expect(find.byKey(GamePageKeys.victory), findsOneWidget);
+    expect(find.byKey(GamePageKeys.newRecord), findsNothing);
+  }
+
   /// The screen does not say that the player won.
   void thenNoVictoryIsShown() {
     expect(find.byKey(GamePageKeys.victory), findsNothing);

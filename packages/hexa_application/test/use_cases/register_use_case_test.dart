@@ -199,4 +199,130 @@ void main() {
       },
     );
   });
+
+  group('D-236', () {
+    test('should_keep_no_session_when_the_profile_cannot_be_activated_after_a_session_was_left', () async {
+      // Arrange: a session was left and the database fails, so
+      // no profile is ever active with the session of another account
+      final account = AccountTestApi()
+          .givenASessionIsLeftOnTheDevice()
+          .givenTheApiCreatesTheAccount()
+          .givenTheProfileCannotBeActivated();
+
+      // Act
+      await account.whenThePlayerRegisters();
+
+      // Assert
+      account.thenNoSessionIsKept();
+    });
+
+    test('should_keep_the_session_left_when_the_api_refuses', () async {
+      // Arrange: the gateway goes first, so a refusal changes nothing
+      final account = AccountTestApi()
+          .givenASessionIsLeftOnTheDevice()
+          .givenTheApiRefuses(
+            const ValidationException({'/email': 'email-taken'}),
+          );
+
+      // Act
+      await account.whenThePlayerRegisters();
+
+      // Assert
+      account.thenTheSessionKeptIs(
+        SessionMother.of(accessToken: AccountTestApi.previousToken),
+      );
+    });
+
+    test('should_keep_the_new_session_when_the_player_registers_over_a_session_left', () async {
+      // Arrange
+      final account = AccountTestApi()
+          .givenASessionIsLeftOnTheDevice()
+          .givenTheApiCreatesTheAccount();
+
+      // Act
+      await account.whenThePlayerRegisters();
+
+      // Assert
+      account.thenTheSessionKeptIs(SessionMother.of());
+    });
+  });
+
+  group('D-237', () {
+    test(
+      'should_refuse_when_the_player_registers_with_another_account_signed_in',
+      () async {
+        // Arrange: that account signs out first, so no sync of its own
+        // results is ever sent with the token of the new one
+        final account = AccountTestApi()
+            .givenAnotherAccountIsSignedIn()
+            .givenTheApiCreatesTheAccount();
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        account.thenItFailsWith(const RuleFailure(SignInRule.signedIn));
+      },
+    );
+
+    test('should_send_nothing_when_the_player_registers_with_another_account_signed_in', () async {
+      // Arrange
+      final account = AccountTestApi()
+          .givenAnotherAccountIsSignedIn()
+          .givenTheApiCreatesTheAccount();
+
+      // Act
+      await account.whenThePlayerRegisters();
+
+      // Assert
+      account.thenNothingReachedTheApi();
+    });
+
+    test('should_keep_the_session_signed_in_when_the_player_registers_with_another_account_signed_in', () async {
+      // Arrange
+      final account = AccountTestApi()
+          .givenAnotherAccountIsSignedIn()
+          .givenTheApiCreatesTheAccount();
+
+      // Act
+      await account.whenThePlayerRegisters();
+
+      // Assert
+      account.thenTheSessionKeptIs(
+        SessionMother.of(accessToken: AccountTestApi.previousToken),
+      );
+    });
+
+    test(
+      'should_let_the_player_register_when_the_session_of_the_account_expired',
+      () async {
+        // Arrange: the app asks to sign in again (RN-COM-87)
+        final account = AccountTestApi()
+            .givenTheSessionOfTheAccountExpired()
+            .givenTheApiCreatesTheAccount();
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        account.thenTheSessionKeptIs(SessionMother.of());
+      },
+    );
+
+    test(
+      'should_let_the_player_register_when_the_account_has_no_session',
+      () async {
+        // Arrange: keeping the session failed before (D-174)
+        final account = AccountTestApi()
+            .givenTheAccountHasNoSession()
+            .givenTheApiCreatesTheAccount();
+
+        // Act
+        await account.whenThePlayerRegisters();
+
+        // Assert
+        account.thenTheSessionKeptIs(SessionMother.of());
+      },
+    );
+  });
 }

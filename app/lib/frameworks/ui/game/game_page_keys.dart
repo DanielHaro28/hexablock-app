@@ -34,6 +34,10 @@ abstract final class GamePageKeys {
   /// The sheet that says the player won (RN-COM-31, RN-HM-51, PRG-01).
   static const victory = ValueKey<String>('game-victory');
 
+  /// The chip of the victory sheet that says the score beats the saved
+  /// record (D-235).
+  static const newRecord = ValueKey<String>('game-new-record');
+
   /// The button of the victory sheet that keeps playing (RN-HM-51).
   static const keepPlaying = ValueKey<String>('game-keep-playing');
 

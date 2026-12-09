@@ -22,6 +22,15 @@ import '../sync.dart';
 /// (RN-COM-84). It runs only with a session: `SessionAspect` stops it
 /// before without one (D-174). A guest has nothing pending (D-209), and
 /// even so the use case never sends what belongs to the guest (RN-COM-81).
+///
+/// The API takes each request with the session it finds when it goes out,
+/// so before each one, and before keeping its answer, the use case checks
+/// that the account is still the active one: if another signed in
+/// meanwhile, it stops and leaves the rest pending (D-237). As an account
+/// only signs in once the one before signed out or lost its session
+/// (`SignInRule`), that one's requests go out with its own token, an
+/// expired one or none, unless a whole sign-out and sign-in fit between
+/// the check and the request leaving.
 final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
   /// Sends the pending results of the active profile of [_profiles], read
   /// from [_outbox], through [_progress].
@@ -41,12 +50,19 @@ final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
     var sent = 0;
     var confirmed = 0;
     for (final entry in _byGame(pending).entries) {
+      // Each request is sent with the session of the moment: once another
+      // account is active, nothing more of this one is sent (D-237).
+      if (!await _stillActive(profile)) break;
       final answer = await _progress.push(
         GameProgress(entry.key, {
           for (final results in entry.value)
             results.game.topologyId: results.progress,
         }),
       );
+      // The answer may belong to the account that signed in meanwhile:
+      // its results stay pending, and sending them again is safe
+      // (RN-COM-84).
+      if (!await _stillActive(profile)) break;
       for (final results in entry.value) {
         sent += results.revisions.length;
         final consolidated = answer.sections[results.game.topologyId];
@@ -56,6 +72,10 @@ final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
     }
     return Right(SyncReport(sent: sent, confirmed: confirmed));
   }
+
+  /// Whether [profile] is still the active profile.
+  Future<bool> _stillActive(ProfileId profile) async =>
+      (await _profiles.active()).id == profile;
 
   /// [pending] grouped by `gameId`, in the order it came.
   static Map<String, List<PendingProgress>> _byGame(

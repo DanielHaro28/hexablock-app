@@ -130,4 +130,52 @@ void main() {
         ..thenNothingBehindWasTapped();
     });
   });
+
+  group('D-235', () {
+    testWidgets('should_show_the_chip_under_the_stats_when_they_bring_one', (
+      tester,
+    ) async {
+      // Arrange
+      final sheet = SheetDialogDriver(tester)
+        ..givenTheStats({
+          'PUNTAJE': '2500',
+          'RÉCORD': '1000',
+        }, chip: '¡Nuevo récord!');
+
+      // Act
+      await sheet.whenItIsShown();
+
+      // Assert
+      sheet.thenTheTextsReadInOrder([
+        'PUNTAJE',
+        'RÉCORD',
+        '1000',
+        '¡Nuevo récord!',
+      ]);
+    });
+  });
+
+  group('RNF-51', () {
+    testWidgets('should_fit_the_stats_and_their_chip_when_the_text_is_large', (
+      tester,
+    ) async {
+      // Arrange: the largest text a phone offers, on the widest figures
+      final sheet = SheetDialogDriver(tester)
+        ..givenANarrowPhone()
+        ..givenATextScaleOf(2)
+        ..givenTheStats({
+          'MOVIMIENTOS': '1234',
+          'PUNTAJE': '9999999',
+        }, chip: '¡Nuevo récord!');
+
+      // Act
+      await sheet.whenItIsShown();
+
+      // Assert
+      sheet
+        ..thenEverythingFits()
+        ..thenItShows('9999999')
+        ..thenItShows('¡Nuevo récord!');
+    });
+  });
 }

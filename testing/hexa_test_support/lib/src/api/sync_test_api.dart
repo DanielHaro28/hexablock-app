@@ -37,6 +37,7 @@ final class SyncTestApi {
   final _rules = <String, IProgressModel<LevelAttempt>?>{};
   IProgressModel<LevelAttempt> _rule = ProgressMother.fewestMoves;
   bool _switchWhilePulling = false;
+  bool _switchWhilePushing = false;
 
   Either<AppFailure, SyncReport>? _result;
   Either<AppFailure, int>? _pulled;
@@ -171,16 +172,24 @@ final class SyncTestApi {
     }
   }
 
+  /// While the first request of the sync travels, the account signs out
+  /// and another one signs in (D-237).
+  SyncTestApi givenAnotherAccountSignsInWhileItIsSent() {
+    _switchWhilePushing = true;
+    return this;
+  }
+
   /// The progress of the account is synced.
   Future<void> whenTheProgressIsSynced() async {
-    final sync = SyncProgressUseCase(
-      _api,
-      _outbox,
-      FakeProfileRepository(
-        guestCreatedAt: ProfileMother.createdAt,
-        active: _active,
-      ),
+    final profiles = FakeProfileRepository(
+      guestCreatedAt: ProfileMother.createdAt,
+      active: _active,
     );
+    if (_switchWhilePushing) {
+      _api.whilePushing = () =>
+          profiles.keep(ProfileMother.account(id: _otherAccount.value));
+    }
+    final sync = SyncProgressUseCase(_api, _outbox, profiles);
     try {
       _result = await sync.execute(());
     } on Object catch (error) {

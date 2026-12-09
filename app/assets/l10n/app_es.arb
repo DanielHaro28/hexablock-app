@@ -16,6 +16,10 @@
   "@recordLabel": {
     "description": "Label of the record marker on the game screen: the best score saved for this game and cell shape."
   },
+  "newRecordChip": "¡Nuevo récord!",
+  "@newRecordChip": {
+    "description": "Chip of the victory sheet when the score beats the saved record, which only changes once the game ends (D-235)."
+  },
   "movesLabel": "MOVIMIENTOS",
   "@movesLabel": {
     "description": "Label of the moves marker on the game screen of a game that counts its moves, such as Hexa Sort (DIS-09)."

@@ -61,6 +61,47 @@ final class AccountTestApi {
     return this;
   }
 
+  /// Another account, `user-2`, is signed in on the device: its profile is
+  /// the active one and its session, [previousToken], is kept (D-237).
+  AccountTestApi givenAnotherAccountIsSignedIn() {
+    _profiles.keep(ProfileMother.account(id: 'user-2', displayName: 'Beto'));
+    _sessions.session = SessionMother.of(accessToken: previousToken);
+    return this;
+  }
+
+  /// The account of the tests is the active profile, but its session
+  /// expired (RN-COM-87): the app asks it to sign in again.
+  AccountTestApi givenTheSessionOfTheAccountExpired() {
+    _profiles.keep(ProfileMother.account());
+    _sessions.session = SessionMother.of(at: ProfileMother.createdAt);
+    return this;
+  }
+
+  /// The account of the tests is the active profile without a session, as
+  /// when keeping it failed (D-174): the app asks it to sign in again.
+  AccountTestApi givenTheAccountHasNoSession() {
+    _profiles.keep(ProfileMother.account());
+    return this;
+  }
+
+  /// The guest is the active profile, but a session of another account,
+  /// [previousToken], was left on the device (D-236): what signing in must
+  /// never pair with the new profile.
+  AccountTestApi givenASessionIsLeftOnTheDevice() {
+    _sessions.session = SessionMother.of(accessToken: previousToken);
+    return this;
+  }
+
+  /// The token of [givenAnotherAccountIsSignedIn] and
+  /// [givenASessionIsLeftOnTheDevice].
+  static const previousToken = 'test-previous-token';
+
+  /// The device cannot change the active profile: the database fails.
+  AccountTestApi givenTheProfileCannotBeActivated() {
+    _profiles.activateFailure = const PersistenceException();
+    return this;
+  }
+
   /// The device cannot change the session: the secure storage fails.
   AccountTestApi givenTheSessionCannotChange() {
     _sessions.failure = const PersistenceException();

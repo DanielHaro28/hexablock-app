@@ -315,4 +315,43 @@ void main() {
       sync.thenNothingReachedTheApi();
     });
   });
+
+  group('D-237', () {
+    test(
+      'should_send_no_other_game_when_another_account_signs_in_meanwhile',
+      () async {
+        // Arrange: the next request would carry the token of the new
+        // account (SEC-MOB-01)
+        final record = ProgressMother.record(score: 300);
+        final sync = SyncTestApi()
+            .givenTheDeviceHas(game, record)
+            .givenTheDeviceHas(otherGame, ProgressMother.record(score: 200))
+            .givenAnotherAccountSignsInWhileItIsSent();
+
+        // Act
+        await sync.whenTheProgressIsSynced();
+
+        // Assert
+        sync.thenTheApiReceived([
+          GameProgress(game.gameId, {game.topologyId: record}),
+        ]);
+      },
+    );
+
+    test('should_keep_every_result_pending_when_another_account_signs_in_meanwhile', () async {
+      // Arrange: sending again later is safe (RN-COM-84)
+      final sync = SyncTestApi()
+          .givenTheDeviceHas(game, ProgressMother.record(score: 300))
+          .givenTheDeviceHas(otherGame, ProgressMother.record(score: 200))
+          .givenAnotherAccountSignsInWhileItIsSent();
+
+      // Act
+      await sync.whenTheProgressIsSynced();
+
+      // Assert
+      sync
+        ..thenStillPendingIn(game, {const ResultKey.record()})
+        ..thenStillPendingIn(otherGame, {const ResultKey.record()});
+    });
+  });
 }

@@ -44,23 +44,42 @@ final class SheetStat {
 
 /// The figures of the game side by side, each in a card (ScoreCard): the
 /// score and the record, the moves and the score, the time and the moves.
+///
+/// A [chip] under the cards says something about them, such as «¡Nuevo
+/// récord!» when the score beats the saved record (D-235).
 final class SheetStats extends SheetSection {
-  /// The cards of [stats], in this order.
-  const SheetStats(this.stats, {super.key});
+  /// The cards of [stats], in this order, with [chip] under them.
+  const SheetStats(this.stats, {this.chip, super.key});
 
   /// The figures, first to last.
   final List<SheetStat> stats;
 
+  /// The chip under the cards, or `null` for none.
+  final SheetChip? chip;
+
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      for (final (index, stat) in stats.indexed) ...[
-        if (index > 0) const SizedBox(width: HexaSpacing.s16),
-        Expanded(child: _StatCard(stat)),
+  Widget build(BuildContext context) {
+    final cards = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (index, stat) in stats.indexed) ...[
+          if (index > 0) const SizedBox(width: HexaSpacing.s16),
+          Expanded(child: _StatCard(stat)),
+        ],
       ],
-    ],
-  );
+    );
+    return switch (chip) {
+      final chip? => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          cards,
+          const SizedBox(height: HexaSpacing.s12),
+          chip,
+        ],
+      ),
+      null => cards,
+    };
+  }
 }
 
 final class _StatCard extends StatelessWidget {

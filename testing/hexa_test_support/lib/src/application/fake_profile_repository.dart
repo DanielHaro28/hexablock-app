@@ -28,8 +28,15 @@ final class FakeProfileRepository implements IProfileRepository {
   @override
   Future<Profile> active() async => _active;
 
+  /// What [activate] throws instead of changing the active profile, as the
+  /// database does when the platform fails (D-236).
+  AppException? activateFailure;
+
   @override
-  Future<void> activate(Profile profile) async => keep(profile);
+  Future<void> activate(Profile profile) async {
+    if (activateFailure case final failure?) throw failure;
+    keep(profile);
+  }
 
   /// What [activate] does, at once, for the `given…` of a test: stores
   /// [profile] and makes it the active one. As on the device, a profile

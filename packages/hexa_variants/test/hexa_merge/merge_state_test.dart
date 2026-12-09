@@ -9,6 +9,30 @@ import 'package:test/test.dart';
 /// objects). The test of the validation calls the constructor, because a
 /// Mother only gives valid states.
 void main() {
+  group('highestTile', () {
+    test('should_give_the_largest_value_when_the_board_has_tiles', () {
+      // Arrange
+      final state = MergeStateMother.row([2, null, 512, 4, 8]);
+
+      // Act
+      final highest = state.highestTile;
+
+      // Assert
+      expect(highest, 512);
+    });
+
+    test('should_give_0_when_the_board_is_empty', () {
+      // Arrange
+      final state = MergeStateMother.state();
+
+      // Act
+      final highest = state.highestTile;
+
+      // Assert
+      expect(highest, 0);
+    });
+  });
+
   group('RN-COM-50', () {
     test('should_throw_when_the_score_is_negative', () {
       // Act

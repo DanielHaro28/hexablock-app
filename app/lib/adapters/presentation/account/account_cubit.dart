@@ -64,8 +64,11 @@ final class AccountCubit extends Cubit<AccountState> {
 
   AccountState _after(Either<AppFailure, Profile> result) => switch (result) {
     Right(:final value) => AccountState(online: state.online, account: value),
-    Left(value: ConflictFailure(:final code)) when _taken.containsKey(code) =>
-      AccountState(online: state.online, fieldErrors: {_taken[code]!: code}),
+    Left(value: ConflictFailure(:final code)) when _taken[code] != null =>
+      AccountState(
+        online: state.online,
+        fieldErrors: {if (_taken[code] case final field?) field: code},
+      ),
     Left(value: ValidationFailure(:final fields))
         when fields.keys.any(_fields.containsKey) =>
       AccountState(

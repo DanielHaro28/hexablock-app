@@ -22,7 +22,8 @@ void main() {
           AccountScreenField.password,
           'Mínimo 15 caracteres; puede ser una frase',
         )
-        ..thenTheButtonIsEnabled(enabled: true);
+        ..thenTheButtonIsEnabled(enabled: true)
+        ..thenOnlyTheCreateTabIsActive();
     });
 
     testWidgets('should_close_when_the_account_is_created', (tester) async {
@@ -183,6 +184,28 @@ void main() {
         // Assert
         screen.thenTheScreenClosed();
         await screen.thenThePlayerIsStillTheGuest();
+      },
+    );
+  });
+
+  group('D-211', () {
+    testWidgets(
+      'should_say_the_general_network_failure_when_the_request_fails_with_a_network',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheRequestDoesNotGetThrough();
+
+        // Act
+        await screen.whenThePlayerSends();
+
+        // Assert
+        screen
+          ..thenTheNoticeSays(
+            'No hay conexión. Revisa tu internet y prueba de nuevo.',
+          )
+          ..thenTheButtonIsEnabled(enabled: true);
       },
     );
   });

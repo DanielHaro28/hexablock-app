@@ -83,6 +83,12 @@ final class AccountScreenDriver {
     return this;
   }
 
+  /// The device has a network, but the request does not get through.
+  AccountScreenDriver givenTheRequestDoesNotGetThrough() {
+    _auth.failure = const NetworkException(timeout: true);
+    return this;
+  }
+
   /// The device has no network.
   AccountScreenDriver givenThereIsNoConnection() {
     _network.goOffline();
@@ -204,6 +210,19 @@ final class AccountScreenDriver {
     _tester.widget<HexaPillButton>(find.byKey(AccountKeys.send)).onPressed,
     enabled ? isNotNull : isNull,
   );
+
+  /// The tab that signs in can be seen but not used (until API-02), and
+  /// the one that creates an account is the selected one.
+  void thenOnlyTheCreateTabIsActive() {
+    expect(
+      _tester.getSemantics(find.byKey(AccountKeys.signInTab)),
+      isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
+    );
+    expect(
+      _tester.getSemantics(find.byKey(AccountKeys.createTab)),
+      isSemantics(isButton: true, isSelected: true),
+    );
+  }
 
   /// The screen closed once.
   void thenTheScreenClosed() => expect(_closes, 1);

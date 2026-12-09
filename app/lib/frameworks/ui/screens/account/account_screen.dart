@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../adapters/presentation/account/account_cubit.dart';
@@ -182,17 +181,21 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  /// The note above the button: no network, or a failure of no field.
+  /// The note above the button: the device has no network, or a failure
+  /// of no field. A request that does not get through while the device
+  /// says it has a network (a timeout, the API down) reads as the general
+  /// network failure, not as «sin conexión».
   static Widget? _notice(
     AppLocalizations texts,
     HexaColors colors,
     AccountState state,
   ) {
     final (text, icon, color) = switch (state) {
-      AccountState(online: false) ||
-      AccountState(
-        failure: NetworkFailure(tooManyRequests: false),
-      ) => (texts.accountOffline, HexaIconName.offline, colors.mint),
+      AccountState(online: false) => (
+        texts.accountOffline,
+        HexaIconName.offline,
+        colors.mint,
+      ),
       AccountState(:final failure?) => (
         failureText(texts, failure),
         HexaIconName.alert,

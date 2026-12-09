@@ -57,6 +57,7 @@ import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
 import 'pull_after_login.dart';
 import 'registries.dart';
+import 'remember_signed_in_account.dart';
 import 'signed_in_account.dart';
 import 'sync_after_import.dart';
 import 'topology_entry.dart';
@@ -227,6 +228,9 @@ Future<void> registerDependencies(
     pull: pullProgress,
     connectivity: network,
   );
+  // Register and Login tell it the account they made active, and the
+  // settings show it (API-02, D-237).
+  final signedInAccount = SignedInAccount();
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -243,23 +247,29 @@ Future<void> registerDependencies(
     // The screen of API-01 resolves it by its type (D-184: a timeout is not
     // sent again).
     ..registerSingleton<ICommandService<NewAccount, Profile>>(
-      chain.wrap(
-        RegisterUseCase(auth, sessionStore, profiles, appClock),
-        name: 'Register',
-        retry: NetworkRetryPolicy.connectionOnly,
+      RememberSignedInAccount(
+        chain.wrap(
+          RegisterUseCase(auth, sessionStore, profiles, appClock),
+          name: 'Register',
+          retry: NetworkRetryPolicy.connectionOnly,
+        ),
+        signedInAccount,
       ),
     )
     // The screen of API-02 resolves it by its type (D-184: a timeout is not
     // sent again).
     // An account that signs in downloads its progress (D-224).
     ..registerSingleton<ICommandService<Credentials, Profile>>(
-      PullAfterLogin(
-        chain.wrap(
-          LoginUseCase(auth, sessionStore, profiles, appClock),
-          name: 'Login',
-          retry: NetworkRetryPolicy.connectionOnly,
+      RememberSignedInAccount(
+        PullAfterLogin(
+          chain.wrap(
+            LoginUseCase(auth, sessionStore, profiles, appClock),
+            name: 'Login',
+            retry: NetworkRetryPolicy.connectionOnly,
+          ),
+          () => unawaited(sync.pullAfterSignIn()),
         ),
-        () => unawaited(sync.pullAfterSignIn()),
+        signedInAccount,
       ),
     )
     // The account screen of NAV-06 resolves it by its type (API-07). It
@@ -267,9 +277,9 @@ Future<void> registerDependencies(
     ..registerSingleton<ICommandService<(), Profile>>(
       chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
     )
-    // The account screen sets it and the settings show it (API-02, D-237).
+    // Register and Login set it and the settings show it (API-02, D-237).
     ..registerSingleton(
-      SignedInAccount(),
+      signedInAccount,
       dispose: (account) => account.dispose(),
     )
     ..registerSingleton<IConnectivity>(network)

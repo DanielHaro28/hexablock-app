@@ -84,13 +84,20 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       builder: (context, account, _) => SettingsScreen(
         onBack: () => navigator.back(context),
         version: appVersion,
-        onSignIn: () => navigator.push(context, const AccountRoute()),
+        // A second tap before the account screen covers the settings
+        // does not open another one.
+        onSignIn: () {
+          if (ModalRoute.isCurrentOf(context) ?? true) {
+            navigator.push(context, const AccountRoute());
+          }
+        },
         signedInAs: account?.displayName,
       ),
     ),
     // The use cases are already wrapped by their aspects, with the retries
     // of a request that is not safe to repeat (D-184); the sign-in also
-    // downloads the progress of the account (`PullAfterLogin`, D-224).
+    // downloads the progress of the account (`PullAfterLogin`, D-224), and
+    // both tell the settings the account (`RememberSignedInAccount`).
     AccountRoute() => BlocProvider(
       create: (_) => AccountCubit(
         register: getIt<ICommandService<NewAccount, Profile>>(),
@@ -98,10 +105,8 @@ Widget pageFor(GetIt getIt, AppRoute route) {
         connectivity: getIt<IConnectivity>(),
       )..load(),
       child: Builder(
-        builder: (context) => AccountScreen(
-          onClose: () => navigator.back(context),
-          onSignedIn: (account) => getIt<SignedInAccount>().value = account,
-        ),
+        builder: (context) =>
+            AccountScreen(onClose: () => navigator.back(context)),
       ),
     ),
   };

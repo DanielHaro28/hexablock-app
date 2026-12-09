@@ -7,6 +7,8 @@ import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../audio/event_sounds.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/topology_layout.dart';
+import '../components/sheet_sections.dart';
+import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import 'lines_board_target.dart';
 import 'lines_cell_painter.dart';
@@ -63,6 +65,19 @@ final class _LinesGameScreenState<C extends Coord>
       sounds: widget.sounds,
       cellPainter: const LinesCellPainter(),
       showsRecord: true,
+      endings: GameEndings(
+        defeatSectionsOf: (data) {
+          final SheetData(:texts, :state, :record, :newRecord) = data;
+          return [
+            SheetBody(
+              newRecord
+                  ? texts.linesDefeatNewRecordBody(state.score)
+                  : texts.linesDefeatBody(record ?? 0),
+            ),
+            scoreStatsOf(data),
+          ];
+        },
+      ),
       previewOf: linesPreviewOf,
       boardDecoratorOf: (context, state, geometry, board) {
         final drag = _dragOn(state)..board = geometry;

@@ -7,6 +7,8 @@ import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../audio/event_sounds.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/topology_layout.dart';
+import '../components/sheet_sections.dart';
+import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import 'merge_cell_painter.dart';
 import 'swipe_direction.dart';
@@ -62,6 +64,22 @@ final class _MergeGameScreenState<C extends Coord>
       sounds: widget.sounds,
       cellPainter: MergeCellPainter(HexaColors.of(context)),
       showsRecord: true,
+      endings: GameEndings(
+        defeatSectionsOf: (data) {
+          final SheetData(:texts, :state, :record, :newRecord) = data;
+          return [
+            SheetBody(
+              newRecord
+                  ? texts.mergeDefeatNewRecordBody(
+                      state.highestTile,
+                      state.score,
+                    )
+                  : texts.mergeDefeatBody(state.highestTile, record ?? 0),
+            ),
+            scoreStatsOf(data),
+          ];
+        },
+      ),
       boardDecoratorOf: (context, state, geometry, board) => _SwipeArea(
         directionOf: _directionsOn(state).of,
         onSlide: (direction) => cubit.submit(Slide(direction)),

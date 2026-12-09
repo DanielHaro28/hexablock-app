@@ -121,3 +121,16 @@ abstract final class PasswordRule {
     return null;
   }
 }
+
+/// An account signs in or is created only while the guest plays: one that
+/// is already signed in signs out first (D-237).
+///
+/// So a sync of that account, which reads the active profile and then
+/// sends with the session of the moment, never sends its results with the
+/// token of another account (SEC-MOB-01): signing out forgets its session
+/// before the new one exists, and the sync stops once the active profile
+/// changes.
+abstract final class SignInRule {
+  /// The `RuleFailure` code when an account is already signed in.
+  static const signedIn = 'signed-in';
+}

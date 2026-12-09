@@ -18,11 +18,13 @@ import '../profile.dart';
 /// of the clock. A wrong email or password comes out of the gateway as an
 /// error of the whole form (D-210), for `ExceptionAspect` (D-161).
 ///
-/// The order is the one of `LogoutUseCase` (D-236): the gateway first,
-/// so a refusal changes nothing; then the session of any account signed in
-/// before is forgotten, so no profile is ever active with another
-/// account's session (SEC-MOB-01); then the profile is activated and its
-/// session kept. If activating or keeping fails, the device is left without
+/// Only the guest signs in: with an account already signed in, it gives a
+/// [RuleFailure] of [SignInRule.signedIn] and changes nothing, so that
+/// account signs out first (D-237). Then the order is the one of
+/// `LogoutUseCase` (D-236): the gateway first, so a refusal changes
+/// nothing; then any session left on the device is forgotten, so no
+/// profile is ever active with another account's session (SEC-MOB-01);
+/// then the profile is activated and its session kept. If activating or keeping fails, the device is left without
 /// a session and the app asks to sign in before it syncs (D-174).
 final class LoginUseCase implements ICommandService<Credentials, Profile> {
   /// Signs accounts in with [_auth], keeping their session in [_sessions]
@@ -37,6 +39,9 @@ final class LoginUseCase implements ICommandService<Credentials, Profile> {
 
   @override
   Future<Either<AppFailure, Profile>> execute(Credentials command) async {
+    if ((await _profiles.active()).kind == ProfileKind.account) {
+      return const Left(RuleFailure(SignInRule.signedIn));
+    }
     final signedIn = await _auth.login(command);
     await _sessions.clear();
     await _profiles.activate(

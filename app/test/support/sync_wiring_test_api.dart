@@ -162,9 +162,12 @@ final class SyncWiringTestApi {
   }
 
   /// The account signs in with the `Login` the app registers; the
-  /// download and the sync it starts end.
+  /// download and the sync it starts end. It had signed out before, so its
+  /// progress is still on the device and the guest plays (D-237).
   Future<void> whenTheAccountSignsIn() async {
     final getIt = await _register();
+    final profiles = getIt<IProfileRepository>();
+    await profiles.activate(await profiles.guest());
     final ended = getIt<SyncCubit>().stream.firstWhere(
       (state) => state is! SyncRunning,
     );

@@ -136,11 +136,11 @@ void main() {
   });
 
   group('D-236', () {
-    test('should_keep_no_session_when_the_profile_cannot_be_activated_after_another_account', () async {
-      // Arrange: another account is signed in and the database fails, so
+    test('should_keep_no_session_when_the_profile_cannot_be_activated_after_a_session_was_left', () async {
+      // Arrange: a session was left and the database fails, so
       // no profile is ever active with the session of another account
       final account = AccountTestApi()
-          .givenAnotherAccountIsSignedIn()
+          .givenASessionIsLeftOnTheDevice()
           .givenTheApiSignsTheAccountIn()
           .givenTheProfileCannotBeActivated();
 
@@ -151,27 +151,56 @@ void main() {
       account.thenNoSessionIsKept();
     });
 
+    test('should_keep_the_session_left_when_the_api_refuses', () async {
+      // Arrange: the gateway goes first, so a refusal changes nothing
+      final account = AccountTestApi()
+          .givenASessionIsLeftOnTheDevice()
+          .givenTheApiRefuses(
+            const ValidationException({'': 'invalid-credentials'}),
+          );
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      account.thenTheSessionKeptIs(
+        SessionMother.of(accessToken: AccountTestApi.previousToken),
+      );
+    });
+
+    test('should_keep_the_new_session_when_the_player_signs_in_over_a_session_left', () async {
+      // Arrange
+      final account = AccountTestApi()
+          .givenASessionIsLeftOnTheDevice()
+          .givenTheApiSignsTheAccountIn();
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      account.thenTheSessionKeptIs(SessionMother.of());
+    });
+  });
+
+  group('D-237', () {
     test(
-      'should_keep_the_session_of_the_other_account_when_the_api_refuses',
+      'should_refuse_when_the_player_signs_in_with_another_account_signed_in',
       () async {
-        // Arrange: the gateway goes first, so a refusal changes nothing
+        // Arrange: that account signs out first, so no sync of its own
+        // results is ever sent with the token of the new one
         final account = AccountTestApi()
             .givenAnotherAccountIsSignedIn()
-            .givenTheApiRefuses(
-              const ValidationException({'': 'invalid-credentials'}),
-            );
+            .givenTheApiSignsTheAccountIn();
 
         // Act
         await account.whenThePlayerSignsIn();
 
         // Assert
-        account.thenTheSessionKeptIs(
-          SessionMother.of(accessToken: AccountTestApi.previousToken),
-        );
+        account.thenItFailsWith(const RuleFailure(SignInRule.signedIn));
       },
     );
 
-    test('should_keep_the_new_session_when_the_player_signs_in_over_another_account', () async {
+    test('should_send_nothing_when_the_player_signs_in_with_another_account_signed_in', () async {
       // Arrange
       final account = AccountTestApi()
           .givenAnotherAccountIsSignedIn()
@@ -181,7 +210,22 @@ void main() {
       await account.whenThePlayerSignsIn();
 
       // Assert
-      account.thenTheSessionKeptIs(SessionMother.of());
+      account.thenNothingReachedTheApi();
+    });
+
+    test('should_keep_the_session_signed_in_when_the_player_signs_in_with_another_account_signed_in', () async {
+      // Arrange
+      final account = AccountTestApi()
+          .givenAnotherAccountIsSignedIn()
+          .givenTheApiSignsTheAccountIn();
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      account.thenTheSessionKeptIs(
+        SessionMother.of(accessToken: AccountTestApi.previousToken),
+      );
     });
   });
 }

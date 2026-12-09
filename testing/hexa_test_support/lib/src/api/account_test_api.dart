@@ -62,14 +62,23 @@ final class AccountTestApi {
   }
 
   /// Another account, `user-2`, is signed in on the device: its profile is
-  /// the active one and its session, [previousToken], is kept (D-236).
+  /// the active one and its session, [previousToken], is kept (D-237).
   AccountTestApi givenAnotherAccountIsSignedIn() {
     _profiles.keep(ProfileMother.account(id: 'user-2', displayName: 'Beto'));
     _sessions.session = SessionMother.of(accessToken: previousToken);
     return this;
   }
 
-  /// The token of the account of [givenAnotherAccountIsSignedIn].
+  /// The guest is the active profile, but a session of another account,
+  /// [previousToken], was left on the device (D-236): what signing in must
+  /// never pair with the new profile.
+  AccountTestApi givenASessionIsLeftOnTheDevice() {
+    _sessions.session = SessionMother.of(accessToken: previousToken);
+    return this;
+  }
+
+  /// The token of [givenAnotherAccountIsSignedIn] and
+  /// [givenASessionIsLeftOnTheDevice].
   static const previousToken = 'test-previous-token';
 
   /// The device cannot change the active profile: the database fails.

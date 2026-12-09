@@ -17,11 +17,13 @@ import '../profile.dart';
 /// the API refuses comes out of the gateway as an exception, for
 /// `ExceptionAspect` (D-161).
 ///
-/// The order is the one of `LogoutUseCase` (D-236): the gateway first, so
-/// a refusal changes nothing; then the session of any account signed in
-/// before is forgotten, so no profile is ever active with another
-/// account's session (SEC-MOB-01); then the profile is activated and its
-/// session kept. If activating or keeping fails, the device is left without
+/// Only the guest creates an account: with one already signed in, it gives
+/// a [RuleFailure] of [SignInRule.signedIn] before checking the password
+/// and changes nothing, so that account signs out first (D-237). Then the
+/// order is the one of `LogoutUseCase` (D-236): the gateway first, so a
+/// refusal changes nothing; then any session left on the device is
+/// forgotten, so no profile is ever active with another account's session
+/// (SEC-MOB-01); then the profile is activated and its session kept. If activating or keeping fails, the device is left without
 /// a session, and the app asks to sign in before it syncs (D-174), as when
 /// a session expires.
 final class RegisterUseCase implements ICommandService<NewAccount, Profile> {
@@ -36,6 +38,9 @@ final class RegisterUseCase implements ICommandService<NewAccount, Profile> {
 
   @override
   Future<Either<AppFailure, Profile>> execute(NewAccount command) async {
+    if ((await _profiles.active()).kind == ProfileKind.account) {
+      return const Left(RuleFailure(SignInRule.signedIn));
+    }
     if (PasswordRule.violation(command.password) case final code?) {
       return Left(ValidationFailure({'/password': code}));
     }

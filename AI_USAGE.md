@@ -2363,6 +2363,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA propuso tres opciones (doble toque y botón; un toque; solo botón) y recomendó doble toque y botón. dicpc eligió solo el botón como primera versión y dejó el doble toque para después, y precisó que la selección es la última pieza tocada con un estado visible y que el botón va en la barra inferior. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | La IA escribió en la decisión un detalle que el equipo no había elegido (qué rotación usa el botón); la revisión de arquitectura lo detectó y quedó como pendiente. Un reemplazo de varias líneas no se aplicó y solo se vio al contar las líneas cambiadas. El diseño no da una duración para rotar: se usó la de deslizar, y conviene confirmarla. La animación gira 60° fijos, correcto solo en hexágonos |
 
+### IA-237 · Aviso en pantalla de sesión vencida al sincronizar (#62, API-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity, Gemini 4 Neon (Medium) |
+| Prompt | `implementar la issue API-08 con el skill de /implement-story` y aprobación del plan (`Dale`) |
+| Resultado | Issue #62 (parte pendiente tras #248 y #249): `HexaSessionExpiredNotice` y `ComponentKeys.sessionExpiredNotice` en `app/lib/frameworks/ui/components/`, `sessionExpiredSyncNotice` en `app_es.arb` y `app_en.arb`, provisión de `SyncCubit` en `HexaBlockApp` y `main.dart`, `GameExits.toSignIn` y su cableado en `game_exits_wiring.dart`, y ubicación del aviso sin pausar la partida en `GamePage`, `HomeScreen` y `LevelSelectScreen`. Pruebas nuevas de componente y pantalla (`session_expired_notice_test.dart`, `session_expired_notice_driver.dart` y ampliación de `home_screen_driver.dart` y `home_screen_test.dart`, grupos `RN-COM-87` y `API-08`) y actualización de `docs/requirements/05-TRAZABILIDAD.md` (RF-63) |
+| Modificaciones del equipo | El usuario revisó y aprobó el plan antes de implementar. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Lecciones | En la primera prueba de semántica, `HexaTappable` expone también la acción `focus` además de `tap` y el *matcher* `matchesSemantics` falló hasta añadir `hasFocusAction: true`. En `SessionExpiredNoticeDriver` se usó inicialmente `SyncReport(sent: 1)` omitiendo `confirmed`, lo que falló al compilar y se corrigió con `SyncReport.nothingToSend` y `confirmed: 1` |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

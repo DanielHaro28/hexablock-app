@@ -88,11 +88,11 @@ final class _FitBoardTargetState<C extends Coord>
   /// The move of the dragged piece with its first cell where it is now, or
   /// `null` if that point is not a cell of the figure.
   PlaceFitPiece<C>? _moveOf(DragTargetDetails<FitDragged<C>> details) {
-    final context = widget.dragOf();
-    final geometry = context?.board;
+    final shared = widget.dragOf();
+    final geometry = shared?.board;
     final box = widget.boardKey.currentContext?.findRenderObject();
-    if (context != null && geometry != null && box is RenderBox) {
-      final drag = context.dragOf(details.data.shape);
+    if (shared != null && geometry != null && box is RenderBox) {
+      final drag = shared.dragOf(details.data.shape);
       final point = box.globalToLocal(details.offset + drag.anchorCenter);
       final anchor = geometry.cellAt(point);
       if (anchor != null) return PlaceFitPiece(details.data.piece, anchor);

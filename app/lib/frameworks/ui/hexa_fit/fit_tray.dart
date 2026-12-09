@@ -81,28 +81,13 @@ final class FitTray<C extends Coord> extends StatelessWidget {
                     ),
                   ),
                   child: unplaced.contains(PieceId(index))
-                      ? Draggable<FitDragged<C>>(
-                          data: FitDragged(PieceId(index), state.shapes[index]),
-                          dragAnchorStrategy: (_, _, _) =>
-                              drag.dragOf(state.shapes[index]).grip,
-                          feedback: _Dragged(
-                            shape: state.shapes[index],
-                            piece: PieceId(index),
-                            drag: drag,
-                            painter: painter,
-                          ),
-                          childWhenDragging: const SizedBox.expand(),
-                          onDragEnd: (_) => onDragEnd(),
-                          child: FractionallySizedBox(
-                            widthFactor: AppSizes.fitPieceShare,
-                            heightFactor: AppSizes.fitPieceShare,
-                            child: ShapeView<C, PieceId>(
-                              shape: state.shapes[index],
-                              content: PieceId(index),
-                              layout: layout,
-                              painter: painter,
-                            ),
-                          ),
+                      ? _Slot<C>(
+                          piece: PieceId(index),
+                          shape: state.shapes[index],
+                          layout: layout,
+                          drag: drag,
+                          painter: painter,
+                          onDragEnd: onDragEnd,
                         )
                       : null,
                 ),
@@ -142,4 +127,47 @@ final class _Dragged<C extends Coord> extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A piece of the tray that can be dragged to the figure (HF-02).
+final class _Slot<C extends Coord> extends StatelessWidget {
+  const _Slot({
+    required this.piece,
+    required this.shape,
+    required this.layout,
+    required this.drag,
+    required this.painter,
+    required this.onDragEnd,
+  });
+
+  final PieceId piece;
+  final Shape<C> shape;
+  final TopologyLayout<C> layout;
+  final BoardDragContext<C> drag;
+  final FitCellPainter painter;
+  final VoidCallback onDragEnd;
+
+  @override
+  Widget build(BuildContext context) => Draggable<FitDragged<C>>(
+    data: FitDragged(piece, shape),
+    dragAnchorStrategy: (_, _, _) => drag.dragOf(shape).grip,
+    feedback: _Dragged(
+      shape: shape,
+      piece: piece,
+      drag: drag,
+      painter: painter,
+    ),
+    childWhenDragging: const SizedBox.expand(),
+    onDragEnd: (_) => onDragEnd(),
+    child: FractionallySizedBox(
+      widthFactor: AppSizes.fitPieceShare,
+      heightFactor: AppSizes.fitPieceShare,
+      child: ShapeView<C, PieceId>(
+        shape: shape,
+        content: piece,
+        layout: layout,
+        painter: painter,
+      ),
+    ),
+  );
 }

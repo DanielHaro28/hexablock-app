@@ -62,21 +62,18 @@ final class ClearingLinesCell<C extends Coord> {
 /// scale-to-zero, fade, glow and streak highlight when `streak > 1`.
 final class LinesMoveTimeline<C extends Coord>
     implements MoveTimeline<C, PieceColor> {
-  LinesMoveTimeline._({
+  LinesMoveTimeline._(
+    this._placedCells,
+    this._placedColor,
+    this._clearOrder,
+    this._clearColors, {
     required this.previousBoard,
     required this.currentBoard,
     required this.duration,
     required this.placeEnd,
     required this.cues,
     required this.streak,
-    required Set<C> placedCells,
-    required PieceColor? placedColor,
-    required List<C> clearOrder,
-    required Map<C, PieceColor?> clearColors,
-  }) : _placedCells = placedCells,
-       _placedColor = placedColor,
-       _clearOrder = clearOrder,
-       _clearColors = clearColors;
+  });
 
   /// Builds a [LinesMoveTimeline] from [previousBoard], [state] and [events],
   /// or returns `null` when nothing animates on the board.
@@ -128,16 +125,16 @@ final class LinesMoveTimeline<C extends Coord>
     };
 
     return LinesMoveTimeline._(
+      placed?.cells ?? const {},
+      placedColor,
+      List<C>.unmodifiable(clearOrder),
+      Map<C, PieceColor?>.unmodifiable(clearColors),
       previousBoard: previousBoard,
       currentBoard: state.board,
       duration: total,
       placeEnd: placeEnd,
       cues: List<TimelineCue<C>>.unmodifiable(cues),
       streak: cleared?.streak ?? 0,
-      placedCells: placed?.cells ?? const {},
-      placedColor: placedColor,
-      clearOrder: List<C>.unmodifiable(clearOrder),
-      clearColors: Map<C, PieceColor?>.unmodifiable(clearColors),
     );
   }
 

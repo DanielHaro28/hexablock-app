@@ -34,16 +34,15 @@ final class SnappingFitCell<C extends Coord> {
 /// ([AppMotion.victoryWave]) before the victory sheet appears (D-194).
 final class FitMoveTimeline<C extends Coord>
     implements MoveTimeline<C, PieceId> {
-  FitMoveTimeline._({
+  FitMoveTimeline._(
+    this._placedPiece,
+    this._placedCells, {
     required this.currentBoard,
     required this.duration,
     required this.placeEnd,
     required this.hasVictoryWave,
     required this.cues,
-    required PieceId placedPiece,
-    required Set<C> placedCells,
-  }) : _placedPiece = placedPiece,
-       _placedCells = placedCells;
+  });
 
   /// Builds a [FitMoveTimeline] from [previousBoard], [state] and [events],
   /// or returns `null` when no piece was placed.
@@ -71,13 +70,13 @@ final class FitMoveTimeline<C extends Coord>
     ];
 
     return FitMoveTimeline._(
+      placed.piece,
+      placed.cells,
       currentBoard: state.board,
       duration: total,
       placeEnd: placeEnd,
       hasVictoryWave: hasWave,
       cues: List<TimelineCue<C>>.unmodifiable(cues),
-      placedPiece: placed.piece,
-      placedCells: placed.cells,
     );
   }
 

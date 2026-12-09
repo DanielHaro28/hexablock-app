@@ -1,8 +1,5 @@
-import 'dart:ui';
-
 import 'package:flutter/widgets.dart';
 import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';

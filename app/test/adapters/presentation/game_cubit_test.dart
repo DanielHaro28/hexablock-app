@@ -432,6 +432,63 @@ void main() {
     );
   });
 
+  group('RN-HF-80', () {
+    test(
+      'should_enable_redo_and_count_the_steps_when_the_player_undoes',
+      () async {
+        // Arrange: two turns played
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoAndRedo()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerPlayed(1);
+
+        // Act
+        await game.whenThePlayerUndoes();
+
+        // Assert: one step is left to undo and one to redo (DIS-16)
+        game
+          ..thenUndoIsAvailable()
+          ..thenTheUndoStepsAre(1)
+          ..thenRedoIsAvailable();
+      },
+    );
+
+    test(
+      'should_show_the_board_after_the_move_when_the_player_redoes',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameCanUndoAndRedo()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1)
+            .givenThePlayerUndid();
+
+        // Act
+        await game.whenThePlayerRedoes();
+
+        // Assert
+        game
+          ..thenTheCellIsTaken(1)
+          ..thenRedoIsDisabled();
+      },
+    );
+
+    test('should_disable_redo_when_nothing_was_undone', () async {
+      // Arrange
+      final game = GameCubitTestApi().givenTheGameCanUndoAndRedo();
+
+      // Act
+      await game.whenTheGameStarts();
+
+      // Assert
+      game
+        ..thenUndoIsDisabled()
+        ..thenRedoIsDisabled()
+        ..thenTheUndoStepsAre(0);
+    });
+  });
+
   group('RN-HM-81', () {
     test('should_disable_undo_when_the_game_has_just_started', () async {
       // Arrange

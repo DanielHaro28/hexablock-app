@@ -26,7 +26,8 @@ import 'fit_tray.dart';
 /// moves and what earns each star, the figure and the tray with every piece
 /// of the level (HF-01, RN-HF-20, `fit-inicio`), and dragging a piece to the
 /// figure (HF-02), turning the selected piece with «Rotar» (HF-03), and taking
-/// a placed piece off the figure or to another place (HF-04). Hexa Fit has no
+/// a placed piece off the figure or to another place (HF-04), and going back
+/// and forward through the turns without limit (HF-05). Hexa Fit has no
 /// score (DIS-02).
 ///
 /// It reads the `GameCubit` of Hexa Fit above it: a drag over the figure
@@ -95,6 +96,8 @@ final class _FitGameScreenState<C extends Coord>
           layout: widget.layout,
           sounds: widget.sounds,
           showsScore: false,
+          // «Deshacer» and «Rehacer» are in the bottom bar with «Rotar».
+          showsUndoButton: false,
           cellPainter: FitCellPainter([
             for (final piece in level?.pieces ?? <FitPiece<C>>[]) piece.color,
           ]),
@@ -128,7 +131,9 @@ final class _FitGameScreenState<C extends Coord>
             selected: _selected,
             onSelect: (piece) => setState(() => _selected = piece),
           ),
-          actionsOf: (context, state) => _Actions(
+          actionsOf: (context, state) => _Actions<C>(
+            onUndo: cubit.undo,
+            onRedo: cubit.redo,
             // A piece that is no longer in the tray cannot be turned.
             onRotate: switch (_selected) {
               final piece? when state.tray.contains(piece) =>
@@ -149,23 +154,76 @@ final class _FitGameScreenState<C extends Coord>
   }
 }
 
-/// The bottom bar: «Rotar» turns the selected piece of the tray one basic
-/// step (HF-03, RoundIconButton of 48 dp). Disabled with no piece to turn.
-final class _Actions extends StatelessWidget {
-  const _Actions({required this.onRotate});
+/// The bottom bar (RoundIconButton of 48 dp): «Deshacer» and «Rehacer» go
+/// back and forward through the turns without limit (HF-05, RN-HF-80), and
+/// «Rotar» turns the selected piece of the tray one basic step (HF-03).
+///
+/// Each one is disabled when it has nothing to do. The badge of «Deshacer»
+/// counts the steps that can be undone, it is no limit (DIS-16); with none
+/// it shows no badge.
+final class _Actions<C extends Coord> extends StatelessWidget {
+  const _Actions({
+    required this.onUndo,
+    required this.onRedo,
+    required this.onRotate,
+  });
 
+  final VoidCallback onUndo;
+  final VoidCallback onRedo;
+
+  /// `null` with no piece to turn.
   final VoidCallback? onRotate;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: HexaRoundIconButton(
-      key: FitKeys.rotate,
-      icon: HexaIconName.rotate,
-      label: AppLocalizations.of(context).fitRotateAction,
-      size: HexaRoundIconButton.compactSize,
-      onPressed: onRotate,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return BlocSelector<
+      GameCubit<C, PieceId, FitMove<C>, FitState<C>>,
+      GameScreenState<C, FitMove<C>, FitState<C>>,
+      ({bool canUndo, bool canRedo, int steps})
+    >(
+      selector: (screen) => switch (screen) {
+        GameReady(:final canUndo, :final canRedo, :final undoSteps) => (
+          canUndo: canUndo ?? false,
+          canRedo: canRedo ?? false,
+          steps: undoSteps,
+        ),
+        _ => (canUndo: false, canRedo: false, steps: 0),
+      },
+      builder: (context, history) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          HexaRoundIconButton(
+            key: FitKeys.undo,
+            icon: HexaIconName.undo,
+            label: texts.undoAction,
+            size: HexaRoundIconButton.compactSize,
+            onPressed: history.canUndo ? onUndo : null,
+            badge: history.steps > 0 ? history.steps : null,
+            badgeLabel: history.steps > 0
+                ? texts.undoStepsLabel(history.steps)
+                : null,
+          ),
+          const SizedBox(width: HexaSpacing.s16),
+          HexaRoundIconButton(
+            key: FitKeys.redo,
+            icon: HexaIconName.redo,
+            label: texts.redoAction,
+            size: HexaRoundIconButton.compactSize,
+            onPressed: history.canRedo ? onRedo : null,
+          ),
+          const SizedBox(width: HexaSpacing.s16),
+          HexaRoundIconButton(
+            key: FitKeys.rotate,
+            icon: HexaIconName.rotate,
+            label: texts.fitRotateAction,
+            size: HexaRoundIconButton.compactSize,
+            onPressed: onRotate,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The time and the moves of the game, and under them what earns a star of

@@ -75,8 +75,7 @@ final class HexaFitFactory<C extends Coord>
     undo: UndoHistory(
       engine,
       allowsRedo: true,
-      carryOver: (restored, current) =>
-          restored.copyWith(moves: current.moves),
+      carryOver: (restored, current) => restored.copyWith(moves: current.moves),
       from: from,
     ),
   );

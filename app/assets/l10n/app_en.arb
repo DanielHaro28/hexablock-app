@@ -7,6 +7,8 @@
   "newRecordChip": "New best!",
   "movesLabel": "MOVES",
   "undoAction": "Undo",
+  "redoAction": "Redo",
+  "undoStepsLabel": "{count, plural, =1{1 step to undo} other{{count} steps to undo}}",
   "victoryTitle": "You won!",
   "keepPlayingAction": "Keep playing",
   "newGameAction": "New game",

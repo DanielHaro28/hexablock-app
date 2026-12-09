@@ -135,6 +135,7 @@ final class GamePage<
     this.framesOf,
     this.showsRecord = false,
     this.showsScore = true,
+    this.showsUndoButton = true,
     this.levelTitleOf,
     this.movesOf,
     this.endings,
@@ -149,6 +150,11 @@ final class GamePage<
 
   /// Whether the variant has a score, shown as a marker.
   final bool showsScore;
+
+  /// Whether the page draws the undo button of a game that can undo. A
+  /// variant that draws its own undo and redo buttons in [actionsOf], such
+  /// as Hexa Fit (HF-05), turns it off.
+  final bool showsUndoButton;
 
   /// The game's color: the dot of the title (REVISION-DISENO).
   final Color accent;
@@ -410,7 +416,8 @@ final class GamePage<
                         // The victory sheet offers the choice first; undo
                         // comes back when the player keeps playing, and
                         // never after a defeat (RN-HM-83).
-                        if (canUndo != null &&
+                        if (showsUndoButton &&
+                            canUndo != null &&
                             !_ended(phase, playing: playing)) ...[
                           const SizedBox(height: HexaSpacing.s16),
                           // Merge undoes one turn and then disables it;

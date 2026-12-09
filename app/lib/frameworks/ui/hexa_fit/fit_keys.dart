@@ -21,6 +21,12 @@ abstract final class FitKeys {
   /// The «Rotar» button of the bottom bar (HF-03).
   static const rotate = ValueKey<String>('fit-rotate');
 
+  /// The «Deshacer» button of the bottom bar (HF-05).
+  static const undo = ValueKey<String>('fit-undo');
+
+  /// The «Rehacer» button of the bottom bar (HF-05).
+  static const redo = ValueKey<String>('fit-redo');
+
   /// The mark on the slot of the selected piece, the last one touched
   /// (HF-03). There is at most one.
   static const selectedPiece = ValueKey<String>('fit-selected-piece');

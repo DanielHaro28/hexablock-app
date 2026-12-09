@@ -149,6 +149,11 @@ final class GameWiring {
         name: 'Undo',
         budget: AspectChain.frameBudget,
       ),
+      redoMoveFor: (session) => chain.wrap(
+        RedoMoveUseCase(session, savedGames, owner),
+        name: 'Redo',
+        budget: AspectChain.frameBudget,
+      ),
       continuePlayingFor: (session) => chain.wrap(
         ContinuePlayingUseCase(session, savedGames, owner),
         name: 'ContinuePlaying',

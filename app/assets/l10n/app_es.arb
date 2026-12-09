@@ -28,6 +28,19 @@
   "@undoAction": {
     "description": "Button of the game screen that undoes the last move, in a game that allows it (RN-COM-60)."
   },
+  "redoAction": "Rehacer",
+  "@redoAction": {
+    "description": "Button of the game screen of Hexa Fit that redoes the last undone move (RN-HF-80)."
+  },
+  "undoStepsLabel": "{count, plural, =1{1 paso para deshacer} other{{count} pasos para deshacer}}",
+  "@undoStepsLabel": {
+    "description": "Spoken name of the count badge of the undo button: how many moves can be undone, no limit (DIS-16).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "victoryTitle": "¡Ganaste!",
   "@victoryTitle": {
     "description": "Title of the notice shown in place of the tray when the player wins the game, unless the game gives its own (RN-COM-31, D-194)."

@@ -31,8 +31,16 @@ final class SettingsScreenDriver {
   final WidgetTester _tester;
   final _device = InMemorySettingsRepository();
   final _logger = FakeLogger();
+  String? _signedInAs;
 
   int _backs = 0;
+
+  /// The account named [displayName] signed in while the app was open
+  /// (API-02).
+  SettingsScreenDriver givenTheAccountSignedIn(String displayName) {
+    _signedInAs = displayName;
+    return this;
+  }
 
   /// The device is set to the language [code].
   SettingsScreenDriver givenTheDeviceLanguageIs(String code) {
@@ -107,7 +115,11 @@ final class SettingsScreenDriver {
     await _tester.pumpWidget(
       HexaBlockApp(
         settings: cubit,
-        home: SettingsScreen(onBack: () => _backs++, version: '1.0'),
+        home: SettingsScreen(
+          onBack: () => _backs++,
+          version: '1.0',
+          signedInAs: _signedInAs,
+        ),
       ),
     );
     await _tester.pumpAndSettle();
@@ -245,6 +257,19 @@ final class SettingsScreenDriver {
     _tester.widget<HexaTappable>(find.byKey(SettingsKeys.signIn)).onTap != null,
     enabled,
   );
+
+  /// The account section says [text] and no longer offers to sign in
+  /// (D-237).
+  void thenTheAccountSays(String text) {
+    expect(
+      find.descendant(
+        of: find.byKey(SettingsKeys.signedInAs),
+        matching: find.text(text, findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(SettingsKeys.signIn), findsNothing);
+  }
 
   /// The footer says [version].
   void thenTheFooterSays(String version) {

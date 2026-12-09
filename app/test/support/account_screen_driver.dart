@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -50,6 +52,7 @@ final class AccountScreenDriver {
   final _auth = FakeAuthGateway();
   final _network = FakeConnectivity();
   final _profiles = FakeProfileRepository();
+  final _sessions = InMemorySessionStore();
   int _closes = 0;
 
   /// The device is set to the language [code].
@@ -62,6 +65,25 @@ final class AccountScreenDriver {
   /// The API creates the account the player asks for.
   AccountScreenDriver givenTheApiCreatesTheAccount() {
     _auth.answer = AccountMother.signedIn();
+    return this;
+  }
+
+  /// The API signs in the account of the tests.
+  AccountScreenDriver givenTheApiSignsTheAccountIn() {
+    _auth.answer = AccountMother.signedIn();
+    return this;
+  }
+
+  /// The API answers 401 `invalid-credentials` (D-210).
+  AccountScreenDriver givenTheApiRefusesTheCredentials() {
+    _auth.failure = const ValidationException({'': 'invalid-credentials'});
+    return this;
+  }
+
+  /// Another account is the active profile, with a valid session (D-237).
+  AccountScreenDriver givenAnotherAccountIsSignedIn() {
+    _profiles.keep(ProfileMother.account(id: 'user-2', displayName: 'Bea'));
+    _sessions.session = SessionMother.of();
     return this;
   }
 
@@ -86,6 +108,14 @@ final class AccountScreenDriver {
   /// The device has a network, but the request does not get through.
   AccountScreenDriver givenTheRequestDoesNotGetThrough() {
     _auth.failure = const NetworkException(timeout: true);
+    return this;
+  }
+
+  /// The API takes its time: it answers only once the test ends.
+  AccountScreenDriver givenTheApiTakesItsTime() {
+    final hold = Completer<void>();
+    _auth.hold = hold;
+    addTearDown(hold.complete);
     return this;
   }
 
@@ -115,12 +145,22 @@ final class AccountScreenDriver {
       register: ExceptionAspect(
         RegisterUseCase(
           _auth,
-          InMemorySessionStore(),
+          _sessions,
           _profiles,
           FakeClock(startDate: ProfileMother.createdAt),
         ),
         logger,
         name: 'Register',
+      ),
+      login: ExceptionAspect(
+        LoginUseCase(
+          _auth,
+          _sessions,
+          _profiles,
+          FakeClock(startDate: ProfileMother.createdAt),
+        ),
+        logger,
+        name: 'Login',
       ),
       connectivity: _network,
     );
@@ -139,12 +179,51 @@ final class AccountScreenDriver {
     await _tester.pumpAndSettle();
   }
 
-  /// The screen opens and the player sends the account of the tests, with
-  /// [password] if the test says so.
-  Future<void> whenThePlayerSends({
+  /// The screen opens and the player taps the tab «Crear cuenta».
+  Future<void> whenThePlayerOpensTheCreateTab() async {
+    await whenTheScreenOpens();
+    await _tap(AccountKeys.createTab);
+  }
+
+  /// The screen opens and the player signs in with the credentials of the
+  /// tests, with [password] if the test says so.
+  Future<void> whenThePlayerSignsIn({
     String password = AccountMother.password,
   }) async {
     await whenTheScreenOpens();
+    await _write(AccountScreenField.email, AccountMother.email);
+    await _write(AccountScreenField.password, password);
+    await _tap(AccountKeys.send);
+  }
+
+  /// The screen opens, the player signs in and, while the request is out,
+  /// taps «Cerrar» and «Seguir sin cuenta».
+  Future<void> whenThePlayerTriesToLeaveWhileSigningIn() async {
+    await whenTheScreenOpens();
+    await _write(AccountScreenField.email, AccountMother.email);
+    await _write(AccountScreenField.password, AccountMother.password);
+    await _tester.tap(find.byKey(AccountKeys.send));
+    await _tester.pump();
+    for (final key in [AccountKeys.close, AccountKeys.continueAsGuest]) {
+      await _tester.ensureVisible(find.byKey(key));
+      await _tester.tap(find.byKey(key), warnIfMissed: false);
+      await _tester.pump();
+    }
+  }
+
+  /// The screen opens on «Iniciar sesión», the player shows the password
+  /// and changes to the tab «Crear cuenta».
+  Future<void> whenThePlayerShowsThePasswordAndChangesTab() async {
+    await whenThePlayerRevealsThePassword(AccountMother.password);
+    await _tap(AccountKeys.createTab);
+  }
+
+  /// The screen opens and the player sends the account of the tests from
+  /// the tab «Crear cuenta», with [password] if the test says so.
+  Future<void> whenThePlayerSends({
+    String password = AccountMother.password,
+  }) async {
+    await whenThePlayerOpensTheCreateTab();
     await _write(AccountScreenField.displayName, AccountMother.displayName);
     await _write(AccountScreenField.email, AccountMother.email);
     await _write(AccountScreenField.password, password);
@@ -170,19 +249,40 @@ final class AccountScreenDriver {
     await _tester.pumpAndSettle();
   }
 
-  /// The screen shows the fields [labels], in order.
-  void thenTheFieldsAre(List<String> labels) {
-    for (final (field, label) in [
-      for (var i = 0; i < labels.length; i++)
-        (AccountScreenField.values[i], labels[i]),
-    ]) {
+  /// The screen shows exactly the fields of [labels], each with its label.
+  void thenTheFieldsAre(Map<AccountScreenField, String> labels) {
+    for (final field in AccountScreenField.values) {
+      final label = labels[field];
       expect(
-        find.descendant(of: find.byKey(field.key), matching: find.text(label)),
-        findsOneWidget,
+        label == null
+            ? find.byKey(field.key)
+            : find.descendant(
+                of: find.byKey(field.key),
+                matching: find.text(label),
+              ),
+        label == null ? findsNothing : findsOneWidget,
         reason: field.name,
       );
     }
   }
+
+  /// The field [field] shows no note under it.
+  void thenThereIsNoHintUnder(AccountScreenField field) => expect(
+    find.descendant(
+      of: find.byKey(field.key),
+      matching: find.byKey(ComponentKeys.fieldHint),
+    ),
+    findsNothing,
+  );
+
+  /// The button that sends the form says [text].
+  void thenTheButtonSays(String text) => expect(
+    find.descendant(
+      of: find.byKey(AccountKeys.send),
+      matching: find.text(text),
+    ),
+    findsOneWidget,
+  );
 
   /// The note under [field] says [hint].
   void thenTheHintOf(AccountScreenField field, String hint) =>
@@ -211,17 +311,18 @@ final class AccountScreenDriver {
     enabled ? isNotNull : isNull,
   );
 
-  /// The tab that signs in can be seen but not used (until API-02), and
-  /// the one that creates an account is the selected one.
-  void thenOnlyTheCreateTabIsActive() {
-    expect(
-      _tester.getSemantics(find.byKey(AccountKeys.signInTab)),
-      isSemantics(isButton: true, hasEnabledState: true, isEnabled: false),
-    );
-    expect(
-      _tester.getSemantics(find.byKey(AccountKeys.createTab)),
-      isSemantics(isButton: true, isSelected: true),
-    );
+  /// Both tabs can be tapped, and the selected one is «Iniciar sesión» if
+  /// [signIn], or «Crear cuenta».
+  void thenTheSelectedTabIs({required bool signIn}) {
+    for (final (key, selected) in [
+      (AccountKeys.signInTab, signIn),
+      (AccountKeys.createTab, !signIn),
+    ]) {
+      expect(
+        _tester.getSemantics(find.byKey(key)),
+        isSemantics(isButton: true, isSelected: selected),
+      );
+    }
   }
 
   /// The screen closed once.
@@ -229,6 +330,19 @@ final class AccountScreenDriver {
 
   /// The screen is still open.
   void thenTheScreenIsOpen() => expect(_closes, 0);
+
+  /// The back button of the system leaves the screen, or not.
+  void thenTheSystemBackLeaves({required bool leaves}) => expect(
+    _tester
+        .widget<PopScope<Object?>>(
+          find.descendant(
+            of: find.byType(AccountScreen),
+            matching: find.byWidgetPredicate((w) => w is PopScope<Object?>),
+          ),
+        )
+        .canPop,
+    leaves,
+  );
 
   /// The guest is still the active profile: no account was created.
   Future<void> thenThePlayerIsStillTheGuest() async =>

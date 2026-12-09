@@ -260,4 +260,45 @@ void main() {
       },
     );
   });
+
+  group('D-241', () {
+    test('should_refuse_the_password_when_it_is_empty', () async {
+      // Arrange
+      final account = AccountTestApi().givenTheApiSignsTheAccountIn();
+
+      // Act
+      await account.whenThePlayerSignsIn(
+        AccountMother.credentials(password: ''),
+      );
+
+      // Assert
+      account.thenItFailsWith(
+        const ValidationFailure({'/password': 'too-short'}),
+      );
+    });
+
+    test('should_refuse_the_email_when_it_is_empty', () async {
+      // Arrange
+      final account = AccountTestApi().givenTheApiSignsTheAccountIn();
+
+      // Act
+      await account.whenThePlayerSignsIn(AccountMother.credentials(email: ''));
+
+      // Assert
+      account.thenItFailsWith(const ValidationFailure({'/email': 'too-short'}));
+    });
+
+    test('should_send_nothing_when_a_field_is_empty', () async {
+      // Arrange
+      final account = AccountTestApi().givenTheApiSignsTheAccountIn();
+
+      // Act
+      await account.whenThePlayerSignsIn(
+        AccountMother.credentials(email: '', password: ''),
+      );
+
+      // Assert
+      account.thenNothingReachedTheApi();
+    });
+  });
 }

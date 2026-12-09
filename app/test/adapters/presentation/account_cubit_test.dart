@@ -229,4 +229,159 @@ void main() {
       );
     });
   });
+
+  group('RF-71', () {
+    test('should_open_on_the_sign_in_tab', () async {
+      // Arrange
+      final account = AccountCubitTestApi();
+
+      // Act
+      await account.whenTheScreenOpens();
+
+      // Assert
+      account.thenTheTabIs(AccountMode.signIn);
+    });
+
+    test(
+      'should_activate_the_account_when_the_credentials_are_right',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()..givenTheApiSignsTheAccountIn();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        await account.thenTheAccountIsActive();
+        account
+          ..thenTheFieldsSay(const {})
+          ..thenTheFailureIs(null)
+          ..thenThePlayerCanSend(can: false);
+      },
+    );
+
+    test('should_not_send_when_there_is_no_connection', () async {
+      // Arrange
+      final account = AccountCubitTestApi()
+        ..givenTheApiSignsTheAccountIn()
+        ..givenThereIsNoConnection();
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      account.thenNothingWasSent();
+      await account.thenThePlayerIsStillTheGuest();
+    });
+
+    test('should_clear_the_last_failure_when_the_player_changes_tab', () async {
+      // Arrange
+      final account = AccountCubitTestApi();
+
+      // Act
+      await account.whenThePlayerChangesTabAfterARefusal();
+
+      // Assert
+      account
+        ..thenTheTabIs(AccountMode.create)
+        ..thenTheFailureIs(null)
+        ..thenTheFieldsSay(const {});
+    });
+  });
+
+  group('SEC-MOB-01', () {
+    test('should_keep_the_session_when_the_account_signs_in', () async {
+      // Arrange
+      final account = AccountCubitTestApi()..givenTheApiSignsTheAccountIn();
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      account.thenTheSessionIsKept();
+    });
+  });
+
+  group('D-210', () {
+    test('should_refuse_the_whole_form_without_naming_a_field_when_the_credentials_are_wrong', () async {
+      // Arrange
+      final account = AccountCubitTestApi()..givenTheApiRefusesTheCredentials();
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      account
+        ..thenTheFieldsSay(const {})
+        ..thenTheFailureIs(const ValidationFailure({'': 'invalid-credentials'}))
+        ..thenThePlayerCanSend(can: true);
+      await account.thenThePlayerIsStillTheGuest();
+    });
+  });
+
+  group('D-237', () {
+    test(
+      'should_say_signed_in_without_sending_when_another_account_has_a_session',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenAnotherAccountIsSignedIn();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        account
+          ..thenTheFailureIs(const RuleFailure(SignInRule.signedIn))
+          ..thenNothingWasSent();
+      },
+    );
+
+    test('should_send_once_when_the_player_taps_twice_at_once', () async {
+      // Arrange
+      final account = AccountCubitTestApi()..givenTheApiSignsTheAccountIn();
+
+      // Act
+      await account.whenThePlayerSignsInTwiceAtOnce();
+
+      // Assert
+      account.thenTheApiWasAskedToSignIn(times: 1);
+    });
+  });
+
+  group('SEC-MOB-04', () {
+    test(
+      'should_sign_in_again_when_the_api_rejected_the_session_of_the_account',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheApiRejectedTheSessionOfTheAccount();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        await account.thenTheAccountIsActive();
+        account.thenTheSessionIsKept();
+      },
+    );
+  });
+
+  group('RN-COM-87', () {
+    test('should_sign_in_again_when_the_session_expired', () async {
+      // Arrange
+      final account = AccountCubitTestApi()
+        ..givenTheApiSignsTheAccountIn()
+        ..givenTheSessionOfTheAccountExpired();
+
+      // Act
+      await account.whenThePlayerSignsIn();
+
+      // Assert
+      await account.thenTheAccountIsActive();
+      account.thenTheSessionIsKept();
+    });
+  });
 }

@@ -2330,6 +2330,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 eligió la opción A de D-243 y, después de la revisión, leer el perfil al empezar la partida en lugar de en cada llamada. @DanielHaro28 revisó las pruebas nuevas, que escribió la IA (D-59) |
 | Lecciones | La primera versión leía `active()` en cada caso de uso, como decía el Issue. Los dos revisores notaron que eso agregaba una consulta a la base en cada jugada y un `await` entre la jugada y el guardado: el orden guardar → borrar de D-110 pasaba a depender de que la base respondiera en orden. Se cambió a `GameOwner`, y los casos de uso de la partida volvieron a su forma síncrona. Los *drivers* de pantalla que empiezan con un `StubStartGame` resuelven el dueño antes de abrir la pantalla |
 
+### IA-230 · Elegir un nivel de Hexa Fit: base de la variante, estrellas en la selección y pantalla inicial (#38, HF-01) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 08-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | `/implement-story HF-01` con contexto extra (paráfrasis): es la primera historia de Hexa Fit y crea la base de la variante; tomar Hexa Sort como modelo y proponer la división en PR apilados; el nivel en el dominio, genérico en `C`; `HexaFitModule` con su mapper y su validador, siguiendo los comentarios de D-232; reutilizar la selección de niveles con las estrellas; al abrir un nivel, la figura vacía y la bandeja, sin interacción hasta HF-02; avisar si las pantallas de referencia no coinciden con el sistema de diseño o los DIS. Después: «Ok, opción A» |
+| Resultado | Issue #38 en cinco PR apilados: nivel y `FitLevelBuilder`; `FitState`, el movimiento de colocar y `HexaFitFactory`; estrellas en `LevelSummary`, bajo cada nivel y en el chip de la selección; `FitLevelMapper`, `FitStateCodec` y `FitLevelValidator`, probados con E-HF-NIVEL y los 15 niveles; `HexaFitModule` y la pantalla inicial. D-240, DIS-30, trazabilidad y estrategia de pruebas |
+| Modificaciones del equipo | dicpc eligió la opción A (la fábrica y el movimiento de colocar entran en HF-01, D-240) frente a una pantalla estática. La IA escribió el código y las pruebas: ⚠️ completar la revisión de las pruebas por una persona (D-59) y qué se cambió |
+| Lecciones | La variación de la línea recta de E-HF-NIVEL en `02-RN-NIVELES.md`, como está escrita, falla por solaparse y no por la forma: la prueba sigue `check_contracts.py` y el documento compartido queda por corregir. Los errores de la IA que se detectaron están en §4.2 |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2498,6 +2509,10 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La primera versión limpiaba la cuenta que muestra Ajustes desde el widget, al oír el estado del presentador; si el jugador salía de Ajustes antes de que terminara el cierre, Ajustes seguía mostrando una cuenta que ya había cerrado sesión (IA-220) | `architecture-reviewer` antes del PR | `ForgetAccountAfterLogout` la limpia al terminar `Logout`, como `PullAfterLogin` |
 | La IA escribió una prueba de «dos toques a la vez» que pasaba también sin la guarda, porque cerrar sesión dos veces da el mismo resultado (IA-220) | La IA lo notó al revisar qué comprobaba cada prueba | Se borró la prueba; la guarda queda documentada en el presentador |
 | La primera versión de la marca de récord nuevo se perdía si, con la partida ya terminada, llegaba un movimiento rechazado o con fallo: esas dos ramas de `GameCubit.submit` no la pasaban (IA-221) | `architecture-reviewer` antes del PR | Las dos ramas pasan `newRecord`, como las demás |
+| La partida guardada de Hexa Fit aceptaba una pieza colocada en celdas que no eran las de su forma, y el máximo de 3 estrellas quedó repetido en varios sitios (IA-230) | `architecture-reviewer` antes del PR | El codec compara las celdas de cada pieza con su forma, con una prueba; `LevelSummary.maxStars` es el único valor de la pantalla |
+| La carpeta de niveles de Hexa Fit no estaba declarada en `pubspec.yaml`: la selección no tenía niveles (IA-230) | Las pruebas de la pantalla fallaron | Se declaró `assets/levels/hexa-fit/` |
+| La IA encadenó un `git commit` después de las pruebas sin que un fallo lo detuviera, y confirmó en local un merge con marcas de conflicto (IA-230) | La salida del análisis y de las pruebas del mismo comando | Conflicto resuelto y commit reescrito antes de subir; después, cada rama de la pila se verificó por separado |
+| La IA daba por anotadas las subtareas en el Issue #38, y no estaban (IA-230) | Al leer el Issue después de abrir los PR | Se agregaron en un comentario con el enlace de cada PR |
 
 ### 4.3 Reflexión del equipo
 

@@ -1,0 +1,102 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_variants/hexa_variants.dart';
+
+import '../adapters/codecs/cell_json.dart';
+import '../adapters/codecs/fit_state_codec.dart';
+import '../adapters/mappers/fit_level_mapper.dart';
+import '../frameworks/audio/event_sounds.dart';
+import '../frameworks/ui/hexa_fit/fit_event_sounds.dart';
+import '../frameworks/ui/hexa_fit/fit_game_screen.dart';
+import 'fit_level_validator.dart';
+import 'game_wiring.dart';
+import 'level_catalog_start_game.dart';
+import 'registries.dart';
+import 'topology_entry.dart';
+import 'variant_module.dart';
+
+/// Hexa Fit in the app: its levels, its factory, its use cases and its
+/// screen (ARQ-02 §3.1). It has no configuration file: each level gives its
+/// figure, its pieces and its thresholds (RN-HF-11).
+///
+/// Like Hexa Sort, each game builds the factory from the levels the
+/// repository has when it starts (D-188), and a won level is kept as
+/// completed with its attempt (RN-COM-73), compared by the best attempt of
+/// Hexa Fit (RN-HF-71), the same rule the download of the progress
+/// consolidates with (D-213). The stars and the time of an attempt come with
+/// HF-06.
+final class HexaFitModule implements LevelVariantModule {
+  /// The module over the levels of [_levels], whose games are wired by
+  /// [_wiring], with the cell shapes of [_topologies], with which its
+  /// downloaded levels are checked.
+  const HexaFitModule(this._levels, this._wiring, this._topologies);
+
+  /// The `gameId` of Hexa Fit in the contract.
+  static const id = 'hexa-fit';
+
+  /// The time of an attempt without one: longer than any game.
+  static const _noTime = 1 << 52;
+
+  /// The best attempt of a level (RN-HF-71) over the attempts the app keeps.
+  /// Every attempt of Hexa Fit has its stars and its time (RN-HF-62); the
+  /// fields are optional only for variants without them, and one that lacks
+  /// them compares as the worst, never as the best.
+  static final _bestAttempt = fitBestAttempt<LevelAttempt>(
+    stars: (attempt) => attempt.stars ?? 0,
+    timeMs: (attempt) => attempt.timeMs ?? _noTime,
+    moves: (attempt) => attempt.moves,
+  );
+
+  final ILevelRepository _levels;
+  final GameWiring _wiring;
+  final TopologyRegistry _topologies;
+
+  @override
+  IProgressModel<LevelAttempt> get bestAttempt => _bestAttempt;
+
+  @override
+  ILevelValidator get levelValidator => FitLevelValidator(_topologies);
+
+  @override
+  String get gameId => id;
+
+  @override
+  EventSounds get sounds => const FitEventSounds();
+
+  @override
+  Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
+    final key = GameKey(gameId, entry.topology.id);
+    return BlocProvider(
+      create: (_) => _wiring.cubitFor<C, PieceId, FitMove<C>, FitState<C>>(
+        (savedGames, owner) => LevelCatalogStartGame(
+          _levels,
+          savedGames,
+          owner,
+          (levels) => HexaFitFactory<C>({
+            for (final level in levels)
+              level.id: const FitLevelMapper().fromDefinition(
+                level,
+                entry.topology,
+                entry.coordOf,
+              ),
+          }),
+        ),
+        key,
+        options,
+        codec: FitStateCodec<C>(
+          CellJson(entry.topology, entry.coordOf, entry.cellOf),
+        ),
+        keepsRecord: false,
+        levelResultOf: (won) => LevelCompletedResult(
+          key,
+          levelId: won.levelId,
+          moves: won.moves,
+          model: _bestAttempt,
+        ),
+      )..start(),
+      child: FitGameScreen<C>(layout: entry.layout, sounds: sounds),
+    );
+  }
+}

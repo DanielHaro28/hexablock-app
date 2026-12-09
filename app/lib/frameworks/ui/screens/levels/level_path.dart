@@ -9,12 +9,15 @@ import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
 import '../../components/hexa_abi.dart';
 import '../../components/hexa_level_bubble.dart';
+import '../../components/hexa_star_row.dart';
 import 'level_select_keys.dart';
 
 /// The levels in a path that goes up from the first one, joined by dots
 /// (`niveles-sort`): each one is in the center, at the right, in the center
 /// or at the left, in turn. Abi celebrates above the last one if every level
-/// is completed (`niveles-completo`).
+/// is completed (`niveles-completo`). A completed level of a game with stars
+/// shows them under its bubble (RN-HF-72, component LevelBubble): the best
+/// attempt keeps how many, so the first ones are filled.
 ///
 /// It scrolls, and opens with the [selected] level in view.
 class LevelPath extends StatelessWidget {
@@ -41,6 +44,9 @@ class LevelPath extends StatelessWidget {
 
   /// The column of each level in turn: center, right, center, left.
   static const _columns = [0, 1, 0, -1];
+
+  /// The room the stars take under a bubble.
+  static const double _starsRoom = HexaSpacing.s8 + HexaStarRow.levelSize;
 
   /// The center of the level at [index], from the bottom center of the path.
   static Offset _centerOf(int index) => Offset(
@@ -77,16 +83,19 @@ class LevelPath extends StatelessWidget {
 
   Widget _path(BuildContext context) {
     final texts = AppLocalizations.of(context);
+    // The lowest level needs room under it for its stars.
+    final below = levels.any((level) => level.stars != null) ? _starsRoom : 0.0;
     final size = Size(
       HexaLevelBubble.size.width + 2 * AppSizes.levelStep.width,
       HexaLevelBubble.size.height +
-          (levels.length - 1) * AppSizes.levelStep.height,
+          (levels.length - 1) * AppSizes.levelStep.height +
+          below,
     );
     final centers = [
       for (var index = 0; index < levels.length; index++)
         Offset(
           size.width / 2 + _centerOf(index).dx,
-          size.height - _centerOf(index).dy,
+          size.height - below - _centerOf(index).dy,
         ),
     ];
     return SizedBox.fromSize(
@@ -107,6 +116,32 @@ class LevelPath extends StatelessWidget {
                 ),
                 child: _bubble(texts, level),
               ),
+            for (final (index, level) in levels.indexed)
+              if (level.stars case final stars?)
+                Positioned(
+                  left: centers[index].dx - HexaLevelBubble.size.width / 2,
+                  width: HexaLevelBubble.size.width,
+                  top:
+                      centers[index].dy +
+                      HexaLevelBubble.size.height / 2 +
+                      HexaSpacing.s8,
+                  // The bubble above says them.
+                  child: ExcludeSemantics(
+                    child: HexaStarRow(
+                      key: LevelSelectKeys.stars(level.level.id),
+                      earned: [
+                        for (var star = 0; star < LevelSummary.maxStars; star++)
+                          star < stars,
+                      ],
+                      label: texts.levelStarsLabel(
+                        stars,
+                        LevelSummary.maxStars,
+                      ),
+                      size: HexaStarRow.levelSize,
+                      gap: HexaSpacing.s4,
+                    ),
+                  ),
+                ),
           ],
         ),
       ),
@@ -126,7 +161,14 @@ class LevelPath extends StatelessWidget {
       ),
       LevelStatus.completed => (
         HexaLevelBubbleState.done,
-        texts.levelCompleted(number),
+        switch (level.stars) {
+          null => texts.levelCompleted(number),
+          final stars => texts.levelCompletedWithStars(
+            number,
+            stars,
+            LevelSummary.maxStars,
+          ),
+        },
       ),
     };
     return HexaLevelBubble(

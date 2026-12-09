@@ -13,7 +13,8 @@ import '../progress.dart';
 ///
 /// It joins the bundled and the downloaded levels (RN-COM-72) and marks as
 /// completed the ones the active profile completed, by id, whatever their
-/// version (RN-COM-74). The first level by order is always available, and
+/// version (RN-COM-74), with the stars of their best attempt if it has them
+/// (RN-HF-72). The first level by order is always available, and
 /// so is the one after a completed level; the rest are locked, each with
 /// the level before it as the one that opens it (RN-COM-73).
 /// A completed level is never locked again, since progress is never
@@ -39,18 +40,19 @@ final class LoadLevelsUseCase
     );
     final profile = await _profiles.active();
     final completed = switch (await _progress.load(profile.id, command)) {
-      LevelsProgress(:final levels) => levels.keys.toSet(),
-      HighScoreProgress() || null => const <String>{},
+      LevelsProgress(:final levels) => levels,
+      HighScoreProgress() || null => const <String, LevelAttempt>{},
     };
     return Right(
       List.unmodifiable([
         for (final (index, level) in levels.indexed)
-          switch (level.id) {
-            final id when completed.contains(id) => LevelSummary(
+          switch (completed[level.id]) {
+            final best? => LevelSummary(
               level,
               LevelStatus.completed,
+              stars: best.stars,
             ),
-            _ when index == 0 || completed.contains(levels[index - 1].id) =>
+            _ when index == 0 || completed.containsKey(levels[index - 1].id) =>
               LevelSummary(level, LevelStatus.available),
             _ => LevelSummary(
               level,

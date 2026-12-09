@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
-import 'package:hexablock_app/adapters/presentation/account/register_cubit.dart';
-import 'package:hexablock_app/adapters/presentation/account/register_state.dart';
+import 'package:hexablock_app/adapters/presentation/account/account_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/account/account_state.dart';
 
 /// The presenter of the screen that creates an account as a test sees it
 /// (D-176, ESTRATEGIA-PRUEBAS §5.1).
@@ -14,50 +14,50 @@ import 'package:hexablock_app/adapters/presentation/account/register_state.dart'
 /// keeps. This class builds the presenter over the real `RegisterUseCase`,
 /// its doubles (D-56) and the exception aspect, as the composition root
 /// does, so a constructor that changes is fixed here and in no test.
-final class RegisterCubitTestApi {
+final class AccountCubitTestApi {
   final _auth = FakeAuthGateway();
   final _sessions = InMemorySessionStore();
   final _profiles = FakeProfileRepository();
   final _network = FakeConnectivity();
 
-  RegisterCubit? _cubit;
+  AccountCubit? _cubit;
 
   /// The API creates the account the player asks for, as
   /// [AccountMother.signedIn].
-  RegisterCubitTestApi givenTheApiCreatesTheAccount() {
+  AccountCubitTestApi givenTheApiCreatesTheAccount() {
     _auth.answer = AccountMother.signedIn();
     return this;
   }
 
   /// The API answers 409 with [code]: `email-taken` or
   /// `display-name-taken` (RN-COM-109).
-  RegisterCubitTestApi givenTheApiAnswersTaken(String code) {
+  AccountCubitTestApi givenTheApiAnswersTaken(String code) {
     _auth.failure = ConflictException(code);
     return this;
   }
 
   /// The API answers 400 with the code of each field in [fields], by its
   /// JSON pointer (`/password`: `too-common`, SEC-API-02).
-  RegisterCubitTestApi givenTheApiRefuses(Map<String, String> fields) {
+  AccountCubitTestApi givenTheApiRefuses(Map<String, String> fields) {
     _auth.failure = ValidationException(fields);
     return this;
   }
 
   /// The device has no network when the screen opens.
-  RegisterCubitTestApi givenThereIsNoConnection() {
+  AccountCubitTestApi givenThereIsNoConnection() {
     _network.goOffline();
     return this;
   }
 
   /// The device says it has a network, but the request does not get
   /// through.
-  RegisterCubitTestApi givenTheRequestDoesNotGetThrough() {
+  AccountCubitTestApi givenTheRequestDoesNotGetThrough() {
     _auth.failure = const NetworkException();
     return this;
   }
 
   /// The API answers 429: too many attempts (D-183).
-  RegisterCubitTestApi givenTheApiAsksToWait() {
+  AccountCubitTestApi givenTheApiAsksToWait() {
     _auth.failure = const NetworkException(retryAfter: Duration(seconds: 30));
     return this;
   }
@@ -141,10 +141,10 @@ final class RegisterCubitTestApi {
   /// The screen lets the player send the form, or not.
   void thenThePlayerCanSend({required bool can}) => expect(_state.canSend, can);
 
-  RegisterState get _state => _cubit!.state;
+  AccountState get _state => _cubit!.state;
 
-  Future<RegisterCubit> _open() async {
-    final cubit = _cubit = RegisterCubit(
+  Future<AccountCubit> _open() async {
+    final cubit = _cubit = AccountCubit(
       register: ExceptionAspect(
         RegisterUseCase(
           _auth,

@@ -2,8 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../adapters/presentation/account/register_cubit.dart';
-import '../../../../adapters/presentation/account/register_state.dart';
+import '../../../../adapters/presentation/account/account_cubit.dart';
+import '../../../../adapters/presentation/account/account_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
@@ -23,7 +23,7 @@ import 'account_keys.dart';
 /// `cuenta-contrasena-corta`, `cuenta-sin-conexion`): «Guarda tu panal en
 /// la nube».
 ///
-/// It creates an account (API-01) through the [RegisterCubit] above it.
+/// It creates an account (API-01) through the [AccountCubit] above it.
 /// Each code the use case or the API gives a field is shown next to that
 /// field, in the player's language (RN-COM-109); the rest of the failures,
 /// once above the button. Without a network the button is disabled and a
@@ -55,7 +55,7 @@ class _AccountScreenState extends State<AccountScreen> {
     super.dispose();
   }
 
-  void _send() => context.read<RegisterCubit>().send(
+  void _send() => context.read<AccountCubit>().send(
     displayName: _displayName.text,
     email: _email.text,
     password: _password.text,
@@ -65,7 +65,7 @@ class _AccountScreenState extends State<AccountScreen> {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final colors = HexaColors.of(context);
-    return BlocConsumer<RegisterCubit, RegisterState>(
+    return BlocConsumer<AccountCubit, AccountState>(
       listenWhen: (before, now) =>
           before.account == null && now.account != null,
       listener: (_, _) => widget.onClose(),
@@ -186,14 +186,14 @@ class _AccountScreenState extends State<AccountScreen> {
   static Widget? _notice(
     AppLocalizations texts,
     HexaColors colors,
-    RegisterState state,
+    AccountState state,
   ) {
     final (text, icon, color) = switch (state) {
-      RegisterState(online: false) ||
-      RegisterState(
+      AccountState(online: false) ||
+      AccountState(
         failure: NetworkFailure(tooManyRequests: false),
       ) => (texts.accountOffline, HexaIconName.offline, colors.mint),
-      RegisterState(:final failure?) => (
+      AccountState(:final failure?) => (
         failureText(texts, failure),
         HexaIconName.alert,
         colors.peach,

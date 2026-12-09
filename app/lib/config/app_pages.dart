@@ -3,7 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../adapters/presentation/account/register_cubit.dart';
+import '../adapters/presentation/account/account_cubit.dart';
 import '../adapters/presentation/home/home_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
@@ -86,7 +86,7 @@ Widget pageFor(GetIt getIt, AppRoute route) {
     // The use case is already wrapped by its aspects, with the retries of
     // a request that is not safe to repeat (D-184).
     AccountRoute() => BlocProvider(
-      create: (_) => RegisterCubit(
+      create: (_) => AccountCubit(
         register: getIt<ICommandService<NewAccount, Profile>>(),
         connectivity: getIt<IConnectivity>(),
       )..load(),

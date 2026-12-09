@@ -13,11 +13,11 @@ enum AccountField {
 }
 
 /// What the screen that creates an account shows (API-01).
-final class RegisterState {
+final class AccountState {
   /// The form, [online] or not, while [sending] or not, with the code of
   /// each field the API or the use case refused in [fieldErrors], a
   /// [failure] that belongs to no field, and the [account] once created.
-  const RegisterState({
+  const AccountState({
     this.online = true,
     this.sending = false,
     this.fieldErrors = const {},
@@ -47,7 +47,7 @@ final class RegisterState {
   bool get canSend => online && !sending && account == null;
 
   /// This state with the values given.
-  RegisterState copyWith({bool? online}) => RegisterState(
+  AccountState copyWith({bool? online}) => AccountState(
     online: online ?? this.online,
     sending: sending,
     fieldErrors: fieldErrors,
@@ -57,7 +57,7 @@ final class RegisterState {
 
   @override
   bool operator ==(Object other) =>
-      other is RegisterState &&
+      other is AccountState &&
       other.online == online &&
       other.sending == sending &&
       other.fieldErrors.length == fieldErrors.length &&

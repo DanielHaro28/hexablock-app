@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 
-import 'register_state.dart';
+import 'account_state.dart';
 
 /// The presenter of the screen that creates an account (API-01, ARQ-03 §4).
 ///
@@ -14,11 +14,11 @@ import 'register_state.dart';
 /// such as no connection or too many attempts (D-183), is shown once for
 /// the whole form. Without a network the form cannot be sent and the
 /// player goes on as a guest.
-final class RegisterCubit extends Cubit<RegisterState> {
+final class AccountCubit extends Cubit<AccountState> {
   /// A presenter over [register], already wrapped by its aspects, that
   /// follows the network of the device through [connectivity].
-  RegisterCubit({required this._register, required this._connectivity})
-    : super(const RegisterState());
+  AccountCubit({required this._register, required this._connectivity})
+    : super(const AccountState());
 
   /// The field of each JSON pointer of the contract (`RegisterRequest`).
   static const _fields = {
@@ -55,27 +55,27 @@ final class RegisterCubit extends Cubit<RegisterState> {
     required String password,
   }) async {
     if (!state.canSend) return;
-    emit(RegisterState(online: state.online, sending: true));
+    emit(AccountState(online: state.online, sending: true));
     final result = await _register.execute(
       NewAccount(email: email, password: password, displayName: displayName),
     );
     if (!isClosed) emit(_after(result));
   }
 
-  RegisterState _after(Either<AppFailure, Profile> result) => switch (result) {
-    Right(:final value) => RegisterState(online: state.online, account: value),
+  AccountState _after(Either<AppFailure, Profile> result) => switch (result) {
+    Right(:final value) => AccountState(online: state.online, account: value),
     Left(value: ConflictFailure(:final code)) when _taken.containsKey(code) =>
-      RegisterState(online: state.online, fieldErrors: {_taken[code]!: code}),
+      AccountState(online: state.online, fieldErrors: {_taken[code]!: code}),
     Left(value: ValidationFailure(:final fields))
         when fields.keys.any(_fields.containsKey) =>
-      RegisterState(
+      AccountState(
         online: state.online,
         fieldErrors: {
           for (final MapEntry(:key, :value) in fields.entries)
             if (_fields[key] case final field?) field: value,
         },
       ),
-    Left(:final value) => RegisterState(online: state.online, failure: value),
+    Left(:final value) => AccountState(online: state.online, failure: value),
   };
 
   @override

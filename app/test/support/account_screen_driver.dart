@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
-import 'package:hexablock_app/adapters/presentation/account/register_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/account/account_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
@@ -105,7 +105,7 @@ final class AccountScreenDriver {
         name: 'UpdateSettings',
       ),
     );
-    final cubit = RegisterCubit(
+    final cubit = AccountCubit(
       register: ExceptionAspect(
         RegisterUseCase(
           _auth,

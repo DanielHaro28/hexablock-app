@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
-import 'package:hexablock_app/adapters/presentation/account/register_state.dart';
+import 'package:hexablock_app/adapters/presentation/account/account_state.dart';
 
-import '../../support/register_cubit_test_api.dart';
+import '../../support/account_cubit_test_api.dart';
 
 void main() {
   group('RF-70', () {
     test('should_activate_the_account_when_the_data_is_valid', () async {
       // Arrange
-      final account = RegisterCubitTestApi()..givenTheApiCreatesTheAccount();
+      final account = AccountCubitTestApi()..givenTheApiCreatesTheAccount();
 
       // Act
       await account.whenThePlayerSends();
@@ -23,7 +23,7 @@ void main() {
 
     test('should_clear_the_last_errors_when_the_player_sends_again', () async {
       // Arrange
-      final account = RegisterCubitTestApi();
+      final account = AccountCubitTestApi();
 
       // Act
       await account.whenThePlayerSendsAgainAfterARefusal();
@@ -37,7 +37,7 @@ void main() {
   group('SEC-MOB-01', () {
     test('should_keep_the_session_when_the_account_is_created', () async {
       // Arrange
-      final account = RegisterCubitTestApi()..givenTheApiCreatesTheAccount();
+      final account = AccountCubitTestApi()..givenTheApiCreatesTheAccount();
 
       // Act
       await account.whenThePlayerSends();
@@ -50,7 +50,7 @@ void main() {
   group('SEC-API-02', () {
     test('should_say_too_short_without_sending_when_the_password_has_14_characters', () async {
       // Arrange
-      final account = RegisterCubitTestApi()..givenTheApiCreatesTheAccount();
+      final account = AccountCubitTestApi()..givenTheApiCreatesTheAccount();
 
       // Act
       await account.whenThePlayerSends(password: AccountMother.passwordOf(14));
@@ -66,7 +66,7 @@ void main() {
       'should_say_too_common_next_to_the_password_when_the_api_refuses_it',
       () async {
         // Arrange
-        final account = RegisterCubitTestApi()
+        final account = AccountCubitTestApi()
           ..givenTheApiRefuses(const {'/password': 'too-common'});
 
         // Act
@@ -86,7 +86,7 @@ void main() {
       'should_say_the_name_is_taken_next_to_the_name_when_the_api_answers_409',
       () async {
         // Arrange
-        final account = RegisterCubitTestApi()
+        final account = AccountCubitTestApi()
           ..givenTheApiAnswersTaken('display-name-taken');
 
         // Act
@@ -103,7 +103,7 @@ void main() {
 
     test('should_say_the_email_is_taken_next_to_the_email_when_the_api_answers_409', () async {
       // Arrange
-      final account = RegisterCubitTestApi()
+      final account = AccountCubitTestApi()
         ..givenTheApiAnswersTaken('email-taken');
 
       // Act
@@ -119,7 +119,7 @@ void main() {
       'should_show_each_invalid_field_next_to_it_when_the_api_answers_400',
       () async {
         // Arrange
-        final account = RegisterCubitTestApi()
+        final account = AccountCubitTestApi()
           ..givenTheApiRefuses(const {
             '/displayName': 'invalid-format',
             '/email': 'invalid-format',
@@ -142,7 +142,7 @@ void main() {
       'should_show_a_general_failure_when_the_api_refuses_no_known_field',
       () async {
         // Arrange
-        final account = RegisterCubitTestApi()
+        final account = AccountCubitTestApi()
           ..givenTheApiRefuses(const {'': 'invalid-request'});
 
         // Act
@@ -161,7 +161,7 @@ void main() {
       'should_not_let_the_player_send_when_there_is_no_connection',
       () async {
         // Arrange
-        final account = RegisterCubitTestApi()..givenThereIsNoConnection();
+        final account = AccountCubitTestApi()..givenThereIsNoConnection();
 
         // Act
         await account.whenTheScreenOpens();
@@ -176,7 +176,7 @@ void main() {
       'should_ignore_the_form_when_the_player_sends_it_without_connection',
       () async {
         // Arrange
-        final account = RegisterCubitTestApi()
+        final account = AccountCubitTestApi()
           ..givenThereIsNoConnection()
           ..givenTheApiCreatesTheAccount();
 
@@ -191,7 +191,7 @@ void main() {
 
     test('should_let_the_player_send_when_the_connection_comes_back', () async {
       // Arrange
-      final account = RegisterCubitTestApi()..givenThereIsNoConnection();
+      final account = AccountCubitTestApi()..givenThereIsNoConnection();
 
       // Act
       await account.whenTheConnectionComesBack();
@@ -202,8 +202,7 @@ void main() {
 
     test('should_say_there_is_no_connection_and_keep_the_guest_when_the_request_fails', () async {
       // Arrange
-      final account = RegisterCubitTestApi()
-        ..givenTheRequestDoesNotGetThrough();
+      final account = AccountCubitTestApi()..givenTheRequestDoesNotGetThrough();
 
       // Act
       await account.whenThePlayerSends();
@@ -219,7 +218,7 @@ void main() {
   group('D-183', () {
     test('should_say_too_many_attempts_when_the_api_answers_429', () async {
       // Arrange
-      final account = RegisterCubitTestApi()..givenTheApiAsksToWait();
+      final account = AccountCubitTestApi()..givenTheApiAsksToWait();
 
       // Act
       await account.whenThePlayerSends();

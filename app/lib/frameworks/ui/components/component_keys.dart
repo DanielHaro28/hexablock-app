@@ -60,4 +60,16 @@ abstract final class ComponentKeys {
   /// The star at [index] of a star row, first to last.
   static ValueKey<String> star(int index) =>
       ValueKey<String>('hexa-star-$index');
+
+  /// The input of a text field.
+  static const fieldInput = ValueKey<String>('hexa-field-input');
+
+  /// The hint under a text field, shown while it has no error.
+  static const fieldHint = ValueKey<String>('hexa-field-hint');
+
+  /// The error under a text field.
+  static const fieldError = ValueKey<String>('hexa-field-error');
+
+  /// The button that shows or hides a password.
+  static const fieldReveal = ValueKey<String>('hexa-field-reveal');
 }

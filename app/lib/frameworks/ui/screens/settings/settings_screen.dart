@@ -42,7 +42,7 @@ class SettingsScreen extends StatelessWidget {
   /// The version of the app, as the footer shows it.
   final String version;
 
-  /// Opens the sign in; `null` until NAV-06 brings the account.
+  /// Opens the account screen (API-01); `null` disables the button.
   final VoidCallback? onSignIn;
 
   @override
@@ -348,20 +348,18 @@ class _SwitchRow extends StatelessWidget {
   }
 }
 
-/// The «Iniciar sesión» button: a pill in `peach`, without an action until
-/// NAV-06.
+/// The «Iniciar sesión» button: a pill in `peach`, disabled while [onTap]
+/// is `null`.
 class _SignInButton extends StatelessWidget {
   const _SignInButton({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback? onTap;
 
-  static void _noAction() {}
-
   @override
   Widget build(BuildContext context) => HexaTappable(
     key: SettingsKeys.signIn,
-    onTap: onTap ?? _noAction,
+    onTap: onTap,
     borderRadius: BorderRadius.circular(HexaRadii.of(context).pill),
     color: HexaColors.of(context).peach,
     child: ConstrainedBox(

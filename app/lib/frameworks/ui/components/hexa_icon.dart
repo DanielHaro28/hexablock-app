@@ -32,15 +32,22 @@ enum HexaIconName {
   help,
   more,
   alert,
-  starFilled;
+  starFilled,
+  close,
+  eye,
+  eyeOff,
+  offline;
 
   /// The SVG of this icon, copied from the design system; `soundOff` and
   /// `musicOff`, from the prototype, since the system does not have them
-  /// (DIS-27).
+  /// (DIS-27); `close`, `eye`, `eyeOff` and `offline`, drawn in the same
+  /// style for the account screens, which show them (API-01).
   String get asset => switch (this) {
     starFilled => 'assets/icons/star-filled.svg',
     soundOff => 'assets/icons/sound-off.svg',
     musicOff => 'assets/icons/music-off.svg',
+    eyeOff => 'assets/icons/eye-off.svg',
+    offline => 'assets/icons/cloud-off.svg',
     _ => 'assets/icons/$name.svg',
   };
 }

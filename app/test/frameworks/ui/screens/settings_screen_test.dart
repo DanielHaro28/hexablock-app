@@ -401,4 +401,37 @@ void main() {
       settings.thenTheSoundSwitchesAre(effectsOn: true, musicOn: true);
     });
   });
+
+  group('RF-71', () {
+    testWidgets(
+      'should_show_the_display_name_and_not_offer_to_sign_in_when_an_account_signed_in',
+      (tester) async {
+        // Arrange
+        final settings = SettingsScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheAccountSignedIn('Ana');
+
+        // Act
+        await settings.whenTheAppOpens();
+
+        // Assert
+        settings.thenTheAccountSays('Sesión iniciada como Ana');
+      },
+    );
+
+    testWidgets('should_say_it_in_english_when_the_device_speaks_english', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en')
+        ..givenTheAccountSignedIn('Ana');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheAccountSays('Signed in as Ana');
+    });
+  });
 }

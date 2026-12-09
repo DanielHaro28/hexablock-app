@@ -5,26 +5,32 @@ import '../../../support/account_screen_driver.dart';
 
 void main() {
   group('RF-70', () {
-    testWidgets('should_ask_for_name_email_and_password_when_it_opens', (
-      tester,
-    ) async {
-      // Arrange
-      final screen = AccountScreenDriver(tester)
-        ..givenTheDeviceLanguageIs('es');
+    testWidgets(
+      'should_ask_for_name_email_and_password_when_the_player_opens_the_create_tab',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es');
 
-      // Act
-      await screen.whenTheScreenOpens();
+        // Act
+        await screen.whenThePlayerOpensTheCreateTab();
 
-      // Assert
-      screen
-        ..thenTheFieldsAre(['Nombre de jugador', 'Correo', 'Contraseña'])
-        ..thenTheHintOf(
-          AccountScreenField.password,
-          'Mínimo 15 caracteres; puede ser una frase',
-        )
-        ..thenTheButtonIsEnabled(enabled: true)
-        ..thenOnlyTheCreateTabIsActive();
-    });
+        // Assert
+        screen
+          ..thenTheFieldsAre({
+            AccountScreenField.displayName: 'Nombre de jugador',
+            AccountScreenField.email: 'Correo',
+            AccountScreenField.password: 'Contraseña',
+          })
+          ..thenTheHintOf(
+            AccountScreenField.password,
+            'Mínimo 15 caracteres; puede ser una frase',
+          )
+          ..thenTheButtonSays('Crear cuenta')
+          ..thenTheButtonIsEnabled(enabled: true)
+          ..thenTheSelectedTabIs(signIn: false);
+      },
+    );
 
     testWidgets('should_close_when_the_account_is_created', (tester) async {
       // Arrange
@@ -229,5 +235,110 @@ void main() {
         )
         ..thenNoFieldShowsAnError();
     });
+  });
+
+  group('RF-71', () {
+    testWidgets('should_ask_for_email_and_password_when_it_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = AccountScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await screen.whenTheScreenOpens();
+
+      // Assert
+      screen
+        ..thenTheFieldsAre({
+          AccountScreenField.email: 'Correo',
+          AccountScreenField.password: 'Contraseña',
+        })
+        ..thenThereIsNoHintUnder(AccountScreenField.password)
+        ..thenTheButtonSays('Entrar')
+        ..thenTheButtonIsEnabled(enabled: true)
+        ..thenTheSelectedTabIs(signIn: true);
+    });
+
+    testWidgets('should_close_and_tell_the_name_when_the_account_signs_in', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = AccountScreenDriver(tester)
+        ..givenTheApiSignsTheAccountIn();
+
+      // Act
+      await screen.whenThePlayerSignsIn();
+
+      // Assert
+      screen
+        ..thenTheScreenToldTheAccountSignedIn(AccountMother.displayName)
+        ..thenTheScreenClosed();
+    });
+  });
+
+  group('D-210', () {
+    testWidgets(
+      'should_say_the_email_or_the_password_do_not_match_when_the_api_refuses_them',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheApiRefusesTheCredentials();
+
+        // Act
+        await screen.whenThePlayerSignsIn();
+
+        // Assert
+        screen
+          ..thenTheErrorOf(
+            AccountScreenField.password,
+            'El correo o la contraseña no coinciden.',
+          )
+          ..thenTheScreenIsOpen();
+        await screen.thenThePlayerIsStillTheGuest();
+      },
+    );
+
+    testWidgets('should_say_it_in_english_when_the_device_speaks_english', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = AccountScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en')
+        ..givenTheApiRefusesTheCredentials();
+
+      // Act
+      await screen.whenThePlayerSignsIn();
+
+      // Assert
+      screen.thenTheErrorOf(
+        AccountScreenField.password,
+        'The email or the password does not match.',
+      );
+    });
+  });
+
+  group('D-237', () {
+    testWidgets(
+      'should_say_to_sign_out_first_when_another_account_is_signed_in',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheApiSignsTheAccountIn()
+          ..givenAnotherAccountIsSignedIn();
+
+        // Act
+        await screen.whenThePlayerSignsIn();
+
+        // Assert
+        screen
+          ..thenTheNoticeSays(
+            'Ya hay una cuenta con la sesión iniciada. Cierra sesión primero.',
+          )
+          ..thenTheScreenIsOpen();
+      },
+    );
   });
 }

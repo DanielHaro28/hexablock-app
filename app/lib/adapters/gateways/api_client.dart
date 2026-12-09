@@ -23,6 +23,12 @@
 /// - 409: a `ConflictException` with the `code` of the Problem Details;
 /// - 400: a `ValidationException` with the `code` of each field.
 ///
+/// The session token goes only with the requests that ask for it with
+/// `authenticated`: the operations that carry `bearerAuth` in the contract
+/// (`/v1/me/*` and the ranking, for its `me`). A public one, such as
+/// `/v1/auth/login` or `/v1/levels`, never takes it off the device
+/// (SEC-MOB-01, #283).
+///
 /// The gateway still checks that the JSON follows the contract of its own
 /// answer, and throws a `NetworkException` if it does not (D-204).
 abstract interface class ApiClient {
@@ -30,20 +36,33 @@ abstract interface class ApiClient {
   ///
   /// [path] is a path of the contract, such as `/v1/levels`: it starts with
   /// a single `/` and has no scheme, host, query nor fragment, or this
-  /// throws an [ArgumentError] (a programming error).
-  Future<Object?> getJson(String path, {Map<String, String> query});
+  /// throws an [ArgumentError] (a programming error). With [authenticated]
+  /// it carries the session token, if there is a session.
+  Future<Object?> getJson(
+    String path, {
+    Map<String, String> query,
+    bool authenticated,
+  });
 
   /// The JSON body of a successful `POST` of [body], as JSON, to [path]
   /// (API-01, API-02).
   ///
-  /// [path] follows the same rule as in [getJson].
-  Future<Object?> postJson(String path, Map<String, Object?> body);
+  /// [path] and [authenticated] follow the same rules as in [getJson].
+  Future<Object?> postJson(
+    String path,
+    Map<String, Object?> body, {
+    bool authenticated,
+  });
 
   /// The JSON body of a successful `PUT` of [body], as JSON, to [path]
   /// (API-03).
   ///
-  /// [path] follows the same rule as in [getJson].
-  Future<Object?> putJson(String path, Map<String, Object?> body);
+  /// [path] and [authenticated] follow the same rules as in [getJson].
+  Future<Object?> putJson(
+    String path,
+    Map<String, Object?> body, {
+    bool authenticated,
+  });
 
   /// Closes the connections the client keeps open, when the app's
   /// dependencies are disposed. A gateway never calls it.

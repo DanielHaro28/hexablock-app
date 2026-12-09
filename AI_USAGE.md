@@ -2286,6 +2286,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 revisó las pruebas de IA-222 e IA-223 y las 3 nuevas de este PR, que escribió la IA (D-59) |
 | Lecciones | La Testing API del decorador nuevo de #272 construía `SignedInAccount` sin argumentos y dejó de compilar con el de #273, que necesita quién lea la cuenta; se le pasó un *stub* que responde «nadie». En IA-223 se corrigió «Rebase» por «Merge», que es lo que se subió |
 
+### IA-226 · El token solo va a las operaciones que lo piden (#283) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | «sigue con #283» (segundo de los siete Issues del 09-12, un PR por Issue) |
+| Resultado | `ApiClient` recibe `authenticated` (por defecto `false`) en `getJson`, `postJson` y `putJson`, y `DioApiClient` solo lee la sesión y manda `Authorization` cuando es `true`. Lo pasan los gateways cuyas operaciones llevan `bearerAuth` en el contrato: el progreso (`/v1/me/*`) y el ranking, donde el token es opcional y trae `me`. El inicio de sesión, el registro y los niveles quedan públicos, así el token vencido de una cuenta que vuelve a iniciar sesión no sale del teléfono. Se eligió que cada gateway lo declare, y no una lista de rutas en `DioApiClient`, para que el contrato no se repita en la capa 4 y una operación nueva sin la marca no envíe el token. **Pruebas:** del cliente (operación pública con sesión, inicio de sesión con sesión, el 401 que olvida la sesión enviada) y de los gateways de cuenta, ranking y niveles, con una sesión guardada en sus Testing API. **Documentos:** ARQ-03 §2 y la trazabilidad de RF-71 y RF-74 |
+| Modificaciones del equipo | ⚠️ completar: revisión de las pruebas nuevas, que escribió la IA (D-59) |
+| Lecciones | El script que aplicaba los cambios corrió dos veces sobre un archivo con LF y dejó un párrafo duplicado en `api_client.dart`, que encontró el revisor de arquitectura. El revisor de seguridad pidió probar también que el gateway de niveles no manda el token. Los dos notaron que un token vencido en el ranking puede dar un 401 que borra la sesión, como ya pasaba antes de este cambio |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

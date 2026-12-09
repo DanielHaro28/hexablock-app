@@ -2286,6 +2286,39 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 revisó las pruebas de IA-222 e IA-223 y las 3 nuevas de este PR, que escribió la IA (D-59) |
 | Lecciones | La Testing API del decorador nuevo de #272 construía `SignedInAccount` sin argumentos y dejó de compilar con el de #273, que necesita quién lea la cuenta; se le pasó un *stub* que responde «nadie». En IA-223 se corrigió «Rebase» por «Merge», que es lo que se subió |
 
+### IA-225 · Claves repetidas en los ARB en el CI (#284) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | «vamos a hacer todos esos Issues» (captura con #284, #283, #282, #281, #275, #263 y #261); este es el primero, un PR por Issue |
+| Resultado | `tool/arb_duplicate_keys.dart`: una función pura que lee el texto del ARB (no `jsonDecode`, que se queda con la última clave sin avisar) y da cada clave de primer nivel repetida con su línea y la de la primera aparición. `check_architecture.dart` la corre sobre cada ARB de `app/` y falla con `archivo:línea`; también falla con un mensaje, y no con una excepción, si un ARB no es JSON válido. Se comprobó con una clave repetida a propósito en `app_en.arb` (se deshizo). Cuatro pruebas en `app/test/tool/`, porque el CI solo corre las pruebas de los paquetes y de la app. ARQ-01 §8 y EXTENSIBILITY dicen que el chequeo también busca claves repetidas |
+| Modificaciones del equipo | @DanielHaro28 eligió el orden de los siete Issues y las decisiones de los demás (un PR por Issue). @DanielHaro28 revisó las 4 pruebas que escribió la IA (D-59) |
+| Lecciones | El revisor de seguridad notó que un ARB mal formado cortaba el chequeo con una excepción, y el de arquitectura pidió probar llaves, corchetes y `\\` dentro de los valores, que es donde un contador de profundidad se equivoca; las dos cosas se agregaron |
+
+### IA-226 · El token solo va a las operaciones que lo piden (#283) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | «sigue con #283» (segundo de los siete Issues del 09-12, un PR por Issue) |
+| Resultado | `ApiClient` recibe `authenticated` (por defecto `false`) en `getJson`, `postJson` y `putJson`, y `DioApiClient` solo lee la sesión y manda `Authorization` cuando es `true`. Lo pasan los gateways cuyas operaciones llevan `bearerAuth` en el contrato: el progreso (`/v1/me/*`) y el ranking, donde el token es opcional y trae `me`. El inicio de sesión, el registro y los niveles quedan públicos, así el token vencido de una cuenta que vuelve a iniciar sesión no sale del teléfono. Se eligió que cada gateway lo declare, y no una lista de rutas en `DioApiClient`, para que el contrato no se repita en la capa 4 y una operación nueva sin la marca no envíe el token. **Pruebas:** del cliente (operación pública con sesión, inicio de sesión con sesión, el 401 que olvida la sesión enviada) y de los gateways de cuenta, ranking y niveles, con una sesión guardada en sus Testing API. **Documentos:** ARQ-03 §2 y la trazabilidad de RF-71 y RF-74 |
+| Modificaciones del equipo | @DanielHaro28 revisó las pruebas nuevas, que escribió la IA (D-59) |
+| Lecciones | El script que aplicaba los cambios corrió dos veces sobre un archivo con LF y dejó un párrafo duplicado en `api_client.dart`, que encontró el revisor de arquitectura. El revisor de seguridad pidió probar también que el gateway de niveles no manda el token. Los dos notaron que un token vencido en el ranking puede dar un 401 que borra la sesión, como ya pasaba antes de este cambio |
+
+### IA-227 · El ranking sin conexión ya no muestra la posición de otra cuenta (#282) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | «sigue con 282» (tercero de los siete Issues del 09-12, un PR por Issue) |
+| Resultado | `ForgetRankingAfterProfileChange` (`config`) envuelve `Register`, `Login` y `Logout` y vacía `MemoryLeaderboardCache` al terminar, salgan bien o mal. `ILeaderboardCache` gana `generation`: `LeaderboardCacheProxy` la lee antes de pedir la página y `write` no guarda la página si la caché se vació mientras tanto (D-246). **Pruebas:** del decorador con la caché y el proxy reales (sin red después del cambio, aunque el cambio falle o la página llegue tarde), de la caché en memoria y del proxy (group D-246). **Documentos:** D-246, ARQ-03 y la trazabilidad de RF-74 |
+| Modificaciones del equipo | @DanielHaro28 eligió la época en la caché (opción A de D-246) y vaciar también cuando el cambio falla. @DanielHaro28 revisó las pruebas nuevas, que escribió la IA (D-59) |
+| Lecciones | El primer arreglo, el que proponía el Issue, solo vaciaba la caché. Los dos revisores, el de arquitectura y el de seguridad, notaron que una petición del ranking en curso al cerrar sesión volvía a guardar la página después del vaciado. Por eso se agregó la época, y se comprobó que la prueba de la carrera falla sin la guarda. Al escribir el *stub* que retiene la respuesta, se perdía la referencia que hacía falta para liberarlo, y la prueba se quedaba colgada |
+
 ### IA-228 · Las partidas guardadas son del perfil activo (#281) — solo app
 
 | Campo | Contenido |

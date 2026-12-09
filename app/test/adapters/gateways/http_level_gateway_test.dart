@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 
 import '../../support/level_gateway_test_api.dart';
 import '../../support/level_json_mother.dart';
@@ -155,6 +156,21 @@ void main() {
 
       // Assert
       levels.thenThePageHas([]);
+    });
+  });
+
+  group('SEC-MOB-01', () {
+    test('should_send_no_token_when_the_player_is_signed_in', () async {
+      // Arrange
+      final levels = LevelGatewayTestApi()
+          .givenThePlayerIsSignedIn(SessionMother.of())
+          .givenTheServerPublishes([]);
+
+      // Act
+      await levels.whenAPageIsFetched('hexa-sort', 'hex');
+
+      // Assert
+      levels.thenTheRequestCarriedNoToken();
     });
   });
 

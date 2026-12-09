@@ -10,6 +10,10 @@ final class FakeLeaderboardGateway implements ILeaderboardGateway {
   /// without a connection (D-39).
   AppException? failure;
 
+  /// What happens while `fetch` runs, before it answers: a test uses it
+  /// to change the profile while a ranking is on its way (H-04, D-246).
+  void Function()? whileFetching;
+
   final List<LeaderboardQuery> _asked = [];
 
   /// The rankings asked for, in order.
@@ -18,6 +22,7 @@ final class FakeLeaderboardGateway implements ILeaderboardGateway {
   @override
   Future<LeaderboardPage> fetch(LeaderboardQuery query) async {
     _asked.add(query);
+    whileFetching?.call();
     if (failure case final failure?) throw failure;
     return answer ?? (throw StateError('Say what the API answers'));
   }

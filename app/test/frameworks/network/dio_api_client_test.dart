@@ -549,7 +549,9 @@ void main() {
           .givenTheServerAnswers(200, {'ok': true});
 
       // Act
-      await api.whenPutting('/v1/me/progress/hexa-lines', {'sections': {}});
+      await api.whenPutting('/v1/me/progress/hexa-lines', {
+        'sections': {},
+      }, authenticated: true);
 
       // Assert
       api.thenTheRequestCarriedTheToken(SessionMother.of().accessToken);
@@ -561,10 +563,10 @@ void main() {
       // Arrange
       final api = ApiClientTestApi()
           .givenTheSession(SessionMother.of())
-          .givenTheServerAnswers(200, {'levels': <Object?>[]});
+          .givenTheServerAnswers(200, {'sections': <Object?>[]});
 
       // Act
-      await api.whenGetting('/v1/levels');
+      await api.whenGetting('/v1/me/progress', authenticated: true);
 
       // Assert
       api.thenTheRequestCarriedTheToken(SessionMother.token);
@@ -573,8 +575,21 @@ void main() {
     test('should_send_no_token_when_nobody_is_signed_in', () async {
       // Arrange
       final api = ApiClientTestApi().givenTheServerAnswers(200, {
-        'levels': <Object?>[],
+        'sections': <Object?>[],
       });
+
+      // Act
+      await api.whenGetting('/v1/me/progress', authenticated: true);
+
+      // Assert
+      api.thenTheRequestCarriedNoToken();
+    });
+
+    test('should_send_no_token_when_the_operation_is_public', () async {
+      // Arrange
+      final api = ApiClientTestApi()
+          .givenTheSession(SessionMother.of())
+          .givenTheServerAnswers(200, {'levels': <Object?>[]});
 
       // Act
       await api.whenGetting('/v1/levels');
@@ -582,6 +597,22 @@ void main() {
       // Assert
       api.thenTheRequestCarriedNoToken();
     });
+
+    test(
+      'should_send_no_token_when_the_player_signs_in_with_a_session',
+      () async {
+        // Arrange: an account whose session expired signs in again (D-237)
+        final api = ApiClientTestApi()
+            .givenTheSession(SessionMother.of())
+            .givenTheServerAnswers(200, {'ok': true});
+
+        // Act
+        await api.whenPosting('/v1/auth/login', {'email': 'a'});
+
+        // Assert
+        api.thenTheRequestCarriedNoToken();
+      },
+    );
   });
 
   group('SEC-MOB-04 (session)', () {
@@ -592,7 +623,7 @@ void main() {
           .givenTheServerAnswers(401, ProblemJsonMother.unauthorized());
 
       // Act
-      await api.whenGetting('/v1/me/progress');
+      await api.whenGetting('/v1/me/progress', authenticated: true);
 
       // Assert
       api

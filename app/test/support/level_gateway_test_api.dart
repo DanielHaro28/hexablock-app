@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/gateways/http_level_gateway.dart';
 import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 
@@ -23,6 +24,7 @@ final class LevelGatewayTestApi {
   static const _baseUrl = 'https://hexablock-api.example';
 
   final _server = FakeServer();
+  final _sessions = InMemorySessionStore();
 
   bool _acted = false;
   LevelPage? _page;
@@ -35,6 +37,12 @@ final class LevelGatewayTestApi {
     List<Object?> levels, {
     String nextCursor = 'c1',
   }) => givenTheServerAnswers({'levels': levels, 'nextCursor': nextCursor});
+
+  /// The device keeps [session], as when the player is signed in.
+  LevelGatewayTestApi givenThePlayerIsSignedIn(Session session) {
+    _sessions.session = session;
+    return this;
+  }
 
   /// The server answers 200 with [page], which may not be a page of the
   /// contract.
@@ -85,7 +93,11 @@ final class LevelGatewayTestApi {
     _before();
     _acted = true;
     addTearDown(_end);
-    final client = DioApiClient(_baseUrl, adapter: _server);
+    final client = DioApiClient(
+      _baseUrl,
+      adapter: _server,
+      sessions: _sessions,
+    );
     addTearDown(client.close);
     try {
       _page = await HttpLevelGateway(client)
@@ -106,6 +118,15 @@ final class LevelGatewayTestApi {
   /// The cursor to send next time is [cursor] (RN-COM-77).
   void thenTheNextCursorIs(String cursor) {
     expect(_thePage.nextCursor, cursor);
+  }
+
+  /// The request carried no session token: the levels are public
+  /// (SEC-MOB-01).
+  void thenTheRequestCarriedNoToken() {
+    expect(
+      _server.lastRequest?.headers,
+      isNot(contains(DioApiClient.authorization)),
+    );
   }
 
   /// The only request went to [pathAndQuery] of the API.

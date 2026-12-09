@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 
 import '../../support/leaderboard_gateway_test_api.dart';
 import '../../support/leaderboard_json_mother.dart';
@@ -256,6 +257,22 @@ void main() {
         );
       },
     );
+  });
+
+  group('SEC-MOB-01', () {
+    test('should_send_the_token_when_the_player_is_signed_in', () async {
+      // Arrange: with the token, the answer brings the position of the
+      // player (RN-COM-106)
+      final api = LeaderboardGatewayTestApi()
+          .givenThePlayerIsSignedIn(SessionMother.of())
+          .givenTheServerAnswers(LeaderboardJsonMother.sortGlobal());
+
+      // Act
+      await api.whenTheRankingIsFetched('hexa-sort', 'hex');
+
+      // Assert
+      api.thenTheRequestCarriedTheTokenOf(SessionMother.of());
+    });
   });
 
   group('SEC-MOB-06', () {

@@ -870,24 +870,24 @@ final class GameCubit<
   /// Not while the game is paused (RN-COM-24), nor while the victory waits
   /// for the player's choice: undo comes back when they keep playing, the
   /// winning move included (RN-HM-83, D-115).
-  bool? get _canUndo => switch ((_undoMove, _session)) {
-    (_?, GameSession(:final undo?, :final engine)) =>
-      engine.phase is! VictoryPhase &&
-          engine.phase is! PausedPhase &&
-          undo.canUndo,
-    _ => null,
-  };
+  bool? get _canUndo => _history((undo) => undo.canUndo, _undoMove);
 
   /// Whether the last undone turn can be redone now, or `null` if the game
   /// cannot undo at all. The same pauses and victories as
   /// [_canUndo] hold it back (RN-COM-63).
-  bool? get _canRedo => switch ((_redoMove, _session)) {
-    (_?, GameSession(:final undo?, :final engine)) =>
-      engine.phase is! VictoryPhase &&
-          engine.phase is! PausedPhase &&
-          undo.canRedo,
-    _ => null,
-  };
+  bool? get _canRedo => _history((undo) => undo.canRedo, _redoMove);
+
+  /// What [ask] says about the history of the game, or `null` if it has no
+  /// [use] case; `false` while the game is paused or at a victory that waits
+  /// for the player's choice (RN-COM-24, RN-COM-63).
+  bool? _history(bool Function(IUndoable undo) ask, Object? use) =>
+      switch ((use, _session)) {
+        (_?, GameSession(:final undo?, :final engine)) =>
+          engine.phase is! VictoryPhase &&
+              engine.phase is! PausedPhase &&
+              ask(undo),
+        _ => null,
+      };
 
   /// How many turns can be undone in a row now: what the badge of the undo
   /// button counts (DIS-16). It is 0 when [_canUndo] is not true.

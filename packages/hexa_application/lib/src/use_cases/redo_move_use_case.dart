@@ -18,8 +18,9 @@ import '../ports/saved_game_repository.dart';
 /// nothing.
 ///
 /// The game is saved once the redo returned, so the snapshot has the
-/// restored state and the history without that turn (D-113, ARQ-03 §3). It
-/// does not wait for the save (D-37).
+/// restored state and the history with that turn back among the ones that
+/// can be undone, and not among the ones that can be redone (D-113,
+/// ARQ-03 §3). It does not wait for the save (D-37).
 final class RedoMoveUseCase<
   C extends Coord,
   TCell extends Object,

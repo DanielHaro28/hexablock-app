@@ -597,6 +597,7 @@ final class GameCubit<
         rejection: reason,
         record: _record,
         canUndo: _canUndo,
+        newRecord: _newRecord,
       ),
       Left(value: final error) => GameReady(
         engine.state,
@@ -604,6 +605,7 @@ final class GameCubit<
         failure: error,
         record: _record,
         canUndo: _canUndo,
+        newRecord: _newRecord,
       ),
     });
     if (ending != null) await _keepRecord(session, ending);

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:hexa_engine/hexa_engine.dart' show Coord, Shape;
 
 import '../../theme/app_motion.dart';
 import 'fit_keys.dart';
@@ -12,7 +13,7 @@ import 'fit_keys.dart';
 /// back, 200 ms ease-out. If the device asks to reduce motion, it does not
 /// spin: it only fades in, 180 ms. The first time it is built it shows the
 /// piece still.
-final class FitTurn extends StatefulWidget {
+final class FitTurn<C extends Coord> extends StatefulWidget {
   /// Animates [child] each time [orientation] changes. [index] is the place
   /// of the piece in the level, for the keys.
   const FitTurn({
@@ -25,8 +26,8 @@ final class FitTurn extends StatefulWidget {
   /// The place of the piece in the level.
   final int index;
 
-  /// Anything that is equal while the piece keeps its orientation.
-  final Object orientation;
+  /// The orientation of the piece: it spins when it changes.
+  final Shape<C> orientation;
 
   /// The piece, drawn in its current orientation.
   final Widget child;
@@ -36,10 +37,10 @@ final class FitTurn extends StatefulWidget {
   static const _step = math.pi / 3;
 
   @override
-  State<FitTurn> createState() => _FitTurnState();
+  State<FitTurn<C>> createState() => _FitTurnState<C>();
 }
 
-final class _FitTurnState extends State<FitTurn>
+final class _FitTurnState<C extends Coord> extends State<FitTurn<C>>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -52,7 +53,7 @@ final class _FitTurnState extends State<FitTurn>
   );
 
   @override
-  void didUpdateWidget(FitTurn oldWidget) {
+  void didUpdateWidget(FitTurn<C> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.orientation == widget.orientation) return;
     _controller.duration = MediaQuery.disableAnimationsOf(context)

@@ -120,6 +120,8 @@ final class _FitGameScreenState<C extends Coord>
                 () => cubit.submit(
                   RotateFitPiece<C>(
                     piece,
+                    // The only rotation in 2D (D-250); the axis of a 3D board
+                    // is still to be decided (D-251).
                     state.board.topology.basicRotations.first,
                   ),
                 ),

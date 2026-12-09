@@ -206,7 +206,7 @@ final class _Slot<C extends Coord> extends StatelessWidget {
     childWhenDragging: const SizedBox.expand(),
     onDragStarted: onSelect,
     onDragEnd: (_) => onDragEnd(),
-    child: FitTurn(
+    child: FitTurn<C>(
       index: piece.value,
       orientation: shape,
       child: FractionallySizedBox(

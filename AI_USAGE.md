@@ -2371,7 +2371,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity, Gemini 4 Neon (Medium) |
 | Prompt | `implementar la issue API-08 con el skill de /implement-story` y aprobación del plan (`Dale`) |
 | Resultado | Issue #62 (parte pendiente tras #248 y #249): `HexaSessionExpiredNotice` y `ComponentKeys.sessionExpiredNotice` en `app/lib/frameworks/ui/components/`, `sessionExpiredSyncNotice` en `app_es.arb` y `app_en.arb`, provisión de `SyncCubit` en `HexaBlockApp` y `main.dart`, `GameExits.toSignIn` y su cableado en `game_exits_wiring.dart`, y ubicación del aviso sin pausar la partida en `GamePage`, `HomeScreen` y `LevelSelectScreen`. Pruebas nuevas de componente y pantalla (`session_expired_notice_test.dart`, `session_expired_notice_driver.dart` y ampliación de `home_screen_driver.dart` y `home_screen_test.dart`, grupos `RN-COM-87` y `API-08`) y actualización de `docs/requirements/05-TRAZABILIDAD.md` (RF-63) |
-| Modificaciones del equipo | El usuario revisó y aprobó el plan antes de implementar. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Modificaciones del equipo | El usuario revisó y aprobó el plan antes de implementar, y revisó las pruebas nuevas (D-59, `@DanielHaro28`) |
 | Lecciones | En la primera prueba de semántica, `HexaTappable` expone también la acción `focus` además de `tap` y el *matcher* `matchesSemantics` falló hasta añadir `hasFocusAction: true`. En `SessionExpiredNoticeDriver` se usó inicialmente `SyncReport(sent: 1)` omitiendo `confirmed`, lo que falló al compilar y se corrigió con `SyncReport.nothingToSend` y `confirmed: 1` |
 
 ## 4. Evaluación crítica

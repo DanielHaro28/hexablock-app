@@ -22,6 +22,7 @@ export 'src/command_service.dart';
 export 'src/either.dart';
 export 'src/errors.dart';
 export 'src/game_keys.dart';
+export 'src/game_owner.dart';
 export 'src/guest_import.dart';
 export 'src/leaderboard.dart';
 export 'src/level.dart';

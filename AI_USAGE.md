@@ -2286,6 +2286,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 revisó las pruebas de IA-222 e IA-223 y las 3 nuevas de este PR, que escribió la IA (D-59) |
 | Lecciones | La Testing API del decorador nuevo de #272 construía `SignedInAccount` sin argumentos y dejó de compilar con el de #273, que necesita quién lea la cuenta; se le pasó un *stub* que responde «nadie». En IA-223 se corrigió «Rebase» por «Merge», que es lo que se subió |
 
+### IA-225 · Claves repetidas en los ARB en el CI (#284, T-25) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | «vamos a hacer todos esos Issues» (captura con #284, #283, #282, #281, #275, #263 y #261); este es el primero, un PR por Issue |
+| Resultado | `tool/arb_duplicate_keys.dart`: una función pura que lee el texto del ARB (no `jsonDecode`, que se queda con la última clave sin avisar) y da cada clave de primer nivel repetida con su línea y la de la primera aparición. `check_architecture.dart` la corre sobre cada ARB de `app/` y falla con `archivo:línea`; también falla con un mensaje, y no con una excepción, si un ARB no es JSON válido. Se comprobó con una clave repetida a propósito en `app_en.arb` (se deshizo). Cuatro pruebas en `app/test/tool/`, porque el CI solo corre las pruebas de los paquetes y de la app. ARQ-01 §8 y EXTENSIBILITY dicen que el chequeo también busca claves repetidas |
+| Modificaciones del equipo | @DanielHaro28 eligió el orden de los siete Issues y las decisiones de los demás (un PR por Issue). ⚠️ completar: revisión de las 4 pruebas que escribió la IA (D-59) |
+| Lecciones | El revisor de seguridad notó que un ARB mal formado cortaba el chequeo con una excepción, y el de arquitectura pidió probar llaves, corchetes y `\\` dentro de los valores, que es donde un contador de profundidad se equivoca; las dos cosas se agregaron |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

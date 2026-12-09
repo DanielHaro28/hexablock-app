@@ -49,6 +49,8 @@ import '../frameworks/ui/board/hex_layout.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import 'api_config.dart';
 import 'app_pages.dart';
+import 'forget_account_after_logout.dart';
+import 'forget_ranking_after_profile_change.dart';
 import 'game_launcher.dart';
 import 'game_wiring.dart';
 import 'hexa_fit_module.dart';
@@ -57,6 +59,8 @@ import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
 import 'pull_after_login.dart';
 import 'registries.dart';
+import 'remember_signed_in_account.dart';
+import 'signed_in_account.dart';
 import 'sync_after_import.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
@@ -223,6 +227,18 @@ Future<void> registerDependencies(
     pull: pullProgress,
     connectivity: network,
   );
+  // The last ranking pages, for offline use (D-212). Register, Login and
+  // Logout forget them: a page keeps the `me` of the profile that
+  // downloaded it (H-04, RN-COM-106).
+  final rankingCache = MemoryLeaderboardCache();
+  // Register and Login tell it the account they made active, and the
+  // settings show it (API-02, D-237).
+  final signedInAccount = SignedInAccount(
+    chain.wrap(
+      GetSignedInAccountUseCase(sessionStore, profiles, appClock),
+      name: 'GetSignedInAccount',
+    ),
+  );
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -239,29 +255,54 @@ Future<void> registerDependencies(
     // The screen of API-01 resolves it by its type (D-184: a timeout is not
     // sent again).
     ..registerSingleton<ICommandService<NewAccount, Profile>>(
-      chain.wrap(
-        RegisterUseCase(auth, sessionStore, profiles, appClock),
-        name: 'Register',
-        retry: NetworkRetryPolicy.connectionOnly,
+      RememberSignedInAccount(
+        ForgetRankingAfterProfileChange(
+          chain.wrap(
+            RegisterUseCase(auth, sessionStore, profiles, appClock),
+            name: 'Register',
+            retry: NetworkRetryPolicy.connectionOnly,
+          ),
+          rankingCache.clear,
+        ),
+        signedInAccount,
       ),
     )
     // The screen of API-02 resolves it by its type (D-184: a timeout is not
     // sent again).
     // An account that signs in downloads its progress (D-224).
     ..registerSingleton<ICommandService<Credentials, Profile>>(
-      PullAfterLogin(
-        chain.wrap(
-          LoginUseCase(auth, sessionStore, profiles, appClock),
-          name: 'Login',
-          retry: NetworkRetryPolicy.connectionOnly,
+      RememberSignedInAccount(
+        PullAfterLogin(
+          ForgetRankingAfterProfileChange(
+            chain.wrap(
+              LoginUseCase(auth, sessionStore, profiles, appClock),
+              name: 'Login',
+              retry: NetworkRetryPolicy.connectionOnly,
+            ),
+            rankingCache.clear,
+          ),
+          () => unawaited(sync.pullAfterSignIn()),
         ),
-        () => unawaited(sync.pullAfterSignIn()),
+        signedInAccount,
       ),
     )
-    // The account screen of NAV-06 resolves it by its type (API-07). It
-    // sends nothing, so it has no retry policy.
+    // `main` loads it from the device (D-238), Register and Login set it,
+    // «Cerrar sesión» clears it and the settings show it (API-02, API-07).
+    ..registerSingleton(
+      signedInAccount,
+      dispose: (account) => account.dispose(),
+    )
+    // «Cerrar sesión» in the settings resolves it by its type (API-07). It
+    // sends nothing, so it has no retry policy. Once it signed out, the
+    // settings stop showing the account, even if the player left them.
     ..registerSingleton<ICommandService<(), Profile>>(
-      chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+      ForgetAccountAfterLogout(
+        ForgetRankingAfterProfileChange(
+          chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+          rankingCache.clear,
+        ),
+        () => signedInAccount.value = null,
+      ),
     )
     ..registerSingleton<IConnectivity>(network)
     ..registerSingleton(
@@ -292,7 +333,8 @@ Future<void> registerDependencies(
       ),
     )
     // The ranking screen of NAV-07 resolves it by its type (RF-74). Without
-    // a connection it gives the last page downloaded (D-212).
+    // a connection it gives the last page downloaded (D-212), if the active
+    // profile has not changed since (H-04).
     ..registerSingleton<ICommandService<LeaderboardQuery, LeaderboardPage>>(
       LeaderboardCacheProxy(
         chain.wrap(
@@ -300,7 +342,7 @@ Future<void> registerDependencies(
           name: 'GetLeaderboard',
           retry: const NetworkRetryPolicy(),
         ),
-        MemoryLeaderboardCache(),
+        rankingCache,
       ),
     )
     ..registerSingleton<ICommandService<(), SyncReport>>(syncProgress)

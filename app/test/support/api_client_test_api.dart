@@ -114,19 +114,33 @@ final class ApiClientTestApi {
     _deadline = _tick;
   });
 
-  /// The client asks for [path] with [query].
+  /// The client asks for [path] with [query], [authenticated] or not.
   Future<void> whenGetting(
     String path, {
     Map<String, String> query = const {},
-  }) => _when((client) => client.getJson(path, query: query));
+    bool authenticated = false,
+  }) => _when(
+    (client) =>
+        client.getJson(path, query: query, authenticated: authenticated),
+  );
 
-  /// The client posts [body] to [path].
-  Future<void> whenPosting(String path, Map<String, Object?> body) =>
-      _when((client) => client.postJson(path, body));
+  /// The client posts [body] to [path], [authenticated] or not.
+  Future<void> whenPosting(
+    String path,
+    Map<String, Object?> body, {
+    bool authenticated = false,
+  }) => _when(
+    (client) => client.postJson(path, body, authenticated: authenticated),
+  );
 
-  /// The client puts [body] at [path].
-  Future<void> whenPutting(String path, Map<String, Object?> body) =>
-      _when((client) => client.putJson(path, body));
+  /// The client puts [body] at [path], [authenticated] or not.
+  Future<void> whenPutting(
+    String path,
+    Map<String, Object?> body, {
+    bool authenticated = false,
+  }) => _when(
+    (client) => client.putJson(path, body, authenticated: authenticated),
+  );
 
   Future<void> _when(Future<Object?> Function(DioApiClient) request) async {
     _before();

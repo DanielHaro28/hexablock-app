@@ -25,8 +25,15 @@ final class FakeProfileRepository implements IProfileRepository {
   /// All profiles currently stored, keyed by id.
   Map<ProfileId, Profile> get stored => Map.unmodifiable(_profiles);
 
+  /// What [active] throws instead of giving the active profile, as the
+  /// database does when the platform fails.
+  AppException? activeFailure;
+
   @override
-  Future<Profile> active() async => _active;
+  Future<Profile> active() async {
+    if (activeFailure case final failure?) throw failure;
+    return _active;
+  }
 
   /// What [activate] throws instead of changing the active profile, as the
   /// database does when the platform fails (D-236).

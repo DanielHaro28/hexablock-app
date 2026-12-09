@@ -139,4 +139,55 @@ void main() {
       },
     );
   });
+
+  group('D-243', () {
+    test(
+      'should_find_no_game_to_continue_when_only_the_guest_saved_one',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi()
+            .givenAnEarlierSavedGame()
+            .givenAnAccountSignsIn();
+
+        // Act
+        await game.whenTheSavedGameIsContinued();
+
+        // Assert
+        game.thenThereIsNoGameToContinue();
+      },
+    );
+
+    test(
+      'should_find_no_game_to_continue_when_only_the_account_saved_one',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi()
+            .givenAnAccountSignsIn()
+            .givenAnEarlierSavedGame()
+            .givenTheAccountSignsOut();
+
+        // Act
+        await game.whenTheSavedGameIsContinued();
+
+        // Assert
+        game.thenThereIsNoGameToContinue();
+      },
+    );
+
+    test(
+      'should_keep_the_game_of_the_guest_when_an_account_starts_a_new_one',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi()
+            .givenAnEarlierSavedGame()
+            .givenAnAccountSignsIn();
+
+        // Act
+        await game.whenANewGameStarts();
+
+        // Assert
+        game.thenTheGuestStillHasItsSavedGame();
+      },
+    );
+  });
 }

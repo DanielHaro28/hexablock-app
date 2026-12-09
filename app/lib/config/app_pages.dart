@@ -1,13 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../adapters/presentation/account/account_cubit.dart';
+import '../adapters/presentation/account/sign_out_cubit.dart';
 import '../adapters/presentation/home/home_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/navigation/app_route.dart';
+import '../frameworks/ui/screens/account/account_screen.dart';
 import '../frameworks/ui/screens/home/home_game.dart';
 import '../frameworks/ui/screens/home/home_screen.dart';
 import '../frameworks/ui/screens/levels/level_select_screen.dart';
@@ -19,6 +24,7 @@ import 'game_exits_wiring.dart';
 import 'game_launcher.dart';
 import 'load_levels.dart';
 import 'registries.dart';
+import 'signed_in_account.dart';
 
 /// Builds the screen of each [route] (D-149): one exhaustive `switch`, so a
 /// new route that is not built here does not compile.
@@ -40,7 +46,10 @@ Widget pageFor(GetIt getIt, AppRoute route) {
           name: 'GetProgress',
         ),
         hasSavedGame: getIt<AspectChain>().wrap(
-          HasSavedGameUseCase(getIt<ISavedGameIndex>()),
+          HasSavedGameUseCase(
+            getIt<ISavedGameIndex>(),
+            getIt<IProfileRepository>(),
+          ),
           name: 'HasSavedGame',
         ),
       )..load(),
@@ -74,10 +83,46 @@ Widget pageFor(GetIt getIt, AppRoute route) {
     ),
     // Its presenter lives above the app (`main`), since the language it
     // holds is the one of the whole app (RN-COM-110).
-    SettingsRoute() => Builder(
-      builder: (context) => SettingsScreen(
-        onBack: () => navigator.back(context),
-        version: appVersion,
+    // The account signed in is shown, and then it no longer offers to sign
+    // in (API-02, D-237); «Cerrar sesión» makes the guest play again and
+    // clears it (`ForgetAccountAfterLogout`, API-07, RN-COM-89).
+    SettingsRoute() => BlocProvider(
+      create: (_) {
+        // Opening the settings reads the account again: a session that
+        // expired (RN-COM-87) or that a 401 cleared (SEC-MOB-04) shows
+        // «Iniciar sesión», which works for it (D-238).
+        unawaited(getIt<SignedInAccount>().load());
+        return SignOutCubit(logout: getIt<ICommandService<(), Profile>>());
+      },
+      child: ValueListenableBuilder(
+        valueListenable: getIt<SignedInAccount>(),
+        builder: (context, account, _) => SettingsScreen(
+          onBack: () => navigator.back(context),
+          version: appVersion,
+          // A second tap before the account screen covers the settings
+          // does not open another one.
+          onSignIn: () {
+            if (ModalRoute.isCurrentOf(context) ?? true) {
+              navigator.push(context, const AccountRoute());
+            }
+          },
+          signedInAs: account?.displayName,
+        ),
+      ),
+    ),
+    // The use cases are already wrapped by their aspects, with the retries
+    // of a request that is not safe to repeat (D-184); the sign-in also
+    // downloads the progress of the account (`PullAfterLogin`, D-224), and
+    // both tell the settings the account (`RememberSignedInAccount`).
+    AccountRoute() => BlocProvider(
+      create: (_) => AccountCubit(
+        register: getIt<ICommandService<NewAccount, Profile>>(),
+        login: getIt<ICommandService<Credentials, Profile>>(),
+        connectivity: getIt<IConnectivity>(),
+      )..load(),
+      child: Builder(
+        builder: (context) =>
+            AccountScreen(onClose: () => navigator.back(context)),
       ),
     ),
   };

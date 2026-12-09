@@ -81,3 +81,15 @@ final class SettingsRoute extends AppRoute {
   @override
   int get hashCode => (SettingsRoute).hashCode;
 }
+
+/// The account screen: sign in (API-02) or create an account (API-01).
+final class AccountRoute extends AppRoute {
+  /// The account screen.
+  const AccountRoute();
+
+  @override
+  bool operator ==(Object other) => other is AccountRoute;
+
+  @override
+  int get hashCode => (AccountRoute).hashCode;
+}

@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 import '../application/fake_delay.dart';
 import '../application/fake_logger.dart';
 import '../application/fake_metrics.dart';
+import '../application/fake_profile_repository.dart';
 import '../application/fake_saved_game_repository.dart';
 import '../application/in_memory_session_store.dart';
 import '../engine/fake_cell.dart';
@@ -366,13 +367,14 @@ final class AspectsTestApi {
       _when('whenThePlayerPlays', () async {
         _onlyTheGame('whenThePlayerPlays');
         final game = _newGame();
-        const key = SavedGameKey(
-          ProfileId.guest,
-          GameKey('fake-game', 'fake-shape'),
+        final owner = GameOwner(
+          FakeProfileRepository(),
+          const GameKey('fake-game', 'fake-shape'),
         );
+        await owner.resolve();
         final applyMove = _wrap<FakeMove, _MoveResult>(
           _chain(),
-          ApplyMoveUseCase(game, FakeSavedGameRepository<FakeState>(), key),
+          ApplyMoveUseCase(game, FakeSavedGameRepository<FakeState>(), owner),
           _movesDescribed ? MoveDescriber(game) : null,
         );
         final move = _move = _on(cell);

@@ -67,16 +67,13 @@ final class HexaFitModule implements LevelVariantModule {
 
   @override
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
-    final key = SavedGameKey(
-      ProfileId.guest,
-      GameKey(gameId, entry.topology.id),
-    );
+    final key = GameKey(gameId, entry.topology.id);
     return BlocProvider(
       create: (_) => _wiring.cubitFor<C, PieceId, FitMove<C>, FitState<C>>(
-        (savedGames) => LevelCatalogStartGame(
+        (savedGames, owner) => LevelCatalogStartGame(
           _levels,
           savedGames,
-          key,
+          owner,
           (levels) => HexaFitFactory<C>({
             for (final level in levels)
               level.id: const FitLevelMapper().fromDefinition(
@@ -93,7 +90,7 @@ final class HexaFitModule implements LevelVariantModule {
         ),
         keepsRecord: false,
         levelResultOf: (won) => LevelCompletedResult(
-          key.game,
+          key,
           levelId: won.levelId,
           moves: won.moves,
           model: _bestAttempt,

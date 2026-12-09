@@ -26,7 +26,13 @@ final class MemoryLeaderboardCacheTestApi {
     LeaderboardPage page, [
     LeaderboardQuery? query,
   ]) {
-    _steps.add(() => _cache.write(query ?? LeaderboardMother.query(), page));
+    _steps.add(
+      () => _cache.write(
+        query ?? LeaderboardMother.query(),
+        page,
+        _cache.generation,
+      ),
+    );
     return this;
   }
 
@@ -43,6 +49,25 @@ final class MemoryLeaderboardCacheTestApi {
   /// last.
   MemoryLeaderboardCacheTestApi givenTheAppRead(LeaderboardQuery query) {
     _steps.add(() => _cache.read(query));
+    return this;
+  }
+
+  /// The app forgot every page, as when the active profile changes (H-04).
+  MemoryLeaderboardCacheTestApi givenTheAppForgot() {
+    _steps.add(() async => _cache.clear());
+    return this;
+  }
+
+  /// A page of [LeaderboardMother.query] asked for before the app forgot
+  /// its pages came after it (D-246).
+  MemoryLeaderboardCacheTestApi givenAPageAskedForBeforeTheAppForgotCame(
+    LeaderboardPage page,
+  ) {
+    _steps.add(() async {
+      final generation = _cache.generation;
+      _cache.clear();
+      await _cache.write(LeaderboardMother.query(), page, generation);
+    });
     return this;
   }
 

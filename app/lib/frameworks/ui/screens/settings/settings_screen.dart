@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../adapters/presentation/account/sign_out_cubit.dart';
+import '../../../../adapters/presentation/account/sign_out_state.dart';
 import '../../../../adapters/presentation/settings/settings_cubit.dart';
 import '../../../../adapters/presentation/settings/settings_state.dart';
 import '../../../l10n/app_localizations.dart';
@@ -10,6 +12,7 @@ import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_radii.dart';
 import '../../../theme/hexa_shadows.dart';
 import '../../../theme/hexa_typography.dart';
+import '../../components/failure_text.dart';
 import '../../components/hexa_choice_chips.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_tappable.dart';
@@ -22,17 +25,24 @@ import 'settings_keys.dart';
 /// effects and the music on or off separately (RN-COM-111). The chips show
 /// the language the app speaks and choosing one asks the [SettingsCubit],
 /// which the app root listens to, so every text changes at once
-/// (RN-COM-110). The account section is drawn without logic until
-/// NAV-06. The cell shape stays out while hexagons are the only shape
-/// (DIS-07), and so do «Reduce motion», the music volume (no rule asks for
-/// them) and «Symbols on tiles» (D-147).
+/// (RN-COM-110). The account section invites the guest to sign in; with an
+/// account signed in, it shows «Sesión iniciada como» with its display name
+/// instead, and no longer offers to sign in, since another account signs in
+/// only after this one signs out (API-02, D-237). Next to it, «Cerrar
+/// sesión» asks the [SignOutCubit] above the screen; once it worked the
+/// guest plays again and [signedInAs] comes back `null` (API-07,
+/// RN-COM-89); if it did not, the failure shows under it. The cell shape stays out while
+/// hexagons are the only shape (DIS-07), and so do «Reduce motion», the
+/// music volume (no rule asks for them) and «Symbols on tiles» (D-147).
 class SettingsScreen extends StatelessWidget {
   /// The settings screen; [onBack] leaves it and [version] is the version of
-  /// the app that the footer shows.
+  /// the app that the footer shows. With [signedInAs], a [SignOutCubit] must
+  /// be above it.
   const SettingsScreen({
     required this.onBack,
     required this.version,
     this.onSignIn,
+    this.signedInAs,
     super.key,
   });
 
@@ -42,8 +52,11 @@ class SettingsScreen extends StatelessWidget {
   /// The version of the app, as the footer shows it.
   final String version;
 
-  /// Opens the sign in; `null` until NAV-06 brings the account.
+  /// Opens the account screen (API-01); `null` disables the button.
   final VoidCallback? onSignIn;
+
+  /// The display name of the account signed in, or `null` for the guest.
+  final String? signedInAs;
 
   @override
   Widget build(BuildContext context) {
@@ -89,15 +102,22 @@ class SettingsScreen extends StatelessWidget {
                       key: SettingsKeys.account,
                       title: texts.settingsAccountSection,
                       children: [
-                        Text(
-                          texts.settingsAccountGuest,
-                          style: HexaTypography.body,
-                        ),
-                        const SizedBox(height: HexaSpacing.s16),
-                        _SignInButton(
-                          label: texts.settingsSignIn,
-                          onTap: onSignIn,
-                        ),
+                        if (signedInAs case final name?)
+                          _Account(
+                            text: texts.settingsSignedInAs(name),
+                            name: name,
+                          )
+                        else ...[
+                          Text(
+                            texts.settingsAccountGuest,
+                            style: HexaTypography.body,
+                          ),
+                          const SizedBox(height: HexaSpacing.s16),
+                          _SignInButton(
+                            label: texts.settingsSignIn,
+                            onTap: onSignIn,
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: HexaSpacing.s16),
@@ -348,20 +368,123 @@ class _SwitchRow extends StatelessWidget {
   }
 }
 
-/// The «Iniciar sesión» button: a pill in `peach`, without an action until
-/// NAV-06.
+/// The account signed in, as `ajustes.png` draws it: «Sesión iniciada como
+/// **Ana**» and, at the end of the row, the «Cerrar sesión» link, with the
+/// failure of the last sign-out under them (API-07). The text goes down a
+/// line before the link is squeezed.
+class _Account extends StatelessWidget {
+  const _Account({required this.text, required this.name});
+
+  final String text;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => BlocBuilder<SignOutCubit, SignOutState>(
+    builder: (context, state) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: _SignedInAs(text: text, name: name),
+            ),
+            const SizedBox(width: HexaSpacing.s8),
+            // Disabled while it signs out, so the player sees the tap.
+            _SignOutLink(
+              onTap: state.signingOut
+                  ? null
+                  : context.read<SignOutCubit>().signOut,
+            ),
+          ],
+        ),
+        if (state.failure case final failure?)
+          Padding(
+            padding: const EdgeInsets.only(top: HexaSpacing.s8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                failureText(AppLocalizations.of(context), failure),
+                key: SettingsKeys.signOutFailed,
+                style: HexaTypography.noteStrong,
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// «Cerrar sesión»: an underlined `body-strong` link with no fill, as tall
+/// as a touch target.
+class _SignOutLink extends StatelessWidget {
+  const _SignOutLink({required this.onTap});
+
+  /// What a tap does; `null` disables it.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => HexaTappable(
+    key: SettingsKeys.signOut,
+    onTap: onTap,
+    elevated: false,
+    borderRadius: BorderRadius.circular(HexaRadii.of(context).pill),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: HexaSizes.touch),
+      child: Center(
+        widthFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: HexaSpacing.s4),
+          child: Text(
+            AppLocalizations.of(context).settingsSignOut,
+            style: HexaTypography.bodyStrong.copyWith(
+              decoration: TextDecoration.underline,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// «Sesión iniciada como **Ana**»: [text], in `body`, with [name] in
+/// `body-strong` wherever the language puts it.
+class _SignedInAs extends StatelessWidget {
+  const _SignedInAs({required this.text, required this.name});
+
+  final String text;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final at = text.lastIndexOf(name);
+    return Text.rich(
+      key: SettingsKeys.signedInAs,
+      at < 0
+          ? TextSpan(text: text)
+          : TextSpan(
+              children: [
+                TextSpan(text: text.substring(0, at)),
+                TextSpan(text: name, style: HexaTypography.bodyStrong),
+                TextSpan(text: text.substring(at + name.length)),
+              ],
+            ),
+      style: HexaTypography.body,
+    );
+  }
+}
+
+/// The «Iniciar sesión» button: a pill in `peach` that opens the account
+/// screen (API-02), disabled while [onTap] is `null`.
 class _SignInButton extends StatelessWidget {
   const _SignInButton({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback? onTap;
 
-  static void _noAction() {}
-
   @override
   Widget build(BuildContext context) => HexaTappable(
     key: SettingsKeys.signIn,
-    onTap: onTap ?? _noAction,
+    onTap: onTap,
     borderRadius: BorderRadius.circular(HexaRadii.of(context).pill),
     color: HexaColors.of(context).peach,
     child: ConstrainedBox(

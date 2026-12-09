@@ -32,12 +32,11 @@ final class _UnreadableProgress implements IProgressRepository {
 }
 
 /// A check for saved games that fails, as a broken local database.
-final class _UnreadableSavedGames
-    implements ICommandService<SavedGameKey, bool> {
+final class _UnreadableSavedGames implements ICommandService<GameKey, bool> {
   const _UnreadableSavedGames();
 
   @override
-  Future<Either<AppFailure, bool>> execute(SavedGameKey command) =>
+  Future<Either<AppFailure, bool>> execute(GameKey command) =>
       Future.error(StateError('the database cannot be read'));
 }
 
@@ -72,6 +71,7 @@ final class HomeCubitTestApi {
   bool _unreadable = false;
   final _savedGames = FakeSavedGameRepository<Object>();
   bool _savedGamesUnreadable = false;
+  final _profiles = FakeProfileRepository();
   final _steps = <_Step>[];
 
   HomeCubit? _cubit;
@@ -118,6 +118,12 @@ final class HomeCubitTestApi {
       SavedGameKey(ProfileId.guest, GameKey(game, shape)),
       const SavedGame(Object()),
     );
+    return this;
+  }
+
+  /// An account signed in, so it is the active profile (D-243).
+  HomeCubitTestApi givenAnAccountSignedIn() {
+    _profiles.keep(ProfileMother.account());
     return this;
   }
 
@@ -177,12 +183,12 @@ final class HomeCubitTestApi {
       hasSavedGame: ExceptionAspect(
         _savedGamesUnreadable
             ? const _UnreadableSavedGames()
-            : HasSavedGameUseCase(_savedGames),
+            : HasSavedGameUseCase(_savedGames, _profiles),
         FakeLogger(),
         name: 'test',
       ),
       getProgress: ExceptionAspect(
-        GetProgressUseCase(progress, FakeProfileRepository()),
+        GetProgressUseCase(progress, _profiles),
         FakeLogger(),
         name: 'test',
       ),

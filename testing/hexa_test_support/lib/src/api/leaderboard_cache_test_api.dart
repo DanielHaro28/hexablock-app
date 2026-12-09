@@ -54,6 +54,18 @@ final class LeaderboardCacheTestApi {
     return this;
   }
 
+  /// The active profile changes while the API answers, so the app forgets
+  /// the pages it kept (H-04, D-246).
+  LeaderboardCacheTestApi givenTheProfileChangesWhileTheApiAnswers() {
+    _rankings.whileFetching = _cache.forget;
+    return this;
+  }
+
+  /// The app keeps no page.
+  void thenTheAppKeepsNothing() {
+    expect(_cache.pages, isEmpty);
+  }
+
   /// The player opens the ranking of [query] ([LeaderboardMother.query]
   /// by default).
   Future<void> whenThePlayerOpensTheRanking([LeaderboardQuery? query]) async {

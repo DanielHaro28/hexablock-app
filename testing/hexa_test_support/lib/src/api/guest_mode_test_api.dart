@@ -30,7 +30,6 @@ import '../mothers/progress_mother.dart';
 /// matching ARQ-03 §5.3.
 final class GuestModeTestApi {
   static const _game = GameKey(LevelMother.gameId, LevelMother.topology);
-  static const _savedKey = SavedGameKey(ProfileId.guest, _game);
 
   final _clock = FakeClock(startDate: ProgressMother.now);
   final _logger = FakeLogger();
@@ -73,8 +72,9 @@ final class GuestModeTestApi {
   /// and plays it (RN-COM-81).
   Future<void> whenTheGuestStartsAndPlaysMove(int cell) async {
     _beginWhen('whenTheGuestStartsAndPlaysMove');
+    final owner = GameOwner(_profiles, _game);
     final start = _chain.wrap(
-      StartGameUseCase(FakeVariantFamily(), _savedGames, _savedKey),
+      StartGameUseCase(FakeVariantFamily(), _savedGames, owner),
       name: 'StartGame',
       measured: true,
     );
@@ -90,7 +90,7 @@ final class GuestModeTestApi {
       budget: AspectChain.frameBudget,
     );
     final applyMove = _chain.wrap(
-      ApplyMoveUseCase(session, _savedGames, _savedKey),
+      ApplyMoveUseCase(session, _savedGames, owner),
       name: 'ApplyMove',
       budget: AspectChain.frameBudget,
     );

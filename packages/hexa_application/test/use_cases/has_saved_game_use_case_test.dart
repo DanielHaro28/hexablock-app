@@ -27,4 +27,39 @@ void main() {
       game.thenThereIsAGameToContinue(false);
     });
   });
+
+  group('D-243', () {
+    test(
+      'should_say_no_when_only_the_guest_saved_a_game_and_an_account_signed_in',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi()
+            .givenAnEarlierSavedGame()
+            .givenAnAccountSignsIn();
+
+        // Act
+        await game.whenItIsAskedForASavedGame();
+
+        // Assert
+        game.thenThereIsAGameToContinue(false);
+      },
+    );
+
+    test(
+      'should_say_no_when_only_the_account_saved_a_game_and_it_signed_out',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi()
+            .givenAnAccountSignsIn()
+            .givenAnEarlierSavedGame()
+            .givenTheAccountSignsOut();
+
+        // Act
+        await game.whenItIsAskedForASavedGame();
+
+        // Assert
+        game.thenThereIsAGameToContinue(false);
+      },
+    );
+  });
 }

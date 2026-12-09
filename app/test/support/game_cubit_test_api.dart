@@ -844,6 +844,7 @@ final class GameCubitTestApi {
     final profiles = FakeProfileRepository(
       guestCreatedAt: ProfileMother.createdAt,
     );
+    final owner = GameOwner(profiles, _key.game);
     ICommandService<GameResult, VariantProgress> saveProgress = _recordIsUnsaved
         ? _Throwing(const PersistenceException())
         : SaveProgressUseCase(progress, profiles, _clock, FakeUnitOfWork());
@@ -853,7 +854,7 @@ final class GameCubitTestApi {
         _Counted(
           _startFails
               ? _Throwing(const PersistenceException())
-              : StartGameUseCase(family, savedGames, _key),
+              : StartGameUseCase(family, savedGames, owner),
           // Reading the saved game before a new one (D-221) is not one.
           onCall: (command) {
             if (command is StartNew) _gamesStarted++;
@@ -865,7 +866,7 @@ final class GameCubitTestApi {
       applyMoveFor: (session) {
         ICommandService<FakeMove, _MoveResult> move = _movesFail
             ? _Throwing(const PersistenceException())
-            : ApplyMoveUseCase(session, savedGames, _key);
+            : ApplyMoveUseCase(session, savedGames, owner);
         // Only the move of the first game waits.
         if (_movesAnswerLate && _heldMove == null) {
           move = _heldMove = _HeldMove(move);
@@ -878,13 +879,13 @@ final class GameCubitTestApi {
             : CheckMoveUseCase(session),
       ),
       undoMoveFor: (session) =>
-          _guarded(UndoMoveUseCase(session, savedGames, _key)),
+          _guarded(UndoMoveUseCase(session, savedGames, owner)),
       continuePlayingFor: (session) =>
-          _guarded(ContinuePlayingUseCase(session, savedGames, _key)),
+          _guarded(ContinuePlayingUseCase(session, savedGames, owner)),
       pauseGameFor: (session) =>
-          _guarded(PauseGameUseCase(session, savedGames, _key)),
+          _guarded(PauseGameUseCase(session, savedGames, owner)),
       resumeGameFor: (session) => _guarded(ResumeGameUseCase(session)),
-      leaveGame: _guarded(LeaveGameUseCase(savedGames, _key)),
+      leaveGame: _guarded(LeaveGameUseCase(savedGames, owner)),
       restartOptions: (levelId) =>
           StartNew(NewGameOptions(seed: 2, levelId: levelId)),
       newGameOptions: _offersNewGame

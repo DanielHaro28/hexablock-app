@@ -142,4 +142,22 @@ void main() {
       home.thenTheCardsShow(const HomeRecord(100), const HomeNewGame());
     });
   });
+
+  group('D-243', () {
+    test(
+      'should_not_offer_the_game_of_the_guest_when_an_account_signed_in',
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()
+            .givenASavedGameOf(HomeCubitTestApi.endless)
+            .givenAnAccountSignedIn();
+
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(const HomeNewGame(), const HomeNewGame());
+      },
+    );
+  });
 }

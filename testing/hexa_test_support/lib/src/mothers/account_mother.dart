@@ -26,9 +26,11 @@ abstract final class AccountMother {
       NewAccount(email: email, password: password, displayName: displayName);
 
   /// What the player writes to sign in to the account of the tests;
-  /// another [password] if the test says so.
-  static Credentials credentials({String password = password}) =>
-      Credentials(email: email, password: password);
+  /// another [email] or [password] if the test says so.
+  static Credentials credentials({
+    String email = email,
+    String password = password,
+  }) => Credentials(email: email, password: password);
 
   /// A password of exactly [length] characters.
   static String passwordOf(int length) => 'a' * length;

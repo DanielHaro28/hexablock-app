@@ -1,9 +1,13 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/account/sign_out_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
+import 'package:hexablock_app/config/forget_account_after_logout.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_tappable.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
@@ -18,6 +22,11 @@ import 'package:material_ui/material_ui.dart';
 /// opens the app again (the device keeps what it saved, the screen starts
 /// over); `then…` checks what the player sees. The size is that of the base
 /// design, 390 by 844.
+///
+/// «Cerrar sesión» runs the real `LogoutUseCase` over a session and profiles
+/// in memory, and the account shown is cleared once it signs out, as the
+/// composition root does with `SignedInAccount` and
+/// `ForgetAccountAfterLogout` (API-07).
 final class SettingsScreenDriver {
   /// A driver of the settings screen on the display of [_tester].
   SettingsScreenDriver(this._tester) {
@@ -25,13 +34,32 @@ final class SettingsScreenDriver {
       ..physicalSize = const Size(390, 844)
       ..devicePixelRatio = 1;
     addTearDown(_tester.view.reset);
+    addTearDown(_signedInAs.dispose);
   }
 
   final WidgetTester _tester;
   final _device = InMemorySettingsRepository();
   final _logger = FakeLogger();
+  final _sessions = InMemorySessionStore();
+  final _profiles = FakeProfileRepository();
+  final _signedInAs = ValueNotifier<String?>(null);
 
   int _backs = 0;
+
+  /// The account named [displayName] is signed in: its profile is the
+  /// active one and its session is kept (API-02).
+  SettingsScreenDriver givenTheAccountSignedIn(String displayName) {
+    _signedInAs.value = displayName;
+    _profiles.keep(ProfileMother.account(displayName: displayName));
+    _sessions.session = SessionMother.of();
+    return this;
+  }
+
+  /// The secure storage cannot forget the session (SEC-MOB-04).
+  SettingsScreenDriver givenTheSessionCannotBeForgotten() {
+    _sessions.failure = const PersistenceException();
+    return this;
+  }
 
   /// The device is set to the language [code].
   SettingsScreenDriver givenTheDeviceLanguageIs(String code) {
@@ -103,14 +131,38 @@ final class SettingsScreenDriver {
     );
     addTearDown(cubit.close);
     await _tester.runAsync(cubit.load);
+    final signOut = SignOutCubit(
+      logout: ForgetAccountAfterLogout(
+        ExceptionAspect(
+          LogoutUseCase(_sessions, _profiles),
+          _logger,
+          name: 'Logout',
+        ),
+        () => _signedInAs.value = null,
+      ),
+    );
+    addTearDown(signOut.close);
     await _tester.pumpWidget(
       HexaBlockApp(
         settings: cubit,
-        home: SettingsScreen(onBack: () => _backs++, version: '1.0'),
+        home: BlocProvider.value(
+          value: signOut,
+          child: ValueListenableBuilder(
+            valueListenable: _signedInAs,
+            builder: (context, account, _) => SettingsScreen(
+              onBack: () => _backs++,
+              version: '1.0',
+              signedInAs: account,
+            ),
+          ),
+        ),
       ),
     );
     await _tester.pumpAndSettle();
   }
+
+  /// The player taps «Cerrar sesión» (API-07).
+  Future<void> whenThePlayerSignsOut() => _tap(SettingsKeys.signOut);
 
   /// The app closes and opens again: the device keeps what the player
   /// chose, and everything else starts over.
@@ -236,6 +288,56 @@ final class SettingsScreenDriver {
         matching: find.text(button),
       ),
       findsOneWidget,
+    );
+  }
+
+  /// The «Iniciar sesión» button can be tapped, or not.
+  void thenSignInIsEnabled({required bool enabled}) => expect(
+    _tester.widget<HexaTappable>(find.byKey(SettingsKeys.signIn)).onTap != null,
+    enabled,
+  );
+
+  /// The account section says [text] and no longer offers to sign in
+  /// (D-237).
+  void thenTheAccountSays(String text) {
+    expect(
+      find.descendant(
+        of: find.byKey(SettingsKeys.signedInAs),
+        matching: find.text(text, findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(SettingsKeys.signIn), findsNothing);
+  }
+
+  /// Next to the account, a link that a screen reader calls a button says
+  /// [label] (API-07).
+  void thenTheAccountOffersToSignOut(String label) {
+    expect(
+      find.descendant(
+        of: find.byKey(SettingsKeys.signOut),
+        matching: find.text(label),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      _tester.getSemantics(find.byKey(SettingsKeys.signOut)),
+      isSemantics(label: label, isButton: true, hasTapAction: true),
+    );
+  }
+
+  /// The account section does not offer to sign out.
+  void thenSigningOutIsNotOffered() {
+    expect(find.byKey(SettingsKeys.signOut), findsNothing);
+  }
+
+  /// The screen says [text] under «Cerrar sesión», and a screen reader
+  /// announces it as soon as it shows.
+  void thenTheSignOutFailureSays(String text) {
+    expect(_textOf(SettingsKeys.signOutFailed), text);
+    expect(
+      _tester.getSemantics(find.byKey(SettingsKeys.signOutFailed)),
+      isSemantics(isLiveRegion: true),
     );
   }
 

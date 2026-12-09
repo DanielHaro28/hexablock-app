@@ -92,4 +92,46 @@ void main() {
       await cache.thenTheAppStillHas(MemoryLeaderboardCacheTestApi.queryAt(0));
     });
   });
+
+  group('D-246', () {
+    test('should_give_nothing_when_the_app_forgot_its_pages', () async {
+      // Arrange
+      final cache = MemoryLeaderboardCacheTestApi()
+          .givenTheAppKept(LeaderboardMother.page(me: LeaderboardMother.ana))
+          .givenTheAppForgot();
+
+      // Act
+      await cache.whenTheAppReads();
+
+      // Assert
+      cache.thenTheAppGetsNothing();
+    });
+
+    test('should_not_keep_a_page_asked_for_before_the_app_forgot', () async {
+      // Arrange
+      final cache = MemoryLeaderboardCacheTestApi()
+          .givenAPageAskedForBeforeTheAppForgotCame(
+            LeaderboardMother.page(me: LeaderboardMother.ana),
+          );
+
+      // Act
+      await cache.whenTheAppReads();
+
+      // Assert
+      cache.thenTheAppGetsNothing();
+    });
+
+    test('should_keep_a_page_asked_for_after_the_app_forgot', () async {
+      // Arrange
+      final cache = MemoryLeaderboardCacheTestApi()
+          .givenTheAppForgot()
+          .givenTheAppKept(LeaderboardMother.page());
+
+      // Act
+      await cache.whenTheAppReads();
+
+      // Assert
+      cache.thenTheAppGets(LeaderboardMother.page());
+    });
+  });
 }

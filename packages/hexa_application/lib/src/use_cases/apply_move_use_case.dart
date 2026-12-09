@@ -3,7 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
-import '../game_keys.dart';
+import '../game_owner.dart';
 import '../ports/saved_game_repository.dart';
 
 /// Plays a move of any variant and keeps the saved game up to date
@@ -25,12 +25,13 @@ final class ApplyMoveUseCase<
   TState extends GameState<C, TCell>
 >
     implements ICommandService<TMove, MoveResult<C, TState>> {
-  /// Plays the moves of [_session], saving it under [_key].
-  ApplyMoveUseCase(this._session, this._savedGames, this._key);
+  /// Plays the moves of [_session], saving it under the key of
+  /// [_owner] (D-243).
+  ApplyMoveUseCase(this._session, this._savedGames, this._owner);
 
   final GameSession<C, TCell, TMove, TState> _session;
   final ISavedGameRepository<TState> _savedGames;
-  final SavedGameKey _key;
+  final GameOwner _owner;
 
   @override
   Future<Either<AppFailure, MoveResult<C, TState>>> execute(
@@ -39,9 +40,9 @@ final class ApplyMoveUseCase<
     final result = _session.engine.submit(command);
     switch (result) {
       case AcceptedMove(outcome: Ongoing()):
-        _savedGames.scheduleSave(_key, _session.snapshot());
+        _savedGames.scheduleSave(_owner.key, _session.snapshot());
       case AcceptedMove(outcome: Defeat() || Victory(canContinue: false)):
-        _savedGames.delete(_key);
+        _savedGames.delete(_owner.key);
       case AcceptedMove(outcome: Victory(canContinue: true)):
       case RejectedMove():
         break;

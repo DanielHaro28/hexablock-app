@@ -86,12 +86,69 @@ final class HexaFitScreenDriver {
   /// the ones of E-HF-1 (HF-02).
   Future<void> whenThePlayerDrags(int slot, {required HexCoord over}) async {
     await _openTheFirstLevel();
-    final board = find.byKey(GamePageKeys.board);
-    final geometry = BoardGeometry.fit(
-      _layout,
-      _boardView.board.cells,
-      _tester.getSize(board),
+    await _dragFrom(
+      _tester.getCenter(find.byKey(FitKeys.piece(slot))),
+      slot,
+      over,
     );
+  }
+
+  /// The player drags the placed piece of [slot], taking it by its cell
+  /// [from], until its first cell is over [over], and keeps it there. The
+  /// first level is open and the piece is as it was in the tray (HF-04).
+  Future<void> whenThePlayerDragsThePlacedPiece(
+    int slot, {
+    required HexCoord from,
+    required HexCoord over,
+  }) async {
+    await _openTheFirstLevel();
+    await _dragFrom(
+      _tester.getTopLeft(find.byKey(GamePageKeys.board)) +
+          _geometry.centerOf(from),
+      slot,
+      over,
+    );
+  }
+
+  /// The player moves the placed piece of [slot], taken by its cell
+  /// [from], to the anchor [to] and lets it go (RN-HF-33).
+  Future<void> whenThePlayerMovesThePlacedPiece(
+    int slot, {
+    required HexCoord from,
+    required HexCoord to,
+  }) async {
+    await whenThePlayerDragsThePlacedPiece(slot, from: from, over: to);
+    await _letGo();
+  }
+
+  /// The player takes the placed piece of [slot], by its cell [from], away
+  /// from the figure, over the title, and lets it go (RN-HF-34).
+  Future<void> whenThePlayerDropsThePlacedPieceOutsideTheFigure(
+    int slot, {
+    required HexCoord from,
+  }) async {
+    await whenThePlayerDragsThePlacedPiece(
+      slot,
+      from: from,
+      over: const HexCoord(0, 0),
+    );
+    final gesture = _gesture ?? fail('No piece is being dragged');
+    await gesture.moveTo(_tester.getCenter(find.text('Hexa Fit · Nivel 1')));
+    await _settle();
+    await _letGo();
+  }
+
+  BoardGeometry<HexCoord> get _geometry => BoardGeometry.fit(
+    _layout,
+    _boardView.board.cells,
+    _tester.getSize(find.byKey(GamePageKeys.board)),
+  );
+
+  /// Presses at [start], drags the piece of [slot] of the first level (its
+  /// orientation is the one of the start) until its first cell is over
+  /// [over] and keeps the finger there.
+  Future<void> _dragFrom(Offset start, int slot, HexCoord over) async {
+    final geometry = _geometry;
     final drag = PieceDrag(
       _layout,
       FitStateMother.start().board.topology,
@@ -99,13 +156,11 @@ final class HexaFitScreenDriver {
       geometry.scale,
     );
     final target =
-        _tester.getTopLeft(board) +
+        _tester.getTopLeft(find.byKey(GamePageKeys.board)) +
         geometry.centerOf(over) -
         drag.anchorCenter +
         drag.grip;
-    final gesture = await _tester.startGesture(
-      _tester.getCenter(find.byKey(FitKeys.piece(slot))),
-    );
+    final gesture = await _tester.startGesture(start);
     if (_gesture == null && !_tearDownSet) {
       _tearDownSet = true;
       addTearDown(() => _gesture?.up());

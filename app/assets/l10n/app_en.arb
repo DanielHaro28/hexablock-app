@@ -64,6 +64,8 @@
   "levelLocked": "Level {level}, locked",
   "levelAvailable": "Level {level}, available",
   "levelCompleted": "Level {level}, completed",
+  "levelCompletedWithStars": "Level {level}, completed, {stars} of {total} stars",
+  "levelStarsLabel": "{stars} of {total} stars",
   "levelsAbiLabel": "Abi the little bee, celebrating",
   "levelsBack": "Back to the levels",
   "settingsSoundSection": "SOUND",

@@ -10,6 +10,7 @@ import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_star_row.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -50,6 +51,7 @@ final class LevelSelectScreenDriver {
   Locale _locale = const Locale('es');
   Size _size = _base;
   int _completed = 0;
+  List<int> _stars = const [];
   bool _readingFails = false;
   final _steps = <Future<void> Function()>[];
   FakeServer? _server;
@@ -74,6 +76,14 @@ final class LevelSelectScreenDriver {
   /// The player completed the first [count] levels.
   LevelSelectScreenDriver givenTheFirstLevelsAreCompleted(int count) {
     _completed = count;
+    return this;
+  }
+
+  /// The best attempt of the first levels has [stars] stars, one value per
+  /// level, as an attempt of a game with stars keeps them.
+  LevelSelectScreenDriver givenTheFirstLevelsWereWonWith(List<int> stars) {
+    _completed = stars.length;
+    _stars = stars;
     return this;
   }
 
@@ -225,6 +235,27 @@ final class LevelSelectScreenDriver {
   void thenTheLevelIsNotListed(int number) {
     expect(find.byKey(LevelSelectKeys.path), findsOneWidget);
     expect(find.byKey(LevelSelectKeys.level(_idOf(number))), findsNothing);
+  }
+
+  /// Under the level [number] there are [earned] filled stars and the rest
+  /// empty, below its bubble.
+  void thenTheStarsUnder(int number, List<bool> earned) {
+    final stars = find.byKey(LevelSelectKeys.stars(_idOf(number)));
+    expect(_tester.widget<HexaStarRow>(stars).earned, earned);
+    expect(
+      _tester.getTopLeft(stars).dy,
+      greaterThan(
+        _tester
+            .getBottomLeft(find.byKey(LevelSelectKeys.level(_idOf(number))))
+            .dy,
+      ),
+    );
+    expect(_tester.takeException(), isNull);
+  }
+
+  /// There are no stars under the level [number].
+  void thenThereAreNoStarsUnder(int number) {
+    expect(find.byKey(LevelSelectKeys.stars(_idOf(number))), findsNothing);
   }
 
   /// Only the level [number] is marked as the one to play.
@@ -398,8 +429,10 @@ final class LevelSelectScreenDriver {
     ProfileId.guest,
     _game,
     ProgressMother.levels({
-      for (final level in _shipped.take(number))
-        level.id: ProgressMother.attempt(),
+      for (final (index, level) in _shipped.take(number).indexed)
+        level.id: ProgressMother.attempt(
+          stars: index < _stars.length ? _stars[index] : null,
+        ),
     }),
   );
 

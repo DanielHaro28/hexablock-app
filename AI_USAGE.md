@@ -2341,6 +2341,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | dicpc eligió la opción A (la fábrica y el movimiento de colocar entran en HF-01, D-240) frente a una pantalla estática. La IA escribió el código y las pruebas: ⚠️ completar la revisión de las pruebas por una persona (D-59) y qué se cambió |
 | Lecciones | La variación de la línea recta de E-HF-NIVEL en `02-RN-NIVELES.md`, como está escrita, falla por solaparse y no por la forma: la prueba sigue `check_contracts.py` y el documento compartido queda por corregir. Los errores de la IA que se detectaron están en §4.2 |
 
+### IA-233 · Colocar una pieza dentro de la figura de Hexa Fit arrastrándola (#39, HF-02) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story HF-02` con contexto extra (paráfrasis): dividir la historia en dos PR apilados (dominio y pantalla); dominio con estado, movimiento de colocar, reglas y fábrica con `ILevelBased`, `ITimed` e `IUndoable`; pantalla con bandeja desplazable, arrastre con vista previa reutilizando el de Hexa Lines y `CheckMoveUseCase` (D-138), pieza que vuelve a la bandeja si se suelta fuera o en un lugar inválido, y codec del estado. Después: «Un solo PR» |
+| Resultado | Issue #39 en un solo PR de pantalla: `FitTray` con piezas arrastrables, `FitBoardTarget`, `fitPreviewOf`, `FitDragged`, `FitGameScreen` con vista previa, y `BoardDragContext` en `board/`, generalizado desde el de Hexa Lines. Siete pruebas nuevas de pantalla (RN-HF-30, RN-HF-34, RN-HF-61, E-HF-2) con el `HexaFitScreenDriver` ampliado; D-249 en `docs/DECISIONES.md` y la trazabilidad de RF-31 |
+| Modificaciones del equipo | La IA vio que el dominio y el codec de HF-02 ya estaban en `main` por D-240 y que el PR de dominio quedaría casi vacío; propuso un solo PR (recomendado) o dos PR adelantando `ITimed` e `IUndoable`, que son de HF-06 y HF-05. dicpc eligió un solo PR. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Lecciones | El destino del arrastre del tamaño de la figura no recibía el dedo: la pieza va debajo del dedo y con celdas grandes el dedo queda fuera de la figura mientras la pieza está encima. Se vio porque las pruebas de vista previa fallaron y se midió dónde caía el dedo; el destino pasó a cubrir la pantalla. Lo mismo puede pasar en Hexa Lines con celdas grandes, y no se tocó aquí. Un reemplazo de texto de la IA no se aplicó por el formato del archivo y el fallo apareció solo al medir el destino |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2513,6 +2524,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La carpeta de niveles de Hexa Fit no estaba declarada en `pubspec.yaml`: la selección no tenía niveles (IA-230) | Las pruebas de la pantalla fallaron | Se declaró `assets/levels/hexa-fit/` |
 | La IA encadenó un `git commit` después de las pruebas sin que un fallo lo detuviera, y confirmó en local un merge con marcas de conflicto (IA-230) | La salida del análisis y de las pruebas del mismo comando | Conflicto resuelto y commit reescrito antes de subir; después, cada rama de la pila se verificó por separado |
 | La IA daba por anotadas las subtareas en el Issue #38, y no estaban (IA-230) | Al leer el Issue después de abrir los PR | Se agregaron en un comentario con el enlace de cada PR |
+| El plan de HF-02 pedía un PR de dominio, pero el estado, colocar, las reglas y la fábrica ya estaban en `main` por HF-01 (IA-233) | La IA leyó el código y D-240 antes de proponer el plan | Se propuso un solo PR de pantalla y dicpc lo aceptó |
+| El destino del arrastre del tamaño de la figura no veía el dedo, y la vista previa nunca aparecía (IA-233) | Las pruebas de vista previa fallaron y una medición mostró el dedo fuera de la figura | `FitBoardTarget` cubre la pantalla y la figura solo calcula el ancla (D-249) |
 
 ### 4.3 Reflexión del equipo
 

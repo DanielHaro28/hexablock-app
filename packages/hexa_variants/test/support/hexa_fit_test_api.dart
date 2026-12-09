@@ -184,6 +184,23 @@ final class HexaFitTestApi<C extends Coord> {
     _move = _game.engine.submit(PlaceFitPiece(piece, anchor));
   }
 
+  /// The player turns [piece] of the tray by [rotation] (RN-HF-31).
+  void whenThePlayerRotates(PieceId piece, Rotation rotation) {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(RotateFitPiece(piece, rotation));
+  }
+
+  /// The player turns [piece] [times] times by [rotation], one move each.
+  void whenThePlayerRotatesRepeatedly(
+    PieceId piece,
+    Rotation rotation,
+    int times,
+  ) {
+    for (var turn = 0; turn < times; turn++) {
+      whenThePlayerRotates(piece, rotation);
+    }
+  }
+
   /// The factory is built with the catalog as it is now.
   void whenTheVariantIsConfigured() {
     try {
@@ -222,6 +239,16 @@ final class HexaFitTestApi<C extends Coord> {
         if (value == piece) key,
     }, cells);
   }
+
+  /// The move was accepted and [piece] now has exactly the cells [cells].
+  void thenThePieceIsTurnedTo(PieceId piece, Set<C> cells) {
+    expect(_move, isA<AcceptedMove<C, FitState<C>>>());
+    expect(_state.shapes[piece.value].cells, cells);
+  }
+
+  /// [piece] has the cells [cells], whatever came before.
+  void thenThePieceHasTheOrientation(PieceId piece, Set<C> cells) =>
+      expect(_state.shapes[piece.value].cells, cells);
 
   /// The move was rejected and nothing changed (RN-COM-21).
   void thenTheMoveIsRejected() {

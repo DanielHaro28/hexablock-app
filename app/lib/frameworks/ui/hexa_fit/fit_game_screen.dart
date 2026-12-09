@@ -9,22 +9,27 @@ import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
+import '../board/board_drag_context.dart';
 import '../board/topology_layout.dart';
 import '../components/hexa_icon.dart';
 import '../components/hexa_stat_chip.dart';
 import '../game/game_page.dart';
+import 'fit_board_target.dart';
 import 'fit_cell_painter.dart';
 import 'fit_keys.dart';
+import 'fit_preview.dart';
 import 'fit_tray.dart';
 
 /// The game screen of Hexa Fit: the common [GamePage] with the time, the
-/// moves and what earns each star, the empty figure and the tray with every
-/// piece of the level (HF-01, RN-HF-20, `fit-inicio`). Hexa Fit has no
-/// score (DIS-02).
+/// moves and what earns each star, the figure and the tray with every piece
+/// of the level (HF-01, RN-HF-20, `fit-inicio`), and dragging a piece to the
+/// figure (HF-02). Hexa Fit has no score (DIS-02).
 ///
-/// It plays no move yet: placing and turning pieces come with HF-02 and
-/// HF-03, and the timer with HF-06, so the time stays at zero.
-final class FitGameScreen<C extends Coord> extends StatelessWidget {
+/// It reads the `GameCubit` of Hexa Fit above it: a drag over the figure
+/// asks for a preview, and letting the piece go plays the move. Turning
+/// pieces comes with HF-03, and the timer with HF-06, so the time stays at
+/// zero.
+final class FitGameScreen<C extends Coord> extends StatefulWidget {
   /// The screen of a game drawn with [layout].
   const FitGameScreen({required this.layout, required this.sounds, super.key});
 
@@ -35,40 +40,76 @@ final class FitGameScreen<C extends Coord> extends StatelessWidget {
   final TopologyLayout<C> layout;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocSelector<
-        GameCubit<C, PieceId, FitMove<C>, FitState<C>>,
-        GameScreenState<C, FitMove<C>, FitState<C>>,
-        FitLevel<C>?
-      >(
-        // The colors of the cells are the ones of the pieces of the level.
-        selector: (screen) => switch (screen) {
-          GameReady(:final state) => state.level,
-          _ => null,
-        },
-        builder: (context, level) =>
-            GamePage<C, PieceId, FitMove<C>, FitState<C>>(
-              titleOf: (texts) => texts.gameTitleHexaFit,
-              levelTitleOf: (texts, state) => texts.gameLevelTitle(
-                texts.gameTitleHexaFit,
-                state.level.order,
-              ),
-              accent: HexaColors.of(context).gameFit,
-              layout: layout,
-              sounds: sounds,
-              showsScore: false,
-              cellPainter: FitCellPainter([
-                for (final piece in level?.pieces ?? <FitPiece<C>>[])
-                  piece.color,
-              ]),
-              statusOf: (context, state) => _Figures(
-                moves: state.moves,
-                thresholds: state.level.thresholds,
-              ),
-              trayOf: (context, state) =>
-                  FitTray<C>(state: state, layout: layout),
-            ),
-      );
+  State<FitGameScreen<C>> createState() => _FitGameScreenState<C>();
+}
+
+final class _FitGameScreenState<C extends Coord>
+    extends State<FitGameScreen<C>> {
+  /// Created with the first state, which brings the topology.
+  BoardDragContext<C>? _drag;
+
+  /// The drawn board, to find where it is on the screen.
+  final _boardKey = GlobalKey();
+
+  BoardDragContext<C> _dragOn(FitState<C> state) =>
+      _drag ??= BoardDragContext(widget.layout, state.board.topology);
+
+  @override
+  void didUpdateWidget(FitGameScreen<C> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.layout != widget.layout) _drag = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context
+        .read<GameCubit<C, PieceId, FitMove<C>, FitState<C>>>();
+    return BlocSelector<
+      GameCubit<C, PieceId, FitMove<C>, FitState<C>>,
+      GameScreenState<C, FitMove<C>, FitState<C>>,
+      FitLevel<C>?
+    >(
+      // The colors of the cells are the ones of the pieces of the level.
+      selector: (screen) => switch (screen) {
+        GameReady(:final state) => state.level,
+        _ => null,
+      },
+      builder: (context, level) => FitBoardTarget<C>(
+        boardKey: _boardKey,
+        dragOf: () => _drag,
+        onPreview: cubit.preview,
+        onClear: cubit.clearPreview,
+        onDrop: cubit.submit,
+        child: GamePage<C, PieceId, FitMove<C>, FitState<C>>(
+          titleOf: (texts) => texts.gameTitleHexaFit,
+          levelTitleOf: (texts, state) =>
+              texts.gameLevelTitle(texts.gameTitleHexaFit, state.level.order),
+          accent: HexaColors.of(context).gameFit,
+          layout: widget.layout,
+          sounds: widget.sounds,
+          showsScore: false,
+          cellPainter: FitCellPainter([
+            for (final piece in level?.pieces ?? <FitPiece<C>>[]) piece.color,
+          ]),
+          previewOf: fitPreviewOf,
+          boardDecoratorOf: (context, state, geometry, board) {
+            // The target is the whole screen: the board only says where
+            // its cells are.
+            _dragOn(state).board = geometry;
+            return KeyedSubtree(key: _boardKey, child: board);
+          },
+          statusOf: (context, state) =>
+              _Figures(moves: state.moves, thresholds: state.level.thresholds),
+          trayOf: (context, state) => FitTray<C>(
+            state: state,
+            layout: widget.layout,
+            drag: _dragOn(state),
+            onDragEnd: cubit.clearPreview,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The time and the moves of the game, and under them what earns a star of

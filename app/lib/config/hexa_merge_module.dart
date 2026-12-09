@@ -44,18 +44,15 @@ final class HexaMergeModule implements VariantModule {
       _config,
       entry.topology.id,
     );
-    final key = SavedGameKey(
-      ProfileId.guest,
-      GameKey(gameId, entry.topology.id),
-    );
+    final game = GameKey(gameId, entry.topology.id);
     return BlocProvider(
       create: (_) => _wiring.cubitFor<C, Tile, Slide, MergeState<C>>(
-        (savedGames) => StartGameUseCase(
+        (savedGames, owner) => StartGameUseCase(
           HexaMergeFactory<C>(entry.topology, config),
           savedGames,
-          key,
+          owner,
         ),
-        key,
+        game,
         options,
         codec: MergeStateCodec<C>(
           CellJson(entry.topology, entry.coordOf, entry.cellOf),

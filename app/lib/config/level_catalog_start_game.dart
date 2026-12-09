@@ -29,18 +29,18 @@ final class LevelCatalogStartGame<
 >
     implements
         ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>> {
-  /// Starts games saved under [_key] in [_savedGames], with a family built
-  /// by [_familyOf] from the levels of [_levels].
+  /// Starts games saved in [_savedGames] under [_owner] (D-243), with a
+  /// family built by [_familyOf] from the levels of [_levels].
   const LevelCatalogStartGame(
     this._levels,
     this._savedGames,
-    this._key,
+    this._owner,
     this._familyOf,
   );
 
   final ILevelRepository _levels;
   final ISavedGameRepository<TState> _savedGames;
-  final SavedGameKey _key;
+  final GameOwner _owner;
   final FamilyOfLevels<C, TCell, TMove, TState> _familyOf;
 
   @override
@@ -49,13 +49,13 @@ final class LevelCatalogStartGame<
   ) async {
     final read = _ReadLevels(
       _levels,
-      await _levels.bundled(_key.game),
-      await _levels.downloaded(_key.game),
+      await _levels.bundled(_owner.game),
+      await _levels.downloaded(_owner.game),
     );
     return StartGameUseCase(
       _familyOf(read.all),
       _savedGames,
-      _key,
+      _owner,
       levels: read,
     ).execute(command);
   }

@@ -44,19 +44,16 @@ final class HexaLinesModule implements VariantModule {
       entry.topology.id,
       entry.coordOf,
     );
-    final key = SavedGameKey(
-      ProfileId.guest,
-      GameKey(gameId, entry.topology.id),
-    );
+    final game = GameKey(gameId, entry.topology.id);
     return BlocProvider(
       create: (_) =>
           _wiring.cubitFor<C, PieceColor, PlacePiece<C>, LinesState<C>>(
-            (savedGames) => StartGameUseCase(
+            (savedGames, owner) => StartGameUseCase(
               HexaLinesFactory<C>(entry.topology, config),
               savedGames,
-              key,
+              owner,
             ),
-            key,
+            game,
             options,
             codec: LinesStateCodec<C>(
               CellJson(entry.topology, entry.coordOf, entry.cellOf),

@@ -46,7 +46,10 @@ Widget pageFor(GetIt getIt, AppRoute route) {
           name: 'GetProgress',
         ),
         hasSavedGame: getIt<AspectChain>().wrap(
-          HasSavedGameUseCase(getIt<ISavedGameIndex>()),
+          HasSavedGameUseCase(
+            getIt<ISavedGameIndex>(),
+            getIt<IProfileRepository>(),
+          ),
           name: 'HasSavedGame',
         ),
       )..load(),

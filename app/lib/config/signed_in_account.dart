@@ -1,12 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// The account signed in on the device, or `null` for the guest (API-02,
 /// API-07).
 ///
 /// `main` [load]s it before the first frame, from what the device keeps
-/// (D-238). Then the account screen sets it once its use case activates
-/// an account, and the settings clear it once «Cerrar sesión» worked. The
+/// (D-238). Then `RememberSignedInAccount` sets it once Register or
+/// Login activates an account, and the settings clear it once «Cerrar sesión» worked. The
 /// settings listen to it: with an account they show «Sesión iniciada como»
 /// with its display name and «Cerrar sesión», and no longer offer to sign
 /// in (D-237).

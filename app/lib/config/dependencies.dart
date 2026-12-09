@@ -58,6 +58,7 @@ import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
 import 'pull_after_login.dart';
 import 'registries.dart';
+import 'remember_signed_in_account.dart';
 import 'signed_in_account.dart';
 import 'sync_after_import.dart';
 import 'topology_entry.dart';
@@ -228,6 +229,14 @@ Future<void> registerDependencies(
     pull: pullProgress,
     connectivity: network,
   );
+  // Register and Login tell it the account they made active, and the
+  // settings show it (API-02, D-237).
+  final signedInAccount = SignedInAccount(
+    chain.wrap(
+      GetSignedInAccountUseCase(sessionStore, profiles, appClock),
+      name: 'GetSignedInAccount',
+    ),
+  );
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -244,34 +253,35 @@ Future<void> registerDependencies(
     // The screen of API-01 resolves it by its type (D-184: a timeout is not
     // sent again).
     ..registerSingleton<ICommandService<NewAccount, Profile>>(
-      chain.wrap(
-        RegisterUseCase(auth, sessionStore, profiles, appClock),
-        name: 'Register',
-        retry: NetworkRetryPolicy.connectionOnly,
+      RememberSignedInAccount(
+        chain.wrap(
+          RegisterUseCase(auth, sessionStore, profiles, appClock),
+          name: 'Register',
+          retry: NetworkRetryPolicy.connectionOnly,
+        ),
+        signedInAccount,
       ),
     )
     // The screen of API-02 resolves it by its type (D-184: a timeout is not
     // sent again).
     // An account that signs in downloads its progress (D-224).
     ..registerSingleton<ICommandService<Credentials, Profile>>(
-      PullAfterLogin(
-        chain.wrap(
-          LoginUseCase(auth, sessionStore, profiles, appClock),
-          name: 'Login',
-          retry: NetworkRetryPolicy.connectionOnly,
+      RememberSignedInAccount(
+        PullAfterLogin(
+          chain.wrap(
+            LoginUseCase(auth, sessionStore, profiles, appClock),
+            name: 'Login',
+            retry: NetworkRetryPolicy.connectionOnly,
+          ),
+          () => unawaited(sync.pullAfterSignIn()),
         ),
-        () => unawaited(sync.pullAfterSignIn()),
+        signedInAccount,
       ),
     )
-    // `main` loads it from the device (D-238), the account screen sets it,
+    // `main` loads it from the device (D-238), Register and Login set it,
     // «Cerrar sesión» clears it and the settings show it (API-02, API-07).
     ..registerSingleton(
-      SignedInAccount(
-        chain.wrap(
-          GetSignedInAccountUseCase(sessionStore, profiles, appClock),
-          name: 'GetSignedInAccount',
-        ),
-      ),
+      signedInAccount,
       dispose: (account) => account.dispose(),
     )
     // «Cerrar sesión» in the settings resolves it by its type (API-07). It
@@ -280,7 +290,7 @@ Future<void> registerDependencies(
     ..registerSingleton<ICommandService<(), Profile>>(
       ForgetAccountAfterLogout(
         chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
-        () => getIt<SignedInAccount>().value = null,
+        () => signedInAccount.value = null,
       ),
     )
     ..registerSingleton<IConnectivity>(network)

@@ -257,6 +257,20 @@ void main() {
       settings.thenTheScreenWentBack(1);
     });
 
+    testWidgets('should_disable_sign_in_when_nothing_opens_the_account', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenSignInIsEnabled(enabled: false);
+    });
+
     testWidgets('should_fit_the_base_width_when_the_texts_are_longest', (
       tester,
     ) async {

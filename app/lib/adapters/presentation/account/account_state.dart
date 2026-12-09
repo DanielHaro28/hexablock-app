@@ -71,6 +71,13 @@ final class AccountState {
   /// never says which of the two was wrong (SEC-API-02).
   bool get credentialsRefused => failure == credentialsRefusedFailure;
 
+  /// Whether another account is signed in, so this one cannot sign in or
+  /// be created until it signs out (D-237).
+  bool get signedInAlready => switch (failure) {
+    RuleFailure(code: SignInRule.signedIn) => true,
+    _ => false,
+  };
+
   /// Whether the player may send the form now.
   bool get canSend => online && !sending && account == null;
 

@@ -20,8 +20,9 @@ class HexaQuietLink extends StatelessWidget {
   /// What the link says.
   final String text;
 
-  /// What tapping it does.
-  final VoidCallback onTap;
+  /// What tapping it does; `null` disables it, drawn as every disabled
+  /// tappable.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => HexaTappable(

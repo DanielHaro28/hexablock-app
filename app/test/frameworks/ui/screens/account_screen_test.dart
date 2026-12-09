@@ -237,6 +237,24 @@ void main() {
     });
   });
 
+  group('SEC-MOB-01', () {
+    testWidgets(
+      'should_keep_the_keyboard_from_learning_the_password_when_it_is_shown',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester);
+
+        // Act
+        await screen.whenThePlayerRevealsThePassword(AccountMother.password);
+
+        // Assert
+        screen
+          ..thenTheKeyboardLearns(AccountScreenField.password, learns: false)
+          ..thenTheKeyboardLearns(AccountScreenField.email, learns: true);
+      },
+    );
+  });
+
   group('RF-71', () {
     testWidgets('should_ask_for_email_and_password_when_it_opens', (
       tester,
@@ -260,9 +278,7 @@ void main() {
         ..thenTheSelectedTabIs(signIn: true);
     });
 
-    testWidgets('should_close_and_tell_the_name_when_the_account_signs_in', (
-      tester,
-    ) async {
+    testWidgets('should_close_when_the_account_signs_in', (tester) async {
       // Arrange
       final screen = AccountScreenDriver(tester)
         ..givenTheApiSignsTheAccountIn();
@@ -271,9 +287,7 @@ void main() {
       await screen.whenThePlayerSignsIn();
 
       // Assert
-      screen
-        ..thenTheScreenToldTheAccountSignedIn(AccountMother.displayName)
-        ..thenTheScreenClosed();
+      screen.thenTheScreenClosed();
     });
   });
 
@@ -340,5 +354,59 @@ void main() {
           ..thenTheScreenIsOpen();
       },
     );
+
+    testWidgets('should_stay_open_when_the_player_leaves_while_signing_in', (
+      tester,
+    ) async {
+      // Arrange: leaving would lose the answer, and opening the screen
+      // again would send a second sign-in
+      final screen = AccountScreenDriver(tester)..givenTheApiTakesItsTime();
+
+      // Act
+      await screen.whenThePlayerTriesToLeaveWhileSigningIn();
+
+      // Assert
+      screen
+        ..thenTheScreenIsOpen()
+        ..thenTheSystemBackLeaves(leaves: false);
+    });
+  });
+
+  group('D-241', () {
+    testWidgets(
+      'should_say_to_check_the_data_when_the_password_to_sign_in_is_empty',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheApiSignsTheAccountIn();
+
+        // Act
+        await screen.whenThePlayerSignsIn(password: '');
+
+        // Assert
+        screen
+          ..thenTheErrorOf(
+            AccountScreenField.password,
+            'Revisa los datos y prueba de nuevo.',
+          )
+          ..thenTheScreenIsOpen();
+      },
+    );
+  });
+
+  group('RF-71', () {
+    testWidgets('should_hide_the_password_again_when_the_tab_changes', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = AccountScreenDriver(tester);
+
+      // Act
+      await screen.whenThePlayerShowsThePasswordAndChangesTab();
+
+      // Assert
+      screen.thenThePasswordIsVisible(visible: false);
+    });
   });
 }

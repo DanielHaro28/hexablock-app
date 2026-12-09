@@ -1,3 +1,4 @@
+import '../game_keys.dart';
 import '../profile.dart';
 
 /// Where the local player profiles are kept on the device (ARQ-03 §4,
@@ -14,4 +15,13 @@ abstract interface class IProfileRepository {
 
   /// The local guest profile, which always exists (D-05).
   Future<Profile> guest();
+}
+
+/// Where the active profile keeps its saved games (D-243).
+extension ActiveSavedGameKey on IProfileRepository {
+  /// The key of the saved game of the active profile in [game]: a guest
+  /// never continues the game of an account, nor an account the game of
+  /// the guest (H-01, RN-COM-88, RN-COM-89, D-243).
+  Future<SavedGameKey> savedGameKey(GameKey game) async =>
+      SavedGameKey((await active()).id, game);
 }

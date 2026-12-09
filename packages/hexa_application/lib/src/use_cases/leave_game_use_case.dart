@@ -1,7 +1,7 @@
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
-import '../game_keys.dart';
+import '../game_owner.dart';
 import '../ports/saved_game_repository.dart';
 
 /// Ends the game the player leaves: its saved game is removed, so it is not
@@ -9,15 +9,15 @@ import '../ports/saved_game_repository.dart';
 ///
 /// The record of the game is kept by `SaveProgressUseCase` (RN-HL-71).
 final class LeaveGameUseCase<TState> implements ICommandService<(), ()> {
-  /// Removes the saved game of [_key] from [_savedGames].
-  LeaveGameUseCase(this._savedGames, this._key);
+  /// Removes the saved game of [_owner] from [_savedGames] (D-243).
+  LeaveGameUseCase(this._savedGames, this._owner);
 
   final ISavedGameRepository<TState> _savedGames;
-  final SavedGameKey _key;
+  final GameOwner _owner;
 
   @override
   Future<Either<AppFailure, ()>> execute(() command) async {
-    _savedGames.delete(_key);
+    _savedGames.delete(_owner.key);
     return const Right(());
   }
 }

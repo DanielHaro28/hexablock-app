@@ -82,17 +82,14 @@ final class HexaSortModule implements LevelVariantModule {
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
     final board = const BoardConfigMapper().boardOf(_config, entry.topology.id);
     final scoring = const SortScoringMapper().scoringOf(_config);
-    final key = SavedGameKey(
-      ProfileId.guest,
-      GameKey(gameId, entry.topology.id),
-    );
+    final game = GameKey(gameId, entry.topology.id);
     return BlocProvider(
       create: (_) =>
           _wiring.cubitFor<C, ColorStack, PlaceStack<C>, SortState<C>>(
-            (savedGames) => LevelCatalogStartGame(
+            (savedGames, owner) => LevelCatalogStartGame(
               _levels,
               savedGames,
-              key,
+              owner,
               (levels) => HexaSortFactory<C>({
                 for (final level in levels)
                   level.id: const SortLevelMapper().fromDefinition(
@@ -103,14 +100,14 @@ final class HexaSortModule implements LevelVariantModule {
                   ),
               }, scoring),
             ),
-            key,
+            game,
             options,
             codec: SortStateCodec<C>(
               CellJson(entry.topology, entry.coordOf, entry.cellOf),
             ),
             keepsRecord: false,
             levelResultOf: (won) => LevelCompletedResult(
-              key.game,
+              game,
               levelId: won.levelId,
               moves: won.moves,
               score: won.score,

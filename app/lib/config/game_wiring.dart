@@ -8,7 +8,9 @@ import 'game_launcher.dart' show SeedSource;
 import 'sync_after_save.dart';
 
 /// Builds the use case that starts the games of a variant over the
-/// [savedGames] of its presenter (see [GameWiring.cubitFor]).
+/// [savedGames] of its presenter, for the [owner] of the game, who reads
+/// the active profile when each game starts (see [GameWiring.cubitFor],
+/// D-243).
 typedef StartGameFor<
   C extends Coord,
   TCell extends Object,
@@ -16,7 +18,7 @@ typedef StartGameFor<
   TState extends GameState<C, TCell>
 > =
     ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>>
-    Function(ISavedGameRepository<TState> savedGames);
+    Function(ISavedGameRepository<TState> savedGames, GameOwner owner);
 
 /// What every variant module needs to build the presenter of its game
 /// (ARQ-03 §4, §6): the progress repository and the active profile for the
@@ -70,7 +72,8 @@ final class GameWiring {
 
   static void _nothing() {}
 
-  /// The presenter of a game saved under [key] and started with [options]
+  /// The presenter of a game of [game], saved as the game of the active
+  /// profile (D-243), and started with [options]
   /// by the use case that [startGameFor] builds over the saved games of the
   /// presenter; it keeps the record of the game (a high score, D-142) only
   /// when [keepsRecord].
@@ -78,7 +81,7 @@ final class GameWiring {
   /// [codec] writes the states of the variant on the device (D-156).
   ///
   /// A variant without levels starts with its family
-  /// (`(savedGames) => StartGameUseCase(family, savedGames, key)`); one
+  /// (`(savedGames, owner) => StartGameUseCase(family, savedGames, owner)`); one
   /// played by levels builds its family from the levels it reads at each
   /// start (`LevelCatalogStartGame`, D-188). A variant whose screen shows
   /// no record (Hexa Sort, DIS-09) passes `keepsRecord: false`.
@@ -99,13 +102,15 @@ final class GameWiring {
     TState extends GameState<C, TCell>
   >(
     StartGameFor<C, TCell, TMove, TState> startGameFor,
-    SavedGameKey key,
+    GameKey game,
     StartOptions options, {
     required IGameStateCodec<TState> codec,
     required bool keepsRecord,
     LevelCompletedResult Function(TState won)? levelResultOf,
     bool offersNewGame = false,
   }) {
+    // The profile active when a game starts owns it (D-243).
+    final owner = GameOwner(profiles, game);
     // A game that saved its progress asks for a sync (RF-72, D-223). Built
     // only for a game that keeps a record or its levels, never both.
     ICommandService<GameResult, VariantProgress> saveProgress() =>
@@ -119,13 +124,13 @@ final class GameWiring {
     final savedGames = DriftSavedGameRepository<TState>(this.savedGames, codec);
     return GameCubit<C, TCell, TMove, TState>(
       startGame: chain.wrap(
-        startGameFor(savedGames),
+        startGameFor(savedGames, owner),
         name: 'StartGame',
         measured: true,
       ),
       options: options,
       applyMoveFor: (session) => chain.wrap(
-        ApplyMoveUseCase(session, savedGames, key),
+        ApplyMoveUseCase(session, savedGames, owner),
         name: 'ApplyMove',
         budget: AspectChain.frameBudget,
         describe: MoveDescriber(session),
@@ -140,22 +145,22 @@ final class GameWiring {
       ),
       // Only built for a game that can undo (D-33).
       undoMoveFor: (session) => chain.wrap(
-        UndoMoveUseCase(session, savedGames, key),
+        UndoMoveUseCase(session, savedGames, owner),
         name: 'Undo',
         budget: AspectChain.frameBudget,
       ),
       continuePlayingFor: (session) => chain.wrap(
-        ContinuePlayingUseCase(session, savedGames, key),
+        ContinuePlayingUseCase(session, savedGames, owner),
         name: 'ContinuePlaying',
       ),
       pauseGameFor: (session) => chain.wrap(
-        PauseGameUseCase(session, savedGames, key),
+        PauseGameUseCase(session, savedGames, owner),
         name: 'PauseGame',
       ),
       resumeGameFor: (session) =>
           chain.wrap(ResumeGameUseCase(session), name: 'ResumeGame'),
       leaveGame: chain.wrap(
-        LeaveGameUseCase(savedGames, key),
+        LeaveGameUseCase(savedGames, owner),
         name: 'LeaveGame',
       ),
       restartOptions: (levelId) =>
@@ -165,7 +170,7 @@ final class GameWiring {
           : null,
       record: keepsRecord
           ? RecordUseCases(
-              game: key.game,
+              game: game,
               getProgress: chain.wrap(
                 GetProgressUseCase(progress, profiles),
                 name: 'GetProgress',

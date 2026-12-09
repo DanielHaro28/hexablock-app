@@ -369,12 +369,15 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
     _use(_Mode.game, 'whenTheScreenOpens');
     _open = true;
     final saved = FakeSavedGameRepository<LinesState<HexCoord>>();
+    // The stub start reads no profile: the guest owns the game (D-243).
     final profiles = FakeProfileRepository();
+    final owner = GameOwner(profiles, _key.game);
+    await owner.resolve();
     final cubit = _Cubit(
       startGame: StubStartGame(_rules, _game),
       options: StartNew(NewGameOptions(seed: LinesStateMother.seed)),
       applyMoveFor: (session) => ExceptionAspect(
-        ApplyMoveUseCase(session, saved, _key),
+        ApplyMoveUseCase(session, saved, owner),
         FakeLogger(),
         name: 'test',
       ),
@@ -384,7 +387,7 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
         name: 'test',
       ),
       pauseGameFor: (session) => ExceptionAspect(
-        PauseGameUseCase(session, saved, _key),
+        PauseGameUseCase(session, saved, owner),
         FakeLogger(),
         name: 'test',
       ),
@@ -394,7 +397,7 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
         name: 'test',
       ),
       leaveGame: ExceptionAspect(
-        LeaveGameUseCase(saved, _key),
+        LeaveGameUseCase(saved, owner),
         FakeLogger(),
         name: 'test',
       ),

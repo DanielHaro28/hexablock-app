@@ -440,13 +440,16 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   Future<void> _openTheScreen() async {
     if (_open) return;
     _open = true;
+    // The stub start reads no profile: the guest owns the game (D-243).
     final profiles = FakeProfileRepository();
+    final owner = GameOwner(profiles, _key.game);
+    await owner.resolve();
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
       startGame: StubStartGame(_rules, _game, undoLimit: 1),
       options: StartNew(NewGameOptions(seed: MergeStateMother.seed)),
       applyMoveFor: (session) => ExceptionAspect(
-        ApplyMoveUseCase(session, _saved, _key),
+        ApplyMoveUseCase(session, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
@@ -456,7 +459,7 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
         name: 'test',
       ),
       pauseGameFor: (session) => ExceptionAspect(
-        PauseGameUseCase(session, _saved, _key),
+        PauseGameUseCase(session, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
@@ -466,18 +469,18 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
         name: 'test',
       ),
       leaveGame: ExceptionAspect(
-        LeaveGameUseCase(_saved, _key),
+        LeaveGameUseCase(_saved, owner),
         FakeLogger(),
         name: 'test',
       ),
       restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
       undoMoveFor: (session) => ExceptionAspect(
-        UndoMoveUseCase(session, _saved, _key),
+        UndoMoveUseCase(session, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
       continuePlayingFor: (session) => ExceptionAspect(
-        ContinuePlayingUseCase(session, _saved, _key),
+        ContinuePlayingUseCase(session, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),

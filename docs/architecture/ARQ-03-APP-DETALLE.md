@@ -96,7 +96,7 @@ Un **movimiento inválido no es un error**: el motor devuelve `RejectedMove` den
 
 ## 3. Casos de uso
 
-`GameKey` = `(gameId, topologyId)`: identifica una variante con una figura (D-25, RN-COM-80). `SavedGameKey` = `(ProfileId, GameKey)`: la partida guardada de un perfil en una variante y una figura, que es una sola (RN-COM-33, D-37).
+`GameKey` = `(gameId, topologyId)`: identifica una variante con una figura (D-25, RN-COM-80). `SavedGameKey` = `(ProfileId, GameKey)`: la partida guardada de un perfil en una variante y una figura, que es una sola (RN-COM-33, D-37). La partida guardada es la del perfil activo, que los casos de uso leen de `IProfileRepository` (D-243), como `GetProgress` y `SaveProgress`. `HasSavedGame` recibe el `GameKey` y lee el perfil en cada llamada (`savedGameKey`). Los casos de uso de una partida comparten un `GameOwner` (capa 2), que `GameWiring` crea por pantalla de juego: `StartGame` lee el perfil activo al empezar cada partida (`resolve()`), y `ApplyMove`, `Undo`, `Pause`, `ContinuePlaying` y `LeaveGame` guardan con `owner.key` sin volver a leerlo. Así una jugada no espera ninguna lectura, guardar y borrar mantienen su orden (D-37, D-110) y la partida queda con el perfil que la empezó. Ni Inicio ni los módulos de las variantes conocen el perfil, así el invitado nunca continúa ni borra la partida de una cuenta, ni una cuenta la del invitado (RN-COM-88, 89, 107). El perfil sale de `IProfileRepository` y no de `SignedInAccount`: con la sesión vencida, la cuenta sigue siendo el perfil activo (D-238).
 
 | Caso de uso | Entrada → salida | Puertos | Requisitos |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Un **movimiento inválido no es un error**: el motor devuelve `RejectedMove` den
 | `UndoMoveUseCase<…>` / `RedoMoveUseCase<…>` | `()` → `TState` | `ISavedGameRepository` | RF-34, 53; RN-COM-60 a 63 |
 | `PauseGameUseCase<…>` / `ResumeGameUseCase<…>` | `()` → `GamePhase` | `ISavedGameRepository` (al pausar: guarda un `snapshot()` nuevo, con el tiempo activo, y hace `flush`; `ResumeGameUseCase` no guarda) | RF-05, RN-COM-32, 33 |
 | `LeaveGameUseCase<TState>` | `()` → `()` (el jugador sale de la partida) | `ISavedGameRepository` (borra la partida, D-216; el récord lo guarda `SaveProgressUseCase`) | RF-05, RN-COM-35, RN-HL-71 |
-| `HasSavedGameUseCase` | `SavedGameKey` → `bool` (Inicio ofrece «Continuar», DIS-11) | `ISavedGameIndex`: la parte de `ISavedGameRepository` que no depende del estado de la variante, así Inicio no conoce ninguna (D-218) | RF-05, RF-64, RN-COM-34 |
+| `HasSavedGameUseCase` | `GameKey` → `bool`: si el perfil activo tiene una partida guardada ahí (Inicio ofrece «Continuar», DIS-11, D-243) | `ISavedGameIndex`: la parte de `ISavedGameRepository` que no depende del estado de la variante, así Inicio no conoce ninguna (D-218); `IProfileRepository` | RF-05, RF-64, RN-COM-34 |
 | `ContinuePlayingUseCase<…>` | `()` → `GamePhase` (Hexa Merge tras la victoria) | `ISavedGameRepository` (guarda el turno de la victoria al elegir seguir, D-112) | RN-COM-31, RN-HM-51 |
 | `SaveProgressUseCase` | `GameResult` → `VariantProgress` | `IProgressRepository`, `ISavedGameRepository` (borra la partida, RN-COM-35), `IProfileRepository` | RF-24, RF-60, RN-COM-80, 83, RN-HL-71. Desde HL-06 guarda el récord (`HighScoreProgress`, con la fecha de `IClock`) si el puntaje lo supera; `ISyncOutbox`, `ISavedGameRepository` e `IProfileRepository` llegan con PRG-03 y API-03 (D-142). Desde PRG-03 usa el perfil activo de `IProfileRepository` y lee, consolida y escribe dentro de una `IUnitOfWork` (ARQ-04 §3, D-158). No usa `ISyncOutbox`: `IProgressRepository.save` marca como pendiente el resultado de una cuenta y nunca el del invitado (D-49, D-209) |
 | `GetProgressUseCase` | `GameKey` → `VariantProgress?` (`null` si no hay) | `IProgressRepository` (y después `IProfileRepository`) | RF-24, RN-HL-70 (D-142) |
@@ -127,10 +127,10 @@ Un **movimiento inválido no es un error**: el motor devuelve `RejectedMove` den
 final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
         TState extends GameState<C, TCell>>
     implements ICommandService<TMove, MoveResult<C, TState>> {
-  ApplyMoveUseCase(this._session, this._savedGames, this._key);
+  ApplyMoveUseCase(this._session, this._savedGames, this._owner);
   final GameSession<C, TCell, TMove, TState> _session;
   final ISavedGameRepository<TState> _savedGames;
-  final SavedGameKey _key;
+  final GameOwner _owner; // the profile that started the game (D-243)
 
   @override
   Future<Either<AppFailure, MoveResult<C, TState>>> execute(TMove move) async {
@@ -138,9 +138,9 @@ final class ApplyMoveUseCase<C extends Coord, TCell extends Object, TMove,
     switch (result) {
       case AcceptedMove(outcome: Ongoing()):
         // After submit returned, so the history has the turn (D-113).
-        _savedGames.scheduleSave(_key, _session.snapshot()); // does not wait (D-37)
+        _savedGames.scheduleSave(_owner.key, _session.snapshot()); // does not wait (D-37)
       case AcceptedMove(outcome: Defeat() || Victory(canContinue: false)):
-        _savedGames.delete(_key); // a finished game is never saved (D-110, RN-COM-35)
+        _savedGames.delete(_owner.key); // a finished game is never saved (D-110, RN-COM-35)
       case AcceptedMove(outcome: Victory(canContinue: true)):
         break; // ContinuePlayingUseCase saves it if the player goes on (D-112)
       case RejectedMove():

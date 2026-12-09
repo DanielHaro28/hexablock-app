@@ -24,7 +24,7 @@ final class HomeCubit extends Cubit<HomeState> {
   final List<String> _gameIds;
   final String _topologyId;
   final ICommandService<GameKey, VariantProgress?> _getProgress;
-  final ICommandService<SavedGameKey, bool> _hasSavedGame;
+  final ICommandService<GameKey, bool> _hasSavedGame;
 
   /// Reads the progress and the saved game of every game again, such as
   /// when the player comes back from a game that may have a new record or
@@ -42,10 +42,8 @@ final class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<HomeCardStatus> _load(GameKey game) async {
-    // Games are saved under the guest until there are accounts.
-    final saved = await _hasSavedGame.execute(
-      SavedGameKey(ProfileId.guest, game),
-    );
+    // The game of the active profile, read by the use case (D-243).
+    final saved = await _hasSavedGame.execute(game);
     if (saved case Right(value: true)) return const HomeSavedGame();
     return _statusOf(await _getProgress.execute(game));
   }

@@ -2286,7 +2286,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 revisó las pruebas de IA-222 e IA-223 y las 3 nuevas de este PR, que escribió la IA (D-59) |
 | Lecciones | La Testing API del decorador nuevo de #272 construía `SignedInAccount` sin argumentos y dejó de compilar con el de #273, que necesita quién lea la cuenta; se le pasó un *stub* que responde «nadie». En IA-223 se corrigió «Rebase» por «Merge», que es lo que se subió |
 
-### IA-225 · Claves repetidas en los ARB en el CI (#284, T-25) — solo app
+### IA-225 · Claves repetidas en los ARB en el CI (#284) — solo app
 
 | Campo | Contenido |
 |---|---|

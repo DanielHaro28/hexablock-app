@@ -127,30 +127,31 @@ final class AccountCubit extends Cubit<AccountState> {
     emit(AccountState(mode: state.mode, online: state.online, sending: true));
     final result = await execute();
     if (isClosed) return;
-    if (result case Right(:final value)) {
-      final hasGuest = await _hasGuestProgress.execute(
-        const CheckGuestProgress(),
-      );
-      if (isClosed) return;
-      emit(
-        _with(
-          account: value,
-          guestImport: switch (hasGuest) {
-            Right(value: true) => GuestImportStep.asking,
-            _ => GuestImportStep.none,
-          },
-        ),
-      );
-      return;
+    switch (result) {
+      case Right(:final value):
+        final hasGuest = await _hasGuestProgress.execute(
+          const CheckGuestProgress(),
+        );
+        if (isClosed) return;
+        emit(
+          _with(
+            account: value,
+            guestImport: switch (hasGuest) {
+              Right(value: true) => GuestImportStep.asking,
+              _ => GuestImportStep.none,
+            },
+          ),
+        );
+      case Left(:final value):
+        emit(_afterFailure(value));
     }
-    emit(_after(result));
   }
 
-  AccountState _after(Either<AppFailure, Profile> result) => switch (result) {
-    Right(:final value) => _with(account: value),
-    Left(value: ConflictFailure(:final code)) when _taken[code] != null =>
-      _with(fieldErrors: {if (_taken[code] case final field?) field: code}),
-    Left(value: ValidationFailure(:final fields))
+  AccountState _afterFailure(AppFailure failure) => switch (failure) {
+    ConflictFailure(:final code) when _taken[code] != null => _with(
+      fieldErrors: {if (_taken[code] case final field?) field: code},
+    ),
+    ValidationFailure(:final fields)
         when fields.keys.any(_fields.containsKey) =>
       _with(
         fieldErrors: {
@@ -158,7 +159,7 @@ final class AccountCubit extends Cubit<AccountState> {
             if (_fields[key] case final field?) field: value,
         },
       ),
-    Left(:final value) => _with(failure: value),
+    _ => _with(failure: failure),
   };
 
   AccountState _with({

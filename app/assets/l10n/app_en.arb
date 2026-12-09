@@ -73,6 +73,7 @@
   "fitStarTime": "≤ {time}",
   "fitStarMovesLabel": "Moves star: {moves} or fewer",
   "fitStarTimeLabel": "Time star: {time} or less",
+  "fitRotateAction": "Rotate",
   "fitPieceLabel": "Piece {number} of {total}, {cells} cells",
   "levelsAbiLabel": "Abi the little bee, celebrating",
   "levelsBack": "Back to the levels",

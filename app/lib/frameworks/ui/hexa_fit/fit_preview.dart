@@ -8,7 +8,8 @@ import '../board/board_preview.dart';
 /// piece of the move put on its anchor (D-92), only where there is a cell of
 /// the figure. Whether it fits comes from the check (D-138).
 ///
-/// `null` if the piece is not in the tray or no cell of it is on the figure.
+/// `null` if the piece is not in the tray or no cell of it is on the figure,
+/// and for a turn, which has nothing to preview.
 BoardPreview<C, PieceId>? fitPreviewOf<C extends Coord>(
   FitState<C> state,
   MovePreview<FitMove<C>> preview,
@@ -23,5 +24,8 @@ BoardPreview<C, PieceId>? fitPreviewOf<C extends Coord>(
       ].where(board.contains);
       if (cells.isEmpty) return null;
       return BoardPreview(cells: cells, content: piece, valid: preview.isValid);
+    case RotateFitPiece():
+      // A turn happens in the tray: there is nothing to show on the figure.
+      return null;
   }
 }

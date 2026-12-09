@@ -2,7 +2,6 @@
 # Remove an ID in the same PR that adds its test. Must be empty at delivery.
 E-COM-3
 E-CUB-1
-E-HF-1
 E-HF-3
 E-HF-4
 E-SQR-1

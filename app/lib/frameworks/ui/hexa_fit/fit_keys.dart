@@ -18,6 +18,22 @@ abstract final class FitKeys {
   /// The list of pieces of the tray.
   static const tray = ValueKey<String>('fit-tray');
 
+  /// The «Rotar» button of the bottom bar (HF-03).
+  static const rotate = ValueKey<String>('fit-rotate');
+
+  /// The mark on the slot of the selected piece, the last one touched
+  /// (HF-03). There is at most one.
+  static const selectedPiece = ValueKey<String>('fit-selected-piece');
+
+  /// The spin of the piece [index] when it is turned (HF-03).
+  static ValueKey<String> turnSpin(int index) =>
+      ValueKey<String>('fit-turn-spin-$index');
+
+  /// The fade of the piece [index] when it is turned and the device asks to
+  /// reduce motion (HF-03).
+  static ValueKey<String> turnFade(int index) =>
+      ValueKey<String>('fit-turn-fade-$index');
+
   /// The slot of the piece [index] of the level.
   static ValueKey<String> piece(int index) =>
       ValueKey<String>('fit-piece-$index');

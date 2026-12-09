@@ -1,20 +1,22 @@
 import 'package:flutter/widgets.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';
+import '../board/cell_painter.dart';
 import '../board/cells_painter.dart';
-import 'merge_cell_painter.dart';
 import 'merge_move_timeline.dart';
 
 /// Paints the active overlay phase of a [MergeMoveTimeline] onto the board
-/// canvas using [MergeCellPainter] and [BoardGeometry].
+/// canvas using [cellPainter] and [BoardGeometry].
 final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
   /// Paints [timeline] at normalized [progress] (`0.0` to `1.0`).
   const MergeAnimationPainter({
     required this.geometry,
     required this.timeline,
     required this.progress,
+    required this.cellPainter,
     required this.colors,
   });
 
@@ -27,18 +29,20 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
   /// Current normalized animation progress (`0.0` to `1.0`).
   final double progress;
 
-  /// Theme colors for tiles and flash highlights.
+  /// Painter for individual tiles (DIP).
+  final CellPainter<Tile> cellPainter;
+
+  /// Theme colors for flash highlights.
   final HexaColors colors;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final cellPainter = MergeCellPainter(colors);
-    _paintSliding(canvas, cellPainter);
-    _paintPopping(canvas, cellPainter);
-    _paintSpawning(canvas, cellPainter);
+    _paintSliding(canvas);
+    _paintPopping(canvas);
+    _paintSpawning(canvas);
   }
 
-  void _paintSliding(Canvas canvas, MergeCellPainter cellPainter) {
+  void _paintSliding(Canvas canvas) {
     for (final sliding in timeline.slidingTilesAt(progress)) {
       final fromCenter = geometry.centerOf(sliding.from);
       final toCenter = geometry.centerOf(sliding.to);
@@ -50,7 +54,7 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
     }
   }
 
-  void _paintPopping(Canvas canvas, MergeCellPainter cellPainter) {
+  void _paintPopping(Canvas canvas) {
     for (final popping in timeline.poppingTilesAt(progress)) {
       final center = geometry.centerOf(popping.cell);
       final outline = geometry.outlineOf(popping.cell, gap: CellsPainter.gap);
@@ -70,7 +74,7 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
     }
   }
 
-  void _paintSpawning(Canvas canvas, MergeCellPainter cellPainter) {
+  void _paintSpawning(Canvas canvas) {
     for (final spawning in timeline.spawningTilesAt(progress)) {
       if (spawning.scale <= 0 || spawning.opacity <= 0) continue;
       final center = geometry.centerOf(spawning.cell);
@@ -91,5 +95,8 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
 
   @override
   bool shouldRepaint(MergeAnimationPainter<C> oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.timeline != timeline;
+      oldDelegate.progress != progress ||
+      oldDelegate.timeline != timeline ||
+      oldDelegate.geometry != geometry ||
+      oldDelegate.colors != colors;
 }

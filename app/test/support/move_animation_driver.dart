@@ -44,7 +44,7 @@ final class MoveAnimationDriver {
             for (final event in framed) BoardFrame(board, _frame, event: event),
           ],
           board: board,
-          builder: (context, board, {required playing, timeline, progress = 0}) {
+          builder: (context, board, {required playing, overlay, progress = 0}) {
             _playing = playing;
             _progress = progress;
             _drawnBoard = board;
@@ -75,17 +75,20 @@ final class MoveAnimationDriver {
         MoveAnimation<HexCoord, int>(
           events: events,
           board: board,
-          timelineOf: (previousBoard, currentBoard, incomingEvents) {
+          overlayOf: (previousBoard, currentBoard, incomingEvents) {
             _capturedPreviousBoard = previousBoard;
             if (duration == Duration.zero) return null;
-            return _StubTimeline(
-              duration: duration,
-              cues: cues,
-              previousBoard: previousBoard,
-              currentBoard: currentBoard,
+            return MoveOverlay<HexCoord, int>(
+              timeline: _StubTimeline(
+                duration: duration,
+                cues: cues,
+                previousBoard: previousBoard,
+                currentBoard: currentBoard,
+              ),
+              buildPainter: (_, _) => null,
             );
           },
-          builder: (context, board, {required playing, timeline, progress = 0}) {
+          builder: (context, board, {required playing, overlay, progress = 0}) {
             _playing = playing;
             _progress = progress;
             _drawnBoard = board;

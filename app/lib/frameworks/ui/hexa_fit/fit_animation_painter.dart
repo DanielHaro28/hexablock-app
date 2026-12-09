@@ -6,8 +6,8 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';
+import '../board/cell_painter.dart';
 import '../board/cells_painter.dart';
-import 'fit_cell_painter.dart';
 import 'fit_move_timeline.dart';
 
 /// Paints the animated overlay for [FitMoveTimeline]: placement snap bounce
@@ -18,7 +18,7 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
     required this.geometry,
     required this.timeline,
     required this.progress,
-    required this.pieceColors,
+    required this.cellPainter,
     required this.themeColors,
   });
 
@@ -31,8 +31,8 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
   /// Normalized progress (`0.0` to `1.0`).
   final double progress;
 
-  /// Colors of the pieces in the current level.
-  final List<FitColor> pieceColors;
+  /// Painter for individual cells (DIP).
+  final CellPainter<PieceId> cellPainter;
 
   /// Theme colors for shimmer highlights.
   final HexaColors themeColors;
@@ -44,7 +44,6 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
   }
 
   void _paintSnap(Canvas canvas) {
-    final cellPainter = FitCellPainter(pieceColors);
     for (final snapping in timeline.snappingCellsAt(progress)) {
       final center = geometry.centerOf(snapping.cell);
       final outline = geometry.outlineOf(snapping.cell, gap: CellsPainter.gap);
@@ -81,8 +80,8 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
     final waveFront = -0.25 + waveT * 1.5;
     const bandWidth = 0.35;
 
-    for (final cell in cells) {
-      final norm = (projections[cell]! - minProj) / span;
+    for (final MapEntry(key: cell, value: proj) in projections.entries) {
+      final norm = (proj - minProj) / span;
       final dist = (norm - waveFront).abs();
       if (dist >= bandWidth) continue;
       final intensity = math.cos((dist / bandWidth) * (math.pi / 2));
@@ -97,5 +96,8 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
 
   @override
   bool shouldRepaint(FitAnimationPainter<C> oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.timeline != timeline;
+      oldDelegate.progress != progress ||
+      oldDelegate.timeline != timeline ||
+      oldDelegate.geometry != geometry ||
+      oldDelegate.themeColors != themeColors;
 }

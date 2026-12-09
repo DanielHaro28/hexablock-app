@@ -15,6 +15,7 @@ import '../board/topology_layout.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/move_animation.dart';
 import 'merge_animation_painter.dart';
 import 'merge_cell_painter.dart';
 import 'merge_move_timeline.dart';
@@ -109,22 +110,27 @@ final class _MergeGameScreenState<C extends Coord>
   Widget build(BuildContext context) {
     final cubit = context.read<GameCubit<C, Tile, Slide, MergeState<C>>>();
     final colors = HexaColors.of(context);
+    final cellPainter = MergeCellPainter(colors);
     return GamePage<C, Tile, Slide, MergeState<C>>(
       titleOf: (texts) => texts.gameTitleHexaMerge,
       accent: colors.gameMerge,
       layout: widget.layout,
       sounds: widget.sounds,
-      cellPainter: MergeCellPainter(colors),
+      cellPainter: cellPainter,
       showsRecord: true,
-      timelineOf: MergeMoveTimeline.of,
-      overlayPainterOf: (geometry, timeline, progress) => switch (timeline) {
-        final MergeMoveTimeline<C> mergeTimeline => MergeAnimationPainter<C>(
-          geometry: geometry,
-          timeline: mergeTimeline,
-          progress: progress,
-          colors: colors,
-        ),
-        _ => null,
+      overlayOf: (previousBoard, state, events) {
+        final timeline = MergeMoveTimeline.of(previousBoard, state, events);
+        if (timeline == null) return null;
+        return MoveOverlay<C, Tile>(
+          timeline: timeline,
+          buildPainter: (geometry, progress) => MergeAnimationPainter<C>(
+            geometry: geometry,
+            timeline: timeline,
+            progress: progress,
+            cellPainter: cellPainter,
+            colors: colors,
+          ),
+        );
       },
       endings: GameEndings(
         defeatSectionsOf: (data) {

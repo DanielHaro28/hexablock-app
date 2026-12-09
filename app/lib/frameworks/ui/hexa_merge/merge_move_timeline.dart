@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/animation.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
@@ -199,10 +197,12 @@ final class MergeMoveTimeline<C extends Coord>
     final double scale;
     if (local < 0.5) {
       final up = Curves.easeOutBack.transform((local * 2).clamp(0.0, 1.0));
-      scale = lerpDouble(1, AppSizes.mergePopScale, up.clamp(0.0, 1.1))!;
+      scale = 1 + (AppSizes.mergePopScale - 1) * up.clamp(0.0, 1.1);
     } else {
-      final down = Curves.easeOutCubic.transform(((local - 0.5) * 2).clamp(0.0, 1.0));
-      scale = lerpDouble(AppSizes.mergePopScale, 1, down)!;
+      final down = Curves.easeOutCubic.transform(
+        ((local - 0.5) * 2).clamp(0.0, 1.0),
+      );
+      scale = AppSizes.mergePopScale + (1 - AppSizes.mergePopScale) * down;
     }
     final flash = ((1 - local) * 0.45).clamp(0.0, 0.45);
     return [

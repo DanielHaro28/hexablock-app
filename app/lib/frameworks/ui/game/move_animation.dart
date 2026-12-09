@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import '../../theme/app_motion.dart';
+import '../board/board_geometry.dart';
 import 'move_timeline.dart';
 
 /// One frame of the animation of a move: the [board] the screen draws and
@@ -30,11 +31,33 @@ typedef FramesBuilder<C extends Coord, TCell extends Object, TState> =
       List<GameEvent<C>> events,
     );
 
-/// Builds a continuous [MoveTimeline] given the board before the move
-/// ([previousBoard]), the board after ([board]), and [events], or `null` when
-/// no continuous animation applies.
-typedef MoveTimelineFactory<C extends Coord, TCell extends Object> =
-    MoveTimeline<C, TCell>? Function(
+/// Pairs a pure [MoveTimeline] with its overlay painter builder, keeping the
+/// concrete timeline subtype captured in [buildPainter] without runtime casts.
+final class MoveOverlay<C extends Coord, TCell extends Object> {
+  /// Pairs [timeline] with [buildPainter].
+  const MoveOverlay({required this.timeline, required this.buildPainter});
+
+  /// Pure temporal timeline of the move.
+  final MoveTimeline<C, TCell> timeline;
+
+  /// Builds the overlay painter for [geometry] at normalized [progress].
+  final CustomPainter? Function(BoardGeometry<C> geometry, double progress)
+  buildPainter;
+}
+
+/// Builds a [MoveOverlay] for the move that turned [previousBoard] into
+/// [state] with [events], or `null` when nothing animates continuously.
+typedef MoveOverlayBuilder<C extends Coord, TCell extends Object, TState> =
+    MoveOverlay<C, TCell>? Function(
+      Board<C, TCell> previousBoard,
+      TState state,
+      List<GameEvent<C>> events,
+    );
+
+/// Builds a [MoveOverlay] given [previousBoard], [board] and [events], or
+/// `null` when no continuous animation applies.
+typedef MoveOverlayFactory<C extends Coord, TCell extends Object> =
+    MoveOverlay<C, TCell>? Function(
       Board<C, TCell> previousBoard,
       Board<C, TCell> board,
       List<GameEvent<C>> events,
@@ -42,13 +65,13 @@ typedef MoveTimelineFactory<C extends Coord, TCell extends Object> =
 
 /// Builds what draws the board of a game: the [board] to draw now, whether
 /// the animation of a move is still [playing], and for continuous timelines
-/// the active [timeline] and its normalized [progress] (`0.0` to `1.0`).
+/// the active [overlay] and its normalized [progress] (`0.0` to `1.0`).
 typedef AnimatedBoardBuilder<C extends Coord, TCell extends Object> =
     Widget Function(
       BuildContext context,
       Board<C, TCell> board, {
       required bool playing,
-      MoveTimeline<C, TCell>? timeline,
+      MoveOverlay<C, TCell>? overlay,
       double progress,
     });
 
@@ -74,7 +97,7 @@ final class MoveAnimation<C extends Coord, TCell extends Object>
     required this.board,
     required this.builder,
     this.frames = const [],
-    this.timelineOf,
+    this.overlayOf,
     this.onShown,
     super.key,
   });
@@ -85,8 +108,8 @@ final class MoveAnimation<C extends Coord, TCell extends Object>
   /// The discrete frames that animate them, in order.
   final List<BoardFrame<C, TCell>> frames;
 
-  /// Optional continuous timeline factory for the move.
-  final MoveTimelineFactory<C, TCell>? timelineOf;
+  /// Optional continuous overlay factory for the move.
+  final MoveOverlayFactory<C, TCell>? overlayOf;
 
   /// The board once the move is over.
   final Board<C, TCell> board;
@@ -110,7 +133,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     ..addStatusListener(_endWhenCompleted);
 
   List<BoardFrame<C, TCell>> _frames = const [];
-  MoveTimeline<C, TCell>? _timeline;
+  MoveOverlay<C, TCell>? _overlay;
 
   /// How long the active animation lasts.
   Duration _length = Duration.zero;
@@ -125,7 +148,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   /// How many frames or cues of the move have reported their event.
   int _reported = 0;
 
-  bool get _playing => _timeline != null || _shown != null;
+  bool get _playing => _overlay != null || _shown != null;
 
   @override
   void initState() {
@@ -139,13 +162,13 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   void didUpdateWidget(MoveAnimation<C, TCell> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (identical(oldWidget.events, widget.events)) return;
-    final timeline = widget.timelineOf?.call(
+    final overlay = widget.overlayOf?.call(
       oldWidget.board,
       widget.board,
       widget.events,
     );
-    if (timeline != null && timeline.duration > Duration.zero) {
-      _playTimeline(timeline, widget.events);
+    if (overlay != null && overlay.timeline.duration > Duration.zero) {
+      _playOverlay(overlay, widget.events);
     } else if (widget.frames.isNotEmpty || oldWidget.board != widget.board) {
       _playFrames(widget.frames, widget.events);
     } else {
@@ -160,19 +183,20 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     super.dispose();
   }
 
-  void _playTimeline(
-    MoveTimeline<C, TCell> timeline,
+  void _playOverlay(
+    MoveOverlay<C, TCell> overlay,
     List<GameEvent<C>> events,
   ) {
     _pending.clear();
     _reported = 0;
     _frames = const [];
     _shown = null;
-    _timeline = timeline;
+    _overlay = overlay;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    _length = reduced && timeline.duration > AppMotion.reducedFade
+    final rawDuration = overlay.timeline.duration;
+    _length = reduced && rawDuration > AppMotion.reducedFade
         ? AppMotion.reducedFade
-        : timeline.duration;
+        : rawDuration;
     _pending.addAll(events);
     _reportCuesUpTo(0);
     _clock
@@ -186,7 +210,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   ) {
     _pending.clear();
     _reported = 0;
-    _timeline = null;
+    _overlay = null;
     _length = frames.fold(Duration.zero, (sum, frame) => sum + frame.duration);
     _frames = frames;
     if (_length == Duration.zero) {
@@ -204,7 +228,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   }
 
   void _onTick() {
-    if (_timeline != null) {
+    if (_overlay != null) {
       _reportCuesUpTo(_clock.value);
       setState(() {});
       return;
@@ -231,7 +255,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     if (!status.isCompleted) return;
     setState(() {
       _shown = null;
-      _timeline = null;
+      _overlay = null;
     });
     final rest = List.of(_pending);
     _pending.clear();
@@ -239,7 +263,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   }
 
   void _reportCuesUpTo(double progress) {
-    final cues = _timeline?.cues ?? const [];
+    final cues = _overlay?.timeline.cues ?? const [];
     final ready = <GameEvent<C>>[];
     while (_reported < cues.length && cues[_reported].at <= progress + 1e-6) {
       final event = cues[_reported].event;
@@ -266,13 +290,13 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
 
   @override
   Widget build(BuildContext context) {
-    if (_timeline case final timeline?) {
+    if (_overlay case final overlay?) {
       final progress = _clock.value;
       return widget.builder(
         context,
-        timeline.boardAt(progress),
+        overlay.timeline.boardAt(progress),
         playing: true,
-        timeline: timeline,
+        overlay: overlay,
         progress: progress,
       );
     }

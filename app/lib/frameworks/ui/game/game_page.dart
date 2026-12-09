@@ -34,7 +34,6 @@ import 'game_endings.dart';
 import 'game_exits.dart';
 import 'game_page_keys.dart';
 import 'move_animation.dart';
-import 'move_timeline.dart';
 import 'pause_overlay.dart';
 
 /// Builds the variant's own part of a slot from the state of its game.
@@ -55,15 +54,6 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
   BoardGeometry<C> geometry,
   Widget board,
 );
-
-/// Builds an animated overlay painter for an active [MoveTimeline] at
-/// normalized [progress] (`0.0` to `1.0`), or `null` when nothing is overlaid.
-typedef AnimationOverlayBuilder<C extends Coord, TCell extends Object> =
-    CustomPainter? Function(
-      BoardGeometry<C> geometry,
-      MoveTimeline<C, TCell> timeline,
-      double progress,
-    );
 
 /// The game screen, one for the four variants (D-66, page 26 of the design).
 ///
@@ -144,8 +134,7 @@ final class GamePage<
     this.boardDecoratorOf,
     this.onCellTap,
     this.framesOf,
-    this.timelineOf,
-    this.overlayPainterOf,
+    this.overlayOf,
     this.verticalScale = 1,
     this.showsRecord = false,
     this.showsScore = true,
@@ -203,11 +192,8 @@ final class GamePage<
   /// each move straight away.
   final FramesBuilder<C, TCell, TState>? framesOf;
 
-  /// Builds a continuous timeline for the last move, or `null` if none.
-  final TimelineBuilder<C, TCell, TState>? timelineOf;
-
-  /// Builds the overlay painter for an active [MoveTimeline], or `null`.
-  final AnimationOverlayBuilder<C, TCell>? overlayPainterOf;
+  /// Builds a continuous [MoveOverlay] for the last move, or `null` if none.
+  final MoveOverlayBuilder<C, TCell, TState>? overlayOf;
 
   /// Optional vertical foreshortening factor passed to [BoardView].
   final double verticalScale;
@@ -360,14 +346,17 @@ final class GamePage<
             MoveAnimation<C, TCell>(
               events: events,
               frames: framesOf?.call(state, events) ?? const [],
-              timelineOf: timelineOf == null
-                  ? null
-                  : (previousBoard, _, incoming) =>
-                        timelineOf!(previousBoard, state, incoming),
+              overlayOf: switch (overlayOf) {
+                null => null,
+                final buildOverlay =>
+                  (previousBoard, _, incoming) =>
+                      buildOverlay(previousBoard, state, incoming),
+              },
               board: state.board,
               onShown: (events) => _play(context, events),
-              builder: (context, board, {required playing, timeline, progress = 0}) =>
-                  Stack(
+              builder:
+                  (context, board, {required playing, overlay, progress = 0}) =>
+                      Stack(
                 fit: StackFit.expand,
                 children: [
                   Padding(
@@ -413,19 +402,13 @@ final class GamePage<
                                 painter: cellPainter,
                                 verticalScale: verticalScale,
                                 hiddenCells:
-                                    timeline?.hiddenCellsAt(progress) ??
+                                    overlay?.timeline.hiddenCellsAt(progress) ??
                                     const {},
-                                overlayPainter: switch ((
-                                  timeline,
-                                  overlayPainterOf,
-                                )) {
-                                  (final active?, final buildOverlay?) =>
-                                    (geometry) => buildOverlay(
-                                      geometry,
-                                      active,
-                                      progress,
-                                    ),
-                                  _ => null,
+                                overlayPainter: switch (overlay) {
+                                  null => null,
+                                  final active =>
+                                    (geometry) =>
+                                        active.buildPainter(geometry, progress),
                                 },
                                 onCellTap: playing || !phase.acceptsMoves
                                     ? null

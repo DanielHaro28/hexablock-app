@@ -11,6 +11,7 @@ import '../board/topology_layout.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/move_animation.dart';
 import 'lines_animation_painter.dart';
 import 'lines_board_target.dart';
 import 'lines_cell_painter.dart';
@@ -61,22 +62,27 @@ final class _LinesGameScreenState<C extends Coord>
     final cubit = context
         .read<GameCubit<C, PieceColor, PlacePiece<C>, LinesState<C>>>();
     final colors = HexaColors.of(context);
+    const cellPainter = LinesCellPainter();
     return GamePage<C, PieceColor, PlacePiece<C>, LinesState<C>>(
       titleOf: (texts) => texts.gameTitleHexaLines,
       accent: colors.gameLines,
       layout: widget.layout,
       sounds: widget.sounds,
-      cellPainter: const LinesCellPainter(),
+      cellPainter: cellPainter,
       showsRecord: true,
-      timelineOf: LinesMoveTimeline.of,
-      overlayPainterOf: (geometry, timeline, progress) => switch (timeline) {
-        final LinesMoveTimeline<C> linesTimeline => LinesAnimationPainter<C>(
-          geometry: geometry,
-          timeline: linesTimeline,
-          progress: progress,
-          colors: colors,
-        ),
-        _ => null,
+      overlayOf: (previousBoard, state, events) {
+        final timeline = LinesMoveTimeline.of(previousBoard, state, events);
+        if (timeline == null) return null;
+        return MoveOverlay<C, PieceColor>(
+          timeline: timeline,
+          buildPainter: (geometry, progress) => LinesAnimationPainter<C>(
+            geometry: geometry,
+            timeline: timeline,
+            progress: progress,
+            cellPainter: cellPainter,
+            colors: colors,
+          ),
+        );
       },
       endings: GameEndings(
         defeatSectionsOf: (data) {

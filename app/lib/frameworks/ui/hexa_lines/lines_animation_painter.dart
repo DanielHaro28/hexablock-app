@@ -1,9 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_variants/hexa_variants.dart';
 
-import '../../theme/app_colors.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';
+import '../board/cell_painter.dart';
 import '../board/cells_painter.dart';
 import 'lines_move_timeline.dart';
 
@@ -15,6 +16,7 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
     required this.geometry,
     required this.timeline,
     required this.progress,
+    required this.cellPainter,
     required this.colors,
   });
 
@@ -26,6 +28,9 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
 
   /// Normalized progress (`0.0` to `1.0`).
   final double progress;
+
+  /// Painter for individual cells (DIP).
+  final CellPainter<PieceColor> cellPainter;
 
   /// Theme colors for fallback accent, glow and streak highlight.
   final HexaColors colors;
@@ -40,17 +45,17 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
     for (final placing in timeline.placingCellsAt(progress)) {
       final center = geometry.centerOf(placing.cell);
       final outline = geometry.outlineOf(placing.cell, gap: CellsPainter.gap);
-      final color = switch (placing.color) {
-        null => colors.gameLines,
-        final pieceColor => AppColors.piece(pieceColor.name),
-      };
       canvas
         ..save()
         ..translate(center.dx, center.dy)
         ..scale(placing.scale)
-        ..translate(-center.dx, -center.dy)
-        ..drawPath(outline, Paint()..color = color)
-        ..restore();
+        ..translate(-center.dx, -center.dy);
+      if (placing.color case final pieceColor?) {
+        cellPainter.paintCell(canvas, outline, pieceColor);
+      } else {
+        canvas.drawPath(outline, Paint()..color = colors.gameLines);
+      }
+      canvas.restore();
     }
   }
 
@@ -62,19 +67,20 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
       if (clearing.scale <= 0 || clearing.opacity <= 0) continue;
       final center = geometry.centerOf(clearing.cell);
       final outline = geometry.outlineOf(clearing.cell, gap: CellsPainter.gap);
-      final baseColor = switch (clearing.color) {
-        null => colors.gameLines,
-        final pieceColor => AppColors.piece(pieceColor.name),
-      };
+      final bounds = outline.getBounds().inflate(4);
       canvas
-        ..save()
+        ..saveLayer(
+          bounds,
+          Paint()..color = Color.fromRGBO(255, 255, 255, clearing.opacity),
+        )
         ..translate(center.dx, center.dy)
         ..scale(clearing.scale)
-        ..translate(-center.dx, -center.dy)
-        ..drawPath(
-          outline,
-          Paint()..color = baseColor.withValues(alpha: clearing.opacity),
-        );
+        ..translate(-center.dx, -center.dy);
+      if (clearing.color case final pieceColor?) {
+        cellPainter.paintCell(canvas, outline, pieceColor);
+      } else {
+        canvas.drawPath(outline, Paint()..color = colors.gameLines);
+      }
       if (clearing.glowOpacity > 0) {
         canvas.drawPath(
           outline,
@@ -87,5 +93,8 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
 
   @override
   bool shouldRepaint(LinesAnimationPainter<C> oldDelegate) =>
-      oldDelegate.progress != progress || oldDelegate.timeline != timeline;
+      oldDelegate.progress != progress ||
+      oldDelegate.timeline != timeline ||
+      oldDelegate.geometry != geometry ||
+      oldDelegate.colors != colors;
 }

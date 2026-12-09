@@ -82,7 +82,8 @@ final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
     return AnimatedBuilder(
       animation: _refillController,
       builder: (context, builtChild) {
-        if (!_refillController.isAnimating) return builtChild!;
+        final content = builtChild ?? child;
+        if (!_refillController.isAnimating) return content;
         final double local;
         if (reduced || count <= 1) {
           local = _refillController.value;

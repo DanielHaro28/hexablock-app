@@ -22,7 +22,8 @@ import '../../adapters/gateways/api_client.dart';
 /// only its `code` and `errors` (D-51).
 ///
 /// It sends the token of the account session in [ISessionStore], if there
-/// is one, as a bearer token (SEC-MOB-01), and forgets that session when
+/// is one, as a bearer token, and only with a request that is
+/// `authenticated` (SEC-MOB-01, #283), and forgets that session when
 /// the API rejects it with a 401 (SEC-MOB-04). It does not check whether
 /// the session expired: `SessionAspect` does that on the device (D-174).
 final class DioApiClient implements ApiClient {
@@ -94,8 +95,10 @@ final class DioApiClient implements ApiClient {
   Future<Object?> getJson(
     String path, {
     Map<String, String> query = const {},
+    bool authenticated = false,
   }) => _request(
     path,
+    authenticated,
     (cancel, headers) => _dio.get<ResponseBody>(
       path,
       queryParameters: query,
@@ -105,8 +108,13 @@ final class DioApiClient implements ApiClient {
   );
 
   @override
-  Future<Object?> postJson(String path, Map<String, Object?> body) => _request(
+  Future<Object?> postJson(
+    String path,
+    Map<String, Object?> body, {
+    bool authenticated = false,
+  }) => _request(
     path,
+    authenticated,
     (cancel, headers) => _dio.post<ResponseBody>(
       path,
       data: body,
@@ -116,8 +124,13 @@ final class DioApiClient implements ApiClient {
   );
 
   @override
-  Future<Object?> putJson(String path, Map<String, Object?> body) => _request(
+  Future<Object?> putJson(
+    String path,
+    Map<String, Object?> body, {
+    bool authenticated = false,
+  }) => _request(
     path,
+    authenticated,
     (cancel, headers) => _dio.put<ResponseBody>(
       path,
       data: body,
@@ -126,10 +139,12 @@ final class DioApiClient implements ApiClient {
     ),
   );
 
-  Future<Object?> _request(String path, _Send send) async {
+  Future<Object?> _request(String path, bool authenticated, _Send send) async {
     _checkPath(path);
-    // `read` never throws: a session that cannot be read is none (D-174).
-    final session = await _sessions?.read();
+    // A public operation of the contract never takes the token off the
+    // device (SEC-MOB-01). `read` never throws: a session that cannot be
+    // read is none (D-174).
+    final session = authenticated ? await _sessions?.read() : null;
     final cancel = CancelToken();
     try {
       // `timeout` cancels its timer when the answer comes first, so no

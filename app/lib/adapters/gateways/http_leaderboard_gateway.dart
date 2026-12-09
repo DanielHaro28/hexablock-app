@@ -34,6 +34,8 @@ final class HttpLeaderboardGateway implements ILeaderboardGateway {
         'limit': '${query.limit}',
         'offset': '${query.offset}',
       },
+      // Public, and with the token the answer brings the player's `me`.
+      authenticated: true,
     );
     return _pages.read(answer, query) ??
         (throw const NetworkException(timeout: true));

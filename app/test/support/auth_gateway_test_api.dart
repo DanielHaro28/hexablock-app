@@ -24,6 +24,7 @@ final class AuthGatewayTestApi {
   );
 
   final _server = FakeServer();
+  final _sessions = InMemorySessionStore();
   SignedIn? _answer;
   Object? _error;
   Object? _token;
@@ -47,6 +48,13 @@ final class AuthGatewayTestApi {
     final answer = body ?? AuthResponseMother.of();
     _token = answer['accessToken'];
     _server.answersJson(200, answer);
+    return this;
+  }
+
+  /// The device still keeps [session] of an account, as when it expired
+  /// and the player signs in again (D-237).
+  AuthGatewayTestApi givenTheDeviceKeeps(Session session) {
+    _sessions.session = session;
     return this;
   }
 
@@ -81,7 +89,7 @@ final class AuthGatewayTestApi {
     final client = DioApiClient(
       'https://api.hexablock.test',
       adapter: _server,
-      sessions: InMemorySessionStore(),
+      sessions: _sessions,
     );
     addTearDown(client.close);
     try {
@@ -95,6 +103,14 @@ final class AuthGatewayTestApi {
   void thenTheRequestWentTo(String path) {
     expect(_server.lastRequest?.method, 'POST');
     expect(_server.lastRequest?.uri.path, path);
+  }
+
+  /// The request carried no session token (SEC-MOB-01).
+  void thenTheRequestCarriedNoToken() {
+    expect(
+      _server.lastRequest?.headers,
+      isNot(contains(DioApiClient.authorization)),
+    );
   }
 
   /// The request carried [body].

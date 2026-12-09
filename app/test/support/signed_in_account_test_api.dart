@@ -25,14 +25,16 @@ final class SignedInAccountTestApi {
     return this;
   }
 
-  /// The secure storage cannot be read.
-  SignedInAccountTestApi givenTheSessionCannotBeRead() {
-    _sessions.readFailure = const PersistenceException();
+  /// The active profile cannot be read from the database.
+  SignedInAccountTestApi givenTheProfileCannotBeRead() {
+    _profiles.activeFailure = const PersistenceException();
     return this;
   }
 
   /// The app opens and reads the account signed in.
-  Future<void> whenTheAppOpens() async {
+  Future<void> whenTheAppOpens() => _open().load();
+
+  SignedInAccount _open() {
     final account = SignedInAccount(
       ExceptionAspect(
         GetSignedInAccountUseCase(
@@ -45,8 +47,17 @@ final class SignedInAccountTestApi {
       ),
     );
     addTearDown(account.dispose);
-    _account = account;
-    await account.load();
+    return _account = account;
+  }
+
+  /// The app opens and starts reading the account signed in, and the
+  /// player signs out before the reading ends, as `ForgetAccountAfterLogout`
+  /// clears it.
+  Future<void> whenThePlayerSignsOutWhileItIsRead() async {
+    final account = _open();
+    final reading = account.load();
+    account.value = null;
+    await reading;
   }
 
   /// The settings show [profile] as the account signed in.

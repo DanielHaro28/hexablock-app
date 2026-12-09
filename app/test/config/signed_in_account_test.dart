@@ -33,11 +33,11 @@ void main() {
       account.thenTheSettingsShowTheGuest();
     });
 
-    test('should_show_the_guest_when_the_session_cannot_be_read', () async {
+    test('should_show_the_guest_when_the_profile_cannot_be_read', () async {
       // Arrange
       final account = SignedInAccountTestApi()
           .givenTheAccountSignedInBefore()
-          .givenTheSessionCannotBeRead();
+          .givenTheProfileCannotBeRead();
 
       // Act
       await account.whenTheAppOpens();
@@ -45,5 +45,21 @@ void main() {
       // Assert
       account.thenTheSettingsShowTheGuest();
     });
+
+    test(
+      'should_show_the_guest_when_the_player_signed_out_while_it_was_read',
+      () async {
+        // Arrange: the reading saw the account, but it is old once the
+        // player signed out
+        final account = SignedInAccountTestApi()
+            .givenTheAccountSignedInBefore();
+
+        // Act
+        await account.whenThePlayerSignsOutWhileItIsRead();
+
+        // Assert
+        account.thenTheSettingsShowTheGuest();
+      },
+    );
   });
 }

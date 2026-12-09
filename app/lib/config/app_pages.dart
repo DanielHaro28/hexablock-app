@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -82,8 +84,13 @@ Widget pageFor(GetIt getIt, AppRoute route) {
     // in (API-02, D-237); «Cerrar sesión» makes the guest play again and
     // clears it (`ForgetAccountAfterLogout`, API-07, RN-COM-89).
     SettingsRoute() => BlocProvider(
-      create: (_) =>
-          SignOutCubit(logout: getIt<ICommandService<(), Profile>>()),
+      create: (_) {
+        // Opening the settings reads the account again: a session that
+        // expired (RN-COM-87) or that a 401 cleared (SEC-MOB-04) shows
+        // «Iniciar sesión», which works for it (D-238).
+        unawaited(getIt<SignedInAccount>().load());
+        return SignOutCubit(logout: getIt<ICommandService<(), Profile>>());
+      },
       child: ValueListenableBuilder(
         valueListenable: getIt<SignedInAccount>(),
         builder: (context, account, _) => SettingsScreen(

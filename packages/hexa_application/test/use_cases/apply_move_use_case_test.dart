@@ -87,4 +87,31 @@ void main() {
         ..thenTheSavedGameIsTheEarlierOne();
     });
   });
+
+  group('D-243', () {
+    test('should_save_the_game_for_the_account_when_it_is_active', () async {
+      // Arrange
+      final game = GameUseCasesTestApi().givenAnAccountSignsIn();
+
+      // Act
+      await game.whenThePlayerPlays(0);
+
+      // Assert
+      game
+        ..thenTheSavedGameIsTheCurrentOne()
+        ..thenTheGuestHasNoSavedGame();
+    });
+
+    test('should_save_the_game_for_the_profile_that_started_it_when_another_signed_in', () async {
+      // Arrange
+      final game = (await GameUseCasesTestApi().givenTheGameStarted())
+          .givenAnAccountSignsIn();
+
+      // Act
+      await game.whenThePlayerPlays(0);
+
+      // Assert
+      game.thenTheGuestStillHasItsSavedGame();
+    });
+  });
 }

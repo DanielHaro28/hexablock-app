@@ -33,4 +33,22 @@ void main() {
       game.thenThereIsNoSavedGame();
     });
   });
+
+  group('D-243', () {
+    test(
+      'should_keep_the_game_of_the_guest_when_an_account_leaves_its_own',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi()
+            .givenAnEarlierSavedGame()
+            .givenAnAccountSignsIn();
+
+        // Act
+        await game.whenThePlayerLeaves();
+
+        // Assert
+        game.thenTheGuestStillHasItsSavedGame();
+      },
+    );
+  });
 }

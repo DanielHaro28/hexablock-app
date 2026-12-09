@@ -5,6 +5,7 @@ import 'package:test/test.dart';
 import '../application/either_values.dart';
 import '../application/fake_level_repository.dart';
 import '../application/fake_logger.dart';
+import '../application/fake_profile_repository.dart';
 import '../application/fake_saved_game_repository.dart';
 import '../engine/fake_cell.dart';
 import '../engine/fake_clock.dart';
@@ -12,6 +13,7 @@ import '../engine/fake_coord.dart';
 import '../engine/fake_rules.dart';
 import '../engine/fake_variant_family.dart';
 import '../mothers/level_mother.dart';
+import '../mothers/profile_mother.dart';
 
 /// The game use cases as a test sees them (D-176, ESTRATEGIA-PRUEBAS §5.1).
 ///
@@ -27,10 +29,14 @@ import '../mothers/level_mother.dart';
 /// needs it, and closed when the test ends. Starting or continuing a game
 /// replaces it with the one the use case returns.
 final class GameUseCasesTestApi {
-  static const _key = SavedGameKey(
-    ProfileId.guest,
-    GameKey('fake-game', 'fake-shape'),
-  );
+  static const _gameKey = GameKey('fake-game', 'fake-shape');
+  final _profiles = FakeProfileRepository();
+  late final _owner = GameOwner(_profiles, _gameKey);
+  bool _started = false;
+  ProfileId _active = ProfileId.guest;
+
+  // Where the active profile keeps its game (D-243).
+  SavedGameKey get _key => SavedGameKey(_active, _gameKey);
 
   final _savedGames = FakeSavedGameRepository<FakeState>();
 
@@ -146,6 +152,30 @@ final class GameUseCasesTestApi {
     return this;
   }
 
+  /// The game started with the profile that is active now, which owns it
+  /// from then on (D-243).
+  Future<GameUseCasesTestApi> givenTheGameStarted() async {
+    await _owner.resolve();
+    _started = true;
+    return this;
+  }
+
+  /// An account signs in and is the active profile from now on (D-243).
+  GameUseCasesTestApi givenAnAccountSignsIn() {
+    final account = ProfileMother.account();
+    _profiles.keep(account);
+    _active = account.id;
+    return this;
+  }
+
+  /// The account signs out and the guest is the active profile again
+  /// (D-243).
+  GameUseCasesTestApi givenTheAccountSignsOut() {
+    _profiles.activateTheGuest();
+    _active = ProfileId.guest;
+    return this;
+  }
+
   /// [cell] already has a piece, put there without saving the game.
   GameUseCasesTestApi givenTheCellIsTaken(int cell) {
     _game.engine.submit(_moveOn(cell));
@@ -161,7 +191,11 @@ final class GameUseCasesTestApi {
 
   /// The player puts a piece on [cell].
   Future<void> whenThePlayerPlays(int cell) async {
-    final applyMove = ApplyMoveUseCase(_game, _savedGames, _key);
+    final applyMove = ApplyMoveUseCase(
+      _game,
+      _savedGames,
+      await _ownerOfTheGame(),
+    );
     _result = await applyMove.execute(_moveOn(cell)).right;
   }
 
@@ -170,14 +204,15 @@ final class GameUseCasesTestApi {
     _continued = await ContinuePlayingUseCase(
       _game,
       _savedGames,
-      _key,
+      await _ownerOfTheGame(),
     ).execute(());
   }
 
   /// The player pauses, or the app goes to the background (RN-COM-32).
   Future<void> whenThePlayerPauses() async {
-    _phaseChange = await _guard(PauseGameUseCase(_game, _savedGames, _key))
-        .execute(());
+    _phaseChange = await _guard(
+      PauseGameUseCase(_game, _savedGames, await _ownerOfTheGame()),
+    ).execute(());
   }
 
   /// The player resumes the paused game.
@@ -187,12 +222,18 @@ final class GameUseCasesTestApi {
 
   /// The player leaves the game for good (RN-COM-35).
   Future<void> whenThePlayerLeaves() async {
-    await LeaveGameUseCase(_savedGames, _key).execute(()).right;
+    await LeaveGameUseCase(
+      _savedGames,
+      await _ownerOfTheGame(),
+    ).execute(()).right;
   }
 
   /// The home asks whether there is a game to continue (D-218).
   Future<void> whenItIsAskedForASavedGame() async {
-    _hasSavedGame = await HasSavedGameUseCase(_savedGames).execute(_key).right;
+    _hasSavedGame = await HasSavedGameUseCase(
+      _savedGames,
+      _profiles,
+    ).execute(_gameKey).right;
   }
 
   /// The repository writes the saves that were waiting (D-37).
@@ -206,7 +247,11 @@ final class GameUseCasesTestApi {
 
   /// The player undoes the last turn.
   Future<void> whenThePlayerUndoes() async {
-    _undo = await UndoMoveUseCase(_game, _savedGames, _key).execute(());
+    _undo = await UndoMoveUseCase(
+      _game,
+      _savedGames,
+      await _ownerOfTheGame(),
+    ).execute(());
   }
 
   /// The screen asks whether a piece could go on [cell], without playing it
@@ -456,6 +501,31 @@ final class GameUseCasesTestApi {
     expect(_savedGames.savedAt(_key), isNull);
   }
 
+  /// The guest still has the game it saved, though another profile played
+  /// (D-243, RN-COM-35).
+  void thenTheGuestStillHasItsSavedGame() {
+    expect(
+      _savedGames.savedAt(const SavedGameKey(ProfileId.guest, _gameKey)),
+      isNotNull,
+    );
+  }
+
+  /// The game of the guest was not saved: another profile played it
+  /// (D-243).
+  void thenTheGuestHasNoSavedGame() {
+    expect(
+      _savedGames.savedAt(const SavedGameKey(ProfileId.guest, _gameKey)),
+      isNull,
+    );
+  }
+
+  /// The owner of the game being played: the profile active now, as if the
+  /// game had just started (D-243).
+  Future<GameOwner> _ownerOfTheGame() async {
+    if (!_started) await _owner.resolve();
+    return _owner;
+  }
+
   /// The saved game is still the one of [givenAnEarlierSavedGame].
   void thenTheSavedGameIsTheEarlierOne() {
     final earlier = _earlierSave;
@@ -499,7 +569,7 @@ final class GameUseCasesTestApi {
     final startGame = StartGameUseCase(
       family,
       _savedGames,
-      _key,
+      _owner,
       levels: _levelRepository(),
     );
     try {

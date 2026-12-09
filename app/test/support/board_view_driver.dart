@@ -30,12 +30,44 @@ final class BoardViewDriver {
     ShapeSpec(HexTopology.hexagon, const [4]),
   );
   final _reported = <HexCoord>[];
+  final _paintedCells = <(HexCoord, String?)>[];
+  bool _overlayPainted = false;
+  Set<HexCoord> _hiddenCells = const {};
+  double _verticalScale = 1;
+  bool _withOverlay = false;
   bool _shown = false;
+
+  /// Configures [cells] to be hidden on the board.
+  BoardViewDriver givenHiddenCells(Set<HexCoord> cells) {
+    _hiddenCells = cells;
+    return this;
+  }
+
+  /// Configures [verticalScale] on the board.
+  BoardViewDriver givenVerticalScale(double verticalScale) {
+    _verticalScale = verticalScale;
+    return this;
+  }
+
+  /// Configures an animated overlay painter on top of the board.
+  BoardViewDriver givenAnOverlayPainter() {
+    _withOverlay = true;
+    return this;
+  }
+
+  /// Renders the board on screen.
+  Future<void> whenTheBoardIsShown({Map<HexCoord, String> cells = const {}}) =>
+      _show(cells: cells);
 
   /// The player taps the center of [cell].
   Future<void> whenThePlayerTaps(HexCoord cell) async {
     await _show();
-    final geometry = BoardGeometry.fit(_layout, _board.cells, _size);
+    final geometry = BoardGeometry.fit(
+      _layout,
+      _board.cells,
+      _size,
+      verticalScale: _verticalScale,
+    );
     await _tester.tapAt(_origin + geometry.centerOf(cell));
   }
 
@@ -55,20 +87,62 @@ final class BoardViewDriver {
     expect(_reported, isEmpty);
   }
 
+  /// The cell [cell] was painted with [content] (or `null` if hidden/empty).
+  void thenTheCellWasPaintedWith(HexCoord cell, String? content) {
+    final painted = _paintedCells.where((entry) => entry.$1 == cell).toList();
+    expect(painted, isNotEmpty);
+    expect(painted.last.$2, content);
+  }
+
+  /// The cells were painted in ascending `centerOf(cell).dy` order.
+  void thenCellsWerePaintedInZOrder() {
+    final geometry = BoardGeometry.fit(
+      _layout,
+      _board.cells,
+      _size,
+      verticalScale: _verticalScale,
+    );
+    expect(_paintedCells, hasLength(_board.cells.length));
+    for (var i = 1; i < _paintedCells.length; i++) {
+      final previousDy = geometry.centerOf(_paintedCells[i - 1].$1).dy;
+      final currentDy = geometry.centerOf(_paintedCells[i].$1).dy;
+      expect(previousDy, lessThanOrEqualTo(currentDy + 1e-6));
+    }
+  }
+
+  /// The overlay painter ran on top of the board.
+  void thenTheOverlayWasPainted() {
+    expect(_overlayPainted, isTrue);
+  }
+
   Offset get _origin => _tester.getTopLeft(find.byKey(_key));
 
-  Future<void> _show() async {
+  Future<void> _show({Map<HexCoord, String> cells = const {}}) async {
     if (_shown) return;
     _shown = true;
+    _paintedCells.clear();
+    _overlayPainted = false;
+    final board = cells.isEmpty ? _board : _board.withCells(cells);
+    final geometry = BoardGeometry.fit(
+      _layout,
+      board.cells,
+      _size,
+      verticalScale: _verticalScale,
+    );
     await _tester.pumpWidget(
       Center(
         child: SizedBox.fromSize(
           size: _size,
           child: BoardView<HexCoord, String>(
             key: _key,
-            board: _board,
+            board: board,
             layout: _layout,
-            painter: const _NoPainter(),
+            verticalScale: _verticalScale,
+            hiddenCells: _hiddenCells,
+            overlayPainter: _withOverlay
+                ? (_) => _RecordingOverlay(() => _overlayPainted = true)
+                : null,
+            painter: _RecordingPainter(geometry, _paintedCells),
             onCellTap: _reported.add,
           ),
         ),
@@ -77,10 +151,28 @@ final class BoardViewDriver {
   }
 }
 
-/// Paints nothing: the board's taps do not depend on what a cell shows.
-final class _NoPainter implements CellPainter<String> {
-  const _NoPainter();
+/// Records which cell and content were painted.
+final class _RecordingPainter implements CellPainter<String> {
+  const _RecordingPainter(this._geometry, this._painted);
+
+  final BoardGeometry<HexCoord> _geometry;
+  final List<(HexCoord, String?)> _painted;
 
   @override
-  void paintCell(Canvas canvas, Path outline, String? content) {}
+  void paintCell(Canvas canvas, Path outline, String? content) {
+    final cell = _geometry.cellAt(outline.getBounds().center);
+    if (cell != null) _painted.add((cell, content));
+  }
+}
+
+final class _RecordingOverlay extends CustomPainter {
+  const _RecordingOverlay(this._onPaint);
+
+  final VoidCallback _onPaint;
+
+  @override
+  void paint(Canvas canvas, Size size) => _onPaint();
+
+  @override
+  bool shouldRepaint(_RecordingOverlay oldDelegate) => true;
 }

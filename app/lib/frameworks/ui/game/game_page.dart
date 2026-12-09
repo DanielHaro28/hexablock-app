@@ -9,6 +9,7 @@ import '../../audio/audio_scope.dart';
 import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
 import '../../lifecycle/pause_on_background.dart';
+import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
@@ -33,6 +34,7 @@ import 'game_endings.dart';
 import 'game_exits.dart';
 import 'game_page_keys.dart';
 import 'move_animation.dart';
+import 'move_timeline.dart';
 import 'pause_overlay.dart';
 
 /// Builds the variant's own part of a slot from the state of its game.
@@ -53,6 +55,15 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
   BoardGeometry<C> geometry,
   Widget board,
 );
+
+/// Builds an animated overlay painter for an active [MoveTimeline] at
+/// normalized [progress] (`0.0` to `1.0`), or `null` when nothing is overlaid.
+typedef AnimationOverlayBuilder<C extends Coord, TCell extends Object> =
+    CustomPainter? Function(
+      BoardGeometry<C> geometry,
+      MoveTimeline<C, TCell> timeline,
+      double progress,
+    );
 
 /// The game screen, one for the four variants (D-66, page 26 of the design).
 ///
@@ -133,6 +144,9 @@ final class GamePage<
     this.boardDecoratorOf,
     this.onCellTap,
     this.framesOf,
+    this.timelineOf,
+    this.overlayPainterOf,
+    this.verticalScale = 1,
     this.showsRecord = false,
     this.showsScore = true,
     this.showsUndoButton = true,
@@ -188,6 +202,15 @@ final class GamePage<
   /// The frames that animate the last move, or `null` if the variant draws
   /// each move straight away.
   final FramesBuilder<C, TCell, TState>? framesOf;
+
+  /// Builds a continuous timeline for the last move, or `null` if none.
+  final TimelineBuilder<C, TCell, TState>? timelineOf;
+
+  /// Builds the overlay painter for an active [MoveTimeline], or `null`.
+  final AnimationOverlayBuilder<C, TCell>? overlayPainterOf;
+
+  /// Optional vertical foreshortening factor passed to [BoardView].
+  final double verticalScale;
 
   /// Whether the variant keeps a record, shown beside the score.
   final bool showsRecord;
@@ -337,9 +360,14 @@ final class GamePage<
             MoveAnimation<C, TCell>(
               events: events,
               frames: framesOf?.call(state, events) ?? const [],
+              timelineOf: timelineOf == null
+                  ? null
+                  : (previousBoard, _, incoming) =>
+                        timelineOf!(previousBoard, state, incoming),
               board: state.board,
               onShown: (events) => _play(context, events),
-              builder: (context, board, {required playing}) => Stack(
+              builder: (context, board, {required playing, timeline, progress = 0}) =>
+                  Stack(
                 fit: StackFit.expand,
                 children: [
                   Padding(
@@ -383,6 +411,22 @@ final class GamePage<
                                 board: board,
                                 layout: layout,
                                 painter: cellPainter,
+                                verticalScale: verticalScale,
+                                hiddenCells:
+                                    timeline?.hiddenCellsAt(progress) ??
+                                    const {},
+                                overlayPainter: switch ((
+                                  timeline,
+                                  overlayPainterOf,
+                                )) {
+                                  (final active?, final buildOverlay?) =>
+                                    (geometry) => buildOverlay(
+                                      geometry,
+                                      active,
+                                      progress,
+                                    ),
+                                  _ => null,
+                                },
                                 onCellTap: playing || !phase.acceptsMoves
                                     ? null
                                     : onCellTap,
@@ -459,7 +503,9 @@ final class GamePage<
                         playing: playing,
                       )
                       case final sheet?)
-                    Positioned.fill(child: sheet),
+                    Positioned.fill(
+                      child: _AnimatedSheetEntrance(child: sheet),
+                    ),
                 ],
               ),
             ),
@@ -625,12 +671,14 @@ final class _Markers extends StatelessWidget {
           label: texts.scoreLabel,
           value: score,
           valueKey: GamePageKeys.score,
+          animateValue: true,
         ),
       if (record case final record?)
         _Marker(
           label: texts.recordLabel,
           value: record,
           valueKey: GamePageKeys.record,
+          animateValue: true,
         ),
     ];
     if (markers case [final only]) return only;
@@ -646,11 +694,12 @@ final class _Markers extends StatelessWidget {
   }
 }
 
-final class _Marker extends StatelessWidget {
+final class _Marker extends StatefulWidget {
   const _Marker({
     required this.label,
     required this.value,
     required this.valueKey,
+    this.animateValue = false,
   });
 
   final String label;
@@ -658,6 +707,58 @@ final class _Marker extends StatelessWidget {
 
   /// The key of the value, so a test reads it (GamePageKeys).
   final Key valueKey;
+
+  /// Whether changes to [value] count up smoothly with a slight scale bump.
+  final bool animateValue;
+
+  @override
+  State<_Marker> createState() => _MarkerState();
+}
+
+final class _MarkerState extends State<_Marker>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.scoreCount,
+  );
+  late int _from = widget.value;
+  late int _to = widget.value;
+
+  @override
+  void didUpdateWidget(_Marker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value == widget.value) return;
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!widget.animateValue || reduced) {
+      _from = widget.value;
+      _to = widget.value;
+      _controller.stop();
+      return;
+    }
+    _from = _displayedValue;
+    _to = widget.value;
+    _controller.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  int get _displayedValue {
+    if (!_controller.isAnimating) return _to;
+    final curved = Curves.easeOutCubic.transform(_controller.value);
+    return (_from + (_to - _from) * curved).round();
+  }
+
+  double get _bumpScale {
+    if (!_controller.isAnimating || _to <= _from) return 1;
+    final t = _controller.value;
+    // Triangle pulse peaking at t = 0.35 for a crisp scale bump.
+    final pulse = t < 0.35 ? t / 0.35 : (1 - t) / 0.65;
+    return 1 + (AppSizes.scoreBumpScale - 1) * pulse.clamp(0.0, 1.0);
+  }
 
   @override
   Widget build(BuildContext context) => _Panel(
@@ -669,15 +770,80 @@ final class _Marker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
+          widget.label,
           style: HexaTypography.label.copyWith(
             color: HexaColors.of(context).inkSoft,
           ),
         ),
-        Text('$value', key: valueKey, style: HexaTypography.title),
+        AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) => Transform.scale(
+            scale: _bumpScale,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              '$_displayedValue',
+              key: widget.valueKey,
+              style: HexaTypography.title,
+            ),
+          ),
+        ),
       ],
     ),
   );
+}
+
+/// Slides and fades an end-of-game sheet into view, respecting
+/// `MediaQuery.disableAnimations`.
+final class _AnimatedSheetEntrance extends StatefulWidget {
+  const _AnimatedSheetEntrance({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_AnimatedSheetEntrance> createState() => _AnimatedSheetEntranceState();
+}
+
+final class _AnimatedSheetEntranceState extends State<_AnimatedSheetEntrance>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: AppMotion.sheetEnter,
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _controller
+      ..duration = reduced ? AppMotion.reducedFade : AppMotion.sheetEnter
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+    if (reduced) {
+      return FadeTransition(opacity: fade, child: widget.child);
+    }
+    final slide = Tween<Offset>(
+      begin: const Offset(0, AppSizes.sheetSlideOffset),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    return FadeTransition(
+      opacity: fade,
+      child: SlideTransition(position: slide, child: widget.child),
+    );
+  }
 }
 
 final class _Panel extends StatelessWidget {

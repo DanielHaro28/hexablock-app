@@ -1,6 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../../theme/app_motion.dart';
+import 'move_timeline.dart';
+
 /// One frame of the animation of a move: the [board] the screen draws and
 /// for how long ([duration]).
 final class BoardFrame<C extends Coord, TCell extends Object> {
@@ -27,37 +30,51 @@ typedef FramesBuilder<C extends Coord, TCell extends Object, TState> =
       List<GameEvent<C>> events,
     );
 
-/// Builds what draws the board of a game: the board to draw now and
-/// whether the animation of a move is still playing.
+/// Builds a continuous [MoveTimeline] given the board before the move
+/// ([previousBoard]), the board after ([board]), and [events], or `null` when
+/// no continuous animation applies.
+typedef MoveTimelineFactory<C extends Coord, TCell extends Object> =
+    MoveTimeline<C, TCell>? Function(
+      Board<C, TCell> previousBoard,
+      Board<C, TCell> board,
+      List<GameEvent<C>> events,
+    );
+
+/// Builds what draws the board of a game: the [board] to draw now, whether
+/// the animation of a move is still [playing], and for continuous timelines
+/// the active [timeline] and its normalized [progress] (`0.0` to `1.0`).
 typedef AnimatedBoardBuilder<C extends Coord, TCell extends Object> =
     Widget Function(
       BuildContext context,
       Board<C, TCell> board, {
       required bool playing,
+      MoveTimeline<C, TCell>? timeline,
+      double progress,
     });
 
-/// Plays the [frames] of each new move, one after the other, and then
-/// draws the [board] of the game (D-190, ARQ-02 §6).
+/// Plays either a continuous [MoveTimeline] (from [timelineOf]) or discrete
+/// [frames] of each new move, and then draws the final [board] of the game
+/// (D-190, ARQ-02 §6).
 ///
-/// A move is new when its [events] are a new list with [frames] to play.
-/// The game screen state also changes with no move (a preview, a saved
-/// record), with no events: that does not cut the animation short, unless
-/// the [board] changed too (a new game), which ends it. While the frames
-/// play, [builder] gets `playing: true`, so the screen ignores the taps on
-/// the cells until the animation ends.
+/// A move is new when its [events] are a new list. Non-move updates (a
+/// preview, a saved record) keep the same [events] list and do not cut the
+/// animation short, unless the [board] changed too (a new game), which ends
+/// it. While animating, [builder] gets `playing: true`, so the screen ignores
+/// taps on the cells until the animation ends.
 ///
 /// [onShown] gets each event of a move once, when the board shows it (D-166):
-/// with the frame that starts it, or when the animation ends if no frame
-/// does. A move with no frames gives all its events at once. The events it is
-/// first built with are not new, so it does not report them.
+/// at each frame or [TimelineCue], or when the animation ends if no cue
+/// covers it. Respects `MediaQuery.disableAnimations` by shortening continuous
+/// timelines to [AppMotion.reducedFade].
 final class MoveAnimation<C extends Coord, TCell extends Object>
     extends StatefulWidget {
   /// The animation of the move of [events], drawn by [builder].
   const MoveAnimation({
     required this.events,
-    required this.frames,
     required this.board,
     required this.builder,
+    this.frames = const [],
+    this.timelineOf,
     this.onShown,
     super.key,
   });
@@ -65,8 +82,11 @@ final class MoveAnimation<C extends Coord, TCell extends Object>
   /// The events of the last move.
   final List<GameEvent<C>> events;
 
-  /// The frames that animate them, in order.
+  /// The discrete frames that animate them, in order.
   final List<BoardFrame<C, TCell>> frames;
+
+  /// Optional continuous timeline factory for the move.
+  final MoveTimelineFactory<C, TCell>? timelineOf;
 
   /// The board once the move is over.
   final Board<C, TCell> board;
@@ -86,37 +106,48 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     extends State<MoveAnimation<C, TCell>>
     with SingleTickerProviderStateMixin {
   late final AnimationController _clock = AnimationController(vsync: this)
-    ..addListener(_showFrameOfNow)
+    ..addListener(_onTick)
     ..addStatusListener(_endWhenCompleted);
 
   List<BoardFrame<C, TCell>> _frames = const [];
+  MoveTimeline<C, TCell>? _timeline;
 
-  /// How long all the frames of the move last.
+  /// How long the active animation lasts.
   Duration _length = Duration.zero;
 
-  /// The index of the frame shown now, or `null` once the move is over.
+  /// The index of the discrete frame shown now, or `null` when idle or playing
+  /// a continuous timeline.
   int? _shown;
 
   /// The events of the move that the board has not shown yet.
   final List<GameEvent<C>> _pending = [];
 
-  /// How many frames of the move have reported their event.
+  /// How many frames or cues of the move have reported their event.
   int _reported = 0;
+
+  bool get _playing => _timeline != null || _shown != null;
 
   @override
   void initState() {
     super.initState();
     // Events already there when this is built belong to a move that was
     // shown before: it is drawn again, but not reported again.
-    _play(widget.frames, const []);
+    _playFrames(widget.frames, const []);
   }
 
   @override
   void didUpdateWidget(MoveAnimation<C, TCell> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (identical(oldWidget.events, widget.events)) return;
-    if (widget.frames.isNotEmpty || oldWidget.board != widget.board) {
-      _play(widget.frames, widget.events);
+    final timeline = widget.timelineOf?.call(
+      oldWidget.board,
+      widget.board,
+      widget.events,
+    );
+    if (timeline != null && timeline.duration > Duration.zero) {
+      _playTimeline(timeline, widget.events);
+    } else if (widget.frames.isNotEmpty || oldWidget.board != widget.board) {
+      _playFrames(widget.frames, widget.events);
     } else {
       // Nothing new to draw, such as a rejected move.
       _report(widget.events);
@@ -129,9 +160,33 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     super.dispose();
   }
 
-  void _play(List<BoardFrame<C, TCell>> frames, List<GameEvent<C>> events) {
+  void _playTimeline(
+    MoveTimeline<C, TCell> timeline,
+    List<GameEvent<C>> events,
+  ) {
     _pending.clear();
     _reported = 0;
+    _frames = const [];
+    _shown = null;
+    _timeline = timeline;
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    _length = reduced && timeline.duration > AppMotion.reducedFade
+        ? AppMotion.reducedFade
+        : timeline.duration;
+    _pending.addAll(events);
+    _reportCuesUpTo(0);
+    _clock
+      ..duration = _length
+      ..forward(from: 0);
+  }
+
+  void _playFrames(
+    List<BoardFrame<C, TCell>> frames,
+    List<GameEvent<C>> events,
+  ) {
+    _pending.clear();
+    _reported = 0;
+    _timeline = null;
     _length = frames.fold(Duration.zero, (sum, frame) => sum + frame.duration);
     _frames = frames;
     if (_length == Duration.zero) {
@@ -146,6 +201,15 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     _clock
       ..duration = _length
       ..forward(from: 0);
+  }
+
+  void _onTick() {
+    if (_timeline != null) {
+      _reportCuesUpTo(_clock.value);
+      setState(() {});
+      return;
+    }
+    _showFrameOfNow();
   }
 
   void _showFrameOfNow() {
@@ -165,10 +229,24 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
 
   void _endWhenCompleted(AnimationStatus status) {
     if (!status.isCompleted) return;
-    setState(() => _shown = null);
+    setState(() {
+      _shown = null;
+      _timeline = null;
+    });
     final rest = List.of(_pending);
     _pending.clear();
     _report(rest);
+  }
+
+  void _reportCuesUpTo(double progress) {
+    final cues = _timeline?.cues ?? const [];
+    final ready = <GameEvent<C>>[];
+    while (_reported < cues.length && cues[_reported].at <= progress + 1e-6) {
+      final event = cues[_reported].event;
+      _reported++;
+      if (_pending.remove(event)) ready.add(event);
+    }
+    _report(ready);
   }
 
   /// Reports the events started by the frames up to [index], also by the ones
@@ -187,9 +265,24 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, switch (_shown) {
+  Widget build(BuildContext context) {
+    if (_timeline case final timeline?) {
+      final progress = _clock.value;
+      return widget.builder(
+        context,
+        timeline.boardAt(progress),
+        playing: true,
+        timeline: timeline,
+        progress: progress,
+      );
+    }
+    return widget.builder(
+      context,
+      switch (_shown) {
         null => widget.board,
         final shown => _frames[shown].board,
-      }, playing: _shown != null);
+      },
+      playing: _playing,
+    );
+  }
 }

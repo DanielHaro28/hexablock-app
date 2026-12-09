@@ -19,6 +19,7 @@ import '../board/board_preview.dart';
 import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
+import '../components/failure_text.dart';
 import '../components/hexa_abi.dart';
 import '../components/hexa_icon.dart';
 import '../components/hexa_pill_button.dart';
@@ -27,6 +28,7 @@ import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_sheet_dialog.dart';
 import '../components/sheet_sections.dart';
 import '../navigation/app_route.dart';
+import 'defeat_sheet.dart';
 import 'game_endings.dart';
 import 'game_exits.dart';
 import 'game_page_keys.dart';
@@ -77,9 +79,11 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// that keeps one, the saved record, with a chip when the score beats it
 /// (D-235).
 ///
-/// When the game is over, a notice takes the place of the tray, so no piece
-/// can be dragged any more (HL-05, D-141); the defeat screen comes with
-/// PRG-02. Both notices wait for the animation of the last move to end.
+/// When the game is over, the defeat sheet covers it (PRG-02): it says the
+/// title and shows the sections of the variant's [endings] or, without them,
+/// a kind word, the score and the record, and offers to play again (a new
+/// game, or the same level) and to go back to the menu. Both sheets wait for
+/// the animation of the last move to end; the tray is gone under them.
 /// While the game accepts no moves, the board ignores the taps on its
 /// cells.
 ///
@@ -311,6 +315,8 @@ final class GamePage<
             :final record,
             :final canUndo,
             :final events,
+            :final failure,
+            :final newRecord,
           ) =>
             MoveAnimation<C, TCell>(
               events: events,
@@ -379,23 +385,19 @@ final class GamePage<
                             ),
                           ),
                         ),
-                        if (_endNotice(texts, state, phase, playing: playing)
-                            case final notice?) ...[
-                          const SizedBox(height: HexaSpacing.s16),
-                          notice,
-                        ] else if (trayOf case final trayOf?
-                            when !_won(phase, playing: playing)) ...[
+                        if (trayOf case final trayOf?
+                            when !_ended(phase, playing: playing)) ...[
                           const SizedBox(height: HexaSpacing.s16),
                           Semantics(
                             label: texts.trayLabel,
                             child: _Panel(child: trayOf(context, state)),
                           ),
                         ],
-                        // The victory notice offers the choice first; undo
-                        // comes back when the player keeps playing
-                        // (RN-HM-83).
+                        // The victory sheet offers the choice first; undo
+                        // comes back when the player keeps playing, and
+                        // never after a defeat (RN-HM-83).
                         if (canUndo != null &&
-                            (playing || phase is! VictoryPhase)) ...[
+                            !_ended(phase, playing: playing)) ...[
                           const SizedBox(height: HexaSpacing.s16),
                           // Merge undoes one turn and then disables it;
                           // a variant that cannot undo shows no button
@@ -426,15 +428,13 @@ final class GamePage<
                   // included, inside the safe area, and waits for the
                   // last move to be shown (D-194). It lies inside the
                   // stack, so all of it takes taps.
-                  if (_victorySheet(
-                        SheetData(
-                          context: context,
-                          texts: texts,
-                          state: state,
-                          accent: accent,
-                          record: showsRecord ? record ?? 0 : null,
-                        ),
+                  if (_endSheet(
+                        context,
+                        state,
                         phase,
+                        record: record,
+                        newRecord: newRecord,
+                        failure: failure,
                         playing: playing,
                       )
                       case final sheet?)
@@ -450,46 +450,62 @@ final class GamePage<
   /// The space between the edges of the screen and the game.
   static const _pagePadding = EdgeInsets.all(HexaSpacing.s16);
 
-  /// Whether the game is won and its last move already played: then the
-  /// victory sheet is shown and the tray is not (D-194).
-  static bool _won(GamePhase phase, {required bool playing}) =>
-      !playing && phase is VictoryPhase;
+  /// Whether the game is won or lost and its last move already played:
+  /// then its sheet is shown, and neither the tray nor undo (D-194).
+  static bool _ended(GamePhase phase, {required bool playing}) =>
+      !playing && (phase is VictoryPhase || phase is GameOverPhase);
 
-  /// The victory sheet over the game once it is won, or `null` while it
-  /// goes on or the last move is still [playing] (D-194, PRG-01). Its body
-  /// is what the variant gives ([GameEndings.victorySectionsOf]); without
-  /// it, the score and, for a variant that keeps one, the record (D-227,
-  /// D-235).
-  Widget? _victorySheet(
-    SheetData<TState> data,
-    GamePhase phase, {
-    required bool playing,
-  }) => switch (phase) {
-    VictoryPhase(:final canContinue) when !playing =>
-      _VictorySheet<C, TCell, TMove, TState>(
-        title: endings?.victoryTitleOf?.call(data) ?? data.texts.victoryTitle,
-        canContinue: canContinue,
-        sections:
-            endings?.victorySectionsOf?.call(data) ?? [scoreStatsOf(data)],
-      ),
-    _ => null,
-  };
-
-  /// The notice that takes the place of the tray once the game is over, or
-  /// `null` while it goes on or the last move is still [playing] (D-141).
-  Widget? _endNotice(
-    AppLocalizations texts,
+  /// The sheet over the game once it is won or lost, or `null` while it
+  /// goes on or the last move is still [playing] (D-194, PRG-01, PRG-02).
+  /// Its title and body are what the variant gives in its [endings];
+  /// without them, the common ones (D-227, D-235).
+  Widget? _endSheet(
+    BuildContext context,
     TState state,
     GamePhase phase, {
+    required int? record,
+    required bool newRecord,
+    required AppFailure? failure,
     required bool playing,
-  }) => switch (phase) {
-    _ when playing => null,
-    GameOverPhase() => _GameOverNotice(
-      texts.gameOverTitle,
+  }) {
+    if (!_ended(phase, playing: playing)) return null;
+    final texts = AppLocalizations.of(context);
+    final shownRecord = showsRecord ? record ?? 0 : null;
+    SheetData<TState> data({required bool newRecord}) => SheetData(
+      context: context,
+      texts: texts,
+      state: state,
+      accent: accent,
+      record: shownRecord,
+      newRecord: newRecord,
+    );
+    if (phase case VictoryPhase(:final canContinue)) {
+      // A victory the player can go on from has not saved its record yet,
+      // so its sheet says when the score is already above it (D-235).
+      final won = data(
+        newRecord:
+            newRecord || (shownRecord != null && state.score > shownRecord),
+      );
+      return _VictorySheet<C, TCell, TMove, TState>(
+        title: endings?.victoryTitleOf?.call(won) ?? texts.victoryTitle,
+        canContinue: canContinue,
+        sections: endings?.victorySectionsOf?.call(won) ?? [scoreStatsOf(won)],
+      );
+    }
+    final lost = data(newRecord: newRecord);
+    return DefeatSheet(
       key: GamePageKeys.gameOver,
-    ),
-    _ => null,
-  };
+      title:
+          endings?.defeatTitleOf?.call(lost) ??
+          (newRecord ? texts.newRecordChip : texts.gameOverTitle),
+      sections:
+          endings?.defeatSectionsOf?.call(lost) ??
+          [SheetBody(texts.defeatBody), scoreStatsOf(lost)],
+      retryText: state is ILevelBased ? texts.retryAction : texts.newGameAction,
+      onRetry: context.read<GameCubit<C, TCell, TMove, TState>>().restart,
+      notice: failure == null ? null : failureText(texts, failure),
+    );
+  }
 }
 
 /// The failure of a level that is no longer there (D-167).
@@ -678,22 +694,6 @@ final class _Panel extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Says that the game is over as soon as it is (a live region, so a screen
-/// reader announces it).
-final class _GameOverNotice extends StatelessWidget {
-  const _GameOverNotice(this.title, {super.key});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    liveRegion: true,
-    child: _Panel(
-      child: Center(child: Text(title, style: HexaTypography.subtitle)),
-    ),
-  );
 }
 
 /// The victory sheet over the game (PRG-01, SheetDialog): Abi

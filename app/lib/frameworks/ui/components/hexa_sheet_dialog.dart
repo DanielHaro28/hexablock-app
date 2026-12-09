@@ -10,7 +10,7 @@ import 'sheet_sections.dart';
 
 /// The bottom sheet of the design system (SheetDialog) over its scrim: the
 /// victory of a game (PRG-01), its pause and the confirmation to leave it
-/// (NAV-04), and later its defeat.
+/// (NAV-04), and its defeat (PRG-02).
 ///
 /// Abi in [mascot] on top, then the [title], the [sections] it is given, in
 /// order (D-227), the [notice] if something went wrong, and the [actions],

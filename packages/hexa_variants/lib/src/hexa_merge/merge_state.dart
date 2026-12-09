@@ -49,6 +49,12 @@ final class MergeState<C extends Coord>
   /// (RN-HM-51).
   final bool targetAlreadyReached;
 
+  /// The value of the largest tile on the board, or 0 if it has none.
+  int get highestTile => board.contents.values.fold(
+    0,
+    (highest, tile) => tile.value > highest ? tile.value : highest,
+  );
+
   /// This state with the given changes.
   MergeState<C> copyWith({
     Board<C, Tile>? board,

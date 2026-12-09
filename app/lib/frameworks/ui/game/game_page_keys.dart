@@ -25,8 +25,18 @@ abstract final class GamePageKeys {
   /// level is no longer there (D-197).
   static const backToLevels = ValueKey<String>('game-back-to-levels');
 
-  /// The notice that the game is over (HL-05, D-141).
+  /// The defeat sheet, over a game that is over (HL-05, PRG-02).
   static const gameOver = ValueKey<String>('game-over');
+
+  /// The main button of the defeat sheet: a new game, or the same level
+  /// again (PRG-02).
+  static const retry = ValueKey<String>('game-retry');
+
+  /// The score on a sheet at the end of a game.
+  static const sheetScore = ValueKey<String>('game-sheet-score');
+
+  /// The record on a sheet at the end of a game.
+  static const sheetRecord = ValueKey<String>('game-sheet-record');
 
   /// The undo button, for a game that can undo (D-33, RN-COM-60).
   static const undo = ValueKey<String>('game-undo');
@@ -34,8 +44,8 @@ abstract final class GamePageKeys {
   /// The sheet that says the player won (RN-COM-31, RN-HM-51, PRG-01).
   static const victory = ValueKey<String>('game-victory');
 
-  /// The chip of the victory sheet that says the score beats the saved
-  /// record (D-235).
+  /// The chip of a sheet at the end of a game that says the score is a
+  /// new record (D-235).
   static const newRecord = ValueKey<String>('game-new-record');
 
   /// The button of the victory sheet that keeps playing (RN-HM-51).
@@ -54,8 +64,8 @@ abstract final class GamePageKeys {
   /// The button of the victory sheet that plays the level again (PRG-01).
   static const repeatLevel = ValueKey<String>('game-repeat-level');
 
-  /// Back to the menu: the link of the victory sheet (PRG-01) and the
-  /// action of the pause sheet.
+  /// Back to the menu: the link of the victory and defeat sheets (PRG-01,
+  /// PRG-02) and the action of the pause sheet.
   static const backToMenu = ValueKey<String>('game-back-to-menu');
 
   /// The pause button of the top bar.

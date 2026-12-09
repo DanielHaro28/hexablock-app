@@ -14,6 +14,7 @@ import '../board/topology_layout.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/game_page_keys.dart';
 import 'sort_cell_painter.dart';
 import 'sort_keys.dart';
 import 'sort_transfer_frames.dart';
@@ -29,10 +30,10 @@ import 'sort_tray.dart';
 /// the cascade, one transfer after the other (HS-03, RN-HS-45). The
 /// markers are the moves and the score (RN-HS-60, 61, REVISION-DISENO
 /// DIS-09); the best attempt of the level comes with PRG-03 (RN-HS-71).
-/// When the level is lost, a notice takes the place of the tray; when it is
-/// won, the victory sheet says that the level is cleared and shows the
-/// goals, the moves and the score (HS-05, D-194, PRG-01). Either way,
-/// tapping the board does nothing.
+/// When the level is lost, the defeat sheet says that the board is full,
+/// with the goals met, the moves and the score (PRG-02); when it is won, the
+/// victory sheet says that the level is cleared and shows the same figures
+/// (HS-05, D-194, PRG-01). Either way, tapping the board does nothing.
 final class SortGameScreen<C extends Coord> extends StatelessWidget {
   /// The screen of a game drawn with [layout].
   const SortGameScreen({required this.layout, required this.sounds, super.key});
@@ -67,10 +68,17 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
               text: texts.goalsProgress(state.goalsMet, state.goals),
               color: data.accent,
             ),
-            SheetStats([
-              SheetStat(label: texts.movesLabel, value: '${state.moves}'),
-              SheetStat(label: texts.scoreLabel, value: '${state.score}'),
-            ]),
+            _movesAndScore(data),
+          ];
+        },
+        defeatTitleOf: (data) => data.texts.sortDefeatTitle,
+        // The goals met, the moves and the score; a level's best is only
+        // for its victory (DIS-09).
+        defeatSectionsOf: (data) {
+          final SheetData(:texts, :state) = data;
+          return [
+            SheetBody(texts.sortDefeatBody(state.goalsMet, state.goals)),
+            _movesAndScore(data),
           ];
         },
       ),
@@ -86,6 +94,19 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The moves and the score of the sheets of Hexa Sort (DIS-09).
+SheetStats _movesAndScore<C extends Coord>(SheetData<SortState<C>> data) {
+  final SheetData(:texts, :state) = data;
+  return SheetStats([
+    SheetStat(label: texts.movesLabel, value: '${state.moves}'),
+    SheetStat(
+      label: texts.scoreLabel,
+      value: '${state.score}',
+      valueKey: GamePageKeys.sheetScore,
+    ),
+  ]);
 }
 
 /// How many goals of the level are met (RN-HS-52), in a chip with the

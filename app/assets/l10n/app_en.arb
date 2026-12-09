@@ -137,5 +137,9 @@
   "accountEmailInvalid": "Check the email: it doesn't look right.",
   "accountDisplayNameTaken": "Someone else is already using that name.",
   "accountDisplayNameLength": "Use 3 to 20 characters.",
-  "accountDisplayNameInvalid": "Use letters, digits, spaces, '_', '-' or '.', with no space at the start or the end."
+  "accountDisplayNameInvalid": "Use letters, digits, spaces, '_', '-' or '.', with no space at the start or the end.",
+  "accountGuestProgressTitle": "You have progress as a guest",
+  "accountGuestProgressBody": "Shall we move it to your account?",
+  "accountGuestProgressAccept": "Yes, move it",
+  "accountGuestProgressSkip": "Not now"
 }

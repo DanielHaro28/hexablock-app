@@ -118,6 +118,9 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       create: (_) => AccountCubit(
         register: getIt<ICommandService<NewAccount, Profile>>(),
         login: getIt<ICommandService<Credentials, Profile>>(),
+        hasGuestProgress: getIt<ICommandService<CheckGuestProgress, bool>>(),
+        importGuestProgress:
+            getIt<ICommandService<ImportGuestProgress, GuestImport>>(),
         connectivity: getIt<IConnectivity>(),
       )..load(),
       child: Builder(

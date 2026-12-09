@@ -29,4 +29,17 @@ abstract final class AccountKeys {
 
   /// The link that closes the screen and goes on as a guest.
   static const continueAsGuest = ValueKey<String>('account-continue-as-guest');
+
+  /// The sheet asking whether to import the guest's progress (API-06).
+  static const guestImportSheet = ValueKey<String>(
+    'account-guest-import-sheet',
+  );
+
+  /// The primary action on the guest progress sheet («Sí, pasarlo»).
+  static const guestImportAccept = ValueKey<String>(
+    'account-guest-import-accept',
+  );
+
+  /// The secondary action on the guest progress sheet («Ahora no»).
+  static const guestImportSkip = ValueKey<String>('account-guest-import-skip');
 }

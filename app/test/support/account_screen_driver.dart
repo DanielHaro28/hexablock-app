@@ -131,7 +131,11 @@ final class AccountScreenDriver {
 
   /// The guest has progress on the device (RN-COM-88).
   AccountScreenDriver givenTheGuestHasProgress() {
-    _progress.save(ProfileId.guest, ProgressMother.game, ProgressMother.record());
+    _progress.save(
+      ProfileId.guest,
+      ProgressMother.game,
+      ProgressMother.record(),
+    );
     return this;
   }
 
@@ -437,7 +441,10 @@ final class AccountScreenDriver {
     final sheet = find.byKey(AccountKeys.guestImportSheet);
     expect(sheet, findsOneWidget);
     for (final text in [title, body]) {
-      expect(find.descendant(of: sheet, matching: find.text(text)), findsOneWidget);
+      expect(
+        find.descendant(of: sheet, matching: find.text(text)),
+        findsOneWidget,
+      );
     }
     expect(
       find.descendant(

@@ -405,24 +405,21 @@ void main() {
       },
     );
 
-    test(
-      'should_ask_to_import_guest_progress_when_creating_an_account_with_guest_progress',
-      () async {
-        // Arrange
-        final account = AccountCubitTestApi()
-          ..givenTheApiCreatesTheAccount()
-          ..givenTheGuestHasProgress();
+    test('should_ask_to_import_guest_progress_when_creating_an_account_with_guest_progress', () async {
+      // Arrange
+      final account = AccountCubitTestApi()
+        ..givenTheApiCreatesTheAccount()
+        ..givenTheGuestHasProgress();
 
-        // Act
-        await account.whenThePlayerSends();
+      // Act
+      await account.whenThePlayerSends();
 
-        // Assert
-        await account.thenTheAccountIsActive();
-        account
-          ..thenTheGuestImportIsAsked(asked: true)
-          ..thenTheScreenIsDone(done: false);
-      },
-    );
+      // Assert
+      await account.thenTheAccountIsActive();
+      account
+        ..thenTheGuestImportIsAsked(asked: true)
+        ..thenTheScreenIsDone(done: false);
+    });
 
     test(
       'should_finish_without_asking_when_the_guest_has_no_progress',
@@ -464,26 +461,23 @@ void main() {
   });
 
   group('RN-COM-83', () {
-    test(
-      'should_consolidate_clear_guest_sync_and_finish_when_the_player_accepts_import',
-      () async {
-        // Arrange
-        final account = AccountCubitTestApi()
-          ..givenTheApiSignsTheAccountIn()
-          ..givenTheGuestHasProgress();
+    test('should_consolidate_clear_guest_sync_and_finish_when_the_player_accepts_import', () async {
+      // Arrange
+      final account = AccountCubitTestApi()
+        ..givenTheApiSignsTheAccountIn()
+        ..givenTheGuestHasProgress();
 
-        // Act
-        await account.whenThePlayerSignsInAndImportsGuestProgress();
+      // Act
+      await account.whenThePlayerSignsInAndImportsGuestProgress();
 
-        // Assert
-        await account.thenTheAccountHasTheGuestProgress();
-        await account.thenTheGuestHasNoProgress();
-        account
-          ..thenASyncWasAsked(asked: true)
-          ..thenTheGuestImportIsAsked(asked: false)
-          ..thenTheScreenIsDone(done: true);
-      },
-    );
+      // Assert
+      await account.thenTheAccountHasTheGuestProgress();
+      await account.thenTheGuestHasNoProgress();
+      account
+        ..thenASyncWasAsked(asked: true)
+        ..thenTheGuestImportIsAsked(asked: false)
+        ..thenTheScreenIsDone(done: true);
+    });
   });
 
   group('RN-COM-88', () {

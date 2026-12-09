@@ -738,5 +738,21 @@
   "accountDisplayNameInvalid": "Usa letras, números, espacios, «_», «-» o «.», sin espacios al principio ni al final.",
   "@accountDisplayNameInvalid": {
     "description": "Error next to the name: characters the API does not accept (RN-COM-109)."
+  },
+  "accountGuestProgressTitle": "Tienes progreso como invitado",
+  "@accountGuestProgressTitle": {
+    "description": "Title of the sheet asking whether to import the guest's progress after signing in or registering (API-06, RN-COM-88)."
+  },
+  "accountGuestProgressBody": "¿Lo pasamos a tu cuenta?",
+  "@accountGuestProgressBody": {
+    "description": "Question on the sheet asking whether to import the guest's progress (API-06, RN-COM-88)."
+  },
+  "accountGuestProgressAccept": "Sí, pasarlo",
+  "@accountGuestProgressAccept": {
+    "description": "Primary action on the guest progress sheet: consolidates the guest's progress into the account."
+  },
+  "accountGuestProgressSkip": "Ahora no",
+  "@accountGuestProgressSkip": {
+    "description": "Secondary action on the guest progress sheet: leaves the guest's progress intact."
   }
 }

@@ -114,7 +114,11 @@ final class AccountCubitTestApi {
 
   /// The guest has progress on the device (RN-COM-88).
   AccountCubitTestApi givenTheGuestHasProgress() {
-    _progress.save(ProfileId.guest, ProgressMother.game, ProgressMother.record());
+    _progress.save(
+      ProfileId.guest,
+      ProgressMother.game,
+      ProgressMother.record(),
+    );
     return this;
   }
 

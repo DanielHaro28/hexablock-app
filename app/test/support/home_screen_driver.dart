@@ -12,6 +12,7 @@ import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/codecs/cell_json.dart';
 import 'package:hexablock_app/adapters/codecs/merge_state_codec.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
@@ -19,6 +20,7 @@ import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
+import 'package:hexablock_app/frameworks/ui/screens/account/account_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
@@ -56,6 +58,9 @@ final class HomeScreenDriver {
 
   Locale _locale = const Locale('es');
   Size _size = _base;
+  final _sessions = InMemorySessionStore();
+  final _clock = FakeClock(startDate: ProgressMother.now);
+  final _network = FakeConnectivity()..goOffline();
   final _beforeOpening = <Future<void> Function(GetIt getIt)>[];
   final _afterOpening = <_Step>[];
   GetIt? _getIt;
@@ -137,6 +142,22 @@ final class HomeScreenDriver {
     return this;
   }
 
+  /// An account is active whose session expired while offline (RN-COM-87).
+  HomeScreenDriver givenTheSessionExpired() {
+    _sessions.session = SessionMother.of(
+      at: ProgressMother.now.subtract(const Duration(minutes: 1)),
+    );
+    _network.goOnline();
+    _beforeOpening.add(
+      (getIt) => getIt<IProfileRepository>().activate(ProfileMother.account()),
+    );
+    _afterOpening.add((tester) async {
+      await tester.runAsync(() => _getIt!<SyncCubit>().start());
+      await _settle();
+    });
+    return this;
+  }
+
   /// The app opens on the home screen.
   Future<void> whenTheAppOpens() => _open();
 
@@ -162,6 +183,13 @@ final class HomeScreenDriver {
   Future<void> whenThePlayerTapsHexaMerge() async {
     await _open();
     await _tap(HomeKeys.card(_merge));
+  }
+
+  /// The player taps the expired-session notice to sign in (RN-COM-87).
+  Future<void> whenThePlayerTapsTheExpiredSessionNotice() async {
+    await _open();
+    await _tester.tap(find.byKey(ComponentKeys.sessionExpiredNotice));
+    await _settle();
   }
 
   /// The player chooses «New game» in the menu of the Hexa Merge card
@@ -232,6 +260,32 @@ final class HomeScreenDriver {
   /// The home says nothing about a saved game.
   void thenThereIsNoNotice() {
     expect(find.byKey(HomeKeys.unreadableSave), findsNothing);
+  }
+
+  /// The expired-session notice says [text] (RN-COM-87).
+  void thenTheExpiredSessionNoticeSays(String text) {
+    final notice = find.byKey(ComponentKeys.sessionExpiredNotice);
+    expect(notice, findsOneWidget);
+    expect(
+      find.descendant(of: notice, matching: find.text(text)),
+      findsOneWidget,
+    );
+  }
+
+  /// No expired-session notice is shown.
+  void thenThereIsNoExpiredSessionNotice() {
+    expect(find.byKey(ComponentKeys.sessionExpiredNotice), findsNothing);
+  }
+
+  /// The account screen is on the display (API-02, RN-COM-87).
+  void thenTheAccountScreenIsShown() {
+    expect(find.byKey(AccountKeys.email), findsOneWidget);
+  }
+
+  /// The player closes the account screen.
+  Future<void> whenThePlayerClosesTheAccountScreen() async {
+    await _tester.tap(find.byKey(AccountKeys.close));
+    await _settle();
   }
 
   /// The player taps the card of Hexa Lines twice, before the first tap's
@@ -397,7 +451,10 @@ final class HomeScreenDriver {
         rootBundle,
         newSeed: () => 1,
         databaseExecutor: NativeDatabase.memory(),
+        clock: _clock,
         logger: FakeLogger(),
+        sessions: _sessions,
+        connectivity: _network,
         // Offline (D-207): the level selection's download fails, and its
         // retries wait on a fake clock (D-162).
         baseUrl: '',
@@ -417,6 +474,7 @@ final class HomeScreenDriver {
     await _tester.pumpWidget(
       HexaBlockApp(
         settings: getIt<SettingsCubit>(),
+        sync: getIt<SyncCubit>(),
         home: getIt<AppNavigator>().home,
       ),
     );

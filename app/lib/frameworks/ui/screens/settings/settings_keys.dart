@@ -27,6 +27,12 @@ abstract final class SettingsKeys {
   /// «Sesión iniciada como …», once an account signed in (API-02).
   static const signedInAs = ValueKey<String>('settings-signed-in-as');
 
+  /// «Cerrar sesión», next to the account signed in (API-07).
+  static const signOut = ValueKey<String>('settings-sign-out');
+
+  /// The note that signing out did not work (API-07).
+  static const signOutFailed = ValueKey<String>('settings-sign-out-failed');
+
   /// The version of the app.
   static const version = ValueKey<String>('settings-version');
 }

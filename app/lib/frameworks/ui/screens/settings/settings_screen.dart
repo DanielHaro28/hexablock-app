@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../adapters/presentation/account/sign_out_cubit.dart';
+import '../../../../adapters/presentation/account/sign_out_state.dart';
 import '../../../../adapters/presentation/settings/settings_cubit.dart';
 import '../../../../adapters/presentation/settings/settings_state.dart';
 import '../../../l10n/app_localizations.dart';
@@ -10,6 +12,7 @@ import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_radii.dart';
 import '../../../theme/hexa_shadows.dart';
 import '../../../theme/hexa_typography.dart';
+import '../../components/failure_text.dart';
 import '../../components/hexa_choice_chips.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_tappable.dart';
@@ -22,22 +25,25 @@ import 'settings_keys.dart';
 /// effects and the music on or off separately (RN-COM-111). The chips show
 /// the language the app speaks and choosing one asks the [SettingsCubit],
 /// which the app root listens to, so every text changes at once
-/// (RN-COM-110). The account section invites the guest to sign in; once an
-/// account signs in while the app is open, it shows «Sesión iniciada como»
-/// with its display name instead, and no longer offers to sign in, since
-/// another account signs in only after this one signs out (API-02, D-237).
-/// Reading the account when the app opens and signing out arrive with
-/// NAV-06 and API-07. The cell shape stays out while hexagons are the only shape
-/// (DIS-07), and so do «Reduce motion», the music volume (no rule asks for
-/// them) and «Symbols on tiles» (D-147).
+/// (RN-COM-110). The account section invites the guest to sign in; with an
+/// account signed in, it shows «Sesión iniciada como» with its display name
+/// instead, and no longer offers to sign in, since another account signs in
+/// only after this one signs out (API-02, D-237). Next to it, «Cerrar
+/// sesión» asks the [SignOutCubit] above the screen, and once it worked
+/// tells [onSignedOut], so the guest plays again (API-07, RN-COM-89); if it
+/// did not, the failure shows under it. The cell shape stays out while
+/// hexagons are the only shape (DIS-07), and so do «Reduce motion», the
+/// music volume (no rule asks for them) and «Symbols on tiles» (D-147).
 class SettingsScreen extends StatelessWidget {
   /// The settings screen; [onBack] leaves it and [version] is the version of
-  /// the app that the footer shows.
+  /// the app that the footer shows. With [signedInAs], a [SignOutCubit] must
+  /// be above it.
   const SettingsScreen({
     required this.onBack,
     required this.version,
     this.onSignIn,
     this.signedInAs,
+    this.onSignedOut,
     super.key,
   });
 
@@ -52,6 +58,9 @@ class SettingsScreen extends StatelessWidget {
 
   /// The display name of the account signed in, or `null` for the guest.
   final String? signedInAs;
+
+  /// Hears that the account signed out and the guest plays again (API-07).
+  final VoidCallback? onSignedOut;
 
   @override
   Widget build(BuildContext context) {
@@ -98,9 +107,10 @@ class SettingsScreen extends StatelessWidget {
                       title: texts.settingsAccountSection,
                       children: [
                         if (signedInAs case final name?)
-                          _SignedInAs(
+                          _Account(
                             text: texts.settingsSignedInAs(name),
                             name: name,
+                            onSignedOut: onSignedOut,
                           )
                         else ...[
                           Text(
@@ -361,6 +371,86 @@ class _SwitchRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The account signed in, as `ajustes.png` draws it: «Sesión iniciada como
+/// **Ana**» and, at the end of the row, the «Cerrar sesión» link, with the
+/// failure of the last sign-out under them (API-07). The text goes down a
+/// line before the link is squeezed.
+class _Account extends StatelessWidget {
+  const _Account({
+    required this.text,
+    required this.name,
+    required this.onSignedOut,
+  });
+
+  final String text;
+  final String name;
+  final VoidCallback? onSignedOut;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocConsumer<SignOutCubit, SignOutState>(
+        listenWhen: (before, now) => before.guest == null && now.guest != null,
+        listener: (_, _) => onSignedOut?.call(),
+        builder: (context, state) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _SignedInAs(text: text, name: name),
+                ),
+                const SizedBox(width: HexaSpacing.s8),
+                _SignOutLink(onTap: context.read<SignOutCubit>().signOut),
+              ],
+            ),
+            if (state.failure case final failure?)
+              Padding(
+                padding: const EdgeInsets.only(top: HexaSpacing.s8),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    failureText(AppLocalizations.of(context), failure),
+                    key: SettingsKeys.signOutFailed,
+                    style: HexaTypography.noteStrong,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+}
+
+/// «Cerrar sesión»: an underlined `body-strong` link with no fill, as tall
+/// as a touch target.
+class _SignOutLink extends StatelessWidget {
+  const _SignOutLink({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => HexaTappable(
+    key: SettingsKeys.signOut,
+    onTap: onTap,
+    elevated: false,
+    borderRadius: BorderRadius.circular(HexaRadii.of(context).pill),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: HexaSizes.touch),
+      child: Center(
+        widthFactor: 1,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: HexaSpacing.s4),
+          child: Text(
+            AppLocalizations.of(context).settingsSignOut,
+            style: HexaTypography.bodyStrong.copyWith(
+              decoration: TextDecoration.underline,
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// «Sesión iniciada como **Ana**»: [text], in `body`, with [name] in

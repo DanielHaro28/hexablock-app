@@ -683,6 +683,16 @@ final class GameCubitTestApi {
     expect(_ready.record, score);
   }
 
+  /// The screen says that this game set a new record (PRG-02, D-239).
+  void thenItIsANewRecord() {
+    expect(_ready.newRecord, isTrue);
+  }
+
+  /// The screen does not say that this game set a new record.
+  void thenItIsNoNewRecord() {
+    expect(_ready.newRecord, isFalse);
+  }
+
   /// The screen shows no record.
   void thenNoRecordIsShown() {
     expect(_ready.record, isNull);

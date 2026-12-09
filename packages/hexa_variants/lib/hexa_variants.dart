@@ -5,6 +5,8 @@
 library;
 
 export 'src/hexa_fit/fit_best_attempt.dart';
+export 'src/hexa_fit/fit_level.dart';
+export 'src/hexa_fit/fit_piece.dart';
 export 'src/hexa_lines/hexa_lines_factory.dart';
 export 'src/hexa_lines/hexa_lines_rules.dart';
 export 'src/hexa_lines/lines_piece.dart';

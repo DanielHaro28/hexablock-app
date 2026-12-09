@@ -29,6 +29,7 @@ import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dar
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'defeat_sheet_steps.dart';
 import 'screen_over_menu.dart';
 
 typedef _Board = BoardView<HexCoord, ColorStack>;
@@ -45,11 +46,14 @@ typedef _Tray = ShapeView<HexCoord, ColorStack>;
 /// knows how the board and the tray are drawn (Martin, cap. 28, p.
 /// 251-252). The board and the tray are painted on a canvas, so what they
 /// show is what the screen asks them to paint.
-final class HexaSortScreenDriver {
+final class HexaSortScreenDriver with DefeatSheetSteps {
   /// A driver of the screen of [_tester].
   HexaSortScreenDriver(this._tester);
 
   final WidgetTester _tester;
+
+  @override
+  WidgetTester get sheetTester => _tester;
 
   final List<Map<String, Object?>> _downloadedLater = [];
 
@@ -200,7 +204,10 @@ final class HexaSortScreenDriver {
   Future<void> whenThePlayerRepeatsTheLevel() =>
       _tapOnTheVictory(GamePageKeys.repeatLevel);
 
-  /// The player taps «Back to menu» on the victory.
+  /// The player taps «Try again» on the defeat sheet (PRG-02).
+  Future<void> whenThePlayerRetries() => _tapOnTheVictory(GamePageKeys.retry);
+
+  /// The player taps «Back to menu» on the victory or the defeat.
   Future<void> whenThePlayerGoesBackToTheMenu() =>
       _tapOnTheVictory(GamePageKeys.backToMenu);
 
@@ -399,8 +406,8 @@ final class HexaSortScreenDriver {
     expect(find.byKey(GamePageKeys.board), findsNothing);
   }
 
-  /// The screen says that the game is over, in place of the tray (HS-05,
-  /// D-141).
+  /// The defeat sheet says that the game is over, and the tray is gone
+  /// (HS-05, PRG-02).
   void thenTheGameIsOver() {
     expect(find.byKey(GamePageKeys.gameOver), findsOneWidget);
     expect(find.byKey(SortKeys.tray), findsNothing);

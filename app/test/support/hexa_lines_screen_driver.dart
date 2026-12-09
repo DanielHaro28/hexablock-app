@@ -30,6 +30,8 @@ import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'defeat_sheet_steps.dart';
+
 typedef _Cubit =
     GameCubit<HexCoord, PieceColor, PlacePiece<HexCoord>, LinesState<HexCoord>>;
 typedef _Board = BoardView<HexCoord, PieceColor>;
@@ -53,11 +55,14 @@ enum _Mode { game, app }
 /// screen opens on the first `when…`. It shows either a given game, built
 /// with the rules of the configuration (D-132) and the doubles of
 /// `hexa_test_support` (D-56), or the app itself, wired as `main` does.
-final class HexaLinesScreenDriver {
+final class HexaLinesScreenDriver with DefeatSheetSteps {
   /// A driver of the screen of [_tester].
   HexaLinesScreenDriver(this._tester);
 
   final WidgetTester _tester;
+
+  @override
+  WidgetTester get sheetTester => _tester;
 
   static const _layout = HexLayout();
   static const _key = SavedGameKey(
@@ -138,6 +143,22 @@ final class HexaLinesScreenDriver {
   }) async {
     await whenThePlayerDrags(slot, over: over);
     return this;
+  }
+
+  /// The player already placed the piece of [slot] on [at].
+  Future<HexaLinesScreenDriver> givenThePlayerPlaced(
+    int slot, {
+    required HexCoord at,
+  }) async {
+    await whenThePlayerPlaces(slot, at: at);
+    return this;
+  }
+
+  /// The player taps the main button of the defeat sheet (PRG-02).
+  Future<void> whenThePlayerRetries() async {
+    await _tester.ensureVisible(find.byKey(GamePageKeys.retry));
+    await _tester.tap(find.byKey(GamePageKeys.retry));
+    await _tester.pumpAndSettle();
   }
 
   /// The screen opens on the given game.

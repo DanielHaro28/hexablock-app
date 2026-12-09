@@ -18,7 +18,7 @@
   },
   "newRecordChip": "¡Nuevo récord!",
   "@newRecordChip": {
-    "description": "Chip of the victory sheet when the score beats the saved record, which only changes once the game ends (D-235)."
+    "description": "Chip of a sheet at the end of a game when the score is a new record, and title of the defeat sheet then (D-235, PRG-02)."
   },
   "movesLabel": "MOVIMIENTOS",
   "@movesLabel": {
@@ -78,7 +78,73 @@
   },
   "gameOverTitle": "Sin movimientos",
   "@gameOverTitle": {
-    "description": "Shown in place of the tray when the game is over because no move is left (HL-05)."
+    "description": "Title of the defeat sheet when no move is left (HL-05, PRG-02)."
+  },
+  "retryAction": "Reintentar",
+  "@retryAction": {
+    "description": "Button of the defeat sheet that plays the same level again (PRG-02)."
+  },
+  "defeatBody": "Tómate un respiro y vuelve a intentarlo.",
+  "@defeatBody": {
+    "description": "Body of the defeat sheet of a game with no body of its own; it never blames the player (PRG-02)."
+  },
+  "linesDefeatBody": "Ninguna pieza cabe ya. Tómate un respiro y vuelve a intentarlo. Tu récord sigue en {record}.",
+  "@linesDefeatBody": {
+    "description": "Body of the defeat sheet of Hexa Lines (PRG-02).",
+    "placeholders": {
+      "record": {
+        "type": "int"
+      }
+    }
+  },
+  "linesDefeatNewRecordBody": "Ninguna pieza cabe ya. Tu nuevo récord es {score}.",
+  "@linesDefeatNewRecordBody": {
+    "description": "Body of the defeat sheet of Hexa Lines after a new record (PRG-02).",
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeDefeatBody": "Llegaste hasta la ficha {tile}. Tu récord sigue en {record}.",
+  "@mergeDefeatBody": {
+    "description": "Body of the defeat sheet of Hexa Merge, with its highest tile (PRG-02).",
+    "placeholders": {
+      "tile": {
+        "type": "int"
+      },
+      "record": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeDefeatNewRecordBody": "Llegaste hasta la ficha {tile}. Tu nuevo récord es {score}.",
+  "@mergeDefeatNewRecordBody": {
+    "description": "Body of the defeat sheet of Hexa Merge after a new record (PRG-02).",
+    "placeholders": {
+      "tile": {
+        "type": "int"
+      },
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "sortDefeatTitle": "Tablero lleno",
+  "@sortDefeatTitle": {
+    "description": "Title of the defeat sheet of Hexa Sort (PRG-02, RN-HS-53)."
+  },
+  "sortDefeatBody": "Lograste {met} de {goals} metas. Un respiro y lo vuelves a intentar.",
+  "@sortDefeatBody": {
+    "description": "Body of the defeat sheet of Hexa Sort (PRG-02).",
+    "placeholders": {
+      "met": {
+        "type": "int"
+      },
+      "goals": {
+        "type": "int"
+      }
+    }
   },
   "levelClearedTitle": "¡Nivel superado!",
   "@levelClearedTitle": {
@@ -412,7 +478,7 @@
   },
   "pauseAbiLabel": "Abi, la abejita, abrazando una taza",
   "@pauseAbiLabel": {
-    "description": "What a screen reader says for the mascot on the pause sheet."
+    "description": "What a screen reader says for the mascot with her cup, on the pause and defeat sheets."
   },
   "pauseSoundLabel": "Sonido",
   "@pauseSoundLabel": {

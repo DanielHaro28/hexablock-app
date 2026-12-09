@@ -8,6 +8,7 @@
 /// checks both.
 library;
 
+export 'src/hexa_fit/fit_level_mother.dart';
 export 'src/hexa_lines/lines_piece_mother.dart';
 export 'src/hexa_lines/lines_state_mother.dart';
 export 'src/hexa_merge/merge_state_mother.dart';

@@ -67,6 +67,27 @@ void main() {
       codec.thenItIsRefused();
     });
 
+    test('should_refuse_to_read_when_a_placed_piece_lost_its_shape', () {
+      // Arrange: only one of the three cells of A.
+      final codec = StateCodecTestApi.fit()
+          .givenTheState(FitStateMother.start())
+          .givenTheSavedFieldIs(
+            ['board', 'contents'],
+            [
+              [
+                [0, 0],
+                0,
+              ],
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
     test('should_refuse_to_read_when_a_shape_is_not_of_its_piece', () {
       // Arrange: A as a straight line.
       final codec = StateCodecTestApi.fit()

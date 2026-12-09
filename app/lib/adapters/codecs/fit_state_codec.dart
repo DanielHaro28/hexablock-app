@@ -10,8 +10,8 @@ import 'saved_json.dart';
 /// The game carries the whole level it plays, since a downloaded level may
 /// change or go away while the game is saved (RN-COM-115, D-165). The level
 /// is rebuilt with its builder, so one that could not be played is refused,
-/// as is a piece the level does not have or an orientation that is not one
-/// of its piece.
+/// as is a piece the level does not have, an orientation that is not one of
+/// its piece or a placed piece that does not cover its shape.
 final class FitStateCodec<C extends Coord>
     implements IGameStateCodec<FitState<C>> {
   /// The codec over the cells of [_cells].
@@ -51,6 +51,14 @@ final class FitStateCodec<C extends Coord>
       if (!_cells.topology
           .orientations(level.pieces[index].shape)
           .contains(shape)) {
+        invalidSavedGame();
+      }
+      final placed = [
+        for (final MapEntry(:key, :value) in board.contents.entries)
+          if (value == PieceId(index)) key,
+      ];
+      if (placed.isNotEmpty &&
+          _cells.topology.normalize(Shape.fromCells(placed)) != shape) {
         invalidSavedGame();
       }
     }

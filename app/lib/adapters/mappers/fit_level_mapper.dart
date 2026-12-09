@@ -17,7 +17,9 @@ final class FitLevelMapper {
   const FitLevelMapper();
 
   static const _fields = {'figure', 'pieces', 'starThresholds', 'solution'};
-  // The bounds of `fitVariant` in `level.schema.json`.
+  // The bounds of `fitVariant` in `level.schema.json`. The cells of a piece
+  // are also a rule (RN-HF-12 b, `FitLevelBuilder.maxPieceCells`): both
+  // change together.
   static const _maxFigure = 100, _maxPieces = 20, _maxPieceCells = 6;
   static final _pieceId = RegExp(r'^[A-Za-z0-9_-]{1,8}$');
 

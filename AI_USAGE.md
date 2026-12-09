@@ -2385,6 +2385,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA planteó una decisión que no estaba en `DECISIONES.md`, de qué celda se agarra una pieza colocada, con dos opciones (el mismo agarre que la bandeja; la celda tocada bajo el dedo) y recomendó la primera. dicpc eligió «opción A». ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | La IA tomó cuatro decisiones menores por su cuenta y las dejó escritas en D-252 para que el equipo las vea: mover a las mismas celdas se rechaza, `validMoves` solo lista colocaciones, mover suena como colocar y retirar no suena, y la pieza arrastrada no se atenúa en su sitio. Los `switch` sobre las clases selladas obligaron a cubrir los movimientos nuevos en la pantalla, el sonido y la vista previa. En esta máquina no hay Python: `check_ids.py` y `check_tables.py` quedan para el CI |
 
+### IA-238 · Deshacer y rehacer sin límite en Hexa Fit (#42, HF-05) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story HF-05` con contexto extra (paráfrasis): el motor ya tiene deshacer y rehacer (`UndoHistory`, `IUndoable`); falta `RedoMoveUseCase` como pide ARQ-03 §3 (guarda después de restaurar, D-113) y envuelto por los aspectos; deshacer y rehacer no suman ni restan movimientos (RN-HF-61, `carryOver`, D-109); un movimiento nuevo tras deshacer descarta el rehacer (RN-HF-82); tras la victoria no se deshace (RN-COM-63); en la pantalla, los botones Deshacer y Rehacer en la bandeja de Fit, con la insignia que cuenta los pasos y no es un límite (DIS-16), cada uno desactivado sin pasos; pruebas de E-HF-3 y de los pasos 1 y 2 de E-HF-1 |
+| Resultado | Issue #42 en un solo PR. Motor: `IUndoable.undoSteps` y su implementación en `UndoHistory`. Caso de uso: `RedoMoveUseCase` con `nothingToRedo`. Variante: `HexaFitFactory` con `UndoHistory` sin límite, con rehacer, con `carryOver` de `moves` y con el historial guardado al continuar. App: `GameCubit.redo()`, `canRedo` y `undoSteps` en `GameReady`, aspecto `Redo` en `GameWiring`, botones Deshacer, Rehacer y Rotar en la barra inferior de Fit, ícono `redo`, textos en es y en. Pruebas: `hexa_fit_undo_test`, `redo_move_use_case_test`, ampliaciones de `undo_history_test`, `game_cubit_test` y `fit_game_screen_test`, con los dobles y Mothers ampliados (`twoSinglesAndADomino`). D-253 y la trazabilidad de RF-33 |
+| Modificaciones del equipo | La IA planteó una decisión que no estaba en `DECISIONES.md`, de dónde sale el número de la insignia (agregar `undoSteps` al contrato, o leer el tamaño del `snapshot()`), con el ícono de Rehacer como segundo punto, y recomendó la primera opción. dicpc aprobó el plan con «Sí, adelante». ⚠️ completar: revisión de las pruebas por una persona (D-59), y confirmar con quien diseñó el ícono de Rehacer (espejo del de Deshacer) |
+| Lecciones | E-HF-3 no se puede probar con el nivel E-HF-NIVEL (colocar B gana el nivel y la victoria bloquea el deshacer) ni con `threeSingles` (girar una pieza de una celda se rechaza, D-114), así que la IA agregó un nivel de prueba, `twoSinglesAndADomino`. El `architecture-reviewer` no encontró bloqueantes; se aplicaron dos sugerencias (el comentario de `RedoMoveUseCase` y una regla de fase compartida en el `GameCubit`). Quedan para el equipo: una función de fábrica para los `emit(GameReady(...))` repetidos del cubit, y si `GamePage` debe ofrecer un botón de rehacer genérico. En esta máquina `python3` no existe: se usó `python` |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2568,6 +2579,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 ### 4.3 Reflexión del equipo
 
 ⚠️ Completar por el equipo: impacto de la IA en la productividad y en la calidad, qué funcionó y qué no.
+| Una prueba del `GameCubit` esperaba que Hexa Merge no tuviera botón de rehacer (`canRedo` nulo), pero el cubit no puede saber si una variante admite rehacer: `IUndoable` no lo dice | La prueba falló al correrla (IA-238) | Se quitó la prueba y se documentó que `canRedo` es `false` en Merge, cuya pantalla no dibuja el botón |
 
 ## 5. Fuentes de algoritmos y referencias sugeridos por la IA
 

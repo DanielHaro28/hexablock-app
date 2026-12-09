@@ -738,5 +738,9 @@
   "accountDisplayNameInvalid": "Usa letras, números, espacios, «_», «-» o «.», sin espacios al principio ni al final.",
   "@accountDisplayNameInvalid": {
     "description": "Error next to the name: characters the API does not accept (RN-COM-109)."
+  },
+  "sessionExpiredSyncNotice": "Tu sesión venció. Inicia sesión para sincronizar.",
+  "@sessionExpiredSyncNotice": {
+    "description": "Quiet chip under the top bar or markers when the session expired and sync cannot run (RN-COM-87, DIS-12)."
   }
 }

@@ -10,6 +10,7 @@ import '../../../theme/hexa_typography.dart';
 import '../../components/hexa_abi.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_menu.dart';
+import '../../components/hexa_session_expired_notice.dart';
 import '../../components/hexa_stat_chip.dart';
 import '../../components/hexa_top_bar.dart';
 import '../../components/hexa_variant_card.dart';
@@ -69,6 +70,7 @@ final class _HomeScreenState extends State<HomeScreen> {
       state: state,
       showsUnreadableSave: _unreadableSave,
       onSettings: () => _open(context, const SettingsRoute()),
+      onSignIn: () => _open(context, const AccountRoute()),
       onPlay: (game) => _open(
         context,
         game.byLevels ? LevelSelectRoute(game.gameId) : GameRoute(game.gameId),
@@ -90,6 +92,7 @@ class HomeView extends StatelessWidget {
     required this.onSettings,
     required this.onPlay,
     required this.onContinue,
+    this.onSignIn,
     this.showsUnreadableSave = false,
     super.key,
   });
@@ -102,6 +105,9 @@ class HomeView extends StatelessWidget {
 
   /// Opens the settings.
   final VoidCallback onSettings;
+
+  /// Opens the account screen when the expired-session notice is tapped.
+  final VoidCallback? onSignIn;
 
   /// Starts [game]: a new game, or its level selection.
   final void Function(HomeGame game) onPlay;
@@ -127,6 +133,13 @@ class HomeView extends StatelessWidget {
                 icon: HexaIconName.settings,
                 label: texts.homeSettings,
                 onPressed: onSettings,
+              ),
+            ),
+            HexaSessionExpiredNotice(
+              onSignIn: onSignIn,
+              padding: const EdgeInsets.symmetric(
+                horizontal: HexaSpacing.s16,
+                vertical: HexaSpacing.s8,
               ),
             ),
             if (showsUnreadableSave)

@@ -12,6 +12,7 @@ import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_typography.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_pill_button.dart';
+import '../../components/hexa_session_expired_notice.dart';
 import '../../components/hexa_stat_chip.dart';
 import '../../components/hexa_top_bar.dart';
 import '../../navigation/app_navigator.dart';
@@ -70,6 +71,17 @@ class LevelSelectScreen extends StatelessWidget {
                 icon: HexaIconName.back,
                 label: texts.navigationBack,
                 onPressed: () => navigator.back(context),
+              ),
+            ),
+            HexaSessionExpiredNotice(
+              onSignIn: () {
+                if (ModalRoute.isCurrentOf(context) ?? true) {
+                  navigator.push(context, const AccountRoute());
+                }
+              },
+              padding: const EdgeInsets.symmetric(
+                horizontal: HexaSpacing.s16,
+                vertical: HexaSpacing.s8,
               ),
             ),
             Expanded(

@@ -22,8 +22,11 @@ Widget gameWithExits(GetIt getIt, GameRoute route, Widget game) {
   final levelId = route.levelId;
   if (levelId == null) {
     return Builder(
-      builder: (context) =>
-          GameExits(toMenu: () => navigator.backToHome(context), child: game),
+      builder: (context) => GameExits(
+        toMenu: () => navigator.backToHome(context),
+        toSignIn: () => _openSignIn(context, navigator),
+        child: game,
+      ),
     );
   }
   return _LevelGameExits(
@@ -121,7 +124,14 @@ final class _LevelGameExitsState extends State<_LevelGameExits> {
       toLevels: _read ? _back : null,
       toRetryLevel: () => _open(widget.levelId),
       toMenu: () => _leave(widget.navigator.backToHome),
+      toSignIn: () => _openSignIn(context, widget.navigator),
       child: widget.child,
     );
+  }
+}
+
+void _openSignIn(BuildContext context, AppNavigator navigator) {
+  if (ModalRoute.isCurrentOf(context) ?? true) {
+    navigator.push(context, const AccountRoute());
   }
 }

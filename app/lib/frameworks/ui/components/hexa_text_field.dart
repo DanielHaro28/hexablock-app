@@ -94,39 +94,41 @@ class _HexaTextFieldState extends State<HexaTextField> {
       children: [
         Text(widget.label, style: HexaTypography.bodyStrong),
         const SizedBox(height: HexaSpacing.s8),
-        SizedBox(
-          height: HexaSizes.button,
-          child: TextField(
-            key: ComponentKeys.fieldInput,
-            controller: widget.controller,
-            enabled: widget.enabled,
-            obscureText: _isPassword && !_revealed,
-            autocorrect: false,
-            enableSuggestions: !_isPassword,
-            keyboardType: switch (widget.type) {
-              HexaTextFieldType.email => TextInputType.emailAddress,
-              HexaTextFieldType.password => TextInputType.visiblePassword,
-              HexaTextFieldType.text => TextInputType.text,
-            },
-            autofillHints: switch (widget.type) {
-              HexaTextFieldType.email => const [AutofillHints.email],
-              HexaTextFieldType.password => const [AutofillHints.newPassword],
-              HexaTextFieldType.text => const [AutofillHints.nickname],
-            },
-            style: HexaTypography.body.copyWith(color: colors.ink),
-            cursorColor: colors.ink,
-            decoration: InputDecoration(
-              semanticCounterText: '',
-              filled: true,
-              fillColor: colors.surface,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: HexaSpacing.s16,
-              ),
-              enabledBorder: rest,
-              disabledBorder: rest,
-              focusedBorder: border(HexaBorders.board, colors.ink),
-              suffixIcon: _isPassword ? _revealButton() : null,
+        TextField(
+          key: ComponentKeys.fieldInput,
+          controller: widget.controller,
+          enabled: widget.enabled,
+          obscureText: _isPassword && !_revealed,
+          autocorrect: false,
+          enableSuggestions: !_isPassword,
+          // The keyboard must not learn a password, even while it shows.
+          enableIMEPersonalizedLearning: !_isPassword,
+          keyboardType: switch (widget.type) {
+            HexaTextFieldType.email => TextInputType.emailAddress,
+            HexaTextFieldType.password => TextInputType.visiblePassword,
+            HexaTextFieldType.text => TextInputType.text,
+          },
+          autofillHints: switch (widget.type) {
+            HexaTextFieldType.email => const [AutofillHints.email],
+            HexaTextFieldType.password => const [AutofillHints.newPassword],
+            HexaTextFieldType.text => const [AutofillHints.nickname],
+          },
+          style: HexaTypography.body.copyWith(color: colors.ink),
+          cursorColor: colors.ink,
+          decoration: InputDecoration(
+            // At least 56 high, and taller if large text needs it.
+            constraints: const BoxConstraints(minHeight: HexaSizes.button),
+            semanticCounterText: '',
+            filled: true,
+            fillColor: colors.surface,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: HexaSpacing.s16,
+              vertical: HexaSpacing.s12,
             ),
+            enabledBorder: rest,
+            disabledBorder: rest,
+            focusedBorder: border(HexaBorders.board, colors.ink),
+            suffixIcon: _isPassword ? _revealButton() : null,
           ),
         ),
         const SizedBox(height: HexaSpacing.s8),
@@ -137,7 +139,7 @@ class _HexaTextFieldState extends State<HexaTextField> {
               key: ComponentKeys.fieldError,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const HexaIcon(HexaIconName.alert, size: 18),
+                const HexaIcon(HexaIconName.alert, size: HexaSizes.chipIcon),
                 const SizedBox(width: HexaSpacing.s8),
                 Expanded(
                   child: Text(

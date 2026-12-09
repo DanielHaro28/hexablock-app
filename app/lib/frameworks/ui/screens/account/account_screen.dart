@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -67,7 +68,11 @@ class _AccountScreenState extends State<AccountScreen> {
     return BlocConsumer<AccountCubit, AccountState>(
       listenWhen: (before, now) =>
           before.account == null && now.account != null,
-      listener: (_, _) => widget.onClose(),
+      listener: (_, _) {
+        // The account exists: now the platform may offer to save it.
+        TextInput.finishAutofillContext();
+        widget.onClose();
+      },
       builder: (context, state) {
         String? errorOf(AccountField field) =>
             switch (state.fieldErrors[field]) {
@@ -260,8 +265,8 @@ class _Tabs extends StatelessWidget {
               key: AccountKeys.signInTab,
               button: true,
               enabled: false,
-              child: SizedBox(
-                height: HexaSizes.button,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: HexaSizes.button),
                 child: Center(
                   child: Text(
                     signIn,
@@ -280,7 +285,7 @@ class _Tabs extends StatelessWidget {
               button: true,
               selected: true,
               child: Container(
-                height: HexaSizes.button,
+                constraints: const BoxConstraints(minHeight: HexaSizes.button),
                 decoration: BoxDecoration(
                   color: colors.primary,
                   borderRadius: pill,
@@ -288,7 +293,10 @@ class _Tabs extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const HexaIcon(HexaIconName.check, size: 18),
+                    const HexaIcon(
+                      HexaIconName.check,
+                      size: HexaSizes.chipIcon,
+                    ),
                     const SizedBox(width: HexaSpacing.s8),
                     Flexible(
                       child: Text(create, style: HexaTypography.bodyStrong),
@@ -320,6 +328,9 @@ class _Card extends StatelessWidget {
         borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
       ),
       child: AutofillGroup(
+        // Leaving without an account does not offer to save what was
+        // written, such as a password the API refused.
+        onDisposeAction: AutofillContextAction.cancel,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: children,

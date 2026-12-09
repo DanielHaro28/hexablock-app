@@ -247,6 +247,22 @@ final class AccountScreenDriver {
     !visible,
   );
 
+  /// The keyboard may learn what the player writes in [field], or not.
+  void thenTheKeyboardLearns(
+    AccountScreenField field, {
+    required bool learns,
+  }) => expect(
+    _tester
+        .widget<TextField>(
+          find.descendant(
+            of: find.byKey(field.key),
+            matching: find.byKey(ComponentKeys.fieldInput),
+          ),
+        )
+        .enableIMEPersonalizedLearning,
+    learns,
+  );
+
   String? _textUnder(AccountScreenField field, Key part) {
     final texts = find.descendant(
       of: find.descendant(

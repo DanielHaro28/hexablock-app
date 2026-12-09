@@ -45,9 +45,6 @@ class LevelPath extends StatelessWidget {
   /// The column of each level in turn: center, right, center, left.
   static const _columns = [0, 1, 0, -1];
 
-  /// The stars a level can earn.
-  static const _maxStars = 3;
-
   /// The room the stars take under a bubble.
   static const double _starsRoom = HexaSpacing.s8 + HexaStarRow.levelSize;
 
@@ -133,10 +130,13 @@ class LevelPath extends StatelessWidget {
                     child: HexaStarRow(
                       key: LevelSelectKeys.stars(level.level.id),
                       earned: [
-                        for (var star = 0; star < _maxStars; star++)
+                        for (var star = 0; star < LevelSummary.maxStars; star++)
                           star < stars,
                       ],
-                      label: texts.levelStarsLabel(stars),
+                      label: texts.levelStarsLabel(
+                        stars,
+                        LevelSummary.maxStars,
+                      ),
                       size: HexaStarRow.levelSize,
                       gap: HexaSpacing.s4,
                     ),
@@ -163,7 +163,11 @@ class LevelPath extends StatelessWidget {
         HexaLevelBubbleState.done,
         switch (level.stars) {
           null => texts.levelCompleted(number),
-          final stars => texts.levelCompletedWithStars(number, stars),
+          final stars => texts.levelCompletedWithStars(
+            number,
+            stars,
+            LevelSummary.maxStars,
+          ),
         },
       ),
     };

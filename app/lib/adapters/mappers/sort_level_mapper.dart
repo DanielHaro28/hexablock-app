@@ -2,6 +2,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import 'contract_values.dart';
 import 'coord_of.dart';
 
 /// Reads the section of a Hexa Sort level (RN-HS-11) and builds the level
@@ -15,18 +16,6 @@ import 'coord_of.dart';
 final class SortLevelMapper {
   /// The mapper.
   const SortLevelMapper();
-
-  /// The color tokens of the contract (`common.schema.json#/$defs/color`).
-  static const colors = {
-    'red',
-    'orange',
-    'yellow',
-    'green',
-    'teal',
-    'blue',
-    'purple',
-    'pink',
-  };
 
   static const _fields = {
     'goals',
@@ -43,7 +32,6 @@ final class SortLevelMapper {
   static const _maxGoals = 50, _minHeight = 2, _maxHeight = 6, _maxBlocks = 3;
   static const _maxStacks = 64, _maxTiles = 20;
   static const _minBoard = 2, _maxBoard = 100;
-  static const _maxCoordinate = 64;
 
   /// The Sort level of [level] on [topology], whose board is [defaultBoard]
   /// unless the level brings its own, with cells read by [coordOf].
@@ -74,7 +62,12 @@ final class SortLevelMapper {
       builder.withBoardShape(defaultBoard);
     } else {
       builder.withBoardCells([
-        for (final cell in _boardCells(json['board'])) coordOf(cell),
+        for (final cell in readContractCells(
+          json['board'],
+          _minBoard,
+          _maxBoard,
+        ))
+          coordOf(cell),
       ]);
     }
     final stacks = json.containsKey('initialStacks')
@@ -92,20 +85,6 @@ final class SortLevelMapper {
         _ => false,
       };
 
-  static List<List<int>> _boardCells(Object? json) {
-    final cells = switch (json) {
-      final List<Object?> cells
-          when cells.length >= _minBoard && cells.length <= _maxBoard =>
-        [for (final cell in cells) _cell(cell)],
-      _ => throw const FormatException('malformed Hexa Sort board'),
-    };
-    // `uniqueItems` of `cellList`: a repeated cell would shrink the board.
-    if ({for (final cell in cells) cell.join(',')}.length != cells.length) {
-      throw const FormatException('repeated cell in the Hexa Sort board');
-    }
-    return cells;
-  }
-
   static int _int(Object? json, int min, int max, String field) =>
       switch (json) {
         final int value when value >= min && value <= max => value,
@@ -122,7 +101,7 @@ final class SortLevelMapper {
   };
 
   static TileColor _color(Object? json) => switch (json) {
-    final String name when colors.contains(name) => TileColor(name),
+    final String name when contractColors.contains(name) => TileColor(name),
     _ => throw const FormatException('unknown Hexa Sort color'),
   };
 
@@ -153,19 +132,10 @@ final class SortLevelMapper {
         when json.length == 2 &&
             tiles.isNotEmpty &&
             tiles.length <= _maxTiles =>
-      (_cell(cell), ColorStack([for (final tile in tiles) _color(tile)])),
+      (
+        readContractCell(cell),
+        ColorStack([for (final tile in tiles) _color(tile)]),
+      ),
     _ => throw const FormatException('malformed Hexa Sort initial stack'),
   };
-
-  static List<int> _cell(Object? json) {
-    final values = json is List<Object?> ? json : const <Object?>[];
-    final ints = values.whereType<int>().toList();
-    if (ints.length != values.length ||
-        ints.length < 2 ||
-        ints.length > 3 ||
-        ints.any((value) => value.abs() > _maxCoordinate)) {
-      throw const FormatException('malformed cell');
-    }
-    return ints;
-  }
 }

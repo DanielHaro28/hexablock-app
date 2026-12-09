@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexablock_app/adapters/codecs/fit_state_codec.dart';
 import 'package:hexablock_app/adapters/codecs/lines_state_codec.dart';
 import 'package:hexablock_app/adapters/codecs/merge_state_codec.dart';
 import 'package:hexablock_app/adapters/codecs/sort_state_codec.dart';
@@ -19,6 +20,10 @@ import 'cell_json_mother.dart';
 /// constructor that changes is fixed here and in no test.
 final class StateCodecTestApi<TState> {
   StateCodecTestApi._(this._codec);
+
+  /// The codec of Hexa Fit on hexagons.
+  static StateCodecTestApi<FitState<HexCoord>> fit() =>
+      StateCodecTestApi._(const FitStateCodec(CellJsonMother.hex));
 
   /// The codec of Hexa Lines on hexagons.
   static StateCodecTestApi<LinesState<HexCoord>> lines() =>

@@ -126,6 +126,68 @@ abstract final class LevelJsonMother {
     return json;
   }
 
+  /// `fit-hex-001`: the level of E-HF-NIVEL as the contract writes it.
+  static Map<String, Object?> fitHex001() =>
+      _read('$_examples/E-HF-NIVEL.fit-hex-001.level.json');
+
+  /// [fitHex001] whose variant section has [key] set to [value] (removed
+  /// when [value] is `null`; written as `null` with [explicitNull]).
+  static Map<String, Object?> fitHex001WithVariant(String key, Object? value) {
+    final json = fitHex001();
+    json['variant'] = _with(_map(json['variant']), key, value);
+    return json;
+  }
+
+  /// [fitHex001] whose first piece has [key] set to [value].
+  static Map<String, Object?> fitHex001WithPieceA(String key, Object? value) {
+    final json = fitHex001();
+    final variant = _map(json['variant']);
+    final pieces = [...(variant['pieces']! as List<Object?>)];
+    pieces[0] = _with(_map(pieces[0]), key, value);
+    json['variant'] = variant..['pieces'] = pieces;
+    return json;
+  }
+
+  /// [fitHex001] whose reference solution puts A on [cells].
+  static Map<String, Object?> fitHex001WithSolutionOfA(List<List<int>> cells) {
+    final json = fitHex001();
+    final variant = _map(json['variant']);
+    variant['solution'] = {..._map(variant['solution']), 'A': cells};
+    json['variant'] = variant;
+    return json;
+  }
+
+  /// [fitHex001] with A as a straight line in the solution and B on the
+  /// other cells, so only RN-HF-12 f breaks, which needs the geometry of
+  /// the app (E-HF-NIVEL, as `check_contracts.py` writes it).
+  static Map<String, Object?> fitHex001WithALine() {
+    final json = fitHex001();
+    final variant = _map(json['variant']);
+    variant['solution'] = {
+      'A': [
+        [0, 0],
+        [1, 0],
+        [2, 0],
+      ],
+      'B': [
+        [0, 1],
+        [1, 1],
+        [2, -1],
+      ],
+    };
+    json['variant'] = variant;
+    return json;
+  }
+
+  /// Every level of Hexa Fit the app ships, as its file writes it.
+  static List<Map<String, Object?>> shippedFit() => [
+    for (var number = 1; number <= 15; number++)
+      _read(
+        'assets/levels/hexa-fit/fit-hex-'
+        '${'$number'.padLeft(3, '0')}.json',
+      ),
+  ];
+
   /// [sortAny001] with [key] set to [value] (removed when [value] is
   /// `null`; written as `null` with [explicitNull]).
   static Map<String, Object?> sortAny001With(String key, Object? value) =>

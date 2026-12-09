@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
+import 'package:hexablock_app/config/fit_level_validator.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/config/registries.dart';
 import 'package:hexablock_app/config/sort_level_validator.dart';
@@ -20,9 +21,9 @@ import 'sort_config_json_mother.dart';
 /// checks it for a game and cell shape; and `then…` says whether it was
 /// accepted. This class builds the validators as the composition root
 /// does: a [LevelValidatorRegistry] with the [SortLevelValidator] of Hexa
-/// Sort, over the shipped `hexa-sort.json` and the hexagons, so a
-/// constructor that changes is fixed here and in no test (Martin, cap. 28,
-/// p. 252).
+/// Sort, over the shipped `hexa-sort.json`, and the [FitLevelValidator] of
+/// Hexa Fit, both on the hexagons, so a constructor that changes is fixed
+/// here and in no test (Martin, cap. 28, p. 252).
 final class LevelValidatorTestApi {
   LevelDefinition? _level;
   Map<String, Object?> _config = SortConfigJsonMother.shipped();
@@ -60,7 +61,8 @@ final class LevelValidatorTestApi {
         ),
       );
     final validators = LevelValidatorRegistry()
-      ..add(HexaSortModule.id, SortLevelValidator(_config, topologies));
+      ..add(HexaSortModule.id, SortLevelValidator(_config, topologies))
+      ..add('hexa-fit', FitLevelValidator(topologies));
     try {
       _accepted = validators.accepts(level, GameKey(gameId, topology));
     } on Object catch (error) {

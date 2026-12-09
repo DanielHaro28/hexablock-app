@@ -1,0 +1,97 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+
+import '../../support/state_codec_test_api.dart';
+
+/// `FitStateCodec` writes and reads a saved game of Hexa Fit, with the
+/// level it plays (ARQ-04 §8, D-37, D-165, RN-COM-115).
+void main() {
+  group('RN-COM-115', () {
+    test('should_read_the_same_state_when_nothing_was_placed', () {
+      // Arrange
+      final codec = StateCodecTestApi.fit().givenTheState(
+        FitStateMother.start(),
+      );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenTheStateReadIsTheSame();
+    });
+
+    test('should_read_the_same_state_when_a_turned_piece_is_placed', () {
+      // Arrange
+      final codec = StateCodecTestApi.fit().givenTheState(
+        FitStateMother.afterStep4(),
+      );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenTheStateReadIsTheSame();
+    });
+
+    test('should_refuse_to_read_when_the_level_is_not_playable', () {
+      // Arrange
+      final codec = StateCodecTestApi.fit()
+          .givenTheState(FitStateMother.start())
+          .givenTheSavedFieldIs(['level', 'thresholds', 'moves'], 0);
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_the_level_has_no_such_piece', () {
+      // Arrange
+      final codec = StateCodecTestApi.fit()
+          .givenTheState(FitStateMother.start())
+          .givenTheSavedFieldIs(
+            ['board', 'contents'],
+            [
+              [
+                [0, 0],
+                7,
+              ],
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_a_shape_is_not_of_its_piece', () {
+      // Arrange: A as a straight line.
+      final codec = StateCodecTestApi.fit()
+          .givenTheState(FitStateMother.start())
+          .givenTheSavedFieldIs(
+            ['shapes'],
+            [
+              [
+                [0, 0],
+                [1, 0],
+                [2, 0],
+              ],
+              [
+                [0, 0],
+                [1, 0],
+                [0, 1],
+              ],
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+  });
+}

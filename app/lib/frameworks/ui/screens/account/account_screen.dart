@@ -472,7 +472,7 @@ final class _GuestImportSheet extends StatelessWidget {
         final failure? => failureText(texts, failure),
         null => null,
       },
-      // Option A: tapping outside acts like «Ahora no» unless importing.
+      // Tapping outside acts like «Ahora no», unless an import is running.
       onDismiss: busy ? null : cubit.skipGuestImport,
       actions: [
         HexaPillButton(

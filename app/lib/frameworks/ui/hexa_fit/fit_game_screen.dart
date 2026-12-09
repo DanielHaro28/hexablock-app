@@ -18,14 +18,16 @@ import '../game/game_page.dart';
 import 'fit_board_target.dart';
 import 'fit_cell_painter.dart';
 import 'fit_keys.dart';
+import 'fit_placed_pieces.dart';
 import 'fit_preview.dart';
 import 'fit_tray.dart';
 
 /// The game screen of Hexa Fit: the common [GamePage] with the time, the
 /// moves and what earns each star, the figure and the tray with every piece
 /// of the level (HF-01, RN-HF-20, `fit-inicio`), and dragging a piece to the
-/// figure (HF-02), and turning the selected piece with «Rotar» (HF-03). Hexa
-/// Fit has no score (DIS-02).
+/// figure (HF-02), turning the selected piece with «Rotar» (HF-03), and taking
+/// a placed piece off the figure or to another place (HF-04). Hexa Fit has no
+/// score (DIS-02).
 ///
 /// It reads the `GameCubit` of Hexa Fit above it: a drag over the figure
 /// asks for a preview, and letting the piece go plays the move. The timer
@@ -101,7 +103,19 @@ final class _FitGameScreenState<C extends Coord>
             // The target is the whole screen: the board only says where
             // its cells are.
             _dragOn(state).board = geometry;
-            return KeyedSubtree(key: _boardKey, child: board);
+            // The placed pieces are dragged from the figure (HF-04).
+            return KeyedSubtree(
+              key: _boardKey,
+              child: FitPlacedPieces<C>(
+                state: state,
+                geometry: geometry,
+                drag: _dragOn(state),
+                painter: FitCellPainter([
+                  for (final piece in state.level.pieces) piece.color,
+                ]),
+                board: board,
+              ),
+            );
           },
           statusOf: (context, state) =>
               _Figures(moves: state.moves, thresholds: state.level.thresholds),

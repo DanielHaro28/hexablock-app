@@ -207,6 +207,158 @@ void main() {
     });
   });
 
+  group('RN-HF-32', () {
+    testWidgets('should_return_the_piece_to_the_tray_when_it_is_dropped_off', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+      // Act
+      await fit.whenThePlayerDropsThePlacedPieceOutsideTheFigure(
+        0,
+        from: const HexCoord(1, 0),
+      );
+
+      // Assert
+      fit
+        ..thenTheFigureIsEmptyWith(6)
+        ..thenTheTrayShows(2)
+        ..thenThePieceOfTheTrayHas(0, FitLevelMother.arc.toSet())
+        ..thenThereIsNoPreview();
+    });
+  });
+
+  group('RN-HF-33', () {
+    final triangleAtOrigin = {
+      const HexCoord(0, 0),
+      const HexCoord(1, 0),
+      const HexCoord(0, 1),
+    };
+    final triangleOnTheRight = {
+      const HexCoord(1, 0),
+      const HexCoord(2, 0),
+      const HexCoord(1, 1),
+    };
+
+    testWidgets('should_move_the_piece_when_it_is_dropped_on_a_valid_place', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+      // Act: the new cells share (1,0) with the old ones (§12).
+      await fit.whenThePlayerMovesThePlacedPiece(
+        1,
+        from: const HexCoord(0, 1),
+        to: const HexCoord(1, 0),
+      );
+
+      // Assert
+      fit
+        ..thenThePieceCovers(FitStateMother.pieceB, triangleOnTheRight)
+        ..thenTheCoveredCellsAre(3)
+        ..thenTheTrayShows(1)
+        ..thenThereIsNoPreview();
+    });
+
+    testWidgets(
+      'should_preview_the_move_when_the_piece_is_over_a_valid_place',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+        await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerDragsThePlacedPiece(
+          1,
+          from: const HexCoord(0, 1),
+          over: const HexCoord(1, 0),
+        );
+
+        // Assert
+        fit.thenThePreviewFits(triangleOnTheRight);
+      },
+    );
+
+    testWidgets('should_keep_the_piece_when_the_new_place_does_not_fit', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+      // Act: (2,0) is on the figure but the piece does not fit from there.
+      await fit.whenThePlayerMovesThePlacedPiece(
+        1,
+        from: const HexCoord(0, 1),
+        to: const HexCoord(2, 0),
+      );
+
+      // Assert
+      fit
+        ..thenThePieceCovers(FitStateMother.pieceB, triangleAtOrigin)
+        ..thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40'])
+        ..thenThereIsNoPreview();
+    });
+
+    testWidgets(
+      'should_preview_a_move_that_does_not_fit_when_it_leaves_cells',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+        await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerDragsThePlacedPiece(
+          1,
+          from: const HexCoord(0, 1),
+          over: const HexCoord(2, 0),
+        );
+
+        // Assert
+        fit.thenThePreviewDoesNotFit({const HexCoord(2, 0)});
+      },
+    );
+  });
+
+  group('RN-HF-61 removing and moving', () {
+    testWidgets('should_count_one_move_when_a_piece_is_removed', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+      // Act
+      await fit.whenThePlayerDropsThePlacedPieceOutsideTheFigure(
+        0,
+        from: const HexCoord(0, 0),
+      );
+
+      // Assert
+      fit.thenTheFiguresSay(['0:00', '2 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+
+    testWidgets('should_count_one_move_when_a_piece_is_moved', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+      // Act
+      await fit.whenThePlayerMovesThePlacedPiece(
+        1,
+        from: const HexCoord(0, 1),
+        to: const HexCoord(1, 0),
+      );
+
+      // Assert
+      fit.thenTheFiguresSay(['0:00', '2 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+  });
+
   group('RN-HF-31', () {
     testWidgets('should_select_the_piece_when_the_player_taps_it', (
       tester,

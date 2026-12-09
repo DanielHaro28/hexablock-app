@@ -5,7 +5,8 @@ import '../../audio/app_sounds.dart';
 import '../../audio/event_sounds.dart';
 import '../../audio/sound_id.dart';
 
-/// What sounds in Hexa Fit: placing a piece (D-199); turning one is silent.
+/// What sounds in Hexa Fit: placing a piece or putting a placed one in a new
+/// place (D-199); taking one back and turning one are silent.
 final class FitEventSounds implements EventSounds {
   /// The sounds of Hexa Fit.
   const FitEventSounds();
@@ -14,7 +15,9 @@ final class FitEventSounds implements EventSounds {
   SoundId? soundOf(GameEvent<Coord> event) => event is! FitEvent<Coord>
       ? null
       : switch (event) {
-          FitPiecePlaced() => AppSounds.place,
+          FitPiecePlaced() || FitPieceMoved() => AppSounds.place,
+          // Taking a piece back to the tray is correcting: it makes no sound.
+          FitPieceRemoved() => null,
           // Turning a piece in the tray is exploring: it makes no sound.
           FitPieceRotated() => null,
         };

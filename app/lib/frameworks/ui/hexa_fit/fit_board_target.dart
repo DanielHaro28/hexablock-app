@@ -14,6 +14,10 @@ import 'fit_drag.dart';
 /// the rules (RN-HF-30): a rejected move changes nothing and the piece
 /// stays in the tray, and so does one dropped off the figure (RN-HF-34).
 ///
+/// A piece dragged from the figure (HF-04) is moved to the anchor, and
+/// stays where it was if the move is rejected (RN-HF-33); dropped off the
+/// figure it goes back to the tray (RN-HF-32, 34).
+///
 /// It covers the whole screen and not only the figure: the finger holds the
 /// piece below it, so with large cells the finger can be under the figure
 /// while the piece is over it, and a target the size of the figure would
@@ -57,7 +61,7 @@ final class FitBoardTarget<C extends Coord> extends StatefulWidget {
 final class _FitBoardTargetState<C extends Coord>
     extends State<FitBoardTarget<C>> {
   /// The last move previewed, so a move inside the same cell asks nothing.
-  PlaceFitPiece<C>? _shown;
+  FitMove<C>? _shown;
 
   @override
   Widget build(BuildContext context) => DragTarget<FitDragged<C>>(
@@ -66,28 +70,28 @@ final class _FitBoardTargetState<C extends Coord>
     onAcceptWithDetails: (details) {
       final move = _moveOf(details);
       _shown = null;
-      if (move == null) {
-        widget.onClear();
-      } else {
-        widget.onDrop(move);
-      }
+      widget.onClear();
+      if (move != null) widget.onDrop(move);
     },
     builder: (context, _, _) => widget.child,
   );
 
-  void _show(PlaceFitPiece<C>? move) {
-    if (move == _shown) return;
-    _shown = move;
-    if (move == null) {
+  void _show(FitMove<C>? move) {
+    // Taking a piece back has nothing to preview.
+    final shown = move is RemoveFitPiece<C> ? null : move;
+    if (shown == _shown) return;
+    _shown = shown;
+    if (shown == null) {
       widget.onClear();
     } else {
-      widget.onPreview(move);
+      widget.onPreview(shown);
     }
   }
 
-  /// The move of the dragged piece with its first cell where it is now, or
-  /// `null` if that point is not a cell of the figure.
-  PlaceFitPiece<C>? _moveOf(DragTargetDetails<FitDragged<C>> details) {
+  /// The move of the dragged piece with its first cell where it is now. If
+  /// that point is not a cell of the figure, taking the piece back if it was
+  /// placed (RN-HF-34) and `null`, nothing to do, if it came from the tray.
+  FitMove<C>? _moveOf(DragTargetDetails<FitDragged<C>> details) {
     final shared = widget.dragOf();
     final geometry = shared?.board;
     final box = widget.boardKey.currentContext?.findRenderObject();
@@ -95,8 +99,12 @@ final class _FitBoardTargetState<C extends Coord>
       final drag = shared.dragOf(details.data.shape);
       final point = box.globalToLocal(details.offset + drag.anchorCenter);
       final anchor = geometry.cellAt(point);
-      if (anchor != null) return PlaceFitPiece(details.data.piece, anchor);
+      if (anchor != null) {
+        return details.data.placed
+            ? MoveFitPiece(details.data.piece, anchor)
+            : PlaceFitPiece(details.data.piece, anchor);
+      }
     }
-    return null;
+    return details.data.placed ? RemoveFitPiece(details.data.piece) : null;
   }
 }

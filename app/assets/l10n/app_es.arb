@@ -406,6 +406,10 @@
       }
     }
   },
+  "settingsSignOut": "Cerrar sesión",
+  "@settingsSignOut": {
+    "description": "Link next to the account signed in that signs it out; the guest plays again (API-07, RN-COM-89)."
+  },
   "settingsVersion": "Versión {version}",
   "@settingsVersion": {
     "description": "Version of the app, at the bottom of the settings.",

@@ -50,6 +50,7 @@ import '../frameworks/ui/board/hex_layout.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import 'api_config.dart';
 import 'app_pages.dart';
+import 'forget_account_after_logout.dart';
 import 'game_launcher.dart';
 import 'game_wiring.dart';
 import 'hexa_lines_module.dart';
@@ -230,7 +231,12 @@ Future<void> registerDependencies(
   );
   // Register and Login tell it the account they made active, and the
   // settings show it (API-02, D-237).
-  final signedInAccount = SignedInAccount();
+  final signedInAccount = SignedInAccount(
+    chain.wrap(
+      GetSignedInAccountUseCase(sessionStore, profiles, appClock),
+      name: 'GetSignedInAccount',
+    ),
+  );
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -272,15 +278,20 @@ Future<void> registerDependencies(
         signedInAccount,
       ),
     )
-    // The account screen of NAV-06 resolves it by its type (API-07). It
-    // sends nothing, so it has no retry policy.
-    ..registerSingleton<ICommandService<(), Profile>>(
-      chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
-    )
-    // Register and Login set it and the settings show it (API-02, D-237).
+    // `main` loads it from the device (D-238), Register and Login set it,
+    // «Cerrar sesión» clears it and the settings show it (API-02, API-07).
     ..registerSingleton(
       signedInAccount,
       dispose: (account) => account.dispose(),
+    )
+    // «Cerrar sesión» in the settings resolves it by its type (API-07). It
+    // sends nothing, so it has no retry policy. Once it signed out, the
+    // settings stop showing the account, even if the player left them.
+    ..registerSingleton<ICommandService<(), Profile>>(
+      ForgetAccountAfterLogout(
+        chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+        () => signedInAccount.value = null,
+      ),
     )
     ..registerSingleton<IConnectivity>(network)
     ..registerSingleton(

@@ -14,9 +14,10 @@ import '../mothers/session_mother.dart';
 ///
 /// A test only says what happens: `given…` sets what the API answers and
 /// what the device already has, and returns this API so the calls chain;
-/// `when…` sends what the player wrote, or signs out;
-/// `then…` checks what the player gets, the profile and the session left on
-/// the device, and what reached the API. This class builds the use case over
+/// `when…` sends what the player wrote, signs out, or opens the app and
+/// reads which account is signed in (D-238); `then…` checks what the player
+/// gets, the profile and the session left on the device, and what reached
+/// the API. This class builds the use case over
 /// doubles in memory (D-56); the clock reads [ProfileMother.createdAt], so a
 /// new profile is [ProfileMother.account].
 final class AccountTestApi {
@@ -26,6 +27,7 @@ final class AccountTestApi {
   final _clock = FakeClock(startDate: ProfileMother.createdAt);
 
   Either<AppFailure, Profile>? _result;
+  Either<AppFailure, Profile?>? _signedIn;
   Object? _error;
 
   /// The API creates the account the player asks for, as
@@ -143,6 +145,29 @@ final class AccountTestApi {
     } on Object catch (error) {
       _error = error;
     }
+  }
+
+  /// The app opens and reads which account is signed in on the device
+  /// (D-238).
+  Future<void> whenTheAppOpens() async {
+    final read = GetSignedInAccountUseCase(_sessions, _profiles, _clock);
+    try {
+      _signedIn = await read.execute(());
+    } on Object catch (error) {
+      _error = error;
+    }
+  }
+
+  /// The app shows [profile] as the account signed in (D-238).
+  void thenTheAccountShownIs(Profile profile) {
+    _expectNoError();
+    expect(_signedIn, Right<AppFailure, Profile?>(profile));
+  }
+
+  /// The app shows no account signed in, so it offers to sign in (D-238).
+  void thenNoAccountIsShown() {
+    _expectNoError();
+    expect(_signedIn, const Right<AppFailure, Profile?>(null));
   }
 
   /// The player now plays as [profile].

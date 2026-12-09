@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../adapters/presentation/account/account_cubit.dart';
+import '../adapters/presentation/account/sign_out_cubit.dart';
 import '../adapters/presentation/home/home_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
@@ -77,21 +80,31 @@ Widget pageFor(GetIt getIt, AppRoute route) {
     ),
     // Its presenter lives above the app (`main`), since the language it
     // holds is the one of the whole app (RN-COM-110).
-    // The account that signs in while the app is open is shown, and then
-    // it no longer offers to sign in (API-02, D-237).
-    SettingsRoute() => ValueListenableBuilder(
-      valueListenable: getIt<SignedInAccount>(),
-      builder: (context, account, _) => SettingsScreen(
-        onBack: () => navigator.back(context),
-        version: appVersion,
-        // A second tap before the account screen covers the settings
-        // does not open another one.
-        onSignIn: () {
-          if (ModalRoute.isCurrentOf(context) ?? true) {
-            navigator.push(context, const AccountRoute());
-          }
-        },
-        signedInAs: account?.displayName,
+    // The account signed in is shown, and then it no longer offers to sign
+    // in (API-02, D-237); «Cerrar sesión» makes the guest play again and
+    // clears it (`ForgetAccountAfterLogout`, API-07, RN-COM-89).
+    SettingsRoute() => BlocProvider(
+      create: (_) {
+        // Opening the settings reads the account again: a session that
+        // expired (RN-COM-87) or that a 401 cleared (SEC-MOB-04) shows
+        // «Iniciar sesión», which works for it (D-238).
+        unawaited(getIt<SignedInAccount>().load());
+        return SignOutCubit(logout: getIt<ICommandService<(), Profile>>());
+      },
+      child: ValueListenableBuilder(
+        valueListenable: getIt<SignedInAccount>(),
+        builder: (context, account, _) => SettingsScreen(
+          onBack: () => navigator.back(context),
+          version: appVersion,
+          // A second tap before the account screen covers the settings
+          // does not open another one.
+          onSignIn: () {
+            if (ModalRoute.isCurrentOf(context) ?? true) {
+              navigator.push(context, const AccountRoute());
+            }
+          },
+          signedInAs: account?.displayName,
+        ),
       ),
     ),
     // The use cases are already wrapped by their aspects, with the retries

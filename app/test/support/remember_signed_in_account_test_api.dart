@@ -17,7 +17,7 @@ final class RememberSignedInAccountTestApi {
   }
 
   final _signIn = _StubSignIn();
-  final _account = SignedInAccount();
+  final _account = SignedInAccount(_NobodySignedIn());
   Either<AppFailure, Profile>? _result;
 
   /// The sign-in fails with [failure].
@@ -40,6 +40,13 @@ final class RememberSignedInAccountTestApi {
   /// The sign-in answered [result], as if nothing came after it.
   void thenTheSignInAnswered(Either<AppFailure, Profile> result) =>
       expect(_result, result);
+}
+
+/// The device, with nobody signed in when the app opens.
+final class _NobodySignedIn implements ICommandService<(), Profile?> {
+  @override
+  Future<Either<AppFailure, Profile?>> execute(() command) async =>
+      const Right(null);
 }
 
 /// A sign-in that answers [answer].

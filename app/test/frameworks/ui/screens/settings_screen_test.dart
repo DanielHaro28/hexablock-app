@@ -447,5 +447,115 @@ void main() {
       // Assert
       settings.thenTheAccountSays('Signed in as Ana');
     });
+
+    testWidgets('should_offer_to_sign_out_when_an_account_signed_in', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheAccountSignedIn('Ana');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheAccountOffersToSignOut('Cerrar sesión');
+    });
+
+    testWidgets(
+      'should_offer_to_sign_out_in_english_when_the_device_speaks_english',
+      (tester) async {
+        // Arrange
+        final settings = SettingsScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('en')
+          ..givenTheAccountSignedIn('Ana');
+
+        // Act
+        await settings.whenTheAppOpens();
+
+        // Assert
+        settings.thenTheAccountOffersToSignOut('Sign out');
+      },
+    );
+
+    testWidgets('should_not_offer_to_sign_out_when_the_guest_plays', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenSigningOutIsNotOffered();
+    });
+  });
+
+  group('RN-COM-89', () {
+    testWidgets('should_invite_to_sign_in_again_when_the_player_signs_out', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheAccountSignedIn('Ana');
+      await settings.givenTheAppIsOpen();
+
+      // Act
+      await settings.whenThePlayerSignsOut();
+
+      // Assert
+      settings
+        ..thenTheAccountInvitesToSignIn(
+          'Juega sin cuenta o crea una para guardar tu progreso en la nube',
+          'Iniciar sesión',
+        )
+        ..thenSigningOutIsNotOffered();
+    });
+  });
+
+  group('SEC-MOB-04', () {
+    testWidgets(
+      'should_show_the_failure_when_the_session_cannot_be_forgotten',
+      (tester) async {
+        // Arrange
+        final settings = SettingsScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheAccountSignedIn('Ana')
+          ..givenTheSessionCannotBeForgotten();
+        await settings.givenTheAppIsOpen();
+
+        // Act
+        await settings.whenThePlayerSignsOut();
+
+        // Assert
+        settings.thenTheSignOutFailureSays(
+          'No pudimos guardar en tu dispositivo. Prueba de nuevo.',
+        );
+      },
+    );
+
+    testWidgets(
+      'should_still_show_the_account_when_the_session_cannot_be_forgotten',
+      (tester) async {
+        // Arrange
+        final settings = SettingsScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheAccountSignedIn('Ana')
+          ..givenTheSessionCannotBeForgotten();
+        await settings.givenTheAppIsOpen();
+
+        // Act
+        await settings.whenThePlayerSignsOut();
+
+        // Assert
+        settings
+          ..thenTheAccountSays('Sesión iniciada como Ana')
+          ..thenTheAccountOffersToSignOut('Cerrar sesión');
+      },
+    );
   });
 }

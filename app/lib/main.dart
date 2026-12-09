@@ -8,6 +8,7 @@ import 'package:get_it/get_it.dart';
 import 'adapters/presentation/settings/settings_cubit.dart';
 import 'adapters/presentation/sync/sync_cubit.dart';
 import 'config/dependencies.dart';
+import 'config/signed_in_account.dart';
 import 'frameworks/audio/audio_facade.dart';
 import 'frameworks/platform/error_handlers.dart';
 import 'frameworks/platform/platform_logger.dart';
@@ -31,6 +32,9 @@ Future<void> main() async {
   // The language the player chose, before the first frame (RN-COM-110).
   final settings = getIt<SettingsCubit>();
   await settings.load();
+  // The account that signed in before the app closed, so the settings
+  // offer to sign it out (API-07, D-238).
+  await getIt<SignedInAccount>().load();
   final audio = getIt<AudioFacade>();
   // Not awaited: the first screen does not wait for the sounds.
   unawaited(audio.preload(effectsOf(getIt)));

@@ -77,6 +77,7 @@
   "settingsAccountGuest": "Play without an account, or create one to save your progress in the cloud",
   "settingsSignIn": "Sign in",
   "settingsSignedInAs": "Signed in as {name}",
+  "settingsSignOut": "Sign out",
   "settingsVersion": "Version {version}",
   "pauseAction": "Pause",
   "pausedTitle": "Game paused",

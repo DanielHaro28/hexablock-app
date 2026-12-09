@@ -31,10 +31,8 @@ final class StarThresholds {
 /// their initial orientation and its star thresholds.
 ///
 /// Only [FitLevelBuilder] makes one, so a level that exists passed
-/// RN-HF-12. The reference solution proves that it can be solved and is not
-/// kept, so it can never be shown to the player (RN-HF-13). Immutable and
-/// compared by value, so the state that keeps it still compares by value
-/// (D-165).
+/// RN-HF-12. Immutable and compared by value, so the state that keeps it
+/// still compares by value (D-165).
 final class FitLevel<C extends Coord> {
   FitLevel._({
     required this.id,
@@ -42,7 +40,12 @@ final class FitLevel<C extends Coord> {
     required this.figure,
     required List<FitPiece<C>> pieces,
     required this.thresholds,
-  }) : pieces = List.unmodifiable(pieces);
+    required Map<String, Set<C>> solution,
+  }) : pieces = List.unmodifiable(pieces),
+       solution = Map.unmodifiable({
+         for (final MapEntry(:key, :value) in solution.entries)
+           key: Set<C>.unmodifiable(value),
+       });
 
   /// The `id` of the level contract (D-47), such as `fit-hex-001`.
   final String id;
@@ -61,6 +64,12 @@ final class FitLevel<C extends Coord> {
   /// What earns the stars of the moves and the time.
   final StarThresholds thresholds;
 
+  /// The reference solution: the cells each piece covers, by its name. It
+  /// proves that the level can be solved, and a saved game keeps it so that
+  /// the level can be checked again when it is read (D-165). It is never
+  /// shown to the player (RN-HF-13).
+  final Map<String, Set<C>> solution;
+
   @override
   bool operator ==(Object other) =>
       other is FitLevel<C> &&
@@ -68,7 +77,17 @@ final class FitLevel<C extends Coord> {
       other.order == order &&
       other.figure == figure &&
       other.thresholds == thresholds &&
-      _samePieces(other.pieces);
+      _samePieces(other.pieces) &&
+      _sameSolution(other.solution);
+
+  bool _sameSolution(Map<String, Set<C>> others) =>
+      others.length == solution.length &&
+      solution.entries.every((entry) {
+        final cells = others[entry.key];
+        return cells != null &&
+            cells.length == entry.value.length &&
+            cells.containsAll(entry.value);
+      });
 
   bool _samePieces(List<FitPiece<C>> others) {
     if (others.length != pieces.length) return false;
@@ -243,6 +262,7 @@ final class FitLevelBuilder<C extends Coord> {
           FitPiece(name, _topology.normalize(Shape.fromCells(cells)), color),
       ],
       thresholds: thresholds,
+      solution: _solution,
     );
   }
 

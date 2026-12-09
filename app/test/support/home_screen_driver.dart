@@ -125,7 +125,7 @@ final class HomeScreenDriver {
     return this;
   }
 
-  /// The player already opened the temporary screen of Hexa Fit.
+  /// The player already opened the level selection of Hexa Fit.
   HomeScreenDriver givenThePlayerOpenedHexaFit() {
     _afterOpening.add((tester) => _tap(HomeKeys.card(_fit)));
     return this;
@@ -305,12 +305,6 @@ final class HomeScreenDriver {
     expect(find.byKey(GamePageKeys.record), findsOneWidget);
   }
 
-  /// A temporary screen titled [title] is on the display.
-  void thenATemporaryScreenIsTitled(String title) {
-    expect(find.byKey(ComponentKeys.topBarTitle), findsOneWidget);
-    expect(_text(ComponentKeys.topBarTitle), title);
-  }
-
   /// The level selection titled [title] is on the display (HS-01).
   void thenTheLevelSelectionIsTitled(String title) {
     expect(find.byKey(LevelSelectKeys.path), findsOneWidget);
@@ -323,8 +317,8 @@ final class HomeScreenDriver {
     expect(_text(ComponentKeys.topBarTitle), title);
   }
 
-  /// No temporary screen is on the display.
-  void thenNoTemporaryScreenIsShown() {
+  /// No screen with a title of its own is on the display, only the home.
+  void thenNoOtherScreenIsShown() {
     expect(find.byKey(ComponentKeys.topBarTitle), findsNothing);
   }
 

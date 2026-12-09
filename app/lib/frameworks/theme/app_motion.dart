@@ -8,6 +8,14 @@ abstract final class AppMotion {
   /// How long a transfer or a slide takes: 200 ms.
   static const transfer = Duration(milliseconds: 200);
 
+  /// How long a piece of the tray takes to turn: it slides like a transfer,
+  /// 200 ms ease-out (HF-03).
+  static const rotate = transfer;
+
+  /// How long the fade that replaces a spin or a bounce takes when the
+  /// device asks to reduce motion: 180 ms.
+  static const reducedFade = Duration(milliseconds: 180);
+
   /// Between two tiles of the same transfer, which move one by one: 40 ms.
   static const tileInterval = Duration(milliseconds: 40);
 

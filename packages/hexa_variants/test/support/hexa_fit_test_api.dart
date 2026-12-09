@@ -61,6 +61,44 @@ final class HexaFitTestApi<C extends Coord> {
   FitLevel<C>? _level;
   InvalidFitLevel? _rejection;
 
+  Map<String, FitLevel<C>> _catalog = const {};
+  GameSession<C, PieceId, FitMove<C>, FitState<C>>? _session;
+  SavedGame<FitState<C>>? _saved;
+  MoveResult<C, FitState<C>>? _move;
+  FitState<C>? _stateBeforeTheMove;
+  ArgumentError? _configurationError;
+
+  /// The family with the catalog as it is now: what a module registers
+  /// (D-125).
+  HexaFitFactory<C> variant() => HexaFitFactory(_catalog);
+
+  /// The levels of the cell shape are [levels] (D-125).
+  HexaFitTestApi<C> givenTheCatalog(Iterable<FitLevel<C>> levels) {
+    _catalog = FitLevelMother.catalog(levels);
+    return this;
+  }
+
+  /// The catalog files [level] under [key], which is not its id.
+  HexaFitTestApi<C> givenTheCatalogFilesALevelUnder(
+    String key,
+    FitLevel<C> level,
+  ) {
+    _catalog = {key: level};
+    return this;
+  }
+
+  /// A game in [state] is being played with the rules of the family.
+  HexaFitTestApi<C> givenTheGame(FitState<C> state) {
+    _session = _track(GameSession(GameEngine(variant().createRules(), state)));
+    return this;
+  }
+
+  /// A game left in [state] was saved (RN-COM-33).
+  HexaFitTestApi<C> givenASavedGame(FitState<C> state) {
+    _saved = SavedGame(state);
+    return this;
+  }
+
   /// The figure of the level is [cells].
   HexaFitTestApi<C> givenTheFigure(List<C> cells) {
     _figure = cells;
@@ -126,6 +164,111 @@ final class HexaFitTestApi<C extends Coord> {
       _rejection = rejection;
     }
   }
+
+  /// The level [levelId] opens in a new game (D-125).
+  void whenTheLevelOpens(String levelId) {
+    _session = _track(
+      variant().createSession(NewGameOptions(seed: 0, levelId: levelId)),
+    );
+  }
+
+  /// The saved game continues (RN-COM-34, D-165).
+  void whenTheSavedGameContinues() {
+    final saved = _saved ?? (throw StateError('no saved game was given'));
+    _session = _track(variant().continueSession(saved));
+  }
+
+  /// The player places [piece] on [anchor] (RN-HF-30).
+  void whenThePlayerPlaces(PieceId piece, C anchor) {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(PlaceFitPiece(piece, anchor));
+  }
+
+  /// The player turns [piece] of the tray by [rotation] (RN-HF-31).
+  void whenThePlayerRotates(PieceId piece, Rotation rotation) {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(RotateFitPiece(piece, rotation));
+  }
+
+  /// The player turns [piece] [times] times by [rotation], one move each.
+  void whenThePlayerRotatesRepeatedly(
+    PieceId piece,
+    Rotation rotation,
+    int times,
+  ) {
+    for (var turn = 0; turn < times; turn++) {
+      whenThePlayerRotates(piece, rotation);
+    }
+  }
+
+  /// The factory is built with the catalog as it is now.
+  void whenTheVariantIsConfigured() {
+    try {
+      variant();
+    } on ArgumentError catch (error) {
+      _configurationError = error;
+    }
+  }
+
+  GameSession<C, PieceId, FitMove<C>, FitState<C>> get _game =>
+      _session ?? (throw StateError('no game was opened'));
+
+  FitState<C> get _state => _game.engine.state;
+
+  GameSession<C, PieceId, FitMove<C>, FitState<C>> _track(
+    GameSession<C, PieceId, FitMove<C>, FitState<C>> session,
+  ) {
+    addTearDown(session.engine.close);
+    return session;
+  }
+
+  /// The game shows [state].
+  void thenTheGameIs(FitState<C> state) => expect(_state, state);
+
+  /// The pieces in the tray are [pieces], in that order.
+  void thenTheTrayHas(List<PieceId> pieces) => expect(_state.tray, pieces);
+
+  /// The attempt has [moves] moves (RN-HF-61).
+  void thenTheMovesAre(int moves) => expect(_state.moves, moves);
+
+  /// [piece] covers exactly [cells].
+  void thenThePieceCovers(PieceId piece, Set<C> cells) {
+    expect(_move, isA<AcceptedMove<C, FitState<C>>>());
+    expect({
+      for (final MapEntry(:key, :value) in _state.board.contents.entries)
+        if (value == piece) key,
+    }, cells);
+  }
+
+  /// The move was accepted and [piece] now has exactly the cells [cells].
+  void thenThePieceIsTurnedTo(PieceId piece, Set<C> cells) {
+    expect(_move, isA<AcceptedMove<C, FitState<C>>>());
+    expect(_state.shapes[piece.value].cells, cells);
+  }
+
+  /// [piece] has the cells [cells], whatever came before.
+  void thenThePieceHasTheOrientation(PieceId piece, Set<C> cells) =>
+      expect(_state.shapes[piece.value].cells, cells);
+
+  /// The move was rejected and nothing changed (RN-COM-21).
+  void thenTheMoveIsRejected() {
+    expect(_move, isA<RejectedMove<C, FitState<C>>>());
+    expect(_state, _stateBeforeTheMove);
+  }
+
+  /// The figure is covered and the game is won (RN-HF-50).
+  void thenTheGameIsWon() => expect(_game.engine.phase, isA<VictoryPhase>());
+
+  /// The game is still being played.
+  void thenTheGameGoesOn() => expect(_game.engine.phase, isA<PlayingPhase>());
+
+  /// No piece of the tray fits anywhere.
+  void thenThereIsNoValidMove() =>
+      expect(variant().createRules().validMoves(_state), isEmpty);
+
+  /// The catalog was refused: a programming error.
+  void thenTheConfigurationIsRejected() =>
+      expect(_configurationError, isArgumentError);
 
   /// The level was built, with a figure of [cells] cells and no piece on
   /// it.

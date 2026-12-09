@@ -105,14 +105,20 @@ enum LevelStatus {
   completed,
 }
 
-/// A level in the list of the level selection: the level, its [status]
-/// and, if it is locked, the level that opens it.
+/// A level in the list of the level selection: the level, its [status],
+/// the level that opens it if it is locked and, if it is completed in a
+/// variant that gives them, the stars of its best attempt.
 final class LevelSummary {
-  /// The [level] with its [status], opened by [unlockedBy] if it is locked.
-  const LevelSummary(this.level, this.status, {this.unlockedBy})
+  /// The [level] with its [status], opened by [unlockedBy] if it is
+  /// locked, with the [stars] of its best attempt if it is completed.
+  const LevelSummary(this.level, this.status, {this.unlockedBy, this.stars})
     : assert(
         (status == LevelStatus.locked) == (unlockedBy != null),
         'only a locked level has the level that opens it',
+      ),
+      assert(
+        stars == null || status == LevelStatus.completed,
+        'only a completed level has stars',
       );
 
   /// The level.
@@ -124,6 +130,14 @@ final class LevelSummary {
   /// The level that opens this one when it is completed (RN-COM-73), or
   /// `null` if this one is not locked.
   final LevelDefinition? unlockedBy;
+
+  /// The most stars a level gives: for finishing, for the moves and for the
+  /// time (RN-HF-60 to 62).
+  static const maxStars = 3;
+
+  /// The stars of the best attempt (RN-HF-71, 72), or `null` if the level
+  /// is not completed or its variant gives no stars.
+  final int? stars;
 
   @override
   String toString() => 'LevelSummary(${level.id}, ${status.name})';

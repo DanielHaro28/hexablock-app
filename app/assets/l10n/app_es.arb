@@ -348,6 +348,121 @@
       }
     }
   },
+  "levelCompletedWithStars": "Nivel {level}, completado, {stars} de {total} estrellas",
+  "@levelCompletedWithStars": {
+    "description": "Spoken name of a completed level of a game with stars (RN-HF-72).",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "stars": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "levelStarsLabel": "{stars} de {total} estrellas",
+  "@levelStarsLabel": {
+    "description": "Spoken summary of the stars under a level.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gameLevelTitle": "{game} · Nivel {level}",
+  "@gameLevelTitle": {
+    "description": "Title of a game of a level (component TopBar).",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      },
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "levelsStars": "Estrellas {earned}/{total}",
+  "@levelsStars": {
+    "description": "Chip of the level selection of Hexa Fit: stars won out of all (RN-HF-72).",
+    "placeholders": {
+      "earned": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "fitMoves": "{moves} mov.",
+  "@fitMoves": {
+    "description": "Moves made in a game of Hexa Fit.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      }
+    }
+  },
+  "fitStarMoves": "≤ {moves} mov.",
+  "@fitStarMoves": {
+    "description": "Moves that earn a star; the chip shows a star icon before it.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      }
+    }
+  },
+  "fitStarTime": "≤ {time}",
+  "@fitStarTime": {
+    "description": "Time that earns a star, as minutes and seconds.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fitStarMovesLabel": "Estrella por movimientos: {moves} o menos",
+  "@fitStarMovesLabel": {
+    "description": "Spoken name of the moves star chip.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      }
+    }
+  },
+  "fitStarTimeLabel": "Estrella por tiempo: {time} o menos",
+  "@fitStarTimeLabel": {
+    "description": "Spoken name of the time star chip.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fitRotateAction": "Rotar",
+  "@fitRotateAction": {
+    "description": "Spoken name of the button that turns the selected piece of the tray of Hexa Fit."
+  },
+  "fitPieceLabel": "Pieza {number} de {total}, {cells} celdas",
+  "@fitPieceLabel": {
+    "description": "Spoken name of a piece of the tray of Hexa Fit.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "cells": {
+        "type": "int"
+      }
+    }
+  },
   "levelsAbiLabel": "Abi, la abejita, celebrando",
   "@levelsAbiLabel": {
     "description": "What a screen reader says for the mascot when every level is completed."

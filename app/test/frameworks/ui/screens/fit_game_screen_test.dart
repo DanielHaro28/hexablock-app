@@ -1,0 +1,365 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+
+import '../../../support/hexa_fit_screen_driver.dart';
+
+/// Choosing a level of Hexa Fit, seeing it before playing (HF-01) and
+/// dragging its pieces onto the figure (HF-02) and rotating them (HF-03).
+void main() {
+  group('RN-HF-72', () {
+    testWidgets('should_show_the_stars_won_out_of_all_when_levels_are_won', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenTheFirstLevelsWereWonWith([3, 2]);
+
+      // Act
+      await fit.whenThePlayerOpensHexaFit();
+
+      // Assert
+      fit.thenTheSelectionChipsSay(['Nivel 2 de 15', 'Estrellas 5/45']);
+    });
+  });
+
+  group('RN-HF-20', () {
+    testWidgets(
+      'should_show_the_empty_figure_and_every_piece_when_a_level_starts',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+
+        // Act
+        await fit.whenThePlayerPlaysTheLevelOffered();
+
+        // Assert
+        fit
+          ..thenTheTitleIs('Hexa Fit · Nivel 1')
+          ..thenTheFiguresSay(['0:00', '0 mov.', '≤ 3 mov.', '≤ 0:40'])
+          ..thenTheFigureIsEmptyWith(6)
+          ..thenTheTrayShows(2)
+          ..thenThereIsNoScoreNorUndo();
+      },
+    );
+
+    testWidgets(
+      'should_show_the_figures_in_english_when_the_device_is_in_english',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester)..givenTheDeviceLanguageIs('en');
+
+        // Act
+        await fit.whenThePlayerPlaysTheLevelOffered();
+
+        // Assert
+        fit
+          ..thenTheTitleIs('Hexa Fit · Level 1')
+          ..thenTheFiguresSay(['0:00', '0 moves', '≤ 3 moves', '≤ 0:40']);
+      },
+    );
+  });
+
+  group('DIS-14', () {
+    testWidgets('should_keep_all_seven_pieces_when_the_screen_is_small', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenAScreenOf(const Size(360, 640))
+        ..givenTheFirstLevelsWereWonWith([for (var i = 0; i < 13; i++) 3]);
+
+      // Act
+      await fit.whenThePlayerPlaysTheLevelOffered();
+
+      // Assert
+      fit
+        ..thenTheTrayShows(7)
+        ..thenNothingOverflows();
+    });
+  });
+
+  group('RN-HF-30', () {
+    testWidgets(
+      'should_cover_the_cells_when_a_piece_is_dropped_where_it_fits',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+
+        // Act
+        await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+        // Assert
+        fit
+          ..thenThePieceCovers(FitStateMother.pieceA, {
+            const HexCoord(0, 0),
+            const HexCoord(1, 0),
+            const HexCoord(1, 1),
+          })
+          ..thenTheTrayShows(1)
+          ..thenThereIsNoPreview();
+      },
+    );
+
+    testWidgets('should_preview_a_valid_move_when_the_piece_is_over_a_fit', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerDrags(0, over: const HexCoord(0, 0));
+
+      // Assert
+      fit.thenThePreviewFits({
+        const HexCoord(0, 0),
+        const HexCoord(1, 0),
+        const HexCoord(1, 1),
+      });
+    });
+  });
+
+  group('RN-HF-61', () {
+    testWidgets('should_count_one_move_when_a_piece_is_placed', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+      // Assert
+      fit.thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+  });
+
+  group('E-HF-2', () {
+    testWidgets('should_send_the_piece_back_when_it_needs_a_covered_cell', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+      // Act
+      await fit.whenThePlayerPlaces(1, at: const HexCoord(1, 0));
+
+      // Assert
+      fit
+        ..thenTheCoveredCellsAre(3)
+        ..thenTheTrayShows(1)
+        ..thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+
+    testWidgets(
+      'should_preview_a_move_that_does_not_fit_when_a_cell_is_taken',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+        await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerDrags(1, over: const HexCoord(1, 0));
+
+        // Assert
+        fit.thenThePreviewDoesNotFit({
+          const HexCoord(1, 0),
+          const HexCoord(2, 0),
+          const HexCoord(1, 1),
+        });
+      },
+    );
+
+    testWidgets(
+      'should_send_the_piece_back_when_a_cell_is_outside_the_figure',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+        await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerPlaces(1, at: const HexCoord(-1, 0));
+
+        // Assert
+        fit
+          ..thenTheCoveredCellsAre(3)
+          ..thenTheTrayShows(1);
+      },
+    );
+  });
+
+  group('RN-HF-34', () {
+    testWidgets('should_do_nothing_when_a_piece_is_dropped_off_the_figure', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerDropsOutsideTheFigure(0);
+
+      // Assert
+      fit
+        ..thenTheFigureIsEmptyWith(6)
+        ..thenTheTrayShows(2)
+        ..thenTheFiguresSay(['0:00', '0 mov.', '≤ 3 mov.', '≤ 0:40'])
+        ..thenThereIsNoPreview();
+    });
+  });
+
+  group('RN-HF-31', () {
+    testWidgets('should_select_the_piece_when_the_player_taps_it', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerTapsThePiece(1);
+
+      // Assert
+      fit
+        ..thenOnlyThePieceIsSelected(1)
+        ..thenRotateIsEnabled();
+    });
+
+    testWidgets('should_disable_rotate_when_no_piece_was_touched', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerOpensTheFirstLevel();
+
+      // Assert
+      fit
+        ..thenNoPieceIsSelected()
+        ..thenRotateIsDisabled();
+    });
+
+    testWidgets('should_move_the_selection_when_another_piece_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.whenThePlayerTapsThePiece(0);
+
+      // Act
+      await fit.whenThePlayerTapsThePiece(1);
+
+      // Assert
+      fit.thenOnlyThePieceIsSelected(1);
+    });
+
+    testWidgets('should_disable_rotate_when_the_selected_piece_is_placed', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.whenThePlayerTapsThePiece(0);
+
+      // Act
+      await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+      // Assert
+      fit.thenRotateIsDisabled();
+    });
+
+    testWidgets('should_call_the_button_rotate_when_the_language_is_english', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)..givenTheDeviceLanguageIs('en');
+
+      // Act
+      await fit.whenThePlayerTapsThePiece(0);
+
+      // Assert
+      fit.thenRotateIsCalled('Rotate');
+    });
+  });
+
+  group('E-HF-1', () {
+    testWidgets('should_turn_the_arc_one_step_when_the_player_rotates_it', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerRotatesThePiece(0);
+
+      // Assert
+      fit.thenThePieceOfTheTrayHas(0, {
+        const HexCoord(0, 0),
+        const HexCoord(0, 1),
+        const HexCoord(-1, 2),
+      });
+    });
+  });
+
+  group('E-HEX-1', () {
+    testWidgets('should_show_the_original_piece_when_it_is_turned_six_times', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.whenThePlayerRotatesThePiece(0);
+      for (var turn = 1; turn < 5; turn++) {
+        await fit.whenThePlayerRotatesAgain();
+      }
+
+      // Act
+      await fit.whenThePlayerRotatesAgain();
+
+      // Assert
+      fit.thenThePieceOfTheTrayHas(0, {
+        const HexCoord(0, 0),
+        const HexCoord(1, 0),
+        const HexCoord(1, 1),
+      });
+    });
+  });
+
+  group('RN-HF-61 rotating', () {
+    testWidgets('should_not_count_a_move_when_a_piece_is_rotated', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerRotatesThePiece(0);
+
+      // Assert
+      fit.thenTheFiguresSay(['0:00', '0 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+  });
+
+  group('Movimiento', () {
+    testWidgets('should_spin_the_piece_when_it_is_rotated', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerStartsToRotateThePiece(0);
+
+      // Assert
+      fit.thenThePieceSpins(0);
+    });
+
+    testWidgets('should_only_fade_the_piece_when_motion_is_reduced', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)..givenReducedMotion();
+
+      // Act
+      await fit.whenThePlayerStartsToRotateThePiece(0);
+
+      // Assert
+      fit.thenThePieceFadesWithoutSpinning(0);
+    });
+  });
+}

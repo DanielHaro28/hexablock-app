@@ -10,6 +10,41 @@ const _available = HexaLevelBubbleState.available;
 const _locked = HexaLevelBubbleState.locked;
 
 void main() {
+  group('RN-HF-72', () {
+    testWidgets(
+      'should_show_the_stars_under_a_level_when_its_attempt_has_them',
+      (tester) async {
+        // Arrange
+        final levels = LevelSelectScreenDriver(tester)
+          ..givenTheFirstLevelsWereWonWith([2, 3]);
+
+        // Act
+        await levels.whenThePlayerOpensHexaSort();
+
+        // Assert
+        levels
+          ..thenTheStarsUnder(1, [true, true, false])
+          ..thenTheStarsUnder(2, [true, true, true])
+          ..thenThereAreNoStarsUnder(3)
+          ..thenTheLevelIsReadAs(1, 'Nivel 1, completado, 2 de 3 estrellas');
+      },
+    );
+
+    testWidgets('should_show_no_stars_when_the_game_gives_none', (
+      tester,
+    ) async {
+      // Arrange
+      final levels = LevelSelectScreenDriver(tester)
+        ..givenTheFirstLevelsAreCompleted(2);
+
+      // Act
+      await levels.whenThePlayerOpensHexaSort();
+
+      // Assert
+      levels.thenThereAreNoStarsUnder(1);
+    });
+  });
+
   group('HS-01', () {
     testWidgets(
       'should_show_ten_levels_with_only_the_first_open_when_nothing_was_played',

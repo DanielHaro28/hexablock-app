@@ -1,0 +1,223 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_variants/hexa_variants.dart';
+
+import '../../../adapters/presentation/game/game_cubit.dart';
+import '../../../adapters/presentation/game/game_screen_state.dart';
+import '../../audio/event_sounds.dart';
+import '../../l10n/app_localizations.dart';
+import '../../theme/hexa_colors.dart';
+import '../../theme/hexa_metrics.dart';
+import '../board/board_drag_context.dart';
+import '../board/topology_layout.dart';
+import '../components/hexa_icon.dart';
+import '../components/hexa_round_icon_button.dart';
+import '../components/hexa_stat_chip.dart';
+import '../game/game_page.dart';
+import 'fit_board_target.dart';
+import 'fit_cell_painter.dart';
+import 'fit_keys.dart';
+import 'fit_preview.dart';
+import 'fit_tray.dart';
+
+/// The game screen of Hexa Fit: the common [GamePage] with the time, the
+/// moves and what earns each star, the figure and the tray with every piece
+/// of the level (HF-01, RN-HF-20, `fit-inicio`), and dragging a piece to the
+/// figure (HF-02), and turning the selected piece with «Rotar» (HF-03). Hexa
+/// Fit has no score (DIS-02).
+///
+/// It reads the `GameCubit` of Hexa Fit above it: a drag over the figure
+/// asks for a preview, and letting the piece go plays the move. The timer
+/// comes with HF-06, so the time stays at zero.
+final class FitGameScreen<C extends Coord> extends StatefulWidget {
+  /// The screen of a game drawn with [layout].
+  const FitGameScreen({required this.layout, required this.sounds, super.key});
+
+  /// What each event of the game sounds like (D-166).
+  final EventSounds sounds;
+
+  /// Where the topology draws each cell.
+  final TopologyLayout<C> layout;
+
+  @override
+  State<FitGameScreen<C>> createState() => _FitGameScreenState<C>();
+}
+
+final class _FitGameScreenState<C extends Coord>
+    extends State<FitGameScreen<C>> {
+  /// Created with the first state, which brings the topology.
+  BoardDragContext<C>? _drag;
+
+  /// The piece the player touched last, the one «Rotar» turns (HF-03). It is
+  /// what the player sees, not part of the game.
+  PieceId? _selected;
+
+  /// The drawn board, to find where it is on the screen.
+  final _boardKey = GlobalKey();
+
+  BoardDragContext<C> _dragOn(FitState<C> state) =>
+      _drag ??= BoardDragContext(widget.layout, state.board.topology);
+
+  @override
+  void didUpdateWidget(FitGameScreen<C> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.layout != widget.layout) _drag = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context
+        .read<GameCubit<C, PieceId, FitMove<C>, FitState<C>>>();
+    return BlocSelector<
+      GameCubit<C, PieceId, FitMove<C>, FitState<C>>,
+      GameScreenState<C, FitMove<C>, FitState<C>>,
+      FitLevel<C>?
+    >(
+      // The colors of the cells are the ones of the pieces of the level.
+      selector: (screen) => switch (screen) {
+        GameReady(:final state) => state.level,
+        _ => null,
+      },
+      builder: (context, level) => FitBoardTarget<C>(
+        boardKey: _boardKey,
+        dragOf: () => _drag,
+        onPreview: cubit.preview,
+        onClear: cubit.clearPreview,
+        onDrop: cubit.submit,
+        child: GamePage<C, PieceId, FitMove<C>, FitState<C>>(
+          titleOf: (texts) => texts.gameTitleHexaFit,
+          levelTitleOf: (texts, state) =>
+              texts.gameLevelTitle(texts.gameTitleHexaFit, state.level.order),
+          accent: HexaColors.of(context).gameFit,
+          layout: widget.layout,
+          sounds: widget.sounds,
+          showsScore: false,
+          cellPainter: FitCellPainter([
+            for (final piece in level?.pieces ?? <FitPiece<C>>[]) piece.color,
+          ]),
+          previewOf: fitPreviewOf,
+          boardDecoratorOf: (context, state, geometry, board) {
+            // The target is the whole screen: the board only says where
+            // its cells are.
+            _dragOn(state).board = geometry;
+            return KeyedSubtree(key: _boardKey, child: board);
+          },
+          statusOf: (context, state) =>
+              _Figures(moves: state.moves, thresholds: state.level.thresholds),
+          trayOf: (context, state) => FitTray<C>(
+            state: state,
+            layout: widget.layout,
+            drag: _dragOn(state),
+            onDragEnd: cubit.clearPreview,
+            selected: _selected,
+            onSelect: (piece) => setState(() => _selected = piece),
+          ),
+          actionsOf: (context, state) => _Actions(
+            // A piece that is no longer in the tray cannot be turned.
+            onRotate: switch (_selected) {
+              final piece? when state.tray.contains(piece) =>
+                () => cubit.submit(
+                  RotateFitPiece<C>(
+                    piece,
+                    // The only rotation in 2D (D-250); the axis of a 3D board
+                    // is still to be decided (D-251).
+                    state.board.topology.basicRotations.first,
+                  ),
+                ),
+              _ => null,
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The bottom bar: «Rotar» turns the selected piece of the tray one basic
+/// step (HF-03, RoundIconButton of 48 dp). Disabled with no piece to turn.
+final class _Actions extends StatelessWidget {
+  const _Actions({required this.onRotate});
+
+  final VoidCallback? onRotate;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: HexaRoundIconButton(
+      key: FitKeys.rotate,
+      icon: HexaIconName.rotate,
+      label: AppLocalizations.of(context).fitRotateAction,
+      size: HexaRoundIconButton.compactSize,
+      onPressed: onRotate,
+    ),
+  );
+}
+
+/// The time and the moves of the game, and under them what earns a star of
+/// each (RN-HF-62, component StatChip).
+final class _Figures extends StatelessWidget {
+  const _Figures({required this.moves, required this.thresholds});
+
+  final int moves;
+  final StarThresholds thresholds;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final colors = HexaColors.of(context);
+    Widget row(Widget start, Widget end) => Row(
+      children: [
+        Expanded(child: start),
+        const SizedBox(width: HexaSpacing.s8),
+        Expanded(child: end),
+      ],
+    );
+    final time = _clock(thresholds.time);
+    return Column(
+      children: [
+        row(
+          HexaStatChip(
+            key: FitKeys.time,
+            icon: HexaIconName.time,
+            text: _clock(Duration.zero),
+            color: colors.gameFit,
+          ),
+          HexaStatChip(
+            key: FitKeys.moves,
+            icon: HexaIconName.moves,
+            text: texts.fitMoves(moves),
+            color: colors.gameFit,
+          ),
+        ),
+        const SizedBox(height: HexaSpacing.s8),
+        row(
+          // The icon is the star: a screen reader hears it in words.
+          Semantics(
+            label: texts.fitStarMovesLabel(thresholds.moves),
+            excludeSemantics: true,
+            child: HexaStatChip(
+              key: FitKeys.starMoves,
+              icon: HexaIconName.star,
+              text: texts.fitStarMoves(thresholds.moves),
+              color: colors.star,
+            ),
+          ),
+          Semantics(
+            label: texts.fitStarTimeLabel(time),
+            excludeSemantics: true,
+            child: HexaStatChip(
+              key: FitKeys.starTime,
+              icon: HexaIconName.star,
+              text: texts.fitStarTime(time),
+              color: colors.star,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// [time] as minutes and seconds, such as `1:20`.
+  static String _clock(Duration time) =>
+      '${time.inMinutes}:${'${time.inSeconds % 60}'.padLeft(2, '0')}';
+}

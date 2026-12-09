@@ -38,13 +38,13 @@ void main() {
     });
 
     test('should_reject_the_level_when_its_game_has_no_validator', () {
-      // Arrange: Hexa Fit is not played by the app yet.
+      // Arrange
       final validation = LevelValidatorTestApi().givenTheLevel(
         LevelJsonMother.sortAny001(),
       );
 
       // Act
-      validation.whenItIsCheckedFor(gameId: 'hexa-fit');
+      validation.whenItIsCheckedFor(gameId: 'hexa-lines');
 
       // Assert
       validation.thenItIsRejected();

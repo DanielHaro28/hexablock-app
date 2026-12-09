@@ -1,0 +1,40 @@
+import 'package:flutter/widgets.dart';
+
+/// The stable keys of the Hexa Fit screen (#174): a test finds what the
+/// player sees by them.
+abstract final class FitKeys {
+  /// The chip with the time of the game.
+  static const time = ValueKey<String>('fit-time');
+
+  /// The chip with the moves made.
+  static const moves = ValueKey<String>('fit-moves');
+
+  /// The chip with the moves that earn a star.
+  static const starMoves = ValueKey<String>('fit-star-moves');
+
+  /// The chip with the time that earns a star.
+  static const starTime = ValueKey<String>('fit-star-time');
+
+  /// The list of pieces of the tray.
+  static const tray = ValueKey<String>('fit-tray');
+
+  /// The «Rotar» button of the bottom bar (HF-03).
+  static const rotate = ValueKey<String>('fit-rotate');
+
+  /// The mark on the slot of the selected piece, the last one touched
+  /// (HF-03). There is at most one.
+  static const selectedPiece = ValueKey<String>('fit-selected-piece');
+
+  /// The spin of the piece [index] when it is turned (HF-03).
+  static ValueKey<String> turnSpin(int index) =>
+      ValueKey<String>('fit-turn-spin-$index');
+
+  /// The fade of the piece [index] when it is turned and the device asks to
+  /// reduce motion (HF-03).
+  static ValueKey<String> turnFade(int index) =>
+      ValueKey<String>('fit-turn-fade-$index');
+
+  /// The slot of the piece [index] of the level.
+  static ValueKey<String> piece(int index) =>
+      ValueKey<String>('fit-piece-$index');
+}

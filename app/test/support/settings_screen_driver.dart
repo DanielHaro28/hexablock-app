@@ -4,6 +4,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/account/sign_out_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
+import 'package:hexablock_app/config/forget_account_after_logout.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -23,7 +24,8 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// «Cerrar sesión» runs the real `LogoutUseCase` over a session and profiles
 /// in memory, and the account shown is cleared once it signs out, as the
-/// composition root does with `SignedInAccount` (API-07).
+/// composition root does with `SignedInAccount` and
+/// `ForgetAccountAfterLogout` (API-07).
 final class SettingsScreenDriver {
   /// A driver of the settings screen on the display of [_tester].
   SettingsScreenDriver(this._tester) {
@@ -129,10 +131,13 @@ final class SettingsScreenDriver {
     addTearDown(cubit.close);
     await _tester.runAsync(cubit.load);
     final signOut = SignOutCubit(
-      logout: ExceptionAspect(
-        LogoutUseCase(_sessions, _profiles),
-        _logger,
-        name: 'Logout',
+      logout: ForgetAccountAfterLogout(
+        ExceptionAspect(
+          LogoutUseCase(_sessions, _profiles),
+          _logger,
+          name: 'Logout',
+        ),
+        () => _signedInAs.value = null,
       ),
     );
     addTearDown(signOut.close);
@@ -147,7 +152,6 @@ final class SettingsScreenDriver {
               onBack: () => _backs++,
               version: '1.0',
               signedInAs: account,
-              onSignedOut: () => _signedInAs.value = null,
             ),
           ),
         ),

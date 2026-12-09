@@ -79,8 +79,8 @@ Widget pageFor(GetIt getIt, AppRoute route) {
     // Its presenter lives above the app (`main`), since the language it
     // holds is the one of the whole app (RN-COM-110).
     // The account signed in is shown, and then it no longer offers to sign
-    // in (API-02, D-237); «Cerrar sesión» makes the guest play again
-    // (API-07, RN-COM-89).
+    // in (API-02, D-237); «Cerrar sesión» makes the guest play again and
+    // clears it (`ForgetAccountAfterLogout`, API-07, RN-COM-89).
     SettingsRoute() => BlocProvider(
       create: (_) =>
           SignOutCubit(logout: getIt<ICommandService<(), Profile>>()),
@@ -91,7 +91,6 @@ Widget pageFor(GetIt getIt, AppRoute route) {
           version: appVersion,
           onSignIn: () => navigator.push(context, const AccountRoute()),
           signedInAs: account?.displayName,
-          onSignedOut: () => getIt<SignedInAccount>().value = null,
         ),
       ),
     ),

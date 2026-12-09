@@ -29,9 +29,9 @@ import 'settings_keys.dart';
 /// account signed in, it shows «Sesión iniciada como» with its display name
 /// instead, and no longer offers to sign in, since another account signs in
 /// only after this one signs out (API-02, D-237). Next to it, «Cerrar
-/// sesión» asks the [SignOutCubit] above the screen, and once it worked
-/// tells [onSignedOut], so the guest plays again (API-07, RN-COM-89); if it
-/// did not, the failure shows under it. The cell shape stays out while
+/// sesión» asks the [SignOutCubit] above the screen; once it worked the
+/// guest plays again and [signedInAs] comes back `null` (API-07,
+/// RN-COM-89); if it did not, the failure shows under it. The cell shape stays out while
 /// hexagons are the only shape (DIS-07), and so do «Reduce motion», the
 /// music volume (no rule asks for them) and «Symbols on tiles» (D-147).
 class SettingsScreen extends StatelessWidget {
@@ -43,7 +43,6 @@ class SettingsScreen extends StatelessWidget {
     required this.version,
     this.onSignIn,
     this.signedInAs,
-    this.onSignedOut,
     super.key,
   });
 
@@ -58,9 +57,6 @@ class SettingsScreen extends StatelessWidget {
 
   /// The display name of the account signed in, or `null` for the guest.
   final String? signedInAs;
-
-  /// Hears that the account signed out and the guest plays again (API-07).
-  final VoidCallback? onSignedOut;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +106,6 @@ class SettingsScreen extends StatelessWidget {
                           _Account(
                             text: texts.settingsSignedInAs(name),
                             name: name,
-                            onSignedOut: onSignedOut,
                           )
                         else ...[
                           Text(
@@ -378,48 +373,40 @@ class _SwitchRow extends StatelessWidget {
 /// failure of the last sign-out under them (API-07). The text goes down a
 /// line before the link is squeezed.
 class _Account extends StatelessWidget {
-  const _Account({
-    required this.text,
-    required this.name,
-    required this.onSignedOut,
-  });
+  const _Account({required this.text, required this.name});
 
   final String text;
   final String name;
-  final VoidCallback? onSignedOut;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocConsumer<SignOutCubit, SignOutState>(
-        listenWhen: (before, now) => before.guest == null && now.guest != null,
-        listener: (_, _) => onSignedOut?.call(),
-        builder: (context, state) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget build(BuildContext context) => BlocBuilder<SignOutCubit, SignOutState>(
+    builder: (context, state) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: _SignedInAs(text: text, name: name),
-                ),
-                const SizedBox(width: HexaSpacing.s8),
-                _SignOutLink(onTap: context.read<SignOutCubit>().signOut),
-              ],
+            Expanded(
+              child: _SignedInAs(text: text, name: name),
             ),
-            if (state.failure case final failure?)
-              Padding(
-                padding: const EdgeInsets.only(top: HexaSpacing.s8),
-                child: Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    failureText(AppLocalizations.of(context), failure),
-                    key: SettingsKeys.signOutFailed,
-                    style: HexaTypography.noteStrong,
-                  ),
-                ),
-              ),
+            const SizedBox(width: HexaSpacing.s8),
+            _SignOutLink(onTap: context.read<SignOutCubit>().signOut),
           ],
         ),
-      );
+        if (state.failure case final failure?)
+          Padding(
+            padding: const EdgeInsets.only(top: HexaSpacing.s8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                failureText(AppLocalizations.of(context), failure),
+                key: SettingsKeys.signOutFailed,
+                style: HexaTypography.noteStrong,
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
 }
 
 /// «Cerrar sesión»: an underlined `body-strong` link with no fill, as tall

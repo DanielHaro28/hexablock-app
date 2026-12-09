@@ -50,6 +50,7 @@ import '../frameworks/ui/board/hex_layout.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import 'api_config.dart';
 import 'app_pages.dart';
+import 'forget_account_after_logout.dart';
 import 'game_launcher.dart';
 import 'game_wiring.dart';
 import 'hexa_lines_module.dart';
@@ -262,11 +263,6 @@ Future<void> registerDependencies(
         () => unawaited(sync.pullAfterSignIn()),
       ),
     )
-    // «Cerrar sesión» in the settings resolves it by its type (API-07). It
-    // sends nothing, so it has no retry policy.
-    ..registerSingleton<ICommandService<(), Profile>>(
-      chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
-    )
     // `main` loads it from the device (D-238), the account screen sets it,
     // «Cerrar sesión» clears it and the settings show it (API-02, API-07).
     ..registerSingleton(
@@ -277,6 +273,15 @@ Future<void> registerDependencies(
         ),
       ),
       dispose: (account) => account.dispose(),
+    )
+    // «Cerrar sesión» in the settings resolves it by its type (API-07). It
+    // sends nothing, so it has no retry policy. Once it signed out, the
+    // settings stop showing the account, even if the player left them.
+    ..registerSingleton<ICommandService<(), Profile>>(
+      ForgetAccountAfterLogout(
+        chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+        () => getIt<SignedInAccount>().value = null,
+      ),
     )
     ..registerSingleton<IConnectivity>(network)
     ..registerSingleton(

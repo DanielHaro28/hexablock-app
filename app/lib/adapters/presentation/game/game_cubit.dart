@@ -115,11 +115,8 @@ final class LevelProgressUseCases<TState> {
     required this.saveProgress,
   });
 
-  /// The completed level of the last state of a won game, with the
-  /// `activeTime` it took if the game measures it: the time is not part of
-  /// the state (D-106).
-  final LevelCompletedResult Function(TState won, Duration? activeTime)
-  resultOf;
+  /// The completed level of the last state of a won game.
+  final LevelCompletedResult Function(TState won) resultOf;
 
   /// Keeps the level as completed, with its attempt if it is the best one
   /// (RN-COM-83).
@@ -227,9 +224,6 @@ final class GameCubit<
   /// Whether the game that just ended beat the record it had (D-239).
   bool _newRecord = false;
 
-  /// The best attempt of the level just won, once saved (RN-HF-71).
-  LevelAttempt? _bestAttempt;
-
   /// Whether an undo or a redo is on its way, so a second tap does not undo
   /// again or show that there is nothing left to undo.
   bool _undoing = false;
@@ -283,11 +277,6 @@ final class GameCubit<
         emit(GameNotStarted(error));
     }
   }
-
-  /// The time played in the game on screen, or `null` if there is none or
-  /// it does not measure it (RN-COM-52). It runs on its own, so the screen
-  /// reads it as often as it redraws it.
-  Duration? get activeTime => _session?.timer?.activeTime;
 
   /// Whether the player can ask for a new game from the screen.
   bool get offersNewGame => _newGameOptions != null;
@@ -557,7 +546,6 @@ final class GameCubit<
     _resumeGame = null;
     _leaveWarned = false;
     _newRecord = false;
-    _bestAttempt = null;
     _previewVersion++;
   }
 
@@ -575,7 +563,6 @@ final class GameCubit<
         canRedo: _canRedo,
         undoSteps: _undoSteps,
         newRecord: _newRecord,
-        bestAttempt: _bestAttempt,
       ),
       _ => GameNotStarted(failure),
     });
@@ -745,7 +732,6 @@ final class GameCubit<
         canRedo: _canRedo,
         undoSteps: _undoSteps,
         newRecord: screen.newRecord,
-        bestAttempt: screen.bestAttempt,
       ),
       Left(value: final error) => GameReady(
         screen.state,
@@ -756,7 +742,6 @@ final class GameCubit<
         canRedo: _canRedo,
         undoSteps: _undoSteps,
         newRecord: screen.newRecord,
-        bestAttempt: screen.bestAttempt,
       ),
     });
   }
@@ -778,7 +763,6 @@ final class GameCubit<
         canRedo: _canRedo,
         undoSteps: _undoSteps,
         newRecord: screen.newRecord,
-        bestAttempt: screen.bestAttempt,
       ),
     );
   }
@@ -822,48 +806,36 @@ final class GameCubit<
   }
 
   /// Keeps the level that [won], the last state of [session], completed
-  /// (RN-COM-73), and shows the best attempt kept for it (RN-HF-71) or why
-  /// it could not be saved (RNF-35). Nothing is shown if the screen moved on
-  /// to another game meanwhile.
+  /// (RN-COM-73), and shows why it could not be saved, if it could not
+  /// (RNF-35). Nothing is shown if the screen moved on to another game
+  /// meanwhile, or if it was saved: the level selection reads it again.
   ///
-  /// Either is shown on the last state emitted, as [_keepRecord] does.
+  /// The failure is shown on the last state emitted, as [_keepRecord] does.
   Future<void> _keepLevel(
     GameSession<C, TCell, TMove, TState> session,
     TState won,
   ) async {
     final useCases = _levelUseCases;
     if (useCases == null) return;
-    final completed = useCases.resultOf(won, session.timer?.activeTime);
-    final result = await useCases.saveProgress.execute(completed);
+    final result = await useCases.saveProgress.execute(useCases.resultOf(won));
     if (isClosed || !identical(_session, session)) return;
     final screen = state;
-    if (screen is! GameReady<C, TMove, TState>) return;
-    switch (result) {
-      case Right(value: LevelsProgress(:final levels)):
-        _bestAttempt = levels[completed.levelId];
-        // With the events of the winning move: a quick save can overtake
-        // its frame, and without them the screen would never animate it.
-        // It animates each list of events once.
-        _showAgain(screen, failure: null, events: screen.events);
-      case Right(value: HighScoreProgress()):
-        break;
-      case Left(value: final failure):
-        _showAgain(screen, failure: failure);
+    if (result case Left(value: final failure)
+        when screen is GameReady<C, TMove, TState>) {
+      _showAgain(screen, failure: failure);
     }
   }
 
   /// Shows [screen] again, with its preview, the record kept and [failure]:
   /// the events, the rejection and the failure it already showed are not
-  /// shown again, unless [events] says so.
+  /// shown again.
   void _showAgain(
     GameReady<C, TMove, TState> screen, {
     required AppFailure? failure,
-    List<GameEvent<C>> events = const [],
   }) => emit(
     GameReady(
       screen.state,
       screen.phase,
-      events: events,
       failure: failure,
       preview: screen.preview,
       record: _record,
@@ -871,7 +843,6 @@ final class GameCubit<
       canRedo: _canRedo,
       undoSteps: _undoSteps,
       newRecord: _newRecord,
-      bestAttempt: _bestAttempt,
     ),
   );
 

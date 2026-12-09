@@ -106,7 +106,7 @@ final class HexaSortModule implements LevelVariantModule {
               CellJson(entry.topology, entry.coordOf, entry.cellOf),
             ),
             keepsRecord: false,
-            levelResultOf: (won, _) => LevelCompletedResult(
+            levelResultOf: (won) => LevelCompletedResult(
               game,
               levelId: won.levelId,
               moves: won.moves,

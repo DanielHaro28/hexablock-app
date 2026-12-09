@@ -6,7 +6,8 @@ import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import '../../../support/hexa_fit_screen_driver.dart';
 
 /// Choosing a level of Hexa Fit, seeing it before playing (HF-01) and
-/// dragging its pieces onto the figure (HF-02) and rotating them (HF-03).
+/// dragging its pieces onto the figure (HF-02), rotating them (HF-03) and
+/// winning the level with its stars (HF-06).
 void main() {
   group('RN-HF-72', () {
     testWidgets('should_show_the_stars_won_out_of_all_when_levels_are_won', (
@@ -640,6 +641,135 @@ void main() {
 
       // Assert
       fit.thenThePieceFadesWithoutSpinning(0);
+    });
+  });
+
+  group('E-HF-1', () {
+    testWidgets('should_say_that_the_time_star_is_missing_when_it_takes_45_'
+        'seconds', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 45),
+      );
+
+      // Assert
+      fit
+        ..thenTheVictorySays('¡Nivel superado!')
+        ..thenTheStarsAre([true, true, false])
+        ..thenItSaysWhatIsMissing(
+          'Te faltó la de tiempo: termina en 0:40 o menos.',
+        )
+        ..thenTheVictoryFiguresAre('0:45', '3')
+        ..thenTheBestAttemptIs('Tu mejor intento: 2★ · 0:45 · 3 mov.')
+        ..thenTheNextLevelIsOffered();
+    });
+
+    testWidgets('should_earn_the_three_stars_when_it_takes_40_seconds', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 40),
+      );
+
+      // Assert
+      fit
+        ..thenTheStarsAre([true, true, true])
+        ..thenNoStarIsMissing();
+    });
+  });
+
+  group('RN-HF-70', () {
+    testWidgets('should_save_the_attempt_when_the_level_is_won', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 45),
+      );
+
+      // Assert
+      await fit.thenTheFirstLevelIsSavedWith(
+        stars: 2,
+        time: const Duration(seconds: 45),
+        moves: 3,
+      );
+    });
+
+    testWidgets('should_keep_the_attempt_before_when_it_was_better', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenTheFirstLevelWasWonIn(
+          stars: 3,
+          time: const Duration(seconds: 30),
+          moves: 2,
+        );
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 45),
+      );
+
+      // Assert
+      fit.thenTheBestAttemptIs('Tu mejor intento: 3★ · 0:30 · 2 mov.');
+    });
+  });
+
+  group('RN-HF-52', () {
+    testWidgets('should_show_the_time_going_by_when_the_level_is_played', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenTimePasses(const Duration(seconds: 12));
+
+      // Assert
+      fit.thenTheTimeSays('0:12');
+    });
+
+    testWidgets('should_not_count_the_pause_when_the_player_resumes', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.whenThePlayerPauses();
+      await fit.whenTimePasses(const Duration(minutes: 1));
+
+      // Act
+      await fit.whenThePlayerResumes();
+
+      // Assert
+      fit.thenTheTimeSays('0:00');
+    });
+  });
+
+  group('RN-HF-64', () {
+    testWidgets('should_say_that_every_level_is_done_when_the_last_one_is_'
+        'won', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenTheFirstLevelsWereWonWith(List.filled(14, 3));
+
+      // Act
+      await fit.whenThePlayerSolvesTheLastLevel();
+
+      // Assert
+      fit
+        ..thenTheVictorySays('¡Completaste los 15 niveles!')
+        ..thenThereIsNoNextLevel();
     });
   });
 }

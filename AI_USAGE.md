@@ -2363,6 +2363,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA propuso tres opciones (doble toque y botón; un toque; solo botón) y recomendó doble toque y botón. dicpc eligió solo el botón como primera versión y dejó el doble toque para después, y precisó que la selección es la última pieza tocada con un estado visible y que el botón va en la barra inferior. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | La IA escribió en la decisión un detalle que el equipo no había elegido (qué rotación usa el botón); la revisión de arquitectura lo detectó y quedó como pendiente. Un reemplazo de varias líneas no se aplicó y solo se vio al contar las líneas cambiadas. El diseño no da una duración para rotar: se usó la de deslizar, y conviene confirmarla. La animación gira 60° fijos, correcto solo en hexágonos |
 
+### IA-235 · Retirar o mover una pieza colocada en Hexa Fit (#41, HF-04) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story HF-04` con contexto extra (paráfrasis): dos movimientos nuevos en el dominio, retirar (devuelve la pieza a la bandeja con su orientación) y mover (misma orientación, sin contar como ocupadas las celdas de la propia pieza), los dos suman 1 movimiento y si mover es inválido la pieza se queda; en la pantalla, arrastrar una pieza colocada fuera de la figura la retira y dentro la mueve, con la vista previa de HF-02; una pieza colocada no se rota; una prueba por regla y por los casos borde de §12, con el ID de la regla en el `group`. Después: «Sí, opción A» |
+| Resultado | Issue #41 en un solo PR. Dominio: `RemoveFitPiece`, `MoveFitPiece`, `FitPieceRemoved`, `FitPieceMoved` y sus reglas en `HexaFitRules`, con dos archivos de pruebas (`hexa_fit_remove_test`, `hexa_fit_move_test`) y la `HexaFitTestApi` ampliada. Pantalla: `FitPlacedPieces` (un destino de arrastre por celda cubierta, recortado a la forma de la celda), `FitDraggedPiece` compartido con la bandeja, `FitBoardTarget` que decide mover, retirar o colocar, y vista previa del movimiento; ocho pruebas nuevas con el `HexaFitScreenDriver` ampliado. Documentos: una decisión nueva (D-252) y la trazabilidad de RF-31 |
+| Modificaciones del equipo | La IA planteó una decisión que no estaba en `DECISIONES.md`, de qué celda se agarra una pieza colocada, con dos opciones (el mismo agarre que la bandeja; la celda tocada bajo el dedo) y recomendó la primera. dicpc eligió «opción A». ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Lecciones | La IA tomó cuatro decisiones menores por su cuenta y las dejó escritas en D-252 para que el equipo las vea: mover a las mismas celdas se rechaza, `validMoves` solo lista colocaciones, mover suena como colocar y retirar no suena, y la pieza arrastrada no se atenúa en su sitio. Los `switch` sobre las clases selladas obligaron a cubrir los movimientos nuevos en la pantalla, el sonido y la vista previa. En esta máquina no hay Python: `check_ids.py` y `check_tables.py` quedan para el CI |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2540,6 +2551,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA decidió sola, al escribir la decisión de HF-03, que el botón «Rotar» usa la primera rotación básica de la topología y que el eje en 3D queda para después; el equipo no había elegido eso (IA-234) | `architecture-reviewer` lo marcó como bloqueante: una regla de juego elegida en el widget | Se citó la decisión en el código y se abrió un pendiente con opciones y recomendación para el eje en 3D y el ángulo de la animación; el equipo debe confirmarlo |
 | Un reemplazo de varias líneas con `perl` no se aplicó a `fit_tray.dart` y solo cambió el `import`, sin avisar (IA-234) | `git diff --stat` mostraba una sola línea cambiada en el archivo | Los cambios se rehicieron con ediciones exactas y las pruebas de pantalla pasaron |
 | El CI obligó a quitar E-HF-1 de los ejemplos pendientes al existir una prueba con su ID, aunque solo cubre el paso 3 (IA-234) | `check_examples_covered.dart` falló | Se quitó del archivo y se dejó escrito en la trazabilidad que los pasos 2 y 5 se prueban con HF-05 y HF-06 |
+| Un `then` de la `HexaFitTestApi` exigía que el movimiento fuera aceptado, y la prueba de mover a una celda ocupada, que debe ser rechazada, fallaba por eso y no por la regla (IA-235) | La prueba falló con «is not an instance of AcceptedMove» en una ejecución del dominio | Se agregó `thenThePieceIsOn`, que solo mira el tablero |
+| Los casos de vista previa de colocar y de mover repetían el mismo cálculo, y el arrastre de una pieza colocada no limpiaba la vista previa al terminar, a diferencia del de la bandeja (IA-235) | `architecture-reviewer` antes del PR (sugerencias, sin bloqueantes) | Un ayudante `_previewOn` y un `onDragEnd` que limpia la vista previa |
 
 ### 4.3 Reflexión del equipo
 

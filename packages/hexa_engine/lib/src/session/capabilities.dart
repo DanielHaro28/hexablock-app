@@ -12,6 +12,10 @@ abstract interface class IUndoable {
   /// Whether [undo] would undo a turn now.
   bool get canUndo;
 
+  /// How many turns [undo] can undo in a row now: 0 when [canUndo] is
+  /// false. It counts the steps available, it is no limit (DIS-16).
+  int get undoSteps;
+
   /// Whether [redo] would redo a turn now.
   bool get canRedo;
 

@@ -16,6 +16,7 @@ import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
+import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_round_icon_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_keys.dart';
@@ -224,6 +225,24 @@ final class HexaFitScreenDriver {
     await _tester.pump(const Duration(milliseconds: 50));
   }
 
+  /// The player taps «Deshacer» (HF-05). The first level is open.
+  Future<void> whenThePlayerUndoes() async {
+    await _openTheFirstLevel();
+    await _tap(FitKeys.undo);
+  }
+
+  /// The player taps «Rehacer» (HF-05). The first level is open.
+  Future<void> whenThePlayerRedoes() async {
+    await _openTheFirstLevel();
+    await _tap(FitKeys.redo);
+  }
+
+  /// The player already undid the last turn.
+  Future<HexaFitScreenDriver> givenThePlayerUndid() async {
+    await whenThePlayerUndoes();
+    return this;
+  }
+
   /// The player already placed the piece of [slot] on [at].
   Future<HexaFitScreenDriver> givenThePlayerPlaced(
     int slot, {
@@ -289,6 +308,54 @@ final class HexaFitScreenDriver {
     expect(find.byKey(FitKeys.turnFade(slot)), findsOneWidget);
     expect(find.byKey(FitKeys.turnSpin(slot)), findsNothing);
   }
+
+  /// «Deshacer» can be tapped (HF-05).
+  void thenUndoIsEnabled() => expect(_undoButton.onPressed, isNotNull);
+
+  /// «Deshacer» is disabled: there is nothing to undo.
+  void thenUndoIsDisabled() => expect(_undoButton.onPressed, isNull);
+
+  /// «Rehacer» can be tapped (HF-05).
+  void thenRedoIsEnabled() => expect(_redoButton.onPressed, isNotNull);
+
+  /// «Rehacer» is disabled: there is nothing to redo.
+  void thenRedoIsDisabled() => expect(_redoButton.onPressed, isNull);
+
+  /// «Deshacer» and «Rehacer» are announced as [undo] and [redo].
+  void thenTheHistoryButtonsAreCalled(String undo, String redo) {
+    expect([_undoButton.label, _redoButton.label], [undo, redo]);
+  }
+
+  /// The badge of «Deshacer» counts [steps], and is announced as [label]
+  /// (DIS-16).
+  void thenTheUndoBadgeCounts(int steps, {required String label}) {
+    expect(_undoButton.badge, steps);
+    expect(_undoButton.badgeLabel, label);
+    expect(
+      find.descendant(
+        of: find.byKey(FitKeys.undo),
+        matching: find.byKey(ComponentKeys.badge),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// «Deshacer» has no badge: there is no step to count.
+  void thenThereIsNoUndoBadge() {
+    expect(
+      find.descendant(
+        of: find.byKey(FitKeys.undo),
+        matching: find.byKey(ComponentKeys.badge),
+      ),
+      findsNothing,
+    );
+  }
+
+  HexaRoundIconButton get _undoButton =>
+      _tester.widget<HexaRoundIconButton>(find.byKey(FitKeys.undo));
+
+  HexaRoundIconButton get _redoButton =>
+      _tester.widget<HexaRoundIconButton>(find.byKey(FitKeys.redo));
 
   HexaRoundIconButton get _rotateButton =>
       _tester.widget<HexaRoundIconButton>(find.byKey(FitKeys.rotate));

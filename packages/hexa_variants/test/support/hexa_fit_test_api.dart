@@ -59,6 +59,7 @@ final class HexaFitTestApi<C extends Coord> {
   final int _order = 1;
 
   FitLevel<C>? _level;
+  FitLevel<C>? _opened;
   InvalidFitLevel? _rejection;
 
   Map<String, FitLevel<C>> _catalog = const {};
@@ -93,6 +94,15 @@ final class HexaFitTestApi<C extends Coord> {
     return this;
   }
 
+  /// [level] opens in a new game, as the family creates it, with the undo
+  /// of Hexa Fit (RN-HF-80).
+  HexaFitTestApi<C> givenTheLevelIsOpen(FitLevel<C> level) {
+    _catalog = FitLevelMother.catalog([level]);
+    _opened = level;
+    whenTheLevelOpens(level.id);
+    return this;
+  }
+
   /// A game left in [state] was saved (RN-COM-33).
   HexaFitTestApi<C> givenASavedGame(FitState<C> state) {
     _saved = SavedGame(state);
@@ -106,6 +116,20 @@ final class HexaFitTestApi<C extends Coord> {
   /// [piece] of the tray was turned by [rotation] before the test starts.
   HexaFitTestApi<C> givenThePlayerRotated(PieceId piece, Rotation rotation) =>
       _played(RotateFitPiece(piece, rotation));
+
+  /// The placed [piece] was taken back to the tray before the test starts.
+  HexaFitTestApi<C> givenThePlayerRemoved(PieceId piece) =>
+      _played(RemoveFitPiece(piece));
+
+  /// The placed [piece] was taken to [anchor] before the test starts.
+  HexaFitTestApi<C> givenThePlayerMoved(PieceId piece, C anchor) =>
+      _played(MoveFitPiece(piece, anchor));
+
+  /// The player already undid the last turn.
+  HexaFitTestApi<C> givenThePlayerUndid() {
+    whenThePlayerUndoes();
+    return this;
+  }
 
   HexaFitTestApi<C> _played(FitMove<C> move) {
     expect(_game.engine.submit(move), isA<AcceptedMove<C, FitState<C>>>());
@@ -226,6 +250,20 @@ final class HexaFitTestApi<C extends Coord> {
     }
   }
 
+  /// The player undoes the last turn (RN-HF-80).
+  void whenThePlayerUndoes() => _undo.undo();
+
+  /// The player redoes the last undone turn (RN-HF-80).
+  void whenThePlayerRedoes() => _undo.redo();
+
+  /// The game is saved, and the saved game continues and is resumed: what
+  /// the player finds when they open the game again (D-107).
+  void whenTheGameIsSavedAndContinued() {
+    final saved = _game.snapshot();
+    _session = _track(variant().continueSession(saved));
+    _game.engine.resume();
+  }
+
   /// The factory is built with the catalog as it is now.
   void whenTheVariantIsConfigured() {
     try {
@@ -239,6 +277,9 @@ final class HexaFitTestApi<C extends Coord> {
       _session ?? (throw StateError('no game was opened'));
 
   FitState<C> get _state => _game.engine.state;
+
+  IUndoable get _undo =>
+      _game.undo ?? (throw StateError('the game cannot undo'));
 
   GameSession<C, PieceId, FitMove<C>, FitState<C>> _track(
     GameSession<C, PieceId, FitMove<C>, FitState<C>> session,
@@ -302,6 +343,29 @@ final class HexaFitTestApi<C extends Coord> {
     expect(_move, isA<RejectedMove<C, FitState<C>>>());
     expect(_state, _stateBeforeTheMove);
   }
+
+  /// The game is the start of the level that opened, with [moves] moves:
+  /// undoing never gives the moves back (RN-HF-61).
+  void thenTheGameIsAtTheStartWithMoves(int moves) {
+    final level = _opened ?? (throw StateError('no level was opened'));
+    expect(_state, FitState.start(level).copyWith(moves: moves));
+  }
+
+  /// A turn can be undone.
+  void thenATurnCanBeUndone() => expect(_undo.canUndo, isTrue);
+
+  /// Nothing can be undone.
+  void thenNothingCanBeUndone() => expect(_undo.canUndo, isFalse);
+
+  /// A turn can be redone.
+  void thenATurnCanBeRedone() => expect(_undo.canRedo, isTrue);
+
+  /// Nothing can be redone (RN-HF-82).
+  void thenNothingCanBeRedone() => expect(_undo.canRedo, isFalse);
+
+  /// [steps] turns can be undone, which the badge of the button counts
+  /// (DIS-16).
+  void thenTheUndoStepsAre(int steps) => expect(_undo.undoSteps, steps);
 
   /// The figure is covered and the game is won (RN-HF-50).
   void thenTheGameIsWon() => expect(_game.engine.phase, isA<VictoryPhase>());

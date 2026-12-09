@@ -71,6 +71,9 @@ final class UndoHistory<TMove, TState> implements IUndoable {
   bool get canUndo => _done.isNotEmpty && _engine.phase.allowsUndo;
 
   @override
+  int get undoSteps => canUndo ? _done.length : 0;
+
+  @override
   bool get canRedo =>
       allowsRedo && _undone.isNotEmpty && _engine.phase.allowsUndo;
 

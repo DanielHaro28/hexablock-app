@@ -70,6 +70,7 @@ export 'src/use_cases/login_use_case.dart';
 export 'src/use_cases/logout_use_case.dart';
 export 'src/use_cases/pause_game_use_case.dart';
 export 'src/use_cases/pull_progress_use_case.dart';
+export 'src/use_cases/redo_move_use_case.dart';
 export 'src/use_cases/register_use_case.dart';
 export 'src/use_cases/resume_game_use_case.dart';
 export 'src/use_cases/save_progress_use_case.dart';

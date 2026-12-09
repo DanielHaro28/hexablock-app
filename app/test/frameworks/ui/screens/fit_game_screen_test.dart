@@ -489,6 +489,134 @@ void main() {
     });
   });
 
+  group('E-HF-1 undo', () {
+    testWidgets('should_return_the_piece_to_the_tray_when_the_player_undoes', (
+      tester,
+    ) async {
+      // Arrange: step 1
+      final fit = await HexaFitScreenDriver(tester)
+          .givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+      // Act: step 2
+      await fit.whenThePlayerUndoes();
+
+      // Assert: A is in the tray again and the move still counts
+      fit
+        ..thenTheCoveredCellsAre(0)
+        ..thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+  });
+
+  group('RN-HF-80', () {
+    testWidgets('should_disable_both_buttons_when_nothing_was_played', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerOpensTheFirstLevel();
+
+      // Assert
+      fit
+        ..thenUndoIsDisabled()
+        ..thenRedoIsDisabled()
+        ..thenThereIsNoUndoBadge();
+    });
+
+    testWidgets(
+      'should_enable_undo_and_count_the_steps_when_a_piece_is_placed',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+
+        // Act
+        await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+        // Assert (DIS-16): the badge counts the steps, it is no limit
+        fit
+          ..thenUndoIsEnabled()
+          ..thenRedoIsDisabled()
+          ..thenTheUndoBadgeCounts(1, label: '1 paso para deshacer');
+      },
+    );
+
+    testWidgets(
+      'should_enable_redo_and_disable_undo_when_the_only_turn_is_undone',
+      (tester) async {
+        // Arrange
+        final fit = await HexaFitScreenDriver(tester)
+            .givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerUndoes();
+
+        // Assert
+        fit
+          ..thenUndoIsDisabled()
+          ..thenThereIsNoUndoBadge()
+          ..thenRedoIsEnabled();
+      },
+    );
+
+    testWidgets('should_place_the_piece_again_when_the_player_redoes', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = await (await HexaFitScreenDriver(tester).givenThePlayerPlaced(
+        0,
+        at: const HexCoord(0, 0),
+      )).givenThePlayerUndid();
+
+      // Act
+      await fit.whenThePlayerRedoes();
+
+      // Assert: placed once, counted once (RN-HF-61)
+      fit
+        ..thenThePieceCovers(FitStateMother.pieceA, {
+          const HexCoord(0, 0),
+          const HexCoord(1, 0),
+          const HexCoord(1, 1),
+        })
+        ..thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40'])
+        ..thenRedoIsDisabled();
+    });
+
+    testWidgets(
+      'should_name_the_buttons_in_english_when_the_device_is_in_english',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester)..givenTheDeviceLanguageIs('en');
+
+        // Act
+        await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+        // Assert
+        fit
+          ..thenTheHistoryButtonsAreCalled('Undo', 'Redo')
+          ..thenTheUndoBadgeCounts(1, label: '1 step to undo');
+      },
+    );
+  });
+
+  group('RN-HF-82', () {
+    testWidgets('should_disable_redo_when_a_piece_is_turned_after_an_undo', (
+      tester,
+    ) async {
+      // Arrange: E-HF-1 steps 1 and 2
+      final fit = await (await HexaFitScreenDriver(tester).givenThePlayerPlaced(
+        0,
+        at: const HexCoord(0, 0),
+      )).givenThePlayerUndid();
+
+      // Act: step 3
+      await fit.whenThePlayerRotatesThePiece(0);
+
+      // Assert
+      fit.thenRedoIsDisabled();
+    });
+  });
+
   group('Movimiento', () {
     testWidgets('should_spin_the_piece_when_it_is_rotated', (tester) async {
       // Arrange

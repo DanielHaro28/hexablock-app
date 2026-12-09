@@ -1,3 +1,5 @@
+import 'package:hexa_application/hexa_application.dart';
+
 import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
 import '../frameworks/ui/screens/home/home_game.dart';
@@ -50,12 +52,11 @@ final List<HomeGame> gameCatalog = List.unmodifiable([
   ),
 ]);
 
-/// The stars won out of the ones the levels give, three each (RN-HF-72,
-/// `niveles-fit`).
+/// The stars won out of the ones the levels give (RN-HF-72, `niveles-fit`).
 String _fitStars(AppLocalizations texts, LevelsShown shown) =>
     texts.levelsStars(
       shown.levels.fold(0, (sum, level) => sum + (level.stars ?? 0)),
-      shown.levels.length * 3,
+      shown.levels.length * LevelSummary.maxStars,
     );
 
 /// The goals of the chosen level (D-196), which its section of the contract

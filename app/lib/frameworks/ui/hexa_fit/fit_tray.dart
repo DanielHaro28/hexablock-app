@@ -25,9 +25,6 @@ final class FitTray<C extends Coord> extends StatelessWidget {
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
 
-  /// How much of a slot a piece may take.
-  static const double _fill = 0.7;
-
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
@@ -64,8 +61,8 @@ final class FitTray<C extends Coord> extends StatelessWidget {
                   ),
                   child: unplaced.contains(PieceId(index))
                       ? FractionallySizedBox(
-                          widthFactor: _fill,
-                          heightFactor: _fill,
+                          widthFactor: AppSizes.fitPieceShare,
+                          heightFactor: AppSizes.fitPieceShare,
                           child: ShapeView<C, PieceId>(
                             shape: state.shapes[index],
                             content: PieceId(index),

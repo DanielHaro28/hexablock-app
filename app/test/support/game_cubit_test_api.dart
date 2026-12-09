@@ -938,7 +938,7 @@ final class GameCubitTestApi {
           : null,
       level: _playedByLevels
           ? LevelProgressUseCases(
-              resultOf: (won) => LevelCompletedResult(
+              resultOf: (won, _) => LevelCompletedResult(
                 _key.game,
                 levelId: level,
                 // The fake game places one piece per move, so the pieces

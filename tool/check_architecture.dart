@@ -463,7 +463,14 @@ void _checkArbParity() {
     }
     // Only the top-level messages count: the `@key` metadata gen-l10n reads
     // has nested keys (`description`) that are not messages.
-    final keys = switch (jsonDecode(source)) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(source);
+    } on FormatException catch (error) {
+      _failures.add('$path: not valid JSON (${error.message})');
+      continue;
+    }
+    final keys = switch (decoded) {
       final Map<String, Object?> arb =>
         arb.keys.where((key) => !key.startsWith('@')).toSet(),
       _ => <String>{},

@@ -44,6 +44,25 @@ void main() {
       expect(duplicates, isEmpty);
     });
 
+    test('should_report_the_repeated_key_when_brackets_and_backslashes_come_'
+        'before_it', () {
+      // Arrange
+      const arb = r'''
+{
+  "pathLabel": "C:\\levels\\",
+  "@pathLabel": {"description": "Path {not a placeholder} [x]"},
+  "hintLabel": "Use {braces} and [brackets]",
+  "pathLabel": "D:\\"
+}
+''';
+
+      // Act
+      final duplicates = duplicateArbKeys(arb);
+
+      // Assert
+      expect(duplicates, [(key: 'pathLabel', line: 5, firstLine: 2)]);
+    });
+
     test('should_report_a_repeated_metadata_key_when_an_arb_repeats_it', () {
       // Arrange
       const arb = '''

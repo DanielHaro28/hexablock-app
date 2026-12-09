@@ -8,7 +8,9 @@ typedef DuplicateArbKey = ({String key, int line, int firstLine});
 
 /// The top-level keys of the JSON object in [source] that repeat an earlier
 /// key, with the 1-based line of the repetition and of the first appearance.
-/// Keys of nested objects (the `@key` metadata) are not compared.
+/// Keys of nested objects (the `@key` metadata) are not compared. Keys are
+/// compared as written, so `"a"` and `"a"` count as different ones, which
+/// no ARB of the app does.
 List<DuplicateArbKey> duplicateArbKeys(String source) {
   final firstLines = <String, int>{};
   final duplicates = <DuplicateArbKey>[];

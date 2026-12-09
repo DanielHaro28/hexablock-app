@@ -51,6 +51,7 @@ import '../frameworks/ui/navigation/app_navigator.dart';
 import 'api_config.dart';
 import 'app_pages.dart';
 import 'forget_account_after_logout.dart';
+import 'forget_ranking_after_profile_change.dart';
 import 'game_launcher.dart';
 import 'game_wiring.dart';
 import 'hexa_lines_module.dart';
@@ -229,6 +230,10 @@ Future<void> registerDependencies(
     pull: pullProgress,
     connectivity: network,
   );
+  // The last ranking pages, for offline use (D-212). Register, Login and
+  // Logout forget them: a page keeps the `me` of the profile that
+  // downloaded it (H-04, RN-COM-106).
+  final rankingCache = MemoryLeaderboardCache();
   // Register and Login tell it the account they made active, and the
   // settings show it (API-02, D-237).
   final signedInAccount = SignedInAccount(
@@ -254,10 +259,13 @@ Future<void> registerDependencies(
     // sent again).
     ..registerSingleton<ICommandService<NewAccount, Profile>>(
       RememberSignedInAccount(
-        chain.wrap(
-          RegisterUseCase(auth, sessionStore, profiles, appClock),
-          name: 'Register',
-          retry: NetworkRetryPolicy.connectionOnly,
+        ForgetRankingAfterProfileChange(
+          chain.wrap(
+            RegisterUseCase(auth, sessionStore, profiles, appClock),
+            name: 'Register',
+            retry: NetworkRetryPolicy.connectionOnly,
+          ),
+          rankingCache.clear,
         ),
         signedInAccount,
       ),
@@ -268,10 +276,13 @@ Future<void> registerDependencies(
     ..registerSingleton<ICommandService<Credentials, Profile>>(
       RememberSignedInAccount(
         PullAfterLogin(
-          chain.wrap(
-            LoginUseCase(auth, sessionStore, profiles, appClock),
-            name: 'Login',
-            retry: NetworkRetryPolicy.connectionOnly,
+          ForgetRankingAfterProfileChange(
+            chain.wrap(
+              LoginUseCase(auth, sessionStore, profiles, appClock),
+              name: 'Login',
+              retry: NetworkRetryPolicy.connectionOnly,
+            ),
+            rankingCache.clear,
           ),
           () => unawaited(sync.pullAfterSignIn()),
         ),
@@ -289,7 +300,10 @@ Future<void> registerDependencies(
     // settings stop showing the account, even if the player left them.
     ..registerSingleton<ICommandService<(), Profile>>(
       ForgetAccountAfterLogout(
-        chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+        ForgetRankingAfterProfileChange(
+          chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+          rankingCache.clear,
+        ),
         () => signedInAccount.value = null,
       ),
     )
@@ -322,7 +336,8 @@ Future<void> registerDependencies(
       ),
     )
     // The ranking screen of NAV-07 resolves it by its type (RF-74). Without
-    // a connection it gives the last page downloaded (D-212).
+    // a connection it gives the last page downloaded (D-212), if the active
+    // profile has not changed since (H-04).
     ..registerSingleton<ICommandService<LeaderboardQuery, LeaderboardPage>>(
       LeaderboardCacheProxy(
         chain.wrap(
@@ -330,7 +345,7 @@ Future<void> registerDependencies(
           name: 'GetLeaderboard',
           retry: const NetworkRetryPolicy(),
         ),
-        MemoryLeaderboardCache(),
+        rankingCache,
       ),
     )
     ..registerSingleton<ICommandService<(), SyncReport>>(syncProgress)

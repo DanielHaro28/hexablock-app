@@ -15,6 +15,11 @@ final class MemoryLeaderboardCache implements ILeaderboardCache {
   // the one used longest ago.
   final Map<LeaderboardQuery, LeaderboardPage> _pages = {};
 
+  var _generation = 0;
+
+  @override
+  int get generation => _generation;
+
   @override
   Future<LeaderboardPage?> read(LeaderboardQuery query) async {
     final page = _pages.remove(query);
@@ -23,10 +28,23 @@ final class MemoryLeaderboardCache implements ILeaderboardCache {
   }
 
   @override
-  Future<void> write(LeaderboardQuery query, LeaderboardPage page) async {
+  Future<void> write(
+    LeaderboardQuery query,
+    LeaderboardPage page,
+    int generation,
+  ) async {
+    if (generation != _generation) return;
     _pages
       ..remove(query)
       ..[query] = page;
     if (_pages.length > maxPages) _pages.remove(_pages.keys.first);
+  }
+
+  /// Forgets every page, as when the active profile changes: a page keeps
+  /// the `me` of the profile that downloaded it (H-04, RN-COM-106). A page
+  /// asked for before is not kept when it comes (D-246).
+  void clear() {
+    _pages.clear();
+    _generation++;
   }
 }

@@ -2308,6 +2308,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 revisó las pruebas nuevas, que escribió la IA (D-59) |
 | Lecciones | El script que aplicaba los cambios corrió dos veces sobre un archivo con LF y dejó un párrafo duplicado en `api_client.dart`, que encontró el revisor de arquitectura. El revisor de seguridad pidió probar también que el gateway de niveles no manda el token. Los dos notaron que un token vencido en el ranking puede dar un 401 que borra la sesión, como ya pasaba antes de este cambio |
 
+### IA-227 · El ranking sin conexión ya no muestra la posición de otra cuenta (#282) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | «sigue con 282» (tercero de los siete Issues del 09-12, un PR por Issue) |
+| Resultado | `ForgetRankingAfterProfileChange` (`config`) envuelve `Register`, `Login` y `Logout` y vacía `MemoryLeaderboardCache` al terminar, salgan bien o mal. `ILeaderboardCache` gana `generation`: `LeaderboardCacheProxy` la lee antes de pedir la página y `write` no guarda la página si la caché se vació mientras tanto (D-246). **Pruebas:** del decorador con la caché y el proxy reales (sin red después del cambio, aunque el cambio falle o la página llegue tarde), de la caché en memoria y del proxy (group D-246). **Documentos:** D-246, ARQ-03 y la trazabilidad de RF-74 |
+| Modificaciones del equipo | @DanielHaro28 eligió la época en la caché (opción A de D-246) y vaciar también cuando el cambio falla. @DanielHaro28 revisó las pruebas nuevas, que escribió la IA (D-59) |
+| Lecciones | El primer arreglo, el que proponía el Issue, solo vaciaba la caché. Los dos revisores, el de arquitectura y el de seguridad, notaron que una petición del ranking en curso al cerrar sesión volvía a guardar la página después del vaciado. Por eso se agregó la época, y se comprobó que la prueba de la carrera falla sin la guarda. Al escribir el *stub* que retiene la respuesta, se perdía la referencia que hacía falta para liberarlo, y la prueba se quedaba colgada |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

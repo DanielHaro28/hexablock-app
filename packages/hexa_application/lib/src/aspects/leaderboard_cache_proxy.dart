@@ -8,7 +8,9 @@ import 'aspect.dart';
 /// (caching Proxy over `GetLeaderboard`, NAV-07, D-212, ARQ-03 §5.1).
 ///
 /// Each page the API gives goes to [ILeaderboardCache], under the query
-/// that asked for it, before it reaches the screen. When the request ends in a [NetworkFailure] that is not a
+/// that asked for it, before it reaches the screen, unless the cache forgot
+/// its pages while the request ran (a change of profile, H-04, D-246).
+/// When the request ends in a [NetworkFailure] that is not a
 /// 429, after the retries, the proxy reads the last page of the same query
 /// and returns it marked as `cached`, so the screen shows it with a notice.
 /// Without one, the failure goes out as it came. A 429 also goes out as
@@ -33,10 +35,13 @@ final class LeaderboardCacheProxy
   Future<Either<AppFailure, LeaderboardPage>> execute(
     LeaderboardQuery command,
   ) async {
+    // Read before the request: if the active profile changes while it runs,
+    // the page that comes is not kept (H-04, D-246).
+    final generation = _cache.generation;
     final result = await inner.execute(command);
     switch (result) {
       case Right(:final value):
-        await _cache.write(command, value);
+        await _cache.write(command, value, generation);
         return result;
       case Left(value: NetworkFailure(tooManyRequests: false)):
         final last = await _cache.read(command);

@@ -63,6 +63,9 @@ abstract final class HexaSizes {
   /// An icon in a button.
   static const double icon = 24;
 
+  /// A small icon beside a short text, such as in a chip or a field error.
+  static const double chipIcon = 18;
+
   /// A count badge.
   static const double badge = 22;
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_application/hexa_application.dart';
 
 /// The accounts of the API, in memory for tests (D-56): it answers what the
@@ -9,6 +11,10 @@ final class FakeAuthGateway implements IAuthGateway {
   /// What `register` and `login` throw instead of answering, as the real
   /// adapter does when the API refuses (D-39).
   AppException? failure;
+
+  /// While not `null`, `register` and `login` wait for it before they
+  /// answer, as an API that takes its time.
+  Completer<void>? hold;
 
   final List<NewAccount> _registered = [];
   final List<Credentials> _signedIn = [];
@@ -22,12 +28,14 @@ final class FakeAuthGateway implements IAuthGateway {
   @override
   Future<SignedIn> register(NewAccount account) async {
     _registered.add(account);
+    await hold?.future;
     return _answer();
   }
 
   @override
   Future<SignedIn> login(Credentials credentials) async {
     _signedIn.add(credentials);
+    await hold?.future;
     return _answer();
   }
 

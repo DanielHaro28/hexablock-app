@@ -110,6 +110,7 @@ final class _FitGameScreenState<C extends Coord>
                 state: state,
                 geometry: geometry,
                 drag: _dragOn(state),
+                onDragEnd: cubit.clearPreview,
                 painter: FitCellPainter([
                   for (final piece in state.level.pieces) piece.color,
                 ]),

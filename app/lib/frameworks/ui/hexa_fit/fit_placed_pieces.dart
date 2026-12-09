@@ -23,6 +23,7 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
     required this.geometry,
     required this.drag,
     required this.painter,
+    required this.onDragEnd,
     required this.board,
     super.key,
   });
@@ -38,6 +39,9 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
 
   /// What the cells are painted with.
   final FitCellPainter painter;
+
+  /// Called when a drag ends, wherever that is.
+  final VoidCallback onDragEnd;
 
   /// The drawn figure.
   final Widget board;
@@ -59,6 +63,7 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
                   placed: true,
                 ),
                 hitTestBehavior: HitTestBehavior.opaque,
+                onDragEnd: (_) => onDragEnd(),
                 dragAnchorStrategy: (_, _, _) =>
                     drag.dragOf(state.shapes[value.value]).grip,
                 feedback: FitDraggedPiece(

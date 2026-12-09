@@ -20,24 +20,31 @@ BoardPreview<C, PieceId>? fitPreviewOf<C extends Coord>(
   final FitMove<C> move = preview.move;
   switch (move) {
     case PlaceFitPiece(:final piece, :final anchor):
-      if (!state.tray.contains(piece)) return null;
-      final board = state.board;
-      final cells = [
-        ...?board.topology.place(state.shapes[piece.value], anchor),
-      ].where(board.contains);
-      if (cells.isEmpty) return null;
-      return BoardPreview(cells: cells, content: piece, valid: preview.isValid);
+      return state.tray.contains(piece)
+          ? _previewOn(state, piece, anchor, preview.isValid)
+          : null;
     case MoveFitPiece(:final piece, :final anchor):
-      final board = state.board;
-      if (state.tray.contains(piece)) return null;
-      final cells = [
-        ...?board.topology.place(state.shapes[piece.value], anchor),
-      ].where(board.contains);
-      if (cells.isEmpty) return null;
-      return BoardPreview(cells: cells, content: piece, valid: preview.isValid);
+      return state.tray.contains(piece)
+          ? null
+          : _previewOn(state, piece, anchor, preview.isValid);
     case RotateFitPiece() || RemoveFitPiece():
       // A turn happens in the tray and a piece taken back leaves the figure:
       // there is nothing to show on it.
       return null;
   }
+}
+
+/// [piece] in its orientation on [anchor], only where there is a cell of the
+/// figure, or `null` if no cell of it is on the figure.
+BoardPreview<C, PieceId>? _previewOn<C extends Coord>(
+  FitState<C> state,
+  PieceId piece,
+  C anchor,
+  bool valid,
+) {
+  final board = state.board;
+  final cells = [...?board.topology.place(state.shapes[piece.value], anchor)]
+      .where(board.contains);
+  if (cells.isEmpty) return null;
+  return BoardPreview(cells: cells, content: piece, valid: valid);
 }

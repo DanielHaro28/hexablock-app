@@ -2198,6 +2198,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 eligió, entre las opciones de la IA, reutilizar StatChip bajo las tarjetas para el chip (el diseño no lo tenía) y apilar la rama sobre el PR de las decisiones (#268). Aceptó un solo PR para todo el Issue sin importar el tamaño, y pidió dejar en PRG-02 (#55) la nota del cambio de `GamePage`. Revisó las pruebas que escribió la IA (D-59), también las de D-237 (login, registro y envío de la cola, con la sesión caducada y sin sesión). Para el riesgo que encontró la revisión de seguridad pidió cerrarlo en este mismo PR y eligió la opción recomendada entre cinco (C con A), descartando el candado (el login esperaría minutos) y el cambio de contrato (plazo) |
 | Lecciones | Las pruebas de orden de D-236 se escribieron primero y fallaron por la razón esperada; las de D-235 y la del enlace se comprobaron rompiendo el código a propósito. La prueba de texto grande pasaba sin probar nada en la ventana de 800 px, y la IA la llevó a un teléfono angosto. `architecture-reviewer` señaló una variable que ocultaba un parámetro y pidió explicar por qué el chip compara puntaje y récord en el widget, como ya hace la pausa. `security-reviewer` encontró un riesgo anterior en el envío de la cola, que se cerró con D-237 en este PR. La segunda revisión de seguridad detectó que la primera versión dejaba fuera a una cuenta con la sesión caducada, y propuso desactivar el botón de login mientras corre (anotado para #59); las pruebas de cableado del login partían de la cuenta ya activa y hubo que llevarlas al invitado. `/ai-usage` lo tiene que escribir la persona |
 
+### IA-218 · Quitar la clave `backToMenuAction` repetida en los ARB — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 08-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Tras la pregunta «main tiene la clave backToMenuAction repetida en app_es.arb y app_en.arb. No la toqué. es problema?» y la explicación de la IA: «si, haz el PR del arreglo de backToMenuAction» |
+| Resultado | **Sin Issue:** es un arreglo chico encontrado al trabajar en API-01 (#58). `app_es.arb` y `app_en.arb` quedan con una sola clave `backToMenuAction`. PRG-01 (#262) y NAV-04 (#264) la habían agregado cada uno por su lado, y al integrarlos quedó dos veces. La descripción en español junta los dos usos: la hoja de victoria (PRG-01, D-149) y la pausa (D-216). Los textos no cambian. **Verificación:** los dos ARB se leen sin claves repetidas y pasan las 349 pruebas de UI |
+| Modificaciones del equipo | @DanielHaro28 preguntó si la clave repetida era un problema. La IA explicó que la app no fallaba, porque los dos textos eran iguales, pero que se perdía una descripción y que editar una sola copia no tendría efecto. Con eso, él pidió el arreglo en un PR aparte, para no mezclarlo con el Issue de API-01 |
+| Lecciones | La repetición no la detectaba ninguna herramienta: `flutter gen-l10n` se queda con la última copia sin avisar. Salió porque un script de la IA reescribió los ARB como JSON y borró la clave en silencio en otra rama. Para que no vuelva a pasar, se podría agregar a `tool/check_architecture.dart` una regla que rechace claves repetidas en los ARB. Queda como propuesta para el equipo |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

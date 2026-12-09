@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../board/board_drag_context.dart';
 import '../board/board_geometry.dart';
 import 'lines_drag.dart';
 
@@ -29,7 +30,7 @@ final class LinesBoardTarget<C extends Coord> extends StatefulWidget {
   final BoardGeometry<C> geometry;
 
   /// How a dragged piece is drawn.
-  final LinesDragContext<C> drag;
+  final BoardDragContext<C> drag;
 
   /// Shows whether a move would be played.
   final ValueChanged<PlacePiece<C>> onPreview;

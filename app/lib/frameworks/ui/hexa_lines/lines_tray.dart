@@ -6,6 +6,7 @@ import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
+import '../board/board_drag_context.dart';
 import '../board/cells_painter.dart';
 import '../board/shape_view.dart';
 import 'lines_cell_painter.dart';
@@ -34,7 +35,7 @@ final class LinesTray<C extends Coord> extends StatelessWidget {
   final List<LinesPiece<C>?> tray;
 
   /// How a dragged piece is drawn.
-  final LinesDragContext<C> drag;
+  final BoardDragContext<C> drag;
 
   /// Called when a drag ends.
   final VoidCallback onDragEnd;
@@ -113,7 +114,7 @@ final class _Dragged<C extends Coord> extends StatelessWidget {
   const _Dragged({required this.piece, required this.drag});
 
   final LinesPiece<C> piece;
-  final LinesDragContext<C> drag;
+  final BoardDragContext<C> drag;
 
   @override
   Widget build(BuildContext context) {

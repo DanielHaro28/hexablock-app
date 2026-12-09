@@ -1,4 +1,5 @@
 import 'package:drift/native.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,9 +8,13 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_fit_module.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
+import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_keys.dart';
@@ -36,6 +41,13 @@ final class HexaFitScreenDriver {
 
   static const _game = GameKey(HexaFitModule.id, defaultTopology);
 
+  static const _layout = HexLayout();
+
+  /// Enough of a move for a drag to start: past the slop of a drag.
+  static const _dragStart = Offset(0, -2 * kTouchSlop);
+
+  TestGesture? _gesture;
+  bool _tearDownSet = false;
   Locale _locale = const Locale('es');
   Size _size = const Size(390, 844);
   List<int> _stars = const [];
@@ -66,6 +78,99 @@ final class HexaFitScreenDriver {
   Future<void> whenThePlayerPlaysTheLevelOffered() async {
     await _open();
     await _tap(LevelSelectKeys.play);
+  }
+
+  /// The player drags the piece of [slot] until its first cell is over
+  /// [over], and keeps it there. The first level is open, whose pieces are
+  /// the ones of E-HF-1 (HF-02).
+  Future<void> whenThePlayerDrags(int slot, {required HexCoord over}) async {
+    await _openTheFirstLevel();
+    final board = find.byKey(GamePageKeys.board);
+    final geometry = BoardGeometry.fit(
+      _layout,
+      _boardView.board.cells,
+      _tester.getSize(board),
+    );
+    final drag = PieceDrag(
+      _layout,
+      FitStateMother.start().board.topology,
+      FitStateMother.start().shapes[slot],
+      geometry.scale,
+    );
+    final target =
+        _tester.getTopLeft(board) +
+        geometry.centerOf(over) -
+        drag.anchorCenter +
+        drag.grip;
+    final gesture = await _tester.startGesture(
+      _tester.getCenter(find.byKey(FitKeys.piece(slot))),
+    );
+    if (_gesture == null && !_tearDownSet) {
+      _tearDownSet = true;
+      addTearDown(() => _gesture?.up());
+    }
+    _gesture = gesture;
+    await gesture.moveBy(_dragStart);
+    await _tester.pump();
+    await gesture.moveTo(target);
+    await _settle();
+  }
+
+  /// The player drags the piece of [slot] over [at] and lets it go there.
+  Future<void> whenThePlayerPlaces(int slot, {required HexCoord at}) async {
+    await whenThePlayerDrags(slot, over: at);
+    await _letGo();
+  }
+
+  /// The player drags the piece of [slot] away from the figure, over the
+  /// title, and lets it go.
+  Future<void> whenThePlayerDropsOutsideTheFigure(int slot) async {
+    await whenThePlayerDrags(slot, over: const HexCoord(0, 0));
+    final gesture = _gesture ?? fail('No piece is being dragged');
+    await gesture.moveTo(_tester.getCenter(find.text('Hexa Fit · Nivel 1')));
+    await _settle();
+    await _letGo();
+  }
+
+  /// The player already placed the piece of [slot] on [at].
+  Future<HexaFitScreenDriver> givenThePlayerPlaced(
+    int slot, {
+    required HexCoord at,
+  }) async {
+    await whenThePlayerPlaces(slot, at: at);
+    return this;
+  }
+
+  /// The board shows [piece] on every one of [cells], and nothing else.
+  void thenThePieceCovers(PieceId piece, Set<HexCoord> cells) {
+    expect({
+      for (final MapEntry(:key, :value) in _boardView.board.contents.entries)
+        if (value == piece) key,
+    }, cells);
+  }
+
+  /// The board covers [count] cells in all.
+  void thenTheCoveredCellsAre(int count) {
+    expect(_boardView.board.contents, hasLength(count));
+  }
+
+  /// The board previews [cells] as a move that fits (HF-02).
+  void thenThePreviewFits(Set<HexCoord> cells) {
+    final preview = _boardView.preview;
+    expect(preview?.cells, cells);
+    expect(preview?.valid, isTrue);
+  }
+
+  /// The board previews [cells] as a move that does not fit (HF-02).
+  void thenThePreviewDoesNotFit(Set<HexCoord> cells) {
+    final preview = _boardView.preview;
+    expect(preview?.cells, cells);
+    expect(preview?.valid, isFalse);
+  }
+
+  /// The board previews no move.
+  void thenThereIsNoPreview() {
+    expect(_boardView.preview, isNull);
   }
 
   /// The chips of the level selection say [texts].
@@ -126,6 +231,22 @@ final class HexaFitScreenDriver {
   void thenNothingOverflows() {
     expect(_tester.takeException(), isNull);
     expect(find.byKey(GamePageKeys.board), findsOneWidget);
+  }
+
+  BoardView<HexCoord, PieceId> get _boardView => _tester
+      .widget<BoardView<HexCoord, PieceId>>(find.byKey(GamePageKeys.board));
+
+  Future<void> _openTheFirstLevel() async {
+    if (find.byKey(GamePageKeys.board).evaluate().isEmpty) {
+      await whenThePlayerPlaysTheLevelOffered();
+    }
+  }
+
+  Future<void> _letGo() async {
+    final gesture = _gesture ?? fail('No piece is being dragged');
+    _gesture = null;
+    await gesture.up();
+    await _settle();
   }
 
   String? _textIn(Key key) => _tester

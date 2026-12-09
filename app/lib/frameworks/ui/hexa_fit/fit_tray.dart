@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart' show Coord;
+import 'package:hexa_engine/hexa_engine.dart' show Coord, Shape;
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -7,23 +7,44 @@ import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
+import '../board/board_drag_context.dart';
+import '../board/cells_painter.dart';
 import '../board/shape_view.dart';
 import '../board/topology_layout.dart';
 import 'fit_cell_painter.dart';
+import 'fit_drag.dart';
 import 'fit_keys.dart';
 
 /// The tray of Hexa Fit: every piece of the level in its order, in slots
 /// side by side that scroll (RN-HF-20, DIS-14, component PieceTray). The
 /// slot of a placed piece stays, empty, so the others do not move.
+///
+/// Each piece in the tray can be dragged to the figure (HF-02): it follows
+/// the finger, as large as the figure's cells and a little above it, and its
+/// slot is empty meanwhile. If the move is not played, the piece is back in
+/// its slot, because the slot is drawn from the state (RN-HF-34). [onDragEnd]
+/// is called when the player lets go, wherever that is.
 final class FitTray<C extends Coord> extends StatelessWidget {
   /// The tray of the game in [state].
-  const FitTray({required this.state, required this.layout, super.key});
+  const FitTray({
+    required this.state,
+    required this.layout,
+    required this.drag,
+    required this.onDragEnd,
+    super.key,
+  });
 
   /// The game, with the orientation of each piece.
   final FitState<C> state;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
+
+  /// How a dragged piece is drawn.
+  final BoardDragContext<C> drag;
+
+  /// Called when a drag ends.
+  final VoidCallback onDragEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -60,14 +81,27 @@ final class FitTray<C extends Coord> extends StatelessWidget {
                     ),
                   ),
                   child: unplaced.contains(PieceId(index))
-                      ? FractionallySizedBox(
-                          widthFactor: AppSizes.fitPieceShare,
-                          heightFactor: AppSizes.fitPieceShare,
-                          child: ShapeView<C, PieceId>(
+                      ? Draggable<FitDragged<C>>(
+                          data: FitDragged(PieceId(index), state.shapes[index]),
+                          dragAnchorStrategy: (_, _, _) =>
+                              drag.dragOf(state.shapes[index]).grip,
+                          feedback: _Dragged(
                             shape: state.shapes[index],
-                            content: PieceId(index),
-                            layout: layout,
+                            piece: PieceId(index),
+                            drag: drag,
                             painter: painter,
+                          ),
+                          childWhenDragging: const SizedBox.expand(),
+                          onDragEnd: (_) => onDragEnd(),
+                          child: FractionallySizedBox(
+                            widthFactor: AppSizes.fitPieceShare,
+                            heightFactor: AppSizes.fitPieceShare,
+                            child: ShapeView<C, PieceId>(
+                              shape: state.shapes[index],
+                              content: PieceId(index),
+                              layout: layout,
+                              painter: painter,
+                            ),
                           ),
                         )
                       : null,
@@ -76,6 +110,35 @@ final class FitTray<C extends Coord> extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The piece that follows the finger, as large as the cells of the figure.
+final class _Dragged<C extends Coord> extends StatelessWidget {
+  const _Dragged({
+    required this.shape,
+    required this.piece,
+    required this.drag,
+    required this.painter,
+  });
+
+  final Shape<C> shape;
+  final PieceId piece;
+  final BoardDragContext<C> drag;
+  final FitCellPainter painter;
+
+  @override
+  Widget build(BuildContext context) {
+    final dragged = drag.dragOf(shape);
+    return CustomPaint(
+      size: dragged.size,
+      painter: CellsPainter<C, PieceId>(
+        cells: shape.cells,
+        geometry: dragged.geometry,
+        contentOf: (_) => piece,
+        painter: painter,
       ),
     );
   }

@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 
 import '../../../support/hexa_fit_screen_driver.dart';
 
-/// Choosing a level of Hexa Fit and seeing it before playing (HF-01).
+/// Choosing a level of Hexa Fit, seeing it before playing (HF-01) and
+/// dragging its pieces onto the figure (HF-02).
 void main() {
   group('RN-HF-72', () {
     testWidgets('should_show_the_stars_won_out_of_all_when_levels_are_won', (
@@ -74,6 +77,133 @@ void main() {
       fit
         ..thenTheTrayShows(7)
         ..thenNothingOverflows();
+    });
+  });
+
+  group('RN-HF-30', () {
+    testWidgets(
+      'should_cover_the_cells_when_a_piece_is_dropped_where_it_fits',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+
+        // Act
+        await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+        // Assert
+        fit
+          ..thenThePieceCovers(FitStateMother.pieceA, {
+            const HexCoord(0, 0),
+            const HexCoord(1, 0),
+            const HexCoord(1, 1),
+          })
+          ..thenTheTrayShows(1)
+          ..thenThereIsNoPreview();
+      },
+    );
+
+    testWidgets('should_preview_a_valid_move_when_the_piece_is_over_a_fit', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerDrags(0, over: const HexCoord(0, 0));
+
+      // Assert
+      fit.thenThePreviewFits({
+        const HexCoord(0, 0),
+        const HexCoord(1, 0),
+        const HexCoord(1, 1),
+      });
+    });
+  });
+
+  group('RN-HF-61', () {
+    testWidgets('should_count_one_move_when_a_piece_is_placed', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+      // Assert
+      fit.thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+  });
+
+  group('E-HF-2', () {
+    testWidgets('should_send_the_piece_back_when_it_needs_a_covered_cell', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+      // Act
+      await fit.whenThePlayerPlaces(1, at: const HexCoord(1, 0));
+
+      // Assert
+      fit
+        ..thenTheCoveredCellsAre(3)
+        ..thenTheTrayShows(1)
+        ..thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+
+    testWidgets(
+      'should_preview_a_move_that_does_not_fit_when_a_cell_is_taken',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+        await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerDrags(1, over: const HexCoord(1, 0));
+
+        // Assert
+        fit.thenThePreviewDoesNotFit({
+          const HexCoord(1, 0),
+          const HexCoord(2, 0),
+          const HexCoord(1, 1),
+        });
+      },
+    );
+
+    testWidgets(
+      'should_send_the_piece_back_when_a_cell_is_outside_the_figure',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+        await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerPlaces(1, at: const HexCoord(-1, 0));
+
+        // Assert
+        fit
+          ..thenTheCoveredCellsAre(3)
+          ..thenTheTrayShows(1);
+      },
+    );
+  });
+
+  group('RN-HF-34', () {
+    testWidgets('should_do_nothing_when_a_piece_is_dropped_off_the_figure', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerDropsOutsideTheFigure(0);
+
+      // Assert
+      fit
+        ..thenTheFigureIsEmptyWith(6)
+        ..thenTheTrayShows(2)
+        ..thenTheFiguresSay(['0:00', '0 mov.', '≤ 3 mov.', '≤ 0:40'])
+        ..thenThereIsNoPreview();
     });
   });
 }

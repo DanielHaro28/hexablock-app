@@ -6,13 +6,13 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../audio/event_sounds.dart';
 import '../../theme/hexa_colors.dart';
+import '../board/board_drag_context.dart';
 import '../board/topology_layout.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import 'lines_board_target.dart';
 import 'lines_cell_painter.dart';
-import 'lines_drag.dart';
 import 'lines_preview.dart';
 import 'lines_tray.dart';
 
@@ -43,10 +43,10 @@ final class LinesGameScreen<C extends Coord> extends StatefulWidget {
 final class _LinesGameScreenState<C extends Coord>
     extends State<LinesGameScreen<C>> {
   /// Created with the first state, which brings the topology.
-  LinesDragContext<C>? _drag;
+  BoardDragContext<C>? _drag;
 
-  LinesDragContext<C> _dragOn(LinesState<C> state) =>
-      _drag ??= LinesDragContext(widget.layout, state.board.topology);
+  BoardDragContext<C> _dragOn(LinesState<C> state) =>
+      _drag ??= BoardDragContext(widget.layout, state.board.topology);
 
   @override
   void didUpdateWidget(LinesGameScreen<C> oldWidget) {

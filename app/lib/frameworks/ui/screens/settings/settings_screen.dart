@@ -22,8 +22,12 @@ import 'settings_keys.dart';
 /// effects and the music on or off separately (RN-COM-111). The chips show
 /// the language the app speaks and choosing one asks the [SettingsCubit],
 /// which the app root listens to, so every text changes at once
-/// (RN-COM-110). The account section is drawn without logic until
-/// NAV-06. The cell shape stays out while hexagons are the only shape
+/// (RN-COM-110). The account section invites the guest to sign in; once an
+/// account signs in while the app is open, it shows «Sesión iniciada como»
+/// with its display name instead, and no longer offers to sign in, since
+/// another account signs in only after this one signs out (API-02, D-237).
+/// Reading the account when the app opens and signing out arrive with
+/// NAV-06 and API-07. The cell shape stays out while hexagons are the only shape
 /// (DIS-07), and so do «Reduce motion», the music volume (no rule asks for
 /// them) and «Symbols on tiles» (D-147).
 class SettingsScreen extends StatelessWidget {
@@ -33,6 +37,7 @@ class SettingsScreen extends StatelessWidget {
     required this.onBack,
     required this.version,
     this.onSignIn,
+    this.signedInAs,
     super.key,
   });
 
@@ -44,6 +49,9 @@ class SettingsScreen extends StatelessWidget {
 
   /// Opens the account screen (API-01); `null` disables the button.
   final VoidCallback? onSignIn;
+
+  /// The display name of the account signed in, or `null` for the guest.
+  final String? signedInAs;
 
   @override
   Widget build(BuildContext context) {
@@ -89,15 +97,22 @@ class SettingsScreen extends StatelessWidget {
                       key: SettingsKeys.account,
                       title: texts.settingsAccountSection,
                       children: [
-                        Text(
-                          texts.settingsAccountGuest,
-                          style: HexaTypography.body,
-                        ),
-                        const SizedBox(height: HexaSpacing.s16),
-                        _SignInButton(
-                          label: texts.settingsSignIn,
-                          onTap: onSignIn,
-                        ),
+                        if (signedInAs case final name?)
+                          _SignedInAs(
+                            text: texts.settingsSignedInAs(name),
+                            name: name,
+                          )
+                        else ...[
+                          Text(
+                            texts.settingsAccountGuest,
+                            style: HexaTypography.body,
+                          ),
+                          const SizedBox(height: HexaSpacing.s16),
+                          _SignInButton(
+                            label: texts.settingsSignIn,
+                            onTap: onSignIn,
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: HexaSpacing.s16),
@@ -348,8 +363,35 @@ class _SwitchRow extends StatelessWidget {
   }
 }
 
-/// The «Iniciar sesión» button: a pill in `peach`, without an action until
-/// NAV-06.
+/// «Sesión iniciada como **Ana**»: [text], in `body`, with [name] in
+/// `body-strong` wherever the language puts it.
+class _SignedInAs extends StatelessWidget {
+  const _SignedInAs({required this.text, required this.name});
+
+  final String text;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final at = text.lastIndexOf(name);
+    return Text.rich(
+      key: SettingsKeys.signedInAs,
+      at < 0
+          ? TextSpan(text: text)
+          : TextSpan(
+              children: [
+                TextSpan(text: text.substring(0, at)),
+                TextSpan(text: name, style: HexaTypography.bodyStrong),
+                TextSpan(text: text.substring(at + name.length)),
+              ],
+            ),
+      style: HexaTypography.body,
+    );
+  }
+}
+
+/// The «Iniciar sesión» button: a pill in `peach` that opens the account
+/// screen (API-02).
 class _SignInButton extends StatelessWidget {
   const _SignInButton({required this.label, required this.onTap});
 

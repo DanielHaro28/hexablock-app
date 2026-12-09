@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../adapters/presentation/account/account_cubit.dart';
@@ -18,24 +19,31 @@ import '../../components/hexa_stat_chip.dart';
 import '../../components/hexa_text_field.dart';
 import 'account_keys.dart';
 
-/// The account screen (`cuenta-crear`, `cuenta-en-uso`,
-/// `cuenta-contrasena-corta`, `cuenta-sin-conexion`): «Guarda tu panal en
-/// la nube».
+/// The account screen (`cuenta-iniciar-sesion`, `cuenta-credenciales`,
+/// `cuenta-crear`, `cuenta-en-uso`, `cuenta-contrasena-corta`,
+/// `cuenta-sin-conexion`): «Guarda tu panal en la nube».
 ///
-/// It creates an account (API-01) through the [AccountCubit] above it.
+/// It signs in (API-02) and creates an account (API-01) through the
+/// [AccountCubit] above it, one tab each; it opens on «Iniciar sesión».
 /// Each code the use case or the API gives a field is shown next to that
-/// field, in the player's language (RN-COM-109); the rest of the failures,
-/// once above the button. Without a network the button is disabled and a
-/// note says the progress stays on the phone: the player goes on as a
-/// guest. The tab that signs in is drawn but disabled until API-02. Once
-/// the account is created, [onClose] leaves the screen; the close button
+/// field, in the player's language (RN-COM-109). Credentials that do not
+/// match are told under the password, as the design draws it, with a text
+/// that never says which of the two failed (D-210). The rest of the
+/// failures are shown once, above the button. Without a network the button
+/// is disabled and a note says the progress stays on the phone: the player
+/// goes on as a guest. Once the account is created or signed in, the screen
+/// tells [onSignedIn] its profile and [onClose] leaves it; the close button
 /// and «Seguir sin cuenta» leave it too.
 class AccountScreen extends StatefulWidget {
-  /// The account screen; [onClose] leaves it.
-  const AccountScreen({required this.onClose, super.key});
+  /// The account screen; [onSignedIn] hears the profile of the account
+  /// that signs in or is created, and [onClose] leaves it.
+  const AccountScreen({required this.onClose, this.onSignedIn, super.key});
 
   /// Leaves the screen.
   final VoidCallback onClose;
+
+  /// Hears the profile of the account once it is active.
+  final ValueChanged<Profile>? onSignedIn;
 
   @override
   State<AccountScreen> createState() => _AccountScreenState();
@@ -54,11 +62,19 @@ class _AccountScreenState extends State<AccountScreen> {
     super.dispose();
   }
 
-  void _send() => context.read<AccountCubit>().send(
-    displayName: _displayName.text,
-    email: _email.text,
-    password: _password.text,
-  );
+  void _send(AccountMode mode) {
+    final cubit = context.read<AccountCubit>();
+    switch (mode) {
+      case AccountMode.signIn:
+        cubit.signIn(email: _email.text, password: _password.text);
+      case AccountMode.create:
+        cubit.send(
+          displayName: _displayName.text,
+          email: _email.text,
+          password: _password.text,
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,8 +83,14 @@ class _AccountScreenState extends State<AccountScreen> {
     return BlocConsumer<AccountCubit, AccountState>(
       listenWhen: (before, now) =>
           before.account == null && now.account != null,
-      listener: (_, _) => widget.onClose(),
+      listener: (_, state) {
+        if (state.account case final account?) {
+          widget.onSignedIn?.call(account);
+        }
+        widget.onClose();
+      },
       builder: (context, state) {
+        final signIn = state.mode == AccountMode.signIn;
         String? errorOf(AccountField field) =>
             switch (state.fieldErrors[field]) {
               null => null,
@@ -118,18 +140,24 @@ class _AccountScreenState extends State<AccountScreen> {
                   _Tabs(
                     signIn: texts.accountSignInTab,
                     create: texts.accountCreateTab,
+                    selected: state.mode,
+                    onChoose: editable
+                        ? context.read<AccountCubit>().choose
+                        : null,
                   ),
                   const SizedBox(height: HexaSpacing.s16),
                   _Card(
                     children: [
-                      HexaTextField(
-                        key: AccountKeys.displayName,
-                        label: texts.accountDisplayName,
-                        controller: _displayName,
-                        error: errorOf(AccountField.displayName),
-                        enabled: editable,
-                      ),
-                      const SizedBox(height: HexaSpacing.s16),
+                      if (!signIn) ...[
+                        HexaTextField(
+                          key: AccountKeys.displayName,
+                          label: texts.accountDisplayName,
+                          controller: _displayName,
+                          error: errorOf(AccountField.displayName),
+                          enabled: editable,
+                        ),
+                        const SizedBox(height: HexaSpacing.s16),
+                      ],
                       HexaTextField(
                         key: AccountKeys.email,
                         label: texts.accountEmail,
@@ -144,11 +172,16 @@ class _AccountScreenState extends State<AccountScreen> {
                         label: texts.accountPassword,
                         controller: _password,
                         type: HexaTextFieldType.password,
-                        hint: texts.accountPasswordHint,
-                        error: errorOf(AccountField.password),
+                        hint: signIn ? null : texts.accountPasswordHint,
+                        error: state.credentialsRefused
+                            ? texts.accountCredentialsRefused
+                            : errorOf(AccountField.password),
                         enabled: editable,
                         revealLabel: texts.accountShowPassword,
                         hideLabel: texts.accountHidePassword,
+                        autofillHints: signIn
+                            ? const [AutofillHints.password]
+                            : null,
                       ),
                     ],
                   ),
@@ -159,10 +192,13 @@ class _AccountScreenState extends State<AccountScreen> {
                   ],
                   HexaPillButton(
                     key: AccountKeys.send,
-                    text: state.sending
-                        ? texts.accountCreating
-                        : texts.accountCreate,
-                    onPressed: state.canSend ? _send : null,
+                    text: switch ((state.mode, state.sending)) {
+                      (AccountMode.signIn, false) => texts.accountSignIn,
+                      (AccountMode.signIn, true) => texts.accountSigningIn,
+                      (AccountMode.create, false) => texts.accountCreate,
+                      (AccountMode.create, true) => texts.accountCreating,
+                    },
+                    onPressed: state.canSend ? () => _send(state.mode) : null,
                   ),
                   const SizedBox(height: HexaSpacing.s16),
                   Center(
@@ -195,6 +231,12 @@ class _AccountScreenState extends State<AccountScreen> {
         texts.accountOffline,
         HexaIconName.offline,
         colors.mint,
+      ),
+      AccountState(credentialsRefused: true) => (null, null, null),
+      AccountState(failure: RuleFailure(code: SignInRule.signedIn)) => (
+        texts.accountSignedInAlready,
+        HexaIconName.alert,
+        colors.peach,
       ),
       AccountState(:final failure?) => (
         failureText(texts, failure),
@@ -238,13 +280,22 @@ class _AccountScreenState extends State<AccountScreen> {
   };
 }
 
-/// The two tabs of the account screen. «Crear cuenta» is the selected one;
-/// «Iniciar sesión» is disabled until API-02 brings it.
+/// The two tabs of the account screen: «Iniciar sesión» and «Crear
+/// cuenta». The [selected] one is `primary` with a check; tapping the
+/// other one asks [onChoose] for it. While [onChoose] is `null` (sending,
+/// or signed in), neither can be tapped.
 class _Tabs extends StatelessWidget {
-  const _Tabs({required this.signIn, required this.create});
+  const _Tabs({
+    required this.signIn,
+    required this.create,
+    required this.selected,
+    required this.onChoose,
+  });
 
   final String signIn;
   final String create;
+  final AccountMode selected;
+  final ValueChanged<AccountMode>? onChoose;
 
   @override
   Widget build(BuildContext context) {
@@ -255,50 +306,81 @@ class _Tabs extends StatelessWidget {
       decoration: BoxDecoration(color: colors.track, borderRadius: pill),
       child: Row(
         children: [
-          Expanded(
-            child: Semantics(
-              key: AccountKeys.signInTab,
-              button: true,
-              enabled: false,
-              child: SizedBox(
-                height: HexaSizes.button,
-                child: Center(
+          for (final (mode, key, text) in [
+            (AccountMode.signIn, AccountKeys.signInTab, signIn),
+            (AccountMode.create, AccountKeys.createTab, create),
+          ])
+            Expanded(
+              child: _Tab(
+                key: key,
+                text: text,
+                selected: mode == selected,
+                onTap: switch (onChoose) {
+                  final choose? => () => choose(mode),
+                  null => null,
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One tab of [_Tabs].
+class _Tab extends StatelessWidget {
+  const _Tab({
+    required this.text,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final String text;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = HexaColors.of(context);
+    final pill = BorderRadius.circular(HexaRadii.of(context).pill);
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: onTap != null,
+      excludeSemantics: true,
+      label: text,
+      onTap: onTap,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: pill,
+          splashFactory: NoSplash.splashFactory,
+          child: Ink(
+            height: HexaSizes.button,
+            decoration: BoxDecoration(
+              color: selected ? colors.primary : null,
+              borderRadius: pill,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (selected) ...[
+                  const HexaIcon(HexaIconName.check, size: 18),
+                  const SizedBox(width: HexaSpacing.s8),
+                ],
+                Flexible(
                   child: Text(
-                    signIn,
+                    text,
                     textAlign: TextAlign.center,
-                    style: HexaTypography.bodyStrong.copyWith(
-                      color: colors.inkSoft,
-                    ),
+                    style: HexaTypography.bodyStrong,
                   ),
                 ),
-              ),
+              ],
             ),
           ),
-          Expanded(
-            child: Semantics(
-              key: AccountKeys.createTab,
-              button: true,
-              selected: true,
-              child: Container(
-                height: HexaSizes.button,
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  borderRadius: pill,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const HexaIcon(HexaIconName.check, size: 18),
-                    const SizedBox(width: HexaSpacing.s8),
-                    Flexible(
-                      child: Text(create, style: HexaTypography.bodyStrong),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

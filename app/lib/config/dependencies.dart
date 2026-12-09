@@ -57,6 +57,7 @@ import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
 import 'pull_after_login.dart';
 import 'registries.dart';
+import 'signed_in_account.dart';
 import 'sync_after_import.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
@@ -265,6 +266,11 @@ Future<void> registerDependencies(
     // sends nothing, so it has no retry policy.
     ..registerSingleton<ICommandService<(), Profile>>(
       chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+    )
+    // The account screen sets it and the settings show it (API-02, D-237).
+    ..registerSingleton(
+      SignedInAccount(),
+      dispose: (account) => account.dispose(),
     )
     ..registerSingleton<IConnectivity>(network)
     ..registerSingleton(

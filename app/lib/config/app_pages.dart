@@ -21,6 +21,7 @@ import 'game_exits_wiring.dart';
 import 'game_launcher.dart';
 import 'load_levels.dart';
 import 'registries.dart';
+import 'signed_in_account.dart';
 
 /// Builds the screen of each [route] (D-149): one exhaustive `switch`, so a
 /// new route that is not built here does not compile.
@@ -76,23 +77,31 @@ Widget pageFor(GetIt getIt, AppRoute route) {
     ),
     // Its presenter lives above the app (`main`), since the language it
     // holds is the one of the whole app (RN-COM-110).
-    SettingsRoute() => Builder(
-      builder: (context) => SettingsScreen(
+    // The account that signs in while the app is open is shown, and then
+    // it no longer offers to sign in (API-02, D-237).
+    SettingsRoute() => ValueListenableBuilder(
+      valueListenable: getIt<SignedInAccount>(),
+      builder: (context, account, _) => SettingsScreen(
         onBack: () => navigator.back(context),
         version: appVersion,
         onSignIn: () => navigator.push(context, const AccountRoute()),
+        signedInAs: account?.displayName,
       ),
     ),
-    // The use case is already wrapped by its aspects, with the retries of
-    // a request that is not safe to repeat (D-184).
+    // The use cases are already wrapped by their aspects, with the retries
+    // of a request that is not safe to repeat (D-184); the sign-in also
+    // downloads the progress of the account (`PullAfterLogin`, D-224).
     AccountRoute() => BlocProvider(
       create: (_) => AccountCubit(
         register: getIt<ICommandService<NewAccount, Profile>>(),
+        login: getIt<ICommandService<Credentials, Profile>>(),
         connectivity: getIt<IConnectivity>(),
       )..load(),
       child: Builder(
-        builder: (context) =>
-            AccountScreen(onClose: () => navigator.back(context)),
+        builder: (context) => AccountScreen(
+          onClose: () => navigator.back(context),
+          onSignedIn: (account) => getIt<SignedInAccount>().value = account,
+        ),
       ),
     ),
   };

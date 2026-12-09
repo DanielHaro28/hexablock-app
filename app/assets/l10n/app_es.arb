@@ -330,6 +330,16 @@
   "@settingsSignIn": {
     "description": "Button that opens the sign in (NAV-06)."
   },
+  "settingsSignedInAs": "Sesión iniciada como {name}",
+  "@settingsSignedInAs": {
+    "description": "The account section once an account signed in; the name is shown in bold (API-02, D-237).",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Ana"
+      }
+    }
+  },
   "settingsVersion": "Versión {version}",
   "@settingsVersion": {
     "description": "Version of the app, at the bottom of the settings.",
@@ -450,7 +460,7 @@
   },
   "accountSignInTab": "Iniciar sesión",
   "@accountSignInTab": {
-    "description": "Tab of the account screen that signs in (API-02); disabled until that story."
+    "description": "Tab of the account screen that signs in (API-02); the screen opens on it."
   },
   "accountCreateTab": "Crear cuenta",
   "@accountCreateTab": {
@@ -487,6 +497,22 @@
   "accountCreating": "Creando tu cuenta…",
   "@accountCreating": {
     "description": "The create button while the account is being created."
+  },
+  "accountSignIn": "Entrar",
+  "@accountSignIn": {
+    "description": "Button that signs in (API-02)."
+  },
+  "accountSigningIn": "Entrando…",
+  "@accountSigningIn": {
+    "description": "The sign-in button while the account is signing in."
+  },
+  "accountCredentialsRefused": "El correo o la contraseña no coinciden.",
+  "@accountCredentialsRefused": {
+    "description": "Under the password when the API refuses the credentials; it never says which one failed (D-210, SEC-API-02)."
+  },
+  "accountSignedInAlready": "Ya hay una cuenta con la sesión iniciada. Cierra sesión primero.",
+  "@accountSignedInAlready": {
+    "description": "Another account is signed in with a valid session: it signs out before another one signs in (D-237)."
   },
   "accountContinueAsGuest": "Seguir sin cuenta",
   "@accountContinueAsGuest": {

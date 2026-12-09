@@ -41,6 +41,7 @@ class HexaTextField extends StatefulWidget {
     this.enabled = true,
     this.revealLabel,
     this.hideLabel,
+    this.autofillHints,
     super.key,
   });
 
@@ -67,6 +68,11 @@ class HexaTextField extends StatefulWidget {
 
   /// What a screen reader says for the button that hides a password.
   final String? hideLabel;
+
+  /// What the system may fill in, or `null` for the one of [type]: a new
+  /// password, as when creating an account. A sign-in passes
+  /// [AutofillHints.password], so the system offers the saved one.
+  final Iterable<String>? autofillHints;
 
   @override
   State<HexaTextField> createState() => _HexaTextFieldState();
@@ -108,11 +114,15 @@ class _HexaTextFieldState extends State<HexaTextField> {
               HexaTextFieldType.password => TextInputType.visiblePassword,
               HexaTextFieldType.text => TextInputType.text,
             },
-            autofillHints: switch (widget.type) {
-              HexaTextFieldType.email => const [AutofillHints.email],
-              HexaTextFieldType.password => const [AutofillHints.newPassword],
-              HexaTextFieldType.text => const [AutofillHints.nickname],
-            },
+            autofillHints:
+                widget.autofillHints ??
+                switch (widget.type) {
+                  HexaTextFieldType.email => const [AutofillHints.email],
+                  HexaTextFieldType.password => const [
+                    AutofillHints.newPassword,
+                  ],
+                  HexaTextFieldType.text => const [AutofillHints.nickname],
+                },
             style: HexaTypography.body.copyWith(color: colors.ink),
             cursorColor: colors.ink,
             decoration: InputDecoration(

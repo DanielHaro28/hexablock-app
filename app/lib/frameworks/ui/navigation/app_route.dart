@@ -82,8 +82,7 @@ final class SettingsRoute extends AppRoute {
   int get hashCode => (SettingsRoute).hashCode;
 }
 
-/// The account screen: create an account (API-01); signing in arrives with
-/// API-02.
+/// The account screen: sign in (API-02) or create an account (API-01).
 final class AccountRoute extends AppRoute {
   /// The account screen.
   const AccountRoute();

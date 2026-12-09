@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,6 +85,8 @@ class _AccountScreenState extends State<AccountScreen> {
       listenWhen: (before, now) =>
           before.account == null && now.account != null,
       listener: (_, state) {
+        // The account exists: now the platform may offer to save it.
+        TextInput.finishAutofillContext();
         if (state.account case final account?) {
           widget.onSignedIn?.call(account);
         }
@@ -402,6 +405,9 @@ class _Card extends StatelessWidget {
         borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
       ),
       child: AutofillGroup(
+        // Leaving without an account does not offer to save what was
+        // written, such as a password the API refused.
+        onDisposeAction: AutofillContextAction.cancel,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: children,

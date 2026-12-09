@@ -237,6 +237,24 @@ void main() {
     });
   });
 
+  group('SEC-MOB-01', () {
+    testWidgets(
+      'should_keep_the_keyboard_from_learning_the_password_when_it_is_shown',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester);
+
+        // Act
+        await screen.whenThePlayerRevealsThePassword(AccountMother.password);
+
+        // Assert
+        screen
+          ..thenTheKeyboardLearns(AccountScreenField.password, learns: false)
+          ..thenTheKeyboardLearns(AccountScreenField.email, learns: true);
+      },
+    );
+  });
+
   group('RF-71', () {
     testWidgets('should_ask_for_email_and_password_when_it_opens', (
       tester,

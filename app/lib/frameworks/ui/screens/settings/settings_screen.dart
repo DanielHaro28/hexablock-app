@@ -391,19 +391,17 @@ class _SignedInAs extends StatelessWidget {
 }
 
 /// The «Iniciar sesión» button: a pill in `peach` that opens the account
-/// screen (API-02).
+/// screen (API-02), disabled while [onTap] is `null`.
 class _SignInButton extends StatelessWidget {
   const _SignInButton({required this.label, required this.onTap});
 
   final String label;
   final VoidCallback? onTap;
 
-  static void _noAction() {}
-
   @override
   Widget build(BuildContext context) => HexaTappable(
     key: SettingsKeys.signIn,
-    onTap: onTap ?? _noAction,
+    onTap: onTap,
     borderRadius: BorderRadius.circular(HexaRadii.of(context).pill),
     color: HexaColors.of(context).peach,
     child: ConstrainedBox(

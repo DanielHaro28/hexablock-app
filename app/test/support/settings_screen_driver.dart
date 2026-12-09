@@ -4,6 +4,7 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_tappable.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
@@ -250,6 +251,12 @@ final class SettingsScreenDriver {
       findsOneWidget,
     );
   }
+
+  /// The «Iniciar sesión» button can be tapped, or not.
+  void thenSignInIsEnabled({required bool enabled}) => expect(
+    _tester.widget<HexaTappable>(find.byKey(SettingsKeys.signIn)).onTap != null,
+    enabled,
+  );
 
   /// The account section says [text] and no longer offers to sign in
   /// (D-237).

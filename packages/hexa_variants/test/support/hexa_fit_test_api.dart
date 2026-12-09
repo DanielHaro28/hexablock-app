@@ -51,6 +51,7 @@ final class HexaFitTestApi<C extends Coord> {
   );
 
   final GridTopology<C> _topology;
+  final _clock = FakeClock();
   List<C> _figure;
   final List<(String, List<C>)> _pieces;
   final Map<String, List<C>> _solution;
@@ -71,7 +72,7 @@ final class HexaFitTestApi<C extends Coord> {
 
   /// The family with the catalog as it is now: what a module registers
   /// (D-125).
-  HexaFitFactory<C> variant() => HexaFitFactory(_catalog);
+  HexaFitFactory<C> variant() => HexaFitFactory(_catalog, _clock);
 
   /// The levels of the cell shape are [levels] (D-125).
   HexaFitTestApi<C> givenTheCatalog(Iterable<FitLevel<C>> levels) {
@@ -133,6 +134,25 @@ final class HexaFitTestApi<C extends Coord> {
 
   HexaFitTestApi<C> _played(FitMove<C> move) {
     expect(_game.engine.submit(move), isA<AcceptedMove<C, FitState<C>>>());
+    return this;
+  }
+
+  /// [time] goes by (RN-HF-52).
+  HexaFitTestApi<C> givenTimePasses(Duration time) {
+    _clock.advance(time);
+    return this;
+  }
+
+  /// The player paused the game (RN-COM-32).
+  HexaFitTestApi<C> givenTheGameIsPaused() {
+    _game.engine.pause();
+    return this;
+  }
+
+  /// A game left in [state] with [time] already played was saved
+  /// (RN-COM-33).
+  HexaFitTestApi<C> givenASavedGameWithTime(FitState<C> state, Duration time) {
+    _saved = SavedGame(state, activeTime: time);
     return this;
   }
 
@@ -264,6 +284,12 @@ final class HexaFitTestApi<C extends Coord> {
     _game.engine.resume();
   }
 
+  /// [time] goes by (RN-HF-52).
+  void whenTimePasses(Duration time) => _clock.advance(time);
+
+  /// The player resumes the paused game.
+  void whenTheGameIsResumed() => _game.engine.resume();
+
   /// The factory is built with the catalog as it is now.
   void whenTheVariantIsConfigured() {
     try {
@@ -286,6 +312,21 @@ final class HexaFitTestApi<C extends Coord> {
   ) {
     addTearDown(session.engine.close);
     return session;
+  }
+
+  /// The game has been played for [time] (RN-HF-52).
+  void thenTheActiveTimeIs(Duration time) =>
+      expect(_game.timer?.activeTime, time);
+
+  /// The stars of the game as it is now are the ones of completing it, of
+  /// the moves if [moves] and of the time if [time] (RN-HF-62).
+  void thenTheStarsAre({required bool moves, required bool time}) {
+    final stars = FitStars.of(
+      _state.level.thresholds,
+      moves: _state.moves,
+      time: _game.timer!.activeTime,
+    );
+    expect(stars.earned, [true, moves, time]);
   }
 
   /// The game shows [state].

@@ -2209,6 +2209,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 decidió hacer la pantalla él mismo, aunque estaba asignada a @dicpc, y dejarle un aviso en el Issue. Entre las tres opciones de alcance eligió la recomendada: solo la pestaña de crear cuenta, con la de iniciar sesión desactivada para API-02, respetando un Issue por PR. Revisó las 26 pruebas que escribió la IA (D-59) |
 | Lecciones | La IA primero llamó al presentador `RegisterCubit`. Al actualizar ARQ-03 vio que el documento ya preveía un `AccountCubit` para esa pantalla y lo renombró, para que API-02 sume el inicio de sesión al mismo presentador. Al agregar los textos, el script que reescribía los ARB como JSON borró en silencio la clave `backToMenuAction`, que `main` tiene repetida. Se detectó en el `git diff`, se restauraron los archivos y los textos se agregaron al final sin reescribir nada. `architecture-reviewer` encontró que un fallo de red con el teléfono en línea decía «Sin conexión», y se corrigió con el texto general y una prueba. También dejó menores: el aviso usa la píldora `HexaStatChip` y no la tarjeta del diseño, y los `autofillHints` son fijos. `security-reviewer` no encontró bloqueantes y dejó para el equipo dos menores: el gestor de contraseñas puede ofrecer guardarla aunque el registro falle, y la contraseña revelada se puede copiar. `/ai-usage` lo tiene que ejecutar la persona |
 
+### IA-218 · Quitar la clave `backToMenuAction` repetida en los ARB — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 08-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | Tras la pregunta «main tiene la clave backToMenuAction repetida en app_es.arb y app_en.arb. No la toqué. es problema?» y la explicación de la IA: «si, haz el PR del arreglo de backToMenuAction» |
+| Resultado | **Sin Issue:** es un arreglo chico encontrado al trabajar en API-01 (#58). `app_es.arb` y `app_en.arb` quedan con una sola clave `backToMenuAction`. PRG-01 (#262) y NAV-04 (#264) la habían agregado cada uno por su lado, y al integrarlos quedó dos veces. La descripción en español junta los dos usos: la hoja de victoria (PRG-01, D-149) y la pausa (D-216). Los textos no cambian. **Verificación:** los dos ARB se leen sin claves repetidas y pasan las 349 pruebas de UI |
+| Modificaciones del equipo | @DanielHaro28 preguntó si la clave repetida era un problema. La IA explicó que la app no fallaba, porque los dos textos eran iguales, pero que se perdía una descripción y que editar una sola copia no tendría efecto. Con eso, él pidió el arreglo en un PR aparte, para no mezclarlo con el Issue de API-01 |
+| Lecciones | La repetición no la detectaba ninguna herramienta: `flutter gen-l10n` se queda con la última copia sin avisar. Salió porque un script de la IA reescribió los ARB como JSON y borró la clave en silencio en otra rama. Para que no vuelva a pasar, se podría agregar a `tool/check_architecture.dart` una regla que rechace claves repetidas en los ARB. Queda como propuesta para el equipo |
+
 ### IA-219 · Iniciar sesión desde la pantalla de cuenta (#59, API-02) — solo app
 
 | Campo | Contenido |

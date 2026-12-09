@@ -54,7 +54,7 @@
   },
   "backToMenuAction": "Volver al menú",
   "@backToMenuAction": {
-    "description": "Quiet link of the victory sheet that goes back to the home screen (PRG-01, D-149)."
+    "description": "Quiet link of the victory sheet that goes back to the home screen (PRG-01, D-149), and action of the pause sheet that ends the game (D-216)."
   },
   "victoryAbiLabel": "Abi, la abejita, celebrando",
   "@victoryAbiLabel": {
@@ -438,10 +438,6 @@
   "restartLevelAction": "Reiniciar nivel",
   "@restartLevelAction": {
     "description": "Button of the pause sheet of a game played by levels (D-215)."
-  },
-  "backToMenuAction": "Volver al menú",
-  "@backToMenuAction": {
-    "description": "Action of the pause sheet that ends the game (D-216)."
   },
   "leaveGameTitle": "¿Salir de la partida?",
   "@leaveGameTitle": {

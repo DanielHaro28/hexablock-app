@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -7,7 +8,8 @@ import 'game_page_keys.dart';
 
 /// What a sheet at the end of a game is built with (D-234): the [context]
 /// of the screen, its [texts], the [state] of the game, the [accent] of the
-/// variant, its saved [record] and whether it announces a [newRecord].
+/// variant, its saved [record], whether it announces a [newRecord], the
+/// [time] the game took and the [bestAttempt] of its level.
 ///
 /// A variant reads from it what its sections show, so a datum added later
 /// breaks the signature of no variant.
@@ -20,6 +22,8 @@ final class SheetData<TState> {
     required this.accent,
     required this.record,
     this.newRecord = false,
+    this.time,
+    this.bestAttempt,
   });
 
   /// The context of the game screen, to read its colors.
@@ -41,6 +45,14 @@ final class SheetData<TState> {
 
   /// Whether the sheet says that the score is a new record (D-235, D-239).
   final bool newRecord;
+
+  /// The active time of the game, or `null` if it does not measure it
+  /// (RN-COM-52).
+  final Duration? time;
+
+  /// The best attempt of the level just won (RN-HF-71), or `null` if the
+  /// game has no levels or it is not saved yet.
+  final LevelAttempt? bestAttempt;
 }
 
 /// What a variant says when its game ends (D-234; D-194, D-227): the title

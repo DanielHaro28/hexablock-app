@@ -690,6 +690,75 @@ void main() {
     });
   });
 
+  group('PRG-02', () {
+    testWidgets('should_show_the_moves_and_the_score_when_the_board_fills', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex903OneEmptyCell(),
+          )
+          .givenTheLevelIsOpen('sort-hex-903');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, 0));
+
+      // Assert: Hexa Sort shows no record on its defeat (DIS-09).
+      app
+        ..thenAbiHoldsACup()
+        ..thenTheDefeatSays('Tablero lleno')
+        ..thenTheDefeatSays(
+          'Lograste 0 de 8 metas. Un respiro y lo vuelves a intentar.',
+        )
+        ..thenTheDefeatSays('MOVIMIENTOS')
+        ..thenTheDefeatSays('PUNTAJE')
+        ..thenTheDefeatShowsNoRecord()
+        ..thenTheDefeatSays('Reintentar');
+    });
+
+    testWidgets('should_start_the_same_level_again_when_the_player_retries', (
+      tester,
+    ) async {
+      // Arrange
+      final opened = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex903OneEmptyCell(),
+          )
+          .givenTheLevelIsOpen('sort-hex-903');
+      final app = await opened.givenThePlayerPlacedOn(const HexCoord(1, 0));
+
+      // Act
+      await app.whenThePlayerRetries();
+
+      // Assert: the board of sort-hex-903 again, with its empty cell.
+      app
+        ..thenNoDefeatIsShown()
+        ..thenTheMovesRead(0)
+        ..thenTheBoardHasCells(2)
+        ..thenTheCellIsEmpty(const HexCoord(1, 0));
+    });
+
+    testWidgets('should_go_back_home_when_the_player_picks_the_menu', (
+      tester,
+    ) async {
+      // Arrange
+      final opened = await HexaSortScreenDriver(tester)
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex903OneEmptyCell(),
+          )
+          .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-903');
+      final app = await opened.givenThePlayerPlacedOn(const HexCoord(1, 0));
+
+      // Act
+      await app.whenThePlayerGoesBackToTheMenu();
+
+      // Assert
+      app.thenTheHomeIsShown();
+    });
+  });
+
   group('HS-05', () {
     testWidgets('should_change_nothing_when_a_cell_is_tapped_after_winning', (
       tester,

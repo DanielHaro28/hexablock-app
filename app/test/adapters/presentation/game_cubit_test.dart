@@ -870,6 +870,71 @@ void main() {
     );
   });
 
+  group('PRG-02', () {
+    test('should_say_it_is_a_new_record_when_the_game_ends_above_it', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecord(10)
+          .givenAGameOf(1)
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert: still said once the record shown is the new one.
+      screen
+        ..thenTheRecordShownIs(40)
+        ..thenItIsANewRecord();
+    });
+
+    test('should_not_say_it_is_a_new_record_when_it_only_ties', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecord(40)
+          .givenAGameOf(1)
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen.thenItIsNoNewRecord();
+    });
+
+    test('should_not_say_it_is_a_new_record_when_it_cannot_be_saved', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecordCannotBeSaved()
+          .givenAGameOf(1)
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen.thenItIsNoNewRecord();
+    });
+
+    test('should_forget_the_new_record_when_the_player_restarts', () async {
+      // Arrange: a game that already ended above the record.
+      final screen = GameCubitTestApi()
+          .givenTheRecord(10)
+          .givenAGameOf(1)
+          .givenEveryTurnScores(40)
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerRestarts();
+
+      // Assert
+      screen.thenItIsNoNewRecord();
+    });
+  });
+
   group('RN-COM-73', () {
     test('should_save_the_level_as_completed_with_its_attempt_when_the_player_'
         'wins_it', () async {

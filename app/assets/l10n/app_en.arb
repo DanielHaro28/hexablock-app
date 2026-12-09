@@ -74,7 +74,6 @@
   "pausedBody": "Take your time, we'll be right here.",
   "resumeAction": "Continue",
   "restartLevelAction": "Restart level",
-  "backToMenuAction": "Back to menu",
   "leaveGameTitle": "Leave this game?",
   "leaveGameKeepsRecord": "This game ends here. Your score ({score}) doesn't beat your best ({record}).",
   "leaveGameNewRecord": "This game ends here. {score} will be your new best!",

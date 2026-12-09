@@ -2363,6 +2363,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA propuso tres opciones (doble toque y botón; un toque; solo botón) y recomendó doble toque y botón. dicpc eligió solo el botón como primera versión y dejó el doble toque para después, y precisó que la selección es la última pieza tocada con un estado visible y que el botón va en la barra inferior. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | La IA escribió en la decisión un detalle que el equipo no había elegido (qué rotación usa el botón); la revisión de arquitectura lo detectó y quedó como pendiente. Un reemplazo de varias líneas no se aplicó y solo se vio al contar las líneas cambiadas. El diseño no da una duración para rotar: se usó la de deslizar, y conviene confirmarla. La animación gira 60° fijos, correcto solo en hexágonos |
 
+### IA-236 · Diálogo para importar progreso de invitado al iniciar sesión o registrarse (#61, API-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity, Gemini 4 Neon (High), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | `implementar la issue API-06 con el skill de /implement-story`; luego al consultar qué ocurre al tocar fuera de la hoja o pulsar Atrás: «opcion a y sigue» |
+| Resultado | Issue #61: ampliación de `AccountState` (`GuestImportStep`, `guestImportFailure`, `askingGuestImport`, `importingGuestProgress`, `done`) y `AccountCubit` (`CheckGuestProgress` tras `Login`/`Register`, `importGuestProgress()`, `skipGuestImport()`). En la interfaz: `HexaSheetDialog` (`_GuestImportSheet`) en `AccountScreen` con claves en `AccountKeys`, cuatro textos en `app_es.arb` y `app_en.arb`, y cableado en `app_pages.dart` usando los casos de uso ya registrados en `get_it`. Pruebas nuevas escritas primero: 9 en `account_cubit_test.dart` (`AccountCubitTestApi`) y 8 en `account_screen_test.dart` (`AccountScreenDriver`) bajo `RF-73`, `RN-COM-83` y `RN-COM-88`. Actualización de `ARQ-03-APP-DETALLE.md` y `05-TRAZABILIDAD.md` |
+| Modificaciones del equipo | El usuario eligió la opción A propuesta: tocar fuera de la hoja o pulsar Atrás del sistema mientras se pregunta equivale a «Ahora no» (deja intacto el progreso de invitado y cierra), mientras que durante la importación ambos botones, el fondo y Atrás quedan bloqueados. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Lecciones | `architecture-reviewer` detectó una rama `Right` muerta en el antiguo `_after` de `AccountCubit` porque `_run` ya manejaba `Right` antes; se reemplazó por `_afterFailure(AppFailure)` |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

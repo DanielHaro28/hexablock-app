@@ -122,6 +122,30 @@ void main() {
     );
   });
 
+  group('D-246', () {
+    test(
+      'should_not_keep_the_page_when_the_profile_changed_while_it_came',
+      () async {
+        // Arrange
+        final ranking = LeaderboardCacheTestApi()
+            .givenTheApiAnswers(
+              LeaderboardMother.page(me: LeaderboardMother.ana),
+            )
+            .givenTheProfileChangesWhileTheApiAnswers();
+
+        // Act
+        await ranking.whenThePlayerOpensTheRanking();
+
+        // Assert
+        ranking
+          ..thenTheAppKeepsNothing()
+          ..thenThePlayerSees(
+            LeaderboardMother.page(me: LeaderboardMother.ana),
+          );
+      },
+    );
+  });
+
   group('NAV-07', () {
     for (final (name, failure) in [
       ('there_is_no_connection', const NetworkException()),

@@ -444,6 +444,10 @@
       }
     }
   },
+  "fitRotateAction": "Rotar",
+  "@fitRotateAction": {
+    "description": "Spoken name of the button that turns the selected piece of the tray of Hexa Fit."
+  },
   "fitPieceLabel": "Pieza {number} de {total}, {cells} celdas",
   "@fitPieceLabel": {
     "description": "Spoken name of a piece of the tray of Hexa Fit.",

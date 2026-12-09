@@ -6,7 +6,7 @@ import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import '../../../support/hexa_fit_screen_driver.dart';
 
 /// Choosing a level of Hexa Fit, seeing it before playing (HF-01) and
-/// dragging its pieces onto the figure (HF-02).
+/// dragging its pieces onto the figure (HF-02) and rotating them (HF-03).
 void main() {
   group('RN-HF-72', () {
     testWidgets('should_show_the_stars_won_out_of_all_when_levels_are_won', (
@@ -204,6 +204,162 @@ void main() {
         ..thenTheTrayShows(2)
         ..thenTheFiguresSay(['0:00', '0 mov.', '≤ 3 mov.', '≤ 0:40'])
         ..thenThereIsNoPreview();
+    });
+  });
+
+  group('RN-HF-31', () {
+    testWidgets('should_select_the_piece_when_the_player_taps_it', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerTapsThePiece(1);
+
+      // Assert
+      fit
+        ..thenOnlyThePieceIsSelected(1)
+        ..thenRotateIsEnabled();
+    });
+
+    testWidgets('should_disable_rotate_when_no_piece_was_touched', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerOpensTheFirstLevel();
+
+      // Assert
+      fit
+        ..thenNoPieceIsSelected()
+        ..thenRotateIsDisabled();
+    });
+
+    testWidgets('should_move_the_selection_when_another_piece_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.whenThePlayerTapsThePiece(0);
+
+      // Act
+      await fit.whenThePlayerTapsThePiece(1);
+
+      // Assert
+      fit.thenOnlyThePieceIsSelected(1);
+    });
+
+    testWidgets('should_disable_rotate_when_the_selected_piece_is_placed', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.whenThePlayerTapsThePiece(0);
+
+      // Act
+      await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+      // Assert
+      fit.thenRotateIsDisabled();
+    });
+
+    testWidgets('should_call_the_button_rotate_when_the_language_is_english', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)..givenTheDeviceLanguageIs('en');
+
+      // Act
+      await fit.whenThePlayerTapsThePiece(0);
+
+      // Assert
+      fit.thenRotateIsCalled('Rotate');
+    });
+  });
+
+  group('E-HF-1', () {
+    testWidgets('should_turn_the_arc_one_step_when_the_player_rotates_it', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerRotatesThePiece(0);
+
+      // Assert
+      fit.thenThePieceOfTheTrayHas(0, {
+        const HexCoord(0, 0),
+        const HexCoord(0, 1),
+        const HexCoord(-1, 2),
+      });
+    });
+  });
+
+  group('E-HEX-1', () {
+    testWidgets('should_show_the_original_piece_when_it_is_turned_six_times', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.whenThePlayerRotatesThePiece(0);
+      for (var turn = 1; turn < 5; turn++) {
+        await fit.whenThePlayerRotatesAgain();
+      }
+
+      // Act
+      await fit.whenThePlayerRotatesAgain();
+
+      // Assert
+      fit.thenThePieceOfTheTrayHas(0, {
+        const HexCoord(0, 0),
+        const HexCoord(1, 0),
+        const HexCoord(1, 1),
+      });
+    });
+  });
+
+  group('RN-HF-61 rotating', () {
+    testWidgets('should_not_count_a_move_when_a_piece_is_rotated', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerRotatesThePiece(0);
+
+      // Assert
+      fit.thenTheFiguresSay(['0:00', '0 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+  });
+
+  group('Movimiento', () {
+    testWidgets('should_spin_the_piece_when_it_is_rotated', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerStartsToRotateThePiece(0);
+
+      // Assert
+      fit.thenThePieceSpins(0);
+    });
+
+    testWidgets('should_only_fade_the_piece_when_motion_is_reduced', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)..givenReducedMotion();
+
+      // Act
+      await fit.whenThePlayerStartsToRotateThePiece(0);
+
+      // Assert
+      fit.thenThePieceFadesWithoutSpinning(0);
     });
   });
 }

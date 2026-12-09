@@ -16,6 +16,7 @@ import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_round_icon_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -132,6 +133,42 @@ final class HexaFitScreenDriver {
     await _letGo();
   }
 
+  /// The device asks to reduce motion.
+  HexaFitScreenDriver givenReducedMotion() {
+    _tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(_tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    return this;
+  }
+
+  /// The player plays the first level and has not touched a piece yet.
+  Future<void> whenThePlayerOpensTheFirstLevel() => _openTheFirstLevel();
+
+  /// The player taps the piece of [slot] of the tray. The first level is
+  /// open (HF-03).
+  Future<void> whenThePlayerTapsThePiece(int slot) async {
+    await _openTheFirstLevel();
+    await _tap(FitKeys.piece(slot));
+  }
+
+  /// The player taps the piece of [slot] and then «Rotar».
+  Future<void> whenThePlayerRotatesThePiece(int slot) async {
+    await whenThePlayerTapsThePiece(slot);
+    await _tap(FitKeys.rotate);
+  }
+
+  /// The player taps «Rotar» again.
+  Future<void> whenThePlayerRotatesAgain() => _tap(FitKeys.rotate);
+
+  /// The player taps the piece of [slot] and «Rotar», and the screen shows
+  /// only the first moments of the turn.
+  Future<void> whenThePlayerStartsToRotateThePiece(int slot) async {
+    await whenThePlayerTapsThePiece(slot);
+    await _tester.tap(find.byKey(FitKeys.rotate));
+    await _tester.pump();
+    await _tester.pump(const Duration(milliseconds: 50));
+  }
+
   /// The player already placed the piece of [slot] on [at].
   Future<HexaFitScreenDriver> givenThePlayerPlaced(
     int slot, {
@@ -148,6 +185,58 @@ final class HexaFitScreenDriver {
         if (value == piece) key,
     }, cells);
   }
+
+  /// The piece of [slot] in the tray has exactly [cells] (HF-03).
+  void thenThePieceOfTheTrayHas(int slot, Set<HexCoord> cells) {
+    final view = _tester.widget<ShapeView<HexCoord, PieceId>>(
+      find.descendant(
+        of: find.byKey(FitKeys.piece(slot)),
+        matching: find.byType(ShapeView<HexCoord, PieceId>),
+      ),
+    );
+    expect(view.shape.cells, cells);
+  }
+
+  /// Only the piece of [slot] is marked as selected (HF-03).
+  void thenOnlyThePieceIsSelected(int slot) {
+    expect(find.byKey(FitKeys.selectedPiece), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(FitKeys.piece(slot)),
+        matching: find.byKey(FitKeys.selectedPiece),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// No piece is marked as selected.
+  void thenNoPieceIsSelected() {
+    expect(find.byKey(FitKeys.selectedPiece), findsNothing);
+  }
+
+  /// «Rotar» can be tapped (HF-03).
+  void thenRotateIsEnabled() => expect(_rotateButton.onPressed, isNotNull);
+
+  /// «Rotar» is disabled.
+  void thenRotateIsDisabled() => expect(_rotateButton.onPressed, isNull);
+
+  /// «Rotar» is announced as [label].
+  void thenRotateIsCalled(String label) => expect(_rotateButton.label, label);
+
+  /// The piece turns by spinning (HF-03).
+  void thenThePieceSpins(int slot) {
+    expect(find.byKey(FitKeys.turnSpin(slot)), findsOneWidget);
+    expect(find.byKey(FitKeys.turnFade(slot)), findsNothing);
+  }
+
+  /// The piece turns with a fade and no spin: reduced motion (HF-03).
+  void thenThePieceFadesWithoutSpinning(int slot) {
+    expect(find.byKey(FitKeys.turnFade(slot)), findsOneWidget);
+    expect(find.byKey(FitKeys.turnSpin(slot)), findsNothing);
+  }
+
+  HexaRoundIconButton get _rotateButton =>
+      _tester.widget<HexaRoundIconButton>(find.byKey(FitKeys.rotate));
 
   /// The board covers [count] cells in all.
   void thenTheCoveredCellsAre(int count) {

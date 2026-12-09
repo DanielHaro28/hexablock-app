@@ -12,6 +12,7 @@ import '../../theme/hexa_metrics.dart';
 import '../board/board_drag_context.dart';
 import '../board/topology_layout.dart';
 import '../components/hexa_icon.dart';
+import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_stat_chip.dart';
 import '../game/game_page.dart';
 import 'fit_board_target.dart';
@@ -23,12 +24,12 @@ import 'fit_tray.dart';
 /// The game screen of Hexa Fit: the common [GamePage] with the time, the
 /// moves and what earns each star, the figure and the tray with every piece
 /// of the level (HF-01, RN-HF-20, `fit-inicio`), and dragging a piece to the
-/// figure (HF-02). Hexa Fit has no score (DIS-02).
+/// figure (HF-02), and turning the selected piece with «Rotar» (HF-03). Hexa
+/// Fit has no score (DIS-02).
 ///
 /// It reads the `GameCubit` of Hexa Fit above it: a drag over the figure
-/// asks for a preview, and letting the piece go plays the move. Turning
-/// pieces comes with HF-03, and the timer with HF-06, so the time stays at
-/// zero.
+/// asks for a preview, and letting the piece go plays the move. The timer
+/// comes with HF-06, so the time stays at zero.
 final class FitGameScreen<C extends Coord> extends StatefulWidget {
   /// The screen of a game drawn with [layout].
   const FitGameScreen({required this.layout, required this.sounds, super.key});
@@ -47,6 +48,10 @@ final class _FitGameScreenState<C extends Coord>
     extends State<FitGameScreen<C>> {
   /// Created with the first state, which brings the topology.
   BoardDragContext<C>? _drag;
+
+  /// The piece the player touched last, the one «Rotar» turns (HF-03). It is
+  /// what the player sees, not part of the game.
+  PieceId? _selected;
 
   /// The drawn board, to find where it is on the screen.
   final _boardKey = GlobalKey();
@@ -105,11 +110,47 @@ final class _FitGameScreenState<C extends Coord>
             layout: widget.layout,
             drag: _dragOn(state),
             onDragEnd: cubit.clearPreview,
+            selected: _selected,
+            onSelect: (piece) => setState(() => _selected = piece),
+          ),
+          actionsOf: (context, state) => _Actions(
+            // A piece that is no longer in the tray cannot be turned.
+            onRotate: switch (_selected) {
+              final piece? when state.tray.contains(piece) =>
+                () => cubit.submit(
+                  RotateFitPiece<C>(
+                    piece,
+                    // The only rotation in 2D (D-250); the axis of a 3D board
+                    // is still to be decided (D-251).
+                    state.board.topology.basicRotations.first,
+                  ),
+                ),
+              _ => null,
+            },
           ),
         ),
       ),
     );
   }
+}
+
+/// The bottom bar: «Rotar» turns the selected piece of the tray one basic
+/// step (HF-03, RoundIconButton of 48 dp). Disabled with no piece to turn.
+final class _Actions extends StatelessWidget {
+  const _Actions({required this.onRotate});
+
+  final VoidCallback? onRotate;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: HexaRoundIconButton(
+      key: FitKeys.rotate,
+      icon: HexaIconName.rotate,
+      label: AppLocalizations.of(context).fitRotateAction,
+      size: HexaRoundIconButton.compactSize,
+      onPressed: onRotate,
+    ),
+  );
 }
 
 /// The time and the moves of the game, and under them what earns a star of

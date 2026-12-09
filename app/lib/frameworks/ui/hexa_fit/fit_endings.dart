@@ -51,7 +51,7 @@ List<SheetSection> _sections<C extends Coord>(SheetData<FitState<C>> data) {
     SheetStats([
       SheetStat(
         label: texts.fitTimeLabel,
-        value: fitTimeText(time),
+        value: fitResultTimeText(time),
         valueKey: FitKeys.victoryTime,
       ),
       SheetStat(
@@ -68,7 +68,7 @@ List<SheetSection> _sections<C extends Coord>(SheetData<FitState<C>> data) {
       SheetNote(
         texts.fitBestAttempt(
           stars,
-          fitTimeText(Duration(milliseconds: timeMs)),
+          fitResultTimeText(Duration(milliseconds: timeMs)),
           moves,
         ),
         key: FitKeys.victoryBest,

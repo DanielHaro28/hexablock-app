@@ -7,6 +7,18 @@ import 'package:flutter/widgets.dart';
 String fitTimeText(Duration time) =>
     '${time.inMinutes}:${'${time.inSeconds % 60}'.padLeft(2, '0')}';
 
+/// [time] of a finished game, rounded up to the next second (D-255).
+///
+/// The stars compare milliseconds (RN-HF-62), so 40.5 s misses a limit of
+/// 0:40: cut to `0:40` it would look as if it was within it.
+String fitResultTimeText(Duration time) => fitTimeText(
+  Duration(
+    seconds:
+        (time.inMicroseconds + Duration.microsecondsPerSecond - 1) ~/
+        Duration.microsecondsPerSecond,
+  ),
+);
+
 /// The active time of the game on screen, redrawn each time its seconds
 /// change.
 ///

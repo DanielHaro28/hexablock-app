@@ -685,6 +685,25 @@ void main() {
     });
   });
 
+  group('RN-HF-64', () {
+    testWidgets('should_round_the_time_up_when_it_passes_the_limit_by_less_'
+        'than_a_second', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(milliseconds: 40500),
+      );
+
+      // Assert: 0:40 would look as if it was within the limit
+      fit
+        ..thenTheStarsAre([true, true, false])
+        ..thenTheVictoryFiguresAre('0:41', '3')
+        ..thenTheBestAttemptIs('Tu mejor intento: 2★ · 0:41 · 3 mov.');
+    });
+  });
+
   group('RN-HF-70', () {
     testWidgets('should_save_the_attempt_when_the_level_is_won', (
       tester,

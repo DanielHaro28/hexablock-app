@@ -2352,6 +2352,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA vio que el dominio y el codec de HF-02 ya estaban en `main` por D-240 y que el PR de dominio quedaría casi vacío; propuso un solo PR (recomendado) o dos PR adelantando `ITimed` e `IUndoable`, que son de HF-06 y HF-05. dicpc eligió un solo PR. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | El destino del arrastre del tamaño de la figura no recibía el dedo: la pieza va debajo del dedo y con celdas grandes el dedo queda fuera de la figura mientras la pieza está encima. Se vio porque las pruebas de vista previa fallaron y se midió dónde caía el dedo; el destino pasó a cubrir la pantalla. Lo mismo puede pasar en Hexa Lines con celdas grandes, y no se tocó aquí. Un reemplazo de texto de la IA no se aplicó por el formato del archivo y el fallo apareció solo al medir el destino |
 
+### IA-234 · Rotar una pieza de la bandeja de Hexa Fit (#40, HF-03) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story HF-03` con contexto extra (paráfrasis): la historia dice que tocar una pieza la rota, pero el sistema de diseño dice doble toque o el botón «Rotar» de 48 dp, así que proponer opciones con una recomendación y esperar; en el dominio, rotar es un giro básico solo sobre una pieza de la bandeja, una rotación que deja la pieza igual es inválida y no entra al historial, rotar no suma movimientos pero sí entra al historial de deshacer; pruebas del paso 3 de E-HF-1 y de E-HEX-1; la animación respeta «Movimiento» y «Reducir movimiento». Después: «La última pieza tocada, puede haber un estado de selección visible» y «barra inferior», «Vamos con la Opción C como primera versión y después, si hay tiempo, agregamos el doble toque» y «Sí, adelante» |
+| Resultado | Issue #40 en un solo PR. Dominio: `RotateFitPiece`, `FitPieceRotated` y su regla en `HexaFitRules`, con seis pruebas (`hexa_fit_rotate_test`). Pantalla: pieza seleccionada con borde, botón «Rotar» en la barra inferior (es y en), `FitTurn` con giro de 200 ms o fundido de 180 ms con «Reducir movimiento», y diez pruebas nuevas con el `HexaFitScreenDriver` ampliado. Documentos: una decisión nueva, un pendiente nuevo, el criterio de la historia corregido y la trazabilidad de RF-32 |
+| Modificaciones del equipo | La IA propuso tres opciones (doble toque y botón; un toque; solo botón) y recomendó doble toque y botón. dicpc eligió solo el botón como primera versión y dejó el doble toque para después, y precisó que la selección es la última pieza tocada con un estado visible y que el botón va en la barra inferior. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Lecciones | La IA escribió en la decisión un detalle que el equipo no había elegido (qué rotación usa el botón); la revisión de arquitectura lo detectó y quedó como pendiente. Un reemplazo de varias líneas no se aplicó y solo se vio al contar las líneas cambiadas. El diseño no da una duración para rotar: se usó la de deslizar, y conviene confirmarla. La animación gira 60° fijos, correcto solo en hexágonos |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2526,6 +2537,9 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA daba por anotadas las subtareas en el Issue #38, y no estaban (IA-230) | Al leer el Issue después de abrir los PR | Se agregaron en un comentario con el enlace de cada PR |
 | El plan de HF-02 pedía un PR de dominio, pero el estado, colocar, las reglas y la fábrica ya estaban en `main` por HF-01 (IA-233) | La IA leyó el código y D-240 antes de proponer el plan | Se propuso un solo PR de pantalla y dicpc lo aceptó |
 | El destino del arrastre del tamaño de la figura no veía el dedo, y la vista previa nunca aparecía (IA-233) | Las pruebas de vista previa fallaron y una medición mostró el dedo fuera de la figura | `FitBoardTarget` cubre la pantalla y la figura solo calcula el ancla (D-249) |
+| La IA decidió sola, al escribir la decisión de HF-03, que el botón «Rotar» usa la primera rotación básica de la topología y que el eje en 3D queda para después; el equipo no había elegido eso (IA-234) | `architecture-reviewer` lo marcó como bloqueante: una regla de juego elegida en el widget | Se citó la decisión en el código y se abrió un pendiente con opciones y recomendación para el eje en 3D y el ángulo de la animación; el equipo debe confirmarlo |
+| Un reemplazo de varias líneas con `perl` no se aplicó a `fit_tray.dart` y solo cambió el `import`, sin avisar (IA-234) | `git diff --stat` mostraba una sola línea cambiada en el archivo | Los cambios se rehicieron con ediciones exactas y las pruebas de pantalla pasaron |
+| El CI obligó a quitar E-HF-1 de los ejemplos pendientes al existir una prueba con su ID, aunque solo cubre el paso 3 (IA-234) | `check_examples_covered.dart` falló | Se quitó del archivo y se dejó escrito en la trazabilidad que los pasos 2 y 5 se prueban con HF-05 y HF-06 |
 
 ### 4.3 Reflexión del equipo
 

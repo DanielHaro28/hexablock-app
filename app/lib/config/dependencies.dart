@@ -262,14 +262,20 @@ Future<void> registerDependencies(
         () => unawaited(sync.pullAfterSignIn()),
       ),
     )
-    // The account screen of NAV-06 resolves it by its type (API-07). It
+    // «Cerrar sesión» in the settings resolves it by its type (API-07). It
     // sends nothing, so it has no retry policy.
     ..registerSingleton<ICommandService<(), Profile>>(
       chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
     )
-    // The account screen sets it and the settings show it (API-02, D-237).
+    // `main` loads it from the device (D-238), the account screen sets it,
+    // «Cerrar sesión» clears it and the settings show it (API-02, API-07).
     ..registerSingleton(
-      SignedInAccount(),
+      SignedInAccount(
+        chain.wrap(
+          GetSignedInAccountUseCase(sessionStore, profiles, appClock),
+          name: 'GetSignedInAccount',
+        ),
+      ),
       dispose: (account) => account.dispose(),
     )
     ..registerSingleton<IConnectivity>(network)

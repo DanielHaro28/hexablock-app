@@ -45,6 +45,16 @@ final class LevelsTestApi {
   LevelsTestApi givenTheActiveProfileCompleted(Set<String> ids) =>
       _givenCompleted(ProfileId.guest, ids);
 
+  /// The active profile completed each level of [stars] with that many
+  /// stars as its best attempt (RN-HF-71).
+  LevelsTestApi givenTheActiveProfileWonStars(Map<String, int> stars) {
+    _saved[(ProfileId.guest, _game)] = ProgressMother.levels({
+      for (final MapEntry(:key, :value) in stars.entries)
+        key: ProgressMother.attempt(stars: value),
+    });
+    return this;
+  }
+
   /// Another profile of the device completed the levels [ids].
   LevelsTestApi givenAnotherProfileCompleted(Set<String> ids) =>
       _givenCompleted(_otherProfile, ids);
@@ -90,6 +100,12 @@ final class LevelsTestApi {
   /// The active profile has not completed the level [id] (RN-HS-72).
   void thenTheLevelIsNotCompleted(String id) {
     expect(_summaryOf(id).status, isNot(LevelStatus.completed));
+  }
+
+  /// The level [id] shows [stars] stars, or none at all if it is `null`
+  /// (RN-HF-72).
+  void thenTheStarsOf(String id, int? stars) {
+    expect(_summaryOf(id).stars, stars);
   }
 
   List<LevelSummary> get _list =>

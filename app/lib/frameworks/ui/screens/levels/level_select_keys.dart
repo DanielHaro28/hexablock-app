@@ -23,6 +23,9 @@ abstract final class LevelSelectKeys {
   /// The bubble of the level [id].
   static ValueKey<String> level(String id) => ValueKey<String>('level-$id');
 
+  /// The stars under the level [id].
+  static ValueKey<String> stars(String id) => ValueKey<String>('stars-$id');
+
   /// The notice that says what opens a locked level.
   static const lockedNotice = ValueKey<String>('levels-locked-notice');
 

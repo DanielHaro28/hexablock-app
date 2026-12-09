@@ -20,6 +20,7 @@ class HexaStarRow extends StatelessWidget {
     required this.label,
     this.labels = const [],
     this.size = victorySize,
+    this.gap = HexaSpacing.s16,
     super.key,
   }) : assert(
          labels.length == 0 || labels.length == earned.length,
@@ -28,6 +29,9 @@ class HexaStarRow extends StatelessWidget {
 
   /// The size of a star on the victory sheet.
   static const double victorySize = 32;
+
+  /// The size of a star under a level of the level selection.
+  static const double levelSize = 16;
 
   /// Whether each star was earned, first to last.
   final List<bool> earned;
@@ -41,6 +45,9 @@ class HexaStarRow extends StatelessWidget {
 
   /// The width and height of each star.
   final double size;
+
+  /// The space between one star and the next.
+  final double gap;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +63,7 @@ class HexaStarRow extends StatelessWidget {
           for (final (index, isEarned) in earned.indexed)
             Flexible(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: HexaSpacing.s8),
+                padding: EdgeInsets.symmetric(horizontal: gap / 2),
                 child: Column(
                   children: [
                     HexaIcon(

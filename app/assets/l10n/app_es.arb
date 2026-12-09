@@ -348,6 +348,27 @@
       }
     }
   },
+  "levelCompletedWithStars": "Nivel {level}, completado, {stars} de 3 estrellas",
+  "@levelCompletedWithStars": {
+    "description": "Spoken name of a completed level of a game with stars (RN-HF-72).",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      },
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "levelStarsLabel": "{stars} de 3 estrellas",
+  "@levelStarsLabel": {
+    "description": "Spoken summary of the stars under a level.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
   "levelsAbiLabel": "Abi, la abejita, celebrando",
   "@levelsAbiLabel": {
     "description": "What a screen reader says for the mascot when every level is completed."

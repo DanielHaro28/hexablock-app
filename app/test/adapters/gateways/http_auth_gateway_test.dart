@@ -123,6 +123,40 @@ void main() {
     });
   });
 
+  group('SEC-MOB-01', () {
+    test(
+      'should_send_no_token_when_an_expired_account_signs_in_again',
+      () async {
+        // Arrange: the session of the account is still on the device (D-237)
+        final api = AuthGatewayTestApi()
+            .givenTheDeviceKeeps(SessionMother.of())
+            .givenTheApiSignsTheAccountIn();
+
+        // Act
+        await api.whenThePlayerSignsIn();
+
+        // Assert
+        api.thenTheRequestCarriedNoToken();
+      },
+    );
+
+    test(
+      'should_send_no_token_when_a_player_with_a_session_registers',
+      () async {
+        // Arrange
+        final api = AuthGatewayTestApi()
+            .givenTheDeviceKeeps(SessionMother.of())
+            .givenTheApiCreatesTheAccount();
+
+        // Act
+        await api.whenThePlayerRegisters();
+
+        // Assert
+        api.thenTheRequestCarriedNoToken();
+      },
+    );
+  });
+
   group('D-210', () {
     test('should_fail_with_an_error_of_the_whole_form_when_the_credentials_are_wrong', () async {
       // Arrange

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/gateways/http_leaderboard_gateway.dart';
 import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 
@@ -20,11 +21,18 @@ final class LeaderboardGatewayTestApi {
   static const _baseUrl = 'https://hexablock-api.example';
 
   final _server = FakeServer();
+  final _sessions = InMemorySessionStore();
 
   LeaderboardQuery? _query;
   LeaderboardPage? _page;
   Object? _error;
   bool _errorExpected = false;
+
+  /// The device keeps [session], as when the player is signed in.
+  LeaderboardGatewayTestApi givenThePlayerIsSignedIn(Session session) {
+    _sessions.session = session;
+    return this;
+  }
 
   /// The server answers 200 with [page], which may not be a page of the
   /// contract.
@@ -41,7 +49,11 @@ final class LeaderboardGatewayTestApi {
     String? levelId,
     int offset = 0,
   }) async {
-    final client = DioApiClient(_baseUrl, adapter: _server);
+    final client = DioApiClient(
+      _baseUrl,
+      adapter: _server,
+      sessions: _sessions,
+    );
     addTearDown(client.close);
     addTearDown(_noErrorWasMissed);
     final query = LeaderboardQuery(
@@ -55,6 +67,15 @@ final class LeaderboardGatewayTestApi {
     } on AppException catch (error) {
       _error = error;
     }
+  }
+
+  /// The request carried the token of [session], so the answer can bring
+  /// the position of the player (RN-COM-106).
+  void thenTheRequestCarriedTheTokenOf(Session session) {
+    expect(
+      _server.lastRequest?.headers[DioApiClient.authorization],
+      'Bearer ${session.accessToken}',
+    );
   }
 
   /// The only request went to [pathAndQuery] of the API.

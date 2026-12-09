@@ -25,6 +25,7 @@ final class HttpProgressGateway implements IProgressGateway {
     final body = await _api.putJson(
       '/v1/me/progress/${Uri.encodeComponent(update.gameId)}',
       _mapper.updateOf(update),
+      authenticated: true,
     );
     return _mapper.readAnswer(body, update) ??
         (throw const NetworkException(timeout: true));
@@ -32,6 +33,8 @@ final class HttpProgressGateway implements IProgressGateway {
 
   @override
   Future<List<GameProgress>> pullAll() async =>
-      _mapper.readAll(await _api.getJson('/v1/me/progress')) ??
+      _mapper.readAll(
+        await _api.getJson('/v1/me/progress', authenticated: true),
+      ) ??
       (throw const NetworkException(timeout: true));
 }

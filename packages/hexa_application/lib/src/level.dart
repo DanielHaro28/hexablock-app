@@ -131,6 +131,10 @@ final class LevelSummary {
   /// `null` if this one is not locked.
   final LevelDefinition? unlockedBy;
 
+  /// The most stars a level gives: for finishing, for the moves and for the
+  /// time (RN-HF-60 to 62).
+  static const maxStars = 3;
+
   /// The stars of the best attempt (RN-HF-71, 72), or `null` if the level
   /// is not completed or its variant gives no stars.
   final int? stars;

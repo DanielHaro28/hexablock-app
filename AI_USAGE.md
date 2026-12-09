@@ -2286,6 +2286,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 revisó las pruebas de IA-222 e IA-223 y las 3 nuevas de este PR, que escribió la IA (D-59) |
 | Lecciones | La Testing API del decorador nuevo de #272 construía `SignedInAccount` sin argumentos y dejó de compilar con el de #273, que necesita quién lea la cuenta; se le pasó un *stub* que responde «nadie». En IA-223 se corrigió «Rebase» por «Merge», que es lo que se subió |
 
+### IA-228 · Las partidas guardadas son del perfil activo (#281) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code (extensión de VS Code) con Claude Opus 5.5 (`claude-opus-5-5`) |
+| Prompt | «sigue con 281» (cuarto de los siete Issues del 09-12, un PR por Issue) |
+| Resultado | `GameOwner` (capa 2): `StartGame` lee el perfil activo de `IProfileRepository` al empezar cada partida, y `ApplyMove`, `Undo`, `Pause`, `ContinuePlaying` y `LeaveGame` guardan con su clave sin volver a leerlo. `HasSavedGame` recibe el `GameKey` y lee el perfil en cada llamada. `GameWiring` crea un `GameOwner` por pantalla de juego, y ni `HomeCubit` ni los módulos de Lines, Merge y Sort arman ya `SavedGameKey(ProfileId.guest, …)` (D-243). **Pruebas:** group D-243 en las pruebas de `HasSavedGame`, `StartGame`, `ApplyMove` y `LeaveGame`: en los dos sentidos, el invitado no ve ni borra la partida de la cuenta, ni la cuenta la del invitado, y la partida queda con el perfil que la empezó. Además, Inicio no ofrece a una cuenta la partida del invitado. **Documentos:** D-243, ARQ-03 y la trazabilidad de RF-64 |
+| Modificaciones del equipo | @DanielHaro28 eligió la opción A de D-243 y, después de la revisión, leer el perfil al empezar la partida en lugar de en cada llamada. ⚠️ completar: revisión de las pruebas nuevas, que escribió la IA (D-59) |
+| Lecciones | La primera versión leía `active()` en cada caso de uso, como decía el Issue. Los dos revisores notaron que eso agregaba una consulta a la base en cada jugada y un `await` entre la jugada y el guardado: el orden guardar → borrar de D-110 pasaba a depender de que la base respondiera en orden. Se cambió a `GameOwner`, y los casos de uso de la partida volvieron a su forma síncrona. Los *drivers* de pantalla que empiezan con un `StubStartGame` resuelven el dueño antes de abrir la pantalla |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

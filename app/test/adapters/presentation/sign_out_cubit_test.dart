@@ -89,5 +89,16 @@ void main() {
         await signOut.thenTheAccountIsStillSignedIn();
       },
     );
+
+    test('should_sign_out_once_when_the_player_taps_twice', () async {
+      // Arrange
+      final signOut = SignOutCubitTestApi().givenTheAccountIsSignedIn();
+
+      // Act
+      await signOut.whenThePlayerTapsSignOutTwice();
+
+      // Assert
+      signOut.thenTheSignOutRan(1);
+    });
   });
 }

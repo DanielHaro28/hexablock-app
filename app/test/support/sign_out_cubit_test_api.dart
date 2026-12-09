@@ -19,6 +19,7 @@ final class SignOutCubitTestApi {
   final _profiles = FakeProfileRepository();
 
   SignOutCubit? _cubit;
+  int _logouts = 0;
 
   /// The account of the tests is signed in: its profile is the active one
   /// and its session is kept.
@@ -36,6 +37,13 @@ final class SignOutCubitTestApi {
 
   /// The settings open and the player taps «Cerrar sesión».
   Future<void> whenThePlayerSignsOut() => _open().signOut();
+
+  /// The settings open and the player taps «Cerrar sesión» twice, the
+  /// second time before the first one ended.
+  Future<void> whenThePlayerTapsSignOutTwice() async {
+    final cubit = _open();
+    await Future.wait([cubit.signOut(), cubit.signOut()]);
+  }
 
   /// The settings open and nothing is tapped.
   void whenTheSettingsOpen() => _open();
@@ -60,6 +68,9 @@ final class SignOutCubitTestApi {
   /// The settings show [failure] under «Cerrar sesión», or none.
   void thenTheFailureIs(AppFailure? failure) => expect(_state.failure, failure);
 
+  /// The sign-out ran [times] times.
+  void thenTheSignOutRan(int times) => expect(_logouts, times);
+
   /// The settings are signing out, or not.
   void thenItIsSigningOut({required bool signingOut}) =>
       expect(_state.signingOut, signingOut);
@@ -68,13 +79,30 @@ final class SignOutCubitTestApi {
 
   SignOutCubit _open() {
     final cubit = SignOutCubit(
-      logout: ExceptionAspect(
-        LogoutUseCase(_sessions, _profiles),
-        FakeLogger(),
-        name: 'logout-test',
+      logout: _CountedLogout(
+        ExceptionAspect(
+          LogoutUseCase(_sessions, _profiles),
+          FakeLogger(),
+          name: 'logout-test',
+        ),
+        () => _logouts++,
       ),
     );
     addTearDown(cubit.close);
     return _cubit = cubit;
+  }
+}
+
+/// [_logout], counting each time it runs.
+final class _CountedLogout implements ICommandService<(), Profile> {
+  _CountedLogout(this._logout, this._count);
+
+  final ICommandService<(), Profile> _logout;
+  final void Function() _count;
+
+  @override
+  Future<Either<AppFailure, Profile>> execute(() command) {
+    _count();
+    return _logout.execute(command);
   }
 }

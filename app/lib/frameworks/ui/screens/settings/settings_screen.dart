@@ -389,7 +389,12 @@ class _Account extends StatelessWidget {
               child: _SignedInAs(text: text, name: name),
             ),
             const SizedBox(width: HexaSpacing.s8),
-            _SignOutLink(onTap: context.read<SignOutCubit>().signOut),
+            // Disabled while it signs out, so the player sees the tap.
+            _SignOutLink(
+              onTap: state.signingOut
+                  ? null
+                  : context.read<SignOutCubit>().signOut,
+            ),
           ],
         ),
         if (state.failure case final failure?)
@@ -414,7 +419,8 @@ class _Account extends StatelessWidget {
 class _SignOutLink extends StatelessWidget {
   const _SignOutLink({required this.onTap});
 
-  final VoidCallback onTap;
+  /// What a tap does; `null` disables it.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => HexaTappable(

@@ -15,9 +15,11 @@ import '../components/hexa_icon.dart';
 import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_stat_chip.dart';
 import '../game/game_page.dart';
+import 'fit_animation_painter.dart';
 import 'fit_board_target.dart';
 import 'fit_cell_painter.dart';
 import 'fit_keys.dart';
+import 'fit_move_timeline.dart';
 import 'fit_placed_pieces.dart';
 import 'fit_preview.dart';
 import 'fit_tray.dart';
@@ -101,6 +103,20 @@ final class _FitGameScreenState<C extends Coord>
           cellPainter: FitCellPainter([
             for (final piece in level?.pieces ?? <FitPiece<C>>[]) piece.color,
           ]),
+          timelineOf: FitMoveTimeline.of,
+          overlayPainterOf: (geometry, timeline, progress) => switch (timeline) {
+            final FitMoveTimeline<C> fitTimeline => FitAnimationPainter<C>(
+              geometry: geometry,
+              timeline: fitTimeline,
+              progress: progress,
+              pieceColors: [
+                for (final piece in level?.pieces ?? <FitPiece<C>>[])
+                  piece.color,
+              ],
+              themeColors: HexaColors.of(context),
+            ),
+            _ => null,
+          },
           previewOf: fitPreviewOf,
           boardDecoratorOf: (context, state, geometry, board) {
             // The target is the whole screen: the board only says where

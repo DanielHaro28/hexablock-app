@@ -11,8 +11,10 @@ import '../board/topology_layout.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import 'lines_animation_painter.dart';
 import 'lines_board_target.dart';
 import 'lines_cell_painter.dart';
+import 'lines_move_timeline.dart';
 import 'lines_preview.dart';
 import 'lines_tray.dart';
 
@@ -58,13 +60,24 @@ final class _LinesGameScreenState<C extends Coord>
   Widget build(BuildContext context) {
     final cubit = context
         .read<GameCubit<C, PieceColor, PlacePiece<C>, LinesState<C>>>();
+    final colors = HexaColors.of(context);
     return GamePage<C, PieceColor, PlacePiece<C>, LinesState<C>>(
       titleOf: (texts) => texts.gameTitleHexaLines,
-      accent: HexaColors.of(context).gameLines,
+      accent: colors.gameLines,
       layout: widget.layout,
       sounds: widget.sounds,
       cellPainter: const LinesCellPainter(),
       showsRecord: true,
+      timelineOf: LinesMoveTimeline.of,
+      overlayPainterOf: (geometry, timeline, progress) => switch (timeline) {
+        final LinesMoveTimeline<C> linesTimeline => LinesAnimationPainter<C>(
+          geometry: geometry,
+          timeline: linesTimeline,
+          progress: progress,
+          colors: colors,
+        ),
+        _ => null,
+      },
       endings: GameEndings(
         defeatSectionsOf: (data) {
           final SheetData(:texts, :state, :record, :newRecord) = data;

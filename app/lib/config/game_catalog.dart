@@ -1,6 +1,7 @@
 import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
 import '../frameworks/ui/screens/home/home_game.dart';
+import 'hexa_fit_module.dart';
 import 'hexa_lines_module.dart';
 import 'hexa_sort_module.dart';
 
@@ -11,8 +12,7 @@ import 'hexa_sort_module.dart';
 /// here and its module in `registerDependencies` (EXTENSIBILITY.md). A game
 /// whose module is not registered yet opens a temporary screen (`pageFor`).
 /// Until then its `gameId` is written here; when its module arrives, the
-/// entry uses the module's `id`, as Hexa Lines does. The chip of the level
-/// selection of Hexa Fit, its stars, arrives with HF-01.
+/// entry uses the module's `id`, as Hexa Lines does.
 final List<HomeGame> gameCatalog = List.unmodifiable([
   HomeGame(
     gameId: HexaLinesModule.id,
@@ -23,12 +23,13 @@ final List<HomeGame> gameCatalog = List.unmodifiable([
     colorOf: (colors) => colors.gameLines,
   ),
   HomeGame(
-    gameId: 'hexa-fit',
+    gameId: HexaFitModule.id,
     byLevels: true,
     artwork: 'assets/games/hexa-fit.svg',
     titleOf: (texts) => texts.gameTitleHexaFit,
     descriptionOf: (texts) => texts.gameDescriptionHexaFit,
     colorOf: (colors) => colors.gameFit,
+    levelChipOf: _fitStars,
   ),
   HomeGame(
     gameId: HexaSortModule.id,
@@ -48,6 +49,14 @@ final List<HomeGame> gameCatalog = List.unmodifiable([
     colorOf: (colors) => colors.gameMerge,
   ),
 ]);
+
+/// The stars won out of the ones the levels give, three each (RN-HF-72,
+/// `niveles-fit`).
+String _fitStars(AppLocalizations texts, LevelsShown shown) =>
+    texts.levelsStars(
+      shown.levels.fold(0, (sum, level) => sum + (level.stars ?? 0)),
+      shown.levels.length * 3,
+    );
 
 /// The goals of the chosen level (D-196), which its section of the contract
 /// gives (RN-HS-12).

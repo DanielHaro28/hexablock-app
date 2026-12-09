@@ -14,6 +14,9 @@ abstract final class AppSizes {
   /// design).
   static const double trayStack = 96;
 
+  /// A slot of the tray of Hexa Fit (component PieceTray).
+  static const fitSlot = Size(104, 96);
+
   /// The height written on a Hexa Sort stack, as a share of the cell's
   /// height.
   static const double stackHeightShare = 0.4;

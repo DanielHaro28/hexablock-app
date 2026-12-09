@@ -92,7 +92,9 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// not ask which variant it is.
 ///
 /// A variant may add a line under the markers ([statusOf]), such as the
-/// goals of a level.
+/// goals of a level, and title each game on its own ([levelTitleOf]), such
+/// as with the number of its level. A variant without a score
+/// ([showsScore]) has no score marker (DIS-02).
 ///
 /// If the game did not start because the chosen level is no longer there,
 /// it says so and offers to go back to the level selection, which opened it
@@ -132,6 +134,8 @@ final class GamePage<
     this.onCellTap,
     this.framesOf,
     this.showsRecord = false,
+    this.showsScore = true,
+    this.levelTitleOf,
     this.movesOf,
     this.endings,
     super.key,
@@ -139,6 +143,12 @@ final class GamePage<
 
   /// The game's name, in the player's language.
   final String Function(AppLocalizations texts) titleOf;
+
+  /// The title of a game that started, or `null` to keep [titleOf].
+  final String Function(AppLocalizations texts, TState state)? levelTitleOf;
+
+  /// Whether the variant has a score, shown as a marker.
+  final bool showsScore;
 
   /// The game's color: the dot of the title (REVISION-DISENO).
   final Color accent;
@@ -332,7 +342,9 @@ final class GamePage<
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _TopBar(
-                          title: titleOf(texts),
+                          title:
+                              levelTitleOf?.call(texts, state) ??
+                              titleOf(texts),
                           accent: accent,
                           // Only a game in progress can be paused; once
                           // paused, the button stays, behind the sheet.
@@ -342,12 +354,14 @@ final class GamePage<
                                     .pause
                               : null,
                         ),
-                        const SizedBox(height: HexaSpacing.s16),
-                        _Markers(
-                          moves: movesOf?.call(state),
-                          score: state.score,
-                          record: showsRecord ? record ?? 0 : null,
-                        ),
+                        if (showsScore || showsRecord || movesOf != null) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          _Markers(
+                            moves: movesOf?.call(state),
+                            score: showsScore ? state.score : null,
+                            record: showsRecord ? record ?? 0 : null,
+                          ),
+                        ],
                         if (statusOf case final statusOf?) ...[
                           const SizedBox(height: HexaSpacing.s12),
                           statusOf(context, state),
@@ -576,8 +590,8 @@ final class _TopBar extends StatelessWidget {
   }
 }
 
-/// The score, with the [moves] before it and the [record] after it when
-/// they are not `null`, side by side.
+/// The [moves], the [score] and the [record], side by side; each only if it
+/// is not `null`.
 final class _Markers extends StatelessWidget {
   const _Markers({
     required this.moves,
@@ -586,7 +600,7 @@ final class _Markers extends StatelessWidget {
   });
 
   final int? moves;
-  final int score;
+  final int? score;
   final int? record;
 
   @override
@@ -599,11 +613,12 @@ final class _Markers extends StatelessWidget {
           value: moves,
           valueKey: GamePageKeys.moves,
         ),
-      _Marker(
-        label: texts.scoreLabel,
-        value: score,
-        valueKey: GamePageKeys.score,
-      ),
+      if (score case final score?)
+        _Marker(
+          label: texts.scoreLabel,
+          value: score,
+          valueKey: GamePageKeys.score,
+        ),
       if (record case final record?)
         _Marker(
           label: texts.recordLabel,

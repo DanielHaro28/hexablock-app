@@ -12,7 +12,6 @@ import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
-import 'package:hexa_variants/hexa_variants.dart' show fitBestAttempt;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adapters/gateways/api_client.dart';
@@ -52,6 +51,7 @@ import 'api_config.dart';
 import 'app_pages.dart';
 import 'game_launcher.dart';
 import 'game_wiring.dart';
+import 'hexa_fit_module.dart';
 import 'hexa_lines_module.dart';
 import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
@@ -182,6 +182,7 @@ Future<void> registerDependencies(
   final bestAttempts = ProgressModelRegistry();
   for (final module in [
     HexaLinesModule(linesConfig, wiring),
+    HexaFitModule(appLevels, wiring, topologies),
     HexaSortModule(sortConfig, appLevels, wiring, topologies),
     HexaMergeModule(mergeConfig, wiring),
   ]) {
@@ -191,10 +192,6 @@ Future<void> registerDependencies(
       bestAttempts.add(levelModule.gameId, levelModule.bestAttempt);
     }
   }
-  // Hexa Fit has its rule before its module and its validator: HF-01
-  // makes `HexaFitModule` a `LevelVariantModule` and drops this line
-  // (D-232).
-  bestAttempts.add(_hexaFitId, _fitBestAttempt);
   final IConnectivity network =
       connectivity ?? ConnectivityAdapter(Connectivity());
   final IProgressGateway progressGateway = HttpProgressGateway(api);
@@ -337,24 +334,6 @@ Future<void> registerDependencies(
     ..registerSingleton<SeedSource>(seeds)
     ..registerSingleton(AppNavigator((route) => pageFor(getIt, route)));
 }
-
-/// The `gameId` of Hexa Fit, whose rule of the best attempt comes before
-/// its module (D-213); HF-01 moves both to `HexaFitModule`, a
-/// `LevelVariantModule` (D-232).
-const _hexaFitId = 'hexa-fit';
-
-/// The time of an attempt of Hexa Fit without one: longer than any game.
-const _noTime = 1 << 52;
-
-/// The best attempt of a level of Hexa Fit (RN-HF-71) over the attempts the
-/// app keeps. Every attempt of Hexa Fit has its stars and its time
-/// (RN-HF-62); the fields are optional only for variants without them, and
-/// one that lacks them compares as the worst, never as the best.
-final _fitBestAttempt = fitBestAttempt<LevelAttempt>(
-  stars: (attempt) => attempt.stars ?? 0,
-  timeMs: (attempt) => attempt.timeMs ?? _noTime,
-  moves: (attempt) => attempt.moves,
-);
 
 /// Every effect the app can play, to load them at startup: the click of the
 /// interface, the end of a game and what each registered variant declares

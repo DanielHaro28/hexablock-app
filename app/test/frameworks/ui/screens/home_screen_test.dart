@@ -66,19 +66,18 @@ void main() {
       home.thenANewHexaMergeGameIsShown();
     });
 
-    testWidgets(
-      'should_open_a_temporary_level_selection_when_hexa_fit_is_tapped',
-      (tester) async {
-        // Arrange
-        final home = HomeScreenDriver(tester);
+    testWidgets('should_open_the_level_selection_when_hexa_fit_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
 
-        // Act
-        await home.whenThePlayerTapsHexaFit();
+      // Act
+      await home.whenThePlayerTapsHexaFit();
 
-        // Assert
-        home.thenATemporaryScreenIsTitled('Hexa Fit');
-      },
-    );
+      // Assert
+      home.thenTheLevelSelectionIsTitled('Hexa Fit');
+    });
 
     testWidgets('should_open_the_level_selection_when_hexa_sort_is_tapped', (
       tester,
@@ -120,7 +119,7 @@ void main() {
       home.thenTheHomeIsShown();
     });
 
-    testWidgets('should_come_back_home_when_back_is_tapped_on_a_placeholder', (
+    testWidgets('should_come_back_home_when_back_is_tapped_on_the_levels', (
       tester,
     ) async {
       // Arrange
@@ -131,8 +130,8 @@ void main() {
 
       // Assert
       home
-        ..thenNoTemporaryScreenIsShown()
-        ..thenTheHomeIsShown();
+        ..thenTheHomeIsShown()
+        ..thenNoOtherScreenIsShown();
     });
 
     testWidgets('should_open_one_game_when_a_card_is_tapped_twice_in_a_row', (

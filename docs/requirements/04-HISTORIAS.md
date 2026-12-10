@@ -81,7 +81,7 @@ Como jugador, quiero pausar la partida, para retomarla después sin perder el es
 
 ### NAV-05 · Consultar cómo se juega
 Como jugador nuevo, quiero ver las reglas de cada variante, para entender el objetivo antes de jugar.
-- Dado que estoy en la tarjeta de una variante o en pausa, cuando toco "Cómo jugar", entonces veo un resumen de reglas, victoria y derrota en mi idioma.
+- Dado que estoy en una partida o en pausa, cuando toco "Cómo jugar" («?»), entonces veo un resumen de reglas, victoria y derrota en mi idioma. Al cerrarlo vuelvo a donde estaba (D-257).
 
 **Should** · RF-08 _(subida de Could por D-66: el diseño ya la incluye en todas las partidas)_
 

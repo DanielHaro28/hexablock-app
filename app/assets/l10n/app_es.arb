@@ -587,7 +587,7 @@
   },
   "restartFailed": "No pudimos empezar de nuevo. Sigues en esta partida.",
   "@restartFailed": {
-    "description": "Notice of the pause sheet when the new game or the level again could not start: the player is still in this game (D-257)."
+    "description": "Notice of the pause sheet when the new game or the level again could not start: the player is still in this game (D-259)."
   },
   "leaveGameTitle": "¿Salir de la partida?",
   "@leaveGameTitle": {

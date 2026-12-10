@@ -436,7 +436,7 @@ void main() {
     });
   });
 
-  group('D-257', () {
+  group('D-259', () {
     testWidgets('should_say_so_and_stay_when_the_game_cannot_restart', (
       tester,
     ) async {

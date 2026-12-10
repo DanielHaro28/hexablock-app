@@ -49,7 +49,7 @@ final class PauseOverlay extends StatefulWidget {
   final VoidCallback onResume;
 
   /// Starts the game, or its level, again; `false` if it could not, and the
-  /// game is still on screen (D-257).
+  /// game is still on screen (D-259).
   final Future<bool> Function() onRestart;
 
   /// Ends the game and goes to the menu; `false` if the game is still on

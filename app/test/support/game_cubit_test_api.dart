@@ -743,7 +743,7 @@ final class GameCubitTestApi {
     expect(_ready.recordKnown, isTrue);
   }
 
-  /// The restart answered that the new game could not start (D-257).
+  /// The restart answered that the new game could not start (D-259).
   void thenTheRestartFailed() {
     expect(_restarted, isFalse);
   }

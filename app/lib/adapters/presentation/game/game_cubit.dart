@@ -319,7 +319,7 @@ final class GameCubit<
   /// in a game played by levels. This game ends as in [newGame].
   ///
   /// Returns `false` if the new game could not start: the player stays in
-  /// this one, and the pause says so (D-257).
+  /// this one, and the pause says so (D-259).
   Future<bool> restart() async {
     final session = _session;
     if (session == null) return true;

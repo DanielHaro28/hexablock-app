@@ -1182,7 +1182,7 @@ void main() {
     });
   });
 
-  group('D-257', () {
+  group('D-259', () {
     test(
       'should_say_it_did_not_restart_when_the_new_game_cannot_start',
       () async {

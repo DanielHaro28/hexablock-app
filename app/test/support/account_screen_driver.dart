@@ -131,10 +131,12 @@ final class AccountScreenDriver {
 
   /// The guest has progress on the device (RN-COM-88).
   AccountScreenDriver givenTheGuestHasProgress() {
-    _progress.save(
-      ProfileId.guest,
-      ProgressMother.game,
-      ProgressMother.record(),
+    unawaited(
+      _progress.save(
+        ProfileId.guest,
+        ProgressMother.game,
+        ProgressMother.record(),
+      ),
     );
     return this;
   }
@@ -288,18 +290,35 @@ final class AccountScreenDriver {
     await _tap(AccountKeys.guestImportAccept);
   }
 
-  /// The screen opens, the player creates an account and accepts importing
-  /// the guest's progress (RN-COM-88).
-  Future<void> whenThePlayerRegistersAndAcceptsGuestImport() async {
-    await whenThePlayerSends();
-    await _tap(AccountKeys.guestImportAccept);
-  }
-
   /// The screen opens, the player signs in and taps «Ahora no» on the
   /// guest progress sheet (RN-COM-88).
   Future<void> whenThePlayerSignsInAndDeclinesGuestImport() async {
     await whenThePlayerSignsIn();
     await _tap(AccountKeys.guestImportSkip);
+  }
+
+  /// The screen opens, the player signs in and presses the system Back
+  /// button while the guest progress sheet is open.
+  Future<void> whenThePlayerPressesBackDuringGuestImport() async {
+    await whenThePlayerSignsIn();
+    await _tester.binding.handlePopRoute();
+    await _tester.pumpAndSettle();
+  }
+
+  /// The screen opens, the player signs in, starts importing, and taps the
+  /// scrim outside the sheet while the import is running.
+  Future<void> whenThePlayerTapsOutsideWhileImportingGuestProgress() async {
+    await whenThePlayerStartsImportingGuestProgress();
+    await _tester.tapAt(const Offset(8, 8));
+    await _tester.pump();
+  }
+
+  /// The screen opens, the player signs in, importing fails, then the device
+  /// stops failing and the player taps accept again.
+  Future<void> whenThePlayerRetriesGuestImportAfterFailure() async {
+    await whenThePlayerSignsInAndAcceptsGuestImport();
+    _progress.succeedSaves();
+    await _tap(AccountKeys.guestImportAccept);
   }
 
   /// The screen opens, the player signs in and taps outside the guest
@@ -461,10 +480,6 @@ final class AccountScreenDriver {
       findsOneWidget,
     );
   }
-
-  /// The guest progress sheet is not shown.
-  void thenTheGuestImportSheetIsHidden() =>
-      expect(find.byKey(AccountKeys.guestImportSheet), findsNothing);
 
   /// The guest progress sheet shows the notice [text].
   void thenTheGuestImportSheetShowsNotice(String text) => expect(

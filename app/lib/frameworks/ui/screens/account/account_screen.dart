@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../adapters/presentation/account/account_cubit.dart';
@@ -100,20 +101,24 @@ class _AccountScreenState extends State<AccountScreen> {
               final code => _fieldText(texts, state.mode, field, code),
             };
         final editable = !state.sending && state.account == null;
-        // While a request is out, the screen cannot be left: leaving would
-        // lose its answer, and opening it again would send a second one.
-        final close = state.sending ? null : widget.onClose;
+        // While a request or the guest-import flow is active, the screen cannot
+        // be left directly: leaving would lose the answer or bypass the prompt.
+        final close = state.sending || state.askingGuestImport
+            ? null
+            : widget.onClose;
         return PopScope(
-          canPop: !state.sending && !state.importingGuestProgress,
+          canPop: !state.sending && !state.askingGuestImport,
           onPopInvokedWithResult: (didPop, _) {
-            if (didPop && state.account != null) {
-              TextInput.finishAutofillContext();
+            if (!didPop && state.guestImport == GuestImportStep.asking) {
+              context.read<AccountCubit>().skipGuestImport();
             }
           },
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ColoredBox(
+              ExcludeFocus(
+                excluding: state.askingGuestImport,
+                child: ColoredBox(
                 color: colors.bg,
                 child: SafeArea(
                   child: SingleChildScrollView(
@@ -239,7 +244,14 @@ class _AccountScreenState extends State<AccountScreen> {
                   ),
                 ),
               ),
-              if (state.askingGuestImport) _GuestImportSheet(state: state),
+              ),
+              if (state.askingGuestImport)
+                _GuestImportSheet(
+                  busy: state.importingGuestProgress,
+                  failure: state.guestImportFailure,
+                  onAccept: context.read<AccountCubit>().importGuestProgress,
+                  onSkip: context.read<AccountCubit>().skipGuestImport,
+                ),
             ],
           ),
         );
@@ -453,38 +465,44 @@ class _Card extends StatelessWidget {
 /// The bottom sheet asking whether to move the guest's progress into the
 /// signed-in account (`cuenta-progreso-invitado`, API-06, RN-COM-88).
 final class _GuestImportSheet extends StatelessWidget {
-  const _GuestImportSheet({required this.state});
+  const _GuestImportSheet({
+    required this.busy,
+    required this.failure,
+    required this.onAccept,
+    required this.onSkip,
+  });
 
-  final AccountState state;
+  final bool busy;
+  final AppFailure? failure;
+  final VoidCallback onAccept;
+  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
-    final cubit = context.read<AccountCubit>();
-    final busy = state.importingGuestProgress;
     return HexaSheetDialog(
       key: AccountKeys.guestImportSheet,
       title: texts.accountGuestProgressTitle,
       mascot: AbiPose.wave,
       mascotLabel: texts.accountAbiLabel,
       sections: [SheetBody(texts.accountGuestProgressBody)],
-      notice: switch (state.guestImportFailure) {
+      notice: switch (failure) {
         final failure? => failureText(texts, failure),
         null => null,
       },
       // Tapping outside acts like «Ahora no», unless an import is running.
-      onDismiss: busy ? null : cubit.skipGuestImport,
+      onDismiss: busy ? null : onSkip,
       actions: [
         HexaPillButton(
           key: AccountKeys.guestImportAccept,
           text: texts.accountGuestProgressAccept,
-          onPressed: busy ? null : cubit.importGuestProgress,
+          onPressed: busy ? null : onAccept,
         ),
         HexaPillButton(
           key: AccountKeys.guestImportSkip,
           text: texts.accountGuestProgressSkip,
           variant: HexaPillVariant.secondary,
-          onPressed: busy ? null : cubit.skipGuestImport,
+          onPressed: busy ? null : onSkip,
         ),
       ],
     );

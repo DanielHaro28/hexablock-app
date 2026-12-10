@@ -114,10 +114,12 @@ final class AccountCubitTestApi {
 
   /// The guest has progress on the device (RN-COM-88).
   AccountCubitTestApi givenTheGuestHasProgress() {
-    _progress.save(
-      ProfileId.guest,
-      ProgressMother.game,
-      ProgressMother.record(),
+    unawaited(
+      _progress.save(
+        ProfileId.guest,
+        ProgressMother.game,
+        ProgressMother.record(),
+      ),
     );
     return this;
   }
@@ -218,24 +220,34 @@ final class AccountCubitTestApi {
     await cubit.importGuestProgress();
   }
 
-  /// The screen opens, the player creates an account and accepts importing
-  /// the guest's progress (RN-COM-88).
-  Future<void> whenThePlayerRegistersAndImportsGuestProgress() async {
-    final cubit = await _open();
-    await cubit.send(
-      displayName: AccountMother.displayName,
-      email: AccountMother.email,
-      password: AccountMother.password,
-    );
-    await cubit.importGuestProgress();
-  }
-
   /// The screen opens, the player signs in and declines importing the
   /// guest's progress (RN-COM-88).
   Future<void> whenThePlayerSignsInAndSkipsGuestImport() async {
     final cubit = await _open();
     await _signIn(cubit);
     cubit.skipGuestImport();
+  }
+
+  /// The screen opens, the player signs in, starts importing, and tries to
+  /// skip while the import is still running.
+  Future<void> whenThePlayerTriesToSkipWhileImporting() async {
+    final cubit = await _open();
+    await _signIn(cubit);
+    final import = cubit.importGuestProgress();
+    cubit.skipGuestImport();
+    _importHold?.complete();
+    await import;
+  }
+
+  /// The screen opens, the player signs in, and connectivity changes while the
+  /// guest-import sheet is open.
+  Future<void> whenConnectivityChangesWhileAskingGuestImport() async {
+    final cubit = await _open();
+    await _signIn(cubit);
+    _network.goOffline();
+    await Future<void>.delayed(Duration.zero);
+    _network.goOnline();
+    await Future<void>.delayed(Duration.zero);
   }
 
   /// The screen opens, the player signs in and taps accept twice before the

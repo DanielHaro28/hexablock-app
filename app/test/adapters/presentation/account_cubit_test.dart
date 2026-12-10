@@ -560,5 +560,44 @@ void main() {
           ..thenTheScreenIsDone(done: true);
       },
     );
+
+    test(
+      'should_ignore_skip_while_importing_guest_progress',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress()
+          ..givenImportingTakesItsTime();
+
+        // Act
+        await account.whenThePlayerTriesToSkipWhileImporting();
+
+        // Assert
+        await account.thenTheAccountHasTheGuestProgress();
+        await account.thenTheGuestHasNoProgress();
+        account
+          ..thenTheImportRan(times: 1)
+          ..thenTheScreenIsDone(done: true);
+      },
+    );
+
+    test(
+      'should_preserve_guest_import_sheet_when_connectivity_changes',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await account.whenConnectivityChangesWhileAskingGuestImport();
+
+        // Assert
+        account
+          ..thenTheGuestImportIsAsked(asked: true)
+          ..thenTheScreenIsDone(done: false);
+      },
+    );
   });
 }

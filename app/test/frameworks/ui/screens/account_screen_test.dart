@@ -432,7 +432,7 @@ void main() {
             skip: 'Ahora no',
           )
           ..thenTheScreenIsOpen()
-          ..thenTheSystemBackLeaves(leaves: true);
+          ..thenTheSystemBackLeaves(leaves: false);
       },
     );
 
@@ -577,6 +577,61 @@ void main() {
           ..thenTheGuestImportButtonsAreEnabled(enabled: true)
           ..thenTheScreenIsOpen();
         await screen.thenTheGuestStillHasItsProgress();
+      },
+    );
+
+    testWidgets(
+      'should_keep_guest_progress_and_close_when_the_player_presses_back_during_asking',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await screen.whenThePlayerPressesBackDuringGuestImport();
+
+        // Assert
+        await screen.thenTheGuestStillHasItsProgress();
+        screen.thenTheScreenClosed();
+      },
+    );
+
+    testWidgets(
+      'should_keep_sheet_open_when_tapping_outside_while_importing',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress()
+          ..givenImportingTakesItsTime();
+
+        // Act
+        await screen.whenThePlayerTapsOutsideWhileImportingGuestProgress();
+
+        // Assert
+        screen
+          ..thenTheGuestImportButtonsAreEnabled(enabled: false)
+          ..thenTheScreenIsOpen();
+      },
+    );
+
+    testWidgets(
+      'should_import_and_close_when_the_player_retries_after_a_failure',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress()
+          ..givenImportingGuestProgressFails();
+
+        // Act
+        await screen.whenThePlayerRetriesGuestImportAfterFailure();
+
+        // Assert
+        await screen.thenTheAccountHasTheGuestProgress();
+        await screen.thenTheGuestHasNoProgress();
+        screen.thenTheScreenClosed();
       },
     );
   });

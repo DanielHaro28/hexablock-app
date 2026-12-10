@@ -171,7 +171,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HF-4 | RN-HEXA-FIT | Mejor intento | Dominio | |
 | E-HF-5 | RN-HEXA-FIT | Ojo de abeja marca la pieza que no va en ninguna solución | Dominio | ⏳ Pendiente (HF-07) |
 | E-HF-6 | RN-HEXA-FIT | Derretir: victoria con 4 movimientos y 2★ | Dominio | ⏳ Pendiente (HF-07) |
-| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | ⏳ Pendiente (HF-08) |
+| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | |
 | E-HS-1 | RN-HEXA-SORT | Transferencia simple | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-2 | RN-HEXA-SORT | Empate → pila colocada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-3 | RN-HEXA-SORT | Cascada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |

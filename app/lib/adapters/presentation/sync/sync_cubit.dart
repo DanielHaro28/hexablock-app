@@ -260,18 +260,22 @@ final class SyncCubit extends Cubit<SyncState> {
 
   Future<void> _runOnce() async {
     if (isClosed || !await _connectivity.isOnline() || isClosed) return;
-    emit(const SyncRunning());
+    final needsSignIn = state is SyncNeedsSignIn;
+    if (!needsSignIn) emit(const SyncRunning());
     final result = await _sync.execute(());
     if (isClosed) return;
-    emit(_stateOf(result));
+    emit(_stateOf(result, wasNeedsSignIn: needsSignIn));
   }
 
-  static SyncState _stateOf(Either<AppFailure, SyncReport> result) =>
-      switch (result) {
-        Right(value: SyncReport(sent: 0)) => const SyncIdle(),
-        Right(:final value) => SyncFinished(value),
-        Left(value: SessionFailure(expired: true)) => const SyncNeedsSignIn(),
-        Left(value: SessionFailure(expired: false)) => const SyncIdle(),
-        Left(:final value) => SyncFailed(value),
-      };
+  static SyncState _stateOf(
+    Either<AppFailure, SyncReport> result, {
+    required bool wasNeedsSignIn,
+  }) => switch (result) {
+    Right(value: SyncReport(sent: 0)) => const SyncIdle(),
+    Right(:final value) => SyncFinished(value),
+    Left(value: SessionFailure(expired: true)) => const SyncNeedsSignIn(),
+    Left(value: SessionFailure(expired: false)) =>
+      wasNeedsSignIn ? const SyncNeedsSignIn() : const SyncIdle(),
+    Left(:final value) => SyncFailed(value),
+  };
 }

@@ -72,4 +72,10 @@ abstract final class ComponentKeys {
 
   /// The button that shows or hides a password.
   static const fieldReveal = ValueKey<String>('hexa-field-reveal');
+
+  /// The quiet chip that tells the player their session expired and opens
+  /// sign-in when tapped (RN-COM-87, DIS-12).
+  static const sessionExpiredNotice = ValueKey<String>(
+    'hexa-session-expired-notice',
+  );
 }

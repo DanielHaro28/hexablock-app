@@ -12,6 +12,7 @@ import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/codecs/cell_json.dart';
 import 'package:hexablock_app/adapters/codecs/merge_state_codec.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
@@ -19,11 +20,14 @@ import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
+import 'package:hexablock_app/frameworks/ui/screens/account/account_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'fake_server.dart';
 
 /// The base size of the design system, and the narrowest one it supports.
 const _base = Size(390, 844);
@@ -56,8 +60,12 @@ final class HomeScreenDriver {
 
   Locale _locale = const Locale('es');
   Size _size = _base;
+  final _sessions = InMemorySessionStore();
+  final _clock = FakeClock(startDate: ProgressMother.now);
+  final _network = FakeConnectivity()..goOffline();
   final _beforeOpening = <Future<void> Function(GetIt getIt)>[];
   final _afterOpening = <_Step>[];
+  FakeServer? _server;
   GetIt? _getIt;
   bool _opened = false;
 
@@ -137,6 +145,56 @@ final class HomeScreenDriver {
     return this;
   }
 
+  /// An account is active whose session expired while offline (RN-COM-87).
+  HomeScreenDriver givenTheSessionExpired() {
+    _sessions.session = SessionMother.of(
+      at: ProgressMother.now.subtract(const Duration(minutes: 1)),
+    );
+    _network.goOnline();
+    _beforeOpening.add(
+      (getIt) => getIt<IProfileRepository>().activate(ProfileMother.account()),
+    );
+    _afterOpening.add((tester) async {
+      await tester.runAsync(() => _getIt!<SyncCubit>().start());
+      await _settle();
+    });
+    return this;
+  }
+
+  /// An account is active with queued progress, and the API answers 401 on
+  /// sync (SEC-MOB-04).
+  HomeScreenDriver givenTheApiReturns401ForSync() {
+    final server = _server = FakeServer()
+      ..answersJson(401, {'error': 'unauthorized'});
+    final account = ProfileMother.account();
+    _sessions.session = SessionMother.of(
+      at: ProgressMother.now.add(const Duration(minutes: 10)),
+    );
+    _network.goOnline();
+    _beforeOpening.add((getIt) async {
+      await getIt<IProfileRepository>().activate(account);
+      await getIt<IProgressRepository>().save(
+        account.id,
+        const GameKey(_lines, _shape),
+        ProgressMother.record(),
+      );
+    });
+    _afterOpening.add((tester) async {
+      await tester.runAsync(() async {
+        await _getIt!<SyncCubit>().start();
+        await _getIt!<SyncCubit>().sync();
+      });
+      await _settle();
+    });
+    assert(server.requests.isEmpty);
+    return this;
+  }
+
+  /// The session token on the device was cleared (SEC-MOB-04).
+  void thenTheSessionTokenIsCleared() {
+    expect(_sessions.session, isNull);
+  }
+
   /// The app opens on the home screen.
   Future<void> whenTheAppOpens() => _open();
 
@@ -173,6 +231,13 @@ final class HomeScreenDriver {
   Future<void> whenThePlayerTapsHexaMerge() async {
     await _open();
     await _tap(HomeKeys.card(_merge));
+  }
+
+  /// The player taps the expired-session notice to sign in (RN-COM-87).
+  Future<void> whenThePlayerTapsTheExpiredSessionNotice() async {
+    await _open();
+    await _tester.tap(find.byKey(ComponentKeys.sessionExpiredNotice));
+    await _settle();
   }
 
   /// The player chooses «New game» in the menu of the Hexa Merge card
@@ -243,6 +308,32 @@ final class HomeScreenDriver {
   /// The home says nothing about a saved game.
   void thenThereIsNoNotice() {
     expect(find.byKey(HomeKeys.unreadableSave), findsNothing);
+  }
+
+  /// The expired-session notice says [text] (RN-COM-87).
+  void thenTheExpiredSessionNoticeSays(String text) {
+    final notice = find.byKey(ComponentKeys.sessionExpiredNotice);
+    expect(notice, findsOneWidget);
+    expect(
+      find.descendant(of: notice, matching: find.text(text)),
+      findsOneWidget,
+    );
+  }
+
+  /// No expired-session notice is shown.
+  void thenThereIsNoExpiredSessionNotice() {
+    expect(find.byKey(ComponentKeys.sessionExpiredNotice), findsNothing);
+  }
+
+  /// The account screen is on the display (API-02, RN-COM-87).
+  void thenTheAccountScreenIsShown() {
+    expect(find.byKey(AccountKeys.email), findsOneWidget);
+  }
+
+  /// The player closes the account screen.
+  Future<void> whenThePlayerClosesTheAccountScreen() async {
+    await _tester.tap(find.byKey(AccountKeys.close));
+    await _settle();
   }
 
   /// The player taps the card of Hexa Lines twice, before the first tap's
@@ -408,10 +499,14 @@ final class HomeScreenDriver {
         rootBundle,
         newSeed: () => 1,
         databaseExecutor: NativeDatabase.memory(),
+        clock: _clock,
         logger: FakeLogger(),
+        sessions: _sessions,
+        connectivity: _network,
         // Offline (D-207): the level selection's download fails, and its
         // retries wait on a fake clock (D-162).
-        baseUrl: '',
+        baseUrl: _server == null ? '' : 'https://api.example.com',
+        httpAdapter: _server,
         delay: FakeDelay(FakeClock()),
       );
       for (final step in _beforeOpening) {
@@ -428,6 +523,7 @@ final class HomeScreenDriver {
     await _tester.pumpWidget(
       HexaBlockApp(
         settings: getIt<SettingsCubit>(),
+        sync: getIt<SyncCubit>(),
         home: getIt<AppNavigator>().home,
       ),
     );

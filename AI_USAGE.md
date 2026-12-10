@@ -2385,6 +2385,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA planteó una decisión que no estaba en `DECISIONES.md`, de qué celda se agarra una pieza colocada, con dos opciones (el mismo agarre que la bandeja; la celda tocada bajo el dedo) y recomendó la primera. dicpc eligió «opción A». ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | La IA tomó cuatro decisiones menores por su cuenta y las dejó escritas en D-252 para que el equipo las vea: mover a las mismas celdas se rechaza, `validMoves` solo lista colocaciones, mover suena como colocar y retirar no suena, y la pieza arrastrada no se atenúa en su sitio. Los `switch` sobre las clases selladas obligaron a cubrir los movimientos nuevos en la pantalla, el sonido y la vista previa. En esta máquina no hay Python: `check_ids.py` y `check_tables.py` quedan para el CI |
 
+### IA-237 · Aviso en pantalla de sesión vencida al sincronizar (#62, API-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity, Gemini 4 Neon (Medium) |
+| Prompt | `implementar la issue API-08 con el skill de /implement-story` y aprobación del plan (`Dale`) |
+| Resultado | Issue #62 (parte pendiente tras #248 y #249): `HexaSessionExpiredNotice` y `ComponentKeys.sessionExpiredNotice` en `app/lib/frameworks/ui/components/`, `sessionExpiredSyncNotice` en `app_es.arb` y `app_en.arb`, provisión de `SyncCubit` en `HexaBlockApp` y `main.dart`, `GameExits.toSignIn` y su cableado en `game_exits_wiring.dart`, y ubicación del aviso sin pausar la partida en `GamePage`, `HomeScreen` y `LevelSelectScreen`. Pruebas nuevas de componente y pantalla (`session_expired_notice_test.dart`, `session_expired_notice_driver.dart` y ampliación de `home_screen_driver.dart` y `home_screen_test.dart`, grupos `RN-COM-87` y `API-08`) y actualización de `docs/requirements/05-TRAZABILIDAD.md` (RF-63) |
+| Modificaciones del equipo | El usuario revisó y aprobó el plan antes de implementar, y revisó las pruebas nuevas (D-59, `@DanielHaro28`) |
+| Lecciones | En la primera prueba de semántica, `HexaTappable` expone también la acción `focus` además de `tap` y el *matcher* `matchesSemantics` falló hasta añadir `hasFocusAction: true`. En `SessionExpiredNoticeDriver` se usó inicialmente `SyncReport(sent: 1)` omitiendo `confirmed`, lo que falló al compilar y se corrigió con `SyncReport.nothingToSend` y `confirmed: 1` |
+
 ### IA-238 · Deshacer y rehacer sin límite en Hexa Fit (#42, HF-05) — solo app
 
 | Campo | Contenido |
@@ -2428,6 +2439,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Primer PR de dos apilados (D-137): `LeaderboardCubit` y `LeaderboardState`, con `leaderboard_cubit_test` y `LeaderboardCubitTestApi`, y la trazabilidad de RF-74 |
 | Modificaciones del equipo | La IA propuso el plan en dos PR y cerrar D-154 agregando en Inicio solo el botón de Clasificación, y dicpc lo aprobó. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | El primer estado guardaba solo los identificadores de los niveles, y el selector necesita el número de cada uno: lo señaló el `architecture-reviewer`, junto con una respuesta atrasada sin prueba. Se corrigieron las dos cosas. No encontró bloqueantes |
+
+### IA-243 · Corrección de hallazgos de revisión técnica del aviso de sesión vencida (API-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
+| Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #297) |
+| Resultado | Issue #62 (PR #297): `RegisterUseCase` envuelto con `PullAfterLogin` para limpiar `SyncNeedsSignIn` al crear cuenta, `SyncCubit` preserva `SyncNeedsSignIn` ante `SessionFailure(expired: false)` tras un 401, `GamePage` pausa la partida al tocar el aviso, `_LevelGameExitsState.toSignIn` verifica `_leaving`, `AppNavigator.pushIfCurrent` centraliza la guarda, `LevelSelectScreen` recarga niveles al volver, separado el banner puro `HexaNoticeBanner` (48 dp, superficie única) en `components/` del conector `SessionExpiredNotice` en `ui/sync/` con `buildWhen` y `switch` exhaustivo, más la prueba `SEC-MOB-04` (`should_clear_token_and_navigate_to_login_when_api_returns_401`) y pruebas de `SyncCubit` y `SessionExpiredNotice` |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Lecciones | Cuando un `401` limpia la sesión en `ISessionStore`, el siguiente `sync()` lee `session == null` (`expired: false`): si `SyncCubit` no preserva `SyncNeedsSignIn`, oculta el aviso prematuramente |
 
 ### IA-244 · Corrección de hallazgos de revisión técnica de animaciones continuas (#295) — solo app
 
@@ -2658,6 +2680,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Separar `timelineOf` y `overlayPainterOf` en `GamePage` obligaba a las tres variantes a hacer un `switch` por tipo concreto sobre `MoveTimeline` (no `sealed`); además había operadores `!` evitables (`lerpDouble(...)!`), `CellPainter` instanciado en cada `paint()` y `shouldRepaint` sin comparar `geometry` ni colores (IA-240) | Subagente `architecture-reviewer` antes del PR (1 bloqueante y 3 sugerencias) | `MoveOverlay` empareja `MoveTimeline` con su builder tipado (cero downcasts), interpolación lineal directa sin `dart:ui` ni `!`, inyección de `CellPainter` por constructor y `shouldRepaint` completo |
 | `_AnimatedSheetEntranceState.build()` fugaba instancias de `CurvedAnimation`, la entrada (swipe/drag/Deshacer) no se bloqueaba durante `playing`, `MoveAnimation` descartaba `_pending` al interrumpirse y no cancelaba con `const []` consecutivos, `LinesMoveTimeline` perdía el color al borrarse la pieza entera y los painters usaban `Color.fromRGBO` literales (IA-240) | Revisión técnica y auditoría de arquitectura posteriores al PR (#302) | `CurvedAnimation` en `initState`/`dispose`, `IgnorePointer(ignoring: playing)` + `!playing && canUndo`, flush de `_pending`, guarda `oldWidget.board != widget.board`, respaldo con `previousState`, colores de tema y pruebas nuevas (IA-244) |
 | Flip 3D tenía el eje de volteo invertido (giro lateral) y extrusión cizallada, `_paintFlying` dibujaba sombras sobre discos voladores sin ordenar por profundidad, `paint()` creaba `TextPainter`/`Path`/`Paint` por frame, `CellsPainter` hacía downcast a `PolygonCellPainter`, `SortAnimationPainter` instanciaba `SortCellPainter` en `paint()`, `AppMotion.sortLandingBounce` no se usaba y `SortTray` recortaba pilas de 4 discos (IA-241) | Revisión técnica y auditoría de arquitectura posteriores al PR (#304) | `CellPainter` unificado sin downcast, DI en `SortAnimationPainter`, proyección de Flip 3D en Dart con dos pasadas ordenadas en `_paintFlying`, culling de aristas traseras y caché de `TextPainter`/`darken`, memoización en `_TransferPhase`, padding en `SortTray` y verificación real de píxeles en tests (IA-245) |
+| El aviso de sesión vencida quedaba atascado al crear cuenta nueva, se ocultaba en el siguiente `sync()` tras un 401, no pausaba partidas cronometradas al tocarlo, medía 40 dp con doble borde, importaba `flutter_bloc` desde `components/` y faltaba la prueba `SEC-MOB-04` de 401 (IA-237) | Revisión técnica y auditoría de seguridad posteriores al PR (#297) | `RegisterUseCase` dispara `sync()`, `SyncCubit` preserva `SyncNeedsSignIn`, `GamePage` pausa al tocar, `HexaNoticeBanner` (48 dp, superficie única) queda puro en `components/`, `SessionExpiredNotice` pasa a `ui/sync/` y se añadió la prueba `SEC-MOB-04` (IA-243) |
 
 ### 4.3 Reflexión del equipo
 

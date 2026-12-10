@@ -948,5 +948,9 @@
         "type": "int"
       }
     }
+  },
+  "sessionExpiredSyncNotice": "Tu sesión venció. Inicia sesión para sincronizar.",
+  "@sessionExpiredSyncNotice": {
+    "description": "Quiet chip under the top bar or markers when the session expired and sync cannot run (RN-COM-87, DIS-12)."
   }
 }

@@ -16,6 +16,7 @@ import '../../components/hexa_stat_chip.dart';
 import '../../components/hexa_top_bar.dart';
 import '../../navigation/app_navigator.dart';
 import '../../navigation/app_route.dart';
+import '../../sync/session_expired_notice.dart';
 import '../home/home_game.dart';
 import 'level_path.dart';
 import 'level_select_keys.dart';
@@ -54,6 +55,12 @@ class LevelSelectScreen extends StatelessWidget {
     if (!cubit.isClosed) await cubit.load();
   }
 
+  Future<void> _signIn(BuildContext context) async {
+    final cubit = context.read<LevelSelectCubit>();
+    await navigator.pushIfCurrent(context, const AccountRoute());
+    if (!cubit.isClosed) await cubit.load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
@@ -70,6 +77,13 @@ class LevelSelectScreen extends StatelessWidget {
                 icon: HexaIconName.back,
                 label: texts.navigationBack,
                 onPressed: () => navigator.back(context),
+              ),
+            ),
+            SessionExpiredNotice(
+              onSignIn: () => _signIn(context),
+              padding: const EdgeInsets.symmetric(
+                horizontal: HexaSpacing.s16,
+                vertical: HexaSpacing.s8,
               ),
             ),
             Expanded(

@@ -20,6 +20,9 @@ final class FakeProgressRepository implements IProgressRepository {
   /// From now on every save throws a [PersistenceException].
   void failSaves() => _savesFail = true;
 
+  /// From now on saves succeed again.
+  void succeedSaves() => _savesFail = false;
+
   /// The progress saved for [profile] in [game], if any.
   VariantProgress? savedAt(ProfileId profile, GameKey game) =>
       _saved[(profile, game)];

@@ -273,5 +273,6 @@
         "type": "int"
       }
     }
-  }
+  },
+  "sessionExpiredSyncNotice": "Your session expired. Sign in to sync."
 }

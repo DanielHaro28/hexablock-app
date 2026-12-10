@@ -78,6 +78,15 @@ final class SyncCubitTestApi {
   /// Something asks for a sync, as the end of a game.
   Future<void> whenASyncIsAsked() => _when(() => _theCubit.sync());
 
+  /// A sync fails with an expired session, then a later sync runs without a
+  /// session (`SessionFailure(expired: false)`).
+  Future<void> whenASyncRunsAfterSessionExpired() => _when(() async {
+    _sync.answer = const Left(SessionFailure(expired: true));
+    await _theCubit.sync();
+    _sync.answer = const Left(SessionFailure(expired: false));
+    await _theCubit.sync();
+  });
+
   /// The app opens and, once its first sync ended, something asks for
   /// another one.
   Future<void> whenASyncIsAskedAfterTheAppOpened() => _when(() async {

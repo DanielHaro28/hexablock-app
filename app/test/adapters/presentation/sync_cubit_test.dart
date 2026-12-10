@@ -350,4 +350,20 @@ void main() {
       sync.thenTheDownloadRan(2);
     });
   });
+
+  group('RN-COM-87', () {
+    test(
+      'should_keep_needs_sign_in_when_subsequent_sync_sees_no_session',
+      () async {
+        // Arrange
+        final sync = SyncCubitTestApi();
+
+        // Act
+        await sync.whenASyncRunsAfterSessionExpired();
+
+        // Assert
+        sync.thenTheStateIs(const SyncNeedsSignIn());
+      },
+    );
+  });
 }

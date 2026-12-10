@@ -59,6 +59,14 @@ abstract final class ProblemJsonMother {
   static Map<String, Object?> unauthorized() =>
       _as(tooManyRequests(), 401, 'unauthorized', 'Unauthorized');
 
+  /// 413 `payload-too-large`: the body is over 100 KB (SEC-API-04).
+  static Map<String, Object?> payloadTooLarge() =>
+      _as(tooManyRequests(), 413, 'payload-too-large', 'Payload too large');
+
+  /// 500 `internal-error`: the details are only in the server log.
+  static Map<String, Object?> internalError() =>
+      _as(tooManyRequests(), 500, 'internal-error', 'Internal error');
+
   /// 401 `invalid-credentials`: a login with a wrong email or password
   /// (D-210).
   static Map<String, Object?> invalidCredentials() =>

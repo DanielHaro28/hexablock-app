@@ -71,6 +71,7 @@ final class GameCubitTestApi {
   bool _recordIsUnsaved = false;
   bool _savingWaits = false;
   int? _undoLimit;
+  bool _allowsRedo = false;
   bool _newGamesFail = false;
   bool _offersNewGame = true;
   bool _movesAnswerLate = false;
@@ -263,6 +264,13 @@ final class GameCubitTestApi {
     return this;
   }
 
+  /// The game can undo without limit and redo, like Hexa Fit (RN-HF-80).
+  GameCubitTestApi givenTheGameCanUndoAndRedo() {
+    _beforeTheWhen('givenTheGameCanUndoAndRedo');
+    _allowsRedo = true;
+    return this;
+  }
+
   /// The device cannot write the saved game (D-172).
   GameCubitTestApi givenTheSavedGameCannotBeWritten() {
     _beforeTheWhen('givenTheSavedGameCannotBeWritten');
@@ -308,6 +316,10 @@ final class GameCubitTestApi {
   /// The player undid the last turn.
   GameCubitTestApi givenThePlayerUndid() =>
       _step('givenThePlayerUndid', (cubit) => _await(cubit.undo()));
+
+  /// The player redid the last undone turn.
+  GameCubitTestApi givenThePlayerRedid() =>
+      _step('givenThePlayerRedid', (cubit) => _await(cubit.redo()));
 
   /// The game started and is on screen.
   GameCubitTestApi givenTheGameStarted() =>
@@ -409,6 +421,10 @@ final class GameCubitTestApi {
   /// The player undoes the last turn (RN-COM-60).
   Future<void> whenThePlayerUndoes() =>
       _when('whenThePlayerUndoes', (cubit) => cubit.undo());
+
+  /// The player redoes the last undone turn (RN-HF-80).
+  Future<void> whenThePlayerRedoes() =>
+      _when('whenThePlayerRedoes', (cubit) => cubit.redo());
 
   /// The player taps undo twice, before the first tap is answered.
   Future<void> whenThePlayerUndoesTwiceInARow() => _when(
@@ -546,6 +562,21 @@ final class GameCubitTestApi {
   /// The screen shows the undo button, disabled (RN-HM-81).
   void thenUndoIsDisabled() {
     expect(_ready.canUndo, isFalse);
+  }
+
+  /// The screen shows the redo button, enabled (RN-HF-80).
+  void thenRedoIsAvailable() {
+    expect(_ready.canRedo, isTrue);
+  }
+
+  /// The screen shows the redo button, disabled (RN-HF-82).
+  void thenRedoIsDisabled() {
+    expect(_ready.canRedo, isFalse);
+  }
+
+  /// The badge of the undo button counts [steps] (DIS-16).
+  void thenTheUndoStepsAre(int steps) {
+    expect(_ready.undoSteps, steps);
   }
 
   /// The screen shows no undo button: the game cannot undo (D-33).
@@ -832,6 +863,7 @@ final class GameCubitTestApi {
         null => null,
       },
       undoLimit: _undoLimit,
+      allowsRedo: _allowsRedo,
       rules: () => FakeRules(
         pointsPerTurn: _pointsPerTurn,
         victoryWhen: _everyMoveWins ? (_) => true : null,
@@ -880,6 +912,8 @@ final class GameCubitTestApi {
       ),
       undoMoveFor: (session) =>
           _guarded(UndoMoveUseCase(session, savedGames, owner)),
+      redoMoveFor: (session) =>
+          _guarded(RedoMoveUseCase(session, savedGames, owner)),
       continuePlayingFor: (session) =>
           _guarded(ContinuePlayingUseCase(session, savedGames, owner)),
       pauseGameFor: (session) =>
@@ -904,7 +938,7 @@ final class GameCubitTestApi {
           : null,
       level: _playedByLevels
           ? LevelProgressUseCases(
-              resultOf: (won) => LevelCompletedResult(
+              resultOf: (won, _) => LevelCompletedResult(
                 _key.game,
                 levelId: level,
                 // The fake game places one piece per move, so the pieces

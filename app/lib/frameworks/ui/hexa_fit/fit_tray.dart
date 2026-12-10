@@ -8,11 +8,11 @@ import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../board/board_drag_context.dart';
-import '../board/cells_painter.dart';
 import '../board/shape_view.dart';
 import '../board/topology_layout.dart';
 import 'fit_cell_painter.dart';
 import 'fit_drag.dart';
+import 'fit_dragged_piece.dart';
 import 'fit_keys.dart';
 import 'fit_turn.dart';
 
@@ -137,35 +137,6 @@ final class FitTray<C extends Coord> extends StatelessWidget {
   }
 }
 
-/// The piece that follows the finger, as large as the cells of the figure.
-final class _Dragged<C extends Coord> extends StatelessWidget {
-  const _Dragged({
-    required this.shape,
-    required this.piece,
-    required this.drag,
-    required this.painter,
-  });
-
-  final Shape<C> shape;
-  final PieceId piece;
-  final BoardDragContext<C> drag;
-  final FitCellPainter painter;
-
-  @override
-  Widget build(BuildContext context) {
-    final dragged = drag.dragOf(shape);
-    return CustomPaint(
-      size: dragged.size,
-      painter: CellsPainter<C, PieceId>(
-        cells: shape.cells,
-        geometry: dragged.geometry,
-        contentOf: (_) => piece,
-        painter: painter,
-      ),
-    );
-  }
-}
-
 /// A piece of the tray that can be dragged to the figure (HF-02).
 final class _Slot<C extends Coord> extends StatelessWidget {
   const _Slot({
@@ -197,7 +168,7 @@ final class _Slot<C extends Coord> extends StatelessWidget {
   Widget _draggable() => Draggable<FitDragged<C>>(
     data: FitDragged(piece, shape),
     dragAnchorStrategy: (_, _, _) => drag.dragOf(shape).grip,
-    feedback: _Dragged(
+    feedback: FitDraggedPiece(
       shape: shape,
       piece: piece,
       drag: drag,

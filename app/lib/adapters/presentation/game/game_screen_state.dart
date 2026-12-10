@@ -53,7 +53,10 @@ final class GameReady<C extends Coord, TMove, TState>
     this.preview,
     this.record,
     this.canUndo,
+    this.canRedo,
+    this.undoSteps = 0,
     this.newRecord = false,
+    this.bestAttempt,
   });
 
   /// The state of the game.
@@ -84,16 +87,32 @@ final class GameReady<C extends Coord, TMove, TState>
   /// undo at all: then the screen shows no undo button (D-33, RN-COM-60).
   final bool? canUndo;
 
+  /// Whether the last undone turn can be redone now, or `null` if the game
+  /// cannot undo at all. A game that undoes but never redoes (Hexa Merge,
+  /// RN-HM-80) is `false`, and its screen has no redo button (RN-HF-80).
+  final bool? canRedo;
+
+  /// How many turns can be undone in a row: the number on the undo button,
+  /// which counts the steps available and is no limit (DIS-16).
+  final int undoSteps;
+
   /// Whether the game just ended with a score above the record it had
   /// (PRG-02, D-239). It stays once [record] shows the new one, and is
   /// `false` if that one could not be saved.
   final bool newRecord;
 
+  /// The best attempt of the level just won, the one of this game included
+  /// (RN-HF-71), or `null` until it is saved.
+  final LevelAttempt? bestAttempt;
+
   @override
   bool operator ==(Object other) =>
       other is GameReady<C, TMove, TState> &&
       other.newRecord == newRecord &&
+      other.bestAttempt == bestAttempt &&
       other.canUndo == canUndo &&
+      other.canRedo == canRedo &&
+      other.undoSteps == undoSteps &&
       other.state == state &&
       other.phase == phase &&
       other.rejection == rejection &&
@@ -119,7 +138,10 @@ final class GameReady<C extends Coord, TMove, TState>
     preview,
     record,
     canUndo,
+    canRedo,
+    undoSteps,
     newRecord,
+    bestAttempt,
     Object.hashAll(events),
   );
 
@@ -127,7 +149,8 @@ final class GameReady<C extends Coord, TMove, TState>
   String toString() =>
       'GameReady($phase, rejection: $rejection, failure: $failure, '
       'preview: $preview, record: $record, newRecord: $newRecord, '
-      'canUndo: $canUndo, $state)';
+      'bestAttempt: $bestAttempt, '
+      'canUndo: $canUndo, canRedo: $canRedo, undoSteps: $undoSteps, $state)';
 }
 
 /// A move that is not played yet and whether it would be (D-138): what the

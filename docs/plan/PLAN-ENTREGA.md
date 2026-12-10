@@ -204,10 +204,10 @@ Las historias vienen de `docs/requirements/04-HISTORIAS.md` (en los dos repos pa
 | [app #78](https://github.com/DanielHaro28/hexablock-app/issues/78) | R-05 · Jugar y aprobar los 25 niveles en el APK | @DanielHaro28, @DavidCR20, @dicpc | 3 |
 | [app #152](https://github.com/DanielHaro28/hexablock-app/issues/152) | T-09 · Aspecto de reintentos para los casos de uso con red | @DanielHaro28 | 3 |
 | [app #153](https://github.com/DanielHaro28/hexablock-app/issues/153) | T-10 · Aspecto de sesión para los casos de uso que necesitan cuenta | @DanielHaro28 | 3 |
-| [api #83](https://github.com/DanielHaro28/hexablock-api/issues/83) | T-18 · Aspectos de registro y métricas en la API (D-42) | @DanielHaro28 | 4 |
-| [api #84](https://github.com/DanielHaro28/hexablock-api/issues/84) | T-19 · Pruebas unitarias de la API con la arquitectura de pruebas del curso (D-231) | @DanielHaro28 | 20 |
-| [api #85](https://github.com/DanielHaro28/hexablock-api/issues/85) | T-20 · Pruebas de integración de la API con la arquitectura de pruebas del curso (D-231) | @DanielHaro28 | 6 |
-| [api #86](https://github.com/DanielHaro28/hexablock-api/issues/86) | T-21 · Pruebas e2e de la API con la arquitectura de pruebas del curso (D-231) | @DanielHaro28 | 12 |
+| [api #83](https://github.com/DanielHaro28/hexablock-api/issues/83) | T-18 · Aspectos de registro y métricas en la API (D-42) | @DavidCR20 | 4 |
+| [api #84](https://github.com/DanielHaro28/hexablock-api/issues/84) | T-19 · Pruebas unitarias de la API con la arquitectura de pruebas del curso (D-231) | @DavidCR20 | 20 |
+| [api #85](https://github.com/DanielHaro28/hexablock-api/issues/85) | T-20 · Pruebas de integración de la API con la arquitectura de pruebas del curso (D-231) | @DavidCR20 | 6 |
+| [api #86](https://github.com/DanielHaro28/hexablock-api/issues/86) | T-21 · Pruebas e2e de la API con la arquitectura de pruebas del curso (D-231) | @DavidCR20 | 12 |
 | [app #266](https://github.com/DanielHaro28/hexablock-app/issues/266) | T-22 · Registrar las decisiones de la revisión del 07-12 (D-232 a D-236) | @DanielHaro28 | 1 |
 | [app #267](https://github.com/DanielHaro28/hexablock-app/issues/267) | T-23 · Aplicar las decisiones y las correcciones de la revisión del 07-12 (D-232, D-234 a D-236) | @DanielHaro28 | 10 |
 

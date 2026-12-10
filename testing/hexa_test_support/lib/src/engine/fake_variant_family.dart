@@ -27,6 +27,7 @@ final class FakeVariantFamily
     this.width = 3,
     this.levels,
     this.undoLimit,
+    this.allowsRedo = false,
     FakeRules Function()? rules,
   }) : _rules = rules ?? FakeRules.new;
 
@@ -40,6 +41,10 @@ final class FakeVariantFamily
 
   /// How many turns a session can undo, or `null` if it cannot undo.
   final int? undoLimit;
+
+  /// Whether the sessions can redo an undone turn, like Hexa Fit (RN-HF-80).
+  /// Without [undoLimit] they undo without limit.
+  final bool allowsRedo;
 
   final FakeRules Function() _rules;
 
@@ -73,7 +78,10 @@ final class FakeVariantFamily
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _withUndo(
     GameEngine<FakeCoord, FakeCell, FakeMove, FakeState> engine,
   ) => switch (undoLimit) {
-    null => GameSession(engine),
-    final limit => GameSession(engine, undo: UndoHistory(engine, limit: limit)),
+    null when !allowsRedo => GameSession(engine),
+    final limit => GameSession(
+      engine,
+      undo: UndoHistory(engine, limit: limit, allowsRedo: allowsRedo),
+    ),
   };
 }

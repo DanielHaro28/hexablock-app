@@ -11,6 +11,7 @@ enum HexaIconName {
   play,
   retry,
   undo,
+  redo,
   rotate,
   sound,
   soundOff,

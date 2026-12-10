@@ -28,6 +28,19 @@
   "@undoAction": {
     "description": "Button of the game screen that undoes the last move, in a game that allows it (RN-COM-60)."
   },
+  "redoAction": "Rehacer",
+  "@redoAction": {
+    "description": "Button of the game screen of Hexa Fit that redoes the last undone move (RN-HF-80)."
+  },
+  "undoStepsLabel": "{count, plural, =1{1 paso para deshacer} other{{count} pasos para deshacer}}",
+  "@undoStepsLabel": {
+    "description": "Spoken name of the count badge of the undo button: how many moves can be undone, no limit (DIS-16).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "victoryTitle": "¡Ganaste!",
   "@victoryTitle": {
     "description": "Title of the notice shown in place of the tray when the player wins the game, unless the game gives its own (RN-COM-31, D-194)."
@@ -738,6 +751,77 @@
   "accountDisplayNameInvalid": "Usa letras, números, espacios, «_», «-» o «.», sin espacios al principio ni al final.",
   "@accountDisplayNameInvalid": {
     "description": "Error next to the name: characters the API does not accept (RN-COM-109)."
+  },
+  "fitAllLevelsClearedTitle": "¡Completaste los {count} niveles!",
+  "@fitAllLevelsClearedTitle": {
+    "description": "Title of the victory of the last level of Hexa Fit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fitStarComplete": "Completar",
+  "@fitStarComplete": {
+    "description": "Caption of the star for completing a level of Hexa Fit."
+  },
+  "fitStarsEarned": "{count} de 3 estrellas",
+  "@fitStarsEarned": {
+    "description": "What a screen reader says for the stars of a victory of Hexa Fit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fitMissingTimeStar": "Te faltó la de tiempo: termina en {time} o menos.",
+  "@fitMissingTimeStar": {
+    "description": "What was missing for the time star.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fitMissingMovesStar": "Te faltó la de movimientos: termina en {moves} mov. o menos.",
+  "@fitMissingMovesStar": {
+    "description": "What was missing for the moves star.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      }
+    }
+  },
+  "fitMissingBothStars": "Te faltaron dos: termina en {moves} mov. o menos y en {time} o menos.",
+  "@fitMissingBothStars": {
+    "description": "What was missing when only completing earned a star.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "fitTimeLabel": "TIEMPO",
+  "@fitTimeLabel": {
+    "description": "Label of the time of a victory of Hexa Fit."
+  },
+  "fitBestAttempt": "Tu mejor intento: {stars}★ · {time} · {moves} mov.",
+  "@fitBestAttempt": {
+    "description": "The best attempt of the level: stars, time and moves.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      },
+      "moves": {
+        "type": "int"
+      }
+    }
   },
   "sessionExpiredSyncNotice": "Tu sesión venció. Inicia sesión para sincronizar.",
   "@sessionExpiredSyncNotice": {

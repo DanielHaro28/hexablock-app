@@ -42,6 +42,7 @@ final class GameUseCasesTestApi {
 
   int _cells = 3;
   int? _undoLimit;
+  bool _allowsRedo = false;
   FakeRules _rules = FakeRules();
   Map<String, int>? _levels;
   final Set<String> _withdrawn = {};
@@ -56,6 +57,7 @@ final class GameUseCasesTestApi {
   _start;
   Object? _error;
   Either<AppFailure, FakeState>? _undo;
+  Either<AppFailure, FakeState>? _redo;
   Either<AppFailure, GamePhase>? _continued;
   Either<AppFailure, GamePhase>? _phaseChange;
   final _clock = FakeClock();
@@ -74,6 +76,14 @@ final class GameUseCasesTestApi {
   GameUseCasesTestApi givenTheGameCanUndo({int turns = 1}) {
     _beforeTheGameStarts('givenTheGameCanUndo');
     _undoLimit = turns;
+    return this;
+  }
+
+  /// The game can undo without limit and redo what it undid, like Hexa Fit
+  /// (RN-HF-80); without this step it cannot redo.
+  GameUseCasesTestApi givenTheGameCanUndoAndRedo() {
+    _beforeTheGameStarts('givenTheGameCanUndoAndRedo');
+    _allowsRedo = true;
     return this;
   }
 
@@ -245,6 +255,15 @@ final class GameUseCasesTestApi {
     return this;
   }
 
+  /// The player redoes the last undone turn.
+  Future<void> whenThePlayerRedoes() async {
+    _redo = await RedoMoveUseCase(
+      _game,
+      _savedGames,
+      await _ownerOfTheGame(),
+    ).execute(());
+  }
+
   /// The player undoes the last turn.
   Future<void> whenThePlayerUndoes() async {
     _undo = await UndoMoveUseCase(
@@ -392,6 +411,29 @@ final class GameUseCasesTestApi {
     );
   }
 
+  /// The redo worked: it gave the game as it is now, and [cell] has its
+  /// piece again (RN-COM-61).
+  void thenTheCellIsTakenAgain(int cell) {
+    final redone = _redo;
+    expect(redone, isA<Right<AppFailure, FakeState>>(), reason: 'not redone');
+    if (redone case Right(:final value)) {
+      expect(value, _game.engine.state);
+      expect(value.board.cell(_cellAt(cell)), isNotNull);
+    }
+  }
+
+  /// The redo was refused because there was no turn to redo.
+  void thenThereIsNothingToRedo() {
+    expect(
+      _redo,
+      isA<Left<AppFailure, FakeState>>().having(
+        (left) => left.value,
+        'failure',
+        const RuleFailure(RedoMoveUseCase.nothingToRedo),
+      ),
+    );
+  }
+
   /// The checked move would be played: nothing stops it.
   void thenTheMoveWouldBePlayed() {
     expect(_reason, isNull);
@@ -477,6 +519,19 @@ final class GameUseCasesTestApi {
     expect(_savedGames.savedAt(_key)?.undo?.undoStates, hasLength(turns));
   }
 
+  /// The saved game can redo [turns] turns, as the game can now: its
+  /// history has the turn that was redone no more (D-113).
+  void thenTheSavedGameCanRedo(int turns) {
+    expect(_savedGames.savedAt(_key)?.undo?.redoStates, hasLength(turns));
+  }
+
+  /// The game was redone and the save is still waiting: the answer did not
+  /// wait for it (D-37).
+  void thenTheRedoAnsweredBeforeTheSave() {
+    expect(_redo, isA<Right<AppFailure, FakeState>>());
+    expect(_savedGames.savedAt(_key)?.state, isNot(_game.engine.state));
+  }
+
   /// The game was undone and the save is still waiting: the answer did not
   /// wait for it (D-37).
   void thenTheUndoAnsweredBeforeTheSave() {
@@ -541,6 +596,7 @@ final class GameUseCasesTestApi {
           FakeVariantFamily(
             width: _cells,
             undoLimit: _undoLimit,
+            allowsRedo: _allowsRedo,
             rules: () => _rules,
           ).createSession(NewGameOptions(seed: 1)),
         ),

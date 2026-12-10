@@ -495,7 +495,7 @@ Opciones consideradas: Anexo A.7.
 
 ```dart
 // hexa_engine
-abstract interface class IUndoable { bool get canUndo; bool get canRedo; void undo(); void redo(); }
+abstract interface class IUndoable { bool get canUndo; int get undoSteps; bool get canRedo; void undo(); void redo(); }
 abstract interface class ITimed { Duration get activeTime; }
 abstract interface class IRandomSeeded { int get seed; } // the starting seed (RN-COM-45)
 abstract interface class ILevelBased { String get levelId; } // e.g. fit-hex-001 (D-104)

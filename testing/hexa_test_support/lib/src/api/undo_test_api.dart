@@ -308,6 +308,12 @@ final class UndoTestApi {
     expect(_gameAfterTheWhen.history.canUndo, isFalse);
   }
 
+  /// [steps] turns can be undone now, as the badge of the undo button
+  /// counts them (DIS-16).
+  void thenTheUndoStepsAre(int steps) {
+    expect(_gameAfterTheWhen.history.undoSteps, steps);
+  }
+
   /// A turn can be redone.
   void thenATurnCanBeRedone() {
     expect(_gameAfterTheWhen.history.canRedo, isTrue);

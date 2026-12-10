@@ -80,6 +80,7 @@ final class GameCubitTestApi {
   bool _writingFails = false;
   String? _level;
   bool? _left;
+  bool? _restarted;
   FakeSavedGameRepository<FakeState>? _savedGames;
 
   // What the `given…` do on the presenter once it is built, in order.
@@ -452,8 +453,10 @@ final class GameCubitTestApi {
       _when('whenThePlayerResumes', (cubit) => cubit.resume());
 
   /// The player restarts the game from the pause (NAV-04).
-  Future<void> whenThePlayerRestarts() =>
-      _when('whenThePlayerRestarts', (cubit) => cubit.restart());
+  Future<void> whenThePlayerRestarts() => _when(
+    'whenThePlayerRestarts',
+    (cubit) async => _restarted = await cubit.restart(),
+  );
 
   /// The player confirms leaving the game (D-216).
   Future<void> whenThePlayerLeaves() => _when(
@@ -727,6 +730,22 @@ final class GameCubitTestApi {
   /// The screen shows no record.
   void thenNoRecordIsShown() {
     expect(_ready.record, isNull);
+  }
+
+  /// The screen says that the record could not be read, so it shows none
+  /// and promises no new one (D-258).
+  void thenTheRecordIsUnknown() {
+    expect(_ready.recordKnown, isFalse);
+  }
+
+  /// The screen knows the saved record again.
+  void thenTheRecordIsKnown() {
+    expect(_ready.recordKnown, isTrue);
+  }
+
+  /// The restart answered that the new game could not start (D-257).
+  void thenTheRestartFailed() {
+    expect(_restarted, isFalse);
   }
 
   /// The device keeps a record of [score], achieved now (RN-HL-71).

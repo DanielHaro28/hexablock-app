@@ -106,7 +106,7 @@ Partida **sin fin**. El jugador coloca piezas de una bandeja de 3 en un tablero 
 | ID | Regla | Fuente | Estado |
 |---|---|---|---|
 | RN-HL-70 | Durante la partida se muestran el **puntaje actual** y el **récord** guardado. El récord no cambia mientras el puntaje lo supera: cambia al terminar la partida (RN-HL-71). Sin récord guardado, se muestra 0 | HU HL-06; precisión D-142 | ✅ |
-| RN-HL-71 | Al terminar la partida (derrota, nueva partida o **salir**), si el puntaje supera el récord del perfil, el récord se actualiza y se guarda (RN-COM-80), igual que en Hexa Merge (RN-HM-70) | Enunciado §5.1; precisión D-66 (DIS-08) | ✅ |
+| RN-HL-71 | Al terminar la partida (derrota, nueva partida o **salir**), si el puntaje supera el récord del perfil, el récord se actualiza y se guarda (RN-COM-80), igual que en Hexa Merge (RN-HM-70) | Enunciado §5.1; precisión D-66 (DIS-08); si el récord no se pudo leer, no se anuncia uno nuevo (D-258) | ✅ |
 
 ## 10. Deshacer
 

@@ -2517,6 +2517,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | `BlockSemantics` y el scrim bloquean lectores de pantalla y toques, pero no la navegación por teclado (`Focus`), por lo que hace falta `ExcludeFocus` detrás de las hojas modales |
 
+### IA-250 · Huecos de la pantalla de juego: reinicio que no empieza, récord ilegible y miles (#263) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Toma los issues sin asignar» (#263 entre ellos), con las dos decisiones elegidas por @DavidCR20: texto propio para el reinicio fallido (D-257) y récord neutro con el marcador oculto (D-258) |
+| Resultado | `GameCubit.restart` responde si la partida nueva empezó y la hoja de pausa muestra «No pudimos empezar de nuevo. Sigues en esta partida.» (D-257). `GameReady.recordKnown`: con el récord ilegible el marcador se oculta, salir dice solo el puntaje, no sale «¡Nuevo récord!» y la derrota de Lines y Merge no nombra el récord (D-258). Puntajes y récords con separador de miles (`scoreText`) en marcadores, hojas y textos. 4 textos nuevos en es y en, `FakeProgressRepository.failLoads()`, 6 pruebas nuevas y 14 actualizadas al formato con miles (1287/1287 pasando). D-257 y D-258 en `DECISIONES.md`, RN-HL-71, RN-HM-70 y la trazabilidad |
+| Modificaciones del equipo | ⚠️ Pendiente: revisión humana de las pruebas (D-59) |
+| Lecciones | Un récord que no se pudo leer no es un récord de 0: tratarlo así hacía prometer récords falsos. Los IDs `IA-*` son comunes a los dos repos: hay que buscar el siguiente libre en los dos `main` y en los PR abiertos |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

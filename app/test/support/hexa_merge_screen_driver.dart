@@ -75,6 +75,7 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   /// The board as the player's first swipe left it, new tile included.
   Board<HexCoord, Tile>? _afterTheFirstSwipe;
   FakeProgressRepository _progress = FakeProgressRepository();
+  bool _newGamesFail = false;
   bool _open = false;
   final _saved = FakeSavedGameRepository<MergeState<HexCoord>>();
   final _device = FakeAudioDevice();
@@ -103,6 +104,21 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   HexaMergeScreenDriver givenTheRecordCannotBeSaved() {
     _beforeTheScreenOpens('givenTheRecordCannotBeSaved');
     _progress.failSaves();
+    return this;
+  }
+
+  /// The record of the player cannot be read: the device refuses it
+  /// (RNF-35). Call it after [givenTheRecord].
+  HexaMergeScreenDriver givenTheRecordCannotBeRead() {
+    _beforeTheScreenOpens('givenTheRecordCannotBeRead');
+    _progress.failLoads();
+    return this;
+  }
+
+  /// Only the first game starts: a new game, or restarting, fails (RNF-35).
+  HexaMergeScreenDriver givenNewGamesCannotStart() {
+    _beforeTheScreenOpens('givenNewGamesCannotStart');
+    _newGamesFail = true;
     return this;
   }
 
@@ -401,6 +417,11 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     expect(_textOf(GamePageKeys.record), record);
   }
 
+  /// The screen shows no record marker (D-258).
+  void thenThereIsNoRecordMarker() {
+    expect(find.byKey(GamePageKeys.record), findsNothing);
+  }
+
   /// The screen shows [text].
   void thenItShows(String text) {
     expect(find.text(text), findsOneWidget);
@@ -446,7 +467,10 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     await owner.resolve();
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
-      startGame: StubStartGame(_rules, _game, undoLimit: 1),
+      startGame: _OnlyTheFirstStart(
+        StubStartGame(_rules, _game, undoLimit: 1),
+        othersFail: _newGamesFail,
+      ),
       options: StartNew(NewGameOptions(seed: MergeStateMother.seed)),
       applyMoveFor: (session) => ExceptionAspect(
         ApplyMoveUseCase(session, _saved, owner),
@@ -551,5 +575,36 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
       logger: FakeLogger(),
     );
     return getIt;
+  }
+}
+
+/// A start that opens the first game with [_start], and fails every new
+/// game after it when [othersFail] (RNF-35).
+final class _OnlyTheFirstStart
+    implements
+        ICommandService<
+          StartOptions,
+          GameSession<HexCoord, Tile, Slide, MergeState<HexCoord>>
+        > {
+  _OnlyTheFirstStart(this._start, {required this.othersFail});
+
+  final ICommandService<
+    StartOptions,
+    GameSession<HexCoord, Tile, Slide, MergeState<HexCoord>>
+  >
+  _start;
+
+  final bool othersFail;
+  int _started = 0;
+
+  @override
+  Future<
+    Either<AppFailure, GameSession<HexCoord, Tile, Slide, MergeState<HexCoord>>>
+  >
+  execute(StartOptions command) async {
+    if (command is StartNew && othersFail && _started++ > 0) {
+      return const Left(PersistenceFailure());
+    }
+    return _start.execute(command);
   }
 }

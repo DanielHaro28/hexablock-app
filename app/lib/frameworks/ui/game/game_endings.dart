@@ -3,6 +3,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
 import 'game_page_keys.dart';
 
@@ -103,13 +104,13 @@ SheetStats scoreStatsOf(SheetData<GameState<Coord, Object>> data) {
     [
       SheetStat(
         label: texts.scoreLabel,
-        value: '${state.score}',
+        value: scoreText(texts, state.score),
         valueKey: GamePageKeys.sheetScore,
       ),
       if (record != null)
         SheetStat(
           label: texts.recordLabel,
-          value: '$record',
+          value: scoreText(texts, record),
           valueKey: GamePageKeys.sheetRecord,
         ),
     ],

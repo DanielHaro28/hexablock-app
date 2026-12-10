@@ -49,3 +49,29 @@ abstract interface class ILevelBased {
   /// version (RN-COM-74).
   String get levelId;
 }
+
+/// The input a player supplies when selecting a power (RN-POD-41).
+enum PowerTarget { none, cell, twoCells, trayPiece }
+
+/// Catalog identity and turn semantics supplied by a variant (D-266).
+final class PowerSpec {
+  const PowerSpec(
+    this.id, {
+    this.target = PowerTarget.none,
+    this.isRescue = false,
+    this.changesBoard = true,
+  });
+
+  final String id;
+  final PowerTarget target;
+  final bool isRescue;
+  final bool changesBoard;
+}
+
+/// Optional rules capability for identifying powers and tracking their uses.
+abstract interface class IPowerCapable<TState, TMove> {
+  List<PowerSpec> availablePowers(TState state);
+  int powersUsed(TState state);
+  List<PowerSpec> rescuePowers(TState state);
+  PowerSpec? powerOf(TMove move);
+}

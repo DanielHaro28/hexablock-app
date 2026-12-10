@@ -2673,6 +2673,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
 | Lecciones | La app actual rechaza una sección con una clave de más (`ProgressMapper` exige dos claves), así que agregar `ranked` siempre en la respuesta la habría roto: por eso el servidor lo deja fuera cuando es igual a los resultados, y una sección sin `ranked` quiere decir «todo sin poderes», que es justo lo que pasaba antes de los poderes. Con esa misma lectura la migración no necesita tocar el JSON de `progress` |
 
+### IA-272 · Contrato de poderes (POD-01, PR 1) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Codex, GPT-6, con revisión de arquitectura por subagente |
+| Prompt | «Hola, /implement-story POD-01». El usuario aprobó dos PR apilados y se reservó las decisiones de diseño. |
+| Resultado | Issue #313. Contrato genérico de poderes y acceso opcional desde el motor y la sesión. |
+| Modificaciones del equipo | El usuario aprobó el plan en dos partes. La revisión humana del contrato está pendiente. |
+| Lecciones | La sesión puede exponer la capacidad del motor directamente, manteniendo una única referencia a las reglas. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

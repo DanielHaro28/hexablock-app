@@ -35,6 +35,9 @@ final class GameSession<
   final UndoHistory<TMove, TState>? _undo;
   final ActiveTimer? _timer;
 
+  /// Powers supported by the rules of this session (D-266).
+  IPowerCapable<TState, TMove>? get powers => engine.powers;
+
   /// Undo and redo, if the game allows it (RN-COM-60).
   IUndoable? get undo => _undo;
 

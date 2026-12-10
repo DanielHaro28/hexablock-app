@@ -68,7 +68,9 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
         ..translate(-center.dx, -center.dy);
       cellPainter.paintCell(canvas, outline, popping.tile);
       if (popping.flashOpacity > 0) {
-        flashPaint.color = colors.surface.withValues(alpha: popping.flashOpacity);
+        flashPaint.color = colors.surface.withValues(
+          alpha: popping.flashOpacity,
+        );
         canvas.drawPath(outline, flashPaint);
       }
       canvas.restore();

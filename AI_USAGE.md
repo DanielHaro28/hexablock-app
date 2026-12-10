@@ -2583,6 +2583,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
 | Lecciones | E-ECO-3 mostró que guardar solo el saldo que devuelve el servidor no basta: si el teléfono A no junta el historial que viene en la respuesta, sigue viendo 20 tarros cuando la cuenta tiene −15 y puede gastarlos. Por eso la sincronización también junta el historial por id. Al conectar el *composition root* se vio que el puerto nuevo necesita un adaptador aunque el *gateway* HTTP sea del PR siguiente |
 
+### IA-270 · ECO-02 (2/2): el gateway de la cartera y el contador
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | ECO-02 (#317), PR 2 de 2 (capas 3 y 4): `HttpWalletGateway` y `WalletMapper`, probados con `E-ECO-2.wallet.json` y `E-TND-3.*` y con los errores de `ApiClient` (401, 400, 413, 429, 500, sin conexión), igual que el progreso; la lectura y escritura de instantes del contrato pasó a `contract_values.dart` para compartirla con `ProgressMapper`. En el *composition root* reemplaza a `DeviceOnlyWalletGateway`, que se borró; sin `API_BASE_URL` usa `OfflineApiClient`, como el progreso. `ReloadWalletAfterChange` (`config`) vuelve a leer el contador al terminar `Register`, `Login`, `Logout`, `ImportGuestProgress`, `PullProgress` y `SyncProgress` (RN-ECO-34 a 36, 40), y `WalletCubit` solo muestra la última lectura. Con saldo negativo, el contador explica a un lector de pantalla por qué no se puede gastar (`walletJarsNegative` en es y en, región viva) y el aviso de Inicio no se oye dos veces (RN-ECO-41). `WalletGatewayTestApi`, `WalletJsonMother`, `WalletCubitTestApi` y los *drivers* de Inicio ampliados; las pruebas de *wiring* que respondían una sola cosa ahora responden también la cartera |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | Con el *gateway* real, la cartera viaja en la misma unidad que el progreso al iniciar sesión: un servidor que todavía no tenga `/v1/me/wallet` hace fallar toda la descarga, así que la API de ECO-03 tiene que estar desplegada antes que esta versión de la app. Dos lecturas del contador al mismo tiempo (una sincronización y un cierre de sesión) podían dejar el saldo de la cuenta en pantalla del invitado: por eso gana la última |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -1,6 +1,7 @@
 import 'package:hexa_application/hexa_application.dart';
 
 import 'level_mother.dart';
+import 'progress_mother.dart';
 
 /// Valid economy configurations, level definitions and rewards for the
 /// tests, built in one place (D-176; Khorikov, p. 45).
@@ -94,6 +95,19 @@ abstract final class EconomyMother {
   /// The key of [gameId] played on [topologyId].
   static GameKey game(String gameId, [String topologyId = shape]) =>
       GameKey(gameId, topologyId);
+
+  /// The last wallet the server sent for an account (RN-ECO-31): [earned]
+  /// and [spent] jars, and its [inventory].
+  static WalletSnapshot serverWallet({
+    int earned = 0,
+    int spent = 0,
+    Map<String, int> inventory = const {},
+  }) => WalletSnapshot(
+    earned: earned,
+    spent: spent,
+    inventory: inventory,
+    updatedAt: ProgressMother.now,
+  );
 
   /// [earned] jars and the [gifts] of the achievements.
   static Earnings earnings(int earned, [Map<String, int> gifts = const {}]) =>

@@ -25,8 +25,8 @@ VARIANTS = json.loads(
 )["variants"]
 PREFIXES = "|".join(re.escape(v["prefix"]) for v in VARIANTS)
 ID = (
-    r"(?:RN-(?:COM|TOP|HEX|TRI|SQR|CUB|" + PREFIXES + r")-\d+|RF-\d+|RNF-\d+"
-    r"|(?:NAV|" + PREFIXES + r"|PRG|API|LVL|TEC)-\d+|E-[A-Z]+-(?:\d+|NIVEL|GEN)"
+    r"(?:RN-(?:COM|TOP|HEX|TRI|SQR|CUB|ECO|TND|POD|MOD|" + PREFIXES + r")-\d+|RF-\d+|RNF-\d+"
+    r"|(?:NAV|" + PREFIXES + r"|PRG|API|LVL|TEC|ECO|TND|POD|MOD)-\d+|E-[A-Z]+-(?:\d+|NIVEL|GEN)"
     r"|SEC-(?:API|WEB|MOB|AGT)-\d+|ARQ-[SAB]-\d+|DIS-\d+|IA-\d+|[DGAWFRPT]-\d+)"
 )
 # Not preceded by a letter, digit or hyphen, so "IA-05" is not read as "A-05"

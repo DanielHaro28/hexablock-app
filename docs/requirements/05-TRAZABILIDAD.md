@@ -118,6 +118,23 @@
 | RF-80 | LVL-01 | RN-COM-70 a 72, 74, 75, 77 | — | RN-COM-77 (desde el cursor guardado, página por página, cada una con su cursor; corte de red a mitad), D-201 (tope de páginas y cursor repetido), RN-COM-72 (solo una `version` mayor) y RN-COM-75 (otro juego o figura, `any`): `hexa_application/test/use_cases/download_levels_use_case_test` y `test/ports/level_page_test` (LVL-01 1/4). Los descargados guardados en Drift con su cursor, por juego e `id` (D-202): de la figura y `any` (RN-COM-75), el cursor de la última página (RN-COM-77), la `version` nueva que reemplaza a la anterior (RN-COM-72), la página y su cursor en una transacción (D-201), el nivel que se lee igual que se guardó, lo que queda al reabrir la app, la fila rota o con columnas distintas de su JSON, que se omite (SEC-MOB-06) y la base rota (D-39): `app/test/frameworks/persistence/drift_level_repository_test`; la migración a la versión 2 sin perder el progreso ni los descargados (ARQ-04 §6, RNF-35): `app_database_migration_test`; el JSON que escribe `LevelMapper`: `app/test/adapters/mappers/level_mapper_test` (LVL-01 2/4). La página pedida al servidor (`gameId`, `topology`, `limit=100` y el cursor, o la primera si el cursor guardado no cumple su patrón), sus niveles y su `nextCursor` (RN-COM-77), y la respuesta que no sigue el contrato de `LevelPage` (D-204): `app/test/adapters/gateways/http_level_gateway_test`; el cliente HTTP (D-203): solo HTTPS hacia la URL base y sin redirecciones (SEC-MOB-03), tope de 4 MiB, tiempos agotados con la respuesta detenida o sin ella (D-184), 429 con `Retry-After` (D-183), 401 (SEC-MOB-04), 409 y 400 con el `code` del Problem Details (D-51) y la respuesta inutilizable (D-204): `app/test/frameworks/network/dio_api_client_test` (LVL-01 3/4). La selección de niveles muestra los incluidos y los descargados y después descarga, con los niveles nuevos, sin conexión y con el nivel que eligió el jugador (D-206): `app/test/adapters/presentation/level_select_cubit_test`; la descarga como la registra la app (cliente, *gateway*, validadores, reintentos y registro sobre Drift) y la compilación sin `API_BASE_URL` (D-207, D-162): `app/test/config/level_download_wiring_test`; lo que registra en modo desarrollo (`LevelDownloadDescriber`, D-200): `hexa_application/test/use_cases/download_levels_use_case_test` (LVL-01 4/4). La pantalla de Hexa Sort, abierta desde el inicio, muestra el nivel nuevo que publica el servidor, sigue con los suyos sin conexión y no muestra el nivel roto: `app/test/frameworks/ui/screens/level_select_screen_test` (LVL-01 5/5; los niveles de Hexa Fit llegan con su validador en HF-01, D-205) |
 | RF-82 | LVL-01 | RN-COM-71, 76, RN-HF-12, RN-HS-12 | E-HF-NIVEL (y sus variaciones) | RN-COM-71: se descarta solo el nivel inválido de su variante o que rechazó el *gateway*, y la descarga sigue (D-200): `hexa_application/test/use_cases/download_levels_use_case_test` (LVL-01 1/4). El *gateway* cuenta en `rejected` el nivel que no cumple la parte común del contrato y sigue con la página (D-200, SEC-MOB-06): `app/test/adapters/gateways/http_level_gateway_test` (LVL-01 3/4). El validador de Hexa Sort (RN-HS-12, las geométricas, como una pila fuera del tablero o una celda de otra figura, y las secciones mal formadas, que rechaza sin lanzar; D-205) y el registro de validadores: `app/test/config/sort_level_validator_test` y `registries_test`; el nivel roto que publica el servidor no se guarda: `app/test/config/level_download_wiring_test` (LVL-01 4/4) |
 | RF-83 | LVL-01 | RN-COM-76 | E-HF-NIVEL (variación que falla f) | |
+| RF-94 | ECO-01 | RN-ECO-01, 02, 10 a 14 | E-ECO-1, E-ECO-4, E-ECO-5 | |
+| RF-95 | ECO-01 | RN-ECO-20 a 23, 37 | E-ECO-2 | |
+| RF-96 | ECO-02 | RN-ECO-30 a 36 | E-ECO-3, E-TND-3 | |
+| RF-97 | ECO-01, POD-03 | RN-ECO-40, 41 | — | |
+| RF-98 | TND-01 | RN-TND-01 a 04, 10 a 13 | E-TND-1, E-TND-2 | |
+| RF-99 | TND-02 | RN-TND-20, 21 | — | |
+| RF-100 | ECO-05, POD-03 | RN-COM-116, RN-POD-30, 31 | E-POD-4 | |
+| RF-101 | POD-01, POD-02, POD-03 | RN-POD-01 a 04, 10 a 16, 40 a 42 | E-POD-1, E-POD-2 | |
+| RF-102 | POD-01, POD-02, POD-03 | RN-POD-20 a 23 | E-POD-3, E-HS-10, E-HL-5, E-HL-6 | |
+| RF-103 | HS-06 | RN-HS-90 a 93 | E-HS-10, E-HS-11 | |
+| RF-104 | HL-07 | RN-HL-90 a 93 | E-HL-5, E-HL-6 | |
+| RF-105 | HM-06 | RN-HM-90 a 94 | E-HM-8 | |
+| RF-106 | HF-07 | RN-HF-90 a 93 | E-HF-5, E-HF-6 | |
+| RF-107 | HS-07 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HS-13, 100 a 105 | E-HS-12, E-HS-13, E-HS-14 | |
+| RF-108 | HL-08 | RN-MOD-03, 04, 06, RN-HL-100 a 103 | E-HL-7, E-HL-8 | |
+| RF-109 | HM-07 | RN-MOD-03, 04, 06, RN-HM-100 a 103 | E-HM-9, E-HM-10 | |
+| RF-110 | HF-08 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HF-14, 100 a 102 | E-HF-7 | |
 
 **Historias sin RF (solo RNF):** TEC-02 (RNF-03, 04, 61: `docs/EXTENSIBILITY.md`, `docs/diagrams/extensibilidad.mmd` con exportación de `extensibilidad.png` en R-04, `tools/variants.json` y `tool/check_architecture.dart` sobre motor, casos de uso, partes genéricas de la app y registro de variantes), TEC-03 (RNF-10: aspectos de registro, métricas y excepciones y su orden, `hexa_application/test/aspects/` (`logging_aspect_test`, `metrics_aspect_test`, `exception_aspect_test`, `aspect_chain_test`, `aspect_test`, `move_describer_test`); el aspecto de sesión de T-10, D-40, D-174 y D-175: `aspects/session_aspect_test`, `session_test` y `aspect_chain_test`; y la búsqueda de `ILogger` e `IMetrics` fuera de los aspectos en `tool/check_architecture.dart`; SEC-WEB-06: `aspects/redactor_test` y `logging_aspect_test`; registro de la plataforma, métricas y errores fuera de los casos de uso, D-163: `app/test/frameworks/platform/`, `app/test/adapters/metrics/log_metrics_test`), TEC-04 (RNF-24, 26, 52: `ci.yml`; `release.yml`, que comprueba la firma del APK; RNF-52 con `minSdk` 26 en `app/android/app/build.gradle.kts` y orientación vertical en `AndroidManifest.xml`, comprobados a mano con `aapt2 dump` sobre un APK de release local), TEC-06 a TEC-09 (RNF-04).
 
@@ -143,11 +160,18 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HL-2 | RN-HEXA-LINES | Dos líneas cruzadas, celda compartida, 101 / 151 puntos | Dominio | |
 | E-HL-3 | RN-HEXA-LINES | Colocaciones inválidas | Dominio y widget | `hexa_variants/test/hexa_lines/hexa_lines_rules_test.dart`; al soltar la pieza: `app/test/frameworks/ui/hexa_lines/lines_drag_test.dart` |
 | E-HL-4 | RN-HEXA-LINES | Fin de partida y continuación con un mono | Dominio | |
+| E-HL-5 | RN-HEXA-LINES | Bomba de rescate, 45 celdas ocupadas | Dominio | ⏳ Pendiente (HL-07) |
+| E-HL-6 | RN-HEXA-LINES | Gota de rescate y bandeja de cuatro piezas | Dominio | ⏳ Pendiente (HL-07) |
+| E-HL-7 | RN-HEXA-LINES | Hielo: la celda queda ocupada, 27 puntos | Dominio | ⏳ Pendiente (HL-08) |
+| E-HL-8 | RN-HEXA-LINES | Sin umbral no se gasta el generador | Dominio | ⏳ Pendiente (HL-08) |
 | E-HF-NIVEL | RN-NIVELES (compartido) | Nivel válido y sus 3 variaciones inválidas, incluida la geométrica (f) | Dominio | |
 | E-HF-1 | RN-HEXA-FIT | Partida completa, conteo de movimientos, 2★ por estrellas independientes | Dominio | |
 | E-HF-2 | RN-HEXA-FIT | Colocaciones inválidas | Dominio | |
 | E-HF-3 | RN-HEXA-FIT | Rehacer descartado | Dominio | |
 | E-HF-4 | RN-HEXA-FIT | Mejor intento | Dominio | |
+| E-HF-5 | RN-HEXA-FIT | Ojo de abeja marca la pieza que no va en ninguna solución | Dominio | ⏳ Pendiente (HF-07) |
+| E-HF-6 | RN-HEXA-FIT | Derretir: victoria con 4 movimientos y 2★ | Dominio | ⏳ Pendiente (HF-07) |
+| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | ⏳ Pendiente (HF-08) |
 | E-HS-1 | RN-HEXA-SORT | Transferencia simple | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-2 | RN-HEXA-SORT | Empate → pila colocada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-3 | RN-HEXA-SORT | Cascada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
@@ -156,6 +180,11 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HS-6 | RN-HEXA-SORT | Celda ocupada | Dominio y widget | `hexa_variants/test/hexa_sort/hexa_sort_place_test.dart`; al tocar la celda: `app/test/frameworks/ui/hexa_sort_game_test.dart` |
 | E-HS-8 | RN-HEXA-SORT | Empate entre vecinas → orden horario | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-7 | RN-HEXA-SORT | Victoria y derrota | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_end_test.dart` |
+| E-HS-10 | RN-HEXA-SORT | Martillo de rescate: en rescate y vuelve a en juego | Dominio | ⏳ Pendiente (HS-06) |
+| E-HS-11 | RN-HEXA-SORT | Intercambio con cascada desde la primera celda elegida | Dominio | ⏳ Pendiente (HS-06) |
+| E-HS-12 | RN-HEXA-SORT | La avispa no da ni recibe | Dominio | ⏳ Pendiente (HS-07) |
+| E-HS-13 | RN-HEXA-SORT | Panal tapado que se abre | Dominio | ⏳ Pendiente (HS-07) |
+| E-HS-14 | RN-HEXA-SORT | Celda de miel, 204 puntos | Dominio | ⏳ Pendiente (HS-07) |
 | E-HM-1 | RN-HEXA-MERGE | Fusión hacia el E, 12 puntos | Dominio | |
 | E-HM-2 | RN-HEXA-MERGE | Una fusión por ficha | Dominio | |
 | E-HM-3 | RN-HEXA-MERGE | Diagonal NE | Dominio | |
@@ -163,6 +192,21 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HM-5 | RN-HEXA-MERGE | Derrota | Dominio | |
 | E-HM-6 | RN-HEXA-MERGE | Inicio determinista con semilla | Dominio | |
 | E-HM-7 | RN-HEXA-MERGE | Deshacer restaura el generador | Dominio | |
+| E-HM-8 | RN-HEXA-MERGE | Escoba: sin fichas de 2 y sin ficha nueva | Dominio | ⏳ Pendiente (HM-06) |
+| E-HM-9 | RN-HEXA-MERGE | La piedra parte la línea | Dominio | ⏳ Pendiente (HM-07) |
+| E-HM-10 | RN-HEXA-MERGE | Flor ×2, 16 puntos | Dominio | ⏳ Pendiente (HM-07) |
+| E-ECO-1 | RN-ECONOMIA (compartido) | Miel ganada, 134 tarros. **Mismos datos que en el backend** | Aplicación | ⏳ Pendiente (ECO-01) |
+| E-ECO-2 | RN-ECONOMIA (compartido) | Saldo, inventario y rechazo por saldo | Aplicación | ⏳ Pendiente (ECO-01) |
+| E-ECO-3 | RN-ECONOMIA (compartido) | Dos teléfonos sin conexión, saldo −15 | Aplicación | ⏳ Pendiente (ECO-02) |
+| E-ECO-4 | RN-ECONOMIA (compartido) | Repetir no paga, mejorar sí | Aplicación | ⏳ Pendiente (ECO-01) |
+| E-ECO-5 | RN-ECONOMIA (compartido) | Logro: un uso gratis una sola vez | Aplicación | ⏳ Pendiente (ECO-01) |
+| E-TND-1 | RN-TIENDA (compartido) | Un tema se compra una sola vez | Aplicación | ⏳ Pendiente (TND-01) |
+| E-TND-2 | RN-TIENDA (compartido) | Paquete repetible | Aplicación | ⏳ Pendiente (TND-01) |
+| E-TND-3 | RN-TIENDA (compartido) | Precio que no coincide: el servidor rechaza esa entrada y la app la quita | Adaptadores | ⏳ Pendiente (ECO-02; el servidor, ECO-03) |
+| E-POD-1 | RN-PODERES | Inventario antes que miel | Aplicación | ⏳ Pendiente (POD-02) |
+| E-POD-2 | RN-PODERES | Límite de 3 poderes por partida | Dominio | ⏳ Pendiente (POD-01) |
+| E-POD-3 | RN-PODERES | Rescate con la Gota, o fin directo sin poderes | Dominio y aplicación | ⏳ Pendiente (POD-02) |
+| E-POD-4 | RN-PODERES | Récord con poderes y récord sin poderes para el ranking | Aplicación | ⏳ Pendiente (ECO-05) |
 
 ---
 
@@ -173,7 +217,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | Cada punto de §5.1 y §5.2 tiene al menos un RF | ✅ |
 | Cada RF tiene al menos una historia | ✅ |
 | Cada historia tiene un RF o un RNF | ✅ |
-| Cada variante tiene sus reglas con ejemplos | ✅ (Lines 4, Fit 5, Sort 8, Merge 7) |
+| Cada variante tiene sus reglas con ejemplos | ✅ (Lines 8, Fit 8, Sort 13, Merge 10; poderes 4, economía 5, tienda 3) |
 | Cada topología tiene ejemplos | ✅ (hexágonos 1, triángulos 2, cuadrados 1, cubos 1) |
 | Cada ejemplo tiene una prueba | ⏳ Pendiente (se completa durante la implementación) |
 | Decisiones abiertas que afectan reglas | ⚠️ D-20 (catálogos de piezas de cuadrados, triángulos y cubos) |

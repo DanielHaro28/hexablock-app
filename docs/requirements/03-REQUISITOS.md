@@ -113,6 +113,37 @@
 
 > RF-81 (publicar niveles) y RF-90 a 93 (Swagger, errores, salud y plausibilidad de resultados) solo tienen parte de servidor: ver `hexablock-api`.
 
+### 1.10 Economía y tienda
+
+Las reglas están en `02-RN-ECONOMIA.md` y `02-RN-TIENDA.md` (compartidos). RF-96 y RF-100 tienen también una **parte del servidor** (ECO-03 y ECO-04), que va en `hexablock-api`.
+
+| ID | La app… | Reglas | Fuente | Prioridad |
+|---|---|---|---|---|
+| RF-94 | Calcula la **miel ganada** de cada perfil como función del progreso, con los regalos por logros, leyendo la misma configuración de economía que el servidor | RN-ECO-01, 02, 10 a 14 | D-262 · ECO-01 | Should |
+| RF-95 | Guarda el **historial de gastos** del perfil (solo se agregan entradas), calcula el saldo y el inventario y rechaza un gasto en miel si el saldo no alcanza; en jugar sin guardar no deja gastar | RN-ECO-20 a 23, 37 | D-263, D-264 · ECO-01 | Should |
+| RF-96 | Envía los gastos por la cola de sincronización, sin enviar nunca miel ganada; guarda el saldo y el inventario que devuelve la API, quita las entradas rechazadas, descarga todo al iniciar sesión, importa los gastos del invitado y vuelve al saldo del invitado al cerrar sesión | RN-ECO-30 a 36 | D-263, D-264 · ECO-02 | Should |
+| RF-97 | Muestra el **contador de tarros** en Inicio, en la tienda y en cada partida con poderes, también cuando el saldo es negativo | RN-ECO-40, 41 | D-262, D-264 · ECO-01, POD-03 | Should |
+| RF-98 | Tiene una **tienda** con el catálogo incluido y validado, que compra con miel (también sin conexión) en una sola unidad de trabajo; temas y avatares se compran una sola vez | RN-TND-01 a 04, 10 a 13 | D-269 · TND-01 | Should |
+| RF-99 | Permite elegir el **tema** en Ajustes y el **avatar** en el perfil, solo entre los del inventario | RN-TND-20, 21 | D-269, D-273 · TND-02 | Should |
+| RF-100 | Guarda aparte el **resultado sin poderes** (récord y mejor intento) y lo sincroniza; la pantalla de fin avisa si la partida no cuenta para el ranking | RN-COM-116, RN-POD-30, 31 | D-265 · ECO-05, POD-03 | Should |
+
+### 1.11 Poderes y modificadores
+
+Las reglas comunes están en `02-RN-PODERES.md` y `02-RN-MODIFICADORES.md`; las de cada variante, en el §14 (poderes) y el §15 (modificadores) de su `02-RN-HEXA-*.md`.
+
+| ID | La app… | Reglas | Fuente | Prioridad |
+|---|---|---|---|---|
+| RF-101 | Ofrece en cada partida una **barra con los 3 poderes** de la variante, hasta 3 usos por partida; cada poder es un movimiento, se paga con el inventario o con miel y el cobro va con el movimiento | RN-POD-01 a 04, 10 a 16, 40 a 42 | D-266, D-267 · POD-01, POD-02, POD-03 | Should |
+| RF-102 | Ofrece el **rescate** antes de terminar la partida si el jugador puede usar un poder de rescate | RN-POD-20 a 23 | D-267 · POD-01, POD-02, POD-03 | Should |
+| RF-103 | Implementa los poderes de Hexa Sort: Martillo, Intercambio y Otra pila | RN-HS-90 a 93 | D-266 · HS-06 | Should |
+| RF-104 | Implementa los poderes de Hexa Lines: Bomba, Bandeja nueva y Gota | RN-HL-90 a 93 | D-266 · HL-07 | Should |
+| RF-105 | Implementa los poderes de Hexa Merge: Martillo, Intercambio y Escoba | RN-HM-90 a 94 | D-266 · HM-06 | Should |
+| RF-106 | Implementa los poderes de Hexa Fit: Ojo de abeja, Reloj de arena y Derretir | RN-HF-90 a 93 | D-268 · HF-07 | Should |
+| RF-107 | Juega y valida los **modificadores** de los niveles de Hexa Sort (huecos, avispas, celdas de miel y panales tapados) y agrega los niveles 11 a 15 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HS-13, 100 a 105 | D-270 · HS-07 | Should |
+| RF-108 | Hace aparecer los modificadores de Hexa Lines (flor de miel, cera e hielo) al pasar sus umbrales de puntaje | RN-MOD-03, 04, 06, RN-HL-100 a 103 | D-270 · HL-08 | Should |
+| RF-109 | Hace aparecer los modificadores de Hexa Merge (piedra, ficha dormida y flor ×2) al pasar sus umbrales | RN-MOD-03, 04, 06, RN-HM-100 a 103 | D-270 · HM-07 | Should |
+| RF-110 | Juega y valida los **modificadores** de los niveles de Hexa Fit (pieza anclada, de sobra y sin giro) y agrega los niveles 16 a 18 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HF-14, 100 a 102 | D-270 · HF-08 | Should |
+
 ---
 
 ## 2. Requisitos no funcionales
@@ -153,6 +184,7 @@
 | RNF-31 | **Resolución de turno** | Resolver el peor turno de cada variante (por ejemplo, cascada larga de Sort o búsqueda de "cabe alguna pieza" en Lines) tarda ≤ 16 ms en el dominio | Prueba de rendimiento del dominio (umbral holgado en CI) | Equipo | Should |
 | RNF-34 | **Offline** | El 100 % de la jugabilidad funciona sin conexión | Pruebas con la red simulada como caída | Profesor (P-08) | Must |
 | RNF-35 | **Integridad del progreso** | Un cierre inesperado de la app no corrompe ni pierde el progreso ya guardado (escrituras en transacción) | Prueba de integración del repositorio | Equipo | Must |
+| RNF-37 | **Tiempo del Ojo de abeja** | El solucionador de Hexa Fit responde el Ojo de abeja (RN-HF-91) en ≤ 500 ms en el dominio, en cada nivel incluido y en el peor caso de piezas colocadas | `levelcheck.py` mide el tiempo del solucionador en cada nivel; prueba de rendimiento del dominio (umbral holgado en CI) | Equipo (plan de poderes §7) | Should |
 
 ### 2.4 Seguridad
 

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<!-- Copy of the "Poderes y miel" prototype (claude.ai artifact, 10-12-2026). Plan: README.md in this folder. -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poderes y miel</title>
+<meta name="claude:search" content="Plan aprobado el 10-12 para una suite de cuatro rompecabezas hexagonales: tarros de miel como moneda, tres poderes por juego, una tienda sin dinero real, modificadores de tablero y tres ideas de quinto juego (conectar, deducir o reacciones en cadena). Incluye una avispa que cuida pilas en Sort. Muestra maquetas de cada poder (antes y después) y de cada modificador, una barra de poderes, la curva de dificultad por nivel y los pasos para agregar un poder nuevo respetando la arquitectura por capas, las decisiones tomadas, el quinto juego por decidir y el reparto de issues entre tres personas. Parecido a un documento de diseño de juego con estilo pastel crema.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a short game design proposal for the team, warm like the game, easy to scan
+   IDEA the game's own sheet: cream board, pastel stacks, ink outline
+   PICTURE a live Sort board mid-use, then a drawn before/after for every power and a scene for every modifier
+   COLOUR cream ground, ink, butter for honey, coral badges, one pastel per game
+   TYPE Fredoka 600 + Nunito
+   LAYOUT title on top, mock + three ideas side by side; phone stacks title, mock, ideas */
+:root{color-scheme:light dark;--bg:light-dark(#FBF6EE,#211A1F);--sf:light-dark(#FFFDF9,#2D242B);--ink:light-dark(#4A3B47,#F5ECE6);--soft:light-dark(#7A6772,#CBB9C3);--line:light-dark(rgba(74,59,71,.14),rgba(245,236,230,.16));--empty:light-dark(rgba(74,59,71,.07),rgba(245,236,230,.09));--t:#4A3B47;--rose:#F4B6C2;--sky:#A9CDEB;--butter:#F7D774;--peach:#F2C29B;--mint:#B8E0C8;--lilac:#D5C8F0;--coral:#EE9B8F}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5.4vw,50px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+h3{font-size:22px}
+h4{font-size:18px}
+p{margin:0 0 10px;max-width:60ch}
+a{color:inherit}
+code{font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--empty);padding:1px 5px;border-radius:6px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(5vw,16px)}
+.alt{background:var(--sf)}
+.wrap{max-width:1180px;margin:0 auto}
+.lede{font-size:18px;color:var(--soft);margin-top:10px}
+.sub{color:var(--soft);margin-bottom:18px}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.nav a{flex:none;text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px;background:var(--sf);box-shadow:0 2px 8px rgba(74,59,71,.08)}
+.nav a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:26px;align-items:start}
+.phone{border:1px solid var(--line);border-radius:32px;padding:16px;box-shadow:0 6px 16px rgba(74,59,71,.10);display:flex;flex-direction:column;gap:12px}
+.top{display:flex;align-items:center;gap:10px}
+.top h3{flex:1;font-size:20px;display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;background:var(--peach);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none}
+.jar{display:inline-flex;align-items:center;gap:6px;font:600 16px Fredoka,sans-serif;padding:6px 12px 6px 8px;border-radius:99px;background:var(--sf);border:2px solid var(--butter);white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-weight:700;font-size:14px;padding:5px 12px;border-radius:14px;background:var(--sf);border:2px solid var(--peach);white-space:nowrap}
+.board{background:var(--sf);border:3px solid var(--ink);border-radius:28px;position:relative}
+.board svg{display:block;width:100%;height:auto}
+.toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--sf);border:2px solid var(--coral);border-radius:99px;padding:4px 14px;font-weight:800;font-size:13px;white-space:nowrap}
+.bar{display:flex;justify-content:space-around;gap:6px;background:var(--sf);border-radius:24px;padding:12px 8px;box-shadow:0 6px 16px rgba(74,59,71,.10)}
+.bst{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;text-align:center}
+.bst .b{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line)}
+.bst.on .b{border:3px solid var(--coral);background:#FFF6DA;transform:translateY(2px)}
+.bst .n{position:absolute;top:-6px;right:-8px;min-width:24px;height:24px;border-radius:12px;background:var(--coral);color:var(--t);font:600 13px/24px Fredoka,sans-serif;text-align:center;padding:0 6px;border:2px solid var(--sf)}
+.bst .p{color:var(--soft);display:inline-flex;align-items:center;gap:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:700;color:var(--soft)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.s{width:18px;height:18px}
+.pi{width:36px;height:36px;flex:none}
+.ideas{display:flex;flex-direction:column;gap:12px}
+.idea{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;background:var(--sf);border-radius:24px;padding:16px;box-shadow:0 6px 16px rgba(74,59,71,.08)}
+.hx{width:60px;height:68px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center;color:var(--t)}
+.hx .ic{width:28px;height:28px}
+.idea b{font:600 20px Fredoka,sans-serif;display:block}
+.idea p{margin:0}
+.verdict{background:var(--butter);color:var(--t);border-radius:24px;padding:16px 18px;font-weight:700}
+.verdict p{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--bg);border-radius:24px;padding:18px 20px;border:2px solid var(--line)}
+.ghead{display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.ghead .hx{width:42px;height:48px}
+.ghead .hx .ic{width:22px;height:22px}
+.pw{padding:14px 0;border-top:1px solid var(--line)}
+.pwh{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center}
+.pw .b{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--sf);border:2px solid var(--line)}
+.pw h4{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-bottom:2px}
+.pw p{margin:0;font-size:15px}
+.price{font:700 14px Nunito,sans-serif;color:var(--soft);display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.shot{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:10px;background:var(--sf);border-radius:18px;padding:8px 10px}
+.shot svg{flex:0 1 auto;max-width:44%;height:auto;display:block}
+.shot svg.arr{flex:none;width:26px;max-width:26px}
+.cap{display:flex;justify-content:center;gap:clamp(60px,18%,150px);font-size:13px;font-weight:700;color:var(--soft);margin-top:4px}
+.tag{display:inline-block;font:800 13px Nunito,sans-serif;padding:1px 9px;border-radius:99px;border:2px solid;white-space:nowrap}
+.t-ok{border-color:var(--mint)}.t-new{border-color:var(--coral)}.t-wait{border-color:var(--lilac)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:800}
+td.num,th.num{text-align:right;white-space:nowrap}
+.rule{display:flex;flex-direction:column;gap:10px}
+.rule div{background:var(--bg);border-radius:20px;padding:14px 16px;border:2px solid var(--line)}
+.rule b{font:600 18px Fredoka,sans-serif;display:block;margin-bottom:2px}
+.curve{display:grid;grid-template-columns:140px repeat(15,minmax(0,34px));gap:4px;align-items:center;font-size:13px;font-weight:700;margin-top:8px}
+.curve .lv{text-align:center;color:var(--soft)}
+.curve .c{aspect-ratio:1/1.12;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--empty)}
+.curve .c.y{background:var(--peach)}.curve .c.p{background:var(--coral)}
+.mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.mod{display:grid;grid-template-columns:130px minmax(0,1fr);gap:14px;align-items:center;background:var(--bg);border-radius:20px;padding:12px 14px}
+.mod .pic{background:var(--sf);border-radius:16px;padding:6px;display:grid;place-items:center;min-height:100px}
+.mod .pic svg{max-width:100%;height:auto;display:block}
+.mod h4{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin-bottom:4px}
+.mod p{margin:0;font-size:15px}
+.layers{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.layer{display:grid;grid-template-columns:190px minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--sf)}
+.layer>div:first-child{padding:14px 16px;color:var(--t);font:600 18px Fredoka,sans-serif}
+.layer ul{margin:0;padding:12px 18px 12px 34px;font-size:15px}
+.layer li{margin:2px 0}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.stop{background:var(--sf);border-radius:18px;padding:12px 14px;font-size:15px}
+.stop b{display:block;font:600 16px Fredoka,sans-serif}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.step{background:var(--sf);border-radius:18px;padding:14px 16px;font-size:15px;display:flex;flex-direction:column;gap:4px}
+.step b{font:600 17px Fredoka,sans-serif}
+.step .tag{align-self:flex-start;margin-top:auto}
+.never{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.never span{background:var(--sf);border:2px solid var(--mint);border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+.dec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.dq{background:var(--bg);border-radius:20px;padding:14px 16px;border:2px solid var(--line)}
+.dq p{margin:4px 0 0;font-size:15px}
+.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.ph{border-radius:24px;padding:16px 18px;color:var(--t)}
+.ph b{font:600 20px Fredoka,sans-serif;display:block}
+.ph small{font-weight:800;font-size:14px;display:block;margin-bottom:6px}
+.ph ul{margin:0;padding-left:18px;font-size:15px}
+.refs{padding-left:20px}
+.refs li{margin-bottom:6px}
+.note{font-size:14px;color:var(--soft)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.phases{grid-template-columns:repeat(2,minmax(0,1fr))}.route{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.grid2,.mods,.dec{grid-template-columns:minmax(0,1fr)}.layer{grid-template-columns:minmax(0,1fr)}.curve{grid-template-columns:92px repeat(15,minmax(0,1fr));gap:2px;font-size:11px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.phases,.route,.steps{grid-template-columns:minmax(0,1fr)}.mod{grid-template-columns:110px minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.ring{animation:spin 6s linear infinite;transform-origin:center;transform-box:fill-box}@keyframes spin{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-jar" viewBox="0 0 24 24"><path d="M6.5 8.5h11v9.5a3 3 0 0 1-3 3h-5a3 3 0 0 1-3-3z" fill="#F7D774" stroke="#4A3B47"/><rect x="5.5" y="4" width="13" height="4.5" rx="1.6" fill="#F2C29B" stroke="#4A3B47"/><path d="M12 11.5l2.2 1.3v2.5L12 16.6l-2.2-1.3v-2.5z" fill="#FFFDF9" stroke="#4A3B47" stroke-width="1.6"/></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="M12 3l7 4-7 4-7-4zM5 11l7 4 7-4M5 15l7 4 7-4"/></symbol>
+<symbol id="i-chain" viewBox="0 0 24 24"><rect x="2.5" y="8.5" width="10" height="7" rx="3.5"/><rect x="11.5" y="8.5" width="10" height="7" rx="3.5"/></symbol>
+<symbol id="i-hole" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" stroke-dasharray="3 3"/></symbol>
+<symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.6"/><path d="M12 9.4a3 3 0 1 1 0-6 3 3 0 1 1 0 6zM12 14.6a3 3 0 1 1 0 6 3 3 0 1 1 0-6zM9.4 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0zM14.6 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0z"/></symbol>
+<symbol id='i-bag' viewBox='0 0 24 24'><path d='M5 8h14l-1.2 12a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3z'/><path d='M9 8V6.5a3 3 0 0 1 6 0V8'/></symbol>
+<!-- colour power icons: pastel fills, ink outline, one white glint -->
+<!-- the wasp: Abi's palette and outline, but every shape ends in a point -->
+<symbol id='p-wasp' viewBox='0 0 32 32'><g stroke='#4A3B47' stroke-linejoin='round' stroke-linecap='round'><path d='M16.4 13.4C12.6 9.6 9.4 5.2 6.6 1.8c5 .6 9.6 4.4 11.4 10z' fill='#A9CDEB' fill-opacity='.85' stroke-width='1.6'/><path d='M18.6 12.6c-.4-4.4 1.2-8.2 4.6-11.2.8 4.6-.6 8.8-3.2 11.8z' fill='#A9CDEB' fill-opacity='.85' stroke-width='1.6'/><path d='M15.4 12.4L9.6 5.4M19.4 12.2l2.4-7.6' fill='none' stroke-width='.9' opacity='.5'/><path d='M15.8 18.2l-1.4 2.8 1.2 2.6M18.2 18.6l.2 2.8 1.8 1.8M20.2 17.8l1.8 2.4 1.8 1' fill='none' stroke-width='1.6'/><path d='M14.8 15.2Q9 11.5 4 16.2L.6 18.8l4 .6Q9.5 23 14.8 17.8z' fill='#F7D774' stroke-width='1.8'/><path d='M12 14.1l.2 5.6M9.3 13.9l.2 6.7M6.7 14.6l.2 5.8' fill='none' stroke-width='2.1' stroke-linecap='butt'/><path d='M4.2 16.5L.6 18.8l4 .6z' fill='#4A3B47' stroke-width='1'/><path d='M14.6 15.6l2-2.8 3.2.4.8 2.8-2 2.6-3-.6z' fill='#4A3B47' stroke-width='1.2'/><path d='M20.4 13.2L24 10.4l4.2 1.2 2.4 4.6-4 3-4.8-.8z' fill='#F7D774' stroke-width='1.8'/><path d='M24.4 14l3.8.5-2.6 2.3z' fill='#4A3B47' stroke-width='.8'/><circle cx='25.3' cy='14.6' r='.5' fill='#FFFDF9' stroke='none'/><path d='M23.4 12.4l5.2 1.5' fill='none' stroke-width='1.9'/><path d='M24.6 10.8l1-4 3.8-2.4M23.2 10.9L23 7l2.8-3.2' fill='none' stroke-width='1.5'/><path d='M28.8 18.2l1.6 2.2M26.8 19.2l.2 2.4' fill='none' stroke-width='1.6'/></g></symbol>
+<symbol id='p-bee' viewBox='0 0 32 32'><g stroke='#4A3B47' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><ellipse cx='12' cy='9' rx='4.5' ry='5.5' transform='rotate(-20 12 9)' fill='#A9CDEB' fill-opacity='.85'/><ellipse cx='19' cy='9' rx='4.5' ry='5.5' transform='rotate(20 19 9)' fill='#A9CDEB' fill-opacity='.85'/><ellipse cx='15.5' cy='19' rx='10' ry='8' fill='#F7D774'/><path d='M12 11.6c-1.2 4.6-1.2 10.2 0 14.8M17.6 11.3c-1.2 4.8-1.2 10.6 0 15.4' fill='none' stroke-width='2.4'/><circle cx='22' cy='17.5' r='1.3' fill='#4A3B47' stroke='none'/><path d='M20.5 21.5q1.8 1.4 3.4 0' fill='none' stroke-width='1.5'/><circle cx='24.3' cy='20' r='1.1' fill='#F4B6C2' stroke='none'/></g></symbol>
+<symbol id='p-drop' viewBox='0 0 32 32'><g stroke='#4A3B47' stroke-width='2' stroke-linejoin='round'><path d='M16 3c6 8 9 12.5 9 16.5a9 9 0 0 1-18 0C7 15.5 10 11 16 3z' fill='#F7D774'/><path d='M16 14.5l3.4 2v4L16 22.5l-3.4-2v-4z' fill='#F2C29B'/></g><path d='M11.5 18a5 5 0 0 1 2-4' stroke='#FFFDF9' stroke-width='2' stroke-linecap='round' fill='none'/></symbol>
+<symbol id='p-broom' viewBox='0 0 32 32'><g stroke='#4A3B47' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'><path d='M25 3l-8 12.5' fill='none' stroke-width='4'/><path d='M25 3l-8 12.5' fill='none' stroke='#F2C29B' stroke-width='1.6'/><path d='M13 13.5l7 4.2-2.6 3.5-6.8-4z' fill='#D5C8F0'/><path d='M10.6 17.2l6.8 4-3.4 8.3c-3-.4-7.8-3.3-9.4-6.1z' fill='#F7D774'/><path d='M8.5 24l3.6-4.4M11.5 26.5l3-5.3' fill='none'/></g></symbol>
+<!-- bee's eye: an eye whose iris is a small honeycomb (compound eye), with antennae -->
+<symbol id='p-eye' viewBox='0 0 32 32'><g stroke='#4A3B47' stroke-linecap='round' stroke-linejoin='round'><path d='M12.5 8.4Q11 4.6 8.4 3.6M19.5 8.4Q21 4.6 23.6 3.6' fill='none' stroke-width='1.8'/><circle cx='8' cy='3.4' r='1.6' fill='#4A3B47' stroke='none'/><circle cx='24' cy='3.4' r='1.6' fill='#4A3B47' stroke='none'/><path d='M1.5 16C6 5 26 5 30.5 16C26 27 6 27 1.5 16z' fill='#FFFDF9' stroke-width='2'/><circle cx='16' cy='16' r='6.8' fill='#A9CDEB' stroke-width='1.8'/><path d='M19.81 13.8l1.905 1.1v2.2l-1.905 1.1-1.905-1.1v-2.2zM12.19 13.8l1.905 1.1v2.2l-1.905 1.1-1.905-1.1v-2.2zM17.905 10.5l1.905 1.1v2.2l-1.905 1.1-1.905-1.1v-2.2zM14.095 10.5l1.905 1.1v2.2l-1.905 1.1-1.905-1.1v-2.2zM17.905 17.1l1.905 1.1v2.2l-1.905 1.1-1.905-1.1v-2.2zM14.095 17.1l1.905 1.1v2.2l-1.905 1.1-1.905-1.1v-2.2z' fill='#F7D774' stroke-width='1'/><path d='M16 13.8l1.905 1.1v2.2L16 18.2l-1.905-1.1v-2.2z' fill='#4A3B47' stroke-width='1'/></g><circle cx='16.7' cy='15.1' r='.7' fill='#FFFDF9'/></symbol>
+<symbol id="p-hammer" viewBox="0 0 32 32"><g stroke="#4A3B47" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" transform="rotate(-35 16 16)"><rect x="13.75" y="12" width="4.5" height="17" rx="2.25" fill="#F2C29B"/><path d="M15 16v10" stroke="#FFFDF9" stroke-opacity=".6"/><rect x="6" y="4" width="20" height="9" rx="3" fill="#A9CDEB"/><rect x="13.75" y="4" width="4.5" height="9" fill="#D5C8F0"/><path d="M8.5 6.5h3" stroke="#FFFDF9" stroke-width="2.2"/></g></symbol>
+<symbol id="p-swap" viewBox="0 0 32 32"><g stroke="#4A3B47" stroke-width="2" stroke-linejoin="round"><path d="M4 7h14V3l10 6.5L18 16v-4H4z" fill="#EE9B8F"/><path d="M28 20H14v-4L4 22.5 14 29v-4h14z" fill="#A9CDEB"/></g><path d="M7 9.3h8M17 22.3h8" stroke="#FFFDF9" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".8"/></symbol>
+<symbol id="p-reroll" viewBox="0 0 32 32"><g fill="none" stroke-linecap="round"><path d="M24 11.5A9.5 9.5 0 0 0 8 10" stroke="#4A3B47" stroke-width="6"/><path d="M24 11.5A9.5 9.5 0 0 0 8 10" stroke="#B8E0C8" stroke-width="3"/><path d="M8 20.5A9.5 9.5 0 0 0 24 22" stroke="#4A3B47" stroke-width="6"/><path d="M8 20.5A9.5 9.5 0 0 0 24 22" stroke="#F7D774" stroke-width="3"/></g><g stroke="#4A3B47" stroke-width="2" stroke-linejoin="round"><path d="M3.5 7.5l6 6.5 1.5-8z" fill="#B8E0C8"/><path d="M28.5 24.5l-6-6.5-1.5 8z" fill="#F7D774"/><path d="M16 11.5l4 2.3v4.4L16 20.5l-4-2.3v-4.4z" fill="#F2C29B"/></g></symbol>
+<symbol id="p-bomb" viewBox="0 0 32 32"><g stroke="#4A3B47" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="14" cy="19" r="9.5" fill="#D5C8F0"/><rect x="17.5" y="8" width="6" height="5" rx="1.5" fill="#F2C29B" transform="rotate(40 20.5 10.5)"/><path d="M22.5 8.5q2-4 5-3.5" fill="none"/><path d="M27.5 1.5l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#F7D774" stroke-width="1.6"/></g><path d="M8.5 17a6 6 0 0 1 4-4.5" stroke="#FFFDF9" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="p-tray" viewBox="0 0 32 32"><g stroke="#4A3B47" stroke-width="2" stroke-linejoin="round"><rect x="3" y="19" width="26" height="9" rx="4" fill="#F2C29B"/><path d="M9 9.5l3.6 2.1v4.2L9 17.9l-3.6-2.1v-4.2z" fill="#A9CDEB"/><path d="M16 6l3.6 2.1v4.2L16 14.4l-3.6-2.1V8.1z" fill="#F4B6C2"/><path d="M23 9.5l3.6 2.1v4.2L23 17.9l-3.6-2.1v-4.2z" fill="#B8E0C8"/><path d="M27.5 1.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#F7D774" stroke-width="1.4"/></g><path d="M7 22.5h18" stroke="#FFFDF9" stroke-width="1.8" stroke-linecap="round" stroke-opacity=".7"/></symbol>
+<symbol id="p-hour" viewBox="0 0 32 32"><g stroke="#4A3B47" stroke-width="2" stroke-linejoin="round"><path d="M9.5 7h13c0 6-5 7-5 9s5 3 5 9h-13c0-6 5-7 5-9s-5-3-5-9z" fill="#A9CDEB" fill-opacity=".55"/><path d="M11.8 9h8.4c-1 3-2.8 4-4.2 5-1.4-1-3.2-2-4.2-5z" fill="#F7D774" stroke-width="1.5"/><path d="M11.3 25c1-3.2 3-4.4 4.7-4.4s3.7 1.2 4.7 4.4z" fill="#F7D774" stroke-width="1.5"/><rect x="6.5" y="3" width="19" height="4.5" rx="2" fill="#F2C29B"/><rect x="6.5" y="24.5" width="19" height="4.5" rx="2" fill="#F2C29B"/></g><path d="M11.5 11.5q.8 2 2.5 3" stroke="#FFFDF9" stroke-width="1.6" stroke-linecap="round" fill="none"/></symbol>
+<!-- melt: a two-cell piece dripping honey into three one-cell pieces -->
+<symbol id='p-melt' viewBox='0 0 32 32'><g stroke='#4A3B47' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'><path d='M11.5 3l4.33 2.5v5L11.5 13l-4.33-2.5v-5z' fill='#B8E0C8'/><path d='M20.16 3l4.33 2.5v5L20.16 13l-4.33-2.5v-5z' fill='#B8E0C8'/><path d='M7.2 9.6H24.5V13q0 2-1.5 2t-1.4 2.6q0 1.8-1.6 1.8t-1.6-2.4q0-2.4-2.4-2.4t-2.4 1.4q0 1.4-1.4 1.4t-1.4-2q0-1.4-1.8-1.4t-1.8-2z' fill='#F7D774'/><path d='M8 23l2.6 1.5v3L8 29l-2.6-1.5v-3zM16 23l2.6 1.5v3L16 29l-2.6-1.5v-3zM24 23l2.6 1.5v3L24 29l-2.6-1.5v-3z' fill='#B8E0C8'/></g><circle cx='20' cy='21.4' r='1' fill='#F7D774' stroke='#4A3B47' stroke-width='1'/><path d='M9.4 6.2l1.6-.9' stroke='#FFFDF9' stroke-width='1.8' stroke-linecap='round'/></symbol>
+</svg>
+
+<header class="band" style="padding-bottom:22px">
+<div class="wrap">
+<h1>Poderes, miel y tableros con sorpresa</h1>
+<p class="lede">Cuatro módulos para que los juegos no se sientan tan simples. <b>Aprobado por el equipo el 10-12</b> (D-262 a D-271); solo el quinto juego sigue abierto. Junta el prototipo con el borrador «Economía, poderes y tienda» de Daniel. Las reglas están en <code>docs/requirements/02-RN-*</code> y el plan en <code>docs/plan/poderes-y-miel/</code>.</p>
+<div class="hero">
+<div class="phone" aria-label='Maqueta de Hexa Sort con huecos, una pila con avispa y la barra de poderes'>
+<div class="top"><h3><span class="dot"></span>Hexa Sort · Nivel 12</h3><span class="jar"><svg class="ic"><use href="#i-jar"/></svg>128</span></div>
+<div class="chips"><span class="chip">Metas 4/10</span><span class="chip">17 mov.</span></div>
+<div class="board"><span class="toast">Toca una pila para aplastarla</span><svg id="hb" viewBox="0 0 360 300" role="img" aria-label="Tablero con dos huecos, una pila con avispa, dos celdas de miel y una pila marcada por el martillo"></svg></div>
+<div class="legend"><span><svg class="ic s"><use href="#i-hole"/></svg>Hueco</span><span><svg style='width:22px;height:22px;flex:none'><use href='#p-wasp'/></svg>Avispa</span><span><svg class="ic s"><use href="#i-flower"/></svg>Celda de miel</span></div>
+<div class="bar">
+<div class="bst on"><div class="b"><svg class="pi"><use href="#p-hammer"/></svg><span class="n">2</span></div>Martillo<span class="p"><svg class="ic s"><use href="#i-jar"/></svg>30</span></div>
+<div class="bst"><div class="b"><svg class="pi"><use href="#p-swap"/></svg><span class="n">1</span></div>Intercambio<span class="p"><svg class="ic s"><use href="#i-jar"/></svg>25</span></div>
+<div class="bst"><div class="b"><svg class="pi"><use href="#p-reroll"/></svg><span class="n">0</span></div>Otra pila<span class="p"><svg class="ic s"><use href="#i-jar"/></svg>15</span></div>
+</div>
+</div>
+<div class="ideas">
+<div class="idea"><div class="hx" style="background:var(--butter)"><svg class="ic"><use href="#i-jar"/></svg></div><div><b>Miel</b><p>Ganas tarros con tu progreso. El servidor guarda tu saldo: cambiar de teléfono no te lo quita.</p></div></div>
+<div class="idea"><div class="hx" style="background:var(--lilac)"><svg class="pi"><use href="#p-hammer"/></svg></div><div><b>Poderes</b><p>3 por juego, hasta 3 usos por partida. Ninguno empeora la partida.</p></div></div>
+<div class="idea"><div class="hx" style="background:var(--coral)"><svg class='pi'><use href='#p-wasp'/></svg></div><div><b>Modificadores</b><p>Los niveles difíciles traen huecos y obstáculos.</p></div></div>
+<div class='idea'><div class='hx' style='background:var(--sky)'><svg class='ic'><use href='#i-bag'/></svg></div><div><b>Tienda</b><p>Paquetes de poderes, temas e íconos de avatar. Sin dinero real.</p></div></div>
+<div class="verdict"><p>Todo entra antes del 14-12 (D-271), repartido entre los tres. El quinto juego queda para después (D-272).</p></div>
+</div>
+</div>
+</div>
+</header>
+
+<nav class="nav" aria-label="Secciones"><a href="#miel">Miel</a><a href="#poderes">Poderes</a><a href='#tienda'>Tienda</a><a href="#modificadores">Modificadores</a><a href='#juegos'>Juegos nuevos</a><a href="#arquitectura">Arquitectura</a><a href="#nuevo">Agregar un poder</a><a href="#decisiones">Decisiones</a><a href="#fases">Reparto</a><a href='#issues'>Issues</a><a href="#referencias">Referencias</a></nav>
+
+<section class="band alt" id="miel">
+<div class="wrap">
+<h2>Miel: la moneda de la suite</h2>
+<p class="sub">La miel ganada es una <b>función del progreso</b> (RN-ECO-10): la app y el servidor la calculan igual, así que el teléfono nunca la envía. Los valores viven en configuración y se pueden ajustar.</p>
+<div class="grid2">
+<table>
+<thead><tr><th>Cómo se gana</th><th class="num">Tarros</th></tr></thead>
+<tbody>
+<tr><td>Regalo al empezar</td><td class="num">50</td></tr>
+<tr><td>Nivel de Sort completado</td><td class="num">10 + 1 por meta</td></tr>
+<tr><td>Nivel de Fit completado</td><td class="num">10 + 5 por estrella</td></tr>
+<tr><td>Récord de Lines o Merge, por figura</td><td class="num">1 cada 1 000 (máx. 25)</td></tr>
+<tr><td>Logros (nivel 5, récord de 5 000)</td><td class="num">1 poder gratis</td></tr>
+</tbody></table>
+<div class="rule">
+<div><b>Solo paga si mejoras</b>Repetir un nivel igual no da miel: la tabla mira tu mejor resultado.</div>
+<div><b>Usos gratis</b>Algunos logros regalan un poder (nivel 5 de Sort o Fit, récord de 5 000 en Lines o Merge).</div>
+<div><b>Deshacer no devuelve miel</b>Revierte el tablero, no la compra.</div>
+<div><b>El servidor manda</b>Saldo = miel ganada − gastos. El teléfono envía solo los gastos, con id único, por la cola de sincronización; al iniciar sesión en otro teléfono recuperas saldo e inventario. Dos teléfonos sin conexión se juntan por id; si el saldo queda negativo, no se gasta hasta que suba.</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="poderes">
+<div class="wrap">
+<h2>Tres poderes por juego</h2>
+<p class="sub">Máximo 3 usos por partida; primero se gasta el inventario y luego la miel. Ningún poder empeora la partida ni deja un nivel sin solución. Si vas a perder y tienes un poder de rescate, el juego te lo ofrece antes de terminar. Una partida con poderes cuenta para tu progreso y tu miel, pero no para el ranking (D-265). Reglas: <code>02-RN-PODERES.md</code> y §14 de cada juego.</p>
+<div class="grid2">
+
+<div class="card"><div class="ghead"><div class="hx" style="background:var(--peach)"><svg class="ic"><use href="#i-stack"/></svg></div><h3>Hexa Sort</h3></div>
+<div class="pw"><div class="pwh"><div class="b"><svg class="pi"><use href="#p-hammer"/></svg></div><div><h4>Martillo <span class="price"><svg class="ic s"><use href="#i-jar"/></svg>30</span></h4><p>Quita una pila entera.</p></div></div><div class="shot" data-b="p-sort-hammer"></div></div>
+<div class="pw"><div class="pwh"><div class="b"><svg class="pi"><use href="#p-swap"/></svg></div><div><h4>Intercambio <span class="price"><svg class="ic s"><use href="#i-jar"/></svg>25</span></h4><p>Cambia de lugar dos pilas; cada una queda junto a su color.</p></div></div><div class="shot" data-b="p-sort-swap"></div></div>
+<div class="pw"><div class="pwh"><div class="b"><svg class="pi"><use href="#p-reroll"/></svg></div><div><h4>Otra pila <span class='price'><svg class='ic s'><use href='#i-jar'/></svg>15</span></h4><p>Cambia la pila que te tocó.</p></div></div><div class="shot" data-b="p-sort-reroll"></div></div>
+</div>
+
+<div class="card"><div class="ghead"><div class="hx" style="background:var(--sky)"><svg class="ic"><path d="M4 12h16"/><circle cx="7" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="17" cy="12" r="2"/></svg></div><h3>Hexa Lines</h3></div>
+<div class="pw"><div class="pwh"><div class="b"><svg class="pi"><use href="#p-bomb"/></svg></div><div><h4>Bomba <span class="price"><svg class="ic s"><use href="#i-jar"/></svg>35</span></h4><p>Vacía una celda y sus 6 vecinas.</p></div></div><div class="shot" data-b="p-lines-bomb"></div></div>
+<div class="pw"><div class="pwh"><div class="b"><svg class="pi"><use href="#p-tray"/></svg></div><div><h4>Bandeja nueva <span class="price"><svg class="ic s"><use href="#i-jar"/></svg>20</span></h4><p>Cambia las piezas de la bandeja. Puede salvarte de perder.</p></div></div><div class="shot" data-b='p-lines-tray'></div></div>
+<div class='pw'><div class='pwh'><div class='b'><svg class='pi'><use href='#p-drop'/></svg></div><div><h4>Gota <span class='price'><svg class='ic s'><use href='#i-jar'/></svg>15</span></h4><p>Agrega a la bandeja una pieza de 1 celda, que cabe en cualquier espacio libre. Te salva cuando ninguna pieza cabe.</p></div></div><div class='shot' data-b='p-lines-drop'></div></div>
+</div>
+
+<div class="card"><div class="ghead"><div class="hx" style="background:var(--lilac)"><svg class="ic"><rect x="3" y="7" width="8" height="10" rx="2"/><rect x="13" y="7" width="8" height="10" rx="2"/></svg></div><h3>Hexa Merge</h3></div>
+<div class="pw"><div class="pwh"><div class="b"><svg class="pi"><use href="#p-hammer"/></svg></div><div><h4>Martillo <span class="price"><svg class="ic s"><use href="#i-jar"/></svg>30</span></h4><p>Quita una ficha que estorba.</p></div></div><div class="shot" data-b="p-merge-hammer"></div></div>
+<div class="pw"><div class="pwh"><div class="b"><svg class="pi"><use href="#p-swap"/></svg></div><div><h4>Intercambio <span class="price"><svg class="ic s"><use href="#i-jar"/></svg>25</span></h4><p>Cambia de lugar dos fichas para juntar iguales.</p></div></div><div class="shot" data-b='p-merge-swap'></div></div>
+<div class='pw'><div class='pwh'><div class='b'><svg class='pi'><use href='#p-broom'/></svg></div><div><h4>Escoba <span class='price'><svg class='ic s'><use href='#i-jar'/></svg>30</span></h4><p>Quita todas las fichas de 2 del tablero.</p></div></div><div class='shot' data-b='p-merge-broom'></div></div>
+</div>
+
+<div class="card"><div class="ghead"><div class="hx" style="background:var(--mint)"><svg class="ic"><use href="#i-hole"/></svg></div><h3>Hexa Fit</h3></div>
+<div class="pw"><div class="pwh"><div class="b"><svg class="pi"><use href="#p-melt"/></svg></div><div><h4>Derretir <span class="price"><svg class="ic s"><use href="#i-jar"/></svg>20</span></h4><p>Derrite una pieza de la bandeja en piezas de 1 celda. El nivel siempre sigue teniendo solución, pero cada pieza chiquita cuesta un movimiento. Reemplaza a la Pista, que mostraba la solución (RN-HF-13).</p></div></div><div class="shot" data-b="p-fit-melt"></div></div>
+<div class="pw"><div class="pwh"><div class="b"><svg class="pi"><use href="#p-hour"/></svg></div><div><h4>Reloj de arena <span class="price"><svg class="ic s"><use href="#i-jar"/></svg>15</span></h4><p>Para el reloj 20 segundos.</p></div></div><div class="shot" data-b='p-fit-clock'></div></div>
+<div class='pw'><div class='pwh'><div class='b'><svg class='pi'><use href='#p-eye'/></svg></div><div><h4>Ojo de abeja <span class='price'><svg class='ic s'><use href='#i-jar'/></svg>15</span></h4><p>Marca en rojo las piezas puestas en un lugar que no lleva a ninguna solución. Te dice si vas bien, sin decirte dónde va nada.</p></div></div><div class='shot' data-b='p-fit-eye'></div></div>
+</div>
+
+</div>
+</div>
+</section>
+
+<section class='band alt' id='tienda'>
+<div class='wrap'>
+<h2>Tienda</h2>
+<p class='sub'>Del borrador de Daniel. Se paga con miel, nunca con dinero real: las compras de las tiendas de apps traen políticas, seguridad y alcance extra. Reglas: <code>02-RN-TIENDA.md</code>.</p>
+<div class='dec'>
+<div class='dq'><h4>Paquetes de poderes <span class='price'><svg class='ic s'><use href='#i-jar'/></svg>75</span></h4><p>Por ejemplo, 3 martillos. Van al inventario y se usan en cualquier partida sin ranking.</p></div>
+<div class='dq'><h4>Temas <span class='price'><svg class='ic s'><use href='#i-jar'/></svg>120</span></h4><p>Otro juego de colores de la <code>ThemeExtension</code> (D-152). Se elige en Ajustes, solo si está en el inventario.</p></div>
+<div class='dq'><h4>Íconos de avatar <span class='price'><svg class='ic s'><use href='#i-jar'/></svg>40</span></h4><p>Un <code>avatarId</code> en el perfil. Si el ranking lo muestra, cambia el contrato (<code>/paired-change</code>): sigue abierto (D-273).</p></div>
+<div class='dq'><h4>Inventario</h4><p>El servidor lo guarda con la cuenta y el teléfono tiene una copia (Drift); los dibujos vienen en la app, así que funciona sin red.</p></div>
+</div>
+<h3 style='margin-top:24px'>Cómo se actualiza el catálogo</h3>
+<table><thead><tr><th>Opción</th><th>Cómo</th><th>Cuándo</th></tr></thead><tbody>
+<tr><td>A · En la app</td><td>JSON en <code>app/assets/shop/</code> con una copia idéntica en la API, que valida cada compra: cambia con cada versión y funciona sin conexión.</td><td>Elegida (D-269)</td></tr>
+<tr><td>B · Desde la API</td><td>Como los niveles: caso de uso, gateway, validador y caché en Drift. Pide contrato, y descargar imágenes es un riesgo.</td><td>No</td></tr>
+<tr><td>C · Híbrido</td><td>Íconos y temas vienen en la app; la API solo dice qué se vende y a qué precio. De A a C solo se agrega un gateway.</td><td>Después</td></tr>
+</tbody></table>
+<div class='grid2' style='margin-top:20px'>
+<div><h3>Reglas fijas</h3><div class='never'><span>Los ids nunca se reutilizan</span><span>Lo comprado no se pierde</span><span>Un precio nunca cambia: otro precio es otro id</span></div></div>
+<div><h3>En un avión</h3><div class='rule' style='margin-top:12px'><div><b>Catálogo</b>Viene en la app: nunca está vacío.</div><div><b>Comprar</b>Con saldo local se compra normal, y se sincroniza al volver la red.</div><div><b>Al volver la red</b>El servidor revisa precio y saldo. Si dos teléfonos gastaron de más, lo comprado se queda y el saldo queda negativo hasta que ganes más.</div></div></div>
+</div>
+</div>
+</section>
+
+<section class='band' id='modificadores'>
+<div class="wrap">
+<h2>Modificadores de mapa</h2>
+<p class="sub">En Sort y Fit vienen en cada nivel. Lines y Merge no tienen niveles: aparecen al subir el puntaje y no gastan el generador antes de su umbral. Ninguno deja un nivel sin solución. Reglas: <code>02-RN-MODIFICADORES.md</code> y §15 de cada juego.</p>
+<h3>Curva de Hexa Sort, niveles 1 a 15</h3>
+<div class="curve" id="curve" aria-label="Qué modificadores tiene cada nivel de Hexa Sort"></div>
+<div class="legend" style="margin-top:8px"><span><i style="width:14px;height:14px;background:var(--peach);display:inline-block;border-radius:3px"></i>Ya existe</span><span><i style="width:14px;height:14px;background:var(--coral);display:inline-block;border-radius:3px"></i>Nuevo</span></div>
+<div class="mods">
+<div class="mod"><div class="pic" data-m="m-sort-holes"></div><div><h4>Sort · Huecos <span class="tag t-ok">solo JSON</span></h4><p>Celdas que no existen.</p></div></div>
+<div class="mod"><div class="pic" data-m="m-sort-initial"></div><div><h4>Sort · Pilas iniciales <span class="tag t-ok">ya existe</span></h4><p>El nivel empieza con pilas puestas.</p></div></div>
+<div class="mod"><div class="pic" data-m="m-sort-chain"></div><div><h4>Sort · Avispa <span class='tag t-new'>regla nueva</span></h4><p>Una avispa cuida la pila: no recibe ni da fichas hasta que cumples sus metas (de 1 a 3) en celdas vecinas. Entonces se va volando y la pila juega normal.</p></div></div>
+<div class="mod"><div class="pic" data-m="m-sort-honey"></div><div><h4>Sort · Celda de miel <span class="tag t-new">regla nueva</span></h4><p>Un premio, no un obstáculo: una meta en esa celda vale 200 puntos en vez de 100. Da puntos, no miel.</p></div></div>
+<div class="mod"><div class="pic" data-m="m-lines-ice"></div><div><h4>Lines · Hielo <span class="tag t-new">regla nueva</span></h4><p>Sobre una celda con color: la primera línea rompe el hielo y la segunda vacía la celda.</p></div></div>
+<div class="mod"><div class="pic" data-m="m-lines-flower"></div><div><h4>Lines · Flor de miel <span class="tag t-new">regla nueva</span></h4><p>Limpiar una línea que pasa por ella da +20 puntos.</p></div></div>
+<div class="mod"><div class="pic" data-m="m-merge-stone"></div><div><h4>Merge · Piedra <span class="tag t-new">regla nueva</span></h4><p>Celda fija que frena las fichas y parte la línea en dos. Aparece desde la primera ficha de 256.</p></div></div>
+<div class="mod"><div class="pic" data-m="m-merge-sleep"></div><div><h4>Merge · Ficha dormida <span class="tag t-new">regla nueva</span></h4><p>No se mueve durante 3 deslizamientos.</p></div></div>
+<div class="mod"><div class="pic" data-m="m-fit-anchor"></div><div><h4>Fit · Pieza anclada <span class='tag t-new'>regla nueva</span></h4><p>Viene puesta y no se puede mover.</p></div></div>
+<div class="mod"><div class="pic" data-m="m-fit-decoy"></div><div><h4>Fit · Pieza de sobra <span class='tag t-new'>regla nueva</span></h4><p>Una pieza no se usa: hay que descubrir cuál.</p></div></div>
+<div class='mod'><div class='pic' data-m='m-sort-covered'></div><div><h4>Sort · Panal tapado <span class='tag t-new'>regla nueva</span></h4><p>Celda cerrada: no se puede poner nada ahí hasta que cumples sus metas (de 1 a 3) en celdas vecinas. Entonces se abre y queda como una celda normal.</p></div></div>
+<div class='mod'><div class='pic' data-m='m-lines-wax'></div><div><h4>Lines · Cera <span class='tag t-new'>regla nueva</span></h4><p>Desde los 1 000 puntos aparecen celdas ocupadas por cera. Estorban hasta que completas una línea que pase por ellas.</p></div></div>
+<div class='mod'><div class='pic' data-m='m-merge-x2'></div><div><h4>Merge · Flor ×2 <span class='tag t-new'>regla nueva</span></h4><p>Juntar dos fichas encima da el doble de puntos.</p></div></div>
+<div class='mod'><div class='pic' data-m='m-fit-norotate'></div><div><h4>Fit · Pieza sin giro <span class='tag t-new'>regla nueva</span></h4><p>Hay que ponerla como viene.</p></div></div>
+</div>
+</div>
+</section>
+
+<section class='band alt' id='juegos'>
+<div class='wrap'>
+<h2>Un quinto juego: tres opciones</h2>
+<p class='sub'><b>Sin decidir (D-272):</b> que Daniel y Diana opinen; puede ser uno de estos, ninguno u otro. Entra solo uno, después del 14-12. Los tres usan el mismo motor y entran como cualquier variante: clases nuevas y registro en la app (<code>EXTENSIBILITY.md</code>); en la API, una línea en <code>GameId</code> y una estrategia por módulo, como las demás variantes, y el contrato con <code>/paired-change</code>.</p>
+<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px'>
+
+<div class='card'><div class='ghead'><div class='hx' style='background:var(--butter)'><svg class='ic'><path d='M3 17c4 0 4-10 9-10s5 10 9 10'/><circle cx='3' cy='17' r='1.5'/><circle cx='21' cy='17' r='1.5'/></svg></div><h3>Hexa Néctar 2.0</h3><span class='tag t-wait'>girar y conectar</span></div>
+<div class='shot' data-b='p-nectar'></div><div class='cap'><span>Antes</span><span>Un giro después</span></div>
+<div class='rule' style='margin-top:12px'>
+<div><b>Cómo se juega</b>Cada celda tiene un tramo de camino; tocarla lo gira. Cuando un camino une la colmena con una flor, el néctar corre por él y la flor se abre.</div>
+<div><b>Lo nuevo</b>Néctar de dos colores (miel y lavanda) que no se pueden mezclar, flores que piden su color y puentes donde dos caminos se cruzan sin tocarse.</div>
+<div><b>Cómo se gana</b>Por niveles: todas las flores abiertas. Estrellas por pocos giros.</div>
+<div><b>Poderes</b>Giro gratis (no cuenta), Ver el camino (marca una celda mal girada) y Puente (vuelve una celda un cruce).</div>
+<div><b>Modificadores</b>Tramo fijo, piedra, flor que pide dos caminos y viento (una celda que gira sola cada 3 toques).</div>
+<div><b>Ojo</b>Girar en cubos es difícil: habría que elegir el eje, como al rotar en Fit (RN-HF-31).</div>
+</div></div>
+
+<div class='card'><div class='ghead'><div class='hx' style='background:var(--rose)'><svg class='pi'><use href='#p-wasp'/></svg></div><h3>Hexa Polen</h3><span class='tag t-wait'>deducir</span></div>
+<div class='shot' data-b='p-polen'></div><div class='cap'><span>Antes</span><span>Al abrir</span></div>
+<div class='rule' style='margin-top:12px'>
+<div><b>Cómo se juega</b>El panal está tapado y algunas celdas esconden avispas. Abres una celda y te dice cuántas avispas tiene al lado. Marcas las avispas y abres todo lo demás, como un buscaminas.</div>
+<div><b>Lo que lo hace bueno</b>Cada nivel se resuelve pensando, nunca adivinando. Es lo que más elogian de Hexcells, y el simulador lo comprobaría antes de incluir el nivel.</div>
+<div><b>Cómo se gana</b>Por niveles: abrir todas las celdas sin avispa. Un error pica y quita una de 3 vidas. Estrellas por no fallar y por tiempo.</div>
+<div><b>Poderes</b>Olfato (abre una celda segura), Escudo (el próximo error no quita vida) y Lupa de fila (dice cuántas avispas hay en una línea).</div>
+<div><b>Modificadores</b>Celda «?» que no dice su número, pistas de línea en el borde y panales grandes en 3D.</div>
+<div><b>A favor y en contra</b>Solo cuenta vecinas, así que funciona en las 4 topologías, y usa la avispa nueva. Pero comprobar que un nivel nunca obliga a adivinar es más difícil que simular una cadena.</div>
+</div></div>
+
+<div class='card'><div class='ghead'><div class='hx' style='background:var(--mint)'><svg class='pi'><use href='#p-bee'/></svg></div><h3>Hexa Enjambre</h3><span class='tag t-new'>recomendado</span></div>
+<div class='shot' data-b='p-enjambre'></div><div class='cap'><span>Antes</span><span>Un toque</span></div>
+<div class='rule' style='margin-top:12px'>
+<div><b>Cómo se juega</b>Cada celda guarda abejas. Tocas una celda y le sumas una. Cuando tiene tantas abejas como vecinas, el enjambre se reparte: una abeja vuela a cada vecina, y si alguna se llena, también se reparte. Un toque bien pensado despierta todo el panal.</div>
+<div><b>Lo nuevo</b>La forma de la celda cambia el juego: un triángulo se reparte con 3 abejas, un cuadrado con 4, un hexágono o un cubo con 6. Las celdas del borde y las vecinas de un hueco aguantan menos. El mismo nivel se juega distinto en cada topología, y el motor no necesita saber cuál es: solo cuenta vecinas.</div>
+<div><b>Ejemplo</b>La celda del centro tiene 5 abejas y 6 vecinas. La tocas: llega a 6 y se reparte. La flor de arriba recibe una abeja y se abre.</div>
+<div><b>Cómo se gana</b>Por niveles: abrir todas las flores con pocos toques. Estrellas por los toques y por la cadena más larga.</div>
+<div><b>Poderes</b>Jalea real (una celda se reparte ya, aunque no esté llena), Brisa (mueve una abeja a una vecina) y Toque extra.</div>
+<div><b>Modificadores</b>Cera (se traga la primera abeja que le llega y se derrite), avispa (hay que llegarle dos veces para espantarla), huecos (cambian cuánto aguantan sus vecinas) y flor que pide dos abejas. Más adelante, un duelo contra el avispero por turnos, como el Chain Reaction de dos jugadores.</div>
+<div><b>Por qué lo recomiendo</b>Las reglas caben en una línea, la cascada ya existe en Sort, y para verificar un nivel el simulador prueba todas las combinaciones de pocos toques. Es el que mejor luce el motor genérico en la defensa.</div>
+<div><b>Ojo</b>Una cadena podría no terminar: las flores y la cera se quedan con las abejas que reciben, y el simulador revisa cada nivel. A estos juegos los critican por no traer ideas nuevas; aquí lo nuevo es la topología y las avispas.</div>
+</div></div>
+
+</div>
+<h3 style='margin-top:24px'>Comparación</h3>
+<table><thead><tr><th>Juego</th><th>Se parece a</th><th>Cómo se gana</th><th>Topologías</th><th>Esfuerzo</th><th>Riesgo</th></tr></thead><tbody>
+<tr><td>Néctar 2.0</td><td>Infinity Loop, tuberías</td><td>Niveles y estrellas</td><td>2D; 3D difícil</td><td>Medio</td><td>Girar en cubos</td></tr>
+<tr><td>Polen</td><td>Buscaminas, Hexcells</td><td>Niveles, estrellas y vidas</td><td>Las 4</td><td>Alto</td><td>Revisar que no haya que adivinar</td></tr>
+<tr><td>Enjambre</td><td>Chain Reaction, Game of Splash</td><td>Niveles y estrellas</td><td>Las 4, y cada una se juega distinto</td><td>Medio</td><td>Cadenas que no terminan</td></tr>
+</tbody></table>
+</div>
+</section>
+
+<section class='band' id='arquitectura'>
+<div class="wrap">
+<h2>Dónde va cada cosa</h2>
+<p class="sub">Criterio del borrador de Daniel: lo que actúa dentro de una partida va en la Capa 1; lo que pasa entre partidas, en la Capa 2. La economía no toca la Capa 1, y los poderes la tocan una sola vez.</p>
+<div class="layers">
+<div class="layer"><div style="background:var(--butter)">Capa 1 · Dominio</div><ul>
+<li><code>hexa_engine</code>: una capacidad genérica <code>IPowerCapable</code> (<code>availablePowers</code>, <code>powersUsed</code>, <code>rescuePowers</code>) y la fase <b>en rescate</b>, junto a <code>IUndoable</code>, <code>ITimed</code> e <code>ILevelBased</code>. Sin nombres de variantes.</li><li>Sin paquete <code>hexa_economy</code>: cambiaría ARQ-01 y la regla 1 de <code>CLAUDE.md</code>.</li>
+<li><code>hexa_variants</code>: cada poder es un movimiento normal (<code>SortHammerMove</code>, <code>FitMeltMove</code>…) que entra por <code>playTurn</code>. La variante la valida y la aplica en sus pasos, sin sobrescribirlo (D-36): guardar, continuar, el generador y deshacer funcionan solos.</li>
+<li>Los modificadores, en el estado y las reglas de su variante; el nivel los trae en su JSON.</li>
+</ul></div>
+<div class="layer"><div style="background:var(--peach)">Capa 2 · Casos de uso</div><ul>
+<li><code>RewardPolicy</code>: progreso → miel ganada (función pura, igual en la API). <code>Wallet</code>: saldo = ganada − historial de gastos con id único, que viaja por <code>SyncOutbox</code>.</li><li><code>UsePowerUseCase</code>: cobra y juega en un solo <code>IUnitOfWork</code>; si el movimiento se rechaza, no cobra. Sirve para todos los juegos.</li>
+<li><code>GetWalletUseCase</code> y <code>PurchaseItemUseCase</code>; <code>SyncProgressUseCase</code> envía también los gastos y guarda el saldo que devuelve el servidor.</li><li>Puertos <code>ISpendLedgerRepository</code>, <code>IWalletSnapshotRepository</code>, <code>IShopCatalog</code>, <code>IEconomyConfig</code> e <code>IWalletGateway</code>.</li>
+</ul></div>
+<div class="layer"><div style="background:var(--lilac)">Capa 3 · Adaptadores</div><ul>
+<li><code>GameCubit</code> gana <code>usePower</code> una sola vez; nuevos <code>WalletCubit</code> y <code>ShopCubit</code>.</li>
+<li>Los codecs del estado guardan los poderes usados y los modificadores.</li>
+</ul></div>
+<div class="layer"><div style="background:var(--mint)">Capa 4 · Pantalla y datos</div><ul>
+<li>Barra de poderes y contador de tarros: se arman solos con <code>availablePowers</code>.</li><li>Tienda, temas (otro juego de tokens de la <code>ThemeExtension</code>, D-152) y avatar.</li>
+<li>Tablas de Drift <code>spend_entries</code> y <code>wallet_snapshot</code>; catálogo en <code>app/assets/shop/</code>.</li>
+</ul></div>
+<div class="layer"><div style="background:var(--sky)">API</div><ul>
+<li><code>GET /v1/me/wallet</code> y <code>POST /v1/me/wallet/spends</code> (idempotente por id), con la misma <code>RewardPolicy</code> y una copia del catálogo.</li>
+<li>El progreso guarda el mejor resultado sin poderes, y el ranking usa solo ese.</li>
+</ul></div>
+</div>
+<h3 style="margin-top:24px">Un martillazo, paso a paso</h3>
+<div class="route">
+<div class="stop"><b>1. Tocas</b>Martillo y luego una pila.</div>
+<div class="stop"><b>2. GameCubit</b>Llama a <code>UsePowerUseCase</code>.</div>
+<div class="stop"><b>3. ¿Vale?</b>La variante revisa el movimiento; si no vale, no cobra.</div>
+<div class="stop"><b>4. Cobra</b>Una entrada en el historial de gastos: un uso del inventario o 30 tarros.</div>
+<div class="stop"><b>5. Juega</b>Pasa por <code>playTurn</code>, se guarda y se anima.</div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="nuevo">
+<div class="wrap">
+<h2>Agregar un poder nuevo</h2>
+<p class="sub">Igual que agregar una variante (<code>EXTENSIBILITY.md</code>): clases nuevas y registro. Ejemplo: un «Pincel» para Sort que pinta la cima de una pila. La guía completa está en <code>EXTENSIBILITY.md</code> §5 a §7.</p>
+<div class="steps">
+<div class="step"><b>1. La regla</b>Regla y ejemplo nuevos en <code>02-RN-HEXA-SORT.md</code>, verificados con <code>tools/reference-sim/</code>.<span class="tag t-ok">docs</span></div>
+<div class="step"><b>2. La prueba</b>El ejemplo <code>E-*</code> como prueba, con su ID en el <code>group</code>, antes del código.<span class="tag t-ok">pruebas</span></div>
+<div class="step"><b>3. El movimiento</b><code>PaintMove</code> en <code>hexa_variants</code>: la variante la valida y la aplica en sus pasos, y la cascada sigue sola.<span class="tag t-ok">capa 1</span></div>
+<div class="step"><b>4. La declaración</b>Un <code>PowerSpec</code> más en <code>availablePowers</code> de la fábrica de Sort: id y qué toca (nada, una celda o dos).<span class='tag t-ok'>capa 1</span></div>
+<div class="step"><b>5. El precio</b>Una entrada en el catálogo de <code>app/assets/shop/</code>: id nuevo, precio y usos.<span class='tag t-ok'>configuración</span></div>
+<div class="step"><b>6. Lo visible</b>Icono, textos en es y en, sonido en <code>EventSounds</code> y su animación. Las imágenes ya se están cargando; las animaciones pueden ir después.<span class="tag t-ok">capa 4</span></div>
+</div>
+<h3 style="margin-top:22px">No se toca</h3>
+<div class="never"><span>hexa_engine</span><span>IPowerCapable</span><span>playTurn</span><span>UsePowerUseCase</span><span>Wallet</span><span>GameCubit</span><span>Barra de poderes</span><span>Tienda</span><span>Tablas de Drift</span><span>Las reglas de Sort</span></div>
+</div>
+</section>
+
+<section class="band" id="decisiones">
+<div class="wrap">
+<h2>Lo que se decidió</h2>
+<p class="sub">Cerrado por el equipo el 10-12 y registrado en <code>docs/DECISIONES.md</code>. Quedan dos abiertas en <code>docs/PENDIENTES.md</code>.</p>
+<div class="dec">
+<div class="dq"><h4>D-262 · Cómo se gana miel <span class='tag t-ok'>cerrada</span></h4><p>Solo con el progreso: una función de tu mejor resultado. Sin miel dentro de la partida; los modificadores que premian dan puntos.</p></div>
+<div class="dq"><h4>D-263 · Quién manda en el saldo <span class='tag t-ok'>cerrada</span></h4><p>El servidor: calcula la miel ganada con el progreso, y el teléfono envía solo los gastos. Cambiar de teléfono no te quita nada.</p></div>
+<div class="dq"><h4>D-264 · Dos teléfonos sin conexión <span class='tag t-ok'>cerrada</span></h4><p>Los historiales se juntan por id. Si el saldo queda negativo, no se gasta miel hasta que suba; lo comprado se queda.</p></div>
+<div class="dq"><h4>D-265 · Poderes y ranking <span class='tag t-ok'>cerrada</span></h4><p>Con poderes cuenta para el progreso y la miel, no para el ranking. El progreso guarda aparte el mejor resultado sin poderes.</p></div>
+<div class='dq'><h4>D-266 · Cómo funcionan los poderes <span class='tag t-ok'>cerrada</span></h4><p>3 por juego, hasta 3 usos por partida, primero el inventario. Deshacer revierte el tablero, no el gasto. Un poder es un movimiento que entra por <code>playTurn</code>.</p></div>
+<div class='dq'><h4>D-267 · Nunca empeoran <span class='tag t-ok'>cerrada</span></h4><p>Cada poder ayuda y ninguno deja un nivel sin solución. Antes de perder, el juego ofrece un poder de rescate.</p></div>
+<div class="dq"><h4>D-268 · Poderes de Fit <span class='tag t-ok'>cerrada</span></h4><p>Ojo de abeja, Reloj de arena y Derretir. La Pista se descartó porque mostraba la solución (RN-HF-13 no cambia).</p></div>
+<div class='dq'><h4>D-269 · Tienda <span class='tag t-ok'>cerrada</span></h4><p>Catálogo en la app con una copia en la API. Ids y precios fijos. Se compra sin conexión; el invitado importa sus gastos al iniciar sesión.</p></div>
+<div class='dq'><h4>D-270 y D-271 · Modificadores y fecha <span class='tag t-ok'>cerradas</span></h4><p>Los 14 modificadores de arriba. Todo entra antes del 14-12, menos el quinto juego.</p></div>
+<div class='dq'><h4>D-273 · Dónde se ve el avatar <span class='tag t-wait'>abierta</span></h4><p>En el perfil y en el ranking (recomendado; cambia el contrato) o solo en el perfil.</p></div>
+<div class='dq'><h4>D-272 · Qué quinto juego <span class='tag t-wait'>abierta</span></h4><p>Enjambre (recomendado), Polen, Néctar 2.0 u otro. Detalle en <code>docs/plan/poderes-y-miel/QUINTO-JUEGO.md</code>.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band alt" id="fases">
+<div class="wrap">
+<h2>Reparto</h2>
+<p class="sub">Todo antes del 14-12 (D-271), unas 92 h entre tres. Primero lo que bloquea: POD-01, ECO-01 y ECO-03 el primer día. Si no alcanza, los modificadores se cortan primero.</p>
+<div class='phases' style='grid-template-columns:repeat(auto-fit,minmax(190px,1fr))'>
+<div class="ph" style="background:var(--mint)"><small>Motor, Sort y Lines · 31 h</small><b>Daniel</b><ul><li>POD-01 motor y rescate</li><li>POD-02 usar un poder</li><li>ECO-05 resultado sin poderes</li><li>HS-06, HS-07 Sort</li><li>HL-07, HL-08 Lines</li></ul></div>
+<div class="ph" style="background:var(--butter)"><small>API, saldo y Merge · 31 h</small><b>David</b><ul><li>ECO-01 historial y saldo</li><li>ECO-02 sincronizar</li><li>ECO-03 cartera en la API</li><li>ECO-04 ranking sin poderes</li><li>HM-06, HM-07 Merge</li></ul></div>
+<div class="ph" style="background:var(--peach)"><small>Interfaz, tienda y Fit · 30 h</small><b>Diana</b><ul><li>POD-03 barra y rescate</li><li>TND-01 tienda</li><li>TND-02 temas y avatares</li><li>HF-07, HF-08 Fit</li></ul></div>
+
+<div class="ph" style="background:var(--lilac)"><small>Después del 14-12</small><b>Luego</b><ul><li>El quinto juego (D-272)</li><li>Catálogo desde la API</li><li>Más animaciones</li></ul></div>
+</div>
+</div>
+</section>
+
+<section class='band' id='issues'>
+<div class='wrap'>
+<h2>Issues</h2>
+<p class='sub'>Uno por PR; los grandes van en PR apilados (D-137). Cada uno cita sus reglas y quita sus ejemplos de <code>tool/examples_pending.txt</code>.</p>
+<table><thead><tr><th>Historia</th><th>Issue</th><th>Capas</th><th class='num'>Horas</th><th>Quién</th></tr></thead><tbody>
+<tr><td>POD-01</td><td>Capacidad de poderes y estado de rescate en el motor</td><td>1</td><td class='num'>6</td><td>Daniel</td></tr>
+<tr><td>POD-02</td><td><code>UsePowerUseCase</code> y <code>GameCubit.usePower</code></td><td>2 · 3</td><td class='num'>5</td><td>Daniel</td></tr>
+<tr><td>POD-03</td><td>Barra de poderes, contador de tarros y rescate</td><td>4</td><td class='num'>6</td><td>Diana</td></tr>
+<tr><td>ECO-01</td><td>Historial de gastos, saldo e inventario en la app</td><td>2 · 3 · 4</td><td class='num'>7</td><td>David</td></tr>
+<tr><td>ECO-02</td><td>Sincronizar el saldo e importar el del invitado</td><td>2 · 3</td><td class='num'>5</td><td>David</td></tr>
+<tr><td>ECO-03</td><td>Cartera en la API y contrato</td><td>API</td><td class='num'>8</td><td>David</td></tr>
+<tr><td>ECO-04</td><td>Resultado sin poderes en el progreso y el ranking (API)</td><td>API</td><td class='num'>4</td><td>David</td></tr>
+<tr><td>ECO-05</td><td>Resultado sin poderes en la app</td><td>2 · 3</td><td class='num'>3</td><td>Daniel</td></tr>
+<tr><td>TND-01</td><td>Tienda: catálogo, compra y pantalla</td><td>2 · 3 · 4</td><td class='num'>8</td><td>Diana</td></tr>
+<tr><td>TND-02</td><td>Temas y avatares comprables</td><td>4</td><td class='num'>5</td><td>Diana</td></tr>
+<tr><td>HS-06 · HS-07</td><td>Poderes y modificadores de Sort (niveles 11 a 15)</td><td>1 · 4 · niveles</td><td class='num'>10</td><td>Daniel</td></tr>
+<tr><td>HL-07 · HL-08</td><td>Poderes y modificadores de Lines</td><td>1 · 4</td><td class='num'>7</td><td>Daniel</td></tr>
+<tr><td>HM-06 · HM-07</td><td>Poderes y modificadores de Merge</td><td>1 · 4</td><td class='num'>7</td><td>David</td></tr>
+<tr><td>HF-07 · HF-08</td><td>Poderes (con el solucionador del Ojo) y modificadores de Fit (niveles 16 a 18)</td><td>1 · 4 · niveles</td><td class='num'>11</td><td>Diana</td></tr>
+
+</tbody></table>
+</div>
+</section>
+
+<section class='band alt' id='referencias'>
+<div class="wrap">
+<h2>Referencias</h2>
+<p class="sub">Tomamos la mecánica, no el dibujo: todo se viste de miel.</p>
+<ul class="refs">
+<li><a href="https://apps.apple.com/us/app/hexa-sort/id6463127238">Hexa Sort</a> y <a href="https://apps.apple.com/us/app/-/id6747666882">Hexa Flip</a>: martillo, intercambio y cambiar piezas.</li>
+<li><a href="https://apps.apple.com/app/id6479386856">Hexa Stack</a>: pilas con cadenas y hielo.</li>
+<li><a href="https://kotaku.com/games/hex-park">Hex Park</a> y <a href="https://en.wikipedia.org/wiki/Hexic">Hexic</a>: hielo, candados y bombas.</li>
+<li><a href="https://www.pocketgamer.com/2048/10th-anniv/">2048 (10 años)</a> y <a href="https://github.com/xxsrez/2048">2048 con ayudas</a>: martillo, intercambio y usos gratis por logros.</li>
+<li><a href='https://en.wikipedia.com/wiki/Hexcells'>Hexcells</a> y <a href='https://kotaku.com/hexcells-logic-puzzle-game-matthew-brown-best-ever-steam-2000717605'>su reseña en Kotaku</a>: deducción sin adivinar (Polen).</li>
+<li><a href='https://www.commonsensemedia.org/app-reviews/piperoll'>Juegos de tuberías</a> y <a href='https://itch.io/post/13019078'>comentarios en itch.io</a>: girar es satisfactorio, pero aburre si basta con hallar las piezas clave (Néctar 2.0).</li>
+<li><a href='https://brilliant.org/wiki/chain-reaction-game/'>Chain Reaction</a>, <a href='https://www.producthunt.com/products/game-of-splash/reviews'>Game of Splash</a> y <a href='https://www.pocketgamer.com/splode/review/'>la reseña de Splode</a>: la celda estalla al llegar a su número de vecinas; «simple pero adictivo», aunque se critica que no trae ideas nuevas (Enjambre).</li>
+</ul>
+<p class="note">Revisado sobre <code>main</code> del 10-12-2026 y aprobado por el equipo ese día. Junta el prototipo del 08-12 con el borrador «Economía, poderes y tienda» de Daniel (07/08-12).</p>
+</div>
+</section>
+
+<script>
+{
+const C={rose:'#F4B6C2',sky:'#A9CDEB',butter:'#F7D774',peach:'#F2C29B',mint:'#B8E0C8',lilac:'#D5C8F0',coral:'#EE9B8F',sage:'#B5C39B'};
+const T='#4A3B47',S=Math.sqrt(3);
+const hex=(x,y,r)=>{let p=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-90);p.push((x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1))}return p.join(' ')};
+const P=(x,y,r,f,s,w,x2)=>`<polygon points="${hex(x,y,r)}" fill="${f}" stroke="${s||'rgba(74,59,71,.25)'}" stroke-width="${w||2}" stroke-linejoin="round" ${x2||''}/>`;
+const sym={
+sky:`<path d="M0 -9c5 6 7 9 7 12a7 7 0 0 1-14 0c0-3 2-6 7-12z" fill="${T}" opacity=".55"/>`,
+rose:`<circle r="7" fill="${T}" opacity=".55"/>`,
+peach:`<path d="M0 -9l9 15h-18z" fill="none" stroke="${T}" stroke-width="3" stroke-linejoin="round" opacity=".6"/>`,
+mint:`<path d="M-9 6c2-11 11-15 18-15-1 9-7 17-18 15z" fill="${T}" opacity=".5"/>`,
+lilac:`<path d="M0 -9l9 9-9 9-9-9z" fill="none" stroke="${T}" stroke-width="3" opacity=".6"/>`,
+coral:`<circle cx="-4" cy="-3" r="4" fill="${T}" opacity=".45"/><circle cx="4" cy="-3" r="4" fill="${T}" opacity=".45"/><circle cy="4" r="4" fill="${T}" opacity=".45"/>`,
+butter:`<path d="M0 -9l2.6 6 6.4.6-4.9 4.2 1.5 6.3-5.6-3.4-5.6 3.4 1.5-6.3-4.9-4.2 6.4-.6z" fill="none" stroke="${T}" stroke-width="2.4" stroke-linejoin="round" opacity=".6"/>`};
+const flower=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k}) translate(-12 -12)" stroke="${T}" fill="none" stroke-width="2.2" stroke-linecap="round" opacity=".7"><circle cx="12" cy="12" r="2.6"/><path d="M12 9.4a3 3 0 1 1 0-6 3 3 0 1 1 0 6zM12 14.6a3 3 0 1 1 0 6 3 3 0 1 1 0-6zM9.4 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0zM14.6 12a3 3 0 1 1 6 0 3 3 0 1 1-6 0z"/></g>`;
+const badge=(x,y,R,n,fill)=>`<circle cx="${x+R*.6}" cy="${y-R*.66}" r="${R*.36}" fill="${fill||C.coral}" stroke="#FFFDF9" stroke-width="2"/><text x="${x+R*.6}" y="${y-R*.66+R*.16}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${R*.45}" fill="${T}">${n}</text>`;
+const V={2:C.butter,4:C.peach,8:C.coral,16:C.rose,32:C.lilac,64:C.sky,128:C.mint,256:C.sage};
+const stack=(x,y,R,d)=>{let o='';const cols=d.c;cols.forEach((c,i)=>{o+=P(x,y+(cols.length-1-i)*R*.14,R-3,C[c])});const k=R/29;o+=P(x,y-2,R-R*.3,'#fff','none',0,'opacity=".22"')+`<g transform="translate(${x} ${y}) scale(${k})">${sym[cols[cols.length-1]]}</g>`+badge(x,y,R,d.n);
+if(d.chain){o+=P(x,y,R-3,T,'none',0,`opacity='.14'`)+`<use href='#p-wasp' x='${x-R*.9}' y='${y-R*.95}' width='${R*1.8}' height='${R*1.8}'/>`+`<circle cx='${x-R*.6}' cy='${y+R*.62}' r='${R*.3}' fill='${C.butter}' stroke='${T}' stroke-width='2'/><text x='${x-R*.6}' y='${y+R*.62+R*.14}' text-anchor='middle' font-family='Fredoka,sans-serif' font-weight='600' font-size='${R*.38}' fill='${T}'>${d.chain}</text>`}
+return o};
+const cell=(x,y,R,k,d)=>{d=d||{};switch(k){
+case 'e':return P(x,y,R-2,'var(--empty)','var(--empty)',4);
+case 'h':return P(x,y,R-4,'none','var(--soft)',2,'stroke-dasharray="4 5" opacity=".6"');
+case 'honey':return P(x,y,R-2,C.butter,C.butter,3,'fill-opacity=".45"')+flower(x,y,R/29);
+case 's':return stack(x,y,R,d);
+case 'f':return P(x,y,R-2,C[d.c])+P(x,y-R*.1,R*.55,'#fff','none',0,'opacity=".25"')+`<g transform="translate(${x} ${y}) scale(${R/40})">${sym[d.c]}</g>`;
+case 'ice':return P(x,y,R-2,C[d.c])+P(x,y,R-4,'#E6F2FB','#FFFDF9',2,'fill-opacity=".72"')+`<path d="M${x-R*.45} ${y-R*.3}l${R*.3} ${R*.2} ${R*.1} ${R*.35}M${x+R*.05} ${y-R*.15}l${R*.35} -${R*.2}M${x-R*.05} ${y+R*.35}l${R*.3} ${R*.1}" stroke="${C.sky}" stroke-width="2.2" stroke-linecap="round" fill="none"/>`+P(x,y-R*.25,R*.3,'#fff','none',0,'opacity=".7"');
+case 't':return P(x,y,R-2,V[d.v])+`<text x="${x}" y="${y+R*.24}" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="${R*(d.v>99?.5:.66)}" fill="${T}">${d.v}</text>`+(d.zz?badge(x,y,R,'z',C.lilac):'')+(d.x2?badge(x,y,R,'×2',C.butter):'');
+case 'stone':return P(x,y,R-2,'rgba(74,59,71,.10)','rgba(74,59,71,.18)',2)+`<path d="M${x-R*.55} ${y+R*.38}l${R*.18} -${R*.55} ${R*.4} -${R*.25} ${R*.42} ${R*.22} ${R*.12} ${R*.58} -${R*.32} ${R*.24}h-${R*.55}z" fill="#B9AEB5" stroke="${T}" stroke-width="2.2" stroke-linejoin="round"/><path d="M${x-R*.2} ${y-R*.1}l${R*.28} ${R*.14}" stroke="${T}" stroke-width="2" stroke-linecap="round"/>`;
+case 'p':return P(x,y,R-2,C[d.c])+P(x,y-R*.1,R*.55,'#fff','none',0,'opacity=".25"')+(d.anchor?`<g transform="translate(${x} ${y}) scale(${R/34}) translate(-12 -12)" fill="none" stroke="${T}" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M5.5 13a6.5 6.5 0 0 0 13 0M8.5 10.5h7"/></g>`:'')+(d.lock?`<rect x='${x-R*.28}' y='${y-R*.02}' width='${R*.56}' height='${R*.44}' rx='${R*.1}' fill='${C.butter}' stroke='${T}' stroke-width='2'/><path d='M${x-R*.15} ${y-R*.02}v-${R*.12}a${R*.15} ${R*.15} 0 0 1 ${R*.3} 0v${R*.12}' fill='none' stroke='${T}' stroke-width='2'/>`:'');
+case 'd':return P(x,y,R-3,C[d.c],T,2,'fill-opacity=".45" stroke-dasharray="4 4"');
+case 'num':return P(x,y,R-2,'var(--sf)','var(--line)',2)+(d.v?`<text x='${x}' y='${y+R*.24}' text-anchor='middle' font-family='Fredoka,sans-serif' font-weight='600' font-size='${R*.66}' fill='var(--ink)'>${d.v}</text>`:'');
+case 'wasp':return P(x,y,R-2,C.rose,T,2,`fill-opacity='.55'`)+`<use href='#p-wasp' x='${x-R*.8}' y='${y-R*.8}' width='${R*1.6}' height='${R*1.6}'/>`;
+case 'cov':return P(x,y,R-2,C.butter,T,2,`fill-opacity='.85'`)+[[-.25,-.15],[.25,-.15],[0,.28]].map(([a,b])=>P(x+a*R,y+b*R,R*.22,'none',T,1.6,`opacity='.55'`)).join('');
+case 'wax':return P(x,y,R-2,'#F6E7B0',T,2)+`<path d='M${x-R*.4} ${y-R*.25}h${R*.8}M${x-R*.5} ${y}h${R}M${x-R*.4} ${y+R*.25}h${R*.8}' stroke='${C.peach}' stroke-width='3' stroke-linecap='round'/>`;
+case 'path':{const A=[-60,0,60,120,180,240],a=R*S/2-2,col=d.on?C.butter:'rgba(74,59,71,.2)';let o=P(x,y,R-2,'var(--sf)');o+=(d.e||[]).map(i=>{const t=Math.PI/180*A[i];return `<line x1='${x}' y1='${y}' x2='${(x+a*Math.cos(t)).toFixed(1)}' y2='${(y+a*Math.sin(t)).toFixed(1)}' stroke='${col}' stroke-width='${R*.32}' stroke-linecap='round'/>`}).join('');if(d.k==='hive')o+=P(x,y,R*.5,C.butter,T,2)+P(x,y,R*.2,'none',T,1.6);else if(d.k==='flower')o+=`<circle cx='${x}' cy='${y}' r='${R*.42}' fill='${d.on?C.rose:'var(--sf)'}' stroke='${T}' stroke-width='2'/>`+flower(x,y,R/40);else o+=`<circle cx='${x}' cy='${y}' r='${R*.17}' fill='${col}'/>`;return o}
+case 'sw':{const n=d.n||0;return P(x,y,R-2,C.butter,T,2,`fill-opacity='${(.12+n*.14).toFixed(2)}'`)+`<text x='${x}' y='${y+R*.24}' text-anchor='middle' font-family='Fredoka,sans-serif' font-weight='600' font-size='${R*.66}' fill='${n>=3?T:'var(--ink)'}'>${n}</text>`}
+case 'fl':return P(x,y,R-2,d.on?C.rose:'var(--sf)',T,2)+flower(x,y,R/29);
+default:return ''}};
+const over=(x,y,R,d)=>{let o='';if(d.target)o+=`<circle class="ring" cx="${x}" cy="${y}" r="${R+3}" fill="none" stroke="${C.coral}" stroke-width="3" stroke-dasharray="7 6"/>`;
+if(d.glow)o+=P(x,y,R-1,'none',C.butter,4);
+if(d.bad)o+=P(x,y,R-2,'none',C.coral,4)+`<path d='M${x-R*.25} ${y-R*.25}l${R*.5} ${R*.5}M${x+R*.25} ${y-R*.25}l-${R*.5} ${R*.5}' stroke='${T}' stroke-width='3' stroke-linecap='round'/>`;
+if(d.poof){const pts=[[-.6,-.6],[.62,-.5],[.55,.6],[-.55,.55]];o+=pts.map(([a,b],i)=>`<ellipse cx="${x+a*R}" cy="${y+b*R}" rx="${R*.14}" ry="${R*.26}" transform="rotate(${45+i*90} ${x+a*R} ${y+b*R})" fill="${i%2?C.peach:C.rose}" stroke="${T}" stroke-width="1.6"/>`).join('')+`<path d="M${x} ${y-R*.22}l${R*.07} ${R*.15} ${R*.15} ${R*.07} -${R*.15} ${R*.07} -${R*.07} ${R*.15} -${R*.07} -${R*.15} -${R*.15} -${R*.07} ${R*.15} -${R*.07}z" fill="${C.butter}" stroke="${T}" stroke-width="1.4"/>`}
+return o};
+const mini=(cells,R)=>{R=R||17;let xs=[],ys=[];const ps=cells.map(c=>{const x=R*S*(c[0]+c[1]/2),y=R*1.5*c[1];xs.push(x);ys.push(y);return[x,y]});
+const pad=R*1.15,minx=Math.min(...xs)-pad,maxx=Math.max(...xs)+pad,miny=Math.min(...ys)-pad-R*.2,maxy=Math.max(...ys)+pad+R*.15;
+const ord=cells.map((c,i)=>i).sort((a,b)=>cells[a][1]-cells[b][1]||cells[a][0]-cells[b][0]);
+let o=ord.map(i=>cell(ps[i][0],ps[i][1],R,cells[i][2],cells[i][3])).join('')+ord.map(i=>over(ps[i][0],ps[i][1],R,cells[i][3]||{})).join('');
+const w=maxx-minx,hh=maxy-miny;return `<svg viewBox="${minx.toFixed(1)} ${miny.toFixed(1)} ${w.toFixed(1)} ${hh.toFixed(1)}" width="${(w*1.15).toFixed(0)}" height="${(hh*1.15).toFixed(0)}" role="img">${o}</svg>`};
+const st=(c,n,x)=>Object.assign({c,n},x||{});
+const ARR=`<svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h15M13 6l6 6-6 6" fill="none" stroke="${C.coral}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const F=(m)=>[[0,0],[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]].map(([q,r])=>{const v=m[q+','+r];return v?[q,r,...v]:[q,r,'e']});
+const SC={
+'m-sort-holes':[[0,0,'h'],[1,-1,'h'],[1,0,'s',st(['sky','rose'],3)],[0,-1,'s',st(['peach','mint'],4)],[-1,0,'e'],[-1,1,'s',st(['lilac'],2)],[0,1,'e'],[2,-1,'e'],[-2,1,'s',st(['coral','butter'],5)]],
+'m-sort-initial':F({'0,0':['s',st(['mint','sky','peach'],6)],'1,-1':['s',st(['lilac','coral'],3)],'-1,1':['s',st(['sky','butter'],4)],'0,1':['s',st(['rose','peach','lilac'],5)]}),
+'m-sort-chain':F({'0,0':['s',st(['butter','mint'],6,{chain:2})],'1,0':['s',st(['sky'],4)],'0,-1':['s',st(['rose'],3)],'-1,1':['s',st(['peach'],2)]}),
+'m-sort-honey':F({'0,0':['honey'],'1,0':['s',st(['peach'],7)],'-1,0':['s',st(['mint','peach'],2)],'1,-1':['s',st(['sky'],3)],'0,1':['s',st(['lilac'],4)]}),
+'m-lines-ice':[[-2,1,'f',{c:'sky'}],[-1,1,'f',{c:'mint'}],[0,0,'ice',{c:'peach'}],[1,0,'f',{c:'lilac'}],[1,-1,'e'],[0,-1,'f',{c:'rose'}],[-1,0,'f',{c:'butter'}],[0,1,'e'],[2,-1,'ice',{c:'sky'}]],
+'m-lines-flower':F({'0,0':['honey'],'-1,0':['f',{c:'coral'}],'0,-1':['f',{c:'sky'}],'0,1':['f',{c:'sky'}],'-1,1':['f',{c:'mint'}]}),
+'m-merge-stone':F({'0,0':['stone'],'1,0':['t',{v:8}],'-1,0':['t',{v:2}],'0,-1':['t',{v:4}],'-1,1':['t',{v:16}]}),
+'m-merge-sleep':F({'0,0':['t',{v:4,zz:1}],'1,0':['t',{v:4}],'0,-1':['t',{v:2}],'1,-1':['t',{v:8}],'0,1':['t',{v:32}]}),
+'m-fit-anchor':[...F({'0,0':['p',{c:'mint',anchor:1}],'1,0':['p',{c:'mint'}],'1,-1':['p',{c:'mint'}]}),[2,-1,'e'],[-2,1,'e']],
+'m-fit-decoy':[[0,0,'e'],[1,0,'e'],[0,1,'e'],[-1,1,'e'],[3,-1,'p',{c:'lilac'}],[4,-1,'p',{c:'lilac'}],[3,1,'p',{c:'rose'}],[4,0,'p',{c:'rose'}],[6,-1,'d',{c:'peach'}],[6,0,'d',{c:'peach'}]]};
+Object.assign(SC,{
+'m-sort-covered':F({'0,0':['cov'],'1,0':['s',st(['sky'],4)],'0,-1':['s',st(['rose'],3)],'-1,1':['s',st(['peach'],2)]}),
+'m-lines-wax':[[-1,0,'wax'],[0,0,'wax'],[1,0,'f',{c:'sky'}],[0,-1,'e'],[1,-1,'f',{c:'mint'}],[-1,1,'e'],[0,1,'wax']],
+'m-merge-x2':F({'0,0':['t',{v:8,x2:1}],'1,0':['t',{v:8}],'-1,0':['t',{v:2}],'0,-1':['t',{v:4}],'0,1':['t',{v:16}]}),
+'m-fit-norotate':[...F({'0,0':['p',{c:'lilac',lock:1}],'1,0':['p',{c:'lilac'}],'0,1':['p',{c:'lilac'}]}),[2,-1,'e']]});
+const NB=o=>{const base={'-1,0':{e:[1],k:'hive',on:1},'0,0':{e:[0,3]},'1,0':{e:[4],k:'flower'},'0,1':{e:[5],k:'flower'},'1,-1':{e:[3,5]},'0,-1':{e:[2,4]},'-1,1':{e:[0,1]}};return Object.entries({...base,...o}).map(([k,d])=>{const [q,r]=k.split(',').map(Number);return [q,r,'path',d]})};
+const BA={
+'p-sort-hammer':[F({'0,0':['s',st(['coral','lilac'],9,{target:1})],'1,0':['s',st(['sky'],4)],'-1,0':['s',st(['mint'],3)],'1,-1':['s',st(['peach'],5)],'0,1':['s',st(['rose'],2)]}),F({'0,0':['e',{poof:1}],'1,0':['s',st(['sky'],4)],'-1,0':['s',st(['mint'],3)],'1,-1':['s',st(['peach'],5)],'0,1':['s',st(['rose'],2)]})],
+'p-sort-swap':[F({'-1,0':['s',st(['lilac'],3,{target:1})],'1,0':['s',st(['sky'],2,{target:1})],'0,-1':['s',st(['sky'],6)],'0,1':['s',st(['lilac'],5)]}),F({'-1,0':['s',st(['sky'],2,{glow:1})],'1,0':['s',st(['lilac'],3,{glow:1})],'0,-1':['s',st(['sky'],6)],'0,1':['s',st(['lilac'],5)]})],
+'p-sort-reroll':[[[0,0,'s',st(['mint','coral','peach'],5)]],[[0,0,'s',st(['rose','sky'],4,{glow:1})]]],
+'p-lines-bomb':[[...F({'0,0':['f',{c:'peach',target:1}],'1,0':['f',{c:'sky'}],'1,-1':['f',{c:'rose'}],'0,-1':['f',{c:'mint'}],'-1,0':['f',{c:'lilac'}],'-1,1':['f',{c:'butter'}],'0,1':['f',{c:'sky'}]}),[2,-1,'f',{c:'coral'}],[-2,1,'f',{c:'mint'}],[2,0,'e'],[-2,0,'f',{c:'rose'}]],[...F({'0,0':['e',{poof:1}]}),[2,-1,'f',{c:'coral'}],[-2,1,'f',{c:'mint'}],[2,0,'e'],[-2,0,'f',{c:'rose'}]]],
+'p-lines-tray':[[[0,0,'f',{c:'sky'}],[1,0,'f',{c:'sky'}],[3,-1,'f',{c:'peach'}],[3,0,'f',{c:'peach'}],[3,1,'f',{c:'peach'}],[5,0,'f',{c:'rose'}]],[[0,0,'f',{c:'mint',glow:1}],[1,0,'f',{c:'mint',glow:1}],[0,1,'f',{c:'mint',glow:1}],[3,0,'f',{c:'butter',glow:1}],[5,-1,'f',{c:'lilac',glow:1}],[5,0,'f',{c:'lilac',glow:1}]]],
+'p-merge-hammer':[F({'0,0':['t',{v:2,target:1}],'1,0':['t',{v:64}],'-1,0':['t',{v:64}],'0,-1':['t',{v:8}],'1,-1':['t',{v:4}],'-1,1':['t',{v:16}],'0,1':['t',{v:2}]}),F({'0,0':['e',{poof:1}],'1,0':['t',{v:64}],'-1,0':['t',{v:64}],'0,-1':['t',{v:8}],'1,-1':['t',{v:4}],'-1,1':['t',{v:16}],'0,1':['t',{v:2}]})],
+'p-merge-swap':[F({'-1,0':['t',{v:8}],'0,0':['t',{v:4,target:1}],'0,-1':['t',{v:8,target:1}],'1,0':['t',{v:2}],'0,1':['t',{v:16}]}),F({'-1,0':['t',{v:8}],'0,0':['t',{v:8,glow:1}],'0,-1':['t',{v:4,glow:1}],'1,0':['t',{v:2}],'0,1':['t',{v:16}]})],
+'p-fit-melt':[[...F({'-1,0':['p',{c:'rose'}],'-1,1':['p',{c:'rose'}],'1,-1':['p',{c:'sky'}]}),[2,-1,'p',{c:'sky'}],[4,-1,'p',{c:'mint',target:1}],[5,-1,'p',{c:'mint',target:1}],[4,0,'p',{c:'mint',target:1}]],[...F({'-1,0':['p',{c:'rose'}],'-1,1':['p',{c:'rose'}],'1,-1':['p',{c:'sky'}]}),[2,-1,'p',{c:'sky'}],[4,-1,'p',{c:'mint',glow:1}],[6,-1,'p',{c:'mint',glow:1}],[4,1,'p',{c:'mint',glow:1}]]]};
+Object.assign(BA,{
+'p-lines-drop':[[[0,0,'f',{c:'sky'}],[1,0,'f',{c:'sky'}],[3,-1,'f',{c:'peach'}],[3,0,'f',{c:'peach'}],[3,1,'f',{c:'peach'}]],[[0,0,'f',{c:'sky'}],[1,0,'f',{c:'sky'}],[3,-1,'f',{c:'peach'}],[3,0,'f',{c:'peach'}],[3,1,'f',{c:'peach'}],[5,0,'f',{c:'butter',glow:1}]]],
+'p-merge-broom':[F({'0,0':['t',{v:2,target:1}],'1,0':['t',{v:8}],'-1,0':['t',{v:2,target:1}],'0,-1':['t',{v:16}],'1,-1':['t',{v:2,target:1}],'0,1':['t',{v:4}]}),F({'0,0':['e',{poof:1}],'1,0':['t',{v:8}],'-1,0':['e',{poof:1}],'0,-1':['t',{v:16}],'1,-1':['e',{poof:1}],'0,1':['t',{v:4}]})],
+
+'p-fit-eye':[[...F({'-1,0':['p',{c:'rose'}],'-1,1':['p',{c:'rose'}],'0,0':['p',{c:'mint'}],'1,0':['p',{c:'mint'}]}),[3,-1,'p',{c:'sky'}],[3,0,'p',{c:'sky'}],[4,-1,'p',{c:'sky'}]],[...F({'-1,0':['p',{c:'rose'}],'-1,1':['p',{c:'rose'}],'0,0':['p',{c:'mint',bad:1}],'1,0':['p',{c:'mint',bad:1}]}),[3,-1,'p',{c:'sky'}],[3,0,'p',{c:'sky'}],[4,-1,'p',{c:'sky'}]]],
+'p-polen':[F({'0,0':['cov',{target:1}],'1,0':['num',{v:1}],'-1,0':['num',{v:2}],'0,-1':['wasp'],'1,-1':['cov'],'-1,1':['num',{v:1}],'0,1':['cov']}),F({'0,0':['num',{v:1,glow:1}],'1,0':['num',{v:1}],'-1,0':['num',{v:2}],'0,-1':['wasp'],'1,-1':['cov'],'-1,1':['num',{v:1}],'0,1':['cov']})],
+'p-enjambre':[F({'0,0':['sw',{n:5,target:1}],'1,0':['sw',{n:2}],'-1,0':['sw',{n:4}],'0,-1':['fl'],'1,-1':['sw',{n:1}],'-1,1':['sw',{n:3}],'0,1':['sw',{n:0}]}),F({'0,0':['sw',{n:0,poof:1}],'1,0':['sw',{n:3,glow:1}],'-1,0':['sw',{n:5,glow:1}],'0,-1':['fl',{on:1,glow:1}],'1,-1':['sw',{n:2,glow:1}],'-1,1':['sw',{n:4,glow:1}],'0,1':['sw',{n:1,glow:1}]})],
+'p-nectar':[NB({'0,0':{e:[0,3],target:1}}),NB({'0,0':{e:[1,4],on:1,glow:1},'1,0':{e:[4],k:'flower',on:1}})]});
+const clock=(t,paused)=>`<svg viewBox="0 0 150 80" width="150" height="80" role="img"><rect x="10" y="18" width="130" height="44" rx="16" fill="var(--sf)" stroke="${C.butter}" stroke-width="3"/><path d="M30 28l3.4 7 7.6.8-5.7 5 1.6 7.6L30 44.6l-6.9 3.8 1.6-7.6-5.7-5 7.6-.8z" fill="${C.butter}" stroke="${T}" stroke-width="1.8" stroke-linejoin="round"/><text x="${paused?82:90}" y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="22" fill="var(--ink)">${t}</text>${paused?`<rect x="116" y="31" width="5" height="18" rx="2" fill="${C.coral}" stroke="${T}" stroke-width="1.6"/><rect x="125" y="31" width="5" height="18" rx="2" fill="${C.coral}" stroke="${T}" stroke-width="1.6"/>`:''}</svg>`;
+document.querySelectorAll('[data-m]').forEach(el=>{const sc=SC[el.dataset.m];if(sc)el.innerHTML=mini(sc)});
+document.querySelectorAll('[data-b]').forEach(el=>{const k=el.dataset.b;if(k==='p-fit-clock'){el.innerHTML=clock('1:12',false)+ARR+clock('1:12',true);return}const ba=BA[k];if(ba)el.innerHTML=mini(ba[0])+ARR+mini(ba[1])});
+/* hero board */
+const R=29,ox=180,oy=152,pos=(q,r)=>[ox+R*S*(q+r/2),oy+R*1.5*r];
+const holes=['0,0','2,-1'],honey=['1,1','-2,2'];
+const stacks={'-1,-1':['mint','sky','sky',4],'1,-2':['lilac','rose',5],'0,-2':['peach','peach',3],'2,-2':['sky','coral',2],'-2,0':['butter','mint',6],'-1,0':['rose','sky',7],'1,0':['peach','lilac','lilac',4],'-1,1':['lilac','peach',9],'0,1':['coral','mint',3],'0,2':['sky','butter',5],'-2,1':['mint','mint',4]};
+const s=document.getElementById('hb');
+if(s){let o='';const cells=[];
+for(let q=-2;q<=2;q++)for(let r=-2;r<=2;r++){if(Math.abs(q+r)>2)continue;cells.push([q,r])}
+cells.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+for(const [q,r] of cells){const k=q+','+r,[x,y]=pos(q,r);
+if(holes.includes(k))o+=cell(x,y,R,'h');else if(stacks[k]){const d=stacks[k];o+=stack(x,y,R,{c:d.slice(0,-1),n:d[d.length-1],chain:k==='-2,0'?2:0})}else if(honey.includes(k))o+=cell(x,y,R,'honey');else o+=cell(x,y,R,'e')}
+const [tx,ty]=pos(-1,1);o+=over(tx,ty,R,{target:1})+`<g transform="translate(${tx-56} ${ty-6}) scale(1.25)"><use href="#p-hammer" width="32" height="32"/></g>`;
+s.innerHTML=o}
+const rows=[['Huecos',[0,0,0,0,0,0,0,0,0,0,2,2,2,2,2]],['Pilas iniciales',[0,0,0,0,0,0,1,1,1,1,1,1,1,1,1]],['Avispas',[0,0,0,0,0,0,0,0,0,0,0,2,2,2,2]],['Celdas de miel',[0,0,0,0,0,0,0,0,0,0,0,0,2,2,2]],['Seis colores',[0,0,0,0,0,0,0,0,1,1,1,1,1,1,1]],['Panales tapados',[0,0,0,0,0,0,0,0,0,0,0,0,0,2,2]]];
+const cv=document.getElementById('curve');
+if(cv){let h='<span></span>';for(let i=1;i<=15;i++)h+=`<span class="lv">${i}</span>`;
+for(const [n,v] of rows){h+=`<span>${n}</span>`+v.map((x,i)=>`<span class="c ${x===1?'y':x===2?'p':''}" title="Nivel ${i+1}"></span>`).join('')}
+cv.innerHTML=h}
+}
+</script>
+</body>
+</html>

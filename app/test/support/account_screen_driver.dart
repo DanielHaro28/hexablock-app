@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/account/account_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
@@ -53,6 +54,9 @@ final class AccountScreenDriver {
   final _network = FakeConnectivity();
   final _profiles = FakeProfileRepository();
   final _sessions = InMemorySessionStore();
+  final _progress = FakeProgressRepository();
+  final _unitOfWork = FakeUnitOfWork();
+  Completer<void>? _importHold;
   int _closes = 0;
 
   /// The device is set to the language [code].
@@ -125,6 +129,34 @@ final class AccountScreenDriver {
     return this;
   }
 
+  /// The guest has progress on the device (RN-COM-88).
+  AccountScreenDriver givenTheGuestHasProgress() {
+    unawaited(
+      _progress.save(
+        ProfileId.guest,
+        ProgressMother.game,
+        ProgressMother.record(),
+      ),
+    );
+    return this;
+  }
+
+  /// Importing the guest's progress fails on the device.
+  AccountScreenDriver givenImportingGuestProgressFails() {
+    _progress.failSaves();
+    return this;
+  }
+
+  /// Importing the guest's progress takes its time: it answers only once the
+  /// test ends.
+  AccountScreenDriver givenImportingTakesItsTime() {
+    final hold = _importHold = Completer<void>();
+    addTearDown(() {
+      if (!hold.isCompleted) hold.complete();
+    });
+    return this;
+  }
+
   /// The screen opens.
   Future<void> whenTheScreenOpens() async {
     final logger = FakeLogger();
@@ -141,26 +173,41 @@ final class AccountScreenDriver {
         name: 'UpdateSettings',
       ),
     );
+    final clock = FakeClock(startDate: ProfileMother.createdAt);
     final cubit = AccountCubit(
       register: ExceptionAspect(
-        RegisterUseCase(
-          _auth,
-          _sessions,
-          _profiles,
-          FakeClock(startDate: ProfileMother.createdAt),
-        ),
+        RegisterUseCase(_auth, _sessions, _profiles, clock),
         logger,
         name: 'Register',
       ),
       login: ExceptionAspect(
-        LoginUseCase(
-          _auth,
-          _sessions,
-          _profiles,
-          FakeClock(startDate: ProfileMother.createdAt),
-        ),
+        LoginUseCase(_auth, _sessions, _profiles, clock),
         logger,
         name: 'Login',
+      ),
+      hasGuestProgress: ExceptionAspect(
+        HasGuestProgressUseCase(_progress),
+        logger,
+        name: 'HasGuestProgress',
+      ),
+      importGuestProgress: _DriverImportGate(
+        SessionAspect(
+          ExceptionAspect(
+            ImportGuestProgressUseCase(
+              _progress,
+              const _DriverProgressModels(),
+              _profiles,
+              _unitOfWork,
+            ),
+            logger,
+            name: 'ImportGuestProgress',
+          ),
+          _sessions,
+          clock,
+          logger,
+          name: 'ImportGuestProgress',
+        ),
+        () => _importHold,
       ),
       connectivity: _network,
     );
@@ -234,6 +281,60 @@ final class AccountScreenDriver {
   Future<void> whenThePlayerContinuesAsGuest() async {
     await whenTheScreenOpens();
     await _tap(AccountKeys.continueAsGuest);
+  }
+
+  /// The screen opens, the player signs in and accepts importing the
+  /// guest's progress (RN-COM-88).
+  Future<void> whenThePlayerSignsInAndAcceptsGuestImport() async {
+    await whenThePlayerSignsIn();
+    await _tap(AccountKeys.guestImportAccept);
+  }
+
+  /// The screen opens, the player signs in and taps «Ahora no» on the
+  /// guest progress sheet (RN-COM-88).
+  Future<void> whenThePlayerSignsInAndDeclinesGuestImport() async {
+    await whenThePlayerSignsIn();
+    await _tap(AccountKeys.guestImportSkip);
+  }
+
+  /// The screen opens, the player signs in and presses the system Back
+  /// button while the guest progress sheet is open.
+  Future<void> whenThePlayerPressesBackDuringGuestImport() async {
+    await whenThePlayerSignsIn();
+    await _tester.binding.handlePopRoute();
+    await _tester.pumpAndSettle();
+  }
+
+  /// The screen opens, the player signs in, starts importing, and taps the
+  /// scrim outside the sheet while the import is running.
+  Future<void> whenThePlayerTapsOutsideWhileImportingGuestProgress() async {
+    await whenThePlayerStartsImportingGuestProgress();
+    await _tester.tapAt(const Offset(8, 8));
+    await _tester.pump();
+  }
+
+  /// The screen opens, the player signs in, importing fails, then the device
+  /// stops failing and the player taps accept again.
+  Future<void> whenThePlayerRetriesGuestImportAfterFailure() async {
+    await whenThePlayerSignsInAndAcceptsGuestImport();
+    _progress.succeedSaves();
+    await _tap(AccountKeys.guestImportAccept);
+  }
+
+  /// The screen opens, the player signs in and taps outside the guest
+  /// progress sheet.
+  Future<void> whenThePlayerSignsInAndTapsOutsideTheGuestImportSheet() async {
+    await whenThePlayerSignsIn();
+    await _tester.tapAt(const Offset(8, 8));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The screen opens, the player signs in and starts importing the guest's
+  /// progress while it is still running.
+  Future<void> whenThePlayerStartsImportingGuestProgress() async {
+    await whenThePlayerSignsIn();
+    await _tester.tap(find.byKey(AccountKeys.guestImportAccept));
+    await _tester.pump();
   }
 
   /// The screen opens, the player writes [password] and taps the eye.
@@ -348,6 +449,79 @@ final class AccountScreenDriver {
   Future<void> thenThePlayerIsStillTheGuest() async =>
       expect((await _profiles.active()).isGuest, isTrue);
 
+  /// The guest progress sheet is visible with [title], [body], [accept] and
+  /// [skip].
+  void thenTheGuestImportSheetShows({
+    required String title,
+    required String body,
+    required String accept,
+    required String skip,
+  }) {
+    final sheet = find.byKey(AccountKeys.guestImportSheet);
+    expect(sheet, findsOneWidget);
+    for (final text in [title, body]) {
+      expect(
+        find.descendant(of: sheet, matching: find.text(text)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(
+        of: find.byKey(AccountKeys.guestImportAccept),
+        matching: find.text(accept),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(AccountKeys.guestImportSkip),
+        matching: find.text(skip),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// The guest progress sheet shows the notice [text].
+  void thenTheGuestImportSheetShowsNotice(String text) => expect(
+    find.descendant(
+      of: find.byKey(AccountKeys.guestImportSheet),
+      matching: find.text(text),
+    ),
+    findsOneWidget,
+  );
+
+  /// Both buttons of the guest progress sheet can be tapped, or not.
+  void thenTheGuestImportButtonsAreEnabled({required bool enabled}) {
+    for (final key in [
+      AccountKeys.guestImportAccept,
+      AccountKeys.guestImportSkip,
+    ]) {
+      expect(
+        _tester.widget<HexaPillButton>(find.byKey(key)).onPressed,
+        enabled ? isNotNull : isNull,
+      );
+    }
+  }
+
+  /// The account has the guest's progress on the device (RN-COM-83).
+  Future<void> thenTheAccountHasTheGuestProgress() async {
+    final account = (await _profiles.active()).id;
+    expect(
+      await _progress.load(account, ProgressMother.game),
+      ProgressMother.record(),
+    );
+  }
+
+  /// The guest has no progress left on the device (D-226).
+  Future<void> thenTheGuestHasNoProgress() async =>
+      expect(await _progress.all(ProfileId.guest), isEmpty);
+
+  /// The guest still has its progress on the device (RN-COM-88).
+  Future<void> thenTheGuestStillHasItsProgress() async => expect(
+    await _progress.load(ProfileId.guest, ProgressMother.game),
+    ProgressMother.record(),
+  );
+
   /// The password field shows what the player wrote, or hides it.
   void thenThePasswordIsVisible({required bool visible}) => expect(
     _tester
@@ -404,5 +578,28 @@ final class AccountScreenDriver {
     await _tester.ensureVisible(find.byKey(key));
     await _tester.tap(find.byKey(key));
     await _tester.pumpAndSettle();
+  }
+}
+
+final class _DriverProgressModels implements IProgressModels {
+  const _DriverProgressModels();
+
+  @override
+  IProgressModel<LevelAttempt>? of(String gameId) => null;
+}
+
+final class _DriverImportGate
+    implements ICommandService<ImportGuestProgress, GuestImport> {
+  const _DriverImportGate(this._inner, this._hold);
+
+  final ICommandService<ImportGuestProgress, GuestImport> _inner;
+  final Completer<void>? Function() _hold;
+
+  @override
+  Future<Either<AppFailure, GuestImport>> execute(
+    ImportGuestProgress command,
+  ) async {
+    if (_hold() case final gate?) await gate.future;
+    return _inner.execute(command);
   }
 }

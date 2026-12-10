@@ -409,4 +409,229 @@ void main() {
       screen.thenThePasswordIsVisible(visible: false);
     });
   });
+
+  group('RF-73', () {
+    testWidgets(
+      'should_show_the_guest_progress_sheet_in_spanish_when_signing_in_with_guest_progress',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await screen.whenThePlayerSignsIn();
+
+        // Assert
+        screen
+          ..thenTheGuestImportSheetShows(
+            title: 'Tienes progreso como invitado',
+            body: '¿Lo pasamos a tu cuenta?',
+            accept: 'Sí, pasarlo',
+            skip: 'Ahora no',
+          )
+          ..thenTheScreenIsOpen()
+          ..thenTheSystemBackLeaves(leaves: false);
+      },
+    );
+
+    testWidgets(
+      'should_show_the_guest_progress_sheet_in_english_when_the_device_speaks_english',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('en')
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await screen.whenThePlayerSignsIn();
+
+        // Assert
+        screen.thenTheGuestImportSheetShows(
+          title: 'You have progress as a guest',
+          body: 'Shall we move it to your account?',
+          accept: 'Yes, move it',
+          skip: 'Not now',
+        );
+      },
+    );
+
+    testWidgets(
+      'should_show_the_guest_progress_sheet_when_creating_an_account_with_guest_progress',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheApiCreatesTheAccount()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await screen.whenThePlayerSends();
+
+        // Assert
+        screen
+          ..thenTheGuestImportSheetShows(
+            title: 'Tienes progreso como invitado',
+            body: '¿Lo pasamos a tu cuenta?',
+            accept: 'Sí, pasarlo',
+            skip: 'Ahora no',
+          )
+          ..thenTheScreenIsOpen();
+      },
+    );
+  });
+
+  group('RN-COM-88', () {
+    testWidgets(
+      'should_import_guest_progress_and_close_when_the_player_taps_accept',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await screen.whenThePlayerSignsInAndAcceptsGuestImport();
+
+        // Assert
+        await screen.thenTheAccountHasTheGuestProgress();
+        await screen.thenTheGuestHasNoProgress();
+        screen.thenTheScreenClosed();
+      },
+    );
+
+    testWidgets(
+      'should_keep_guest_progress_and_close_when_the_player_taps_not_now',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await screen.whenThePlayerSignsInAndDeclinesGuestImport();
+
+        // Assert
+        await screen.thenTheGuestStillHasItsProgress();
+        screen.thenTheScreenClosed();
+      },
+    );
+
+    testWidgets(
+      'should_keep_guest_progress_and_close_when_the_player_taps_outside_the_sheet',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await screen.whenThePlayerSignsInAndTapsOutsideTheGuestImportSheet();
+
+        // Assert
+        await screen.thenTheGuestStillHasItsProgress();
+        screen.thenTheScreenClosed();
+      },
+    );
+
+    testWidgets(
+      'should_block_leaving_and_buttons_while_importing_guest_progress',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress()
+          ..givenImportingTakesItsTime();
+
+        // Act
+        await screen.whenThePlayerStartsImportingGuestProgress();
+
+        // Assert
+        screen
+          ..thenTheGuestImportButtonsAreEnabled(enabled: false)
+          ..thenTheSystemBackLeaves(leaves: false)
+          ..thenTheScreenIsOpen();
+      },
+    );
+
+    testWidgets(
+      'should_show_a_notice_and_stay_open_when_importing_guest_progress_fails',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('es')
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress()
+          ..givenImportingGuestProgressFails();
+
+        // Act
+        await screen.whenThePlayerSignsInAndAcceptsGuestImport();
+
+        // Assert
+        screen
+          ..thenTheGuestImportSheetShowsNotice(
+            'No pudimos guardar en tu dispositivo. Prueba de nuevo.',
+          )
+          ..thenTheGuestImportButtonsAreEnabled(enabled: true)
+          ..thenTheScreenIsOpen();
+        await screen.thenTheGuestStillHasItsProgress();
+      },
+    );
+
+    testWidgets(
+      'should_keep_guest_progress_and_close_when_the_player_presses_back_during_asking',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await screen.whenThePlayerPressesBackDuringGuestImport();
+
+        // Assert
+        await screen.thenTheGuestStillHasItsProgress();
+        screen.thenTheScreenClosed();
+      },
+    );
+
+    testWidgets('should_keep_sheet_open_when_tapping_outside_while_importing', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = AccountScreenDriver(tester)
+        ..givenTheApiSignsTheAccountIn()
+        ..givenTheGuestHasProgress()
+        ..givenImportingTakesItsTime();
+
+      // Act
+      await screen.whenThePlayerTapsOutsideWhileImportingGuestProgress();
+
+      // Assert
+      screen
+        ..thenTheGuestImportButtonsAreEnabled(enabled: false)
+        ..thenTheScreenIsOpen();
+    });
+
+    testWidgets(
+      'should_import_and_close_when_the_player_retries_after_a_failure',
+      (tester) async {
+        // Arrange
+        final screen = AccountScreenDriver(tester)
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress()
+          ..givenImportingGuestProgressFails();
+
+        // Act
+        await screen.whenThePlayerRetriesGuestImportAfterFailure();
+
+        // Assert
+        await screen.thenTheAccountHasTheGuestProgress();
+        await screen.thenTheGuestHasNoProgress();
+        screen.thenTheScreenClosed();
+      },
+    );
+  });
 }

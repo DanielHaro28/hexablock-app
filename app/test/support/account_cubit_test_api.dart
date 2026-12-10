@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/account/account_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/account/account_state.dart';
+import 'package:hexablock_app/config/sync_after_import.dart';
 
 /// The presenter of the account screen, which signs in (API-02) and creates
 /// an account (API-01), as a test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1).
@@ -19,6 +23,14 @@ final class AccountCubitTestApi {
   final _sessions = InMemorySessionStore();
   final _profiles = FakeProfileRepository();
   final _network = FakeConnectivity();
+  final _progress = FakeProgressRepository();
+  final _unitOfWork = FakeUnitOfWork();
+
+  bool _checkFails = false;
+  bool _importFails = false;
+  Completer<void>? _importHold;
+  bool _syncAsked = false;
+  int _importsRun = 0;
 
   AccountCubit? _cubit;
 
@@ -100,6 +112,39 @@ final class AccountCubitTestApi {
     return this;
   }
 
+  /// The guest has progress on the device (RN-COM-88).
+  AccountCubitTestApi givenTheGuestHasProgress() {
+    unawaited(
+      _progress.save(
+        ProfileId.guest,
+        ProgressMother.game,
+        ProgressMother.record(),
+      ),
+    );
+    return this;
+  }
+
+  /// Checking whether the guest has progress fails.
+  AccountCubitTestApi givenCheckingGuestProgressFails() {
+    _checkFails = true;
+    return this;
+  }
+
+  /// Importing the guest's progress fails on the device.
+  AccountCubitTestApi givenImportingGuestProgressFails() {
+    _importFails = true;
+    return this;
+  }
+
+  /// Importing the guest's progress waits until the test ends.
+  AccountCubitTestApi givenImportingTakesItsTime() {
+    final hold = _importHold = Completer<void>();
+    addTearDown(() {
+      if (!hold.isCompleted) hold.complete();
+    });
+    return this;
+  }
+
   /// The screen opens.
   Future<void> whenTheScreenOpens() async {
     await _open();
@@ -167,6 +212,66 @@ final class AccountCubitTestApi {
     cubit.choose(AccountMode.create);
   }
 
+  /// The screen opens, the player signs in and accepts importing the
+  /// guest's progress (RN-COM-88).
+  Future<void> whenThePlayerSignsInAndImportsGuestProgress() async {
+    final cubit = await _open();
+    await _signIn(cubit);
+    await cubit.importGuestProgress();
+  }
+
+  /// The screen opens, the player signs in and declines importing the
+  /// guest's progress (RN-COM-88).
+  Future<void> whenThePlayerSignsInAndSkipsGuestImport() async {
+    final cubit = await _open();
+    await _signIn(cubit);
+    cubit.skipGuestImport();
+  }
+
+  /// The screen opens, the player signs in, starts importing, and tries to
+  /// skip while the import is still running.
+  Future<void> whenThePlayerTriesToSkipWhileImporting() async {
+    final cubit = await _open();
+    await _signIn(cubit);
+    final import = cubit.importGuestProgress();
+    cubit.skipGuestImport();
+    _importHold?.complete();
+    await import;
+  }
+
+  /// The screen opens, the player signs in, and connectivity changes while the
+  /// guest-import sheet is open.
+  Future<void> whenConnectivityChangesWhileAskingGuestImport() async {
+    final cubit = await _open();
+    await _signIn(cubit);
+    _network.goOffline();
+    await Future<void>.delayed(Duration.zero);
+    _network.goOnline();
+    await Future<void>.delayed(Duration.zero);
+  }
+
+  /// The screen opens, the player signs in and taps accept twice before the
+  /// first import ends.
+  Future<void> whenThePlayerImportsGuestProgressTwiceAtOnce() async {
+    final cubit = await _open();
+    await _signIn(cubit);
+    final first = cubit.importGuestProgress();
+    final second = cubit.importGuestProgress();
+    _importHold?.complete();
+    await Future.wait([first, second]);
+  }
+
+  /// The screen opens, the player signs in, importing fails, then the
+  /// player retries and it succeeds.
+  Future<void> whenThePlayerRetriesGuestImportAfterAFailure() async {
+    final cubit = await _open();
+    await _signIn(cubit);
+    _importFails = true;
+    await cubit.importGuestProgress();
+    _importFails = false;
+    await cubit.importGuestProgress();
+  }
+
   /// The account named [displayName] was created and is the active profile.
   Future<void> thenTheAccountIsActive([
     String displayName = AccountMother.displayName,
@@ -212,29 +317,89 @@ final class AccountCubitTestApi {
   /// The screen lets the player send the form, or not.
   void thenThePlayerCanSend({required bool can}) => expect(_state.canSend, can);
 
+  /// The presenter is asking whether to import the guest's progress.
+  void thenTheGuestImportIsAsked({required bool asked}) =>
+      expect(_state.askingGuestImport, asked);
+
+  /// The flow is done and the screen can close.
+  void thenTheScreenIsDone({required bool done}) => expect(_state.done, done);
+
+  /// The account has the guest's progress on the device (RN-COM-83).
+  Future<void> thenTheAccountHasTheGuestProgress() async {
+    final account = (await _profiles.active()).id;
+    expect(
+      await _progress.load(account, ProgressMother.game),
+      ProgressMother.record(),
+    );
+  }
+
+  /// The guest has no progress left on the device (D-226).
+  Future<void> thenTheGuestHasNoProgress() async =>
+      expect(await _progress.all(ProfileId.guest), isEmpty);
+
+  /// The guest still has its progress on the device (RN-COM-88).
+  Future<void> thenTheGuestStillHasItsProgress() async => expect(
+    await _progress.load(ProfileId.guest, ProgressMother.game),
+    ProgressMother.record(),
+  );
+
+  /// A sync was asked after importing, or not.
+  void thenASyncWasAsked({required bool asked}) => expect(_syncAsked, asked);
+
+  /// The import ran exactly [times] times.
+  void thenTheImportRan({required int times}) => expect(_importsRun, times);
+
+  /// The guest import failed with [failure].
+  void thenTheGuestImportFailedWith(AppFailure? failure) =>
+      expect(_state.guestImportFailure, failure);
+
   AccountState get _state => _cubit!.state;
 
   Future<AccountCubit> _open() async {
+    final clock = FakeClock(startDate: ProfileMother.createdAt);
+    final logger = FakeLogger();
     final cubit = _cubit = AccountCubit(
       register: ExceptionAspect(
-        RegisterUseCase(
-          _auth,
-          _sessions,
-          _profiles,
-          FakeClock(startDate: ProfileMother.createdAt),
-        ),
-        FakeLogger(),
+        RegisterUseCase(_auth, _sessions, _profiles, clock),
+        logger,
         name: 'register-test',
       ),
       login: ExceptionAspect(
-        LoginUseCase(
-          _auth,
-          _sessions,
-          _profiles,
-          FakeClock(startDate: ProfileMother.createdAt),
-        ),
-        FakeLogger(),
+        LoginUseCase(_auth, _sessions, _profiles, clock),
+        logger,
         name: 'login-test',
+      ),
+      hasGuestProgress: _GuestCheckGate(
+        ExceptionAspect(
+          HasGuestProgressUseCase(_progress),
+          logger,
+          name: 'has-guest-progress-test',
+        ),
+        shouldFail: () => _checkFails,
+      ),
+      importGuestProgress: _GuestImportGate(
+        SyncAfterImport(
+          SessionAspect(
+            ExceptionAspect(
+              ImportGuestProgressUseCase(
+                _progress,
+                const _TestProgressModels(),
+                _profiles,
+                _unitOfWork,
+              ),
+              logger,
+              name: 'import-guest-progress-test',
+            ),
+            _sessions,
+            clock,
+            logger,
+            name: 'import-guest-progress-test',
+          ),
+          () => _syncAsked = true,
+        ),
+        hold: () => _importHold,
+        shouldFail: () => _importFails,
+        onRun: () => _importsRun++,
       ),
       connectivity: _network,
     );
@@ -247,4 +412,50 @@ final class AccountCubitTestApi {
     email: AccountMother.email,
     password: AccountMother.password,
   );
+}
+
+final class _TestProgressModels implements IProgressModels {
+  const _TestProgressModels();
+
+  @override
+  IProgressModel<LevelAttempt>? of(String gameId) => null;
+}
+
+final class _GuestCheckGate
+    implements ICommandService<CheckGuestProgress, bool> {
+  const _GuestCheckGate(this._inner, {required this.shouldFail});
+
+  final ICommandService<CheckGuestProgress, bool> _inner;
+  final bool Function() shouldFail;
+
+  @override
+  Future<Either<AppFailure, bool>> execute(CheckGuestProgress command) async {
+    if (shouldFail()) return const Left(PersistenceFailure());
+    return _inner.execute(command);
+  }
+}
+
+final class _GuestImportGate
+    implements ICommandService<ImportGuestProgress, GuestImport> {
+  const _GuestImportGate(
+    this._inner, {
+    required this.hold,
+    required this.shouldFail,
+    required this.onRun,
+  });
+
+  final ICommandService<ImportGuestProgress, GuestImport> _inner;
+  final Completer<void>? Function() hold;
+  final bool Function() shouldFail;
+  final void Function() onRun;
+
+  @override
+  Future<Either<AppFailure, GuestImport>> execute(
+    ImportGuestProgress command,
+  ) async {
+    onRun();
+    if (hold() case final gate?) await gate.future;
+    if (shouldFail()) return const Left(PersistenceFailure());
+    return _inner.execute(command);
+  }
 }

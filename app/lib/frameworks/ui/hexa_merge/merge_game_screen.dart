@@ -1,17 +1,25 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
+import '../../../adapters/presentation/game/game_screen_state.dart';
 import '../../audio/event_sounds.dart';
+import '../../theme/app_motion.dart';
+import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/topology_layout.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import '../game/how_to_play.dart';
+import '../game/move_animation.dart';
+import 'merge_animation_painter.dart';
 import 'merge_cell_painter.dart';
+import 'merge_move_timeline.dart';
 import 'swipe_direction.dart';
 
 /// The game screen of Hexa Merge: the common [GamePage] with its painter,
@@ -19,8 +27,9 @@ import 'swipe_direction.dart';
 /// down to the actions (D-66).
 ///
 /// A swipe anywhere on the board slides it towards the direction closest
-/// to the swipe's angle (HM-01). The screen only sends the slide: whether it
-/// changes the board, and what comes of it, is for the use case (RN-HM-31).
+/// to the swipe's angle (HM-01). When a slide moves tiles, [MergeMoveTimeline]
+/// and [MergeAnimationPainter] animate the slide, merge pop and spawn; when a
+/// swipe is blocked, the board gives a brief directional micro-nudge bounce.
 ///
 /// It reads the `GameCubit` of Hexa Merge above it.
 final class MergeGameScreen<C extends Coord> extends StatefulWidget {
@@ -46,9 +55,16 @@ final class MergeGameScreen<C extends Coord> extends StatefulWidget {
 }
 
 final class _MergeGameScreenState<C extends Coord>
-    extends State<MergeGameScreen<C>> {
+    extends State<MergeGameScreen<C>>
+    with SingleTickerProviderStateMixin {
   /// Built with the first state, which brings the topology and the cells.
   SwipeDirection<C>? _directions;
+
+  late final AnimationController _nudgeController = AnimationController(
+    vsync: this,
+    duration: AppMotion.nudge,
+  );
+  Offset _nudgeDirection = Offset.zero;
 
   SwipeDirection<C> _directionsOn(MergeState<C> state) => _directions ??=
       SwipeDirection(state.board.topology, widget.layout, state.board.cells);
@@ -60,16 +76,67 @@ final class _MergeGameScreenState<C extends Coord>
   }
 
   @override
+  void dispose() {
+    _nudgeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleSlide(
+    GameCubit<C, Tile, Slide, MergeState<C>> cubit,
+    Direction direction,
+    Offset swipeDelta,
+  ) async {
+    await cubit.submit(Slide(direction));
+    if (!mounted) return;
+    final current = cubit.state;
+    if (current case GameReady(rejection: _?)) {
+      _triggerNudge(swipeDelta);
+    }
+  }
+
+  void _triggerNudge(Offset swipeDelta) {
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (reduced) return;
+    final distance = swipeDelta.distance;
+    if (distance <= 0) return;
+    _nudgeDirection = swipeDelta / distance;
+    _nudgeController.forward(from: 0);
+  }
+
+  Offset _nudgeOffset() {
+    if (!_nudgeController.isAnimating) return Offset.zero;
+    final t = _nudgeController.value;
+    final strength = math.sin(math.pi * Curves.easeOut.transform(t));
+    return _nudgeDirection * (AppSizes.nudgeDistance * strength);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final cubit = context.read<GameCubit<C, Tile, Slide, MergeState<C>>>();
+    final colors = HexaColors.of(context);
+    final cellPainter = MergeCellPainter(colors);
     return GamePage<C, Tile, Slide, MergeState<C>>(
       titleOf: (texts) => texts.gameTitleHexaMerge,
-      accent: HexaColors.of(context).gameMerge,
+      accent: colors.gameMerge,
       layout: widget.layout,
       sounds: widget.sounds,
       howToPlay: widget.howToPlay,
-      cellPainter: MergeCellPainter(HexaColors.of(context)),
+      cellPainter: cellPainter,
       showsRecord: true,
+      overlayOf: (previousBoard, _, state, events) {
+        final timeline = MergeMoveTimeline.of(previousBoard, state, events);
+        if (timeline == null) return null;
+        return MoveOverlay<C, Tile>(
+          timeline: timeline,
+          buildPainter: (geometry, progress) => MergeAnimationPainter<C>(
+            geometry: geometry,
+            timeline: timeline,
+            progress: progress,
+            cellPainter: cellPainter,
+            colors: colors,
+          ),
+        );
+      },
       endings: GameEndings(
         defeatSectionsOf: (data) {
           final SheetData(:texts, :state, :record, :newRecord) = data;
@@ -86,10 +153,15 @@ final class _MergeGameScreenState<C extends Coord>
           ];
         },
       ),
-      boardDecoratorOf: (context, state, geometry, board) => _SwipeArea(
-        directionOf: _directionsOn(state).of,
-        onSlide: (direction) => cubit.submit(Slide(direction)),
-        child: board,
+      boardDecoratorOf: (context, state, geometry, board) => AnimatedBuilder(
+        animation: _nudgeController,
+        builder: (context, child) =>
+            Transform.translate(offset: _nudgeOffset(), child: child),
+        child: _SwipeArea(
+          directionOf: _directionsOn(state).of,
+          onSlide: (direction, delta) => _handleSlide(cubit, direction, delta),
+          child: board,
+        ),
       ),
     );
   }
@@ -112,8 +184,8 @@ final class _SwipeArea extends StatefulWidget {
   /// The direction of a swipe, or `null` if it has none.
   final Direction? Function(Offset swipe) directionOf;
 
-  /// Plays the slide towards a direction.
-  final void Function(Direction direction) onSlide;
+  /// Plays the slide towards a direction, passing the raw swipe delta.
+  final void Function(Direction direction, Offset delta) onSlide;
   final Widget child;
 
   @override
@@ -133,9 +205,9 @@ final class _SwipeAreaState extends State<_SwipeArea> {
       final start = _start;
       _start = null;
       if (start == null) return;
-      if (widget.directionOf(details.globalPosition - start)
-          case final direction?) {
-        widget.onSlide(direction);
+      final delta = details.globalPosition - start;
+      if (widget.directionOf(delta) case final direction?) {
+        widget.onSlide(direction, delta);
       }
     },
     child: widget.child,

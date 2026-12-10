@@ -710,7 +710,7 @@ final class HexaFitScreenDriver {
       await _tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
-      await _tester.pump(const Duration(milliseconds: 50));
+      await _tester.pump(const Duration(milliseconds: 100));
     }
   }
 }

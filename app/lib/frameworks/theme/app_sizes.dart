@@ -54,4 +54,19 @@ abstract final class AppSizes {
 
   /// The handle on top of a sheet (SheetDialog: 40 × 5).
   static const sheetHandle = Size(40, 5);
+
+  /// Peak pixel offset of a blocked-swipe micro-nudge.
+  static const double nudgeDistance = 10;
+
+  /// Peak scale of a merge pop (`1.0 -> 1.18 -> 1.0`).
+  static const double mergePopScale = 1.18;
+
+  /// Peak scale of a placement snap/pop on the board.
+  static const double placePopScale = 1.08;
+
+  /// Peak scale of a score marker bump when its value increases.
+  static const double scoreBumpScale = 1.10;
+
+  /// Relative vertical slide offset when an end-of-game sheet enters.
+  static const double sheetSlideOffset = 0.08;
 }

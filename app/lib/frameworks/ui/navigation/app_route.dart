@@ -82,6 +82,18 @@ final class SettingsRoute extends AppRoute {
   int get hashCode => (SettingsRoute).hashCode;
 }
 
+/// The leaderboard of every game (NAV-07).
+final class LeaderboardRoute extends AppRoute {
+  /// The leaderboard.
+  const LeaderboardRoute();
+
+  @override
+  bool operator ==(Object other) => other is LeaderboardRoute;
+
+  @override
+  int get hashCode => (LeaderboardRoute).hashCode;
+}
+
 /// The account screen: sign in (API-02) or create an account (API-01).
 final class AccountRoute extends AppRoute {
   /// The account screen.

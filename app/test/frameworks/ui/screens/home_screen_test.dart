@@ -456,4 +456,19 @@ void main() {
       home.thenThereIsNoNotice();
     });
   });
+
+  group('D-154', () {
+    testWidgets('should_open_the_leaderboard_when_the_player_taps_its_button', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester);
+
+      // Act
+      await home.whenThePlayerOpensTheLeaderboard();
+
+      // Assert
+      home.thenTheLeaderboardIsOpen('Clasificación · Hexágonos');
+    });
+  });
 }

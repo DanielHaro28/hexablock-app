@@ -140,6 +140,17 @@ final class HomeScreenDriver {
   /// The app opens on the home screen.
   Future<void> whenTheAppOpens() => _open();
 
+  /// The player taps «Leaderboard» under the cards (NAV-07, D-154).
+  Future<void> whenThePlayerOpensTheLeaderboard() async {
+    await _open();
+    await _tap(HomeKeys.leaderboard);
+  }
+
+  /// The leaderboard is on the display, titled [title].
+  void thenTheLeaderboardIsOpen(String title) {
+    expect(find.text(title), findsOneWidget);
+  }
+
   /// The player taps the card of Hexa Lines.
   Future<void> whenThePlayerTapsHexaLines() async {
     await _open();

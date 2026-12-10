@@ -2418,6 +2418,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió la opción B (un solo PR en lugar de PRs apilados) y aprobó el plan. @DanielHaro28 revisó las pruebas escritas por la IA y las aprobó sin cambios (D-59) |
 | Lecciones | (1) El `architecture-reviewer` marcó como bloqueante que separar `timelineOf` y `overlayPainterOf` en `GamePage` obligaba a cada variante a hacer un `switch` por tipo concreto sobre `MoveTimeline` (no `sealed`); se sustituyó por `MoveOverlay` capturando el subtipo en el closure, sin castings. (2) También señaló operadores `!` evitables (`lerpDouble(...)!`, `builtChild!`, `projections[cell]!`), instanciación de `CellPainter` en cada frame y `shouldRepaint` incompleto; todo se corrigió en la misma rama. (3) Al actualizar `main`, `app_en.arb`/`app_es.arb` trajeron claves nuevas que requirieron correr `flutter gen-l10n` antes de las pruebas |
 
+### IA-242 · El presentador de la clasificación (#30, NAV-07, parte 1 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story NAV-07` con contexto extra (paráfrasis): la lógica y la caché sin conexión ya están en `main` y se usan sin rehacerlas; faltan la pantalla, el `LeaderboardCubit` y cómo se llega; proponer cómo cerrar D-154 antes de tocar la pantalla de inicio; seguir las pantallas `clasificacion*`; una prueba de widget por cada estado y por cada tipo de fila. Después: «Sí, adelante» |
+| Resultado | Primer PR de dos apilados (D-137): `LeaderboardCubit` y `LeaderboardState`, con `leaderboard_cubit_test` y `LeaderboardCubitTestApi`, y la trazabilidad de RF-74 |
+| Modificaciones del equipo | La IA propuso el plan en dos PR y cerrar D-154 agregando en Inicio solo el botón de Clasificación, y dicpc lo aprobó. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Lecciones | El primer estado guardaba solo los identificadores de los niveles, y el selector necesita el número de cada uno: lo señaló el `architecture-reviewer`, junto con una respuesta atrasada sin prueba. Se corrigieron las dos cosas. No encontró bloqueantes |
+
 ### IA-244 · Corrección de hallazgos de revisión técnica de animaciones continuas (#295) — solo app
 
 | Campo | Contenido |
@@ -2439,6 +2450,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #296 (rama apilada `feat/t-27-sort-3d-flip` sobre la rama de animaciones continuas, capa 4, agnóstico a la figura — RNF-04). Tema y tablero genérico: tokens 3D/animación en `AppSizes` y `AppMotion` (D-66), interfaz opcional `PolygonCellPainter` en `cell_painter.dart` y `cells_painter.dart`, y `verticalScale` en `ShapeView`. Hexa Sort: `SortDiscPainter` (disco 3D extruido sobre N vértices de `BoardGeometry.polygonOf`, cara lateral ~18 % más oscura, highlight, sombra y compresión suave de pilas altas), `SortCellPainter` (renderizado completo de `ColorStack.tiles` y lectura de `HexaColors.of(context)` eliminando el `TODO` de `crema`), `SortMoveTimeline` (reemplaza `SortTransferFrames`, lógica pura sin `Canvas` ni reglas con `StackPlaced`, `StackTransferred` escalonado con alturas Z reales y volteo 180°, `GoalCompleted` con elevación/destello/encogimiento y `cues` D-166) y `SortAnimationPainter`, activados en `SortGameScreen` y `SortTray`. Pruebas: unitarias puras (`sort_move_timeline_test`, `sort_disc_painter_test`), actualización de `HexaSortScreenDriver` (`_tapAt` con `verticalScale`) y widget tests en `hexa_sort_game_test` (cascada continua y `MediaQuery.disableAnimations` → `AppMotion.reducedFade`). Registro de la decisión visual en `docs/DECISIONES.md` |
 | Modificaciones del equipo | El usuario aprobó el plan sin cambios. @DanielHaro28 revisó y aprobó las pruebas escritas por la IA (D-59) |
 | Lecciones | (1) `HexaSortScreenDriver._tapAt` necesitó recibir `verticalScale` en `BoardGeometry.fit` para que el hit-testing de los widget tests coincidiera con el tablero inclinado. (2) En la cascada continua (`SortMoveTimeline`), cada ficha sale de su celda de origen al despegar y aparece en el destino al aterrizar, por lo que las aserciones de secuencia en `RN-HS-45` y `RN-HS-50` se ajustaron para reflejar ese orden real. (3) El `architecture-reviewer` no encontró bloqueantes y señaló tres mejoras menores (eliminar `!` en `boardsAfter` y `Offset.lerp`, extraer `AppSizes.sortShadowOpacity` y quitar un `if` muerto), todas aplicadas antes del commit |
+
 ### IA-245 · Corrección de hallazgos de revisión técnica de Hexa Sort 3D y Flip 3D (#296) — solo app
 
 | Campo | Contenido |
@@ -2449,6 +2461,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #296 (PR #304): unificado `CellPainter` como clase abstracta con `paintPolygon` por defecto eliminando `PolygonCellPainter` y el downcast en `CellsPainter`, inyectado `CellPainter<ColorStack>` en `SortAnimationPainter`, corregido el eje del Flip 3D proyectando vértices en Dart antes de extruir en pantalla y usando `toPolygon` tras el punto medio, separadas las pasadas de sombras y discos ordenados por profundidad en `_paintFlying`, envuelto `_paintClearingGoal` en un único `saveLayer`, optimizados `SortDiscPainter` (caché de `darken`, culling de aristas traseras en un único `Path`, reutilización de `Paint`) y `SortCellPainter` (`canvas.translate`, caché de `TextPainter`, centrado por centroide), memoizado `_TransferPhase.boardAt`, agregadas guardas `t >= 1.0`, validación de `previousBoard` y `switch` exhaustivo en `SortMoveTimeline`, eliminado token muerto `AppMotion.sortLandingBounce`, añadido margen superior en `SortTray` y verificación real de píxeles en `sort_disc_painter_test.dart` |
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | Escalar `Canvas` no uniformemente (`scale(1, flipScaleY)`) alrededor de `SortDiscPainter.paintDisc` cizallaba la extrusión vertical `(0, +thickness)`; proyectar los vértices en Dart mantiene la extrusión ortogonal |
+
+### IA-246 · La pantalla de la clasificación y cómo se llega a ella (#30, NAV-07, parte 2 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | El de IA-242 (`/implement-story NAV-07`): pantallas `clasificacion*`, filas con LeaderboardRow, selector de nivel con ChoiceChips, la figura en el título, «Todos los niveles» primero, el puesto propio, sin conexión, sin sesión y una prueba de widget por cada estado y tipo de fila. Después: «Sí, adelante» |
+| Resultado | Segundo PR apilado: `LeaderboardScreen` con podio, `HexaLeaderboardRow`, `LeaderboardRoute`, el botón «Clasificación» en Inicio con un icono `trophy` nuevo, textos en es y en, `leaderboard_screen_test` con `LeaderboardScreenDriver`, D-154 en `DECISIONES.md` y la trazabilidad de RF-74. La IA comparó capturas de la pantalla con el diseño |
+| Modificaciones del equipo | dicpc eligió cerrar D-154 solo con el botón de Clasificación, como recomendó la IA, sin el icono de cuenta del prototipo. ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono contra la API |
+| Lecciones | Las filas con resultados largos se salían por la derecha: lo detectaron las pruebas de widget, y ahora el resultado se encoge. El `architecture-reviewer` no encontró bloqueantes; se corrigieron el formato del tiempo, que vivía en la carpeta de Hexa Fit, dos casos sin prueba y dos documentos. Queda pendiente que el driver reutilice los dobles compartidos del ranking |
 
 ## 4. Evaluación crítica
 

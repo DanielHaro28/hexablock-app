@@ -100,7 +100,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | Modificar | Cambio |
 |---|---|
 | `app/lib/config/dependencies.dart` | La carga de su JSON (`await _json(bundle, HexaFillModule.configAsset)`) y `HexaFillModule(...)` en la lista de módulos. Nada más, aunque sea por niveles: `dependencies.dart` arma el `LevelValidatorRegistry` (D-205) y el `ProgressModelRegistry` (D-213) con los módulos que son `LevelVariantModule`, así que la descarga de niveles valida los suyos y la descarga del progreso consolida sus niveles sin otra línea (D-232) |
-| `app/lib/config/game_catalog.dart` | Su tarjeta del inicio (`HomeGame`: `gameId`, si es por niveles, su SVG, sus textos, su color y, si es por niveles, el texto de su chip en la selección de niveles, D-196), con `assets/games/hexa-fill.svg` (llega con NAV-01, #146) |
+| `app/lib/config/game_catalog.dart` | Su tarjeta del inicio (`HomeGame`: `gameId`, si es por niveles, su SVG, sus textos, su color, su nombre corto para las pestañas de la clasificación (`shortTitleOf`, opcional) y, si es por niveles, el texto de su chip en la selección de niveles, D-196), con `assets/games/hexa-fill.svg` (llega con NAV-01, #146) |
 | `app/assets/l10n/app_es.arb` y `app_en.arb` | Sus textos en los dos idiomas (RNF-50); `check_architecture.dart` falla si un idioma tiene una clave que el otro no o si un ARB repite una clave |
 | Sistema de diseño y tema | Su color de juego (`game-fill`, como `game-lines`), en `docs/design/sistema/` y en los *tokens* del tema. Es una decisión de diseño |
 

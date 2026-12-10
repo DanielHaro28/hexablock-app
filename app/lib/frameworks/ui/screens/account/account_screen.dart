@@ -119,131 +119,136 @@ class _AccountScreenState extends State<AccountScreen> {
               ExcludeFocus(
                 excluding: state.askingGuestImport,
                 child: ColoredBox(
-                color: colors.bg,
-                child: SafeArea(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(HexaSpacing.s16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: HexaRoundIconButton(
-                            key: AccountKeys.close,
-                            icon: HexaIconName.close,
-                            label: texts.accountClose,
-                            onPressed: close,
+                  color: colors.bg,
+                  child: SafeArea(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(HexaSpacing.s16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: HexaRoundIconButton(
+                              key: AccountKeys.close,
+                              icon: HexaIconName.close,
+                              label: texts.accountClose,
+                              onPressed: close,
+                            ),
                           ),
-                        ),
-                        Center(
-                          child: HexaAbi(
-                            pose: AbiPose.wave,
-                            label: texts.accountAbiLabel,
-                            size: HexaAbi.dialogSize,
+                          Center(
+                            child: HexaAbi(
+                              pose: AbiPose.wave,
+                              label: texts.accountAbiLabel,
+                              size: HexaAbi.dialogSize,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: HexaSpacing.s16),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            texts.accountTitle,
+                          const SizedBox(height: HexaSpacing.s16),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              texts.accountTitle,
+                              textAlign: TextAlign.center,
+                              style: HexaTypography.title,
+                            ),
+                          ),
+                          const SizedBox(height: HexaSpacing.s8),
+                          Text(
+                            texts.accountSubtitle,
                             textAlign: TextAlign.center,
-                            style: HexaTypography.title,
+                            style: HexaTypography.body.copyWith(
+                              color: colors.inkSoft,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: HexaSpacing.s8),
-                        Text(
-                          texts.accountSubtitle,
-                          textAlign: TextAlign.center,
-                          style: HexaTypography.body.copyWith(
-                            color: colors.inkSoft,
+                          const SizedBox(height: HexaSpacing.s24),
+                          _Tabs(
+                            signIn: texts.accountSignInTab,
+                            create: texts.accountCreateTab,
+                            selected: state.mode,
+                            onChoose: editable
+                                ? context.read<AccountCubit>().choose
+                                : null,
                           ),
-                        ),
-                        const SizedBox(height: HexaSpacing.s24),
-                        _Tabs(
-                          signIn: texts.accountSignInTab,
-                          create: texts.accountCreateTab,
-                          selected: state.mode,
-                          onChoose: editable
-                              ? context.read<AccountCubit>().choose
-                              : null,
-                        ),
-                        const SizedBox(height: HexaSpacing.s16),
-                        _Card(
-                          children: [
-                            if (!signIn) ...[
+                          const SizedBox(height: HexaSpacing.s16),
+                          _Card(
+                            children: [
+                              if (!signIn) ...[
+                                HexaTextField(
+                                  key: AccountKeys.displayName,
+                                  label: texts.accountDisplayName,
+                                  controller: _displayName,
+                                  error: errorOf(AccountField.displayName),
+                                  enabled: editable,
+                                ),
+                                const SizedBox(height: HexaSpacing.s16),
+                              ],
                               HexaTextField(
-                                key: AccountKeys.displayName,
-                                label: texts.accountDisplayName,
-                                controller: _displayName,
-                                error: errorOf(AccountField.displayName),
+                                key: AccountKeys.email,
+                                label: texts.accountEmail,
+                                controller: _email,
+                                type: HexaTextFieldType.email,
+                                error: errorOf(AccountField.email),
                                 enabled: editable,
                               ),
                               const SizedBox(height: HexaSpacing.s16),
-                            ],
-                            HexaTextField(
-                              key: AccountKeys.email,
-                              label: texts.accountEmail,
-                              controller: _email,
-                              type: HexaTextFieldType.email,
-                              error: errorOf(AccountField.email),
-                              enabled: editable,
-                            ),
-                            const SizedBox(height: HexaSpacing.s16),
-                            // Another tab starts with the password hidden.
-                            KeyedSubtree(
-                              key: ValueKey(state.mode),
-                              child: HexaTextField(
-                                key: AccountKeys.password,
-                                label: texts.accountPassword,
-                                controller: _password,
-                                type: HexaTextFieldType.password,
-                                hint: signIn ? null : texts.accountPasswordHint,
-                                error: state.credentialsRefused
-                                    ? texts.accountCredentialsRefused
-                                    : errorOf(AccountField.password),
-                                enabled: editable,
-                                revealLabel: texts.accountShowPassword,
-                                hideLabel: texts.accountHidePassword,
-                                autofillHints: signIn
-                                    ? const [AutofillHints.password]
-                                    : null,
+                              // Another tab starts with the password hidden.
+                              KeyedSubtree(
+                                key: ValueKey(state.mode),
+                                child: HexaTextField(
+                                  key: AccountKeys.password,
+                                  label: texts.accountPassword,
+                                  controller: _password,
+                                  type: HexaTextFieldType.password,
+                                  hint: signIn
+                                      ? null
+                                      : texts.accountPasswordHint,
+                                  error: state.credentialsRefused
+                                      ? texts.accountCredentialsRefused
+                                      : errorOf(AccountField.password),
+                                  enabled: editable,
+                                  revealLabel: texts.accountShowPassword,
+                                  hideLabel: texts.accountHidePassword,
+                                  autofillHints: signIn
+                                      ? const [AutofillHints.password]
+                                      : null,
+                                ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: HexaSpacing.s24),
-                        if (_notice(texts, colors, state)
-                            case final notice?) ...[
-                          notice,
-                          const SizedBox(height: HexaSpacing.s16),
-                        ],
-                        HexaPillButton(
-                          key: AccountKeys.send,
-                          text: switch ((state.mode, state.sending)) {
-                            (AccountMode.signIn, false) => texts.accountSignIn,
-                            (AccountMode.signIn, true) =>
-                              texts.accountSigningIn,
-                            (AccountMode.create, false) => texts.accountCreate,
-                            (AccountMode.create, true) => texts.accountCreating,
-                          },
-                          onPressed: state.canSend
-                              ? () => _send(state.mode)
-                              : null,
-                        ),
-                        const SizedBox(height: HexaSpacing.s16),
-                        Center(
-                          child: HexaQuietLink(
-                            key: AccountKeys.continueAsGuest,
-                            text: texts.accountContinueAsGuest,
-                            onTap: close,
+                            ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: HexaSpacing.s24),
+                          if (_notice(texts, colors, state)
+                              case final notice?) ...[
+                            notice,
+                            const SizedBox(height: HexaSpacing.s16),
+                          ],
+                          HexaPillButton(
+                            key: AccountKeys.send,
+                            text: switch ((state.mode, state.sending)) {
+                              (AccountMode.signIn, false) =>
+                                texts.accountSignIn,
+                              (AccountMode.signIn, true) =>
+                                texts.accountSigningIn,
+                              (AccountMode.create, false) =>
+                                texts.accountCreate,
+                              (AccountMode.create, true) =>
+                                texts.accountCreating,
+                            },
+                            onPressed: state.canSend
+                                ? () => _send(state.mode)
+                                : null,
+                          ),
+                          const SizedBox(height: HexaSpacing.s16),
+                          Center(
+                            child: HexaQuietLink(
+                              key: AccountKeys.continueAsGuest,
+                              text: texts.accountContinueAsGuest,
+                              onTap: close,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
               ),
               if (state.askingGuestImport)
                 _GuestImportSheet(

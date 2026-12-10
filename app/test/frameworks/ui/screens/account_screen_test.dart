@@ -597,24 +597,23 @@ void main() {
       },
     );
 
-    testWidgets(
-      'should_keep_sheet_open_when_tapping_outside_while_importing',
-      (tester) async {
-        // Arrange
-        final screen = AccountScreenDriver(tester)
-          ..givenTheApiSignsTheAccountIn()
-          ..givenTheGuestHasProgress()
-          ..givenImportingTakesItsTime();
+    testWidgets('should_keep_sheet_open_when_tapping_outside_while_importing', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = AccountScreenDriver(tester)
+        ..givenTheApiSignsTheAccountIn()
+        ..givenTheGuestHasProgress()
+        ..givenImportingTakesItsTime();
 
-        // Act
-        await screen.whenThePlayerTapsOutsideWhileImportingGuestProgress();
+      // Act
+      await screen.whenThePlayerTapsOutsideWhileImportingGuestProgress();
 
-        // Assert
-        screen
-          ..thenTheGuestImportButtonsAreEnabled(enabled: false)
-          ..thenTheScreenIsOpen();
-      },
-    );
+      // Assert
+      screen
+        ..thenTheGuestImportButtonsAreEnabled(enabled: false)
+        ..thenTheScreenIsOpen();
+    });
 
     testWidgets(
       'should_import_and_close_when_the_player_retries_after_a_failure',

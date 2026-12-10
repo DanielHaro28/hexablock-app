@@ -95,19 +95,14 @@ void main() {
         final expectedColor = before.tray[0]!.color;
 
         // Act
-        final timeline = LinesMoveTimeline.of(
-          before.board,
-          after,
-          [placed, cleared],
-          previousState: before,
-        )!;
+        final timeline = LinesMoveTimeline.of(before.board, after, [
+          placed,
+          cleared,
+        ], previousState: before)!;
 
         // Assert
         expect(timeline.placingCellsAt(0.2).first.color, expectedColor);
-        expect(
-          timeline.clearingCellsAt(0.8).last.color,
-          expectedColor,
-        );
+        expect(timeline.clearingCellsAt(0.8).last.color, expectedColor);
       },
     );
   });

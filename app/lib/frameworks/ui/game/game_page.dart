@@ -342,6 +342,7 @@ final class GamePage<
             :final events,
             :final failure,
             :final newRecord,
+            :final bestAttempt,
           ) =>
             _TrackedMoveAnimation<C, TCell, TState>(
               state: state,
@@ -500,6 +501,7 @@ final class GamePage<
                             phase,
                             record: record,
                             newRecord: newRecord,
+                            bestAttempt: bestAttempt,
                             failure: failure,
                             playing: playing,
                           )
@@ -533,6 +535,7 @@ final class GamePage<
     GamePhase phase, {
     required int? record,
     required bool newRecord,
+    required LevelAttempt? bestAttempt,
     required AppFailure? failure,
     required bool playing,
   }) {
@@ -546,6 +549,8 @@ final class GamePage<
       accent: accent,
       record: shownRecord,
       newRecord: newRecord,
+      time: context.read<GameCubit<C, TCell, TMove, TState>>().activeTime,
+      bestAttempt: bestAttempt,
     );
     if (phase case VictoryPhase(:final canContinue)) {
       // A victory the player can go on from has not saved its record yet,
@@ -904,8 +909,12 @@ final class _TrackedMoveAnimationState<
       frames: widget.frames,
       overlayOf: switch (widget.overlayOf) {
         null => null,
-        final buildOverlay => (previousBoard, _, incoming) =>
-          buildOverlay(previousBoard, _previousState, widget.state, incoming),
+        final buildOverlay => (previousBoard, _, incoming) => buildOverlay(
+          previousBoard,
+          _previousState,
+          widget.state,
+          incoming,
+        ),
       },
       board: widget.state.board,
       onShown: widget.onShown,

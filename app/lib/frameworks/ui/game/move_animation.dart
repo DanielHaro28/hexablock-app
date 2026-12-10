@@ -287,8 +287,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
 
   void _reportCuesUpTo(double progress) {
     final ready = <GameEvent<C>>[];
-    while (_reported < _cues.length &&
-        _cues[_reported].at <= progress + 1e-6) {
+    while (_reported < _cues.length && _cues[_reported].at <= progress + 1e-6) {
       final event = _cues[_reported].event;
       _reported++;
       if (_pending.remove(event)) ready.add(event);

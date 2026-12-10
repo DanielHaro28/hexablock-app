@@ -43,4 +43,19 @@ abstract final class FitKeys {
   /// The slot of the piece [index] of the level.
   static ValueKey<String> piece(int index) =>
       ValueKey<String>('fit-piece-$index');
+
+  /// The stars of the victory sheet (HF-06).
+  static const victoryStars = Key('fit-victory-stars');
+
+  /// What was missing for the other stars.
+  static const victoryMissing = Key('fit-victory-missing');
+
+  /// The time of the victory.
+  static const victoryTime = Key('fit-victory-time');
+
+  /// The moves of the victory.
+  static const victoryMoves = Key('fit-victory-moves');
+
+  /// The best attempt of the level.
+  static const victoryBest = Key('fit-victory-best');
 }

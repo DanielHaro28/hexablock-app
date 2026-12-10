@@ -37,12 +37,14 @@ enum HexaIconName {
   close,
   eye,
   eyeOff,
-  offline;
+  offline,
+  trophy;
 
   /// The SVG of this icon, copied from the design system; `soundOff` and
   /// `musicOff`, from the prototype, since the system does not have them
   /// (DIS-27); `close`, `eye`, `eyeOff` and `offline`, drawn in the same
-  /// style for the account screens, which show them (API-01).
+  /// style for the account screens, which show them (API-01), and `trophy`,
+  /// the same way, for the leaderboard button of the home (NAV-07).
   String get asset => switch (this) {
     starFilled => 'assets/icons/star-filled.svg',
     soundOff => 'assets/icons/sound-off.svg',

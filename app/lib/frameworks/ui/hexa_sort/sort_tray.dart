@@ -3,6 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/app_sizes.dart';
+import '../../theme/hexa_colors.dart';
 import '../board/shape_view.dart';
 import '../board/topology_layout.dart';
 import 'sort_cell_painter.dart';
@@ -40,7 +41,8 @@ final class SortTray<C extends Coord> extends StatelessWidget {
         shape: Shape.fromCells([cell]),
         content: stack,
         layout: layout,
-        painter: const SortCellPainter(),
+        verticalScale: AppSizes.sortVerticalScale,
+        painter: SortCellPainter(HexaColors.of(context)),
       ),
     ),
   );

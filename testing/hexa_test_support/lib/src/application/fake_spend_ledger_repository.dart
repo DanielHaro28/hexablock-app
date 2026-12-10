@@ -19,6 +19,15 @@ final class FakeSpendLedgerRepository implements ISpendLedgerRepository {
   /// Whether the calls fail.
   bool fails = false;
 
+  /// What [append] does, at once, for the `given…` of a test: [profile]
+  /// spent [entries], pending to send unless [pending] says they were
+  /// already sent.
+  void keep(
+    ProfileId profile,
+    Iterable<SpendEntry> entries, {
+    bool pending = true,
+  }) => _of(profile).addAll([for (final entry in entries) (entry, pending)]);
+
   @override
   Future<void> append(ProfileId profile, SpendEntry entry) async {
     _check();

@@ -2374,6 +2374,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario revisó y aprobó el plan antes de implementar, y revisó las pruebas nuevas (D-59, `@DanielHaro28`) |
 | Lecciones | En la primera prueba de semántica, `HexaTappable` expone también la acción `focus` además de `tap` y el *matcher* `matchesSemantics` falló hasta añadir `hasFocusAction: true`. En `SessionExpiredNoticeDriver` se usó inicialmente `SyncReport(sent: 1)` omitiendo `confirmed`, lo que falló al compilar y se corrigió con `SyncReport.nothingToSend` y `confirmed: 1` |
 
+### IA-243 · Corrección de hallazgos de revisión técnica del aviso de sesión vencida (API-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
+| Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #297) |
+| Resultado | Issue #62 (PR #297): `RegisterUseCase` envuelto con `PullAfterLogin` para limpiar `SyncNeedsSignIn` al crear cuenta, `SyncCubit` preserva `SyncNeedsSignIn` ante `SessionFailure(expired: false)` tras un 401, `GamePage` pausa la partida al tocar el aviso, `_LevelGameExitsState.toSignIn` verifica `_leaving`, `AppNavigator.pushIfCurrent` centraliza la guarda, `LevelSelectScreen` recarga niveles al volver, separado el banner puro `HexaNoticeBanner` (48 dp, superficie única) en `components/` del conector `SessionExpiredNotice` en `ui/sync/` con `buildWhen` y `switch` exhaustivo, más la prueba `SEC-MOB-04` (`should_clear_token_and_navigate_to_login_when_api_returns_401`) y pruebas de `SyncCubit` y `SessionExpiredNotice` |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Lecciones | Cuando un `401` limpia la sesión en `ISessionStore`, el siguiente `sync()` lee `session == null` (`expired: false`): si `SyncCubit` no preserva `SyncNeedsSignIn`, oculta el aviso prematuramente |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2551,6 +2562,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA decidió sola, al escribir la decisión de HF-03, que el botón «Rotar» usa la primera rotación básica de la topología y que el eje en 3D queda para después; el equipo no había elegido eso (IA-234) | `architecture-reviewer` lo marcó como bloqueante: una regla de juego elegida en el widget | Se citó la decisión en el código y se abrió un pendiente con opciones y recomendación para el eje en 3D y el ángulo de la animación; el equipo debe confirmarlo |
 | Un reemplazo de varias líneas con `perl` no se aplicó a `fit_tray.dart` y solo cambió el `import`, sin avisar (IA-234) | `git diff --stat` mostraba una sola línea cambiada en el archivo | Los cambios se rehicieron con ediciones exactas y las pruebas de pantalla pasaron |
 | El CI obligó a quitar E-HF-1 de los ejemplos pendientes al existir una prueba con su ID, aunque solo cubre el paso 3 (IA-234) | `check_examples_covered.dart` falló | Se quitó del archivo y se dejó escrito en la trazabilidad que los pasos 2 y 5 se prueban con HF-05 y HF-06 |
+| El aviso de sesión vencida quedaba atascado al crear cuenta nueva, se ocultaba en el siguiente `sync()` tras un 401, no pausaba partidas cronometradas al tocarlo, medía 40 dp con doble borde, importaba `flutter_bloc` desde `components/` y faltaba la prueba `SEC-MOB-04` de 401 (IA-237) | Revisión técnica y auditoría de seguridad posteriores al PR (#297) | `RegisterUseCase` dispara `sync()`, `SyncCubit` preserva `SyncNeedsSignIn`, `GamePage` pausa al tocar, `HexaNoticeBanner` (48 dp, superficie única) queda puro en `components/`, `SessionExpiredNotice` pasa a `ui/sync/` y se añadió la prueba `SEC-MOB-04` (IA-243) |
 
 ### 4.3 Reflexión del equipo
 

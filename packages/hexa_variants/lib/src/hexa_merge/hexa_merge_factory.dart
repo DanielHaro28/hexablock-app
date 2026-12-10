@@ -1,21 +1,23 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
 import 'hexa_merge_rules.dart';
+import 'merge_modifiers.dart';
 import 'merge_scoring.dart';
 import 'merge_state.dart';
 import 'merge_tile_source.dart';
 import 'tile.dart';
 
 /// What the configuration of Hexa Merge gives (RNF-11, D-132): the board
-/// shape (RN-HM-10), the chance of a new 4 (RN-HM-21, D-13) and the target
-/// tile (RN-HM-50).
+/// shape (RN-HM-10), the chance of a new 4 (RN-HM-21, D-13), the target
+/// tile (RN-HM-50) and the modifiers (RN-HM-100).
 final class MergeConfig {
-  /// A configuration with the [board] shape, [percentOfFours] and the
-  /// [target] tile.
+  /// A configuration with the [board] shape, [percentOfFours], the
+  /// [target] tile and the [modifiers].
   const MergeConfig({
     required this.board,
     this.percentOfFours = 10,
     this.target = 2048,
+    this.modifiers,
   });
 
   /// The shape of the board (radius 2 on hexagons, RN-HM-10).
@@ -26,6 +28,10 @@ final class MergeConfig {
 
   /// The value of the tile that wins the game (2048 by default, RN-HM-50).
   final int target;
+
+  /// The thresholds and chances of the modifiers, or `null` for a game
+  /// without them (RN-MOD-03).
+  final MergeModifiers? modifiers;
 }
 
 /// The family of Hexa Merge (Abstract Factory, D-35, D-100): its rules, its
@@ -48,11 +54,14 @@ final class HexaMergeFactory<C extends Coord>
   HexaMergeFactory(GridTopology<C> topology, MergeConfig config)
     : _emptyBoard = _checkedBoard(Board.of(topology, config.board)),
       _source = RandomTileSource(percentOfFours: config.percentOfFours),
-      _target = _checkedTarget(config.target);
+      _target = _checkedTarget(config.target),
+      _modifiers = config.modifiers;
 
   final Board<C, Tile> _emptyBoard;
   final IPieceSource<Tile> _source;
   final int _target;
+
+  final MergeModifiers? _modifiers;
 
   /// [target] if it is a tile value (RN-HM-01) above 4, the largest tile a
   /// game can start with (RN-HM-11, 21): otherwise a game could start won
@@ -79,11 +88,15 @@ final class HexaMergeFactory<C extends Coord>
   /// The scoring of RN-HM-60, 61. Another policy is one line here
   /// (ARQ-02 §10).
   IScoringPolicy<MergeState<C>, MergeEvent<C>> _createScoring() =>
-      MergeScoring<C>();
+      MergeScoring<C>(flowerMultiplier: _modifiers?.flowerMultiplier ?? 1);
 
   @override
-  HexaMergeRules<C> createRules() =>
-      HexaMergeRules<C>(_createScoring(), _source, target: _target);
+  HexaMergeRules<C> createRules() => HexaMergeRules<C>(
+    _createScoring(),
+    _source,
+    target: _target,
+    modifiers: _modifiers,
+  );
 
   /// An empty board with the two tiles of RN-HM-11, drawn from
   /// `options.seed` with the rule of the new tile (RN-HM-21, RN-COM-41).

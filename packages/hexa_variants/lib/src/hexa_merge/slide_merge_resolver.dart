@@ -20,43 +20,73 @@ final class SlideMergeResolver<C extends Coord, T extends Mergeable<T>> {
 
   /// What sliding [board] towards [direction] gives. [direction] must be
   /// one of the board topology's.
-  SlideOutcome<C, T> slide(Board<C, T> board, Direction direction) {
+  ///
+  /// The [fixed] cells (the stones and the tiles asleep of Hexa Merge,
+  /// RN-HM-101, 102) do not move and nothing enters or crosses them: they
+  /// split each line into stretches, and each stretch slides as a line of
+  /// its own.
+  SlideOutcome<C, T> slide(
+    Board<C, T> board,
+    Direction direction, {
+    Set<C> fixed = const {},
+  }) {
     final changes = <C, T?>{};
     final moves = <C, C>{};
     final merges = <(C, T)>[];
     for (final line in board.linesAlong(direction.axis)) {
       // RN-HM-40: from the front backwards, skipping the empty cells.
       final frontFirst = direction.forward ? line.reversed.toList() : line;
-      final pending = [
-        for (final cell in frontFirst)
-          if (board.cell(cell) case final content?) (cell, content),
-      ];
+      var stretch = <C>[];
       for (final cell in frontFirst) {
-        changes[cell] = null;
-      }
-      // RN-HM-41, 42: the first two pending contents fuse if they can, and
-      // a fused content is not looked at again in this slide. The results
-      // go next to the front, in order.
-      var slot = 0;
-      for (var i = 0; i < pending.length; slot++) {
-        final target = frontFirst[slot];
-        final (from, content) = pending[i];
-        final next = i + 1 < pending.length ? pending[i + 1] : null;
-        if (next != null && content.canMergeWith(next.$2)) {
-          final merged = content.mergedWith(next.$2);
-          changes[target] = merged;
-          merges.add((target, merged));
-          if (from != target) moves[from] = target;
-          moves[next.$1] = target;
-          i += 2;
+        if (fixed.contains(cell)) {
+          _slideStretch(board, stretch, changes, moves, merges);
+          stretch = <C>[];
         } else {
-          changes[target] = content;
-          if (from != target) moves[from] = target;
-          i += 1;
+          stretch.add(cell);
         }
       }
+      _slideStretch(board, stretch, changes, moves, merges);
     }
     return SlideOutcome._(board.withCells(changes), moves, merges);
+  }
+
+  /// Slides the cells of [frontFirst], a line or a stretch of one ordered
+  /// from its front, into [changes], [moves] and [merges].
+  void _slideStretch(
+    Board<C, T> board,
+    List<C> frontFirst,
+    Map<C, T?> changes,
+    Map<C, C> moves,
+    List<(C, T)> merges,
+  ) {
+    final pending = [
+      for (final cell in frontFirst)
+        if (board.cell(cell) case final content?) (cell, content),
+    ];
+    for (final cell in frontFirst) {
+      changes[cell] = null;
+    }
+    // RN-HM-41, 42: the first two pending contents fuse if they can, and
+    // a fused content is not looked at again in this slide. The results go
+    // next to the front, in order.
+    var slot = 0;
+    for (var i = 0; i < pending.length; slot++) {
+      final target = frontFirst[slot];
+      final (from, content) = pending[i];
+      final next = i + 1 < pending.length ? pending[i + 1] : null;
+      if (next != null && content.canMergeWith(next.$2)) {
+        final merged = content.mergedWith(next.$2);
+        changes[target] = merged;
+        merges.add((target, merged));
+        if (from != target) moves[from] = target;
+        moves[next.$1] = target;
+        i += 2;
+      } else {
+        changes[target] = content;
+        if (from != target) moves[from] = target;
+        i += 1;
+      }
+    }
   }
 }
 

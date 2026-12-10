@@ -75,20 +75,38 @@ Barra de poderes y diálogo de rescate (se arman solos con `availablePowers`); c
 
 Módulo `wallet` (NestJS, mismo estilo que `progress`): `GET /v1/me/wallet` (saldo, ganada, gastada, inventario, historial) y `POST /v1/me/wallet/spends` (lote idempotente por id, cada entrada aceptada o rechazada con su motivo). `RewardPolicy` en el dominio, con la misma configuración que la app. Tabla `SpendEntry` en Prisma; copia del catálogo y de la configuración de economía en `prisma/seed/`. El progreso gana el resultado sin poderes y el ranking lo usa (RN-COM-100, 116). Todo cambio del contrato, con `/paired-change`.
 
-## 4. Orden
+## 4. Orden y bloqueos
+
+Hay **dos bloqueos fuertes**: el motor de poderes (POD-01) y la miel en la app (ECO-01). Para que nadie espere días, cada uno se entrega en dos partes: **primero las interfaces** (un PR chico, el primer día) y después la lógica. Con las interfaces fusionadas, los demás ya pueden programar contra ellas. Los **modificadores no dependen de nada**: se pueden empezar ya.
 
 ```
-Documentos (este PR) ─┬─ POD-01 motor ──┬─ POD-02 caso de uso + GameCubit ── POD-03 barra y rescate
-                      │                 ├─ HS-06 · HL-07 · HM-06 · HF-07 (poderes de cada variante)
-                      │                 └─ HS-07 · HL-08 · HM-07 · HF-08 (modificadores)
-                      ├─ ECO-03 API cartera ── ECO-02 sincronizar el saldo
-                      ├─ ECO-04 API resultado sin poderes ── ECO-05 app resultado sin poderes
-                      ├─ ECO-01 historial y saldo en la app ─┬─ POD-02
-                      │                                      └─ TND-01 tienda ── TND-02 temas y avatares (D-273)
-                      └─ D-272 quinto juego (sin fecha)
+POD-01 motor ─── PR 1: interfaces (día 1) ──┬─ HS-06 · HL-07 · HM-06 · HF-07 (poderes de cada juego)
+                                            ├─ POD-02 usar un poder (también necesita ECO-01 PR 1) ── POD-03 barra y rescate
+                                            └─ ECO-05 resultado sin poderes (también necesita ECO-04)
+ECO-01 miel ──── PR 1: tipos y puertos (día 1) ─┬─ POD-02
+                                                ├─ TND-01 tienda ── TND-02 temas y avatares (y D-273)
+                                                └─ ECO-02 sincronizar (también necesita ECO-03)
+Sin bloqueos: ECO-03 · ECO-04 · T-29 (API) · HS-07 · HL-08 · HM-07 · HF-08 (modificadores)
 ```
 
-Lo que bloquea a más gente va primero: **POD-01**, **ECO-01** y **ECO-03** el primer día.
+| Issue | Puede empezar | Espera a |
+|---|---|---|
+| POD-01, ECO-01 | **Ya** (primero su PR de interfaces) | — |
+| ECO-03, ECO-04, T-29 (API) | **Ya** | — |
+| HS-07, HL-08, HM-07, HF-08 (modificadores) | **Ya** | HS-07 y HF-08: T-29, solo antes de fusionar sus niveles nuevos |
+| HS-06, HL-07, HM-06, HF-07 (poderes de cada juego) | Con el PR 1 de POD-01 | Para verlos en pantalla, POD-03 |
+| POD-02 | Con el PR 1 de POD-01 y el de ECO-01 | — |
+| POD-03 | La parte visual (íconos del prototipo, widgets con datos de prueba) **ya** | POD-02, para conectarla |
+| TND-01 | La pantalla **ya**; la compra, con el PR 1 de ECO-01 | — |
+| TND-02 | — | TND-01 y D-273 (dónde se ve el avatar) |
+| ECO-02 | — | ECO-01 y ECO-03 (el contrato de la cartera) |
+| ECO-05 | Con el PR 1 de POD-01 | ECO-04, para sincronizar el resultado sin poderes |
+
+**Primer día:** Daniel empieza por POD-01 (interfaces), David por ECO-01 (tipos y puertos) y Diana por HF-08 y la parte visual de POD-03 y TND-01. Los bloqueos también están marcados en GitHub («Blocked by» en cada Issue).
+
+Dos piezas compartidas tienen dueño fijo para no pisarse:
+- **El catálogo de la tienda** (`catalog.json`, el puerto `IShopCatalog` y su lector) es de ECO-01, porque POD-02 necesita el precio de cada poder. TND-01 agrega las validaciones y la pantalla.
+- **La base local:** la versión 3 de Drift es de ECO-01 (tablas de la miel) y la 4, de ECO-05 (resultado sin poderes) (ARQ-04 §6).
 
 ## 5. Issues y reparto
 

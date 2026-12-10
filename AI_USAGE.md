@@ -2517,6 +2517,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | `BlockSemantics` y el scrim bloquean lectores de pantalla y toques, pero no la navegación por teclado (`Focus`), por lo que hace falta `ExcludeFocus` detrás de las hojas modales |
 
+### IA-251 · El récord del nivel en la victoria de Hexa Sort (#261, DIS-09) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Toma los issues sin asignar» (#261 entre ellos) |
+| Resultado | La hoja de victoria de Hexa Sort agrega la nota «Récord del nivel: N mov. · puntaje» / «Level best: N moves · score» con el `bestAttempt` que `GameCubit` ya lee al guardar el nivel (HF-06), sin tocar el presentador ni `GamePage` (D-227). La primera vez muestra el intento recién guardado; si no se pudo guardar, no hay nota. Texto nuevo en es y en, `SortKeys.victoryBest`, paso `givenTheLevelWasCompletedIn` del driver y 2 pruebas (group RN-HS-71) |
+| Modificaciones del equipo | ⚠️ Pendiente: revisión humana de las pruebas (D-59) |
+| Lecciones | Lo que el Issue esperaba del presentador ya había llegado con HF-06: leer el código antes de planear evitó cambiar `GameCubit` |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

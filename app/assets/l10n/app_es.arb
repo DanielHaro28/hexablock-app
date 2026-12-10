@@ -159,6 +159,19 @@
       }
     }
   },
+  "sortLevelBest": "Récord del nivel: {moves} mov. · {score}",
+  "@sortLevelBest": {
+    "description": "Footnote of the victory sheet of Hexa Sort: the best attempt of the level, by moves and then score (DIS-09, RN-HS-71). The score is already formatted with homeNumberGroupSeparator.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String",
+        "example": "2 448"
+      }
+    }
+  },
   "levelClearedTitle": "¡Nivel superado!",
   "@levelClearedTitle": {
     "description": "Title of the victory notice of a game won by levels, such as Hexa Sort (HS-05, D-194)."

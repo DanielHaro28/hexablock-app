@@ -30,6 +30,7 @@
   "mergeDefeatNewRecordBody": "You got to the {tile} tile. Your new best is {score}.",
   "sortDefeatTitle": "Board full",
   "sortDefeatBody": "You reached {met} of {goals} goals. Take a breather and try again.",
+  "sortLevelBest": "Level best: {moves, plural, =1{1 move} other{{moves} moves}} · {score}",
   "levelClearedTitle": "Level cleared!",
   "goalsProgress": "Goals {met}/{goals}",
   "levelNotAvailable": "This level is no longer available.",

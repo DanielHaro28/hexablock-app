@@ -2374,6 +2374,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió la opción A propuesta: tocar fuera de la hoja o pulsar Atrás del sistema mientras se pregunta equivale a «Ahora no» (deja intacto el progreso de invitado y cierra), mientras que durante la importación ambos botones, el fondo y Atrás quedan bloqueados. DanielHaro28 revisó las pruebas escritas por la IA sin cambios (D-59) |
 | Lecciones | `architecture-reviewer` detectó una rama `Right` muerta en el antiguo `_after` de `AccountCubit` porque `_run` ya manejaba `Right` antes; se reemplazó por `_afterFailure(AppFailure)` |
 
+### IA-242 · Corrección de hallazgos de revisión técnica del diálogo de importación de invitado (API-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
+| Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #294) |
+| Resultado | Issue #61 (PR #294): unificado `PopScope` en `AccountScreen` para enrutar Atrás en `asking` por `skipGuestImport()` y evitar el doble `finishAutofillContext()`, bloqueado el foco por teclado detrás de `_GuestImportSheet` con `ExcludeFocus`, desacoplado `_GuestImportSheet` de `AccountCubit`, limpiados 3 helpers sin uso y envuelto `_progress.save` en `unawaited`, agregado `succeedSaves()` en `FakeProgressRepository` y 5 pruebas nuevas en `account_cubit_test.dart` y `account_screen_test.dart` (67/67 pasando) |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Lecciones | `BlockSemantics` y el scrim bloquean lectores de pantalla y toques, pero no la navegación por teclado (`Focus`), por lo que hace falta `ExcludeFocus` detrás de las hojas modales |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2551,6 +2562,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA decidió sola, al escribir la decisión de HF-03, que el botón «Rotar» usa la primera rotación básica de la topología y que el eje en 3D queda para después; el equipo no había elegido eso (IA-234) | `architecture-reviewer` lo marcó como bloqueante: una regla de juego elegida en el widget | Se citó la decisión en el código y se abrió un pendiente con opciones y recomendación para el eje en 3D y el ángulo de la animación; el equipo debe confirmarlo |
 | Un reemplazo de varias líneas con `perl` no se aplicó a `fit_tray.dart` y solo cambió el `import`, sin avisar (IA-234) | `git diff --stat` mostraba una sola línea cambiada en el archivo | Los cambios se rehicieron con ediciones exactas y las pruebas de pantalla pasaron |
 | El CI obligó a quitar E-HF-1 de los ejemplos pendientes al existir una prueba con su ID, aunque solo cubre el paso 3 (IA-234) | `check_examples_covered.dart` falló | Se quitó del archivo y se dejó escrito en la trazabilidad que los pasos 2 y 5 se prueban con HF-05 y HF-06 |
+| `AccountScreen` llamaba dos veces a `TextInput.finishAutofillContext()`, dejaba el foco de teclado activo detrás de `_GuestImportSheet` y permitía que Atrás en `asking` hiciera pop directo sin pasar por `skipGuestImport()` (IA-236) | Revisión técnica posterior al PR (#294) | `PopScope` bloquea el pop directo en `asking` y llama a `skipGuestImport()`, `ExcludeFocus` bloquea el foco detrás de la hoja, `_GuestImportSheet` recibe props mínimas y se añadieron pruebas de borde (IA-242) |
 
 ### 4.3 Reflexión del equipo
 

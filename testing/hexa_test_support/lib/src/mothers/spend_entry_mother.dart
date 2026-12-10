@@ -3,7 +3,8 @@ import 'package:hexa_application/hexa_application.dart';
 import 'progress_mother.dart';
 
 /// Valid entries of the spend history for the tests, built in one place
-/// (D-176; Khorikov, p. 45), made at [ProgressMother.now].
+/// (D-176; Khorikov, p. 45), made at [ProgressMother.now] unless a test
+/// says when.
 abstract final class SpendEntryMother {
   /// Buying [item] for [jars], which adds [units] to the inventory.
   static SpendEntry purchase(
@@ -11,13 +12,14 @@ abstract final class SpendEntryMother {
     required int jars,
     int units = 1,
     String? id,
+    DateTime? at,
   }) => SpendEntry(
     id: id ?? 'buy-$item-$jars',
     kind: SpendKind.purchase,
     item: item,
     jars: jars,
     units: units,
-    createdAt: ProgressMother.now,
+    createdAt: at ?? ProgressMother.now,
   );
 
   /// Using the power [item] paying [jars] of honey (RN-POD-11).

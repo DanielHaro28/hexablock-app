@@ -60,4 +60,34 @@ void main() {
       ], cursor: 'c1');
     });
   });
+
+  group('D-263', () {
+    test(
+      'should_have_the_current_schema_when_a_version_2_database_is_updated',
+      () async {
+        // Arrange
+        final database = DatabaseMigrationTestApi().givenADatabaseOfVersion2();
+
+        // Act
+        await database.whenTheAppIsUpdated();
+
+        // Assert
+        database.thenTheSchemaIsTheCurrentOne();
+      },
+    );
+
+    test(
+      'should_start_without_spends_when_a_version_2_database_is_updated',
+      () async {
+        // Arrange
+        final database = DatabaseMigrationTestApi().givenADatabaseOfVersion2();
+
+        // Act
+        await database.whenTheAppIsUpdated();
+
+        // Assert
+        await database.thenTheGuestHasNoSpendsYet();
+      },
+    );
+  });
 }

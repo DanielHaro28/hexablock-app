@@ -505,7 +505,29 @@ void main() {
         // Assert
         home.thenTheAccountScreenIsShown();
         await home.whenThePlayerClosesTheAccountScreen();
-        home.thenAGameIsBeingPlayed();
+        home.thenAPausedGameIsShown();
+      },
+    );
+  });
+
+  group('SEC-MOB-04', () {
+    testWidgets(
+      'should_clear_token_and_navigate_to_login_when_api_returns_401',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester)..givenTheApiReturns401ForSync();
+        await home.whenTheAppOpens();
+        home
+          ..thenTheSessionTokenIsCleared()
+          ..thenTheExpiredSessionNoticeSays(
+            'Tu sesión venció. Inicia sesión para sincronizar.',
+          );
+
+        // Act
+        await home.whenThePlayerTapsTheExpiredSessionNotice();
+
+        // Assert
+        home.thenTheAccountScreenIsShown();
       },
     );
   });

@@ -3,23 +3,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../adapters/presentation/sync/sync_cubit.dart';
 import '../../l10n/app_localizations.dart';
-import '../../theme/hexa_colors.dart';
-import '../../theme/hexa_radii.dart';
-import 'component_keys.dart';
-import 'hexa_stat_chip.dart';
-import 'hexa_tappable.dart';
+import '../components/component_keys.dart';
+import '../components/hexa_notice_banner.dart';
 
-/// A quiet chip under the top bar or markers when [SyncCubit] reports
+/// A quiet notice under the top bar or markers when [SyncCubit] reports
 /// [SyncNeedsSignIn] (RN-COM-87, DIS-12, `lines-sesion-vencida`).
 ///
 /// It never stops the game; tapping it asks [onSignIn] to open the account
 /// screen, and it disappears as soon as a new sync leaves [SyncNeedsSignIn].
 /// Without a [SyncCubit] above it (for instance in isolated component tests),
 /// it renders nothing.
-final class HexaSessionExpiredNotice extends StatelessWidget {
+final class SessionExpiredNotice extends StatelessWidget {
   /// A notice that calls [onSignIn] when tapped, wrapped in [padding] only
   /// while visible.
-  const HexaSessionExpiredNotice({
+  const SessionExpiredNotice({
     required this.onSignIn,
     this.padding = EdgeInsets.zero,
     super.key,
@@ -41,26 +38,24 @@ final class HexaSessionExpiredNotice extends StatelessWidget {
     }
     return BlocBuilder<SyncCubit, SyncState>(
       bloc: cubit,
+      buildWhen: (previous, current) =>
+          (previous is SyncNeedsSignIn) != (current is SyncNeedsSignIn),
       builder: (context, state) {
-        if (state is! SyncNeedsSignIn) return const SizedBox.shrink();
+        final needsSignIn = switch (state) {
+          SyncNeedsSignIn() => true,
+          SyncIdle() || SyncRunning() || SyncFinished() || SyncFailed() =>
+            false,
+        };
+        if (!needsSignIn) return const SizedBox.shrink();
         final texts = AppLocalizations.of(context);
-        final colors = HexaColors.of(context);
         return Padding(
           padding: padding,
           child: Semantics(
             liveRegion: true,
-            child: HexaTappable(
+            child: HexaNoticeBanner(
               key: ComponentKeys.sessionExpiredNotice,
+              text: texts.sessionExpiredSyncNotice,
               onTap: onSignIn,
-              elevated: false,
-              borderRadius: BorderRadius.circular(HexaRadii.of(context).chip),
-              child: SizedBox(
-                width: double.infinity,
-                child: HexaStatChip(
-                  text: texts.sessionExpiredSyncNotice,
-                  color: colors.tileStroke,
-                ),
-              ),
             ),
           ),
         );

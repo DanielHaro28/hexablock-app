@@ -8,7 +8,7 @@ import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
-import 'package:hexablock_app/frameworks/ui/components/hexa_session_expired_notice.dart';
+import 'package:hexablock_app/frameworks/ui/sync/session_expired_notice.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the screen shows when [SyncCubit] says the session expired, as a test
@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// state, `when…` mounts the notice or taps it, and `then…` checks what is
 /// visible and whether sign-in was requested.
 final class SessionExpiredNoticeDriver {
-  /// A driver of [HexaSessionExpiredNotice] on the screen of [_tester].
+  /// A driver of [SessionExpiredNotice] on the screen of [_tester].
   SessionExpiredNoticeDriver(this._tester);
 
   final WidgetTester _tester;
@@ -97,7 +97,7 @@ final class SessionExpiredNoticeDriver {
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: HexaSessionExpiredNotice(onSignIn: () => _signInCalls++),
+                child: SessionExpiredNotice(onSignIn: () => _signInCalls++),
               ),
             ),
           ),
@@ -123,6 +123,9 @@ final class SessionExpiredNoticeDriver {
   /// The session is valid again and a new sync succeeds.
   Future<void> whenTheSyncSucceedsNow() async {
     await whenItIsShown();
+    if (_sync.held case final held? when !held.isCompleted) {
+      held.complete();
+    }
     _sync.held = null;
     _sync.answer = const Right(SyncReport(sent: 1, confirmed: 1));
     await _cubit.sync();
@@ -152,28 +155,35 @@ final class SessionExpiredNoticeDriver {
   /// A screen reader sees it as a button inside a live region.
   Future<void> thenItHasButtonSemanticsAndLiveRegion() async {
     final handle = _tester.ensureSemantics();
-    await _tester.pump();
-    final notice = find.byKey(ComponentKeys.sessionExpiredNotice);
-    expect(
-      _tester.getSemantics(notice),
-      matchesSemantics(
-        isButton: true,
-        isEnabled: true,
-        hasTapAction: true,
-        hasFocusAction: true,
-        isFocusable: true,
-        hasEnabledState: true,
-        label: 'Tu sesión venció. Inicia sesión para sincronizar.',
-      ),
-    );
-    final liveRegion = find.ancestor(
-      of: notice,
-      matching: find.byWidgetPredicate(
-        (widget) => widget is Semantics && widget.properties.liveRegion == true,
-      ),
-    );
-    expect(liveRegion, findsOneWidget);
-    handle.dispose();
+    try {
+      await _tester.pump();
+      final notice = find.byKey(ComponentKeys.sessionExpiredNotice);
+      final expectedLabel = _locale.languageCode == 'en'
+          ? 'Your session expired. Sign in to sync.'
+          : 'Tu sesión venció. Inicia sesión para sincronizar.';
+      expect(
+        _tester.getSemantics(notice),
+        matchesSemantics(
+          isButton: true,
+          isEnabled: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          isFocusable: true,
+          hasEnabledState: true,
+          label: expectedLabel,
+        ),
+      );
+      final liveRegion = find.ancestor(
+        of: notice,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics && widget.properties.liveRegion == true,
+        ),
+      );
+      expect(liveRegion, findsOneWidget);
+    } finally {
+      handle.dispose();
+    }
   }
 }
 

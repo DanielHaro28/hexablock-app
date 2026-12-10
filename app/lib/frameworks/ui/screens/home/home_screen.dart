@@ -10,12 +10,12 @@ import '../../../theme/hexa_typography.dart';
 import '../../components/hexa_abi.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_menu.dart';
-import '../../components/hexa_session_expired_notice.dart';
 import '../../components/hexa_stat_chip.dart';
 import '../../components/hexa_top_bar.dart';
 import '../../components/hexa_variant_card.dart';
 import '../../navigation/app_navigator.dart';
 import '../../navigation/app_route.dart';
+import '../../sync/session_expired_notice.dart';
 import 'home_game.dart';
 import 'home_keys.dart';
 
@@ -135,7 +135,7 @@ class HomeView extends StatelessWidget {
                 onPressed: onSettings,
               ),
             ),
-            HexaSessionExpiredNotice(
+            SessionExpiredNotice(
               onSignIn: onSignIn,
               padding: const EdgeInsets.symmetric(
                 horizontal: HexaSpacing.s16,

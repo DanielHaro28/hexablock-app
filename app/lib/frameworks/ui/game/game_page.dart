@@ -25,10 +25,10 @@ import '../components/hexa_icon.dart';
 import '../components/hexa_pill_button.dart';
 import '../components/hexa_quiet_link.dart';
 import '../components/hexa_round_icon_button.dart';
-import '../components/hexa_session_expired_notice.dart';
 import '../components/hexa_sheet_dialog.dart';
 import '../components/sheet_sections.dart';
 import '../navigation/app_route.dart';
+import '../sync/session_expired_notice.dart';
 import 'defeat_sheet.dart';
 import 'game_endings.dart';
 import 'game_exits.dart';
@@ -363,8 +363,18 @@ final class GamePage<
                             record: showsRecord ? record ?? 0 : null,
                           ),
                         ],
-                        HexaSessionExpiredNotice(
-                          onSignIn: GameExits.maybeOf(context)?.toSignIn,
+                        SessionExpiredNotice(
+                          onSignIn: switch (GameExits.maybeOf(context)?.toSignIn) {
+                            null => null,
+                            final toSignIn => () {
+                              if (phase is PlayingPhase) {
+                                context
+                                    .read<GameCubit<C, TCell, TMove, TState>>()
+                                    .pause();
+                              }
+                              toSignIn();
+                            },
+                          },
                           padding: const EdgeInsets.only(top: HexaSpacing.s12),
                         ),
                         if (statusOf case final statusOf?) ...[

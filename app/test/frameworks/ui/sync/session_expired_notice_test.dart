@@ -1,4 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_metrics.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
+import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_notice_banner.dart';
+import 'package:hexablock_app/frameworks/ui/sync/session_expired_notice.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../support/session_expired_notice_driver.dart';
 
@@ -131,6 +137,78 @@ void main() {
 
       // Assert
       notice.thenItIsHidden();
+    });
+
+    testWidgets('should_hide_notice_when_no_sync_cubit_is_provided', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: HexaTheme.crema(),
+          home: const Scaffold(body: SessionExpiredNotice(onSignIn: null)),
+        ),
+      );
+
+      expect(find.byKey(ComponentKeys.sessionExpiredNotice), findsNothing);
+    });
+
+    testWidgets(
+      'should_have_48dp_min_height_and_single_surface_for_notice_banner',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: HexaTheme.crema(),
+            home: Scaffold(
+              body: Center(
+                child: HexaNoticeBanner(
+                  key: ComponentKeys.sessionExpiredNotice,
+                  text: 'Notice',
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final size = tester.getSize(
+          find.byKey(ComponentKeys.sessionExpiredNotice),
+        );
+        expect(size.height, greaterThanOrEqualTo(HexaSizes.touch));
+        expect(
+          find.descendant(
+            of: find.byKey(ComponentKeys.sessionExpiredNotice),
+            matching: find.byKey(ComponentKeys.surface),
+          ),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('should_render_non_tappable_surface_when_onTap_is_null', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: HexaTheme.crema(),
+          home: const Scaffold(
+            body: Center(
+              child: HexaNoticeBanner(
+                key: ComponentKeys.sessionExpiredNotice,
+                text: 'Read only notice',
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(InkWell), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(ComponentKeys.sessionExpiredNotice),
+          matching: find.byKey(ComponentKeys.surface),
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

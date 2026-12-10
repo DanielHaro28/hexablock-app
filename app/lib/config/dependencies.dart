@@ -256,13 +256,16 @@ Future<void> registerDependencies(
     // sent again).
     ..registerSingleton<ICommandService<NewAccount, Profile>>(
       RememberSignedInAccount(
-        ForgetRankingAfterProfileChange(
-          chain.wrap(
-            RegisterUseCase(auth, sessionStore, profiles, appClock),
-            name: 'Register',
-            retry: NetworkRetryPolicy.connectionOnly,
+        PullAfterLogin(
+          ForgetRankingAfterProfileChange(
+            chain.wrap(
+              RegisterUseCase(auth, sessionStore, profiles, appClock),
+              name: 'Register',
+              retry: NetworkRetryPolicy.connectionOnly,
+            ),
+            rankingCache.clear,
           ),
-          rankingCache.clear,
+          () => unawaited(sync.sync()),
         ),
         signedInAccount,
       ),

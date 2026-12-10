@@ -33,6 +33,13 @@ final class AppNavigator {
     return result is RouteResult ? result : null;
   }
 
+  /// Opens [route] only when [context]'s route is still the top route, so a
+  /// double tap before the transition finishes does not push twice.
+  Future<RouteResult?> pushIfCurrent(BuildContext context, AppRoute route) async {
+    if (!(ModalRoute.isCurrentOf(context) ?? true)) return null;
+    return push(context, route);
+  }
+
   /// Opens [route] in place of the current screen, such as the next level
   /// in place of the one just won (D-228). The screen under it stays, and
   /// the [push] that opened the current one goes on waiting, now for the

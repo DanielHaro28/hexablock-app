@@ -27,6 +27,8 @@ import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dar
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_server.dart';
+
 /// The base size of the design system, and the narrowest one it supports.
 const _base = Size(390, 844);
 
@@ -63,6 +65,7 @@ final class HomeScreenDriver {
   final _network = FakeConnectivity()..goOffline();
   final _beforeOpening = <Future<void> Function(GetIt getIt)>[];
   final _afterOpening = <_Step>[];
+  FakeServer? _server;
   GetIt? _getIt;
   bool _opened = false;
 
@@ -156,6 +159,40 @@ final class HomeScreenDriver {
       await _settle();
     });
     return this;
+  }
+
+  /// An account is active with queued progress, and the API answers 401 on
+  /// sync (SEC-MOB-04).
+  HomeScreenDriver givenTheApiReturns401ForSync() {
+    final server = _server = FakeServer()
+      ..answersJson(401, {'error': 'unauthorized'});
+    final account = ProfileMother.account();
+    _sessions.session = SessionMother.of(
+      at: ProgressMother.now.add(const Duration(minutes: 10)),
+    );
+    _network.goOnline();
+    _beforeOpening.add((getIt) async {
+      await getIt<IProfileRepository>().activate(account);
+      await getIt<IProgressRepository>().save(
+        account.id,
+        const GameKey(_lines, _shape),
+        ProgressMother.record(),
+      );
+    });
+    _afterOpening.add((tester) async {
+      await tester.runAsync(() async {
+        await _getIt!<SyncCubit>().start();
+        await _getIt!<SyncCubit>().sync();
+      });
+      await _settle();
+    });
+    assert(server.requests.isEmpty);
+    return this;
+  }
+
+  /// The session token on the device was cleared (SEC-MOB-04).
+  void thenTheSessionTokenIsCleared() {
+    expect(_sessions.session, isNull);
   }
 
   /// The app opens on the home screen.
@@ -457,7 +494,8 @@ final class HomeScreenDriver {
         connectivity: _network,
         // Offline (D-207): the level selection's download fails, and its
         // retries wait on a fake clock (D-162).
-        baseUrl: '',
+        baseUrl: _server == null ? '' : 'https://api.example.com',
+        httpAdapter: _server,
         delay: FakeDelay(FakeClock()),
       );
       for (final step in _beforeOpening) {

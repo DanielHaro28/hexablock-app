@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -124,14 +126,14 @@ final class _LevelGameExitsState extends State<_LevelGameExits> {
       toLevels: _read ? _back : null,
       toRetryLevel: () => _open(widget.levelId),
       toMenu: () => _leave(widget.navigator.backToHome),
-      toSignIn: () => _openSignIn(context, widget.navigator),
+      toSignIn: () {
+        if (_leaving) return;
+        _openSignIn(context, widget.navigator);
+      },
       child: widget.child,
     );
   }
 }
 
-void _openSignIn(BuildContext context, AppNavigator navigator) {
-  if (ModalRoute.isCurrentOf(context) ?? true) {
-    navigator.push(context, const AccountRoute());
-  }
-}
+void _openSignIn(BuildContext context, AppNavigator navigator) =>
+    unawaited(navigator.pushIfCurrent(context, const AccountRoute()));

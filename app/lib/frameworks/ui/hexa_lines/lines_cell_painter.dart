@@ -8,7 +8,7 @@ import '../board/cell_painter.dart';
 
 /// Draws a Hexa Lines cell: empty, or filled with its piece's color
 /// (RN-HL-01, D-131).
-final class LinesCellPainter implements CellPainter<PieceColor> {
+final class LinesCellPainter extends CellPainter<PieceColor> {
   /// The painter.
   const LinesCellPainter();
 

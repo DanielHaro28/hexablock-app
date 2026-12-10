@@ -41,10 +41,12 @@ final class CellsPainter<C extends Coord, TCell extends Object>
   @override
   void paint(Canvas canvas, Size size) {
     for (final cell in geometry.sortedByDepth(cells)) {
-      painter.paintCell(
+      final content = hiddenCells.contains(cell) ? null : contentOf(cell);
+      painter.paintPolygon(
         canvas,
+        geometry.polygonOf(cell, gap: gap),
         geometry.outlineOf(cell, gap: gap),
-        hiddenCells.contains(cell) ? null : contentOf(cell),
+        content,
       );
     }
   }

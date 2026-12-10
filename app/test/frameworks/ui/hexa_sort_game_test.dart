@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
 
 import '../../support/hexa_sort_screen_driver.dart';
@@ -406,8 +407,16 @@ void main() {
             const HexCoord(2, -2): _of('GGYY'),
           },
           {
-            const HexCoord(1, -1): _of('GGGYYYY'),
+            const HexCoord(1, -1): _of('GGGYYY'),
             const HexCoord(2, -2): _of('GGY'),
+          },
+          {
+            const HexCoord(1, -1): _of('GGGYYY'),
+            const HexCoord(2, -2): _of('GG'),
+          },
+          {
+            const HexCoord(1, -1): _of('GGGYYYY'),
+            const HexCoord(2, -2): _of('GG'),
           },
           {
             const HexCoord(1, -1): _of('GGGYYYYY'),
@@ -450,9 +459,12 @@ void main() {
       app.thenTheBoardShowedInOrder([
         _frame(null, 'GGGYYYYY', 'BBB'),
         _frame('BBYY', 'GGGYYYYY', 'BBB'),
-        _frame('BBY', 'GGGYYYYYY', 'BBB'),
-        _frame('BB', 'GGGYYYYYYY', 'BBB'),
-        _frame('B', 'GGGYYYYYYY', 'BBBB'),
+        _frame('BBY', 'GGGYYYYY', 'BBB'),
+        _frame('BB', 'GGGYYYYY', 'BBB'),
+        _frame('BB', 'GGGYYYYYY', 'BBB'),
+        _frame('B', 'GGGYYYYYYY', 'BBB'),
+        _frame(null, 'GGGYYYYYYY', 'BBB'),
+        _frame(null, 'GGGYYYYYYY', 'BBBB'),
         _frame(null, 'GGGYYYYYYY', 'BBBBB'),
       ]);
     });
@@ -497,10 +509,13 @@ void main() {
         app.thenTheBoardShowedInOrder([
           _goalFrame(null, 'GYYYYYYY'),
           _goalFrame('GGGYYY', 'GYYYYYYY'),
-          _goalFrame('GGGYY', 'GYYYYYYYY'),
-          _goalFrame('GGGY', 'GYYYYYYYYY'),
-          _goalFrame('GGG', 'GYYYYYYYYYY'),
+          _goalFrame('GGGYY', 'GYYYYYYY'),
+          _goalFrame('GGGY', 'GYYYYYYY'),
+          _goalFrame('GGG', 'GYYYYYYY'),
+          _goalFrame('GGG', 'GYYYYYYYY'),
+          _goalFrame('GGG', 'GYYYYYYYYY'),
           _goalFrame('GGG', 'G'),
+          _goalFrame('GGG', null),
           _goalFrame('GGGG', null),
         ]);
       },
@@ -809,6 +824,58 @@ void main() {
             'sort-hex-008',
             HexaLevelBubbleState.available,
           );
+      },
+    );
+  });
+
+  group('T-27', () {
+    testWidgets('should_use_inclined_board_when_sort_level_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaSortScreenDriver(tester);
+
+      // Act
+      await app.whenThePlayerOpensTheLevel('sort-hex-007');
+
+      // Assert
+      app.thenTheBoardIsInclined();
+    });
+
+    testWidgets(
+      'should_keep_overlay_active_mid_transfer_when_cascade_is_playing',
+      (tester) async {
+        // Arrange
+        final app = await HexaSortScreenDriver(tester)
+            .givenTheLevelIsOpen('sort-hex-007');
+
+        // Act
+        await app.whenThePlayerTapsAndAdvances(
+          const HexCoord(1, -1),
+          AppMotion.place + const Duration(milliseconds: 50),
+        );
+
+        // Assert
+        app.thenAnOverlayAnimationIsActive();
+      },
+    );
+
+    testWidgets(
+      'should_shorten_cascade_to_reduced_fade_when_animations_are_disabled',
+      (tester) async {
+        // Arrange
+        final app = await HexaSortScreenDriver(tester)
+            .givenReducedAnimations()
+            .givenTheLevelIsOpen('sort-hex-007');
+
+        // Act
+        await app.whenThePlayerTapsAndAdvances(
+          const HexCoord(1, -1),
+          AppMotion.reducedFade + const Duration(milliseconds: 20),
+        );
+
+        // Assert
+        app.thenNoOverlayAnimationIsActive();
       },
     );
   });

@@ -8,7 +8,7 @@ import '../board/cell_painter.dart';
 
 /// Draws a cell of the figure of Hexa Fit: empty, or in the color of the
 /// piece that covers it (RN-HF-10).
-final class FitCellPainter implements CellPainter<PieceId> {
+final class FitCellPainter extends CellPainter<PieceId> {
   /// The painter of a level whose pieces have [colors], in their order.
   const FitCellPainter(this.colors);
 

@@ -69,4 +69,37 @@ abstract final class AppSizes {
 
   /// Relative vertical slide offset when an end-of-game sheet enters.
   static const double sheetSlideOffset = 0.08;
+
+  /// Vertical foreshortening factor for an inclined 2.5D board.
+  static const double sortVerticalScale = 0.78;
+
+  /// Thickness of a 3D stack disc, as a share of the cell's height.
+  static const double sortDiscThicknessShare = 0.14;
+
+  /// Vertical step between stacked 3D discs, as a share of the cell's height.
+  static const double sortLayerStepShare = 0.11;
+
+  /// Peak parabolic arc height of a flying tile, as a share of the cell's
+  /// height.
+  static const double sortArcHeightShare = 1.15;
+
+  /// Initial vertical drop distance of a placed stack, as a share of the
+  /// cell's height.
+  static const double sortPlaceDropShare = 0.55;
+
+  /// Upward lift of a completed block before fading out, as a share of the
+  /// cell's height.
+  static const double sortGoalLiftShare = 0.75;
+
+  /// HSL lightness reduction for the side face of a 3D disc (~18%).
+  static const double sortSideDarken = 0.18;
+
+  /// Stack height from which vertical layer spacing compresses smoothly.
+  static const int sortCompressionStart = 8;
+
+  /// Subtle squash factor when a placed stack or flying tile lands.
+  static const double sortLandingSquash = 0.08;
+
+  /// Base opacity of the ground shadow beneath 3D stacks and flying discs.
+  static const double sortShadowOpacity = 0.14;
 }

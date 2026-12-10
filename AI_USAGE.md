@@ -2440,6 +2440,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | `identical(oldWidget.events, widget.events)` con `const []` canonizado en Dart ocultaba cambios posteriores de `board` (como `undo`/`restart`), y crear `CurvedAnimation` dentro de `build()` acumula listeners en el `AnimationController` |
 
+### IA-241 · Hexa Sort: pilas 3D en tablero inclinado y transferencia con volteo Flip 3D (#296) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity con Gemini 4 Neon (Medium) y subagente `architecture-reviewer` |
+| Prompt | Literal: «implementar la issue #296 con el skill de /implement-story». Tras el plan: «Ok dale» |
+| Resultado | Issue #296 (rama apilada `feat/t-27-sort-3d-flip` sobre la rama de animaciones continuas, capa 4, agnóstico a la figura — RNF-04). Tema y tablero genérico: tokens 3D/animación en `AppSizes` y `AppMotion` (D-66), interfaz opcional `PolygonCellPainter` en `cell_painter.dart` y `cells_painter.dart`, y `verticalScale` en `ShapeView`. Hexa Sort: `SortDiscPainter` (disco 3D extruido sobre N vértices de `BoardGeometry.polygonOf`, cara lateral ~18 % más oscura, highlight, sombra y compresión suave de pilas altas), `SortCellPainter` (renderizado completo de `ColorStack.tiles` y lectura de `HexaColors.of(context)` eliminando el `TODO` de `crema`), `SortMoveTimeline` (reemplaza `SortTransferFrames`, lógica pura sin `Canvas` ni reglas con `StackPlaced`, `StackTransferred` escalonado con alturas Z reales y volteo 180°, `GoalCompleted` con elevación/destello/encogimiento y `cues` D-166) y `SortAnimationPainter`, activados en `SortGameScreen` y `SortTray`. Pruebas: unitarias puras (`sort_move_timeline_test`, `sort_disc_painter_test`), actualización de `HexaSortScreenDriver` (`_tapAt` con `verticalScale`) y widget tests en `hexa_sort_game_test` (cascada continua y `MediaQuery.disableAnimations` → `AppMotion.reducedFade`). Registro de la decisión visual en `docs/DECISIONES.md` |
+| Modificaciones del equipo | El usuario aprobó el plan sin cambios. @DanielHaro28 revisó y aprobó las pruebas escritas por la IA (D-59) |
+| Lecciones | (1) `HexaSortScreenDriver._tapAt` necesitó recibir `verticalScale` en `BoardGeometry.fit` para que el hit-testing de los widget tests coincidiera con el tablero inclinado. (2) En la cascada continua (`SortMoveTimeline`), cada ficha sale de su celda de origen al despegar y aparece en el destino al aterrizar, por lo que las aserciones de secuencia en `RN-HS-45` y `RN-HS-50` se ajustaron para reflejar ese orden real. (3) El `architecture-reviewer` no encontró bloqueantes y señaló tres mejoras menores (eliminar `!` en `boardsAfter` y `Offset.lerp`, extraer `AppSizes.sortShadowOpacity` y quitar un `if` muerto), todas aplicadas antes del commit |
+
+### IA-245 · Corrección de hallazgos de revisión técnica de Hexa Sort 3D y Flip 3D (#296) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
+| Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #304) |
+| Resultado | Issue #296 (PR #304): unificado `CellPainter` como clase abstracta con `paintPolygon` por defecto eliminando `PolygonCellPainter` y el downcast en `CellsPainter`, inyectado `CellPainter<ColorStack>` en `SortAnimationPainter`, corregido el eje del Flip 3D proyectando vértices en Dart antes de extruir en pantalla y usando `toPolygon` tras el punto medio, separadas las pasadas de sombras y discos ordenados por profundidad en `_paintFlying`, envuelto `_paintClearingGoal` en un único `saveLayer`, optimizados `SortDiscPainter` (caché de `darken`, culling de aristas traseras en un único `Path`, reutilización de `Paint`) y `SortCellPainter` (`canvas.translate`, caché de `TextPainter`, centrado por centroide), memoizado `_TransferPhase.boardAt`, agregadas guardas `t >= 1.0`, validación de `previousBoard` y `switch` exhaustivo en `SortMoveTimeline`, eliminado token muerto `AppMotion.sortLandingBounce`, añadido margen superior en `SortTray` y verificación real de píxeles en `sort_disc_painter_test.dart` |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Lecciones | Escalar `Canvas` no uniformemente (`scale(1, flipScaleY)`) alrededor de `SortDiscPainter.paintDisc` cizallaba la extrusión vertical `(0, +thickness)`; proyectar los vértices en Dart mantiene la extrusión ortogonal |
+
 ### IA-246 · La pantalla de la clasificación y cómo se llega a ella (#30, NAV-07, parte 2 de 2) — solo app
 
 | Campo | Contenido |
@@ -2635,6 +2657,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El mejor intento desaparecía de la hoja si llegaba una vista previa tardía: `preview` y `clearPreview` no lo copiaban (IA-239) | `architecture-reviewer` antes del PR | Las dos emisiones pasan `bestAttempt` |
 | Separar `timelineOf` y `overlayPainterOf` en `GamePage` obligaba a las tres variantes a hacer un `switch` por tipo concreto sobre `MoveTimeline` (no `sealed`); además había operadores `!` evitables (`lerpDouble(...)!`), `CellPainter` instanciado en cada `paint()` y `shouldRepaint` sin comparar `geometry` ni colores (IA-240) | Subagente `architecture-reviewer` antes del PR (1 bloqueante y 3 sugerencias) | `MoveOverlay` empareja `MoveTimeline` con su builder tipado (cero downcasts), interpolación lineal directa sin `dart:ui` ni `!`, inyección de `CellPainter` por constructor y `shouldRepaint` completo |
 | `_AnimatedSheetEntranceState.build()` fugaba instancias de `CurvedAnimation`, la entrada (swipe/drag/Deshacer) no se bloqueaba durante `playing`, `MoveAnimation` descartaba `_pending` al interrumpirse y no cancelaba con `const []` consecutivos, `LinesMoveTimeline` perdía el color al borrarse la pieza entera y los painters usaban `Color.fromRGBO` literales (IA-240) | Revisión técnica y auditoría de arquitectura posteriores al PR (#302) | `CurvedAnimation` en `initState`/`dispose`, `IgnorePointer(ignoring: playing)` + `!playing && canUndo`, flush de `_pending`, guarda `oldWidget.board != widget.board`, respaldo con `previousState`, colores de tema y pruebas nuevas (IA-244) |
+| Flip 3D tenía el eje de volteo invertido (giro lateral) y extrusión cizallada, `_paintFlying` dibujaba sombras sobre discos voladores sin ordenar por profundidad, `paint()` creaba `TextPainter`/`Path`/`Paint` por frame, `CellsPainter` hacía downcast a `PolygonCellPainter`, `SortAnimationPainter` instanciaba `SortCellPainter` en `paint()`, `AppMotion.sortLandingBounce` no se usaba y `SortTray` recortaba pilas de 4 discos (IA-241) | Revisión técnica y auditoría de arquitectura posteriores al PR (#304) | `CellPainter` unificado sin downcast, DI en `SortAnimationPainter`, proyección de Flip 3D en Dart con dos pasadas ordenadas en `_paintFlying`, culling de aristas traseras y caché de `TextPainter`/`darken`, memoización en `_TransferPhase`, padding en `SortTray` y verificación real de píxeles en tests (IA-245) |
 
 ### 4.3 Reflexión del equipo
 

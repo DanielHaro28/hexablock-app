@@ -134,6 +134,12 @@ final class SortCellPainter extends CellPainter<ColorStack> {
           ..color = colors.stackStroke,
       );
     final bounds = outline.getBounds();
-    paintHeightLabel(canvas, bounds.center, bounds.height, content.height, colors);
+    paintHeightLabel(
+      canvas,
+      bounds.center,
+      bounds.height,
+      content.height,
+      colors,
+    );
   }
 }

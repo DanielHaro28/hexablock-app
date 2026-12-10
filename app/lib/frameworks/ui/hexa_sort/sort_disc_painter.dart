@@ -11,13 +11,26 @@ import '../../theme/hexa_colors.dart';
 /// Shared by `SortCellPainter` (static board/tray stacks) and
 /// `SortAnimationPainter` (placing, flying/flipping and clearing discs).
 abstract final class SortDiscPainter {
+  static const double _compressionSlope = 0.25;
+  static const double _shadowThicknessFactor = 1.15;
+  static const double _sideEdgeStrokeWidth = 0.6;
+  static const double _sideEdgeAlpha = 0.35;
+  static const double _topHighlightAlpha = 0.22;
+  static const int _maxDarkenCache = 64;
+  static final Map<(int, double), Color> _darkenCache = {};
+
   /// Returns [color] darkened by [amount] in HSL lightness for the disc's
   /// side face.
   static Color darken(Color color, [double amount = AppSizes.sortSideDarken]) {
+    final key = (color.toARGB32(), amount);
+    if (_darkenCache[key] case final cached?) return cached;
     final hsl = HSLColor.fromColor(color);
-    return hsl
+    final darkened = hsl
         .withLightness((hsl.lightness - amount).clamp(0.0, 1.0))
         .toColor();
+    if (_darkenCache.length >= _maxDarkenCache) _darkenCache.clear();
+    _darkenCache[key] = darkened;
+    return darkened;
   }
 
   /// Vertical offset above the base cell for layer [index] (`0`-based), with
@@ -30,7 +43,7 @@ abstract final class SortDiscPainter {
     if (index <= start) return index * linearStep;
     var offset = start * linearStep;
     for (var i = start; i < index; i++) {
-      offset += linearStep / (1 + (i - start) * 0.25);
+      offset += linearStep / (1 + (i - start) * _compressionSlope);
     }
     return offset;
   }
@@ -51,6 +64,18 @@ abstract final class SortDiscPainter {
     return Rect.fromLTRB(left, top, right, bottom);
   }
 
+  /// Vertex centroid (average of vertices) of [polygon].
+  static Offset polygonCentroid(List<Offset> polygon) {
+    if (polygon.isEmpty) return Offset.zero;
+    var sx = 0.0;
+    var sy = 0.0;
+    for (final p in polygon) {
+      sx += p.dx;
+      sy += p.dy;
+    }
+    return Offset(sx / polygon.length, sy / polygon.length);
+  }
+
   /// Shifts every vertex in [polygon] by [delta].
   static List<Offset> shiftPolygon(List<Offset> polygon, Offset delta) => [
     for (final p in polygon) p + delta,
@@ -66,8 +91,7 @@ abstract final class SortDiscPainter {
     Offset offset = Offset.zero,
   }) {
     if (polygon.length < 3 || opacity <= 0) return;
-    final bounds = polygonBounds(polygon);
-    final center = bounds.center;
+    final center = polygonCentroid(polygon);
     final shadowPath = Path()..addPolygon(polygon, true);
     canvas.save();
     if (offset != Offset.zero) {
@@ -87,8 +111,8 @@ abstract final class SortDiscPainter {
       ..restore();
   }
 
-  /// Draws a 3D disc from [polygon]: optional base shadow, extruded side walls
-  /// darkened by [AppSizes.sortSideDarken], and top face with subtle
+  /// Draws a 3D disc from [polygon]: optional base shadow, extruded front-facing
+  /// side walls darkened by [AppSizes.sortSideDarken], and top face with subtle
   /// highlight and stroke.
   static void paintDisc(
     Canvas canvas,
@@ -108,45 +132,63 @@ abstract final class SortDiscPainter {
         polygon,
         colors,
         opacity: AppSizes.sortShadowOpacity * opacity,
-        offset: Offset(0, thickness * 1.15),
+        offset: Offset(0, thickness * _shadowThicknessFactor),
       );
     }
 
-    final sideColor = darken(fillColor).withValues(alpha: opacity);
-    final sidePaint = Paint()..color = sideColor;
-    final sideEdgePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.6
-      ..color = colors.stackStroke.withValues(alpha: 0.35 * opacity);
-
-    // Extrude every edge downward to form the visible 3D side skirt.
+    // Compute signed area to determine polygon winding so only front-facing
+    // edges (outward normal +Y) are extruded.
+    var signedArea = 0.0;
     for (var i = 0; i < n; i++) {
       final a = polygon[i];
       final b = polygon[(i + 1) % n];
-      final quad = Path()
+      signedArea += a.dx * b.dy - b.dx * a.dy;
+    }
+    final windingSign = signedArea >= 0 ? -1.0 : 1.0;
+
+    final sidePath = Path();
+    var hasSides = false;
+    for (var i = 0; i < n; i++) {
+      final a = polygon[i];
+      final b = polygon[(i + 1) % n];
+      if ((b.dx - a.dx) * windingSign <= 0) continue;
+      hasSides = true;
+      sidePath
         ..moveTo(a.dx, a.dy)
         ..lineTo(b.dx, b.dy)
         ..lineTo(b.dx, b.dy + thickness)
         ..lineTo(a.dx, a.dy + thickness)
         ..close();
-      canvas
-        ..drawPath(quad, sidePaint)
-        ..drawPath(quad, sideEdgePaint);
+    }
+
+    final paint = Paint();
+    if (hasSides) {
+      paint
+        ..style = PaintingStyle.fill
+        ..color = darken(fillColor).withValues(alpha: opacity);
+      canvas.drawPath(sidePath, paint);
+      paint
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = _sideEdgeStrokeWidth
+        ..color = colors.stackStroke.withValues(
+          alpha: _sideEdgeAlpha * opacity,
+        );
+      canvas.drawPath(sidePath, paint);
     }
 
     final topPath = Path()..addPolygon(polygon, true);
-    canvas
-      ..drawPath(topPath, Paint()..color = fillColor.withValues(alpha: opacity))
-      ..drawPath(
-        topPath,
-        Paint()..color = colors.tileHighlight.withValues(alpha: 0.22 * opacity),
-      )
-      ..drawPath(
-        topPath,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = AppSizes.stackStrokeWidth
-          ..color = colors.stackStroke.withValues(alpha: opacity),
-      );
+    paint
+      ..style = PaintingStyle.fill
+      ..color = fillColor.withValues(alpha: opacity);
+    canvas.drawPath(topPath, paint);
+    paint.color = colors.tileHighlight.withValues(
+      alpha: _topHighlightAlpha * opacity,
+    );
+    canvas.drawPath(topPath, paint);
+    paint
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = AppSizes.stackStrokeWidth
+      ..color = colors.stackStroke.withValues(alpha: opacity);
+    canvas.drawPath(topPath, paint);
   }
 }

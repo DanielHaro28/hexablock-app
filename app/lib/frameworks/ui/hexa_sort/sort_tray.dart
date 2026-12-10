@@ -32,17 +32,27 @@ final class SortTray<C extends Coord> extends StatelessWidget {
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
 
+  static const double _topHeadroom = 20;
+  static const double _bottomHeadroom = 6;
+
   @override
   Widget build(BuildContext context) => Center(
-    child: SizedBox.square(
-      dimension: AppSizes.trayStack,
-      child: ShapeView<C, ColorStack>(
-        key: SortKeys.tray,
-        shape: Shape.fromCells([cell]),
-        content: stack,
-        layout: layout,
-        verticalScale: AppSizes.sortVerticalScale,
-        painter: SortCellPainter(HexaColors.of(context)),
+    child: SizedBox(
+      width: AppSizes.trayStack,
+      height: AppSizes.trayStack + _topHeadroom + _bottomHeadroom,
+      child: Padding(
+        padding: const EdgeInsets.only(
+          top: _topHeadroom,
+          bottom: _bottomHeadroom,
+        ),
+        child: ShapeView<C, ColorStack>(
+          key: SortKeys.tray,
+          shape: Shape.fromCells([cell]),
+          content: stack,
+          layout: layout,
+          verticalScale: AppSizes.sortVerticalScale,
+          painter: SortCellPainter(HexaColors.of(context)),
+        ),
       ),
     ),
   );

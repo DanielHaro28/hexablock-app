@@ -95,8 +95,11 @@ void main() {
           final picture = recorder.endRecording();
           final image = await picture.toImage(48, 48);
 
-          // Assert
-          expect(image.width, 48);
+          // Assert: non-empty painted pixels on the 48x48 canvas.
+          final bytes = await image.toByteData();
+          expect(bytes, isNotNull);
+          final data = bytes!.buffer.asUint32List();
+          expect(data.any((pixel) => (pixel & 0x000000FF) != 0), isTrue);
           image.dispose();
           picture.dispose();
         }

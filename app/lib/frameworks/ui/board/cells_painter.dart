@@ -42,15 +42,12 @@ final class CellsPainter<C extends Coord, TCell extends Object>
   void paint(Canvas canvas, Size size) {
     for (final cell in geometry.sortedByDepth(cells)) {
       final content = hiddenCells.contains(cell) ? null : contentOf(cell);
-      if (painter case final PolygonCellPainter<TCell> polygonPainter) {
-        polygonPainter.paintPolygon(
-          canvas,
-          geometry.polygonOf(cell, gap: gap),
-          content,
-        );
-      } else {
-        painter.paintCell(canvas, geometry.outlineOf(cell, gap: gap), content);
-      }
+      painter.paintPolygon(
+        canvas,
+        geometry.polygonOf(cell, gap: gap),
+        geometry.outlineOf(cell, gap: gap),
+        content,
+      );
     }
   }
 

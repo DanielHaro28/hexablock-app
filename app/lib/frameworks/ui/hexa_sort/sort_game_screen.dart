@@ -52,15 +52,16 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
     final cubit = context
         .read<GameCubit<C, ColorStack, PlaceStack<C>, SortState<C>>>();
     final colors = HexaColors.of(context);
+    final cellPainter = SortCellPainter(colors);
     return GamePage<C, ColorStack, PlaceStack<C>, SortState<C>>(
       titleOf: (texts) => texts.gameTitleHexaSort,
       accent: colors.gameSort,
       layout: layout,
       sounds: sounds,
-      cellPainter: SortCellPainter(colors),
+      cellPainter: cellPainter,
       verticalScale: AppSizes.sortVerticalScale,
       onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
-      overlayOf: (previousBoard, state, events) {
+      overlayOf: (previousBoard, _, state, events) {
         final timeline = SortMoveTimeline.of(previousBoard, state, events);
         if (timeline == null) return null;
         return MoveOverlay(
@@ -69,6 +70,7 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
             geometry: geometry,
             timeline: timeline,
             progress: progress,
+            cellPainter: cellPainter,
             colors: colors,
           ),
         );

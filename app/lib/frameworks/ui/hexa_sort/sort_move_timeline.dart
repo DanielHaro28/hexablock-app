@@ -150,6 +150,7 @@ final class SortMoveTimeline<C extends Coord>
       if (before == null) return null;
       board = before;
     }
+    if (board != previousBoard) return null;
 
     final rawPhases = <_RawPhase<C>>[];
     for (var i = 0; i < steps.length; i++) {
@@ -256,20 +257,29 @@ final class SortMoveTimeline<C extends Coord>
 
   /// Placing stack snapshot if [t] is inside a [StackPlaced] phase.
   PlacingSortStack<C>? placingStackAt(double t) {
-    final phase = _phaseAt(t);
-    return phase is _PlacePhase<C> ? phase.snapshotAt(t) : null;
+    if (t >= 1.0) return null;
+    return switch (_phaseAt(t)) {
+      final _PlacePhase<C> phase => phase.snapshotAt(t),
+      _TransferPhase<C>() || _GoalPhase<C>() => null,
+    };
   }
 
   /// Active flying tiles if [t] is inside a [StackTransferred] phase.
   List<FlyingSortTile<C>> flyingTilesAt(double t) {
-    final phase = _phaseAt(t);
-    return phase is _TransferPhase<C> ? phase.flyingAt(t) : const [];
+    if (t >= 1.0) return const [];
+    return switch (_phaseAt(t)) {
+      final _TransferPhase<C> phase => phase.flyingAt(t),
+      _PlacePhase<C>() || _GoalPhase<C>() => const [],
+    };
   }
 
   /// Active clearing goal block if [t] is inside a [GoalCompleted] phase.
   ClearingSortGoal<C>? clearingGoalAt(double t) {
-    final phase = _phaseAt(t);
-    return phase is _GoalPhase<C> ? phase.snapshotAt(t) : null;
+    if (t >= 1.0) return null;
+    return switch (_phaseAt(t)) {
+      final _GoalPhase<C> phase => phase.snapshotAt(t),
+      _PlacePhase<C>() || _TransferPhase<C>() => null,
+    };
   }
 
   static Board<C, ColorStack>? _beforePlace<C extends Coord>(
@@ -438,19 +448,22 @@ final class _PlacePhase<C extends Coord> extends _SortPhase<C> {
   @override
   Board<C, ColorStack> boardAt(double t) => afterBoard;
 
+  static const double _dropShare = 0.65;
+  static const double _bounceShare = 0.35;
+
   PlacingSortStack<C> snapshotAt(double t) {
     final local = localT(t);
     final double drop;
     final double scaleY;
-    if (local < 0.65) {
+    if (local < _dropShare) {
       final dropT = Curves.easeInCubic.transform(
-        (local / 0.65).clamp(0.0, 1.0),
+        (local / _dropShare).clamp(0.0, 1.0),
       );
       drop = 1.0 - dropT;
       scaleY = 1.0;
     } else {
       drop = 0.0;
-      final bounceT = ((local - 0.65) / 0.35).clamp(0.0, 1.0);
+      final bounceT = ((local - _dropShare) / _bounceShare).clamp(0.0, 1.0);
       final pulse = math.sin(bounceT * math.pi);
       scaleY = 1.0 - AppSizes.sortLandingSquash * pulse;
     }
@@ -464,7 +477,7 @@ final class _PlacePhase<C extends Coord> extends _SortPhase<C> {
 }
 
 final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
-  const _TransferPhase({
+  _TransferPhase({
     required this.transfer,
     required this.beforeBoard,
     required this.originBeforeHeight,
@@ -479,6 +492,9 @@ final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
   final int originBeforeHeight;
   final int destinationBeforeHeight;
   final Duration duration;
+
+  (int, int)? _lastKey;
+  Board<C, ColorStack>? _lastBoard;
 
   double get _intervalShare =>
       AppMotion.tileInterval.inMicroseconds / duration.inMicroseconds;
@@ -497,6 +513,9 @@ final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
       if (local >= launchT - 1e-6) launched++;
       if (local >= landT - 1e-6) landed++;
     }
+    final key = (launched, landed);
+    if (_lastKey == key && _lastBoard != null) return _lastBoard!;
+
     final originTiles =
         beforeBoard.cell(transfer.origin)?.tiles ?? const <TileColor>[];
     final originRemaining = originTiles.take(
@@ -508,12 +527,15 @@ final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
         : (destBefore?.withBlockOnTop(transfer.color, landed) ??
               ColorStack(List.filled(landed, transfer.color)));
 
-    return beforeBoard.withCells({
+    final updated = beforeBoard.withCells({
       transfer.origin: originRemaining.isEmpty
           ? null
           : ColorStack(originRemaining),
       transfer.destination: destUpdated,
     });
+    _lastKey = key;
+    _lastBoard = updated;
+    return updated;
   }
 
   List<FlyingSortTile<C>> flyingAt(double t) {
@@ -559,14 +581,18 @@ final class _GoalPhase<C extends Coord> extends _SortPhase<C> {
   @override
   Board<C, ColorStack> boardAt(double t) => afterBoard;
 
+  static const double _flashPeak = 0.35;
+  static const double _flashDecay = 0.65;
+  static const double _maxFlashOpacity = 0.55;
+
   ClearingSortGoal<C> snapshotAt(double t) {
     final local = localT(t);
     final lift = Curves.easeOutCubic.transform(local);
     final scale = (1.0 - Curves.easeInCubic.transform(local)).clamp(0.0, 1.0);
     final opacity = (1.0 - Curves.easeInQuad.transform(local)).clamp(0.0, 1.0);
-    final flash = local < 0.35
-        ? (local / 0.35).clamp(0.0, 1.0) * 0.55
-        : ((1.0 - local) / 0.65).clamp(0.0, 1.0) * 0.55;
+    final flash = local < _flashPeak
+        ? (local / _flashPeak).clamp(0.0, 1.0) * _maxFlashOpacity
+        : ((1.0 - local) / _flashDecay).clamp(0.0, 1.0) * _maxFlashOpacity;
     return ClearingSortGoal(
       cell: goal.cell,
       color: goal.color,

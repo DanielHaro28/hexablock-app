@@ -2,13 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';
+import '../board/cell_painter.dart';
 import '../board/cells_painter.dart';
-import 'sort_cell_painter.dart';
 import 'sort_disc_painter.dart';
 import 'sort_move_timeline.dart';
 
@@ -21,6 +22,7 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
     required this.geometry,
     required this.timeline,
     required this.progress,
+    required this.cellPainter,
     required this.colors,
   });
 
@@ -33,8 +35,18 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
   /// Current normalized progress (`0.0` to `1.0`).
   final double progress;
 
+  /// Painter for stacks (DIP).
+  final CellPainter<ColorStack> cellPainter;
+
   /// Theme palette.
   final HexaColors colors;
+
+  static const double _squashExpandFactor = 0.4;
+  static const double _shadowArcFade = 0.35;
+  static const double _shadowArcShrink = 0.15;
+  static const double _minFlipScale = 0.12;
+  static const double _backfaceDarkenFactor = 0.6;
+  static const double _goalLayerPad = 24;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -47,11 +59,12 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
     final placing = timeline.placingStackAt(progress);
     if (placing == null) return;
     final polygon = geometry.polygonOf(placing.cell, gap: CellsPainter.gap);
+    final outline = geometry.outlineOf(placing.cell, gap: CellsPainter.gap);
     final bounds = SortDiscPainter.polygonBounds(polygon);
     final cellHeight = bounds.height;
     final dropDy =
         -placing.dropFactor * cellHeight * AppSizes.sortPlaceDropShare;
-    final center = bounds.center;
+    final center = geometry.centerOf(placing.cell);
 
     canvas
       ..save()
@@ -59,10 +72,13 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
     if (placing.scaleY != 1.0) {
       canvas
         ..translate(center.dx, center.dy)
-        ..scale(1.0 + (1.0 - placing.scaleY) * 0.4, placing.scaleY)
+        ..scale(
+          1.0 + (1.0 - placing.scaleY) * _squashExpandFactor,
+          placing.scaleY,
+        )
         ..translate(-center.dx, -center.dy);
     }
-    SortCellPainter(colors).paintPolygon(canvas, polygon, placing.stack);
+    cellPainter.paintPolygon(canvas, polygon, outline, placing.stack);
     canvas.restore();
   }
 
@@ -70,6 +86,7 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
     final flying = timeline.flyingTilesAt(progress);
     if (flying.isEmpty) return;
 
+    final prepared = <_PreparedFlyingTile>[];
     for (final tile in flying) {
       final fromPolygon = geometry.polygonOf(tile.from, gap: CellsPainter.gap);
       final toPolygon = geometry.polygonOf(tile.to, gap: CellsPainter.gap);
@@ -78,21 +95,26 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
       final cellHeight = (fromBounds.height + toBounds.height) / 2;
       final thickness = cellHeight * AppSizes.sortDiscThicknessShare;
 
-      final fromCenter = fromBounds.center;
-      final toCenter = toBounds.center;
+      final fromCenter = geometry.centerOf(tile.from);
+      final toCenter = geometry.centerOf(tile.to);
       final groundCenter = fromCenter + (toCenter - fromCenter) * tile.progress;
 
+      final cosFlip = math.cos(tile.flipAngle);
+      final basePolygon = cosFlip >= 0 ? fromPolygon : toPolygon;
+      final baseCenter = cosFlip >= 0 ? fromCenter : toCenter;
+
       // Ground shadow travels in a straight line between origin and destination.
-      final centeredForShadow = SortDiscPainter.shiftPolygon(
-        fromPolygon,
-        groundCenter - fromCenter,
+      final shadowPolygon = SortDiscPainter.shiftPolygon(
+        basePolygon,
+        groundCenter - baseCenter,
       );
       SortDiscPainter.paintShadow(
         canvas,
-        centeredForShadow,
+        shadowPolygon,
         colors,
-        opacity: AppSizes.sortShadowOpacity * (1 - tile.arcFactor * 0.35),
-        scale: 1 - tile.arcFactor * 0.15,
+        opacity:
+            AppSizes.sortShadowOpacity * (1 - tile.arcFactor * _shadowArcFade),
+        scale: 1 - tile.arcFactor * _shadowArcShrink,
       );
 
       final startZ = SortDiscPainter.layerOffset(tile.fromLayer, cellHeight);
@@ -104,36 +126,64 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
         groundCenter.dy - currentZ - arcLift,
       );
 
-      // 3D flip around the flight axis using Canvas transforms (shape-agnostic).
+      // Forward end-over-end flip: foreshorten along the flight direction in
+      // Dart before extruding 3D thickness vertically in screen space.
       final flightAxis = toCenter - fromCenter;
       final flightAngle = flightAxis.distanceSquared > 0
           ? math.atan2(flightAxis.dy, flightAxis.dx)
           : 0.0;
-      final cosFlip = math.cos(tile.flipAngle);
-      final flipScaleY = cosFlip.abs().clamp(0.12, 1.0);
+      final flipScale = cosFlip.abs().clamp(_minFlipScale, 1.0);
+      final u = Offset(math.cos(flightAngle), math.sin(flightAngle));
+      final v = Offset(-u.dy, u.dx);
+
+      final flippedPolygon = <Offset>[
+        for (final vertex in basePolygon)
+          () {
+            final local = vertex - baseCenter;
+            final along = local.dx * u.dx + local.dy * u.dy;
+            final perp = local.dx * v.dx + local.dy * v.dy;
+            return airCenter + u * (along * flipScale) + v * perp;
+          }(),
+      ];
+
       final fillColor = AppColors.piece(tile.color.name);
       final shownColor = cosFlip >= 0
           ? fillColor
-          : SortDiscPainter.darken(fillColor, AppSizes.sortSideDarken * 0.6);
+          : SortDiscPainter.darken(
+              fillColor,
+              AppSizes.sortSideDarken * _backfaceDarkenFactor,
+            );
 
-      final localPolygon = SortDiscPainter.shiftPolygon(
-        fromPolygon,
-        -fromCenter,
+      prepared.add(
+        _PreparedFlyingTile(
+          polygon: flippedPolygon,
+          color: shownColor,
+          thickness: thickness,
+          groundY: groundCenter.dy,
+          altitude: currentZ + arcLift,
+          toLayer: tile.toLayer,
+        ),
       );
-      canvas
-        ..save()
-        ..translate(airCenter.dx, airCenter.dy)
-        ..rotate(flightAngle)
-        ..scale(1.0, flipScaleY)
-        ..rotate(-flightAngle);
+    }
+
+    // Pass 2: draw all flying discs back-to-front so shadows never overlap
+    // airborne discs and front discs occlude rear discs.
+    prepared.sort((a, b) {
+      final byY = a.groundY.compareTo(b.groundY);
+      if (byY != 0) return byY;
+      final byAlt = a.altitude.compareTo(b.altitude);
+      if (byAlt != 0) return byAlt;
+      return a.toLayer.compareTo(b.toLayer);
+    });
+
+    for (final disc in prepared) {
       SortDiscPainter.paintDisc(
         canvas,
-        localPolygon,
-        shownColor,
+        disc.polygon,
+        disc.color,
         colors,
-        thickness: thickness,
+        thickness: disc.thickness,
       );
-      canvas.restore();
     }
   }
 
@@ -155,42 +205,50 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
       clearing.baseLayer + clearing.count - 1,
       cellHeight,
     );
-    final pivot = Offset(bounds.center.dx, bounds.center.dy - topLayerOffset);
+    final cellCenter = geometry.centerOf(clearing.cell);
+    final pivot = Offset(cellCenter.dx, cellCenter.dy - topLayerOffset);
+
+    final layerBounds = Rect.fromLTRB(
+      bounds.left - _goalLayerPad,
+      bounds.top - topLayerOffset - _goalLayerPad + liftDy,
+      bounds.right + _goalLayerPad,
+      bounds.bottom + thickness + _goalLayerPad + liftDy,
+    );
 
     canvas
-      ..save()
+      ..saveLayer(
+        layerBounds,
+        Paint()..color = colors.surface.withValues(alpha: clearing.opacity),
+      )
       ..translate(0, liftDy)
       ..translate(pivot.dx, pivot.dy)
       ..scale(clearing.scale)
       ..translate(-pivot.dx, -pivot.dy);
 
+    final flashPaint = Paint();
     for (var i = 0; i < clearing.count; i++) {
       final layerDy = -SortDiscPainter.layerOffset(
         clearing.baseLayer + i,
         cellHeight,
       );
-      final layerPoly = SortDiscPainter.shiftPolygon(
-        polygon,
-        Offset(0, layerDy),
-      );
+      canvas
+        ..save()
+        ..translate(0, layerDy);
       SortDiscPainter.paintDisc(
         canvas,
-        layerPoly,
+        polygon,
         fillColor,
         colors,
         thickness: thickness,
-        opacity: clearing.opacity,
       );
       if (i == clearing.count - 1 && clearing.flashOpacity > 0) {
-        final topPath = Path()..addPolygon(layerPoly, true);
-        canvas.drawPath(
-          topPath,
-          Paint()
-            ..color = colors.surface.withValues(
-              alpha: clearing.flashOpacity * clearing.opacity,
-            ),
+        final topPath = Path()..addPolygon(polygon, true);
+        flashPaint.color = colors.surface.withValues(
+          alpha: clearing.flashOpacity,
         );
+        canvas.drawPath(topPath, flashPaint);
       }
+      canvas.restore();
     }
 
     canvas.restore();
@@ -201,5 +259,24 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
       oldDelegate.progress != progress ||
       oldDelegate.timeline != timeline ||
       oldDelegate.geometry != geometry ||
+      oldDelegate.cellPainter != cellPainter ||
       oldDelegate.colors != colors;
+}
+
+final class _PreparedFlyingTile {
+  const _PreparedFlyingTile({
+    required this.polygon,
+    required this.color,
+    required this.thickness,
+    required this.groundY,
+    required this.altitude,
+    required this.toLayer,
+  });
+
+  final List<Offset> polygon;
+  final Color color;
+  final double thickness;
+  final double groundY;
+  final double altitude;
+  final int toLayer;
 }

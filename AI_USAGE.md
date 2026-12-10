@@ -2407,16 +2407,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió la opción B (un solo PR en lugar de PRs apilados) y aprobó el plan. @DanielHaro28 revisó las pruebas escritas por la IA y las aprobó sin cambios (D-59) |
 | Lecciones | (1) El `architecture-reviewer` marcó como bloqueante que separar `timelineOf` y `overlayPainterOf` en `GamePage` obligaba a cada variante a hacer un `switch` por tipo concreto sobre `MoveTimeline` (no `sealed`); se sustituyó por `MoveOverlay` capturando el subtipo en el closure, sin castings. (2) También señaló operadores `!` evitables (`lerpDouble(...)!`, `builtChild!`, `projections[cell]!`), instanciación de `CellPainter` en cada frame y `shouldRepaint` incompleto; todo se corrigió en la misma rama. (3) Al actualizar `main`, `app_en.arb`/`app_es.arb` trajeron claves nuevas que requirieron correr `flutter gen-l10n` antes de las pruebas |
 
+<<<<<<< HEAD
 ### IA-244 · Corrección de hallazgos de revisión técnica de animaciones continuas (#295) — solo app
+=======
+### IA-241 · Hexa Sort: pilas 3D en tablero inclinado y transferencia con volteo Flip 3D (#296) — solo app
+>>>>>>> 4527b71 (docs: record D-256 and IA-241 for Hexa Sort 3D stacks and Flip 3D)
 
 | Campo | Contenido |
 |---|---|
 | Fecha | 09-12-2026 |
+<<<<<<< HEAD
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #302) |
 | Resultado | Issue #295 (PR #302): eliminada la fuga de `CurvedAnimation` en `_AnimatedSheetEntranceState`, bloqueada la entrada del jugador durante `playing` (`IgnorePointer` en tablero, bandeja y acciones + `!playing && canUndo` en Deshacer), agregado flush de `_pending` al interrumpirse por un nuevo movimiento y cancelación al cambiar `board` con `events` idénticos (`const []`), ordenamiento defensivo de `cues` por `at`, `_TrackedMoveAnimation` en `GamePage` para recuperar el color de la pieza colocada desde `previousState` en `LinesMoveTimeline` cuando se borra entera en el mismo turno, `==`/`hashCode`, validación `isFinite` y caché de `sortedByDepth` en `BoardGeometry`, reemplazo de `Color.fromRGBO` literales por color de tema y caché de proyecciones en `FitAnimationPainter`, guardas `t >= 1`, soporte de `FitPieceMoved` y pruebas nuevas |
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | `identical(oldWidget.events, widget.events)` con `const []` canonizado en Dart ocultaba cambios posteriores de `board` (como `undo`/`restart`), y crear `CurvedAnimation` dentro de `build()` acumula listeners en el `AnimationController` |
+=======
+| Herramienta | Antigravity con Gemini 4 Neon (Medium) y subagente `architecture-reviewer` |
+| Prompt | Literal: «implementar la issue #296 con el skill de /implement-story». Tras el plan: «Ok dale» |
+| Resultado | Issue #296 (rama apilada `feat/t-27-sort-3d-flip` sobre la rama de animaciones continuas, capa 4, agnóstico a la figura — RNF-04). Tema y tablero genérico: tokens 3D/animación en `AppSizes` y `AppMotion` (D-66), interfaz opcional `PolygonCellPainter` en `cell_painter.dart` y `cells_painter.dart`, y `verticalScale` en `ShapeView`. Hexa Sort: `SortDiscPainter` (disco 3D extruido sobre N vértices de `BoardGeometry.polygonOf`, cara lateral ~18 % más oscura, highlight, sombra y compresión suave de pilas altas), `SortCellPainter` (renderizado completo de `ColorStack.tiles` y lectura de `HexaColors.of(context)` eliminando el `TODO` de `crema`), `SortMoveTimeline` (reemplaza `SortTransferFrames`, lógica pura sin `Canvas` ni reglas con `StackPlaced`, `StackTransferred` escalonado con alturas Z reales y volteo 180°, `GoalCompleted` con elevación/destello/encogimiento y `cues` D-166) y `SortAnimationPainter`, activados en `SortGameScreen` y `SortTray`. Pruebas: unitarias puras (`sort_move_timeline_test`, `sort_disc_painter_test`), actualización de `HexaSortScreenDriver` (`_tapAt` con `verticalScale`) y widget tests en `hexa_sort_game_test` (cascada continua y `MediaQuery.disableAnimations` → `AppMotion.reducedFade`). Registro de la decisión visual en `docs/DECISIONES.md` |
+| Modificaciones del equipo | El usuario aprobó el plan sin cambios. ⚠️ completar: revisión de las pruebas escritas por la IA por una persona del equipo (D-59) |
+| Lecciones | (1) `HexaSortScreenDriver._tapAt` necesitó recibir `verticalScale` en `BoardGeometry.fit` para que el hit-testing de los widget tests coincidiera con el tablero inclinado. (2) En la cascada continua (`SortMoveTimeline`), cada ficha sale de su celda de origen al despegar y aparece en el destino al aterrizar, por lo que las aserciones de secuencia en `RN-HS-45` y `RN-HS-50` se ajustaron para reflejar ese orden real. (3) El `architecture-reviewer` no encontró bloqueantes y señaló tres mejoras menores (eliminar `!` en `boardsAfter` y `Offset.lerp`, extraer `AppSizes.sortShadowOpacity` y quitar un `if` muerto), todas aplicadas antes del commit |
+>>>>>>> 4527b71 (docs: record D-256 and IA-241 for Hexa Sort 3D stacks and Flip 3D)
 
 ## 4. Evaluación crítica
 

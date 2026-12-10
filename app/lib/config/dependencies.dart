@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -37,6 +36,7 @@ import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
 import '../frameworks/persistence/drift_sync_outbox.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
+import '../frameworks/persistence/json_asset.dart';
 import '../frameworks/persistence/memory_leaderboard_cache.dart';
 import '../frameworks/persistence/saved_game_store.dart';
 import '../frameworks/platform/connectivity_adapter.dart';
@@ -124,9 +124,9 @@ Future<void> registerDependencies(
   AudioDevice? audioDevice,
   IConnectivity? connectivity,
 }) async {
-  final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
-  final sortConfig = await _json(bundle, HexaSortModule.configAsset);
-  final mergeConfig = await _json(bundle, HexaMergeModule.configAsset);
+  final linesConfig = await readJsonAsset(bundle, HexaLinesModule.configAsset);
+  final sortConfig = await readJsonAsset(bundle, HexaSortModule.configAsset);
+  final mergeConfig = await readJsonAsset(bundle, HexaMergeModule.configAsset);
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
@@ -389,12 +389,6 @@ Set<SoundId> effectsOf(GetIt getIt) => {
   for (final module in getIt<VariantRegistry>().modules)
     ...module.sounds.sounds,
 };
-
-Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>
-    switch (jsonDecode(await bundle.loadString(asset))) {
-      final Map<String, Object?> json => json,
-      _ => throw FormatException('expected a JSON object', asset),
-    };
 
 /// Reads a cell of a configuration or level file on hexagons: `[q, r]`
 /// only (D-47). The error names no value, since a level may come from

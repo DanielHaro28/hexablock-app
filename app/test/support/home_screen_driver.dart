@@ -198,6 +198,42 @@ final class HomeScreenDriver {
     return this;
   }
 
+  /// An account is signed in, with a valid session and a network, and
+  /// spent [entries] on this device that were not sent yet (RN-ECO-30).
+  HomeScreenDriver givenTheAccountSpentWithoutSyncing(
+    List<SpendEntry> entries,
+  ) {
+    final account = ProfileMother.account();
+    _sessions.session = SessionMother.of(
+      at: ProgressMother.now.add(const Duration(minutes: 10)),
+    );
+    _network.goOnline();
+    _beforeOpening.add((getIt) async {
+      await getIt<IProfileRepository>().activate(account);
+      for (final entry in entries) {
+        await getIt<ISpendLedgerRepository>().append(account.id, entry);
+      }
+    });
+    return this;
+  }
+
+  /// The API answers every request with [json] (RN-ECO-31).
+  HomeScreenDriver givenTheApiAnswers(Object? json) {
+    (_server ??= FakeServer()).answersJson(200, json);
+    return this;
+  }
+
+  /// The app opens on the home screen, and then the sync it starts when
+  /// there is a network ends while the home is on the display (API-08).
+  Future<void> whenTheAppOpensAndSyncs() async {
+    await _open();
+    await _tester.runAsync(() async {
+      await _getIt!<SyncCubit>().start();
+      await _getIt!<SyncCubit>().sync();
+    });
+    await _settle();
+  }
+
   /// The session token on the device was cleared (SEC-MOB-04).
   void thenTheSessionTokenIsCleared() {
     expect(_sessions.session, isNull);
@@ -257,6 +293,11 @@ final class HomeScreenDriver {
     await _settle();
     await _tester.tap(find.byKey(ComponentKeys.menuItem(0)));
     await _settle();
+  }
+
+  /// The home says nothing about a negative balance (RN-ECO-41).
+  void thenThereIsNoNegativeBalanceNotice() {
+    expect(find.byKey(HomeKeys.negativeBalance), findsNothing);
   }
 
   /// The jar counter of the home shows [number] (RN-ECO-40).

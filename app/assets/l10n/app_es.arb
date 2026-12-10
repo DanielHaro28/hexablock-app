@@ -982,5 +982,15 @@
   "walletNegative": "Tu saldo es negativo: no puedes gastar miel hasta que vuelva a ser 0 o más.",
   "@walletNegative": {
     "description": "Notice under the jar counter when the balance is negative, after two phones spent offline (RN-ECO-41)."
+  },
+  "walletJarsNegative": "{jars} tarros de miel. Tu saldo es negativo: no puedes gastar miel hasta que vuelva a ser 0 o más.",
+  "@walletJarsNegative": {
+    "description": "Spoken text of the jar counter when the balance is negative (RN-ECO-41): the jars and why honey cannot be spent. The number is already formatted with homeNumberGroupSeparator and carries its minus sign.",
+    "placeholders": {
+      "jars": {
+        "type": "String",
+        "example": "-15"
+      }
+    }
   }
 }

@@ -280,5 +280,6 @@
   "accountGuestProgressAccept": "Yes, move it",
   "accountGuestProgressSkip": "Not now",
   "walletJars": "{jars} honey jars",
-  "walletNegative": "Your balance is negative: you can't spend honey until it is 0 or more again."
+  "walletNegative": "Your balance is negative: you can't spend honey until it is 0 or more again.",
+  "walletJarsNegative": "{jars} honey jars. Your balance is negative: you can't spend honey until it is 0 or more again."
 }

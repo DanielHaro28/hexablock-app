@@ -12,10 +12,12 @@ import 'hexa_icon.dart';
 /// The jar counter (RN-ECO-40), as the prototype of powers and honey draws
 /// it: a pill in `surface` with a 2 dp `butter` border, the jar and the
 /// balance in `number-sm`. A [negative] balance (RN-ECO-32) has a `coral`
-/// border; whoever shows it also says why honey cannot be spent
-/// (RN-ECO-41). The spacing follows the tokens of 4 dp, the nearest to the
-/// 6 px of the prototype. It is read, never tapped, and a screen reader says how many
-/// jars there are.
+/// border, and a screen reader hears why honey cannot be spent as soon as
+/// it turns negative (RN-ECO-41), on every screen that shows the counter;
+/// a screen with room for it also writes it under the counter. The spacing
+/// follows the tokens of 4 dp, the nearest to the 6 px of the prototype.
+/// It is read, never tapped, and a screen reader says how many jars there
+/// are.
 class HexaJarCounter extends StatelessWidget {
   /// A counter of [balance] jars.
   const HexaJarCounter({
@@ -27,7 +29,8 @@ class HexaJarCounter extends StatelessWidget {
   /// The jars of the profile.
   final int balance;
 
-  /// Whether honey cannot be spent: the presenter says so (RN-ECO-41).
+  /// Whether honey cannot be spent: the presenter says so, and the counter
+  /// explains it (RN-ECO-41).
   final bool negative;
 
   @override
@@ -36,7 +39,11 @@ class HexaJarCounter extends StatelessWidget {
     final colors = HexaColors.of(context);
     final number = groupedNumber(balance, texts.homeNumberGroupSeparator);
     return Semantics(
-      label: texts.walletJars(number),
+      label: negative
+          ? texts.walletJarsNegative(number)
+          : texts.walletJars(number),
+      // A balance that turns negative after a sync is announced (RN-ECO-41).
+      liveRegion: negative,
       container: true,
       child: ExcludeSemantics(
         child: Container(

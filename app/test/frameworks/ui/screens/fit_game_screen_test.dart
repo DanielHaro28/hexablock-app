@@ -6,7 +6,8 @@ import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import '../../../support/hexa_fit_screen_driver.dart';
 
 /// Choosing a level of Hexa Fit, seeing it before playing (HF-01) and
-/// dragging its pieces onto the figure (HF-02) and rotating them (HF-03).
+/// dragging its pieces onto the figure (HF-02), rotating them (HF-03) and
+/// winning the level with its stars (HF-06).
 void main() {
   group('RN-HF-72', () {
     testWidgets('should_show_the_stars_won_out_of_all_when_levels_are_won', (
@@ -207,6 +208,158 @@ void main() {
     });
   });
 
+  group('RN-HF-32', () {
+    testWidgets('should_return_the_piece_to_the_tray_when_it_is_dropped_off', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+      // Act
+      await fit.whenThePlayerDropsThePlacedPieceOutsideTheFigure(
+        0,
+        from: const HexCoord(1, 0),
+      );
+
+      // Assert
+      fit
+        ..thenTheFigureIsEmptyWith(6)
+        ..thenTheTrayShows(2)
+        ..thenThePieceOfTheTrayHas(0, FitLevelMother.arc.toSet())
+        ..thenThereIsNoPreview();
+    });
+  });
+
+  group('RN-HF-33', () {
+    final triangleAtOrigin = {
+      const HexCoord(0, 0),
+      const HexCoord(1, 0),
+      const HexCoord(0, 1),
+    };
+    final triangleOnTheRight = {
+      const HexCoord(1, 0),
+      const HexCoord(2, 0),
+      const HexCoord(1, 1),
+    };
+
+    testWidgets('should_move_the_piece_when_it_is_dropped_on_a_valid_place', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+      // Act: the new cells share (1,0) with the old ones (§12).
+      await fit.whenThePlayerMovesThePlacedPiece(
+        1,
+        from: const HexCoord(0, 1),
+        to: const HexCoord(1, 0),
+      );
+
+      // Assert
+      fit
+        ..thenThePieceCovers(FitStateMother.pieceB, triangleOnTheRight)
+        ..thenTheCoveredCellsAre(3)
+        ..thenTheTrayShows(1)
+        ..thenThereIsNoPreview();
+    });
+
+    testWidgets(
+      'should_preview_the_move_when_the_piece_is_over_a_valid_place',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+        await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerDragsThePlacedPiece(
+          1,
+          from: const HexCoord(0, 1),
+          over: const HexCoord(1, 0),
+        );
+
+        // Assert
+        fit.thenThePreviewFits(triangleOnTheRight);
+      },
+    );
+
+    testWidgets('should_keep_the_piece_when_the_new_place_does_not_fit', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+      // Act: (2,0) is on the figure but the piece does not fit from there.
+      await fit.whenThePlayerMovesThePlacedPiece(
+        1,
+        from: const HexCoord(0, 1),
+        to: const HexCoord(2, 0),
+      );
+
+      // Assert
+      fit
+        ..thenThePieceCovers(FitStateMother.pieceB, triangleAtOrigin)
+        ..thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40'])
+        ..thenThereIsNoPreview();
+    });
+
+    testWidgets(
+      'should_preview_a_move_that_does_not_fit_when_it_leaves_cells',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+        await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerDragsThePlacedPiece(
+          1,
+          from: const HexCoord(0, 1),
+          over: const HexCoord(2, 0),
+        );
+
+        // Assert
+        fit.thenThePreviewDoesNotFit({const HexCoord(2, 0)});
+      },
+    );
+  });
+
+  group('RN-HF-61 removing and moving', () {
+    testWidgets('should_count_one_move_when_a_piece_is_removed', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+      // Act
+      await fit.whenThePlayerDropsThePlacedPieceOutsideTheFigure(
+        0,
+        from: const HexCoord(0, 0),
+      );
+
+      // Assert
+      fit.thenTheFiguresSay(['0:00', '2 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+
+    testWidgets('should_count_one_move_when_a_piece_is_moved', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.givenThePlayerPlaced(1, at: const HexCoord(0, 0));
+
+      // Act
+      await fit.whenThePlayerMovesThePlacedPiece(
+        1,
+        from: const HexCoord(0, 1),
+        to: const HexCoord(1, 0),
+      );
+
+      // Assert
+      fit.thenTheFiguresSay(['0:00', '2 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+  });
+
   group('RN-HF-31', () {
     testWidgets('should_select_the_piece_when_the_player_taps_it', (
       tester,
@@ -337,6 +490,134 @@ void main() {
     });
   });
 
+  group('E-HF-1 undo', () {
+    testWidgets('should_return_the_piece_to_the_tray_when_the_player_undoes', (
+      tester,
+    ) async {
+      // Arrange: step 1
+      final fit = await HexaFitScreenDriver(tester)
+          .givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+      // Act: step 2
+      await fit.whenThePlayerUndoes();
+
+      // Assert: A is in the tray again and the move still counts
+      fit
+        ..thenTheCoveredCellsAre(0)
+        ..thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40']);
+    });
+  });
+
+  group('RN-HF-80', () {
+    testWidgets('should_disable_both_buttons_when_nothing_was_played', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerOpensTheFirstLevel();
+
+      // Assert
+      fit
+        ..thenUndoIsDisabled()
+        ..thenRedoIsDisabled()
+        ..thenThereIsNoUndoBadge();
+    });
+
+    testWidgets(
+      'should_enable_undo_and_count_the_steps_when_a_piece_is_placed',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester);
+
+        // Act
+        await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+        // Assert (DIS-16): the badge counts the steps, it is no limit
+        fit
+          ..thenUndoIsEnabled()
+          ..thenRedoIsDisabled()
+          ..thenTheUndoBadgeCounts(1, label: '1 paso para deshacer');
+      },
+    );
+
+    testWidgets(
+      'should_enable_redo_and_disable_undo_when_the_only_turn_is_undone',
+      (tester) async {
+        // Arrange
+        final fit = await HexaFitScreenDriver(tester)
+            .givenThePlayerPlaced(0, at: const HexCoord(0, 0));
+
+        // Act
+        await fit.whenThePlayerUndoes();
+
+        // Assert
+        fit
+          ..thenUndoIsDisabled()
+          ..thenThereIsNoUndoBadge()
+          ..thenRedoIsEnabled();
+      },
+    );
+
+    testWidgets('should_place_the_piece_again_when_the_player_redoes', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = await (await HexaFitScreenDriver(tester).givenThePlayerPlaced(
+        0,
+        at: const HexCoord(0, 0),
+      )).givenThePlayerUndid();
+
+      // Act
+      await fit.whenThePlayerRedoes();
+
+      // Assert: placed once, counted once (RN-HF-61)
+      fit
+        ..thenThePieceCovers(FitStateMother.pieceA, {
+          const HexCoord(0, 0),
+          const HexCoord(1, 0),
+          const HexCoord(1, 1),
+        })
+        ..thenTheFiguresSay(['0:00', '1 mov.', '≤ 3 mov.', '≤ 0:40'])
+        ..thenRedoIsDisabled();
+    });
+
+    testWidgets(
+      'should_name_the_buttons_in_english_when_the_device_is_in_english',
+      (tester) async {
+        // Arrange
+        final fit = HexaFitScreenDriver(tester)..givenTheDeviceLanguageIs('en');
+
+        // Act
+        await fit.whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+
+        // Assert
+        fit
+          ..thenTheHistoryButtonsAreCalled('Undo', 'Redo')
+          ..thenTheUndoBadgeCounts(1, label: '1 step to undo');
+      },
+    );
+  });
+
+  group('RN-HF-82', () {
+    testWidgets('should_disable_redo_when_a_piece_is_turned_after_an_undo', (
+      tester,
+    ) async {
+      // Arrange: E-HF-1 steps 1 and 2
+      final fit = await (await HexaFitScreenDriver(tester).givenThePlayerPlaced(
+        0,
+        at: const HexCoord(0, 0),
+      )).givenThePlayerUndid();
+
+      // Act: step 3
+      await fit.whenThePlayerRotatesThePiece(0);
+
+      // Assert
+      fit.thenRedoIsDisabled();
+    });
+  });
+
   group('Movimiento', () {
     testWidgets('should_spin_the_piece_when_it_is_rotated', (tester) async {
       // Arrange
@@ -360,6 +641,154 @@ void main() {
 
       // Assert
       fit.thenThePieceFadesWithoutSpinning(0);
+    });
+  });
+
+  group('E-HF-1', () {
+    testWidgets('should_say_that_the_time_star_is_missing_when_it_takes_45_'
+        'seconds', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 45),
+      );
+
+      // Assert
+      fit
+        ..thenTheVictorySays('¡Nivel superado!')
+        ..thenTheStarsAre([true, true, false])
+        ..thenItSaysWhatIsMissing(
+          'Te faltó la de tiempo: termina en 0:40 o menos.',
+        )
+        ..thenTheVictoryFiguresAre('0:45', '3')
+        ..thenTheBestAttemptIs('Tu mejor intento: 2★ · 0:45 · 3 mov.')
+        ..thenTheNextLevelIsOffered();
+    });
+
+    testWidgets('should_earn_the_three_stars_when_it_takes_40_seconds', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 40),
+      );
+
+      // Assert
+      fit
+        ..thenTheStarsAre([true, true, true])
+        ..thenNoStarIsMissing();
+    });
+  });
+
+  group('RN-HF-64', () {
+    testWidgets('should_round_the_time_up_when_it_passes_the_limit_by_less_'
+        'than_a_second', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(milliseconds: 40500),
+      );
+
+      // Assert: 0:40 would look as if it was within the limit
+      fit
+        ..thenTheStarsAre([true, true, false])
+        ..thenTheVictoryFiguresAre('0:41', '3')
+        ..thenTheBestAttemptIs('Tu mejor intento: 2★ · 0:41 · 3 mov.');
+    });
+  });
+
+  group('RN-HF-70', () {
+    testWidgets('should_save_the_attempt_when_the_level_is_won', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 45),
+      );
+
+      // Assert
+      await fit.thenTheFirstLevelIsSavedWith(
+        stars: 2,
+        time: const Duration(seconds: 45),
+        moves: 3,
+      );
+    });
+
+    testWidgets('should_keep_the_attempt_before_when_it_was_better', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenTheFirstLevelWasWonIn(
+          stars: 3,
+          time: const Duration(seconds: 30),
+          moves: 2,
+        );
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 45),
+      );
+
+      // Assert
+      fit.thenTheBestAttemptIs('Tu mejor intento: 3★ · 0:30 · 2 mov.');
+    });
+  });
+
+  group('RN-HF-52', () {
+    testWidgets('should_show_the_time_going_by_when_the_level_is_played', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenTimePasses(const Duration(seconds: 12));
+
+      // Assert
+      fit.thenTheTimeSays('0:12');
+    });
+
+    testWidgets('should_not_count_the_pause_when_the_player_resumes', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+      await fit.whenThePlayerPauses();
+      await fit.whenTimePasses(const Duration(minutes: 1));
+
+      // Act
+      await fit.whenThePlayerResumes();
+
+      // Assert
+      fit.thenTheTimeSays('0:00');
+    });
+  });
+
+  group('RN-HF-64', () {
+    testWidgets('should_say_that_every_level_is_done_when_the_last_one_is_'
+        'won', (tester) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenTheFirstLevelsWereWonWith(List.filled(14, 3));
+
+      // Act
+      await fit.whenThePlayerSolvesTheLastLevel();
+
+      // Assert
+      fit
+        ..thenTheVictorySays('¡Completaste los 15 niveles!')
+        ..thenThereIsNoNextLevel();
     });
   });
 }

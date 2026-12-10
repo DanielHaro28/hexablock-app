@@ -22,6 +22,21 @@ void main() {
         ..thenNothingCanBeUndone();
     });
 
+    test('should_count_the_turns_that_can_be_undone_when_unlimited', () async {
+      // Arrange
+      final undo = UndoTestApi()
+          .givenRedoIsAllowed()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1)
+          .givenThePlayerPlayed(2);
+
+      // Act
+      await undo.whenThePlayerUndoes();
+
+      // Assert: two are left to undo, not the limit (DIS-16)
+      undo.thenTheUndoStepsAre(2);
+    });
+
     test('should_undo_only_the_last_turn_when_the_limit_is_one', () async {
       // Arrange
       final undo = UndoTestApi()
@@ -134,6 +149,17 @@ void main() {
     const lost = GameOverPhase();
     const won = VictoryPhase(canContinue: false);
     const playing = PlayingPhase();
+
+    test('should_count_no_steps_when_the_game_was_lost', () async {
+      // Arrange: the only cell, so its move is a defeat
+      final undo = UndoTestApi().givenAGameOf(1).givenThePlayerPlayed(0);
+
+      // Act
+      await undo.whenThePlayerUndoes();
+
+      // Assert: the badge has nothing to count (DIS-16)
+      undo.thenTheUndoStepsAre(0);
+    });
 
     test('should_not_undo_when_the_game_was_lost', () async {
       // Arrange: the only cell, so its move is a defeat

@@ -51,6 +51,7 @@ final class HexaFitTestApi<C extends Coord> {
   );
 
   final GridTopology<C> _topology;
+  final _clock = FakeClock();
   List<C> _figure;
   final List<(String, List<C>)> _pieces;
   final Map<String, List<C>> _solution;
@@ -59,6 +60,7 @@ final class HexaFitTestApi<C extends Coord> {
   final int _order = 1;
 
   FitLevel<C>? _level;
+  FitLevel<C>? _opened;
   InvalidFitLevel? _rejection;
 
   Map<String, FitLevel<C>> _catalog = const {};
@@ -70,7 +72,7 @@ final class HexaFitTestApi<C extends Coord> {
 
   /// The family with the catalog as it is now: what a module registers
   /// (D-125).
-  HexaFitFactory<C> variant() => HexaFitFactory(_catalog);
+  HexaFitFactory<C> variant() => HexaFitFactory(_catalog, _clock);
 
   /// The levels of the cell shape are [levels] (D-125).
   HexaFitTestApi<C> givenTheCatalog(Iterable<FitLevel<C>> levels) {
@@ -93,9 +95,64 @@ final class HexaFitTestApi<C extends Coord> {
     return this;
   }
 
+  /// [level] opens in a new game, as the family creates it, with the undo
+  /// of Hexa Fit (RN-HF-80).
+  HexaFitTestApi<C> givenTheLevelIsOpen(FitLevel<C> level) {
+    _catalog = FitLevelMother.catalog([level]);
+    _opened = level;
+    whenTheLevelOpens(level.id);
+    return this;
+  }
+
   /// A game left in [state] was saved (RN-COM-33).
   HexaFitTestApi<C> givenASavedGame(FitState<C> state) {
     _saved = SavedGame(state);
+    return this;
+  }
+
+  /// [piece] was placed on [anchor] before the test starts.
+  HexaFitTestApi<C> givenThePlayerPlaced(PieceId piece, C anchor) =>
+      _played(PlaceFitPiece(piece, anchor));
+
+  /// [piece] of the tray was turned by [rotation] before the test starts.
+  HexaFitTestApi<C> givenThePlayerRotated(PieceId piece, Rotation rotation) =>
+      _played(RotateFitPiece(piece, rotation));
+
+  /// The placed [piece] was taken back to the tray before the test starts.
+  HexaFitTestApi<C> givenThePlayerRemoved(PieceId piece) =>
+      _played(RemoveFitPiece(piece));
+
+  /// The placed [piece] was taken to [anchor] before the test starts.
+  HexaFitTestApi<C> givenThePlayerMoved(PieceId piece, C anchor) =>
+      _played(MoveFitPiece(piece, anchor));
+
+  /// The player already undid the last turn.
+  HexaFitTestApi<C> givenThePlayerUndid() {
+    whenThePlayerUndoes();
+    return this;
+  }
+
+  HexaFitTestApi<C> _played(FitMove<C> move) {
+    expect(_game.engine.submit(move), isA<AcceptedMove<C, FitState<C>>>());
+    return this;
+  }
+
+  /// [time] goes by (RN-HF-52).
+  HexaFitTestApi<C> givenTimePasses(Duration time) {
+    _clock.advance(time);
+    return this;
+  }
+
+  /// The player paused the game (RN-COM-32).
+  HexaFitTestApi<C> givenTheGameIsPaused() {
+    _game.engine.pause();
+    return this;
+  }
+
+  /// A game left in [state] with [time] already played was saved
+  /// (RN-COM-33).
+  HexaFitTestApi<C> givenASavedGameWithTime(FitState<C> state, Duration time) {
+    _saved = SavedGame(state, activeTime: time);
     return this;
   }
 
@@ -190,6 +247,18 @@ final class HexaFitTestApi<C extends Coord> {
     _move = _game.engine.submit(RotateFitPiece(piece, rotation));
   }
 
+  /// The player takes the placed [piece] back to the tray (RN-HF-32).
+  void whenThePlayerRemoves(PieceId piece) {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(RemoveFitPiece(piece));
+  }
+
+  /// The player takes the placed [piece] to [anchor] (RN-HF-33).
+  void whenThePlayerMoves(PieceId piece, C anchor) {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(MoveFitPiece(piece, anchor));
+  }
+
   /// The player turns [piece] [times] times by [rotation], one move each.
   void whenThePlayerRotatesRepeatedly(
     PieceId piece,
@@ -200,6 +269,26 @@ final class HexaFitTestApi<C extends Coord> {
       whenThePlayerRotates(piece, rotation);
     }
   }
+
+  /// The player undoes the last turn (RN-HF-80).
+  void whenThePlayerUndoes() => _undo.undo();
+
+  /// The player redoes the last undone turn (RN-HF-80).
+  void whenThePlayerRedoes() => _undo.redo();
+
+  /// The game is saved, and the saved game continues and is resumed: what
+  /// the player finds when they open the game again (D-107).
+  void whenTheGameIsSavedAndContinued() {
+    final saved = _game.snapshot();
+    _session = _track(variant().continueSession(saved));
+    _game.engine.resume();
+  }
+
+  /// [time] goes by (RN-HF-52).
+  void whenTimePasses(Duration time) => _clock.advance(time);
+
+  /// The player resumes the paused game.
+  void whenTheGameIsResumed() => _game.engine.resume();
 
   /// The factory is built with the catalog as it is now.
   void whenTheVariantIsConfigured() {
@@ -215,11 +304,29 @@ final class HexaFitTestApi<C extends Coord> {
 
   FitState<C> get _state => _game.engine.state;
 
+  IUndoable get _undo =>
+      _game.undo ?? (throw StateError('the game cannot undo'));
+
   GameSession<C, PieceId, FitMove<C>, FitState<C>> _track(
     GameSession<C, PieceId, FitMove<C>, FitState<C>> session,
   ) {
     addTearDown(session.engine.close);
     return session;
+  }
+
+  /// The game has been played for [time] (RN-HF-52).
+  void thenTheActiveTimeIs(Duration time) =>
+      expect(_game.timer?.activeTime, time);
+
+  /// The stars of the game as it is now are the ones of completing it, of
+  /// the moves if [moves] and of the time if [time] (RN-HF-62).
+  void thenTheStarsAre({required bool moves, required bool time}) {
+    final stars = FitStars.of(
+      _state.level.thresholds,
+      moves: _state.moves,
+      time: _game.timer!.activeTime,
+    );
+    expect(stars.earned, [true, moves, time]);
   }
 
   /// The game shows [state].
@@ -250,11 +357,56 @@ final class HexaFitTestApi<C extends Coord> {
   void thenThePieceHasTheOrientation(PieceId piece, Set<C> cells) =>
       expect(_state.shapes[piece.value].cells, cells);
 
+  /// [piece] covers exactly [cells], whether or not the last move was
+  /// accepted.
+  void thenThePieceIsOn(PieceId piece, Set<C> cells) {
+    expect({
+      for (final MapEntry(:key, :value) in _state.board.contents.entries)
+        if (value == piece) key,
+    }, cells);
+  }
+
+  /// The turn reported [event] to the screen, the sound and the analytics.
+  void thenTheTurnReports(FitEvent<C> event) {
+    final move = _move;
+    expect(move, isA<AcceptedMove<C, FitState<C>>>());
+    expect(move!.events, contains(event));
+  }
+
+  /// The move was accepted and none of [cells] is covered.
+  void thenTheCellsAreEmpty(Set<C> cells) {
+    expect(_move, isA<AcceptedMove<C, FitState<C>>>());
+    expect(cells.where((cell) => _state.board.cell(cell) != null), isEmpty);
+  }
+
   /// The move was rejected and nothing changed (RN-COM-21).
   void thenTheMoveIsRejected() {
     expect(_move, isA<RejectedMove<C, FitState<C>>>());
     expect(_state, _stateBeforeTheMove);
   }
+
+  /// The game is the start of the level that opened, with [moves] moves:
+  /// undoing never gives the moves back (RN-HF-61).
+  void thenTheGameIsAtTheStartWithMoves(int moves) {
+    final level = _opened ?? (throw StateError('no level was opened'));
+    expect(_state, FitState.start(level).copyWith(moves: moves));
+  }
+
+  /// A turn can be undone.
+  void thenATurnCanBeUndone() => expect(_undo.canUndo, isTrue);
+
+  /// Nothing can be undone.
+  void thenNothingCanBeUndone() => expect(_undo.canUndo, isFalse);
+
+  /// A turn can be redone.
+  void thenATurnCanBeRedone() => expect(_undo.canRedo, isTrue);
+
+  /// Nothing can be redone (RN-HF-82).
+  void thenNothingCanBeRedone() => expect(_undo.canRedo, isFalse);
+
+  /// [steps] turns can be undone, which the badge of the button counts
+  /// (DIS-16).
+  void thenTheUndoStepsAre(int steps) => expect(_undo.undoSteps, steps);
 
   /// The figure is covered and the game is won (RN-HF-50).
   void thenTheGameIsWon() => expect(_game.engine.phase, isA<VictoryPhase>());

@@ -81,6 +81,32 @@ abstract final class FitLevelMother {
     return builder.build();
   }
 
+  /// A level of two single-cell pieces and a domino, in a row of four
+  /// cells: the game still goes on after the two singles are placed, and
+  /// the domino (piece 2) is the one that can be turned (E-HF-3).
+  static FitLevel<HexCoord> twoSinglesAndADomino({String id = 'fit-hex-901'}) {
+    const row = [
+      HexCoord(0, 0),
+      HexCoord(1, 0),
+      HexCoord(2, 0),
+      HexCoord(3, 0),
+    ];
+    return (FitLevelBuilder(topology)
+          ..withId(id)
+          ..withOrder(1)
+          ..withFigure(row)
+          ..withStarThresholds(
+            const StarThresholds(moves: 4, time: Duration(seconds: 60)),
+          )
+          ..withPiece('0', const [HexCoord(0, 0)], teal)
+          ..withPiece('1', const [HexCoord(0, 0)], teal)
+          ..withPiece('2', const [HexCoord(0, 0), HexCoord(1, 0)], orange)
+          ..withSolution('0', const [HexCoord(0, 0)])
+          ..withSolution('1', const [HexCoord(1, 0)])
+          ..withSolution('2', const [HexCoord(2, 0), HexCoord(3, 0)]))
+        .build();
+  }
+
   /// The levels [levels] by id: the catalog a factory receives (D-125).
   static Map<String, FitLevel<C>> catalog<C extends Coord>(
     Iterable<FitLevel<C>> levels,

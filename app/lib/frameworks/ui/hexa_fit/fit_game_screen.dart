@@ -17,19 +17,24 @@ import '../components/hexa_stat_chip.dart';
 import '../game/game_page.dart';
 import 'fit_board_target.dart';
 import 'fit_cell_painter.dart';
+import 'fit_clock.dart';
+import 'fit_endings.dart';
 import 'fit_keys.dart';
+import 'fit_placed_pieces.dart';
 import 'fit_preview.dart';
 import 'fit_tray.dart';
 
 /// The game screen of Hexa Fit: the common [GamePage] with the time, the
 /// moves and what earns each star, the figure and the tray with every piece
 /// of the level (HF-01, RN-HF-20, `fit-inicio`), and dragging a piece to the
-/// figure (HF-02), and turning the selected piece with «Rotar» (HF-03). Hexa
-/// Fit has no score (DIS-02).
+/// figure (HF-02), turning the selected piece with «Rotar» (HF-03), and taking
+/// a placed piece off the figure or to another place (HF-04), and going back
+/// and forward through the turns without limit (HF-05). Hexa Fit has no
+/// score (DIS-02). When the figure is covered, the victory sheet says which
+/// stars were earned (HF-06, [fitEndings]).
 ///
 /// It reads the `GameCubit` of Hexa Fit above it: a drag over the figure
-/// asks for a preview, and letting the piece go plays the move. The timer
-/// comes with HF-06, so the time stays at zero.
+/// asks for a preview, and letting the piece go plays the move.
 final class FitGameScreen<C extends Coord> extends StatefulWidget {
   /// The screen of a game drawn with [layout].
   const FitGameScreen({required this.layout, required this.sounds, super.key});
@@ -93,6 +98,9 @@ final class _FitGameScreenState<C extends Coord>
           layout: widget.layout,
           sounds: widget.sounds,
           showsScore: false,
+          endings: fitEndings<C>(),
+          // «Deshacer» and «Rehacer» are in the bottom bar with «Rotar».
+          showsUndoButton: false,
           cellPainter: FitCellPainter([
             for (final piece in level?.pieces ?? <FitPiece<C>>[]) piece.color,
           ]),
@@ -101,10 +109,26 @@ final class _FitGameScreenState<C extends Coord>
             // The target is the whole screen: the board only says where
             // its cells are.
             _dragOn(state).board = geometry;
-            return KeyedSubtree(key: _boardKey, child: board);
+            // The placed pieces are dragged from the figure (HF-04).
+            return KeyedSubtree(
+              key: _boardKey,
+              child: FitPlacedPieces<C>(
+                state: state,
+                geometry: geometry,
+                drag: _dragOn(state),
+                onDragEnd: cubit.clearPreview,
+                painter: FitCellPainter([
+                  for (final piece in state.level.pieces) piece.color,
+                ]),
+                board: board,
+              ),
+            );
           },
-          statusOf: (context, state) =>
-              _Figures(moves: state.moves, thresholds: state.level.thresholds),
+          statusOf: (context, state) => _Figures(
+            time: () => cubit.activeTime ?? Duration.zero,
+            moves: state.moves,
+            thresholds: state.level.thresholds,
+          ),
           trayOf: (context, state) => FitTray<C>(
             state: state,
             layout: widget.layout,
@@ -113,7 +137,9 @@ final class _FitGameScreenState<C extends Coord>
             selected: _selected,
             onSelect: (piece) => setState(() => _selected = piece),
           ),
-          actionsOf: (context, state) => _Actions(
+          actionsOf: (context, state) => _Actions<C>(
+            onUndo: cubit.undo,
+            onRedo: cubit.redo,
             // A piece that is no longer in the tray cannot be turned.
             onRotate: switch (_selected) {
               final piece? when state.tray.contains(piece) =>
@@ -134,29 +160,89 @@ final class _FitGameScreenState<C extends Coord>
   }
 }
 
-/// The bottom bar: «Rotar» turns the selected piece of the tray one basic
-/// step (HF-03, RoundIconButton of 48 dp). Disabled with no piece to turn.
-final class _Actions extends StatelessWidget {
-  const _Actions({required this.onRotate});
+/// The bottom bar (RoundIconButton of 48 dp): «Deshacer» and «Rehacer» go
+/// back and forward through the turns without limit (HF-05, RN-HF-80), and
+/// «Rotar» turns the selected piece of the tray one basic step (HF-03).
+///
+/// Each one is disabled when it has nothing to do. The badge of «Deshacer»
+/// counts the steps that can be undone, it is no limit (DIS-16); with none
+/// it shows no badge.
+final class _Actions<C extends Coord> extends StatelessWidget {
+  const _Actions({
+    required this.onUndo,
+    required this.onRedo,
+    required this.onRotate,
+  });
 
+  final VoidCallback onUndo;
+  final VoidCallback onRedo;
+
+  /// `null` with no piece to turn.
   final VoidCallback? onRotate;
 
   @override
-  Widget build(BuildContext context) => Center(
-    child: HexaRoundIconButton(
-      key: FitKeys.rotate,
-      icon: HexaIconName.rotate,
-      label: AppLocalizations.of(context).fitRotateAction,
-      size: HexaRoundIconButton.compactSize,
-      onPressed: onRotate,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return BlocSelector<
+      GameCubit<C, PieceId, FitMove<C>, FitState<C>>,
+      GameScreenState<C, FitMove<C>, FitState<C>>,
+      ({bool canUndo, bool canRedo, int steps})
+    >(
+      selector: (screen) => switch (screen) {
+        GameReady(:final canUndo, :final canRedo, :final undoSteps) => (
+          canUndo: canUndo ?? false,
+          canRedo: canRedo ?? false,
+          steps: undoSteps,
+        ),
+        _ => (canUndo: false, canRedo: false, steps: 0),
+      },
+      builder: (context, history) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          HexaRoundIconButton(
+            key: FitKeys.undo,
+            icon: HexaIconName.undo,
+            label: texts.undoAction,
+            size: HexaRoundIconButton.compactSize,
+            onPressed: history.canUndo ? onUndo : null,
+            badge: history.steps > 0 ? history.steps : null,
+            badgeLabel: history.steps > 0
+                ? texts.undoStepsLabel(history.steps)
+                : null,
+          ),
+          const SizedBox(width: HexaSpacing.s16),
+          HexaRoundIconButton(
+            key: FitKeys.redo,
+            icon: HexaIconName.redo,
+            label: texts.redoAction,
+            size: HexaRoundIconButton.compactSize,
+            onPressed: history.canRedo ? onRedo : null,
+          ),
+          const SizedBox(width: HexaSpacing.s16),
+          HexaRoundIconButton(
+            key: FitKeys.rotate,
+            icon: HexaIconName.rotate,
+            label: texts.fitRotateAction,
+            size: HexaRoundIconButton.compactSize,
+            onPressed: onRotate,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The time and the moves of the game, and under them what earns a star of
 /// each (RN-HF-62, component StatChip).
 final class _Figures extends StatelessWidget {
-  const _Figures({required this.moves, required this.thresholds});
+  const _Figures({
+    required this.time,
+    required this.moves,
+    required this.thresholds,
+  });
+
+  /// The time played now.
+  final Duration Function() time;
 
   final int moves;
   final StarThresholds thresholds;
@@ -172,15 +258,18 @@ final class _Figures extends StatelessWidget {
         Expanded(child: end),
       ],
     );
-    final time = _clock(thresholds.time);
+    final target = fitTimeText(thresholds.time);
     return Column(
       children: [
         row(
-          HexaStatChip(
-            key: FitKeys.time,
-            icon: HexaIconName.time,
-            text: _clock(Duration.zero),
-            color: colors.gameFit,
+          FitClock(
+            read: time,
+            builder: (context, played) => HexaStatChip(
+              key: FitKeys.time,
+              icon: HexaIconName.time,
+              text: played,
+              color: colors.gameFit,
+            ),
           ),
           HexaStatChip(
             key: FitKeys.moves,
@@ -203,12 +292,12 @@ final class _Figures extends StatelessWidget {
             ),
           ),
           Semantics(
-            label: texts.fitStarTimeLabel(time),
+            label: texts.fitStarTimeLabel(target),
             excludeSemantics: true,
             child: HexaStatChip(
               key: FitKeys.starTime,
               icon: HexaIconName.star,
-              text: texts.fitStarTime(time),
+              text: texts.fitStarTime(target),
               color: colors.star,
             ),
           ),
@@ -216,8 +305,4 @@ final class _Figures extends StatelessWidget {
       ],
     );
   }
-
-  /// [time] as minutes and seconds, such as `1:20`.
-  static String _clock(Duration time) =>
-      '${time.inMinutes}:${'${time.inSeconds % 60}'.padLeft(2, '0')}';
 }

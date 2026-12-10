@@ -135,6 +135,7 @@ final class GamePage<
     this.framesOf,
     this.showsRecord = false,
     this.showsScore = true,
+    this.showsUndoButton = true,
     this.levelTitleOf,
     this.movesOf,
     this.endings,
@@ -149,6 +150,11 @@ final class GamePage<
 
   /// Whether the variant has a score, shown as a marker.
   final bool showsScore;
+
+  /// Whether the page draws the undo button of a game that can undo. A
+  /// variant that draws its own undo and redo buttons in [actionsOf], such
+  /// as Hexa Fit (HF-05), turns it off.
+  final bool showsUndoButton;
 
   /// The game's color: the dot of the title (REVISION-DISENO).
   final Color accent;
@@ -327,6 +333,7 @@ final class GamePage<
             :final events,
             :final failure,
             :final newRecord,
+            :final bestAttempt,
           ) =>
             MoveAnimation<C, TCell>(
               events: events,
@@ -410,7 +417,8 @@ final class GamePage<
                         // The victory sheet offers the choice first; undo
                         // comes back when the player keeps playing, and
                         // never after a defeat (RN-HM-83).
-                        if (canUndo != null &&
+                        if (showsUndoButton &&
+                            canUndo != null &&
                             !_ended(phase, playing: playing)) ...[
                           const SizedBox(height: HexaSpacing.s16),
                           // Merge undoes one turn and then disables it;
@@ -448,6 +456,7 @@ final class GamePage<
                         phase,
                         record: record,
                         newRecord: newRecord,
+                        bestAttempt: bestAttempt,
                         failure: failure,
                         playing: playing,
                       )
@@ -479,6 +488,7 @@ final class GamePage<
     GamePhase phase, {
     required int? record,
     required bool newRecord,
+    required LevelAttempt? bestAttempt,
     required AppFailure? failure,
     required bool playing,
   }) {
@@ -492,6 +502,8 @@ final class GamePage<
       accent: accent,
       record: shownRecord,
       newRecord: newRecord,
+      time: context.read<GameCubit<C, TCell, TMove, TState>>().activeTime,
+      bestAttempt: bestAttempt,
     );
     if (phase case VictoryPhase(:final canContinue)) {
       // A victory the player can go on from has not saved its record yet,

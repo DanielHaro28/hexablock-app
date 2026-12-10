@@ -106,7 +106,8 @@ final class GameWiring {
     StartOptions options, {
     required IGameStateCodec<TState> codec,
     required bool keepsRecord,
-    LevelCompletedResult Function(TState won)? levelResultOf,
+    LevelCompletedResult Function(TState won, Duration? activeTime)?
+    levelResultOf,
     bool offersNewGame = false,
   }) {
     // The profile active when a game starts owns it (D-243).
@@ -147,6 +148,11 @@ final class GameWiring {
       undoMoveFor: (session) => chain.wrap(
         UndoMoveUseCase(session, savedGames, owner),
         name: 'Undo',
+        budget: AspectChain.frameBudget,
+      ),
+      redoMoveFor: (session) => chain.wrap(
+        RedoMoveUseCase(session, savedGames, owner),
+        name: 'Redo',
         budget: AspectChain.frameBudget,
       ),
       continuePlayingFor: (session) => chain.wrap(

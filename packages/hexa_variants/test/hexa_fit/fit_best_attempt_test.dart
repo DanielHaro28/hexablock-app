@@ -14,6 +14,20 @@ void main() {
         moves: (attempt) => attempt.moves,
       );
 
+  group('E-HF-4', () {
+    test('should_prefer_the_second_attempt_when_it_took_less_time', () {
+      // Arrange: same stars, so the time decides and the moves do not
+      const first = (stars: 2, timeMs: 50000, moves: 2);
+      const second = (stars: 2, timeMs: 45000, moves: 3);
+
+      // Act
+      final order = model.compare(second, first);
+
+      // Assert
+      expect(order, isNegative);
+    });
+  });
+
   group('RN-HF-71', () {
     test('should_prefer_more_stars_when_the_other_attempt_was_faster', () {
       // Arrange

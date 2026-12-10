@@ -5,10 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/mappers/fit_level_mapper.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_fit_module.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
@@ -16,7 +18,9 @@ import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
+import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_round_icon_button.dart';
+import 'package:hexablock_app/frameworks/ui/components/sheet_sections.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -47,6 +51,12 @@ final class HexaFitScreenDriver {
   /// Enough of a move for a drag to start: past the slop of a drag.
   static const _dragStart = Offset(0, -2 * kTouchSlop);
 
+  /// The clock of the app, which only moves when a test says so.
+  final _clock = FakeClock();
+
+  /// The best attempt the first level had before the test.
+  LevelAttempt? _before;
+
   TestGesture? _gesture;
   bool _tearDownSet = false;
   Locale _locale = const Locale('es');
@@ -72,6 +82,166 @@ final class HexaFitScreenDriver {
     return this;
   }
 
+  /// The player had already won the first level with this attempt.
+  HexaFitScreenDriver givenTheFirstLevelWasWonIn({
+    required int stars,
+    required Duration time,
+    required int moves,
+  }) {
+    _before = ProgressMother.attempt(
+      stars: stars,
+      timeMs: time.inMilliseconds,
+      moves: moves,
+    );
+    return this;
+  }
+
+  /// [time] goes by on the first level (RN-HF-52).
+  Future<void> whenTimePasses(Duration time) async {
+    await _openTheFirstLevel();
+    _clock.advance(time);
+    await _settle();
+  }
+
+  /// The player pauses the game (RN-COM-32).
+  Future<void> whenThePlayerPauses() async {
+    await _openTheFirstLevel();
+    await _tap(GamePageKeys.pause);
+  }
+
+  /// The player continues the paused game.
+  Future<void> whenThePlayerResumes() => _tap(GamePageKeys.resume);
+
+  /// The player solves the first level as in E-HF-1, taking [taking]: 3
+  /// moves, one of them undone.
+  Future<void> whenThePlayerSolvesTheFirstLevel({
+    required Duration taking,
+  }) async {
+    await whenThePlayerPlaces(0, at: const HexCoord(0, 0));
+    await whenThePlayerUndoes();
+    await whenThePlayerRotatesThePiece(0);
+    await whenThePlayerPlaces(0, at: const HexCoord(2, -1));
+    _clock.advance(taking);
+    await whenThePlayerPlaces(1, at: const HexCoord(0, 0));
+  }
+
+  /// The player opens the last level, the one the selection offers once the
+  /// others are won, and covers it with its reference solution.
+  Future<void> whenThePlayerSolvesTheLastLevel() async {
+    await _open();
+    await _tap(LevelSelectKeys.play);
+    final definitions = (await _tester.runAsync(
+      () => _getIt<ILevelRepository>().bundled(_game),
+    ))!;
+    const topology = HexTopology();
+    final level = const FitLevelMapper().fromDefinition(
+      definitions.last,
+      topology,
+      (cell) => HexCoord(cell[0], cell[1]),
+    );
+    for (final (slot, piece) in level.pieces.indexed) {
+      final cells = level.solution[piece.name]!;
+      final target = topology.normalize(Shape.fromCells(cells));
+      while (_shapeInTheTray(slot) != target) {
+        await _tap(FitKeys.piece(slot));
+        await _tap(FitKeys.rotate);
+      }
+      final anchor = cells.firstWhere((cell) {
+        final placed = topology.place(target, cell);
+        return placed != null && placed.containsAll(cells);
+      });
+      await _tester.ensureVisible(find.byKey(FitKeys.piece(slot)));
+      await _tester.pump();
+      await whenThePlayerPlaces(slot, at: anchor);
+    }
+  }
+
+  Shape<HexCoord> _shapeInTheTray(int slot) => _tester
+      .widget<ShapeView<HexCoord, PieceId>>(
+        find.descendant(
+          of: find.byKey(FitKeys.piece(slot), skipOffstage: false),
+          matching: find.byType(ShapeView<HexCoord, PieceId>),
+          skipOffstage: false,
+        ),
+      )
+      .shape;
+
+  /// The victory sheet is titled [title].
+  void thenTheVictorySays(String title) {
+    expect(
+      find.descendant(
+        of: find.byKey(GamePageKeys.victory),
+        matching: find.text(title),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// The stars of completing, moves and time are [earned] (RN-HF-64).
+  void thenTheStarsAre(List<bool> earned) {
+    expect(
+      _tester.widget<SheetStars>(find.byKey(FitKeys.victoryStars)).earned,
+      earned,
+    );
+  }
+
+  /// The sheet says [text] about the missing stars.
+  void thenItSaysWhatIsMissing(String text) {
+    expect(_textIn(FitKeys.victoryMissing), text);
+  }
+
+  /// No star is missing, so the sheet says nothing about it.
+  void thenNoStarIsMissing() {
+    expect(find.byKey(FitKeys.victoryMissing), findsNothing);
+  }
+
+  /// The sheet shows the [time] and the [moves] of the game.
+  void thenTheVictoryFiguresAre(String time, String moves) {
+    expect(
+      [_textIn(FitKeys.victoryTime), _textIn(FitKeys.victoryMoves)],
+      [time, moves],
+    );
+  }
+
+  /// The sheet shows [text] as the best attempt of the level (RN-HF-71).
+  void thenTheBestAttemptIs(String text) {
+    expect(_textIn(FitKeys.victoryBest), text);
+  }
+
+  /// The device keeps the first level with this attempt (RN-HF-70, 71).
+  Future<void> thenTheFirstLevelIsSavedWith({
+    required int stars,
+    required Duration time,
+    required int moves,
+  }) async {
+    final saved = await _tester.runAsync(() async {
+      final levels = await _getIt<ILevelRepository>().bundled(_game);
+      final progress = await _getIt<IProgressRepository>().load(
+        ProfileId.guest,
+        _game,
+      );
+      return (progress! as LevelsProgress).levels[levels.first.id];
+    });
+    expect(
+      (saved?.stars, saved?.timeMs, saved?.moves),
+      (stars, time.inMilliseconds, moves),
+    );
+  }
+
+  /// The victory offers every level again, and no next one.
+  void thenThereIsNoNextLevel() {
+    expect(find.byKey(GamePageKeys.nextLevel), findsNothing);
+    expect(find.byKey(GamePageKeys.allLevels), findsOneWidget);
+  }
+
+  /// The victory offers the next level.
+  void thenTheNextLevelIsOffered() {
+    expect(find.byKey(GamePageKeys.nextLevel), findsOneWidget);
+  }
+
+  /// The chip of the time says [text].
+  void thenTheTimeSays(String text) => expect(_textIn(FitKeys.time), text);
+
   /// The player opens Hexa Fit from the home screen.
   Future<void> whenThePlayerOpensHexaFit() => _open();
 
@@ -86,26 +256,84 @@ final class HexaFitScreenDriver {
   /// the ones of E-HF-1 (HF-02).
   Future<void> whenThePlayerDrags(int slot, {required HexCoord over}) async {
     await _openTheFirstLevel();
-    final board = find.byKey(GamePageKeys.board);
-    final geometry = BoardGeometry.fit(
-      _layout,
-      _boardView.board.cells,
-      _tester.getSize(board),
+    await _dragFrom(
+      _tester.getCenter(find.byKey(FitKeys.piece(slot))),
+      _shapeInTheTray(slot),
+      over,
     );
+  }
+
+  /// The player drags the placed piece of [slot], taking it by its cell
+  /// [from], until its first cell is over [over], and keeps it there. The
+  /// first level is open and the piece is as it was in the tray (HF-04).
+  Future<void> whenThePlayerDragsThePlacedPiece(
+    int slot, {
+    required HexCoord from,
+    required HexCoord over,
+  }) async {
+    await _openTheFirstLevel();
+    await _dragFrom(
+      _tester.getTopLeft(find.byKey(GamePageKeys.board)) +
+          _geometry.centerOf(from),
+      FitStateMother.start().shapes[slot],
+      over,
+    );
+  }
+
+  /// The player moves the placed piece of [slot], taken by its cell
+  /// [from], to the anchor [to] and lets it go (RN-HF-33).
+  Future<void> whenThePlayerMovesThePlacedPiece(
+    int slot, {
+    required HexCoord from,
+    required HexCoord to,
+  }) async {
+    await whenThePlayerDragsThePlacedPiece(slot, from: from, over: to);
+    await _letGo();
+  }
+
+  /// The player takes the placed piece of [slot], by its cell [from], away
+  /// from the figure, over the title, and lets it go (RN-HF-34).
+  Future<void> whenThePlayerDropsThePlacedPieceOutsideTheFigure(
+    int slot, {
+    required HexCoord from,
+  }) async {
+    await whenThePlayerDragsThePlacedPiece(
+      slot,
+      from: from,
+      over: const HexCoord(0, 0),
+    );
+    final gesture = _gesture ?? fail('No piece is being dragged');
+    await gesture.moveTo(_tester.getCenter(find.text('Hexa Fit · Nivel 1')));
+    await _settle();
+    await _letGo();
+  }
+
+  BoardGeometry<HexCoord> get _geometry => BoardGeometry.fit(
+    _layout,
+    _boardView.board.cells,
+    _tester.getSize(find.byKey(GamePageKeys.board)),
+  );
+
+  /// Presses at [start], drags the piece of [shape] until its first cell is
+  /// over [over] and keeps the finger there.
+  Future<void> _dragFrom(
+    Offset start,
+    Shape<HexCoord> shape,
+    HexCoord over,
+  ) async {
+    final geometry = _geometry;
     final drag = PieceDrag(
       _layout,
       FitStateMother.start().board.topology,
-      FitStateMother.start().shapes[slot],
+      shape,
       geometry.scale,
     );
     final target =
-        _tester.getTopLeft(board) +
+        _tester.getTopLeft(find.byKey(GamePageKeys.board)) +
         geometry.centerOf(over) -
         drag.anchorCenter +
         drag.grip;
-    final gesture = await _tester.startGesture(
-      _tester.getCenter(find.byKey(FitKeys.piece(slot))),
-    );
+    final gesture = await _tester.startGesture(start);
     if (_gesture == null && !_tearDownSet) {
       _tearDownSet = true;
       addTearDown(() => _gesture?.up());
@@ -167,6 +395,24 @@ final class HexaFitScreenDriver {
     await _tester.tap(find.byKey(FitKeys.rotate));
     await _tester.pump();
     await _tester.pump(const Duration(milliseconds: 50));
+  }
+
+  /// The player taps «Deshacer» (HF-05). The first level is open.
+  Future<void> whenThePlayerUndoes() async {
+    await _openTheFirstLevel();
+    await _tap(FitKeys.undo);
+  }
+
+  /// The player taps «Rehacer» (HF-05). The first level is open.
+  Future<void> whenThePlayerRedoes() async {
+    await _openTheFirstLevel();
+    await _tap(FitKeys.redo);
+  }
+
+  /// The player already undid the last turn.
+  Future<HexaFitScreenDriver> givenThePlayerUndid() async {
+    await whenThePlayerUndoes();
+    return this;
   }
 
   /// The player already placed the piece of [slot] on [at].
@@ -234,6 +480,54 @@ final class HexaFitScreenDriver {
     expect(find.byKey(FitKeys.turnFade(slot)), findsOneWidget);
     expect(find.byKey(FitKeys.turnSpin(slot)), findsNothing);
   }
+
+  /// «Deshacer» can be tapped (HF-05).
+  void thenUndoIsEnabled() => expect(_undoButton.onPressed, isNotNull);
+
+  /// «Deshacer» is disabled: there is nothing to undo.
+  void thenUndoIsDisabled() => expect(_undoButton.onPressed, isNull);
+
+  /// «Rehacer» can be tapped (HF-05).
+  void thenRedoIsEnabled() => expect(_redoButton.onPressed, isNotNull);
+
+  /// «Rehacer» is disabled: there is nothing to redo.
+  void thenRedoIsDisabled() => expect(_redoButton.onPressed, isNull);
+
+  /// «Deshacer» and «Rehacer» are announced as [undo] and [redo].
+  void thenTheHistoryButtonsAreCalled(String undo, String redo) {
+    expect([_undoButton.label, _redoButton.label], [undo, redo]);
+  }
+
+  /// The badge of «Deshacer» counts [steps], and is announced as [label]
+  /// (DIS-16).
+  void thenTheUndoBadgeCounts(int steps, {required String label}) {
+    expect(_undoButton.badge, steps);
+    expect(_undoButton.badgeLabel, label);
+    expect(
+      find.descendant(
+        of: find.byKey(FitKeys.undo),
+        matching: find.byKey(ComponentKeys.badge),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// «Deshacer» has no badge: there is no step to count.
+  void thenThereIsNoUndoBadge() {
+    expect(
+      find.descendant(
+        of: find.byKey(FitKeys.undo),
+        matching: find.byKey(ComponentKeys.badge),
+      ),
+      findsNothing,
+    );
+  }
+
+  HexaRoundIconButton get _undoButton =>
+      _tester.widget<HexaRoundIconButton>(find.byKey(FitKeys.undo));
+
+  HexaRoundIconButton get _redoButton =>
+      _tester.widget<HexaRoundIconButton>(find.byKey(FitKeys.redo));
 
   HexaRoundIconButton get _rotateButton =>
       _tester.widget<HexaRoundIconButton>(find.byKey(FitKeys.rotate));
@@ -326,8 +620,13 @@ final class HexaFitScreenDriver {
       .widget<BoardView<HexCoord, PieceId>>(find.byKey(GamePageKeys.board));
 
   Future<void> _openTheFirstLevel() async {
+    if (find.byKey(GamePageKeys.board).evaluate().isNotEmpty) return;
+    if (_before == null) return whenThePlayerPlaysTheLevelOffered();
+    // Once the first level is won, the selection offers the second one.
+    await _open();
+    await _tap(LevelSelectKeys.level(FitLevelMother.id));
     if (find.byKey(GamePageKeys.board).evaluate().isEmpty) {
-      await whenThePlayerPlaysTheLevelOffered();
+      await _tap(LevelSelectKeys.play);
     }
   }
 
@@ -371,7 +670,16 @@ final class HexaFitScreenDriver {
         logger: FakeLogger(),
         baseUrl: '',
         delay: FakeDelay(FakeClock()),
+        clock: _clock,
       );
+      if (_before case final before?) {
+        final levels = await _getIt<ILevelRepository>().bundled(_game);
+        await _getIt<IProgressRepository>().save(
+          ProfileId.guest,
+          _game,
+          ProgressMother.levels({levels.first.id: before}),
+        );
+      }
       if (_stars.isNotEmpty) {
         final levels = await _getIt<ILevelRepository>().bundled(_game);
         await _getIt<IProgressRepository>().save(

@@ -1,3 +1,4 @@
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
@@ -16,14 +17,16 @@ void main() {
       session
         ..thenTheSessionPlaysTheGame()
         ..thenTheSessionHasNoUndo()
-        ..thenTheSessionHasNoTimer();
+        ..thenTheSessionHasNoTimer()
+        ..thenTheSessionHasNoPowers();
     });
 
     test('should_offer_the_capabilities_it_was_built_with', () async {
       // Arrange
       final session = SessionTestApi()
           .givenTheGameCanRedo()
-          .givenTheGameIsTimed();
+          .givenTheGameIsTimed()
+          .givenAGameWithPowers();
 
       // Act
       await session.whenTheSessionIsCreated();
@@ -31,7 +34,8 @@ void main() {
       // Assert
       session
         ..thenTheSessionUndoesWithTheHistoryOfTheGame()
-        ..thenTheSessionTimesWithTheTimerOfTheGame();
+        ..thenTheSessionTimesWithTheTimerOfTheGame()
+        ..thenTheSessionOffersItsPowers();
     });
 
     test('should_undo_through_the_session_when_it_has_undo', () async {
@@ -60,7 +64,8 @@ void main() {
       session
         ..thenTheSaveKeepsTheGame()
         ..thenTheSaveKeepsNoHistory()
-        ..thenTheSaveKeepsNoActiveTime();
+        ..thenTheSaveKeepsNoActiveTime()
+        ..thenTheSaveRecordsRescue(false);
     });
 
     test(
@@ -165,5 +170,118 @@ void main() {
         session.thenTheSaveIsTheOneItContinued();
       },
     );
+  });
+
+  group('RN-POD-03', () {
+    test(
+      'should_leave_undo_steps_unchanged_when_a_power_keeps_the_board',
+      () async {
+        // Arrange
+        final session = SessionTestApi()
+            .givenAGameWithPowers()
+            .givenTheGameCanUndo()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await session.whenThePlayerObservesTheBoard();
+
+        // Assert
+        session.thenTheGameCanUndoTurns(1);
+      },
+    );
+
+    test('should_clear_redo_when_a_new_power_keeps_the_board', () async {
+      // Arrange
+      final session = SessionTestApi()
+          .givenAGameWithPowers()
+          .givenTheGameCanRedo()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerUndid();
+
+      // Act
+      await session.whenThePlayerObservesTheBoard();
+
+      // Assert
+      session.thenNoTurnCanBeRedone();
+    });
+  });
+
+  group('RN-POD-12', () {
+    test('should_keep_the_power_use_when_undoing_a_board_change', () async {
+      // Arrange
+      final session = SessionTestApi()
+          .givenAGameWithPowers()
+          .givenTheGameCanUndo()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerUsedPower(FakePower.clear);
+
+      // Act
+      await session.whenThePlayerUndoes();
+
+      // Assert
+      session
+        ..thenTheFirstCellIsOccupied()
+        ..thenTheGameHasUsedPowers(1);
+    });
+  });
+
+  group('RN-POD-22', () {
+    test('should_record_rescue_when_saving_a_game_in_rescue', () async {
+      // Arrange
+      final session = SessionTestApi()
+          .givenAGameWithPowers(cells: 1)
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await session.whenTheGameIsSaved();
+
+      // Assert
+      session
+        ..thenTheSaveKeepsTheGame()
+        ..thenTheSaveRecordsRescue(true);
+    });
+
+    test('should_record_rescue_when_saving_a_paused_rescue', () async {
+      // Arrange
+      final session = SessionTestApi()
+          .givenAGameWithPowers(cells: 1)
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused();
+
+      // Act
+      await session.whenTheGameIsSaved();
+
+      // Assert
+      session.thenTheSaveRecordsRescue(true);
+    });
+
+    test('should_resume_in_rescue_when_the_saved_game_was_in_rescue', () async {
+      // Arrange
+      final session = SessionTestApi().givenAGameWithPowers().givenASavedGame(
+        SnapshotMother.savedGameInRescue(),
+      );
+
+      // Act
+      await session.whenThePlayerResumes();
+
+      // Assert
+      session.thenThePhaseIs(const RescuePhase());
+    });
+
+    test('should_keep_the_active_time_when_waiting_in_rescue', () async {
+      // Arrange
+      final session = SessionTestApi()
+          .givenAGameWithPowers(cells: 1)
+          .givenTheGameIsTimed()
+          .givenTimePassed(second * 3)
+          .givenThePlayerPlayed(0)
+          .givenTimePassed(second * 5);
+
+      // Act
+      await session.whenTheGameIsSaved();
+
+      // Assert
+      session.thenTheSaveKeepsTheActiveTime(second * 3);
+    });
   });
 }

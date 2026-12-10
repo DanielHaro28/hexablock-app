@@ -2,11 +2,12 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 /// The case of the exhaustive switch over [GamePhase] that [phase] falls
-/// in. The file stops compiling if a sixth phase appears or one goes away
+/// in. The file stops compiling if a phase appears or one goes away
 /// (RN-COM-30).
 String caseOf(GamePhase phase) => switch (phase) {
   PlayingPhase() => 'playing',
   ResolvingPhase() => 'resolving',
+  RescuePhase() => 'rescue',
   PausedPhase() => 'paused',
   VictoryPhase() => 'victory',
   GameOverPhase() => 'gameOver',
@@ -16,15 +17,17 @@ void main() {
   const playing = PlayingPhase();
   const resolving = ResolvingPhase();
   const paused = PausedPhase();
+  const rescue = RescuePhase();
   const victory = VictoryPhase(canContinue: false);
   const continuable = VictoryPhase(canContinue: true);
   const gameOver = GameOverPhase();
 
   group('RN-COM-30', () {
-    // Each of the five phases falls in its own case of the switch.
+    // Each phase falls in its own case of the switch.
     const phases = <String, GamePhase>{
       'playing': playing,
       'resolving': resolving,
+      'rescue': rescue,
       'paused': paused,
       'victory': victory,
       'gameOver': gameOver,
@@ -54,15 +57,22 @@ void main() {
   });
 
   group('RN-COM-24', () {
-    test('should_accept_moves_only_when_playing', () {
+    test('should_accept_moves_when_playing_or_in_rescue', () {
       // Arrange
-      const phases = <GamePhase>[playing, resolving, paused, victory, gameOver];
+      const phases = <GamePhase>[
+        playing,
+        resolving,
+        paused,
+        victory,
+        gameOver,
+        rescue,
+      ];
 
       // Act
       final accepting = phases.where((phase) => phase.acceptsMoves);
 
       // Assert
-      expect(accepting, [playing]);
+      expect(accepting, [playing, rescue]);
     });
   });
 
@@ -176,6 +186,7 @@ void main() {
         victory,
         continuable,
         gameOver,
+        rescue,
       ];
 
       // Act
@@ -196,6 +207,7 @@ void main() {
         victory,
         continuable,
         gameOver,
+        rescue,
       ];
 
       // Act

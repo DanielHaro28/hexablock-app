@@ -44,6 +44,8 @@ final class SessionTestApi {
   bool _canUndo = false;
   bool _canRedo = false;
   bool _isTimed = false;
+  int _cells = SnapshotMother.defaultCells;
+  FakePowers? _powers;
   SavedGame<FakeState>? _saved;
 
   // What the `given…` do on the game once it is built, in order.
@@ -75,6 +77,16 @@ final class SessionTestApi {
     return this;
   }
 
+  /// The game offers powers and has a row of [cells] cells.
+  SessionTestApi givenAGameWithPowers({
+    int cells = SnapshotMother.defaultCells,
+  }) {
+    _beforeTheGameIsBuilt('givenAGameWithPowers');
+    _powers = const FakePowers();
+    _cells = cells;
+    return this;
+  }
+
   /// The game measures its active time (RN-COM-52).
   SessionTestApi givenTheGameIsTimed() {
     _beforeTheGameIsBuilt('givenTheGameIsTimed');
@@ -95,7 +107,17 @@ final class SessionTestApi {
 
   /// The player put a piece on [cell].
   SessionTestApi givenThePlayerPlayed(int cell) =>
-      _step('givenThePlayerPlayed', () => _played(_theEngine, cell));
+      _step('givenThePlayerPlayed', () => _played(_on(cell)));
+
+  /// The player already used [power] on the first cell.
+  SessionTestApi givenThePlayerUsedPower(FakePower power) => _step(
+    'givenThePlayerUsedPower',
+    () => _played(FakeMove.usePower(power, const FakeCoord(0, 0))),
+  );
+
+  /// The player paused the game.
+  SessionTestApi givenThePlayerPaused() =>
+      _step('givenThePlayerPaused', () => _theEngine.pause());
 
   /// The player undid the last turn through the session.
   SessionTestApi givenThePlayerUndid() =>
@@ -129,6 +151,16 @@ final class SessionTestApi {
   Future<void> whenThePlayerRedoes() =>
       _when('whenThePlayerRedoes', () => _itsUndo.redo());
 
+  /// The player uses a power that keeps the board.
+  Future<void> whenThePlayerObservesTheBoard() => _when(
+    'whenThePlayerObservesTheBoard',
+    () => _played(const FakeMove.usePower(FakePower.observe, FakeCoord(0, 0))),
+  );
+
+  /// The player resumes a session.
+  Future<void> whenThePlayerResumes() =>
+      _when('whenThePlayerResumes', () => _theEngine.resume());
+
   /// The game is saved (RN-COM-33).
   Future<void> whenTheGameIsSaved() => _when(
     'whenTheGameIsSaved',
@@ -150,6 +182,16 @@ final class SessionTestApi {
     expect(_theSession.timer, isNull);
   }
 
+  /// The session supplies the configured power capability.
+  void thenTheSessionOffersItsPowers() {
+    expect(_theSession.powers, same(_powers));
+  }
+
+  /// The session offers no powers.
+  void thenTheSessionHasNoPowers() {
+    expect(_theSession.powers, isNull);
+  }
+
   /// The session offers the very history of the game as its undo (D-33).
   void thenTheSessionUndoesWithTheHistoryOfTheGame() {
     final history = _history ?? fail('The game cannot undo');
@@ -166,6 +208,11 @@ final class SessionTestApi {
   /// The engine has the very state it started with.
   void thenTheGameIsAtTheStart() => thenTheGameIsTheOneAfterMove(0);
 
+  /// The first cell has the piece restored by undo.
+  void thenTheFirstCellIsOccupied() {
+    expect(_theEngine.state.board.cell(const FakeCoord(0, 0)), isNotNull);
+  }
+
   /// The engine has the very state that move [move] reached.
   void thenTheGameIsTheOneAfterMove(int move) {
     expect(
@@ -180,6 +227,26 @@ final class SessionTestApi {
     expect(_itsUndo.canUndo, isTrue);
   }
 
+  /// How many turns are currently available to undo.
+  void thenTheGameCanUndoTurns(int turns) {
+    expect(_itsUndo.undoSteps, turns);
+  }
+
+  /// No move can be redone.
+  void thenNoTurnCanBeRedone() {
+    expect(_itsUndo.canRedo, isFalse);
+  }
+
+  /// The game has used [uses] powers.
+  void thenTheGameHasUsedPowers(int uses) {
+    expect(_theSession.powers?.powersUsed(_theEngine.state), uses);
+  }
+
+  /// The game is in [phase].
+  void thenThePhaseIs(GamePhase phase) {
+    expect(_theEngine.phase, phase);
+  }
+
   /// The session says the game has been played for [duration] (RN-COM-52).
   void thenTheActiveTimeIs(Duration duration) {
     expect(_itsTimer.activeTime, duration);
@@ -188,6 +255,11 @@ final class SessionTestApi {
   /// The save keeps the very state the game has (RN-COM-33).
   void thenTheSaveKeepsTheGame() {
     expect(identical(_save.state, _theEngine.state), isTrue);
+  }
+
+  /// The save records whether the game was waiting for rescue.
+  void thenTheSaveRecordsRescue(bool inRescue) {
+    expect(_save.inRescue, inRescue);
   }
 
   /// The save keeps no undo history (D-113).
@@ -237,13 +309,16 @@ final class SessionTestApi {
   }) async {
     _beforeTheFirstWhen(name);
     _checkTheSavedGame();
-    final saved =
-        _saved ??
-        SavedGame(SnapshotMother.start(cells: SnapshotMother.defaultCells));
-    final rules = FakeRules();
+    final saved = _saved ?? SavedGame(SnapshotMother.start(cells: _cells));
+    final rules = FakeRules(powers: _powers);
     final engine = _engine = _saved == null
-        ? GameEngine(rules, saved.state)
-        : GameEngine.paused(rules, saved.state);
+        ? GameEngine(rules, saved.state, powers: _powers)
+        : GameEngine.paused(
+            rules,
+            saved.state,
+            powers: _powers,
+            inRescue: saved.inRescue,
+          );
     addTearDown(_end);
     _reached.addAll([
       ...?saved.undo?.undoStates,
@@ -252,7 +327,12 @@ final class SessionTestApi {
     ]);
     _commits = engine.committedTurns.listen((turn) => _reached.add(turn.after));
     if (_canUndo) {
-      _history = UndoHistory(engine, allowsRedo: _canRedo, from: saved.undo);
+      _history = UndoHistory(
+        engine,
+        allowsRedo: _canRedo,
+        from: saved.undo,
+        carryOver: _powers == null ? null : _keepPowerUses,
+      );
     }
     if (_isTimed) {
       _timer = ActiveTimer(
@@ -348,11 +428,19 @@ final class SessionTestApi {
   /// Plays on [cell] for a `given…`, which says the move was played: a
   /// rejected move fails the test, since the game would not be the one the
   /// test describes.
-  static void _played(_Engine engine, int cell) {
-    if (engine.submit(_on(cell)) case RejectedMove(:final reason)) {
-      fail('givenThePlayerPlayed: the move on $cell was rejected: $reason');
+  void _played(FakeMove move) {
+    if (_theEngine.submit(move) case RejectedMove(:final reason)) {
+      fail('The move $move was rejected: $reason');
     }
   }
+
+  static FakeState _keepPowerUses(FakeState restored, FakeState current) =>
+      FakeState(
+        restored.board,
+        score: restored.score,
+        steps: restored.steps,
+        powersUsed: current.powersUsed,
+      );
 
   static FakeMove _on(int cell) => FakeMove(FakeCoord(cell, 0));
 }

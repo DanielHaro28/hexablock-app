@@ -1,0 +1,272 @@
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:test/test.dart';
+
+void main() {
+  const rescue = RescuePhase();
+  const playing = PlayingPhase();
+  const gameOver = GameOverPhase();
+
+  group('RN-POD-03', () {
+    test('should_complete_a_turn_when_a_power_keeps_the_board', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenPowersWithLimit(2);
+
+      // Act
+      await game.whenThePlayerUsesPower(FakePower.observe);
+
+      // Assert
+      game
+        ..thenTheMoveIsAccepted()
+        ..thenTheGameHasUsedPowers(1)
+        ..thenTheStepsRunAre(['apply', 'resolve', 'afterResolve'])
+        ..thenOneTurnWasCommitted();
+    });
+
+    test('should_commit_the_turn_when_the_power_changes_the_board', () async {
+      // Arrange
+      final game = GameEngineTestApi()
+          .givenPowersWithLimit(2)
+          .givenTheCellIsTaken(0);
+
+      // Act
+      await game.whenThePlayerUsesPower(FakePower.clear);
+
+      // Assert
+      game
+        ..thenTheMoveIsAccepted()
+        ..thenTheCellIsEmpty(0)
+        ..thenOneTurnWasCommitted()
+        ..thenTheTurnWasCommittedAfterItsEvents();
+    });
+  });
+
+  group('RN-POD-04', () {
+    test('should_keep_the_state_when_a_power_would_have_no_effect', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenPowersWithLimit(2);
+
+      // Act
+      await game.whenThePlayerUsesPower(FakePower.clear);
+
+      // Assert
+      game
+        ..thenTheMoveIsRejectedBecause(const InvalidMove())
+        ..thenTheGameHasUsedPowers(0)
+        ..thenTheStateIsUnchanged();
+    });
+  });
+
+  group('E-POD-2', () {
+    test('should_reject_a_fourth_power_when_the_limit_is_three', () async {
+      // Arrange
+      final game = GameEngineTestApi()
+          .givenPowersWithLimit(3)
+          .givenTheCellIsTaken(0)
+          .givenThePlayerUsedPower(FakePower.observe)
+          .givenThePlayerUsedPower(FakePower.wait)
+          .givenThePlayerUsedPower(FakePower.clear);
+
+      // Act
+      await game.whenThePlayerUsesPower(FakePower.observe);
+
+      // Assert
+      game
+        ..thenTheMoveIsRejectedBecause(const InvalidMove())
+        ..thenTheGameHasUsedPowers(3)
+        ..thenTheStateIsUnchanged();
+    });
+  });
+
+  group('RN-POD-20', () {
+    test('should_enter_rescue_when_a_defeat_has_rescue_powers', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenAGameOf(1).givenPowersWithLimit(2);
+
+      // Act
+      await game.whenThePlayerPlays(0);
+
+      // Assert
+      game
+        ..thenTheOutcomeIs(const Defeat(canRescue: true))
+        ..thenThePhaseIs(rescue)
+        ..thenTheLastEventOfThePlayIs(
+          const PhaseChanged<FakeCoord>(ResolvingPhase(), rescue),
+        );
+    });
+
+    test('should_end_the_game_when_a_defeat_has_no_available_rescue', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenAGameOf(1).givenPowersWithLimit(0);
+
+      // Act
+      await game.whenThePlayerPlays(0);
+
+      // Assert
+      game
+        ..thenTheOutcomeIs(const Defeat())
+        ..thenThePhaseIs(gameOver);
+    });
+  });
+
+  group('RN-POD-21', () {
+    test('should_reject_an_ordinary_move_when_in_rescue', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenTheGameIsInRescue();
+
+      // Act
+      await game.whenThePlayerPlays(0);
+
+      // Assert
+      game
+        ..thenTheMoveIsRejectedBecauseTheGameIsNotAcceptingMoves()
+        ..thenTheOnlyEventOfThePlayIsTheRefusal()
+        ..thenThePhaseIs(rescue)
+        ..thenTheStateIsUnchanged();
+    });
+
+    test('should_reject_a_non_rescue_power_when_in_rescue', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenTheGameIsInRescue();
+
+      // Act
+      await game.whenThePlayerUsesPower(FakePower.observe);
+
+      // Assert
+      game
+        ..thenTheMoveIsRejectedBecauseTheGameIsNotAcceptingMoves()
+        ..thenThePhaseIs(rescue)
+        ..thenTheStateIsUnchanged();
+    });
+
+    test('should_reject_an_unusable_rescue_power_when_in_rescue', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenTheGameIsInRescue();
+
+      // Act
+      await game.whenThePlayerUsesPower(FakePower.clear, cell: 1);
+
+      // Assert
+      game
+        ..thenTheMoveIsRejectedBecause(const InvalidMove())
+        ..thenThePhaseIs(rescue)
+        ..thenTheStateIsUnchanged();
+    });
+
+    test('should_find_no_reason_when_checking_a_valid_rescue_power', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenTheGameIsInRescue();
+
+      // Act
+      await game.whenThePowerIsChecked(FakePower.clear);
+
+      // Assert
+      game
+        ..thenTheCheckFindsNothingWrong()
+        ..thenTheStateIsUnchanged()
+        ..thenNothingWasPublished();
+    });
+
+    test('should_report_refusal_when_checking_a_non_rescue_power', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenTheGameIsInRescue();
+
+      // Act
+      await game.whenThePowerIsChecked(FakePower.observe);
+
+      // Assert
+      game
+        ..thenTheCheckFindsTheGameIsNotAcceptingMoves()
+        ..thenNothingWasPublished();
+    });
+
+    test(
+      'should_resume_play_when_the_rescue_power_reopens_the_board',
+      () async {
+        // Arrange
+        final game = GameEngineTestApi().givenTheGameIsInRescue();
+
+        // Act
+        await game.whenThePlayerUsesPower(FakePower.clear);
+
+        // Assert
+        game
+          ..thenTheOutcomeIs(const Ongoing())
+          ..thenThePhaseIs(playing)
+          ..thenTheCellIsEmpty(0);
+      },
+    );
+
+    test(
+      'should_stay_in_rescue_when_another_rescue_power_is_available',
+      () async {
+        // Arrange
+        final game = GameEngineTestApi().givenTheGameIsInRescue();
+
+        // Act
+        await game.whenThePlayerUsesPower(FakePower.wait);
+
+        // Assert
+        game
+          ..thenTheOutcomeIs(const Defeat(canRescue: true))
+          ..thenThePhaseIs(rescue);
+      },
+    );
+
+    test(
+      'should_end_the_game_when_the_last_rescue_power_fails_to_save_it',
+      () async {
+        // Arrange
+        final game = GameEngineTestApi().givenTheGameIsInRescue(limit: 1);
+
+        // Act
+        await game.whenThePlayerUsesPower(FakePower.wait);
+
+        // Assert
+        game
+          ..thenTheOutcomeIs(const Defeat())
+          ..thenThePhaseIs(gameOver);
+      },
+    );
+  });
+
+  group('RN-POD-22', () {
+    test('should_keep_the_score_when_the_player_ends_rescue', () async {
+      // Arrange
+      final game = GameEngineTestApi()
+          .givenAGameOf(1)
+          .givenPowersWithLimit(2)
+          .givenEveryTurnScores(8)
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerEndsRescue();
+
+      // Assert
+      game
+        ..thenThePhaseIs(gameOver)
+        ..thenTheScoreIs(8)
+        ..thenTheStateIsUnchanged()
+        ..thenTheListenersGot(const [
+          PhaseChanged<FakeCoord>(rescue, gameOver),
+        ]);
+    });
+
+    test('should_return_to_rescue_when_resuming_a_paused_rescue', () async {
+      // Arrange
+      final game = GameEngineTestApi()
+          .givenTheGameIsInRescue()
+          .givenThePlayerPaused();
+
+      // Act
+      await game.whenThePlayerResumes();
+
+      // Assert
+      game
+        ..thenThePhaseIs(rescue)
+        ..thenTheListenersGot(const [
+          PhaseChanged<FakeCoord>(PausedPhase(inRescue: true), rescue),
+        ]);
+    });
+  });
+}

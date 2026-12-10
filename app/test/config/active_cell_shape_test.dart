@@ -50,17 +50,20 @@ void main() {
   });
 
   group('RN-TOP-31', () {
-    test('should_play_with_the_shape_of_the_game_in_progress', () async {
-      // Arrange
-      final shape = ActiveCellShapeTestApi()
-          .givenThePlayerChose('hex')
-          .givenAGameInProgressOn('square');
+    test(
+      'should_play_with_the_saved_shape_when_a_game_is_in_progress',
+      () async {
+        // Arrange
+        final shape = ActiveCellShapeTestApi()
+            .givenThePlayerChose('hex')
+            .givenAGameInProgressOn('square');
 
-      // Act
-      await shape.whenTheShapeIsRead();
+        // Act
+        await shape.whenTheShapeIsRead();
 
-      // Assert
-      shape.thenTheShapeIs('square');
-    });
+        // Assert
+        shape.thenTheShapeIs('square');
+      },
+    );
   });
 }

@@ -662,4 +662,24 @@ void main() {
       settings.thenTheSelectedShapeIs('hex');
     });
   });
+
+  group('RN-TOP-30', () {
+    testWidgets('should_name_the_triangles_when_they_are_offered', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheShapes(['hex', 'tri']);
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheShapeSectionOffers('FIGURA DE LAS CELDAS', [
+        'Hexágonos',
+        'Triángulos',
+      ]);
+    });
+  });
 }

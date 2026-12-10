@@ -187,6 +187,7 @@ En ningún caso se modifica `GameEngine`, `Board` ni un caso de uso.
 | `packages/hexa_topologies/lib/hexa_topologies.dart` | Los `export` de la figura |
 | `app/lib/config/dependencies.dart` | Una línea en el registro: `..add(const TopologyEntry(XTopology(), XLayout(), _xCoord, _xCell))`, con el `CoordOf` que lee una celda `[…]` de la configuración y el `CellOf` que la escribe igual (D-219). El *Visitor* (D-29) recupera el tipo `XCoord`, sin `switch` |
 | `tool/check_architecture.dart` | Los nombres de la figura (`XCoord`, `XTopology`) en `_shapeIds`, para que el motor no pueda nombrarlos (RNF-04) |
+| `app/lib/frameworks/ui/components/cell_shape_name.dart` y los ARB | El nombre que muestran Ajustes y la clasificación. Los de `hex`, `square`, `tri` y `cube` ya están; solo hace falta para otra figura |
 
 Ninguna variante cambia: sus reglas usan las operaciones de `GridTopology`, así que funcionan con la figura nueva.
 

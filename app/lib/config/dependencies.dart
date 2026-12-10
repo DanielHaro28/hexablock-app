@@ -252,6 +252,14 @@ Future<void> registerDependencies(
     ),
     getCellShape: getCellShape,
   );
+  final activeCellShape = ActiveCellShape(
+    getCellShape,
+    available: () => topologies.ids,
+    fallback: defaultTopology,
+  );
+  // Another account has its own games, and it may sign in from a game, with
+  // no home screen in between to read the shape again (RN-TOP-31, D-275).
+  signedInAccount.addListener(() => unawaited(activeCellShape.refresh()));
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -326,13 +334,7 @@ Future<void> registerDependencies(
     )
     ..registerSingleton<IConnectivity>(network)
     ..registerSingleton(settingsCubit, dispose: (cubit) => cubit.close())
-    ..registerSingleton(
-      ActiveCellShape(
-        getCellShape,
-        available: () => topologies.ids,
-        fallback: defaultTopology,
-      ),
-    )
+    ..registerSingleton(activeCellShape)
     ..registerSingleton(
       AudioFacade(audioDevice ?? AudioplayersDevice(), appLogger),
       dispose: (audio) => audio.dispose(),

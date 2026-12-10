@@ -5,7 +5,7 @@ import '../../l10n/app_localizations.dart';
 String cellShapeName(AppLocalizations texts, String id) => switch (id) {
   'hex' => texts.shapeHexagons,
   'square' => texts.shapeSquares,
-  'triangle' => texts.shapeTriangles,
+  'tri' => texts.shapeTriangles,
   'cube' => texts.shapeCubes,
   _ => id,
 };

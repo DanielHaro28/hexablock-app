@@ -62,6 +62,8 @@ flutter:
     - assets/icons/
     - assets/games/
     - assets/mascot/
+    # The modifiers of the levels, from the prototype (D-270).
+    - assets/modifiers/
     # Music and effects (D-199), with their licenses in LICENSES.md.
     - assets/audio/
   fonts:

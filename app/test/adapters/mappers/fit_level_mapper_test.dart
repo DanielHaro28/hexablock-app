@@ -43,7 +43,7 @@ void main() {
       // Assert
       expect(
         [for (final level in levels) level.order],
-        [for (var number = 1; number <= 15; number++) number],
+        [for (var number = 1; number <= 18; number++) number],
       );
     });
   });

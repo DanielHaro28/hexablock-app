@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 
 import '../../../support/hexa_fit_screen_driver.dart';
@@ -21,7 +22,7 @@ void main() {
       await fit.whenThePlayerOpensHexaFit();
 
       // Assert
-      fit.thenTheSelectionChipsSay(['Nivel 2 de 15', 'Estrellas 5/45']);
+      fit.thenTheSelectionChipsSay(['Nivel 2 de 18', 'Estrellas 5/54']);
     });
   });
 
@@ -780,15 +781,99 @@ void main() {
         'won', (tester) async {
       // Arrange
       final fit = HexaFitScreenDriver(tester)
-        ..givenTheFirstLevelsWereWonWith(List.filled(14, 3));
+        ..givenTheFirstLevelsWereWonWith(List.filled(17, 3));
 
       // Act
       await fit.whenThePlayerSolvesTheLastLevel();
 
       // Assert
       fit
-        ..thenTheVictorySays('¡Completaste los 15 niveles!')
+        ..thenTheVictorySays('¡Completaste los 18 niveles!')
         ..thenThereIsNoNextLevel();
+    });
+  });
+
+  group('RN-HF-100', () {
+    testWidgets('should_mark_the_anchored_piece_when_level_16_starts', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenTheFirstLevelsWereWonWith(List.filled(15, 3));
+
+      // Act
+      await fit.whenThePlayerPlaysTheLevelOffered();
+
+      // Assert
+      fit
+        ..thenThePieceIsAnchored(0)
+        ..thenTheCoveredCellsAre(5)
+        ..thenTheNoticeSays(
+          FitModifier.anchored,
+          'La pieza con ancla ya está puesta y no se mueve',
+        );
+    });
+
+    testWidgets('should_leave_the_anchored_piece_when_it_is_dragged_away', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenTheFirstLevelsWereWonWith(List.filled(15, 3));
+      await fit.whenThePlayerPlaysTheLevelOffered();
+
+      // Act
+      await fit.whenThePlayerSwipesTheFigure(
+        from: const HexCoord(2, -1),
+        to: const HexCoord(-1, 0),
+      );
+
+      // Assert
+      fit
+        ..thenTheCoveredCellsAre(5)
+        ..thenThePieceIsAnchored(0);
+    });
+  });
+
+  group('RN-HF-101', () {
+    testWidgets('should_say_that_a_piece_is_extra_when_level_17_starts', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenTheFirstLevelsWereWonWith(List.filled(16, 3));
+
+      // Act
+      await fit.whenThePlayerPlaysTheLevelOffered();
+
+      // Assert
+      fit.thenTheNoticeSays(
+        FitModifier.spare,
+        'Hay una pieza de sobra: no la necesitas',
+      );
+    });
+  });
+
+  group('RN-HF-102', () {
+    testWidgets('should_disable_rotate_when_the_locked_piece_is_picked', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester)
+        ..givenTheFirstLevelsWereWonWith(List.filled(17, 3));
+      await fit.whenThePlayerPlaysTheLevelOffered();
+
+      // Act
+      await fit.whenThePlayerPicksThePiece(2);
+
+      // Assert
+      fit
+        ..thenThePieceIsLocked(2)
+        ..thenRotateIsDisabled()
+        ..thenTheNoticeSays(
+          FitModifier.noRotate,
+          'La pieza con candado no gira',
+        );
     });
   });
 }

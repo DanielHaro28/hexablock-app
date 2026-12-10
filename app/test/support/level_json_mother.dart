@@ -197,7 +197,7 @@ abstract final class LevelJsonMother {
 
   /// Every level of Hexa Fit the app ships, as its file writes it.
   static List<Map<String, Object?>> shippedFit() => [
-    for (var number = 1; number <= 15; number++)
+    for (var number = 1; number <= 18; number++)
       _read(
         'assets/levels/hexa-fit/fit-hex-'
         '${'$number'.padLeft(3, '0')}.json',

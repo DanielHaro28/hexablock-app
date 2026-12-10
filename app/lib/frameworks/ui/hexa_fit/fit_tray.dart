@@ -10,10 +10,12 @@ import '../../theme/hexa_radii.dart';
 import '../board/board_drag_context.dart';
 import '../board/shape_view.dart';
 import '../board/topology_layout.dart';
+import '../components/hexa_stat_chip.dart';
 import 'fit_cell_painter.dart';
 import 'fit_drag.dart';
 import 'fit_dragged_piece.dart';
 import 'fit_keys.dart';
+import 'fit_modifier_icon.dart';
 import 'fit_turn.dart';
 
 /// The tray of Hexa Fit: every piece of the level in its order, in slots
@@ -28,7 +30,8 @@ import 'fit_turn.dart';
 ///
 /// The piece the player touched last, by a tap or by starting to drag it,
 /// is the [selected] one and has a colored border (HF-03): it is the one
-/// «Rotar» turns. A piece that turns spins or fades in its slot.
+/// «Rotar» turns. A piece that turns spins or fades in its slot, and one
+/// that cannot turn has a lock (RN-HF-102).
 final class FitTray<C extends Coord> extends StatelessWidget {
   /// The tray of the game in [state].
   const FitTray({
@@ -78,11 +81,14 @@ final class FitTray<C extends Coord> extends StatelessWidget {
             for (var index = 0; index < pieces.length; index++) ...[
               if (index > 0) const SizedBox(width: HexaSpacing.s8),
               Semantics(
-                label: texts.fitPieceLabel(
-                  index + 1,
-                  pieces.length,
-                  pieces[index].shape.cells.length,
-                ),
+                label:
+                    (_isLocked(pieces[index])
+                    ? texts.fitPieceNoRotateLabel
+                    : texts.fitPieceLabel)(
+                      index + 1,
+                      pieces.length,
+                      pieces[index].shape.cells.length,
+                    ),
                 child: Container(
                   key: FitKeys.piece(index),
                   width: AppSizes.fitSlot.width,
@@ -107,6 +113,18 @@ final class FitTray<C extends Coord> extends StatelessWidget {
                                 onSelect: () => onSelect(PieceId(index)),
                               ),
                             ),
+                            if (_isLocked(pieces[index]))
+                              Positioned(
+                                top: HexaSpacing.s4,
+                                right: HexaSpacing.s4,
+                                child: IgnorePointer(
+                                  child: FitModifierIcon(
+                                    FitModifier.noRotate,
+                                    key: FitKeys.noRotate(index),
+                                    size: HexaStatChip.iconSize,
+                                  ),
+                                ),
+                              ),
                             if (selected == PieceId(index))
                               Positioned.fill(
                                 child: IgnorePointer(
@@ -135,6 +153,11 @@ final class FitTray<C extends Coord> extends StatelessWidget {
       ),
     );
   }
+
+  /// Whether [piece] has to be placed as it comes (RN-HF-102). An anchored
+  /// one never shows in the tray.
+  static bool _isLocked(FitPiece<Coord> piece) =>
+      piece.modifiers.contains(FitModifier.noRotate);
 }
 
 /// A piece of the tray that can be dragged to the figure (HF-02).

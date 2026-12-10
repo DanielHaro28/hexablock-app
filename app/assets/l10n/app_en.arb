@@ -290,9 +290,14 @@
   "@howToPlayLoseHeading": {
     "description": "Heading of the defeat condition on the help screen (NAV-05)."
   },
-  "linesHowToPlayRules": "Drag the pieces from the tray to the board; they can't be rotated. When you complete a line in any direction, it clears and you score points. After using all 3 pieces you get 3 new ones.",
+  "linesHowToPlayRules": "Drag the pieces from the tray to the board; they can't be rotated. When you complete a line in any direction, it clears and you score points. After using all {count} pieces you get {count} new ones.",
   "@linesHowToPlayRules": {
-    "description": "Rules of Hexa Lines on its help screen (RN-HL-21, 22, 40, 41)."
+    "description": "Rules of Hexa Lines on its help screen (RN-HL-21, 22, 40, 41).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "linesHowToPlayWin": "There is no victory: play as long as you can and beat your record.",
   "@linesHowToPlayWin": {
@@ -314,9 +319,14 @@
   "@fitHowToPlayLose": {
     "description": "Defeat of Hexa Fit on its help screen (RN-HF-51)."
   },
-  "sortHowToPlayRules": "Place the stack from the tray on an empty cell. Tiles of the same color on top of neighboring stacks move together on their own. When 10 tiles of one color gather on top of a stack, they are removed and you complete a goal.",
+  "sortHowToPlayRules": "Place the stack from the tray on an empty cell. Tiles of the same color on top of neighboring stacks move together on their own. When {count} or more tiles of one color gather on top of a stack, they are removed and you complete a goal.",
   "@sortHowToPlayRules": {
-    "description": "Rules of Hexa Sort on its help screen (RN-HS-30, 40, 50)."
+    "description": "Rules of Hexa Sort on its help screen (RN-HS-30, 40, 50).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "sortHowToPlayWin": "You win by completing all the goals of the level.",
   "@sortHowToPlayWin": {
@@ -326,7 +336,7 @@
   "@sortHowToPlayLose": {
     "description": "Defeat of Hexa Sort on its help screen (RN-HS-53, 54)."
   },
-  "mergeHowToPlayRules": "Swipe the board to move all the tiles. Two equal tiles that collide merge into one with double the value and you score points. Each move brings a new tile. You can undo the last one.",
+  "mergeHowToPlayRules": "Swipe the board to move all the tiles. Two equal tiles that collide merge into one with double the value and you score points. Each move brings a new tile. You can undo your last move.",
   "@mergeHowToPlayRules": {
     "description": "Rules of Hexa Merge on its help screen (RN-HM-20, 30, 41, 60, 80)."
   },

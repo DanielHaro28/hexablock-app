@@ -396,15 +396,16 @@ final class GamePage<
                                     .read<GameCubit<C, TCell, TMove, TState>>()
                                     .pause
                               : null,
-                          onHelp: phase is PlayingPhase || phase is PausedPhase
-                              ? () => _helpDuringTheGame(
-                                  context,
-                                  context
-                                      .read<
-                                        GameCubit<C, TCell, TMove, TState>
-                                      >(),
-                                )
-                              : null,
+                          onHelp: switch (phase) {
+                            PlayingPhase() => () => _helpDuringTheGame(
+                              context,
+                              context
+                                  .read<GameCubit<C, TCell, TMove, TState>>(),
+                            ),
+                            // Behind the pause sheet: going back keeps the pause.
+                            PausedPhase() => () => _openHelp(context),
+                            _ => null,
+                          },
                         ),
                         if (showsScore || showsRecord || movesOf != null) ...[
                           const SizedBox(height: HexaSpacing.s16),

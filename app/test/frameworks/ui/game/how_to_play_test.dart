@@ -123,8 +123,8 @@ void main() {
       ),
       'hexa_sort': (
         sortHowToPlay,
-        es: ['10 fichas', 'todas las metas', 'el tablero se llena'],
-        en: ['10 tiles', 'all the goals', 'the board fills up'],
+        es: ['10 o más fichas', 'todas las metas', 'el tablero se llena'],
+        en: ['10 or more tiles', 'all the goals', 'the board fills up'],
       ),
       'hexa_merge': (
         mergeHowToPlay(target: 2048),

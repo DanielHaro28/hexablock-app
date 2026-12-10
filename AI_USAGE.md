@@ -2550,6 +2550,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y la corrección de E-ECO-2 |
 | Lecciones | Probar E-ECO-1 con la configuración real mostró que el récord de 12 850 en Lines también regala una Bomba (RN-ECO-14), y que E-ECO-2 usaba con ese perfil una Bomba «pagando su precio», cuando RN-POD-11 gasta primero el inventario. Se corrigió el ejemplo sin cambiar sus números (dos Bombas: la del regalo y una pagada). La historia pasó de 2 a 3 PR para que cada uno se pueda revisar (D-137) |
 
+### IA-263 · ECO-01 (3/3): `GetWalletUseCase` y el contador de tarros
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | ECO-01 (#316), PR 3 de 3: `GetWalletUseCase` (capa 2: la miel ganada mayor entre la del servidor y la del dispositivo, RN-ECO-31), `WalletCubit` (capa 3) y el contador de tarros en Inicio (`HexaJarCounter`, ícono `jar`, textos en es y en, aviso de saldo negativo de RN-ECO-41), registrados en la raíz de composición. Dobles `FakeSpendLedgerRepository`, `FakeWalletSnapshotRepository`, `FakeEconomyConfig` y `FakeShopCatalog`, con `WalletTestApi` y `WalletCubitTestApi`. `groupedNumber` ahora agrupa los negativos |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | El revisor de arquitectura no encontró bloqueos; se aplicaron sus sugerencias (la regla del saldo negativo en un solo lugar, la primera lectura del contador en la pantalla y no al armar la página, una Mother para la cartera del servidor). Queda para ECO-02 decidir si el inventario que manda el servidor sirve de piso, porque hoy el inventario sale del historial unido y de los regalos del progreso del dispositivo |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

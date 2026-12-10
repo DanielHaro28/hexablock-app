@@ -204,6 +204,37 @@ void main() {
   });
 
   group('RF-74', () {
+    testWidgets('should_ask_to_wait_when_the_api_has_too_many_requests', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = LeaderboardScreenDriver(tester)
+        ..givenTheApiHasTooManyRequests();
+
+      // Act
+      await screen.whenTheScreenOpens();
+
+      // Assert
+      screen.thenItSaysItCouldNotLoad(
+        'Demasiados intentos. Espera un momento y prueba de nuevo.',
+      );
+    });
+
+    testWidgets('should_read_the_ranking_again_when_back_from_signing_in', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = LeaderboardScreenDriver(tester)
+        ..givenAGuest()
+        ..givenTheRankingChangesWhileTheySignIn();
+
+      // Act
+      await screen.whenThePlayerSignsIn();
+
+      // Assert
+      screen.thenItSays('Todavía no hay nadie en esta clasificación.');
+    });
+
     testWidgets(
       'should_show_that_it_is_loading_when_the_api_has_not_answered',
       (tester) async {

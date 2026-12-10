@@ -39,6 +39,7 @@ final class LeaderboardScreenDriver {
   final _cache = FakeLeaderboardCache();
   bool _signedIn = true;
   int _signIns = 0;
+  bool _changesOnSignIn = false;
   int _backs = 0;
 
   /// The device is set to the language [code].
@@ -75,6 +76,19 @@ final class LeaderboardScreenDriver {
   /// The API cannot be reached.
   LeaderboardScreenDriver givenThereIsNoConnection() {
     _api.offline = true;
+    return this;
+  }
+
+  /// The API refuses more requests for now (429, D-183).
+  LeaderboardScreenDriver givenTheApiHasTooManyRequests() {
+    _api.tooMany = true;
+    return this;
+  }
+
+  /// While the player signs in, the ranking becomes empty, so a screen that
+  /// reads it again shows it.
+  LeaderboardScreenDriver givenTheRankingChangesWhileTheySignIn() {
+    _changesOnSignIn = true;
     return this;
   }
 
@@ -135,7 +149,10 @@ final class LeaderboardScreenDriver {
             shapeName: (texts) => texts.shapeHexagons,
             signedIn: _signedIn,
             onBack: () => _backs++,
-            onSignIn: () async => _signIns++,
+            onSignIn: () async {
+              _signIns++;
+              if (_changesOnSignIn) _api.empty = true;
+            },
           ),
         ),
       ),
@@ -305,6 +322,7 @@ final class LeaderboardScreenDriver {
 /// for is ordered (RN-COM-101 to 104), and the player in place 128.
 final class _Rankings implements ILeaderboardGateway {
   bool offline = false;
+  bool tooMany = false;
   bool never = false;
   bool empty = false;
   bool withMe = true;
@@ -361,6 +379,9 @@ final class _Rankings implements ILeaderboardGateway {
   Future<LeaderboardPage> fetch(LeaderboardQuery query) async {
     if (never) return Completer<LeaderboardPage>().future;
     if (offline) throw const NetworkException();
+    if (tooMany) {
+      throw const NetworkException(retryAfter: Duration.zero);
+    }
     return pageOf(query);
   }
 }

@@ -2,7 +2,7 @@ import 'package:hexa_application/hexa_application.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../components/grouped_number.dart';
-import '../../hexa_fit/fit_clock.dart';
+import '../../components/time_text.dart';
 
 /// The result of [entry] as a ranking of [kind] writes it (component
 /// LeaderboardRow, RN-COM-101 to 104).
@@ -23,7 +23,7 @@ String leaderboardResultText(
     case LeaderboardKind.levelByStars:
       return texts.leaderboardByStars(
         entry.stars ?? 0,
-        fitResultTimeText(entry.time ?? Duration.zero),
+        resultTimeText(entry.time ?? Duration.zero),
         entry.moves ?? 0,
       );
     case LeaderboardKind.levelByMoves:

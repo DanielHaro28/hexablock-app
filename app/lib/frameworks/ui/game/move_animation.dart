@@ -45,11 +45,13 @@ final class MoveOverlay<C extends Coord, TCell extends Object> {
   buildPainter;
 }
 
-/// Builds a [MoveOverlay] for the move that turned [previousBoard] into
-/// [state] with [events], or `null` when nothing animates continuously.
+/// Builds a [MoveOverlay] for the move that turned [previousBoard] (and
+/// [previousState]) into [state] with [events], or `null` when nothing animates
+/// continuously.
 typedef MoveOverlayBuilder<C extends Coord, TCell extends Object, TState> =
     MoveOverlay<C, TCell>? Function(
       Board<C, TCell> previousBoard,
+      TState? previousState,
       TState state,
       List<GameEvent<C>> events,
     );
@@ -75,7 +77,7 @@ typedef AnimatedBoardBuilder<C extends Coord, TCell extends Object> =
       double progress,
     });
 
-/// Plays either a continuous [MoveTimeline] (from [timelineOf]) or discrete
+/// Plays either a continuous [MoveTimeline] (from [overlayOf]) or discrete
 /// [frames] of each new move, and then draws the final [board] of the game
 /// (D-190, ARQ-02 §6).
 ///
@@ -134,6 +136,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
 
   List<BoardFrame<C, TCell>> _frames = const [];
   MoveOverlay<C, TCell>? _overlay;
+  List<TimelineCue<C>> _cues = const [];
 
   /// How long the active animation lasts.
   Duration _length = Duration.zero;
@@ -161,7 +164,12 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   @override
   void didUpdateWidget(MoveAnimation<C, TCell> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (identical(oldWidget.events, widget.events)) return;
+    if (identical(oldWidget.events, widget.events)) {
+      if (oldWidget.board != widget.board) {
+        _playFrames(const [], const [], flushPending: false);
+      }
+      return;
+    }
     final overlay = widget.overlayOf?.call(
       oldWidget.board,
       widget.board,
@@ -170,7 +178,11 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     if (overlay != null && overlay.timeline.duration > Duration.zero) {
       _playOverlay(overlay, widget.events);
     } else if (widget.frames.isNotEmpty || oldWidget.board != widget.board) {
-      _playFrames(widget.frames, widget.events);
+      _playFrames(
+        widget.frames,
+        widget.events,
+        flushPending: widget.events.isNotEmpty,
+      );
     } else {
       // Nothing new to draw, such as a rejected move.
       _report(widget.events);
@@ -183,12 +195,21 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     super.dispose();
   }
 
-  void _playOverlay(MoveOverlay<C, TCell> overlay, List<GameEvent<C>> events) {
+  void _flushPending() {
+    if (_pending.isEmpty) return;
+    final rest = List.of(_pending);
     _pending.clear();
+    _report(rest);
+  }
+
+  void _playOverlay(MoveOverlay<C, TCell> overlay, List<GameEvent<C>> events) {
+    _flushPending();
     _reported = 0;
     _frames = const [];
     _shown = null;
     _overlay = overlay;
+    _cues = List.of(overlay.timeline.cues)
+      ..sort((a, b) => a.at.compareTo(b.at));
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final rawDuration = overlay.timeline.duration;
     _length = reduced && rawDuration > AppMotion.reducedFade
@@ -203,11 +224,17 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
 
   void _playFrames(
     List<BoardFrame<C, TCell>> frames,
-    List<GameEvent<C>> events,
-  ) {
-    _pending.clear();
+    List<GameEvent<C>> events, {
+    bool flushPending = true,
+  }) {
+    if (flushPending) {
+      _flushPending();
+    } else {
+      _pending.clear();
+    }
     _reported = 0;
     _overlay = null;
+    _cues = const [];
     _length = frames.fold(Duration.zero, (sum, frame) => sum + frame.duration);
     _frames = frames;
     if (_length == Duration.zero) {
@@ -253,17 +280,16 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     setState(() {
       _shown = null;
       _overlay = null;
+      _cues = const [];
     });
-    final rest = List.of(_pending);
-    _pending.clear();
-    _report(rest);
+    _flushPending();
   }
 
   void _reportCuesUpTo(double progress) {
-    final cues = _overlay?.timeline.cues ?? const [];
     final ready = <GameEvent<C>>[];
-    while (_reported < cues.length && cues[_reported].at <= progress + 1e-6) {
-      final event = cues[_reported].event;
+    while (_reported < _cues.length &&
+        _cues[_reported].at <= progress + 1e-6) {
+      final event = _cues[_reported].event;
       _reported++;
       if (_pending.remove(event)) ready.add(event);
     }

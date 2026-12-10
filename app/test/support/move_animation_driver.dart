@@ -120,7 +120,7 @@ final class MoveAnimationDriver {
   void thenProgressIsCloseTo(double expected, {double tolerance = 0.05}) =>
       expect(_progress, closeTo(expected, tolerance));
 
-  /// The previous board passed to `timelineOf` had [cellValue] at `(0, 0)`.
+  /// The previous board passed to `overlayOf` had [cellValue] at `(0, 0)`.
   void thenPreviousBoardHad(int? cellValue) =>
       expect(_capturedPreviousBoard?.cell(const HexCoord(0, 0)), cellValue);
 

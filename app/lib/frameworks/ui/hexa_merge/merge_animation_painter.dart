@@ -35,6 +35,8 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
   /// Theme colors for flash highlights.
   final HexaColors colors;
 
+  static const double _saveLayerPadding = 4;
+
   @override
   void paint(Canvas canvas, Size size) {
     _paintSliding(canvas);
@@ -55,6 +57,7 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
   }
 
   void _paintPopping(Canvas canvas) {
+    final flashPaint = Paint();
     for (final popping in timeline.poppingTilesAt(progress)) {
       final center = geometry.centerOf(popping.cell);
       final outline = geometry.outlineOf(popping.cell, gap: CellsPainter.gap);
@@ -65,27 +68,23 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
         ..translate(-center.dx, -center.dy);
       cellPainter.paintCell(canvas, outline, popping.tile);
       if (popping.flashOpacity > 0) {
-        canvas.drawPath(
-          outline,
-          Paint()
-            ..color = colors.surface.withValues(alpha: popping.flashOpacity),
-        );
+        flashPaint.color = colors.surface.withValues(alpha: popping.flashOpacity);
+        canvas.drawPath(outline, flashPaint);
       }
       canvas.restore();
     }
   }
 
   void _paintSpawning(Canvas canvas) {
+    final layerPaint = Paint();
     for (final spawning in timeline.spawningTilesAt(progress)) {
       if (spawning.scale <= 0 || spawning.opacity <= 0) continue;
       final center = geometry.centerOf(spawning.cell);
       final outline = geometry.outlineOf(spawning.cell, gap: CellsPainter.gap);
-      final bounds = outline.getBounds().inflate(4);
+      final bounds = outline.getBounds().inflate(_saveLayerPadding);
+      layerPaint.color = colors.surface.withValues(alpha: spawning.opacity);
       canvas
-        ..saveLayer(
-          bounds,
-          Paint()..color = Color.fromRGBO(255, 255, 255, spawning.opacity),
-        )
+        ..saveLayer(bounds, layerPaint)
         ..translate(center.dx, center.dy)
         ..scale(spawning.scale)
         ..translate(-center.dx, -center.dy);

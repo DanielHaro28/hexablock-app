@@ -78,8 +78,9 @@ final class LinesMoveTimeline<C extends Coord>
   static LinesMoveTimeline<C>? of<C extends Coord>(
     Board<C, PieceColor> previousBoard,
     LinesState<C> state,
-    List<GameEvent<C>> events,
-  ) {
+    List<GameEvent<C>> events, {
+    LinesState<C>? previousState,
+  }) {
     final placed = events.whereType<PiecePlaced<C>>().firstOrNull;
     final cleared = events.whereType<LinesCleared<C>>().firstOrNull;
     if (placed == null && cleared == null) return null;
@@ -102,6 +103,12 @@ final class LinesMoveTimeline<C extends Coord>
           placedColor = color;
           break;
         }
+      }
+      if (placedColor == null &&
+          previousState != null &&
+          placed.trayIndex >= 0 &&
+          placed.trayIndex < previousState.tray.length) {
+        placedColor = previousState.tray[placed.trayIndex]?.color;
       }
     }
 

@@ -77,7 +77,41 @@ void main() {
       expect(timeline.hasVictoryWave, isTrue);
       final midWave = (timeline.placeEnd + 1) / 2;
       expect(timeline.victoryWaveProgressAt(midWave), closeTo(0.5, 1e-6));
+      expect(timeline.victoryWaveProgressAt(1), isNull);
       expect(timeline.hiddenCellsAt(midWave), isEmpty);
+    });
+
+    test('should_animate_snap_and_wave_when_piece_is_moved', () {
+      // Arrange
+      final before = FitStateMother.afterStep4();
+      final after = before.copyWith(
+        board: before.board.withCells({
+          for (final cell in before.board.cells)
+            if (before.board.cell(cell) == null) cell: FitStateMother.pieceB,
+        }),
+      );
+      final movedCells = {
+        for (final cell in before.board.cells)
+          if (before.board.cell(cell) == null) cell,
+      };
+      final moved = FitPieceMoved<HexCoord>(
+        FitStateMother.pieceB,
+        const {},
+        movedCells,
+      );
+      const won = PhaseChanged<HexCoord>(
+        PlayingPhase(),
+        VictoryPhase(canContinue: false),
+      );
+
+      // Act
+      final timeline = FitMoveTimeline.of(before.board, after, [moved, won]);
+
+      // Assert
+      expect(timeline, isNotNull);
+      expect(timeline!.hasVictoryWave, isTrue);
+      expect(timeline.snappingCellsAt(0.1), isNotEmpty);
+      expect(timeline.victoryWaveProgressAt(1), isNull);
     });
   });
 }

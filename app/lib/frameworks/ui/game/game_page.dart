@@ -343,18 +343,11 @@ final class GamePage<
             :final failure,
             :final newRecord,
           ) =>
-            MoveAnimation<C, TCell>(
+            _TrackedMoveAnimation<C, TCell, TState>(
+              state: state,
               events: events,
               frames: framesOf?.call(state, events) ?? const [],
-              overlayOf: switch (overlayOf) {
-                null => null,
-                final buildOverlay => (
-                  previousBoard,
-                  _,
-                  incoming,
-                ) => buildOverlay(previousBoard, state, incoming),
-              },
-              board: state.board,
+              overlayOf: overlayOf,
               onShown: (events) => _play(context, events),
               builder:
                   (
@@ -405,45 +398,48 @@ final class GamePage<
                             Expanded(
                               child: Semantics(
                                 label: texts.boardLabel,
-                                child: _Panel(
-                                  bordered: true,
-                                  child: BoardView<C, TCell>(
-                                    key: GamePageKeys.board,
-                                    board: board,
-                                    layout: layout,
-                                    painter: cellPainter,
-                                    verticalScale: verticalScale,
-                                    hiddenCells:
-                                        overlay?.timeline.hiddenCellsAt(
-                                          progress,
-                                        ) ??
-                                        const {},
-                                    overlayPainter: switch (overlay) {
-                                      null => null,
-                                      final active =>
-                                        (geometry) => active.buildPainter(
-                                          geometry,
-                                          progress,
-                                        ),
-                                    },
-                                    onCellTap: playing || !phase.acceptsMoves
-                                        ? null
-                                        : onCellTap,
-                                    preview: switch ((preview, previewOf)) {
-                                      (final preview?, final previewOf?) =>
-                                        previewOf(state, preview),
-                                      _ => null,
-                                    },
-                                    decorate: switch (boardDecoratorOf) {
-                                      null => null,
-                                      final decorate =>
-                                        (geometry, board) => decorate(
-                                          context,
-                                          state,
-                                          geometry,
-                                          board,
-                                        ),
-                                    },
+                                child: IgnorePointer(
+                                  ignoring: playing,
+                                  child: _Panel(
+                                    bordered: true,
+                                    child: BoardView<C, TCell>(
+                                      key: GamePageKeys.board,
+                                      board: board,
+                                      layout: layout,
+                                      painter: cellPainter,
+                                      verticalScale: verticalScale,
+                                      hiddenCells:
+                                          overlay?.timeline.hiddenCellsAt(
+                                            progress,
+                                          ) ??
+                                          const {},
+                                      overlayPainter: switch (overlay) {
+                                        null => null,
+                                        final active =>
+                                          (geometry) => active.buildPainter(
+                                            geometry,
+                                            progress,
+                                          ),
+                                      },
+                                      onCellTap: playing || !phase.acceptsMoves
+                                          ? null
+                                          : onCellTap,
+                                      preview: switch ((preview, previewOf)) {
+                                        (final preview?, final previewOf?) =>
+                                          previewOf(state, preview),
+                                        _ => null,
+                                      },
+                                      decorate: switch (boardDecoratorOf) {
+                                        null => null,
+                                        final decorate =>
+                                          (geometry, board) => decorate(
+                                            context,
+                                            state,
+                                            geometry,
+                                            board,
+                                          ),
+                                      },
+                                    ),
                                   ),
                                 ),
                               ),
@@ -453,7 +449,10 @@ final class GamePage<
                               const SizedBox(height: HexaSpacing.s16),
                               Semantics(
                                 label: texts.trayLabel,
-                                child: _Panel(child: trayOf(context, state)),
+                                child: IgnorePointer(
+                                  ignoring: playing,
+                                  child: _Panel(child: trayOf(context, state)),
+                                ),
                               ),
                             ],
                             // The victory sheet offers the choice first; undo
@@ -470,7 +469,7 @@ final class GamePage<
                                 child: HexaRoundIconButton(
                                   icon: HexaIconName.undo,
                                   label: texts.undoAction,
-                                  onPressed: canUndo
+                                  onPressed: !playing && canUndo
                                       ? context
                                             .read<
                                               GameCubit<C, TCell, TMove, TState>
@@ -483,7 +482,10 @@ final class GamePage<
                             ],
                             if (actionsOf case final actionsOf?) ...[
                               const SizedBox(height: HexaSpacing.s16),
-                              actionsOf(context, state),
+                              IgnorePointer(
+                                ignoring: playing,
+                                child: actionsOf(context, state),
+                              ),
                             ],
                           ],
                         ),
@@ -808,6 +810,18 @@ final class _AnimatedSheetEntranceState extends State<_AnimatedSheetEntrance>
     vsync: this,
     duration: AppMotion.sheetEnter,
   );
+  late final CurvedAnimation _fade = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOut,
+  );
+  late final CurvedAnimation _slideCurve = CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  );
+  late final Animation<Offset> _slide = Tween<Offset>(
+    begin: const Offset(0, AppSizes.sheetSlideOffset),
+    end: Offset.zero,
+  ).animate(_slideCurve);
   bool _started = false;
 
   @override
@@ -823,6 +837,8 @@ final class _AnimatedSheetEntranceState extends State<_AnimatedSheetEntrance>
 
   @override
   void dispose() {
+    _fade.dispose();
+    _slideCurve.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -830,17 +846,70 @@ final class _AnimatedSheetEntranceState extends State<_AnimatedSheetEntrance>
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
     if (reduced) {
-      return FadeTransition(opacity: fade, child: widget.child);
+      return FadeTransition(opacity: _fade, child: widget.child);
     }
-    final slide = Tween<Offset>(
-      begin: const Offset(0, AppSizes.sheetSlideOffset),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
     return FadeTransition(
-      opacity: fade,
-      child: SlideTransition(position: slide, child: widget.child),
+      opacity: _fade,
+      child: SlideTransition(position: _slide, child: widget.child),
+    );
+  }
+}
+
+final class _TrackedMoveAnimation<
+  C extends Coord,
+  TCell extends Object,
+  TState extends GameState<C, TCell>
+>
+    extends StatefulWidget {
+  const _TrackedMoveAnimation({
+    required this.state,
+    required this.events,
+    required this.frames,
+    required this.overlayOf,
+    required this.onShown,
+    required this.builder,
+  });
+
+  final TState state;
+  final List<GameEvent<C>> events;
+  final List<BoardFrame<C, TCell>> frames;
+  final MoveOverlayBuilder<C, TCell, TState>? overlayOf;
+  final ValueChanged<List<GameEvent<C>>> onShown;
+  final AnimatedBoardBuilder<C, TCell> builder;
+
+  @override
+  State<_TrackedMoveAnimation<C, TCell, TState>> createState() =>
+      _TrackedMoveAnimationState<C, TCell, TState>();
+}
+
+final class _TrackedMoveAnimationState<
+  C extends Coord,
+  TCell extends Object,
+  TState extends GameState<C, TCell>
+>
+    extends State<_TrackedMoveAnimation<C, TCell, TState>> {
+  TState? _previousState;
+
+  @override
+  void didUpdateWidget(_TrackedMoveAnimation<C, TCell, TState> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _previousState = oldWidget.state;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MoveAnimation<C, TCell>(
+      events: widget.events,
+      frames: widget.frames,
+      overlayOf: switch (widget.overlayOf) {
+        null => null,
+        final buildOverlay => (previousBoard, _, incoming) =>
+          buildOverlay(previousBoard, _previousState, widget.state, incoming),
+      },
+      board: widget.state.board,
+      onShown: widget.onShown,
+      builder: widget.builder,
     );
   }
 }

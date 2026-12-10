@@ -84,8 +84,7 @@ final class _MergeGameScreenState<C extends Coord>
     await cubit.submit(Slide(direction));
     if (!mounted) return;
     final current = cubit.state;
-    if (current is GameReady<C, Slide, MergeState<C>> &&
-        current.rejection != null) {
+    if (current case GameReady(rejection: _?)) {
       _triggerNudge(swipeDelta);
     }
   }
@@ -118,7 +117,7 @@ final class _MergeGameScreenState<C extends Coord>
       sounds: widget.sounds,
       cellPainter: cellPainter,
       showsRecord: true,
-      overlayOf: (previousBoard, state, events) {
+      overlayOf: (previousBoard, _, state, events) {
         final timeline = MergeMoveTimeline.of(previousBoard, state, events);
         if (timeline == null) return null;
         return MoveOverlay<C, Tile>(

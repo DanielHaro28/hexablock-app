@@ -43,18 +43,30 @@ final class FitMoveTimeline<C extends Coord>
   });
 
   /// Builds a [FitMoveTimeline] from [previousBoard], [state] and [events],
-  /// or returns `null` when no piece was placed.
+  /// or returns `null` when no piece was placed or moved.
   static FitMoveTimeline<C>? of<C extends Coord>(
     Board<C, PieceId> previousBoard,
     FitState<C> state,
     List<GameEvent<C>> events,
   ) {
     final placed = events.whereType<FitPiecePlaced<C>>().firstOrNull;
-    if (placed == null) return null;
+    final moved = events.whereType<FitPieceMoved<C>>().firstOrNull;
+    final GameEvent<C>? primaryEvent = placed ?? moved;
+    final PieceId? piece = placed?.piece ?? moved?.piece;
+    final Set<C>? cells = placed?.cells ?? moved?.to;
+    if (primaryEvent == null || piece == null || cells == null) return null;
 
     final won = events
         .whereType<PhaseChanged<C>>()
-        .where((event) => event.to is VictoryPhase)
+        .where(
+          (event) => switch (event.to) {
+            VictoryPhase() => true,
+            PlayingPhase() ||
+            PausedPhase() ||
+            ResolvingPhase() ||
+            GameOverPhase() => false,
+          },
+        )
         .firstOrNull;
     final hasWave = won != null;
     final placeDuration = AppMotion.place;
@@ -63,13 +75,13 @@ final class FitMoveTimeline<C extends Coord>
     final placeEnd = placeDuration.inMicroseconds / total.inMicroseconds;
 
     final cues = <TimelineCue<C>>[
-      TimelineCue(at: 0, event: placed),
+      TimelineCue(at: 0, event: primaryEvent),
       if (won != null) TimelineCue(at: placeEnd, event: won),
     ];
 
     return FitMoveTimeline._(
-      placed.piece,
-      placed.cells,
+      piece,
+      cells,
       currentBoard: state.board,
       duration: total,
       placeEnd: placeEnd,
@@ -125,7 +137,9 @@ final class FitMoveTimeline<C extends Coord>
   /// Normalized progress (`0.0` to `1.0`) of the completion shimmer wave
   /// during Phase 2, or `null` when not active.
   double? victoryWaveProgressAt(double t) {
-    if (!hasVictoryWave || placeEnd >= 1 || t < placeEnd) return null;
+    if (!hasVictoryWave || placeEnd >= 1 || t < placeEnd || t >= 1) {
+      return null;
+    }
     return ((t - placeEnd) / (1 - placeEnd)).clamp(0.0, 1.0);
   }
 }

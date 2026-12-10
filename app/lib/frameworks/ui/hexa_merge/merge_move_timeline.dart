@@ -221,7 +221,7 @@ final class MergeMoveTimeline<C extends Coord>
 
   /// Newly spawned tiles appearing at progress [t] (empty outside Phase 3).
   List<SpawningTile<C>> spawningTilesAt(double t) {
-    if (mergeEnd >= 1 || t < mergeEnd) return const [];
+    if (mergeEnd >= 1 || t < mergeEnd || t >= 1) return const [];
     final local = ((t - mergeEnd) / (1 - mergeEnd)).clamp(0.0, 1.0);
     final scale = Curves.easeOutBack.transform(local).clamp(0.0, 1.12);
     final opacity = Curves.easeOut.transform(local).clamp(0.0, 1.0);

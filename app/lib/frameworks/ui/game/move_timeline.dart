@@ -23,7 +23,8 @@ abstract interface class MoveTimeline<C extends Coord, TCell extends Object> {
   /// Total duration of the animation (`Duration.zero` means nothing to play).
   Duration get duration;
 
-  /// Milestones announcing events as progress advances (D-166).
+  /// Milestones announcing events as progress advances (D-166), ordered by
+  /// ascending [TimelineCue.at].
   List<TimelineCue<C>> get cues;
 
   /// The base board drawn beneath the animated overlay at progress [t].
@@ -32,12 +33,3 @@ abstract interface class MoveTimeline<C extends Coord, TCell extends Object> {
   /// Cells hidden on the base board at progress [t] while drawn by the overlay.
   Set<C> hiddenCellsAt(double t);
 }
-
-/// Builds a continuous [MoveTimeline] for the move that turned [previousBoard]
-/// into [state] with [events], or `null` when the move draws immediately.
-typedef TimelineBuilder<C extends Coord, TCell extends Object, TState> =
-    MoveTimeline<C, TCell>? Function(
-      Board<C, TCell> previousBoard,
-      TState state,
-      List<GameEvent<C>> events,
-    );

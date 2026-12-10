@@ -37,6 +37,12 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
   /// Theme colors for shimmer highlights.
   final HexaColors themeColors;
 
+  static const double _waveStart = -0.25;
+  static const double _waveSpan = 1.5;
+  static const double _bandWidth = 0.35;
+  static const double _maxShimmerAlpha = 0.55;
+  static final Expando<Map<Coord, double>> _normCache = Expando();
+
   @override
   void paint(Canvas canvas, Size size) {
     _paintSnap(canvas);
@@ -63,6 +69,25 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
     final cells = timeline.currentBoard.cells;
     if (cells.isEmpty) return;
 
+    final normalized = _normCache[geometry] ??= _computeNormalized(cells);
+    // Sweep front moves from _waveStart so every cell enters and exits cleanly.
+    final waveFront = _waveStart + waveT * _waveSpan;
+    final shimmerPaint = Paint();
+
+    for (final cell in cells) {
+      final norm = normalized[cell];
+      if (norm == null) continue;
+      final dist = (norm - waveFront).abs();
+      if (dist >= _bandWidth) continue;
+      final intensity = math.cos((dist / _bandWidth) * (math.pi / 2));
+      final alpha = (intensity * _maxShimmerAlpha).clamp(0.0, _maxShimmerAlpha);
+      final outline = geometry.outlineOf(cell, gap: CellsPainter.gap);
+      shimmerPaint.color = themeColors.surface.withValues(alpha: alpha);
+      canvas.drawPath(outline, shimmerPaint);
+    }
+  }
+
+  Map<Coord, double> _computeNormalized(Iterable<C> cells) {
     // Project each cell center onto the top-left -> bottom-right diagonal so
     // the shimmer wave sweeps smoothly across any N-gon figure shape (RNF-04).
     final projections = <C, double>{};
@@ -76,22 +101,10 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
       maxProj = math.max(maxProj, proj);
     }
     final span = math.max(maxProj - minProj, 1.0);
-    // Sweep front moves from -0.25 to 1.25 so every cell enters and exits cleanly.
-    final waveFront = -0.25 + waveT * 1.5;
-    const bandWidth = 0.35;
-
-    for (final MapEntry(key: cell, value: proj) in projections.entries) {
-      final norm = (proj - minProj) / span;
-      final dist = (norm - waveFront).abs();
-      if (dist >= bandWidth) continue;
-      final intensity = math.cos((dist / bandWidth) * (math.pi / 2));
-      final alpha = (intensity * 0.55).clamp(0.0, 0.55);
-      final outline = geometry.outlineOf(cell, gap: CellsPainter.gap);
-      canvas.drawPath(
-        outline,
-        Paint()..color = themeColors.surface.withValues(alpha: alpha),
-      );
-    }
+    return {
+      for (final MapEntry(:key, :value) in projections.entries)
+        key: (value - minProj) / span,
+    };
   }
 
   @override

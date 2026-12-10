@@ -35,6 +35,8 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
   /// Theme colors for fallback accent, glow and streak highlight.
   final HexaColors colors;
 
+  static const double _saveLayerPadding = 4;
+
   @override
   void paint(Canvas canvas, Size size) {
     _paintPlacing(canvas);
@@ -42,6 +44,7 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
   }
 
   void _paintPlacing(Canvas canvas) {
+    final fallbackPaint = Paint()..color = colors.gameLines;
     for (final placing in timeline.placingCellsAt(progress)) {
       final center = geometry.centerOf(placing.cell);
       final outline = geometry.outlineOf(placing.cell, gap: CellsPainter.gap);
@@ -53,7 +56,7 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
       if (placing.color case final pieceColor?) {
         cellPainter.paintCell(canvas, outline, pieceColor);
       } else {
-        canvas.drawPath(outline, Paint()..color = colors.gameLines);
+        canvas.drawPath(outline, fallbackPaint);
       }
       canvas.restore();
     }
@@ -63,29 +66,28 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
     final glowColor = timeline.hasStreakHighlight
         ? colors.star
         : colors.surface;
+    final layerPaint = Paint();
+    final fallbackPaint = Paint()..color = colors.gameLines;
+    final glowPaint = Paint();
     for (final clearing in timeline.clearingCellsAt(progress)) {
       if (clearing.scale <= 0 || clearing.opacity <= 0) continue;
       final center = geometry.centerOf(clearing.cell);
       final outline = geometry.outlineOf(clearing.cell, gap: CellsPainter.gap);
-      final bounds = outline.getBounds().inflate(4);
+      final bounds = outline.getBounds().inflate(_saveLayerPadding);
+      layerPaint.color = colors.surface.withValues(alpha: clearing.opacity);
       canvas
-        ..saveLayer(
-          bounds,
-          Paint()..color = Color.fromRGBO(255, 255, 255, clearing.opacity),
-        )
+        ..saveLayer(bounds, layerPaint)
         ..translate(center.dx, center.dy)
         ..scale(clearing.scale)
         ..translate(-center.dx, -center.dy);
       if (clearing.color case final pieceColor?) {
         cellPainter.paintCell(canvas, outline, pieceColor);
       } else {
-        canvas.drawPath(outline, Paint()..color = colors.gameLines);
+        canvas.drawPath(outline, fallbackPaint);
       }
       if (clearing.glowOpacity > 0) {
-        canvas.drawPath(
-          outline,
-          Paint()..color = glowColor.withValues(alpha: clearing.glowOpacity),
-        );
+        glowPaint.color = glowColor.withValues(alpha: clearing.glowOpacity);
+        canvas.drawPath(outline, glowPaint);
       }
       canvas.restore();
     }

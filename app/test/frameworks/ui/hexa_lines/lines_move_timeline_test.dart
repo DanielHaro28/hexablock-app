@@ -76,5 +76,39 @@ void main() {
       expect(clearing.first.scale, lessThan(clearing.last.scale));
       expect(clearing.first.opacity, lessThan(clearing.last.opacity));
     });
+
+    test(
+      'should_recover_placed_piece_color_from_previousState_when_fully_cleared',
+      () {
+        // Arrange
+        final before = LinesStateMother.exampleHl1(streak: 1);
+        final after = LinesStateMother.state(streak: 2);
+        const placedCell = HexCoord(3, -4);
+        final line = const [
+          HexCoord(0, -4),
+          HexCoord(1, -4),
+          HexCoord(2, -4),
+          placedCell,
+        ];
+        final placed = PiecePlaced<HexCoord>(0, {placedCell});
+        final cleared = LinesCleared<HexCoord>([line], line.toSet(), streak: 2);
+        final expectedColor = before.tray[0]!.color;
+
+        // Act
+        final timeline = LinesMoveTimeline.of(
+          before.board,
+          after,
+          [placed, cleared],
+          previousState: before,
+        )!;
+
+        // Assert
+        expect(timeline.placingCellsAt(0.2).first.color, expectedColor);
+        expect(
+          timeline.clearingCellsAt(0.8).last.color,
+          expectedColor,
+        );
+      },
+    );
   });
 }

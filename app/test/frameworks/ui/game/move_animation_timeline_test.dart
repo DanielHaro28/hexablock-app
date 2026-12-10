@@ -91,5 +91,66 @@ void main() {
           ..thenTheEventsShownAre([_slide]);
       },
     );
+
+    testWidgets(
+      'should_flush_pending_events_when_interrupted_by_a_new_move',
+      (tester) async {
+        // Arrange
+        final driver = MoveAnimationDriver(tester);
+        await driver.whenAContinuousMoveArrives(const [], cellValue: 1);
+        await driver.whenAContinuousMoveArrives(
+          [_slide, _merge],
+          cellValue: 2,
+          cues: [
+            const TimelineCue(at: 0, event: _slide),
+            const TimelineCue(at: 0.8, event: _merge),
+          ],
+          duration: const Duration(milliseconds: 200),
+        );
+        await driver.whenTimePasses(const Duration(milliseconds: 50));
+        driver.thenTheEventsShownAre([_slide]);
+
+        // Act: interrupt before _merge cue fires.
+        await driver.whenAContinuousMoveArrives(
+          [_spawn],
+          cellValue: 3,
+          cues: [const TimelineCue(at: 0, event: _spawn)],
+          duration: const Duration(milliseconds: 200),
+        );
+
+        // Assert: _merge from the interrupted move was flushed before _spawn.
+        driver.thenTheEventsShownAre([_slide, _merge, _spawn]);
+      },
+    );
+
+    testWidgets(
+      'should_cancel_active_animation_when_board_changes_with_empty_events',
+      (tester) async {
+        // Arrange
+        final driver = MoveAnimationDriver(tester);
+        await driver.whenAContinuousMoveArrives(const [], cellValue: 1);
+        await driver.whenAContinuousMoveArrives(
+          [_slide],
+          cellValue: 2,
+          duration: const Duration(milliseconds: 200),
+        );
+        driver.thenPlayingIs(true);
+
+        // Act: emit const [] with same board (e.g. preview), then const []
+        // with a changed board (e.g. undo/restart).
+        await driver.whenAContinuousMoveArrives(
+          const [],
+          cellValue: 2,
+          duration: Duration.zero,
+        );
+        driver.thenPlayingIs(true);
+        await driver.whenAContinuousMoveArrives(const [], cellValue: 9);
+
+        // Assert
+        driver
+          ..thenPlayingIs(false)
+          ..thenDrawnBoardHas(9);
+      },
+    );
   });
 }

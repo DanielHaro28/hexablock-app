@@ -93,12 +93,12 @@ final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
         }
         final opacity = Curves.easeOut.transform(local).clamp(0.0, 1.0);
         if (reduced) {
-          return Opacity(opacity: opacity, child: builtChild);
+          return Opacity(opacity: opacity, child: content);
         }
         final scale = Curves.easeOutBack.transform(local).clamp(0.0, 1.1);
         return Opacity(
           opacity: opacity,
-          child: Transform.scale(scale: scale, child: builtChild),
+          child: Transform.scale(scale: scale, child: content),
         );
       },
       child: child,

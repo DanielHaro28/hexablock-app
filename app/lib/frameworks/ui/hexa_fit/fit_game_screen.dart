@@ -107,7 +107,7 @@ final class _FitGameScreenState<C extends Coord>
             // «Deshacer» and «Rehacer» are in the bottom bar with «Rotar».
             showsUndoButton: false,
             cellPainter: cellPainter,
-            overlayOf: (previousBoard, state, events) {
+            overlayOf: (previousBoard, _, state, events) {
               final timeline = FitMoveTimeline.of(previousBoard, state, events);
               if (timeline == null) return null;
               return MoveOverlay<C, PieceId>(

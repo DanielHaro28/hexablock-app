@@ -34,7 +34,7 @@ final class BoardGeometry<C extends Coord> {
   }) {
     final all = Set<C>.unmodifiable(cells);
     if (all.isEmpty) throw ArgumentError.value(cells, 'cells', 'is empty');
-    if (verticalScale <= 0) {
+    if (!verticalScale.isFinite || verticalScale <= 0) {
       throw ArgumentError.value(verticalScale, 'verticalScale', 'must be > 0');
     }
     final extent = _extentOf(layout, all);
@@ -70,7 +70,7 @@ final class BoardGeometry<C extends Coord> {
   }) {
     final all = Set<C>.unmodifiable(cells);
     if (all.isEmpty) throw ArgumentError.value(cells, 'cells', 'is empty');
-    if (verticalScale <= 0) {
+    if (!verticalScale.isFinite || verticalScale <= 0) {
       throw ArgumentError.value(verticalScale, 'verticalScale', 'must be > 0');
     }
     final extent = _extentOf(layout, all);
@@ -86,6 +86,7 @@ final class BoardGeometry<C extends Coord> {
   final TopologyLayout<C> _layout;
   final Set<C> _cells;
   final Offset _origin;
+  List<C>? _sortedCells;
 
   /// Screen pixels per layout unit: the distance from a cell's center to
   /// its corners.
@@ -125,6 +126,16 @@ final class BoardGeometry<C extends Coord> {
   /// Returns [cells] ordered back-to-front by ascending `centerOf(cell).dy`
   /// (breaking ties by `dx` for deterministic painting).
   List<C> sortedByDepth(Iterable<C> cells) {
+    if (identical(cells, _cells) ||
+        (cells is Set<C> &&
+            cells.length == _cells.length &&
+            cells.containsAll(_cells))) {
+      return _sortedCells ??= _sortByDepth(_cells);
+    }
+    return _sortByDepth(cells);
+  }
+
+  List<C> _sortByDepth(Iterable<C> cells) {
     final ordered = List<C>.of(cells);
     ordered.sort((a, b) {
       final ca = centerOf(a);
@@ -132,8 +143,28 @@ final class BoardGeometry<C extends Coord> {
       final byY = ca.dy.compareTo(cb.dy);
       return byY != 0 ? byY : ca.dx.compareTo(cb.dx);
     });
-    return ordered;
+    return List<C>.unmodifiable(ordered);
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BoardGeometry<C> &&
+          other._layout == _layout &&
+          other.scale == scale &&
+          other.verticalScale == verticalScale &&
+          other._origin == _origin &&
+          other._cells.length == _cells.length &&
+          other._cells.containsAll(_cells);
+
+  @override
+  int get hashCode => Object.hash(
+    _layout,
+    scale,
+    verticalScale,
+    _origin,
+    Object.hashAllUnordered(_cells),
+  );
 
   /// The cell under [point] of the screen, or `null` if it is not one of
   /// the cells.

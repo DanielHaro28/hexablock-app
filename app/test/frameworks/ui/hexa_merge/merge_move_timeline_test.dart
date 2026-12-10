@@ -151,6 +151,7 @@ void main() {
       expect(spawning.first.tile, Tile(2));
       expect(spawning.first.scale, greaterThan(0));
       expect(spawning.first.opacity, inExclusiveRange(0.0, 1.0));
+      expect(timeline.spawningTilesAt(1), isEmpty);
     });
   });
 }

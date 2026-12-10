@@ -70,8 +70,13 @@ final class _LinesGameScreenState<C extends Coord>
       sounds: widget.sounds,
       cellPainter: cellPainter,
       showsRecord: true,
-      overlayOf: (previousBoard, state, events) {
-        final timeline = LinesMoveTimeline.of(previousBoard, state, events);
+      overlayOf: (previousBoard, previousState, state, events) {
+        final timeline = LinesMoveTimeline.of(
+          previousBoard,
+          state,
+          events,
+          previousState: previousState,
+        );
         if (timeline == null) return null;
         return MoveOverlay<C, PieceColor>(
           timeline: timeline,

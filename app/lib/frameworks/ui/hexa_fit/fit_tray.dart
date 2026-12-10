@@ -82,7 +82,7 @@ final class FitTray<C extends Coord> extends StatelessWidget {
               if (index > 0) const SizedBox(width: HexaSpacing.s8),
               Semantics(
                 label:
-                    (_isLocked(pieces[index])
+                    (!pieces[index].canRotate
                     ? texts.fitPieceNoRotateLabel
                     : texts.fitPieceLabel)(
                       index + 1,
@@ -113,7 +113,7 @@ final class FitTray<C extends Coord> extends StatelessWidget {
                                 onSelect: () => onSelect(PieceId(index)),
                               ),
                             ),
-                            if (_isLocked(pieces[index]))
+                            if (!pieces[index].canRotate)
                               Positioned(
                                 top: HexaSpacing.s4,
                                 right: HexaSpacing.s4,
@@ -153,11 +153,6 @@ final class FitTray<C extends Coord> extends StatelessWidget {
       ),
     );
   }
-
-  /// Whether [piece] has to be placed as it comes (RN-HF-102). An anchored
-  /// one never shows in the tray.
-  static bool _isLocked(FitPiece<Coord> piece) =>
-      piece.modifiers.contains(FitModifier.noRotate);
 }
 
 /// A piece of the tray that can be dragged to the figure (HF-02).

@@ -480,15 +480,15 @@
   "@fitAnchoredPieceLabel": {
     "description": "Spoken name of the anchor on a piece that cannot be moved."
   },
-  "fitNoticeAnchored": "La pieza con ancla ya está puesta y no se mueve",
+  "fitNoticeAnchored": "Las piezas con ancla ya están puestas y no se mueven",
   "@fitNoticeAnchored": {
     "description": "Hexa Fit level with an anchored piece."
   },
-  "fitNoticeSpare": "Hay una pieza de sobra: no la necesitas",
+  "fitNoticeSpare": "Sobran piezas: no las necesitas todas",
   "@fitNoticeSpare": {
     "description": "Hexa Fit level with a piece that does not go in the figure."
   },
-  "fitNoticeNoRotate": "La pieza con candado no gira",
+  "fitNoticeNoRotate": "Las piezas con candado no giran",
   "@fitNoticeNoRotate": {
     "description": "Hexa Fit level with a piece that cannot be turned."
   },

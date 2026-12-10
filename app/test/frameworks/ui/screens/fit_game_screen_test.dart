@@ -810,7 +810,7 @@ void main() {
         ..thenTheCoveredCellsAre(5)
         ..thenTheNoticeSays(
           FitModifier.anchored,
-          'La pieza con ancla ya está puesta y no se mueve',
+          'Las piezas con ancla ya están puestas y no se mueven',
         );
     });
 
@@ -849,7 +849,7 @@ void main() {
       // Assert
       fit.thenTheNoticeSays(
         FitModifier.spare,
-        'Hay una pieza de sobra: no la necesitas',
+        'Sobran piezas: no las necesitas todas',
       );
     });
   });
@@ -872,7 +872,7 @@ void main() {
         ..thenRotateIsDisabled()
         ..thenTheNoticeSays(
           FitModifier.noRotate,
-          'La pieza con candado no gira',
+          'Las piezas con candado no giran',
         );
     });
   });

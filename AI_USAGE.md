@@ -2407,6 +2407,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió la opción B (un solo PR en lugar de PRs apilados) y aprobó el plan. @DanielHaro28 revisó las pruebas escritas por la IA y las aprobó sin cambios (D-59) |
 | Lecciones | (1) El `architecture-reviewer` marcó como bloqueante que separar `timelineOf` y `overlayPainterOf` en `GamePage` obligaba a cada variante a hacer un `switch` por tipo concreto sobre `MoveTimeline` (no `sealed`); se sustituyó por `MoveOverlay` capturando el subtipo en el closure, sin castings. (2) También señaló operadores `!` evitables (`lerpDouble(...)!`, `builtChild!`, `projections[cell]!`), instanciación de `CellPainter` en cada frame y `shouldRepaint` incompleto; todo se corrigió en la misma rama. (3) Al actualizar `main`, `app_en.arb`/`app_es.arb` trajeron claves nuevas que requirieron correr `flutter gen-l10n` antes de las pruebas |
 
+### IA-244 · Corrección de hallazgos de revisión técnica de animaciones continuas (#295) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
+| Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #302) |
+| Resultado | Issue #295 (PR #302): eliminada la fuga de `CurvedAnimation` en `_AnimatedSheetEntranceState`, bloqueada la entrada del jugador durante `playing` (`IgnorePointer` en tablero, bandeja y acciones + `!playing && canUndo` en Deshacer), agregado flush de `_pending` al interrumpirse por un nuevo movimiento y cancelación al cambiar `board` con `events` idénticos (`const []`), ordenamiento defensivo de `cues` por `at`, `_TrackedMoveAnimation` en `GamePage` para recuperar el color de la pieza colocada desde `previousState` en `LinesMoveTimeline` cuando se borra entera en el mismo turno, `==`/`hashCode`, validación `isFinite` y caché de `sortedByDepth` en `BoardGeometry`, reemplazo de `Color.fromRGBO` literales por color de tema y caché de proyecciones en `FitAnimationPainter`, guardas `t >= 1`, soporte de `FitPieceMoved` y pruebas nuevas |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Lecciones | `identical(oldWidget.events, widget.events)` con `const []` canonizado en Dart ocultaba cambios posteriores de `board` (como `undo`/`restart`), y crear `CurvedAnimation` dentro de `build()` acumula listeners en el `AnimationController` |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2587,6 +2598,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Un `then` de la `HexaFitTestApi` exigía que el movimiento fuera aceptado, y la prueba de mover a una celda ocupada, que debe ser rechazada, fallaba por eso y no por la regla (IA-235) | La prueba falló con «is not an instance of AcceptedMove» en una ejecución del dominio | Se agregó `thenThePieceIsOn`, que solo mira el tablero |
 | Los casos de vista previa de colocar y de mover repetían el mismo cálculo, y el arrastre de una pieza colocada no limpiaba la vista previa al terminar, a diferencia del de la bandeja (IA-235) | `architecture-reviewer` antes del PR (sugerencias, sin bloqueantes) | Un ayudante `_previewOn` y un `onDragEnd` que limpia la vista previa |
 | Separar `timelineOf` y `overlayPainterOf` en `GamePage` obligaba a las tres variantes a hacer un `switch` por tipo concreto sobre `MoveTimeline` (no `sealed`); además había operadores `!` evitables (`lerpDouble(...)!`), `CellPainter` instanciado en cada `paint()` y `shouldRepaint` sin comparar `geometry` ni colores (IA-240) | Subagente `architecture-reviewer` antes del PR (1 bloqueante y 3 sugerencias) | `MoveOverlay` empareja `MoveTimeline` con su builder tipado (cero downcasts), interpolación lineal directa sin `dart:ui` ni `!`, inyección de `CellPainter` por constructor y `shouldRepaint` completo |
+| `_AnimatedSheetEntranceState.build()` fugaba instancias de `CurvedAnimation`, la entrada (swipe/drag/Deshacer) no se bloqueaba durante `playing`, `MoveAnimation` descartaba `_pending` al interrumpirse y no cancelaba con `const []` consecutivos, `LinesMoveTimeline` perdía el color al borrarse la pieza entera y los painters usaban `Color.fromRGBO` literales (IA-240) | Revisión técnica y auditoría de arquitectura posteriores al PR (#302) | `CurvedAnimation` en `initState`/`dispose`, `IgnorePointer(ignoring: playing)` + `!playing && canUndo`, flush de `_pending`, guarda `oldWidget.board != widget.board`, respaldo con `previousState`, colores de tema y pruebas nuevas (IA-244) |
 
 ### 4.3 Reflexión del equipo
 

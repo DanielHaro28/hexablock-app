@@ -457,6 +457,81 @@ void main() {
     });
   });
 
+  group('RN-COM-87', () {
+    testWidgets(
+      'should_show_the_expired_session_notice_on_home_when_sync_needs_sign_in',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester)..givenTheSessionExpired();
+
+        // Act
+        await home.whenTheAppOpens();
+
+        // Assert
+        home.thenTheExpiredSessionNoticeSays(
+          'Tu sesión venció. Inicia sesión para sincronizar.',
+        );
+      },
+    );
+
+    testWidgets(
+      'should_open_sign_in_from_home_when_expired_session_notice_is_tapped',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester)..givenTheSessionExpired();
+
+        // Act
+        await home.whenThePlayerTapsTheExpiredSessionNotice();
+
+        // Assert
+        home.thenTheAccountScreenIsShown();
+      },
+    );
+
+    testWidgets(
+      'should_show_notice_during_game_without_pausing_and_open_sign_in_on_tap',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester)..givenTheSessionExpired();
+        await home.whenThePlayerTapsHexaLines();
+        home.thenAGameIsBeingPlayed();
+        home.thenTheExpiredSessionNoticeSays(
+          'Tu sesión venció. Inicia sesión para sincronizar.',
+        );
+
+        // Act
+        await home.whenThePlayerTapsTheExpiredSessionNotice();
+
+        // Assert
+        home.thenTheAccountScreenIsShown();
+        await home.whenThePlayerClosesTheAccountScreen();
+        home.thenAPausedGameIsShown();
+      },
+    );
+  });
+
+  group('SEC-MOB-04', () {
+    testWidgets(
+      'should_clear_token_and_navigate_to_login_when_api_returns_401',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester)..givenTheApiReturns401ForSync();
+        await home.whenTheAppOpens();
+        home
+          ..thenTheSessionTokenIsCleared()
+          ..thenTheExpiredSessionNoticeSays(
+            'Tu sesión venció. Inicia sesión para sincronizar.',
+          );
+
+        // Act
+        await home.whenThePlayerTapsTheExpiredSessionNotice();
+
+        // Assert
+        home.thenTheAccountScreenIsShown();
+      },
+    );
+  });
+
   group('D-154', () {
     testWidgets('should_open_the_leaderboard_when_the_player_taps_its_button', (
       tester,

@@ -16,6 +16,7 @@ final class ShapeView<C extends Coord, TCell extends Object>
     required this.content,
     required this.layout,
     required this.painter,
+    this.verticalScale = 1,
     super.key,
   });
 
@@ -31,6 +32,9 @@ final class ShapeView<C extends Coord, TCell extends Object>
   /// What the variant draws inside a cell.
   final CellPainter<TCell> painter;
 
+  /// Optional vertical foreshortening factor (`1.0` for flat 2D).
+  final double verticalScale;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
@@ -39,7 +43,12 @@ final class ShapeView<C extends Coord, TCell extends Object>
         size: size,
         painter: CellsPainter<C, TCell>(
           cells: shape.cells,
-          geometry: BoardGeometry.fit(layout, shape.cells, size),
+          geometry: BoardGeometry.fit(
+            layout,
+            shape.cells,
+            size,
+            verticalScale: verticalScale,
+          ),
           contentOf: (_) => content,
           painter: painter,
         ),

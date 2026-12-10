@@ -54,4 +54,52 @@ abstract final class AppSizes {
 
   /// The handle on top of a sheet (SheetDialog: 40 × 5).
   static const sheetHandle = Size(40, 5);
+
+  /// Peak pixel offset of a blocked-swipe micro-nudge.
+  static const double nudgeDistance = 10;
+
+  /// Peak scale of a merge pop (`1.0 -> 1.18 -> 1.0`).
+  static const double mergePopScale = 1.18;
+
+  /// Peak scale of a placement snap/pop on the board.
+  static const double placePopScale = 1.08;
+
+  /// Peak scale of a score marker bump when its value increases.
+  static const double scoreBumpScale = 1.10;
+
+  /// Relative vertical slide offset when an end-of-game sheet enters.
+  static const double sheetSlideOffset = 0.08;
+
+  /// Vertical foreshortening factor for an inclined 2.5D board.
+  static const double sortVerticalScale = 0.78;
+
+  /// Thickness of a 3D stack disc, as a share of the cell's height.
+  static const double sortDiscThicknessShare = 0.14;
+
+  /// Vertical step between stacked 3D discs, as a share of the cell's height.
+  static const double sortLayerStepShare = 0.11;
+
+  /// Peak parabolic arc height of a flying tile, as a share of the cell's
+  /// height.
+  static const double sortArcHeightShare = 1.15;
+
+  /// Initial vertical drop distance of a placed stack, as a share of the
+  /// cell's height.
+  static const double sortPlaceDropShare = 0.55;
+
+  /// Upward lift of a completed block before fading out, as a share of the
+  /// cell's height.
+  static const double sortGoalLiftShare = 0.75;
+
+  /// HSL lightness reduction for the side face of a 3D disc (~18%).
+  static const double sortSideDarken = 0.18;
+
+  /// Stack height from which vertical layer spacing compresses smoothly.
+  static const int sortCompressionStart = 8;
+
+  /// Subtle squash factor when a placed stack or flying tile lands.
+  static const double sortLandingSquash = 0.08;
+
+  /// Base opacity of the ground shadow beneath 3D stacks and flying discs.
+  static const double sortShadowOpacity = 0.14;
 }

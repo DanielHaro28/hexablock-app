@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
@@ -22,7 +23,7 @@ import 'lines_keys.dart';
 /// a dashed outline meanwhile. If the move is not played, the piece is
 /// back in its slot, because the slot is drawn from the state. [onDragEnd]
 /// is called when the player lets go, wherever that is.
-final class LinesTray<C extends Coord> extends StatelessWidget {
+final class LinesTray<C extends Coord> extends StatefulWidget {
   /// The view of [tray].
   const LinesTray({
     required this.tray,
@@ -41,26 +42,94 @@ final class LinesTray<C extends Coord> extends StatelessWidget {
   final VoidCallback onDragEnd;
 
   @override
+  State<LinesTray<C>> createState() => _LinesTrayState<C>();
+}
+
+final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _refillController = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(LinesTray<C> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldFilled = oldWidget.tray.where((p) => p != null).length;
+    final newFilled = widget.tray.where((p) => p != null).length;
+    final refilled = newFilled > oldFilled && newFilled == widget.tray.length;
+    if (!refilled) return;
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final staggerTotal =
+        AppMotion.trayStagger * (widget.tray.length - 1).clamp(0, 10);
+    final total = reduced
+        ? AppMotion.reducedFade
+        : AppMotion.spawn + staggerTotal;
+    _refillController
+      ..duration = total
+      ..forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _refillController.dispose();
+    super.dispose();
+  }
+
+  Widget _staggeredSlot(int index, Widget child) {
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final count = widget.tray.length;
+    return AnimatedBuilder(
+      animation: _refillController,
+      builder: (context, builtChild) {
+        final content = builtChild ?? child;
+        if (!_refillController.isAnimating) return content;
+        final double local;
+        if (reduced || count <= 1) {
+          local = _refillController.value;
+        } else {
+          final start = (index / count) * 0.45;
+          local = ((_refillController.value - start) / 0.55).clamp(0.0, 1.0);
+        }
+        final opacity = Curves.easeOut.transform(local).clamp(0.0, 1.0);
+        if (reduced) {
+          return Opacity(opacity: opacity, child: content);
+        }
+        final scale = Curves.easeOutBack.transform(local).clamp(0.0, 1.1);
+        return Opacity(
+          opacity: opacity,
+          child: Transform.scale(scale: scale, child: content),
+        );
+      },
+      child: child,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) => Row(
     children: [
-      for (final (index, piece) in tray.indexed) ...[
+      for (final (index, piece) in widget.tray.indexed) ...[
         if (index > 0) const SizedBox(width: HexaSpacing.s8),
         Expanded(
           child: switch (piece) {
             null => const _Slot(),
-            final piece => Draggable<LinesDragged<C>>(
-              key: LinesKeys.piece(index),
-              data: LinesDragged(index, piece),
-              dragAnchorStrategy: (_, _, _) => drag.dragOf(piece.shape).grip,
-              feedback: _Dragged(piece: piece, drag: drag),
-              childWhenDragging: const _Slot(dashed: true),
-              onDragEnd: (_) => onDragEnd(),
-              child: _Slot(
-                child: ShapeView<C, PieceColor>(
-                  shape: piece.shape,
-                  content: piece.color,
-                  layout: drag.layout,
-                  painter: const LinesCellPainter(),
+            final piece => _staggeredSlot(
+              index,
+              Draggable<LinesDragged<C>>(
+                key: LinesKeys.piece(index),
+                data: LinesDragged(index, piece),
+                dragAnchorStrategy: (_, _, _) =>
+                    widget.drag.dragOf(piece.shape).grip,
+                feedback: _Dragged(piece: piece, drag: widget.drag),
+                childWhenDragging: const _Slot(dashed: true),
+                onDragEnd: (_) => widget.onDragEnd(),
+                child: _Slot(
+                  child: ShapeView<C, PieceColor>(
+                    shape: piece.shape,
+                    content: piece.color,
+                    layout: widget.drag.layout,
+                    painter: const LinesCellPainter(),
+                  ),
                 ),
               ),
             ),

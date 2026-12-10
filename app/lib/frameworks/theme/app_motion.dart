@@ -22,6 +22,28 @@ abstract final class AppMotion {
   /// How long a cleared line or stack takes to leave the board: 240 ms.
   static const clear = Duration(milliseconds: 240);
 
+  /// How long a merged tile pops and flashes after sliding: 160 ms.
+  static const mergePop = Duration(milliseconds: 160);
+
+  /// How long a newly spawned tile takes to appear: 140 ms.
+  static const spawn = Duration(milliseconds: 140);
+
+  /// How long a blocked-swipe micro-nudge bounces back: 180 ms.
+  static const nudge = Duration(milliseconds: 180);
+
+  /// Stagger interval between tray slots entering on refill: 60 ms.
+  static const trayStagger = Duration(milliseconds: 60);
+
+  /// How long the completion shimmer wave sweeps across a finished board:
+  /// 420 ms.
+  static const victoryWave = Duration(milliseconds: 420);
+
+  /// How long a score marker takes to count up and bump: 260 ms.
+  static const scoreCount = Duration(milliseconds: 260);
+
+  /// How long an end-of-game sheet takes to slide and fade in: 220 ms.
+  static const sheetEnter = Duration(milliseconds: 220);
+
   /// How long a short notice, such as the one of a locked level, stays: 3 s
   /// (D-198).
   static const notice = Duration(seconds: 3);

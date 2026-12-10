@@ -274,6 +274,7 @@
       }
     }
   },
+  "sessionExpiredSyncNotice": "Your session expired. Sign in to sync.",
   "accountGuestProgressTitle": "You have progress as a guest",
   "accountGuestProgressBody": "Shall we move it to your account?",
   "accountGuestProgressAccept": "Yes, move it",

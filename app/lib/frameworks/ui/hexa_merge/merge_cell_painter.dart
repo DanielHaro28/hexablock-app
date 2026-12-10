@@ -14,7 +14,7 @@ import '../board/cell_painter.dart';
 /// same color never look alike (design decision 6). The number is always
 /// ink, which reads on every pastel (contraste.md), and smaller with four
 /// digits or more (HexCell).
-final class MergeCellPainter implements CellPainter<Tile> {
+final class MergeCellPainter extends CellPainter<Tile> {
   /// The painter, with the [_colors] of the theme.
   const MergeCellPainter(this._colors);
 

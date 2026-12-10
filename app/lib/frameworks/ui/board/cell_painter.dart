@@ -5,7 +5,19 @@ import 'dart:ui';
 ///
 /// The topology's layout gives the [outline]; the painter only fills it, so
 /// the same painter works for any cell shape.
-abstract interface class CellPainter<TCell extends Object> {
+abstract class CellPainter<TCell extends Object> {
+  /// Allows `const` subclasses.
+  const CellPainter();
+
   /// Paints a cell with [outline] holding [content], or empty if `null`.
   void paintCell(Canvas canvas, Path outline, TCell? content);
+
+  /// Paints a cell from its screen [polygon] vertices and [outline] holding
+  /// [content], or empty if `null`. Defaults to [paintCell].
+  void paintPolygon(
+    Canvas canvas,
+    List<Offset> polygon,
+    Path outline,
+    TCell? content,
+  ) => paintCell(canvas, outline, content);
 }

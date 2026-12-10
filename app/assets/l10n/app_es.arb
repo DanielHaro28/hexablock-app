@@ -949,6 +949,10 @@
       }
     }
   },
+  "sessionExpiredSyncNotice": "Tu sesión venció. Inicia sesión para sincronizar.",
+  "@sessionExpiredSyncNotice": {
+    "description": "Quiet chip under the top bar or markers when the session expired and sync cannot run (RN-COM-87, DIS-12)."
+  },
   "accountGuestProgressTitle": "Tienes progreso como invitado",
   "@accountGuestProgressTitle": {
     "description": "Title of the sheet asking whether to import the guest's progress after signing in or registering (API-06, RN-COM-88)."

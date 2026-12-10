@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../adapters/presentation/settings/settings_cubit.dart';
 import '../../adapters/presentation/settings/settings_state.dart';
+import '../../adapters/presentation/sync/sync_cubit.dart';
 import '../audio/audio_facade.dart';
 import '../audio/audio_scope.dart';
 import '../l10n/app_localizations.dart';
@@ -23,11 +24,12 @@ import '../theme/hexa_theme.dart';
 /// one of them, English otherwise.
 class HexaBlockApp extends StatelessWidget {
   /// The app showing [home], in the language of [settings] if it is given,
-  /// with the sound of [audio] if it is given.
+  /// with the sound of [audio] if it is given, and the sync state of [sync].
   const HexaBlockApp({
     required this.home,
     this.settings,
     this.audio,
+    this.sync,
     super.key,
   });
 
@@ -41,6 +43,9 @@ class HexaBlockApp extends StatelessWidget {
   /// The audio of the app; without it the app is silent.
   final AudioFacade? audio;
 
+  /// The sync presenter of the app; without it no sync notice is shown.
+  final SyncCubit? sync;
+
   /// The app's texts and Material's, from `material_ui`: not the legacy
   /// ones that the generated `AppLocalizations.localizationsDelegates`
   /// lists, which only serve `package:flutter/material.dart` (D-148).
@@ -50,14 +55,20 @@ class HexaBlockApp extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => switch (audio) {
-    null => _localized(context),
-    final audio => AudioScope(
-      audio: audio,
-      settings: settings,
-      child: _localized(context),
-    ),
-  };
+  Widget build(BuildContext context) {
+    final child = switch (audio) {
+      null => _localized(context),
+      final audio => AudioScope(
+        audio: audio,
+        settings: settings,
+        child: _localized(context),
+      ),
+    };
+    return switch (sync) {
+      null => child,
+      final sync => BlocProvider.value(value: sync, child: child),
+    };
+  }
 
   Widget _localized(BuildContext context) {
     final cubit = settings;

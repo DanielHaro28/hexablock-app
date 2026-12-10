@@ -65,6 +65,7 @@ final class PreviewPainter<C extends Coord, TCell extends Object>
   @override
   void paint(Canvas canvas, Size size) {
     for (final cell in preview.cells) {
+      final polygon = geometry.polygonOf(cell, gap: CellsPainter.gap);
       final outline = geometry.outlineOf(cell, gap: CellsPainter.gap);
       if (preview.valid) {
         // A layer only takes the alpha of its paint: the color is not drawn.
@@ -72,7 +73,7 @@ final class PreviewPainter<C extends Coord, TCell extends Object>
           ..color = const Color(0xFF000000)
               .withValues(alpha: AppColors.previewOpacity);
         canvas.saveLayer(outline.getBounds(), light);
-        painter.paintCell(canvas, outline, preview.content);
+        painter.paintPolygon(canvas, polygon, outline, preview.content);
         canvas.restore();
       } else {
         canvas.drawPath(outline, Paint()..color = AppColors.invalidPreview);

@@ -38,13 +38,16 @@ enum HexaIconName {
   eye,
   eyeOff,
   offline,
-  trophy;
+  trophy,
+  jar;
 
   /// The SVG of this icon, copied from the design system; `soundOff` and
   /// `musicOff`, from the prototype, since the system does not have them
   /// (DIS-27); `close`, `eye`, `eyeOff` and `offline`, drawn in the same
   /// style for the account screens, which show them (API-01), and `trophy`,
-  /// the same way, for the leaderboard button of the home (NAV-07).
+  /// the same way, for the leaderboard button of the home (NAV-07); and
+  /// `jar`, from the prototype of powers and honey, for the jar counter
+  /// (RN-ECO-40).
   String get asset => switch (this) {
     starFilled => 'assets/icons/star-filled.svg',
     soundOff => 'assets/icons/sound-off.svg',
@@ -58,9 +61,9 @@ enum HexaIconName {
 /// One icon of the design system (component Icon).
 ///
 /// The SVGs are drawn in `ink`. Another [color] (`ink-soft` when disabled)
-/// tints the strokes; `star-filled` keeps its butter fill unless a color other
-/// than `ink` is given. With a [label] the icon is announced on its own; without one it is
-/// decorative and screen readers skip it.
+/// tints the strokes; `star-filled` and `jar` keep their honey fill unless
+/// a color other than `ink` is given. With a [label] the icon is announced
+/// on its own; without one it is decorative and screen readers skip it.
 class HexaIcon extends StatelessWidget {
   /// The icon [name] at [size].
   const HexaIcon(

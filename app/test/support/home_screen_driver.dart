@@ -87,6 +87,14 @@ final class HomeScreenDriver {
     return this;
   }
 
+  /// The guest spent [entry] before (RN-ECO-20).
+  HomeScreenDriver givenTheGuestSpent(SpendEntry entry) {
+    _beforeOpening.add(
+      (getIt) => getIt<ISpendLedgerRepository>().append(ProfileId.guest, entry),
+    );
+    return this;
+  }
+
   /// The player left a game of Hexa Merge unfinished with [score] points
   /// (RN-COM-33).
   HomeScreenDriver givenAnUnfinishedHexaMergeGame({required int score}) {
@@ -249,6 +257,17 @@ final class HomeScreenDriver {
     await _settle();
     await _tester.tap(find.byKey(ComponentKeys.menuItem(0)));
     await _settle();
+  }
+
+  /// The jar counter of the home shows [number] (RN-ECO-40).
+  void thenTheJarCounterShows(String number) {
+    expect(
+      find.descendant(
+        of: find.byKey(HomeKeys.jarCounter),
+        matching: find.text(number),
+      ),
+      findsOneWidget,
+    );
   }
 
   /// The card of Hexa Merge offers [text] in its footer.

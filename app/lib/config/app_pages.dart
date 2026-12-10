@@ -10,6 +10,7 @@ import '../adapters/presentation/account/sign_out_cubit.dart';
 import '../adapters/presentation/home/home_cubit.dart';
 import '../adapters/presentation/leaderboard/leaderboard_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
+import '../adapters/presentation/wallet/wallet_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/navigation/app_route.dart';
@@ -36,25 +37,31 @@ import 'signed_in_account.dart';
 Widget pageFor(GetIt getIt, AppRoute route) {
   final navigator = getIt<AppNavigator>();
   return switch (route) {
-    HomeRoute() => BlocProvider(
-      create: (_) => HomeCubit(
-        gameIds: [for (final game in gameCatalog) game.gameId],
-        topologyId: defaultTopology,
-        getProgress: getIt<AspectChain>().wrap(
-          GetProgressUseCase(
-            getIt<IProgressRepository>(),
-            getIt<IProfileRepository>(),
-          ),
-          name: 'GetProgress',
+    HomeRoute() => MultiBlocProvider(
+      providers: [
+        // The counter of the whole app (RN-ECO-40): the home reads it.
+        BlocProvider.value(value: getIt<WalletCubit>()),
+        BlocProvider(
+          create: (_) => HomeCubit(
+            gameIds: [for (final game in gameCatalog) game.gameId],
+            topologyId: defaultTopology,
+            getProgress: getIt<AspectChain>().wrap(
+              GetProgressUseCase(
+                getIt<IProgressRepository>(),
+                getIt<IProfileRepository>(),
+              ),
+              name: 'GetProgress',
+            ),
+            hasSavedGame: getIt<AspectChain>().wrap(
+              HasSavedGameUseCase(
+                getIt<ISavedGameIndex>(),
+                getIt<IProfileRepository>(),
+              ),
+              name: 'HasSavedGame',
+            ),
+          )..load(),
         ),
-        hasSavedGame: getIt<AspectChain>().wrap(
-          HasSavedGameUseCase(
-            getIt<ISavedGameIndex>(),
-            getIt<IProfileRepository>(),
-          ),
-          name: 'HasSavedGame',
-        ),
-      )..load(),
+      ],
       child: HomeScreen(games: gameCatalog, navigator: navigator),
     ),
     GameRoute(:final gameId, :final levelId, :final resume)

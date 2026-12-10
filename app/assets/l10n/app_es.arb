@@ -968,5 +968,19 @@
   "accountGuestProgressSkip": "Ahora no",
   "@accountGuestProgressSkip": {
     "description": "Secondary action on the guest progress sheet: leaves the guest's progress intact."
+  },
+  "walletJars": "{jars} tarros de miel",
+  "@walletJars": {
+    "description": "Spoken text of the jar counter on the home screen (RN-ECO-40). The number is already formatted with homeNumberGroupSeparator.",
+    "placeholders": {
+      "jars": {
+        "type": "String",
+        "example": "134"
+      }
+    }
+  },
+  "walletNegative": "Tu saldo es negativo: no puedes gastar miel hasta que vuelva a ser 0 o más.",
+  "@walletNegative": {
+    "description": "Notice under the jar counter when the balance is negative, after two phones spent offline (RN-ECO-41)."
   }
 }

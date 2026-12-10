@@ -2418,6 +2418,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA propuso el plan en dos PR y cerrar D-154 agregando en Inicio solo el botón de Clasificación, y dicpc lo aprobó. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | El primer estado guardaba solo los identificadores de los niveles, y el selector necesita el número de cada uno: lo señaló el `architecture-reviewer`, junto con una respuesta atrasada sin prueba. Se corrigieron las dos cosas. No encontró bloqueantes |
 
+### IA-246 · La pantalla de la clasificación y cómo se llega a ella (#30, NAV-07, parte 2 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | El de IA-242 (`/implement-story NAV-07`): pantallas `clasificacion*`, filas con LeaderboardRow, selector de nivel con ChoiceChips, la figura en el título, «Todos los niveles» primero, el puesto propio, sin conexión, sin sesión y una prueba de widget por cada estado y tipo de fila. Después: «Sí, adelante» |
+| Resultado | Segundo PR apilado: `LeaderboardScreen` con podio, `HexaLeaderboardRow`, `LeaderboardRoute`, el botón «Clasificación» en Inicio con un icono `trophy` nuevo, textos en es y en, `leaderboard_screen_test` con `LeaderboardScreenDriver`, D-154 en `DECISIONES.md` y la trazabilidad de RF-74. La IA comparó capturas de la pantalla con el diseño |
+| Modificaciones del equipo | dicpc eligió cerrar D-154 solo con el botón de Clasificación, como recomendó la IA, sin el icono de cuenta del prototipo. ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono contra la API |
+| Lecciones | Las filas con resultados largos se salían por la derecha: lo detectaron las pruebas de widget, y ahora el resultado se encoge. El `architecture-reviewer` no encontró bloqueantes; se corrigieron el formato del tiempo, que vivía en la carpeta de Hexa Fit, dos casos sin prueba y dos documentos. Queda pendiente que el driver reutilice los dobles compartidos del ranking |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

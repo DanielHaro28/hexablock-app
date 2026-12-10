@@ -28,6 +28,9 @@ abstract final class AppMotion {
   /// How long a newly spawned tile takes to appear: 140 ms.
   static const spawn = Duration(milliseconds: 140);
 
+  /// How long a landing bounce settles after a tile or stack arrives: 90 ms.
+  static const sortLandingBounce = Duration(milliseconds: 90);
+
   /// How long a blocked-swipe micro-nudge bounces back: 180 ms.
   static const nudge = Duration(milliseconds: 180);
 

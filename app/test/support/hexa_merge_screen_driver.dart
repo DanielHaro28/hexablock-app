@@ -27,6 +27,7 @@ import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -516,9 +517,10 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
       settings: await _settingsCubit(),
       BlocProvider.value(
         value: cubit,
-        child: const MergeGameScreen<HexCoord>(
+        child: MergeGameScreen<HexCoord>(
           layout: _layout,
-          sounds: MergeEventSounds(),
+          sounds: const MergeEventSounds(),
+          howToPlay: mergeHowToPlay(target: 2048),
         ),
       ),
     );

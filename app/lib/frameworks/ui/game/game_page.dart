@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
+import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../../adapters/presentation/game/game_screen_state.dart';
@@ -32,6 +33,8 @@ import 'defeat_sheet.dart';
 import 'game_endings.dart';
 import 'game_exits.dart';
 import 'game_page_keys.dart';
+import 'how_to_play.dart';
+import 'how_to_play_screen.dart';
 import 'move_animation.dart';
 import 'pause_overlay.dart';
 
@@ -110,8 +113,12 @@ typedef BoardDecoratorBuilder<C extends Coord, TState> = Widget Function(
 /// when the app goes to the background (RN-COM-32), and the Back button
 /// pauses it, or continues it if it is paused (D-217).
 ///
-/// It reads the [GameCubit] above it. "How to play" (NAV-05) comes with its
-/// story.
+/// The «?» of the top bar and of the pause sheet opens [HowToPlayScreen] with
+/// what the variant gives in [howToPlay] (NAV-05, D-257). From a game in
+/// progress it pauses it, and going back continues it; from the pause, going
+/// back returns to the pause.
+///
+/// It reads the [GameCubit] above it.
 final class GamePage<
   C extends Coord,
   TCell extends Object,
@@ -126,6 +133,7 @@ final class GamePage<
     required this.layout,
     required this.cellPainter,
     required this.sounds,
+    required this.howToPlay,
     this.statusOf,
     this.trayOf,
     this.actionsOf,
@@ -195,6 +203,9 @@ final class GamePage<
   /// What the events of the variant sound like (D-166); those of the engine
   /// that it does not answer sound as [CommonEventSounds] says.
   final EventSounds sounds;
+
+  /// What "How to play" explains (NAV-05).
+  final HowToPlay howToPlay;
 
   /// Plays what [events] sound like as the board shows them, each sound
   /// once however many events ask for it (D-166).
@@ -286,10 +297,35 @@ final class GamePage<
               onResume: cubit.resume,
               onRestart: cubit.restart,
               onLeave: () => _leave(context, cubit),
+              onHelp: () => _openHelp(context),
             ),
         ],
       ),
     );
+  }
+
+  /// Opens "How to play" over the game and completes when the player comes
+  /// back (NAV-05).
+  Future<void> _openHelp(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (context) => HowToPlayScreen(
+        gameTitle: titleOf,
+        howToPlay: howToPlay,
+        onBack: () => Navigator.of(context).pop(),
+      ),
+    ),
+  );
+
+  /// Opens the help from a game in progress, which waits paused meanwhile,
+  /// so its time does not run (RN-COM-52).
+  Future<void> _helpDuringTheGame(
+    BuildContext context,
+    GameCubit<C, TCell, TMove, TState> cubit,
+  ) async {
+    final paused = cubit.pause();
+    await _openHelp(context);
+    await paused;
+    if (!cubit.isClosed) await cubit.resume();
   }
 
   /// Ends the game (D-216) and goes back to the menu, the app's first
@@ -359,6 +395,15 @@ final class GamePage<
                               ? context
                                     .read<GameCubit<C, TCell, TMove, TState>>()
                                     .pause
+                              : null,
+                          onHelp: phase is PlayingPhase || phase is PausedPhase
+                              ? () => _helpDuringTheGame(
+                                  context,
+                                  context
+                                      .read<
+                                        GameCubit<C, TCell, TMove, TState>
+                                      >(),
+                                )
                               : null,
                         ),
                         if (showsScore || showsRecord || movesOf != null) ...[
@@ -538,12 +583,14 @@ final class GamePage<
 const _levelNotFound = RuleFailure(StartGameUseCase.levelNotFound);
 const _noSavedGame = RuleFailure(StartGameUseCase.noSavedGame);
 
-/// The game's name with its color, and the pause button on the left.
+/// The game's name with its color, the pause button on the left and the «?»
+/// on the right.
 final class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.title,
     required this.accent,
     required this.onPause,
+    required this.onHelp,
   });
 
   final String title;
@@ -552,6 +599,9 @@ final class _TopBar extends StatelessWidget {
   /// Pauses the game, or `null` if it cannot be paused: there is no button
   /// then, and the title stays where it was.
   final VoidCallback? onPause;
+
+  /// Opens "How to play", or `null` if there is no «?» button.
+  final VoidCallback? onHelp;
 
   @override
   Widget build(BuildContext context) {
@@ -594,9 +644,19 @@ final class _TopBar extends StatelessWidget {
             ],
           ),
         ),
-        // As wide as the button, so the title stays centred.
         const SizedBox(width: HexaSpacing.s8),
-        side,
+        // Without its button the side stays as wide, so the title stays
+        // centred.
+        if (onHelp case final onHelp?)
+          HexaRoundIconButton(
+            key: GamePageKeys.help,
+            icon: HexaIconName.help,
+            label: AppLocalizations.of(context).howToPlayTitle,
+            onPressed: onHelp,
+            size: HexaRoundIconButton.compactSize,
+          )
+        else
+          side,
       ],
     );
   }

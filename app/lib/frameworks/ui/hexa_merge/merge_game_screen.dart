@@ -10,6 +10,7 @@ import '../board/topology_layout.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/how_to_play.dart';
 import 'merge_cell_painter.dart';
 import 'swipe_direction.dart';
 
@@ -27,11 +28,15 @@ final class MergeGameScreen<C extends Coord> extends StatefulWidget {
   const MergeGameScreen({
     required this.layout,
     required this.sounds,
+    required this.howToPlay,
     super.key,
   });
 
   /// What each event of the game sounds like (D-166).
   final EventSounds sounds;
+
+  /// What "How to play" explains (NAV-05).
+  final HowToPlay howToPlay;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
@@ -62,6 +67,7 @@ final class _MergeGameScreenState<C extends Coord>
       accent: HexaColors.of(context).gameMerge,
       layout: widget.layout,
       sounds: widget.sounds,
+      howToPlay: widget.howToPlay,
       cellPainter: MergeCellPainter(HexaColors.of(context)),
       showsRecord: true,
       endings: GameEndings(

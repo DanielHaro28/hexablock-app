@@ -15,6 +15,7 @@ import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import '../game/game_page_keys.dart';
+import '../game/how_to_play.dart';
 import 'sort_cell_painter.dart';
 import 'sort_keys.dart';
 import 'sort_transfer_frames.dart';
@@ -36,10 +37,18 @@ import 'sort_tray.dart';
 /// (HS-05, D-194, PRG-01). Either way, tapping the board does nothing.
 final class SortGameScreen<C extends Coord> extends StatelessWidget {
   /// The screen of a game drawn with [layout].
-  const SortGameScreen({required this.layout, required this.sounds, super.key});
+  const SortGameScreen({
+    required this.layout,
+    required this.sounds,
+    required this.howToPlay,
+    super.key,
+  });
 
   /// What each event of the game sounds like (D-166).
   final EventSounds sounds;
+
+  /// What "How to play" explains (NAV-05).
+  final HowToPlay howToPlay;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
@@ -53,6 +62,7 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
       accent: HexaColors.of(context).gameSort,
       layout: layout,
       sounds: sounds,
+      howToPlay: howToPlay,
       cellPainter: const SortCellPainter(),
       onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
       framesOf: SortTransferFrames.of,

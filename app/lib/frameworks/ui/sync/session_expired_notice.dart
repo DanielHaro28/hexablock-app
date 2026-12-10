@@ -43,8 +43,10 @@ final class SessionExpiredNotice extends StatelessWidget {
       builder: (context, state) {
         final needsSignIn = switch (state) {
           SyncNeedsSignIn() => true,
-          SyncIdle() || SyncRunning() || SyncFinished() || SyncFailed() =>
-            false,
+          SyncIdle() ||
+          SyncRunning() ||
+          SyncFinished() ||
+          SyncFailed() => false,
         };
         if (!needsSignIn) return const SizedBox.shrink();
         final texts = AppLocalizations.of(context);

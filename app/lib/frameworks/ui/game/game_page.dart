@@ -371,7 +371,8 @@ final class GamePage<
                           ),
                         ],
                         SessionExpiredNotice(
-                          onSignIn: switch (GameExits.maybeOf(context)?.toSignIn) {
+                          onSignIn: switch (GameExits.maybeOf(context)
+                              ?.toSignIn) {
                             null => null,
                             final toSignIn => () {
                               if (phase is PlayingPhase) {

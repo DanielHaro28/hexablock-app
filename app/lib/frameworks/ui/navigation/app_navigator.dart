@@ -35,7 +35,10 @@ final class AppNavigator {
 
   /// Opens [route] only when [context]'s route is still the top route, so a
   /// double tap before the transition finishes does not push twice.
-  Future<RouteResult?> pushIfCurrent(BuildContext context, AppRoute route) async {
+  Future<RouteResult?> pushIfCurrent(
+    BuildContext context,
+    AppRoute route,
+  ) async {
     if (!(ModalRoute.isCurrentOf(context) ?? true)) return null;
     return push(context, route);
   }

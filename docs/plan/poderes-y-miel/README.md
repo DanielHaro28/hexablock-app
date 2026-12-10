@@ -103,6 +103,7 @@ Un Issue por PR; los de más de unas 8 h van en PR apilados (D-137). Cada Issue 
 | ECO-02 | Sincronizar el saldo con la API e importar el del invitado | 2 · 3 | 5 | @DavidCR20 |
 | ECO-03 | Cartera en la API: endpoints, `RewardPolicy` y contrato (api) | API | 8 | @DavidCR20 |
 | ECO-04 | Resultado sin poderes en el progreso y el ranking (api) | API | 4 | @DavidCR20 |
+| T-29 | Validar los modificadores de los niveles en la API (RF-82, RN-HS-13, RN-HF-14) (api) | API | 2 | @DavidCR20 |
 | ECO-05 | Resultado sin poderes en el progreso de la app | 2 · 3 | 3 | @DanielHaro28 |
 | TND-01 | Tienda: catálogo, compra y pantalla | 2 · 3 · 4 | 8 | @dicpc |
 | TND-02 | Temas y avatares comprables | 4 | 5 | @dicpc |
@@ -115,7 +116,7 @@ Un Issue por PR; los de más de unas 8 h van en PR apilados (D-137). Cada Issue 
 | HF-07 | Poderes de Hexa Fit (con el solucionador del Ojo de abeja) | 1 · 4 | 6 | @dicpc |
 | HF-08 | Modificadores de Hexa Fit y niveles 16 a 18 | 1 · niveles | 5 | @dicpc |
 
-**Horas por persona:** @DanielHaro28 31 h (motor, Sort, Lines y el progreso de la app, su área), @DavidCR20 31 h (API, sincronización y Merge, su área) y @dicpc 30 h (interfaz, tienda y Fit, su área). Son unas 92 h en 4 días: hay que empezar por lo que bloquea (§4) y, si el tiempo no alcanza, los modificadores son lo primero que se corta (cada uno es independiente).
+**Horas por persona:** @DanielHaro28 31 h (motor, Sort, Lines y el progreso de la app, su área), @DavidCR20 33 h (API, sincronización y Merge, su área) y @dicpc 30 h (interfaz, tienda y Fit, su área). Son unas 94 h en 4 días: hay que empezar por lo que bloquea (§4) y, si el tiempo no alcanza, los modificadores son lo primero que se corta (cada uno es independiente).
 
 ## 6. Cómo agregar algo nuevo
 

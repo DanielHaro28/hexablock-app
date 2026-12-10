@@ -7,7 +7,6 @@ library;
 export 'src/hexa_fit/fit_best_attempt.dart';
 export 'src/hexa_fit/fit_level.dart';
 export 'src/hexa_fit/fit_piece.dart';
-export 'src/hexa_fit/fit_stars.dart';
 export 'src/hexa_fit/fit_state.dart';
 export 'src/hexa_fit/hexa_fit_factory.dart';
 export 'src/hexa_fit/hexa_fit_rules.dart';

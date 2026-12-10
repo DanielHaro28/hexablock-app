@@ -106,8 +106,7 @@ final class GameWiring {
     StartOptions options, {
     required IGameStateCodec<TState> codec,
     required bool keepsRecord,
-    LevelCompletedResult Function(TState won, Duration? activeTime)?
-    levelResultOf,
+    LevelCompletedResult Function(TState won)? levelResultOf,
     bool offersNewGame = false,
   }) {
     // The profile active when a game starts owns it (D-243).

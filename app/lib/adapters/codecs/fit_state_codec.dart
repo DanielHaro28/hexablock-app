@@ -11,7 +11,11 @@ import 'saved_json.dart';
 /// change or go away while the game is saved (RN-COM-115, D-165). The level
 /// is rebuilt with its builder, so one that could not be played is refused,
 /// as is a piece the level does not have, an orientation that is not one of
-/// its piece or a placed piece that does not cover its shape.
+/// its piece, a placed piece that does not cover its shape or a piece that
+/// broke its modifier (RN-MOD-04, RN-HF-100, 102).
+///
+/// A piece without modifiers is written as before they existed, so older
+/// saved games read the same.
 final class FitStateCodec<C extends Coord>
     implements IGameStateCodec<FitState<C>> {
   /// The codec over the cells of [_cells].
@@ -61,6 +65,15 @@ final class FitStateCodec<C extends Coord>
           _cells.topology.normalize(Shape.fromCells(placed)) != shape) {
         invalidSavedGame();
       }
+      final piece = level.pieces[index];
+      if (piece.isAnchored) {
+        final home = level.solution[piece.name]!;
+        if (placed.length != home.length || !home.containsAll(placed)) {
+          invalidSavedGame();
+        }
+      } else if (!piece.canRotate && shape != piece.shape) {
+        invalidSavedGame();
+      }
     }
     return FitState<C>(
       level: level,
@@ -76,6 +89,16 @@ final class FitStateCodec<C extends Coord>
     return PieceId(index);
   }
 
+  static Set<FitModifier> _readModifiers(Object? piece) {
+    if (piece case {'modifiers': final modifiers}) {
+      return {
+        for (final name in readList(modifiers))
+          FitModifier.values.asNameMap()[readText(name)] ?? invalidSavedGame(),
+      };
+    }
+    return const {};
+  }
+
   Map<String, Object?> _writeLevel(FitLevel<C> level) => {
     'id': level.id,
     'order': level.order,
@@ -86,7 +109,12 @@ final class FitStateCodec<C extends Coord>
           'name': piece.name,
           'color': piece.color.name,
           'shape': _cells.writeCells(piece.shape.cells),
-          'solution': _cells.writeCells(level.solution[piece.name]!),
+          if (level.solution[piece.name] case final cells?)
+            'solution': _cells.writeCells(cells),
+          if (piece.modifiers.isNotEmpty)
+            'modifiers': [
+              for (final modifier in piece.modifiers) modifier.name,
+            ],
         },
     ],
     'thresholds': {
@@ -118,15 +146,17 @@ final class FitStateCodec<C extends Coord>
           'name': final name,
           'color': final color,
           'shape': final shape,
-          'solution': final solution,
         }) {
-          builder
-            ..withPiece(
-              readText(name),
-              _cells.readCells(shape),
-              FitColor(readText(color)),
-            )
-            ..withSolution(readText(name), _cells.readCells(solution));
+          builder.withPiece(
+            readText(name),
+            _cells.readCells(shape),
+            FitColor(readText(color)),
+            modifiers: _readModifiers(piece),
+          );
+          // A spare piece has none; the builder refuses any other without it.
+          if (piece case {'solution': final solution}) {
+            builder.withSolution(readText(name), _cells.readCells(solution));
+          }
         } else {
           invalidSavedGame();
         }

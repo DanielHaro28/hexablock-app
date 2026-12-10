@@ -148,6 +148,22 @@ abstract final class LevelJsonMother {
     return json;
   }
 
+  /// `fitHex001` with a third piece, a domino, that is spare (RN-HF-101).
+  static Map<String, Object?> fitHex001WithASparePiece() {
+    final json = fitHex001();
+    final variant = _map(json['variant']);
+    (variant['pieces']! as List<Object?>).add(<String, Object?>{
+      'id': 'C',
+      'color': 'teal',
+      'shape': [
+        [0, 0],
+        [1, 0],
+      ],
+      'spare': true,
+    });
+    return json;
+  }
+
   /// [fitHex001] whose reference solution puts A on [cells].
   static Map<String, Object?> fitHex001WithSolutionOfA(List<List<int>> cells) {
     final json = fitHex001();

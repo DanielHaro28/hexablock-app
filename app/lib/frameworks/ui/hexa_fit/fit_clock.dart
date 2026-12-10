@@ -2,22 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-/// [time] as the player reads it, minutes and seconds, such as `1:20`
-/// (RN-COM-52).
-String fitTimeText(Duration time) =>
-    '${time.inMinutes}:${'${time.inSeconds % 60}'.padLeft(2, '0')}';
-
-/// [time] of a finished game, rounded up to the next second (D-255).
-///
-/// The stars compare milliseconds (RN-HF-62), so 40.5 s misses a limit of
-/// 0:40: cut to `0:40` it would look as if it was within it.
-String fitResultTimeText(Duration time) => fitTimeText(
-  Duration(
-    seconds:
-        (time.inMicroseconds + Duration.microsecondsPerSecond - 1) ~/
-        Duration.microsecondsPerSecond,
-  ),
-);
+import '../components/time_text.dart';
 
 /// The active time of the game on screen, redrawn each time its seconds
 /// change.
@@ -49,7 +34,7 @@ final class _FitClockState extends State<FitClock> {
   void initState() {
     super.initState();
     _ticks = Timer.periodic(_period, (_) {
-      if (fitTimeText(widget.read()) != _shown) setState(() {});
+      if (timeText(widget.read()) != _shown) setState(() {});
     });
   }
 
@@ -61,5 +46,5 @@ final class _FitClockState extends State<FitClock> {
 
   @override
   Widget build(BuildContext context) =>
-      widget.builder(context, _shown = fitTimeText(widget.read()));
+      widget.builder(context, _shown = timeText(widget.read()));
 }

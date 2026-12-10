@@ -7,9 +7,11 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_typography.dart';
+import '../../components/grouped_number.dart';
 import '../../components/hexa_abi.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_menu.dart';
+import '../../components/hexa_pill_button.dart';
 import '../../components/hexa_stat_chip.dart';
 import '../../components/hexa_top_bar.dart';
 import '../../components/hexa_variant_card.dart';
@@ -21,8 +23,9 @@ import 'home_keys.dart';
 /// The home screen (NAV-01): the suite's name, settings and one card per
 /// game of the catalog. A card with a saved game continues it, and offers a
 /// new one in its menu (DIS-11). Otherwise a game without levels opens a
-/// new game and one with levels opens its level selection (RN-COM-02). The account and
-/// leaderboard buttons arrive with NAV-06 and NAV-07 (D-154).
+/// new game and one with levels opens its level selection (RN-COM-02). Under
+/// the cards, a button opens the leaderboard (NAV-07); the account is reached
+/// from the settings (D-154).
 ///
 /// It reads the footers from the [HomeCubit] in its context and reads them
 /// again when the player comes back, since a game may leave a new record or
@@ -69,6 +72,7 @@ final class _HomeScreenState extends State<HomeScreen> {
       state: state,
       showsUnreadableSave: _unreadableSave,
       onSettings: () => _open(context, const SettingsRoute()),
+      onLeaderboard: () => _open(context, const LeaderboardRoute()),
       onPlay: (game) => _open(
         context,
         game.byLevels ? LevelSelectRoute(game.gameId) : GameRoute(game.gameId),
@@ -88,6 +92,7 @@ class HomeView extends StatelessWidget {
     required this.games,
     required this.state,
     required this.onSettings,
+    required this.onLeaderboard,
     required this.onPlay,
     required this.onContinue,
     this.showsUnreadableSave = false,
@@ -102,6 +107,9 @@ class HomeView extends StatelessWidget {
 
   /// Opens the settings.
   final VoidCallback onSettings;
+
+  /// Opens the leaderboard.
+  final VoidCallback onLeaderboard;
 
   /// Starts [game]: a new game, or its level selection.
   final void Function(HomeGame game) onPlay;
@@ -196,6 +204,14 @@ class HomeView extends StatelessWidget {
                     _Grid(
                       children: [for (final game in games) _card(texts, game)],
                     ),
+                    const SizedBox(height: HexaSpacing.s16),
+                    HexaPillButton(
+                      key: HomeKeys.leaderboard,
+                      text: texts.homeLeaderboard,
+                      icon: HexaIconName.trophy,
+                      variant: HexaPillVariant.secondary,
+                      onPressed: onLeaderboard,
+                    ),
                   ],
                 ),
               ),
@@ -228,7 +244,9 @@ class HomeView extends StatelessWidget {
         null || HomeUnknownStatus() => null,
         HomeNewGame() => HexaCardNew(texts.homeNew),
         HomeRecord(:final score) => HexaCardMeta(
-          texts.homeRecord(_grouped(score, texts.homeNumberGroupSeparator)),
+          texts.homeRecord(
+            groupedNumber(score, texts.homeNumberGroupSeparator),
+          ),
         ),
         HomeSavedGame() => HexaCardMeta(
           texts.homeContinue,
@@ -257,17 +275,6 @@ class HomeView extends StatelessWidget {
   /// Cards in the start column open their menu towards the end (Menu.md).
   bool _isStartColumn(HomeGame game) =>
       games.indexOf(game) % _Grid.columns == 0;
-
-  /// [value] with its thousands grouped by [separator] («12 850»).
-  static String _grouped(int value, String separator) {
-    final digits = '$value';
-    final buffer = StringBuffer();
-    for (var i = 0; i < digits.length; i++) {
-      if (i > 0 && (digits.length - i) % 3 == 0) buffer.write(separator);
-      buffer.write(digits[i]);
-    }
-    return buffer.toString();
-  }
 }
 
 /// Two columns of cards; the cards of a row share the tallest height, so a

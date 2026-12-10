@@ -14,6 +14,7 @@ import '../board/topology_layout.dart';
 import '../components/hexa_icon.dart';
 import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_stat_chip.dart';
+import '../components/time_text.dart';
 import '../game/game_page.dart';
 import 'fit_board_target.dart';
 import 'fit_cell_painter.dart';
@@ -258,7 +259,7 @@ final class _Figures extends StatelessWidget {
         Expanded(child: end),
       ],
     );
-    final target = fitTimeText(thresholds.time);
+    final target = timeText(thresholds.time);
     return Column(
       children: [
         row(

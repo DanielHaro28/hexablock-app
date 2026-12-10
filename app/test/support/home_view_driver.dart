@@ -118,6 +118,7 @@ final class HomeViewDriver {
           games: gameCatalog,
           state: _state,
           onSettings: () {},
+          onLeaderboard: () {},
           onPlay: (HomeGame game) => _actions.add('new ${game.gameId}'),
           onContinue: (HomeGame game) =>
               _actions.add('continue ${game.gameId}'),

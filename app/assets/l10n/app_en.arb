@@ -147,5 +147,131 @@
   "fitMissingMovesStar": "You missed the moves star: finish in {moves} moves or fewer.",
   "fitMissingBothStars": "You missed two: finish in {moves} moves or fewer and in {time} or less.",
   "fitTimeLabel": "TIME",
-  "fitBestAttempt": "Your best try: {stars}★ · {time} · {moves} moves"
+  "fitBestAttempt": "Your best try: {stars}★ · {time} · {moves} moves",
+  "homeLeaderboard": "Leaderboard",
+  "@homeLeaderboard": {
+    "description": "Button of the home screen that opens the leaderboard."
+  },
+  "leaderboardTitle": "Leaderboard · {shape}",
+  "@leaderboardTitle": {
+    "description": "Title of the leaderboard: it names the cell shape of the rankings.",
+    "placeholders": {
+      "shape": {
+        "type": "String"
+      }
+    }
+  },
+  "shapeHexagons": "Hexagons",
+  "@shapeHexagons": {
+    "description": "The hexagonal cell shape."
+  },
+  "leaderboardShortHexaLines": "Lines",
+  "@leaderboardShortHexaLines": {
+    "description": "Short name of Hexa Lines in the tabs of the leaderboard."
+  },
+  "leaderboardShortHexaFit": "Fit",
+  "@leaderboardShortHexaFit": {
+    "description": "Short name of Hexa Fit in the tabs of the leaderboard."
+  },
+  "leaderboardShortHexaSort": "Sort",
+  "@leaderboardShortHexaSort": {
+    "description": "Short name of Hexa Sort in the tabs of the leaderboard."
+  },
+  "leaderboardShortHexaMerge": "Merge",
+  "@leaderboardShortHexaMerge": {
+    "description": "Short name of Hexa Merge in the tabs of the leaderboard."
+  },
+  "leaderboardLevelFilter": "Level",
+  "@leaderboardLevelFilter": {
+    "description": "Name of the level selector of the leaderboard, for screen readers."
+  },
+  "leaderboardAllLevels": "All levels",
+  "@leaderboardAllLevels": {
+    "description": "First option of the level selector."
+  },
+  "leaderboardLevel": "Level {number}",
+  "@leaderboardLevel": {
+    "description": "An option of the level selector.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardLoading": "Loading the leaderboard",
+  "@leaderboardLoading": {
+    "description": "Said by screen readers while the ranking loads."
+  },
+  "leaderboardNotShown": "We couldn't load the leaderboard. Your scores are still saved here.",
+  "@leaderboardNotShown": {
+    "description": "The ranking cannot be reached and none was saved."
+  },
+  "leaderboardRetry": "Try again",
+  "@leaderboardRetry": {
+    "description": "Button that asks for the ranking again."
+  },
+  "leaderboardSaved": "You're offline. This is the last leaderboard downloaded.",
+  "@leaderboardSaved": {
+    "description": "Notice over the saved ranking."
+  },
+  "leaderboardEmpty": "Nobody is on this leaderboard yet.",
+  "@leaderboardEmpty": {
+    "description": "A ranking with no players."
+  },
+  "leaderboardJoin": "Create an account to appear on the leaderboard",
+  "@leaderboardJoin": {
+    "description": "Invitation shown to a guest over the ranking."
+  },
+  "leaderboardYou": "You",
+  "@leaderboardYou": {
+    "description": "Name of the own row of the player."
+  },
+  "leaderboardByStars": "{stars}★ · {time} · {moves, plural, =1{1 move} other{{moves} moves}}",
+  "@leaderboardByStars": {
+    "description": "Result of a level with stars: stars, time and moves.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      },
+      "moves": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardByMoves": "{moves, plural, =1{1 move} other{{moves} moves}} · {score}",
+  "@leaderboardByMoves": {
+    "description": "Result of a level ordered by moves: moves and score.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardCompletedLevels": "{count, plural, =1{1 level} other{{count} levels}}",
+  "@leaderboardCompletedLevels": {
+    "description": "How many levels a player completed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardLevelsAndStars": "{levels} · {stars}★",
+  "@leaderboardLevelsAndStars": {
+    "description": "Completed levels and total stars.",
+    "placeholders": {
+      "levels": {
+        "type": "String"
+      },
+      "stars": {
+        "type": "int"
+      }
+    }
+  }
 }

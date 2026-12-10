@@ -4,9 +4,9 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../components/sheet_sections.dart';
+import '../components/time_text.dart';
 import '../game/game_endings.dart';
 import '../game/game_exits.dart';
-import 'fit_clock.dart';
 import 'fit_keys.dart';
 
 /// What the victory sheet of Hexa Fit says (RN-HF-64, DIS-02, DIS-03,
@@ -34,7 +34,7 @@ List<SheetSection> _sections<C extends Coord>(SheetData<FitState<C>> data) {
   final thresholds = state.level.thresholds;
   final time = data.time ?? Duration.zero;
   final stars = FitStars.of(thresholds, moves: state.moves, time: time);
-  final target = fitTimeText(thresholds.time);
+  final target = timeText(thresholds.time);
   return [
     SheetStars(
       key: FitKeys.victoryStars,
@@ -51,7 +51,7 @@ List<SheetSection> _sections<C extends Coord>(SheetData<FitState<C>> data) {
     SheetStats([
       SheetStat(
         label: texts.fitTimeLabel,
-        value: fitResultTimeText(time),
+        value: resultTimeText(time),
         valueKey: FitKeys.victoryTime,
       ),
       SheetStat(
@@ -68,7 +68,7 @@ List<SheetSection> _sections<C extends Coord>(SheetData<FitState<C>> data) {
       SheetNote(
         texts.fitBestAttempt(
           stars,
-          fitResultTimeText(Duration(milliseconds: timeMs)),
+          resultTimeText(Duration(milliseconds: timeMs)),
           moves,
         ),
         key: FitKeys.victoryBest,

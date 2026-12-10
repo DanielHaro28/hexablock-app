@@ -27,6 +27,7 @@ final class HomeGame {
     required this.titleOf,
     required this.descriptionOf,
     required this.colorOf,
+    this.shortTitleOf,
     this.levelChipOf,
   });
 
@@ -48,6 +49,9 @@ final class HomeGame {
 
   /// Its color.
   final Color Function(HexaColors colors) colorOf;
+
+  /// Its name in a tab of the leaderboard, or `null` to use [titleOf].
+  final GameText? shortTitleOf;
 
   /// The text of its chip in the level selection, or `null` if it has none.
   final LevelChipText? levelChipOf;

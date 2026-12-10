@@ -69,5 +69,7 @@ final class HexaLinesFactory<C extends Coord>
   @override
   GameSession<C, PieceColor, PlacePiece<C>, LinesState<C>> continueSession(
     SavedGame<LinesState<C>> saved,
-  ) => GameSession(GameEngine.paused(createRules(), saved.state));
+  ) => GameSession(
+    GameEngine.paused(createRules(), saved.state, inRescue: saved.inRescue),
+  );
 }

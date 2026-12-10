@@ -101,6 +101,35 @@ void main() {
     });
   });
 
+  group('RN-POD-22', () {
+    test('should_keep_the_rescue_offer_when_the_game_is_loaded', () async {
+      // Arrange
+      final persistence = PersistenceTestApi()
+          .givenTheGameWasSaved(lines, 'lines', inRescue: true)
+          .givenTheWritesFinished();
+
+      // Act
+      await persistence.whenTheGameIsLoaded(lines);
+
+      // Assert
+      persistence.thenTheLoadedRescueFlagIs(true);
+    });
+
+    test('should_load_a_game_saved_before_rescue_as_normal_play', () async {
+      // Arrange
+      final persistence = PersistenceTestApi().givenTheDeviceStoresARow(
+        lines,
+        stateJson: '{"state":{"text":"lines"},"undo":null,"activeTimeMs":null}',
+      );
+
+      // Act
+      await persistence.whenTheGameIsLoaded(lines);
+
+      // Assert
+      persistence.thenTheLoadedRescueFlagIs(false);
+    });
+  });
+
   group('RN-COM-35', () {
     test('should_load_nothing_when_the_game_was_deleted', () async {
       // Arrange
@@ -284,6 +313,11 @@ void main() {
     for (final (name, stateJson, version) in [
       ('another_codec_version_wrote_it', '{"state":{"text":"old"}}', 2),
       ('it_is_not_json', 'secret-state', 1),
+      (
+        'its_rescue_flag_is_invalid',
+        '{"state":{"text":"lines"},"undo":null,"activeTimeMs":null,"inRescue":42}',
+        1,
+      ),
       (
         'its_state_cannot_be_read',
         '{"state":{"secret-state":1},"undo":null,"activeTimeMs":null}',

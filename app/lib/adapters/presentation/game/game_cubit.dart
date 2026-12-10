@@ -428,7 +428,7 @@ final class GameCubit<
       return;
     }
     final phase = session.engine.phase;
-    if (phase is! PlayingPhase && phase is! PausedPhase) return;
+    if (phase.onPause() is! PausedPhase) return;
     _previewVersion++;
     await _changePhase(session, pauseGame);
   }
@@ -459,7 +459,7 @@ final class GameCubit<
     if (_leaving || _startingANewGame) return false;
     _leaving = true;
     try {
-      if (session.engine.phase is PlayingPhase) await pause();
+      if (session.engine.phase.acceptsMoves) await pause();
       if (!_ended(session.engine.phase)) {
         final failure = await _saveRecord(session.engine.state);
         if (isClosed || !identical(_session, session)) return false;
@@ -624,7 +624,7 @@ final class GameCubit<
       Right(
         value: AcceptedMove(
           :final state,
-          outcome: Defeat() || Victory(canContinue: false),
+          outcome: Defeat(canRescue: false) || Victory(canContinue: false),
         ),
       ) =>
         state,

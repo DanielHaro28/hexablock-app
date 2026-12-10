@@ -123,7 +123,7 @@ final class HexaMergeFactory<C extends Coord>
   GameSession<C, Tile, Slide, MergeState<C>> continueSession(
     SavedGame<MergeState<C>> saved,
   ) => _withUndo(
-    GameEngine.paused(createRules(), saved.state),
+    GameEngine.paused(createRules(), saved.state, inRescue: saved.inRescue),
     from: saved.undo,
   );
 

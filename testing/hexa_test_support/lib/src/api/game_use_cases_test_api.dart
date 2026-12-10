@@ -71,6 +71,13 @@ final class GameUseCasesTestApi {
     return this;
   }
 
+  /// A defeat can be rescued with a power (RN-POD-20).
+  GameUseCasesTestApi givenRescuePowers() {
+    _beforeTheGameStarts('givenRescuePowers');
+    _rules = FakeRules(powers: const FakePowers());
+    return this;
+  }
+
   /// The game can undo its last [turns] turns (RN-COM-60), like Merge with
   /// one; without this step it cannot undo (D-33).
   GameUseCasesTestApi givenTheGameCanUndo({int turns = 1}) {
@@ -511,6 +518,11 @@ final class GameUseCasesTestApi {
   /// The saved game is the game as it is now.
   void thenTheSavedGameIsTheCurrentOne() {
     expect(_savedGames.savedAt(_key)?.state, _game.engine.state);
+  }
+
+  /// The current save will offer rescue on continuation (RN-POD-22).
+  void thenTheSavedGameOffersRescue() {
+    expect(_savedGames.savedAt(_key)?.inRescue, isTrue);
   }
 
   /// The saved game can undo [turns] turns, as the game can now: its

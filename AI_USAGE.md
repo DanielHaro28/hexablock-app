@@ -2418,6 +2418,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió la opción B (un solo PR en lugar de PRs apilados) y aprobó el plan. @DanielHaro28 revisó las pruebas escritas por la IA y las aprobó sin cambios (D-59) |
 | Lecciones | (1) El `architecture-reviewer` marcó como bloqueante que separar `timelineOf` y `overlayPainterOf` en `GamePage` obligaba a cada variante a hacer un `switch` por tipo concreto sobre `MoveTimeline` (no `sealed`); se sustituyó por `MoveOverlay` capturando el subtipo en el closure, sin castings. (2) También señaló operadores `!` evitables (`lerpDouble(...)!`, `builtChild!`, `projections[cell]!`), instanciación de `CellPainter` en cada frame y `shouldRepaint` incompleto; todo se corrigió en la misma rama. (3) Al actualizar `main`, `app_en.arb`/`app_es.arb` trajeron claves nuevas que requirieron correr `flutter gen-l10n` antes de las pruebas |
 
+### IA-242 · El presentador de la clasificación (#30, NAV-07, parte 1 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story NAV-07` con contexto extra (paráfrasis): la lógica y la caché sin conexión ya están en `main` y se usan sin rehacerlas; faltan la pantalla, el `LeaderboardCubit` y cómo se llega; proponer cómo cerrar D-154 antes de tocar la pantalla de inicio; seguir las pantallas `clasificacion*`; una prueba de widget por cada estado y por cada tipo de fila. Después: «Sí, adelante» |
+| Resultado | Primer PR de dos apilados (D-137): `LeaderboardCubit` y `LeaderboardState`, con `leaderboard_cubit_test` y `LeaderboardCubitTestApi`, y la trazabilidad de RF-74 |
+| Modificaciones del equipo | La IA propuso el plan en dos PR y cerrar D-154 agregando en Inicio solo el botón de Clasificación, y dicpc lo aprobó. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Lecciones | El primer estado guardaba solo los identificadores de los niveles, y el selector necesita el número de cada uno: lo señaló el `architecture-reviewer`, junto con una respuesta atrasada sin prueba. Se corrigieron las dos cosas. No encontró bloqueantes |
+
 ### IA-244 · Corrección de hallazgos de revisión técnica de animaciones continuas (#295) — solo app
 
 | Campo | Contenido |
@@ -2428,6 +2439,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #295 (PR #302): eliminada la fuga de `CurvedAnimation` en `_AnimatedSheetEntranceState`, bloqueada la entrada del jugador durante `playing` (`IgnorePointer` en tablero, bandeja y acciones + `!playing && canUndo` en Deshacer), agregado flush de `_pending` al interrumpirse por un nuevo movimiento y cancelación al cambiar `board` con `events` idénticos (`const []`), ordenamiento defensivo de `cues` por `at`, `_TrackedMoveAnimation` en `GamePage` para recuperar el color de la pieza colocada desde `previousState` en `LinesMoveTimeline` cuando se borra entera en el mismo turno, `==`/`hashCode`, validación `isFinite` y caché de `sortedByDepth` en `BoardGeometry`, reemplazo de `Color.fromRGBO` literales por color de tema y caché de proyecciones en `FitAnimationPainter`, guardas `t >= 1`, soporte de `FitPieceMoved` y pruebas nuevas |
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | `identical(oldWidget.events, widget.events)` con `const []` canonizado en Dart ocultaba cambios posteriores de `board` (como `undo`/`restart`), y crear `CurvedAnimation` dentro de `build()` acumula listeners en el `AnimationController` |
+
+### IA-246 · La pantalla de la clasificación y cómo se llega a ella (#30, NAV-07, parte 2 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | El de IA-242 (`/implement-story NAV-07`): pantallas `clasificacion*`, filas con LeaderboardRow, selector de nivel con ChoiceChips, la figura en el título, «Todos los niveles» primero, el puesto propio, sin conexión, sin sesión y una prueba de widget por cada estado y tipo de fila. Después: «Sí, adelante» |
+| Resultado | Segundo PR apilado: `LeaderboardScreen` con podio, `HexaLeaderboardRow`, `LeaderboardRoute`, el botón «Clasificación» en Inicio con un icono `trophy` nuevo, textos en es y en, `leaderboard_screen_test` con `LeaderboardScreenDriver`, D-154 en `DECISIONES.md` y la trazabilidad de RF-74. La IA comparó capturas de la pantalla con el diseño |
+| Modificaciones del equipo | dicpc eligió cerrar D-154 solo con el botón de Clasificación, como recomendó la IA, sin el icono de cuenta del prototipo. ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono contra la API |
+| Lecciones | Las filas con resultados largos se salían por la derecha: lo detectaron las pruebas de widget, y ahora el resultado se encoge. El `architecture-reviewer` no encontró bloqueantes; se corrigieron el formato del tiempo, que vivía en la carpeta de Hexa Fit, dos casos sin prueba y dos documentos. Queda pendiente que el driver reutilice los dobles compartidos del ranking |
 
 ## 4. Evaluación crítica
 

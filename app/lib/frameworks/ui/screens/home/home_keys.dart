@@ -13,6 +13,9 @@ abstract final class HomeKeys {
   /// The notice of a saved game that could not be opened (D-222).
   static const unreadableSave = ValueKey<String>('home-unreadable-save');
 
+  /// The button that opens the leaderboard.
+  static const leaderboard = ValueKey<String>('home-leaderboard');
+
   /// The card of the game [gameId].
   static ValueKey<String> card(String gameId) =>
       ValueKey<String>('home-card-$gameId');

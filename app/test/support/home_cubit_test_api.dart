@@ -72,6 +72,9 @@ final class HomeCubitTestApi {
   final _savedGames = FakeSavedGameRepository<Object>();
   bool _savedGamesUnreadable = false;
   final _profiles = FakeProfileRepository();
+  final _levels = FakeLevelRepository(
+    bundled: [LevelMother.level(game: byLevels, shape: shape)],
+  );
   final _steps = <_Step>[];
 
   HomeCubit? _cubit;
@@ -133,6 +136,18 @@ final class HomeCubitTestApi {
     return this;
   }
 
+  /// The game played by levels has none for the cell shape (RN-TOP-34).
+  HomeCubitTestApi givenNoLevelsForTheShape() {
+    _levels.withdraw('lvl-001');
+    return this;
+  }
+
+  /// The device cannot read the levels (RNF-35).
+  HomeCubitTestApi givenTheLevelsCannotBeRead() {
+    _levels.fails = true;
+    return this;
+  }
+
   /// The home was already loaded once, before the test's action.
   HomeCubitTestApi givenTheHomeWasLoaded() {
     _steps.add((cubit) => cubit.load());
@@ -179,7 +194,13 @@ final class HomeCubitTestApi {
     final progress = _unreadable ? const _UnreadableProgress() : _repository;
     final cubit = HomeCubit(
       gameIds: const [endless, byLevels],
-      topologyId: shape,
+      loadShape: () async => shape,
+      gamesWithLevels: const {byLevels},
+      loadLevels: ExceptionAspect(
+        LoadLevelsUseCase(_levels, progress, _profiles),
+        FakeLogger(),
+        name: 'test',
+      ),
       hasSavedGame: ExceptionAspect(
         _savedGamesUnreadable
             ? const _UnreadableSavedGames()

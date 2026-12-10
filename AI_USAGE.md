@@ -2552,6 +2552,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA encontró que la figura se guarda por dispositivo y las partidas por perfil, así que una partida podía quedar escondida con Ajustes bloqueado, y propuso tres opciones. dicpc eligió la A, la recomendada: mientras haya una partida guardada, la app juega con su figura (D-275). ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | La IA nombró los triángulos `triangle` cuando el id del contrato es `tri`, y las pruebas no lo vieron porque solo probaban cuadrados: lo encontró el `architecture-reviewer`. La sección no se puede probar a mano todavía, porque la app solo registra hexágonos: se comprueba con una segunda figura simulada en las pruebas |
 
+### IA-268 · T-29: los modificadores de los niveles en el validador de la API — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`), en un subagente |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | hexablock-api #102: el dominio del módulo `levels` valida los modificadores. Hexa Sort (RN-HS-13): `wasps`, `honeyCells` y `covered` dentro del tablero y sin repetir celda, la avispa sobre una pila inicial, la celda de miel y el panal sin pila, y una celda vacía sin contar los panales (`rn-hs-13-*`). Hexa Fit (RN-HF-14): (a) y (d) sin las piezas de sobra, una pieza de sobra sin celdas en la solución (`rn-hf-14-d`), una pieza `noRotate` en su orientación inicial (`rn-hf-14-h`, con `isTranslationOf`), (i) y `anchored` con `spare` (`rn-hf-14-anchored-spare`). Contrato: `level.schema.json` gana los campos opcionales (n de 1 a 3, nada con la topología `any`) y `check_contracts.py` prueba copias de los ejemplos con modificadores; en la app, solo la copia del contrato. Pruebas con `describe` RN-HS-13, RN-HF-14 y E-HF-7 |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | Los documentos no fijaban la forma JSON de cada modificador: se eligió `{ cell, goals }` para avispas y panales (como `initialStacks`), una lista de celdas para las de miel y booleanos en cada pieza; HS-07 y HF-08 deben leer esos nombres. La regla (h) no necesita girar formas, solo trasladarlas, así que la valida también la API; en triángulos un desplazamiento impar cambia ▲ por ▼ y es un giro (RN-TRI-07), y sin una prueba para eso se habría aceptado |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

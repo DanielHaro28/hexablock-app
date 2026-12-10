@@ -2418,6 +2418,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA propuso el plan en dos PR y dos textos que el diseño no define (faltó la estrella de movimientos; faltaron las dos), y dicpc los aprobó. La IA mostró que con 40,5 s y un límite de 40 s la victoria decía «0:40» sin dar la estrella, y recomendó redondear hacia arriba sin cambiar la regla; dicpc lo aceptó (D-255). ⚠️ completar: revisión de las pruebas por una persona (D-59) y jugar los niveles a mano para R-05 (#78): el script comprueba que se pueden ganar, no si convencen |
 | Lecciones | Avisar a la pantalla después de guardar, sin los eventos del movimiento, podía saltarse la animación de la cascada de Hexa Sort: lo detectó una prueba de Sort que ya existía. El `architecture-reviewer` no encontró bloqueantes. Queda para el equipo: si falla el guardado, la hoja de victoria no lo dice, y ya pasaba con todas las variantes. En esta máquina Gradle solo compiló al cambiar la carpeta temporal de Java (`jdk.net.unixdomain.tmpdir`) |
 
+### IA-242 · El presentador de la clasificación (#30, NAV-07, parte 1 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story NAV-07` con contexto extra (paráfrasis): la lógica y la caché sin conexión ya están en `main` y se usan sin rehacerlas; faltan la pantalla, el `LeaderboardCubit` y cómo se llega; proponer cómo cerrar D-154 antes de tocar la pantalla de inicio; seguir las pantallas `clasificacion*`; una prueba de widget por cada estado y por cada tipo de fila. Después: «Sí, adelante» |
+| Resultado | Primer PR de dos apilados (D-137): `LeaderboardCubit` y `LeaderboardState`, con `leaderboard_cubit_test` y `LeaderboardCubitTestApi`, y la trazabilidad de RF-74 |
+| Modificaciones del equipo | La IA propuso el plan en dos PR y cerrar D-154 agregando en Inicio solo el botón de Clasificación, y dicpc lo aprobó. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Lecciones | El primer estado guardaba solo los identificadores de los niveles, y el selector necesita el número de cada uno: lo señaló el `architecture-reviewer`, junto con una respuesta atrasada sin prueba. Se corrigieron las dos cosas. No encontró bloqueantes |
+
 ### IA-243 · Corrección de hallazgos de revisión técnica del aviso de sesión vencida (API-08) — solo app
 
 | Campo | Contenido |
@@ -2428,6 +2439,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #62 (PR #297): `RegisterUseCase` envuelto con `PullAfterLogin` para limpiar `SyncNeedsSignIn` al crear cuenta, `SyncCubit` preserva `SyncNeedsSignIn` ante `SessionFailure(expired: false)` tras un 401, `GamePage` pausa la partida al tocar el aviso, `_LevelGameExitsState.toSignIn` verifica `_leaving`, `AppNavigator.pushIfCurrent` centraliza la guarda, `LevelSelectScreen` recarga niveles al volver, separado el banner puro `HexaNoticeBanner` (48 dp, superficie única) en `components/` del conector `SessionExpiredNotice` en `ui/sync/` con `buildWhen` y `switch` exhaustivo, más la prueba `SEC-MOB-04` (`should_clear_token_and_navigate_to_login_when_api_returns_401`) y pruebas de `SyncCubit` y `SessionExpiredNotice` |
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | Cuando un `401` limpia la sesión en `ISessionStore`, el siguiente `sync()` lee `session == null` (`expired: false`): si `SyncCubit` no preserva `SyncNeedsSignIn`, oculta el aviso prematuramente |
+
+### IA-246 · La pantalla de la clasificación y cómo se llega a ella (#30, NAV-07, parte 2 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | El de IA-242 (`/implement-story NAV-07`): pantallas `clasificacion*`, filas con LeaderboardRow, selector de nivel con ChoiceChips, la figura en el título, «Todos los niveles» primero, el puesto propio, sin conexión, sin sesión y una prueba de widget por cada estado y tipo de fila. Después: «Sí, adelante» |
+| Resultado | Segundo PR apilado: `LeaderboardScreen` con podio, `HexaLeaderboardRow`, `LeaderboardRoute`, el botón «Clasificación» en Inicio con un icono `trophy` nuevo, textos en es y en, `leaderboard_screen_test` con `LeaderboardScreenDriver`, D-154 en `DECISIONES.md` y la trazabilidad de RF-74. La IA comparó capturas de la pantalla con el diseño |
+| Modificaciones del equipo | dicpc eligió cerrar D-154 solo con el botón de Clasificación, como recomendó la IA, sin el icono de cuenta del prototipo. ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono contra la API |
+| Lecciones | Las filas con resultados largos se salían por la derecha: lo detectaron las pruebas de widget, y ahora el resultado se encoge. El `architecture-reviewer` no encontró bloqueantes; se corrigieron el formato del tiempo, que vivía en la carpeta de Hexa Fit, dos casos sin prueba y dos documentos. Queda pendiente que el driver reutilice los dobles compartidos del ranking |
 
 ## 4. Evaluación crítica
 

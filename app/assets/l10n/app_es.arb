@@ -823,6 +823,132 @@
       }
     }
   },
+  "homeLeaderboard": "Clasificación",
+  "@homeLeaderboard": {
+    "description": "Button of the home screen that opens the leaderboard."
+  },
+  "leaderboardTitle": "Clasificación · {shape}",
+  "@leaderboardTitle": {
+    "description": "Title of the leaderboard: it names the cell shape of the rankings.",
+    "placeholders": {
+      "shape": {
+        "type": "String"
+      }
+    }
+  },
+  "shapeHexagons": "Hexágonos",
+  "@shapeHexagons": {
+    "description": "The hexagonal cell shape."
+  },
+  "leaderboardShortHexaLines": "Lines",
+  "@leaderboardShortHexaLines": {
+    "description": "Short name of Hexa Lines in the tabs of the leaderboard."
+  },
+  "leaderboardShortHexaFit": "Fit",
+  "@leaderboardShortHexaFit": {
+    "description": "Short name of Hexa Fit in the tabs of the leaderboard."
+  },
+  "leaderboardShortHexaSort": "Sort",
+  "@leaderboardShortHexaSort": {
+    "description": "Short name of Hexa Sort in the tabs of the leaderboard."
+  },
+  "leaderboardShortHexaMerge": "Merge",
+  "@leaderboardShortHexaMerge": {
+    "description": "Short name of Hexa Merge in the tabs of the leaderboard."
+  },
+  "leaderboardLevelFilter": "Nivel",
+  "@leaderboardLevelFilter": {
+    "description": "Name of the level selector of the leaderboard, for screen readers."
+  },
+  "leaderboardAllLevels": "Todos los niveles",
+  "@leaderboardAllLevels": {
+    "description": "First option of the level selector."
+  },
+  "leaderboardLevel": "Nivel {number}",
+  "@leaderboardLevel": {
+    "description": "An option of the level selector.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardLoading": "Cargando la clasificación",
+  "@leaderboardLoading": {
+    "description": "Said by screen readers while the ranking loads."
+  },
+  "leaderboardNotShown": "No pudimos cargar la clasificación. Tus puntajes siguen guardados aquí.",
+  "@leaderboardNotShown": {
+    "description": "The ranking cannot be reached and none was saved."
+  },
+  "leaderboardRetry": "Reintentar",
+  "@leaderboardRetry": {
+    "description": "Button that asks for the ranking again."
+  },
+  "leaderboardSaved": "Sin conexión. Esta es la última clasificación descargada.",
+  "@leaderboardSaved": {
+    "description": "Notice over the saved ranking."
+  },
+  "leaderboardEmpty": "Todavía no hay nadie en esta clasificación.",
+  "@leaderboardEmpty": {
+    "description": "A ranking with no players."
+  },
+  "leaderboardJoin": "Crea una cuenta para aparecer en la clasificación",
+  "@leaderboardJoin": {
+    "description": "Invitation shown to a guest over the ranking."
+  },
+  "leaderboardYou": "Tú",
+  "@leaderboardYou": {
+    "description": "Name of the own row of the player."
+  },
+  "leaderboardByStars": "{stars}★ · {time} · {moves} mov.",
+  "@leaderboardByStars": {
+    "description": "Result of a level with stars: stars, time and moves.",
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      },
+      "moves": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardByMoves": "{moves} mov. · {score}",
+  "@leaderboardByMoves": {
+    "description": "Result of a level ordered by moves: moves and score.",
+    "placeholders": {
+      "moves": {
+        "type": "int"
+      },
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "leaderboardCompletedLevels": "{count, plural, =1{1 nivel} other{{count} niveles}}",
+  "@leaderboardCompletedLevels": {
+    "description": "How many levels a player completed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "leaderboardLevelsAndStars": "{levels} · {stars}★",
+  "@leaderboardLevelsAndStars": {
+    "description": "Completed levels and total stars.",
+    "placeholders": {
+      "levels": {
+        "type": "String"
+      },
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
   "sessionExpiredSyncNotice": "Tu sesión venció. Inicia sesión para sincronizar.",
   "@sessionExpiredSyncNotice": {
     "description": "Quiet chip under the top bar or markers when the session expired and sync cannot run (RN-COM-87, DIS-12)."

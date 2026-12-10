@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../adapters/presentation/account/account_cubit.dart';
 import '../adapters/presentation/account/sign_out_cubit.dart';
 import '../adapters/presentation/home/home_cubit.dart';
+import '../adapters/presentation/leaderboard/leaderboard_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
@@ -15,6 +16,7 @@ import '../frameworks/ui/navigation/app_route.dart';
 import '../frameworks/ui/screens/account/account_screen.dart';
 import '../frameworks/ui/screens/home/home_game.dart';
 import '../frameworks/ui/screens/home/home_screen.dart';
+import '../frameworks/ui/screens/leaderboard/leaderboard_screen.dart';
 import '../frameworks/ui/screens/levels/level_select_screen.dart';
 import '../frameworks/ui/screens/placeholder/placeholder_screen.dart';
 import '../frameworks/ui/screens/settings/settings_screen.dart';
@@ -107,6 +109,40 @@ Widget pageFor(GetIt getIt, AppRoute route) {
             }
           },
           signedInAs: account?.displayName,
+        ),
+      ),
+    ),
+    // The ranking use case is registered with its aspects and the cache of
+    // the last pages (D-212). Whether an account is signed in is read again,
+    // as in the settings (D-238).
+    LeaderboardRoute() => BlocProvider(
+      create: (_) {
+        unawaited(getIt<SignedInAccount>().load());
+        return LeaderboardCubit(
+          topologyId: defaultTopology,
+          initialGameId: gameCatalog.first.gameId,
+          gamesWithLevels: {
+            for (final game in gameCatalog)
+              if (game.byLevels) game.gameId,
+          },
+          getLeaderboard:
+              getIt<ICommandService<LeaderboardQuery, LeaderboardPage>>(),
+          loadLevels: loadLevelsOf(getIt),
+        )..load();
+      },
+      child: ValueListenableBuilder(
+        valueListenable: getIt<SignedInAccount>(),
+        builder: (context, account, _) => LeaderboardScreen(
+          games: gameCatalog,
+          // Hexagons are the only shape for now (D-26, DIS-07).
+          shapeName: (texts) => texts.shapeHexagons,
+          signedIn: account != null,
+          onBack: () => navigator.back(context),
+          onSignIn: () async {
+            if (ModalRoute.isCurrentOf(context) ?? true) {
+              await navigator.push(context, const AccountRoute());
+            }
+          },
         ),
       ),
     ),

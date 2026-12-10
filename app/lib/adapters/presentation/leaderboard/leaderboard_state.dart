@@ -4,14 +4,14 @@ import 'package:hexa_application/hexa_application.dart';
 /// choose from, and the ranking itself (NAV-07).
 final class LeaderboardState {
   /// The ranking of [gameId], or of its level [levelId], with the levels
-  /// [levelIds] to choose from. It is loading unless [content] says
+  /// [levels] to choose from. It is loading unless [content] says
   /// otherwise.
   LeaderboardState({
     required this.gameId,
     this.levelId,
-    List<String> levelIds = const [],
+    List<LevelDefinition> levels = const [],
     this.content = const LeaderboardLoading(),
-  }) : levelIds = List.unmodifiable(levelIds);
+  }) : levels = List.unmodifiable(levels);
 
   /// The game chosen.
   final String gameId;
@@ -19,8 +19,9 @@ final class LeaderboardState {
   /// The level chosen, or `null` for all of them.
   final String? levelId;
 
-  /// The levels of the game in order, empty for a game without levels.
-  final List<String> levelIds;
+  /// The levels of the game in order, empty for a game without levels. The
+  /// selector names each one by its number (`LevelDefinition.order`).
+  final List<LevelDefinition> levels;
 
   /// The ranking, as far as it got.
   final LeaderboardContent content;

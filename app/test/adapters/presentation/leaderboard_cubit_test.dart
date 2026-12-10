@@ -150,6 +150,19 @@ void main() {
       },
     );
 
+    test('should_keep_the_chosen_game_when_older_levels_arrive_last', () async {
+      // Arrange
+      final screen = LeaderboardCubitTestApi().givenTheLevels(two);
+
+      // Act
+      await screen.whenThePlayerChangesGameWhileTheLevelsLoad();
+
+      // Assert
+      screen
+        ..thenTheScreenShowsTheRankingOf(endless)
+        ..thenTheSelectorOffersTheLevels([]);
+    });
+
     test('should_show_nothing_more_when_the_player_leaves', () async {
       // Arrange
       final screen = LeaderboardCubitTestApi();

@@ -26,6 +26,7 @@ final class LeaderboardCubitTestApi {
   final _cache = FakeLeaderboardCache();
   List<LevelDefinition> _levels = const [];
   bool _levelsCannotBeRead = false;
+  Completer<void>? _heldLevels;
   LeaderboardCubit? _cubit;
   Object? _error;
 
@@ -109,6 +110,19 @@ final class LeaderboardCubitTestApi {
     await first;
   }
 
+  /// The player chooses the game played by levels and goes back to the other
+  /// one while its levels are still being read.
+  Future<void> whenThePlayerChangesGameWhileTheLevelsLoad() async {
+    final cubit = _create();
+    await cubit.load();
+    final held = _heldLevels = Completer<void>();
+    final first = cubit.selectGame(levelGame);
+    await pumpEventQueue();
+    await cubit.selectGame(endlessGame);
+    held.complete();
+    await first;
+  }
+
   /// The player leaves the screen while the ranking is on its way.
   Future<void> whenThePlayerLeavesWhileItLoads() async {
     final cubit = _create();
@@ -134,7 +148,7 @@ final class LeaderboardCubitTestApi {
 
   /// The level selector offers [ids], in this order, after «All levels».
   void thenTheSelectorOffersTheLevels(List<String> ids) {
-    expect(_state.levelIds, ids);
+    expect([for (final level in _state.levels) level.id], ids);
   }
 
   /// The ranking shown is the last one downloaded, so the screen warns there
@@ -186,18 +200,37 @@ final class LeaderboardCubitTestApi {
         ),
         _cache,
       ),
-      loadLevels: ExceptionAspect(
-        LoadLevelsUseCase(
-          FakeLevelRepository(bundled: _levels)..fails = _levelsCannotBeRead,
-          FakeProgressRepository(),
-          FakeProfileRepository(),
+      loadLevels: _Held(
+        ExceptionAspect(
+          LoadLevelsUseCase(
+            FakeLevelRepository(bundled: _levels)..fails = _levelsCannotBeRead,
+            FakeProgressRepository(),
+            FakeProfileRepository(),
+          ),
+          logger,
+          name: 'leaderboard-levels-test',
         ),
-        logger,
-        name: 'leaderboard-levels-test',
+        () => _heldLevels?.future,
       ),
     );
     addTearDown(cubit.close);
     return _cubit = cubit;
+  }
+}
+
+/// The levels, answered only once what [_wait] gives, if anything, completes.
+final class _Held implements ICommandService<GameKey, List<LevelSummary>> {
+  _Held(this._inner, this._wait);
+
+  final ICommandService<GameKey, List<LevelSummary>> _inner;
+  final Future<void>? Function() _wait;
+
+  @override
+  Future<Either<AppFailure, List<LevelSummary>>> execute(
+    GameKey command,
+  ) async {
+    await _wait();
+    return _inner.execute(command);
   }
 }
 

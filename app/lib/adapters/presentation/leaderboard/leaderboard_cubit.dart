@@ -35,7 +35,7 @@ final class LeaderboardCubit extends Cubit<LeaderboardState> {
 
   /// Reads the ranking the player is looking at: when the screen opens, when
   /// they tap «Retry» and when they come back from signing in.
-  Future<void> load() => _show(state.gameId, state.levelId, state.levelIds);
+  Future<void> load() => _show(state.gameId, state.levelId, state.levels);
 
   /// Shows the ranking of [gameId], from all its levels.
   Future<void> selectGame(String gameId) async {
@@ -47,28 +47,28 @@ final class LeaderboardCubit extends Cubit<LeaderboardState> {
   /// levels with `null`.
   Future<void> selectLevel(String? levelId) async {
     if (levelId == state.levelId) return;
-    await _show(state.gameId, levelId, state.levelIds);
+    await _show(state.gameId, levelId, state.levels);
   }
 
   Future<void> _show(
     String gameId,
     String? levelId,
-    List<String> levelIds,
+    List<LevelDefinition> known,
   ) async {
     final request = ++_request;
     bool outdated() => isClosed || request != _request;
     final game = GameKey(gameId, _topologyId);
-    var levels = levelIds;
-    emit(LeaderboardState(gameId: gameId, levelId: levelId, levelIds: levels));
+    var levels = known;
+    emit(LeaderboardState(gameId: gameId, levelId: levelId, levels: levels));
     if (levels.isEmpty && _gamesWithLevels.contains(gameId)) {
       final result = await _loadLevels.execute(game);
       if (outdated()) return;
       // Without the levels only «All levels» is offered; the aspects log
       // why (D-161).
       if (result case Right(:final value)) {
-        levels = [for (final summary in value) summary.level.id];
+        levels = [for (final summary in value) summary.level];
         emit(
-          LeaderboardState(gameId: gameId, levelId: levelId, levelIds: levels),
+          LeaderboardState(gameId: gameId, levelId: levelId, levels: levels),
         );
       }
     }
@@ -80,7 +80,7 @@ final class LeaderboardCubit extends Cubit<LeaderboardState> {
       LeaderboardState(
         gameId: gameId,
         levelId: levelId,
-        levelIds: levels,
+        levels: levels,
         content: switch (result) {
           Left(:final value) => LeaderboardNotShown(value),
           Right(:final value) => LeaderboardShown(value),

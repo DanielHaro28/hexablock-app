@@ -19,6 +19,8 @@ import '../game/move_animation.dart';
 import 'fit_animation_painter.dart';
 import 'fit_board_target.dart';
 import 'fit_cell_painter.dart';
+import 'fit_clock.dart';
+import 'fit_endings.dart';
 import 'fit_keys.dart';
 import 'fit_move_timeline.dart';
 import 'fit_placed_pieces.dart';
@@ -31,11 +33,11 @@ import 'fit_tray.dart';
 /// figure (HF-02), turning the selected piece with «Rotar» (HF-03), and taking
 /// a placed piece off the figure or to another place (HF-04), and going back
 /// and forward through the turns without limit (HF-05). Hexa Fit has no
-/// score (DIS-02).
+/// score (DIS-02). When the figure is covered, the victory sheet says which
+/// stars were earned (HF-06, [fitEndings]).
 ///
 /// It reads the `GameCubit` of Hexa Fit above it: a drag over the figure
-/// asks for a preview, and letting the piece go plays the move. The timer
-/// comes with HF-06, so the time stays at zero.
+/// asks for a preview, and letting the piece go plays the move.
 final class FitGameScreen<C extends Coord> extends StatefulWidget {
   /// The screen of a game drawn with [layout].
   const FitGameScreen({required this.layout, required this.sounds, super.key});
@@ -104,6 +106,7 @@ final class _FitGameScreenState<C extends Coord>
             layout: widget.layout,
             sounds: widget.sounds,
             showsScore: false,
+            endings: fitEndings<C>(),
             // «Deshacer» and «Rehacer» are in the bottom bar with «Rotar».
             showsUndoButton: false,
             cellPainter: cellPainter,
@@ -140,6 +143,7 @@ final class _FitGameScreenState<C extends Coord>
               );
             },
             statusOf: (context, state) => _Figures(
+              time: () => cubit.activeTime ?? Duration.zero,
               moves: state.moves,
               thresholds: state.level.thresholds,
             ),
@@ -250,7 +254,14 @@ final class _Actions<C extends Coord> extends StatelessWidget {
 /// The time and the moves of the game, and under them what earns a star of
 /// each (RN-HF-62, component StatChip).
 final class _Figures extends StatelessWidget {
-  const _Figures({required this.moves, required this.thresholds});
+  const _Figures({
+    required this.time,
+    required this.moves,
+    required this.thresholds,
+  });
+
+  /// The time played now.
+  final Duration Function() time;
 
   final int moves;
   final StarThresholds thresholds;
@@ -266,15 +277,18 @@ final class _Figures extends StatelessWidget {
         Expanded(child: end),
       ],
     );
-    final time = _clock(thresholds.time);
+    final target = fitTimeText(thresholds.time);
     return Column(
       children: [
         row(
-          HexaStatChip(
-            key: FitKeys.time,
-            icon: HexaIconName.time,
-            text: _clock(Duration.zero),
-            color: colors.gameFit,
+          FitClock(
+            read: time,
+            builder: (context, played) => HexaStatChip(
+              key: FitKeys.time,
+              icon: HexaIconName.time,
+              text: played,
+              color: colors.gameFit,
+            ),
           ),
           HexaStatChip(
             key: FitKeys.moves,
@@ -297,12 +311,12 @@ final class _Figures extends StatelessWidget {
             ),
           ),
           Semantics(
-            label: texts.fitStarTimeLabel(time),
+            label: texts.fitStarTimeLabel(target),
             excludeSemantics: true,
             child: HexaStatChip(
               key: FitKeys.starTime,
               icon: HexaIconName.star,
-              text: texts.fitStarTime(time),
+              text: texts.fitStarTime(target),
               color: colors.star,
             ),
           ),
@@ -310,8 +324,4 @@ final class _Figures extends StatelessWidget {
       ],
     );
   }
-
-  /// [time] as minutes and seconds, such as `1:20`.
-  static String _clock(Duration time) =>
-      '${time.inMinutes}:${'${time.inSeconds % 60}'.padLeft(2, '0')}';
 }

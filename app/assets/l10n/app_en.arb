@@ -139,5 +139,13 @@
   "accountEmailInvalid": "Check the email: it doesn't look right.",
   "accountDisplayNameTaken": "Someone else is already using that name.",
   "accountDisplayNameLength": "Use 3 to 20 characters.",
-  "accountDisplayNameInvalid": "Use letters, digits, spaces, '_', '-' or '.', with no space at the start or the end."
+  "accountDisplayNameInvalid": "Use letters, digits, spaces, '_', '-' or '.', with no space at the start or the end.",
+  "fitAllLevelsClearedTitle": "You cleared all {count} levels!",
+  "fitStarComplete": "Complete",
+  "fitStarsEarned": "{count} of 3 stars",
+  "fitMissingTimeStar": "You missed the time star: finish in {time} or less.",
+  "fitMissingMovesStar": "You missed the moves star: finish in {moves} moves or fewer.",
+  "fitMissingBothStars": "You missed two: finish in {moves} moves or fewer and in {time} or less.",
+  "fitTimeLabel": "TIME",
+  "fitBestAttempt": "Your best try: {stars}★ · {time} · {moves} moves"
 }

@@ -98,10 +98,8 @@ final class _FitGameScreenState<C extends Coord>
           onDrop: cubit.submit,
           child: GamePage<C, PieceId, FitMove<C>, FitState<C>>(
             titleOf: (texts) => texts.gameTitleHexaFit,
-            levelTitleOf: (texts, state) => texts.gameLevelTitle(
-              texts.gameTitleHexaFit,
-              state.level.order,
-            ),
+            levelTitleOf: (texts, state) =>
+                texts.gameLevelTitle(texts.gameTitleHexaFit, state.level.order),
             accent: themeColors.gameFit,
             layout: widget.layout,
             sounds: widget.sounds,

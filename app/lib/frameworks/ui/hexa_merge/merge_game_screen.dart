@@ -150,10 +150,8 @@ final class _MergeGameScreenState<C extends Coord>
       ),
       boardDecoratorOf: (context, state, geometry, board) => AnimatedBuilder(
         animation: _nudgeController,
-        builder: (context, child) => Transform.translate(
-          offset: _nudgeOffset(),
-          child: child,
-        ),
+        builder: (context, child) =>
+            Transform.translate(offset: _nudgeOffset(), child: child),
         child: _SwipeArea(
           directionOf: _directionsOn(state).of,
           onSlide: (direction, delta) => _handleSlide(cubit, direction, delta),

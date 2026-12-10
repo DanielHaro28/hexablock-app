@@ -44,40 +44,37 @@ void main() {
       expect(popping.first.scale, greaterThan(1));
     });
 
-    test(
-      'should_stagger_cleared_cells_and_flag_streak_when_lines_cleared',
-      () {
-        // Arrange
-        final before = LinesStateMother.exampleHl1(streak: 1);
-        final after = LinesStateMother.state(streak: 2);
-        const placedCell = HexCoord(3, -4);
-        final line = const [
-          HexCoord(0, -4),
-          HexCoord(1, -4),
-          HexCoord(2, -4),
-          placedCell,
-        ];
-        final placed = PiecePlaced<HexCoord>(0, {placedCell});
-        final cleared = LinesCleared<HexCoord>([line], line.toSet(), streak: 2);
+    test('should_stagger_cleared_cells_and_flag_streak_when_lines_cleared', () {
+      // Arrange
+      final before = LinesStateMother.exampleHl1(streak: 1);
+      final after = LinesStateMother.state(streak: 2);
+      const placedCell = HexCoord(3, -4);
+      final line = const [
+        HexCoord(0, -4),
+        HexCoord(1, -4),
+        HexCoord(2, -4),
+        placedCell,
+      ];
+      final placed = PiecePlaced<HexCoord>(0, {placedCell});
+      final cleared = LinesCleared<HexCoord>([line], line.toSet(), streak: 2);
 
-        // Act
-        final timeline = LinesMoveTimeline.of(before.board, after, [
-          placed,
-          cleared,
-        ])!;
-        final earlyClear = timeline.placeEnd + (1 - timeline.placeEnd) * 0.25;
-        final clearing = timeline.clearingCellsAt(earlyClear);
+      // Act
+      final timeline = LinesMoveTimeline.of(before.board, after, [
+        placed,
+        cleared,
+      ])!;
+      final earlyClear = timeline.placeEnd + (1 - timeline.placeEnd) * 0.25;
+      final clearing = timeline.clearingCellsAt(earlyClear);
 
-        // Assert
-        expect(timeline.duration, AppMotion.place + AppMotion.clear);
-        expect(timeline.cues.map((c) => c.event), [placed, cleared]);
-        expect(timeline.streak, 2);
-        expect(timeline.hasStreakHighlight, isTrue);
-        expect(clearing, hasLength(line.length));
-        // Wave order: first cell shrinks/fades earlier than last cell.
-        expect(clearing.first.scale, lessThan(clearing.last.scale));
-        expect(clearing.first.opacity, lessThan(clearing.last.opacity));
-      },
-    );
+      // Assert
+      expect(timeline.duration, AppMotion.place + AppMotion.clear);
+      expect(timeline.cues.map((c) => c.event), [placed, cleared]);
+      expect(timeline.streak, 2);
+      expect(timeline.hasStreakHighlight, isTrue);
+      expect(clearing, hasLength(line.length));
+      // Wave order: first cell shrinks/fades earlier than last cell.
+      expect(clearing.first.scale, lessThan(clearing.last.scale));
+      expect(clearing.first.opacity, lessThan(clearing.last.opacity));
+    });
   });
 }

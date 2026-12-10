@@ -114,7 +114,9 @@ final class MergeMoveTimeline<C extends Coord>
     if (moves.isEmpty && merges.isEmpty && spawns.isEmpty) return null;
 
     final slideDuration = moves.isNotEmpty ? AppMotion.transfer : Duration.zero;
-    final mergeDuration = merges.isNotEmpty ? AppMotion.mergePop : Duration.zero;
+    final mergeDuration = merges.isNotEmpty
+        ? AppMotion.mergePop
+        : Duration.zero;
     final spawnDuration = spawns.isNotEmpty ? AppMotion.spawn : Duration.zero;
     final total = slideDuration + mergeDuration + spawnDuration;
     if (total == Duration.zero) return null;
@@ -168,7 +170,8 @@ final class MergeMoveTimeline<C extends Coord>
   final Set<C> _spawnedCells;
 
   @override
-  Board<C, Tile> boardAt(double t) => t < slideEnd ? previousBoard : currentBoard;
+  Board<C, Tile> boardAt(double t) =>
+      t < slideEnd ? previousBoard : currentBoard;
 
   @override
   Set<C> hiddenCellsAt(double t) {

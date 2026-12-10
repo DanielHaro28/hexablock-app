@@ -71,9 +71,8 @@ void main() {
       'should_shorten_timeline_to_reducedFade_when_disableAnimations_is_true',
       (tester) async {
         // Arrange
-        final driver = MoveAnimationDriver(
-          tester,
-        ).givenReducedMotion(enabled: true);
+        final driver = MoveAnimationDriver(tester)
+            .givenReducedMotion(enabled: true);
         await driver.whenAContinuousMoveArrives(const [], cellValue: 1);
 
         // Act

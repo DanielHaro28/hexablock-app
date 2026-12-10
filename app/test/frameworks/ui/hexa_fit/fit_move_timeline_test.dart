@@ -46,41 +46,38 @@ void main() {
       expect(snapping.first.scale, greaterThan(1));
     });
 
-    test(
-      'should_append_victory_shimmer_wave_when_figure_is_completed',
-      () {
-        // Arrange
-        final before = FitStateMother.afterStep4();
-        final after = before.copyWith(
-          board: before.board.withCells({
-            for (final cell in before.board.cells)
-              if (before.board.cell(cell) == null) cell: FitStateMother.pieceB,
-          }),
-        );
-        final placedCells = {
+    test('should_append_victory_shimmer_wave_when_figure_is_completed', () {
+      // Arrange
+      final before = FitStateMother.afterStep4();
+      final after = before.copyWith(
+        board: before.board.withCells({
           for (final cell in before.board.cells)
-            if (before.board.cell(cell) == null) cell,
-        };
-        final placed = FitPiecePlaced<HexCoord>(
-          FitStateMother.pieceB,
-          placedCells,
-        );
-        const won = PhaseChanged<HexCoord>(
-          PlayingPhase(),
-          VictoryPhase(canContinue: false),
-        );
+            if (before.board.cell(cell) == null) cell: FitStateMother.pieceB,
+        }),
+      );
+      final placedCells = {
+        for (final cell in before.board.cells)
+          if (before.board.cell(cell) == null) cell,
+      };
+      final placed = FitPiecePlaced<HexCoord>(
+        FitStateMother.pieceB,
+        placedCells,
+      );
+      const won = PhaseChanged<HexCoord>(
+        PlayingPhase(),
+        VictoryPhase(canContinue: false),
+      );
 
-        // Act
-        final timeline = FitMoveTimeline.of(before.board, after, [placed, won]);
+      // Act
+      final timeline = FitMoveTimeline.of(before.board, after, [placed, won]);
 
-        // Assert
-        expect(timeline, isNotNull);
-        expect(timeline!.duration, AppMotion.place + AppMotion.victoryWave);
-        expect(timeline.hasVictoryWave, isTrue);
-        final midWave = (timeline.placeEnd + 1) / 2;
-        expect(timeline.victoryWaveProgressAt(midWave), closeTo(0.5, 1e-6));
-        expect(timeline.hiddenCellsAt(midWave), isEmpty);
-      },
-    );
+      // Assert
+      expect(timeline, isNotNull);
+      expect(timeline!.duration, AppMotion.place + AppMotion.victoryWave);
+      expect(timeline.hasVictoryWave, isTrue);
+      final midWave = (timeline.placeEnd + 1) / 2;
+      expect(timeline.victoryWaveProgressAt(midWave), closeTo(0.5, 1e-6));
+      expect(timeline.hiddenCellsAt(midWave), isEmpty);
+    });
   });
 }

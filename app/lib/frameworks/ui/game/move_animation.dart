@@ -183,10 +183,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     super.dispose();
   }
 
-  void _playOverlay(
-    MoveOverlay<C, TCell> overlay,
-    List<GameEvent<C>> events,
-  ) {
+  void _playOverlay(MoveOverlay<C, TCell> overlay, List<GameEvent<C>> events) {
     _pending.clear();
     _reported = 0;
     _frames = const [];
@@ -300,13 +297,9 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
         progress: progress,
       );
     }
-    return widget.builder(
-      context,
-      switch (_shown) {
-        null => widget.board,
-        final shown => _frames[shown].board,
-      },
-      playing: _playing,
-    );
+    return widget.builder(context, switch (_shown) {
+      null => widget.board,
+      final shown => _frames[shown].board,
+    }, playing: _playing);
   }
 }

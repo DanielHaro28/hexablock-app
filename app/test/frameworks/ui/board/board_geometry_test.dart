@@ -158,7 +158,10 @@ void main() {
         expect(hit, cell);
         expect(
           tilted.bounds.height / tilted.bounds.width,
-          closeTo((flat.bounds.height / flat.bounds.width) * verticalScale, 1e-6),
+          closeTo(
+            (flat.bounds.height / flat.bounds.width) * verticalScale,
+            1e-6,
+          ),
         );
       },
     );

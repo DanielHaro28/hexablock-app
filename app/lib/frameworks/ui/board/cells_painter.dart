@@ -5,7 +5,10 @@ import 'board_geometry.dart';
 import 'cell_painter.dart';
 
 /// Paints a set of cells with a variant's [CellPainter]: the board or a
-/// piece.
+/// piece, ordered back-to-front by ascending `centerOf(cell).dy`.
+///
+/// Cells listed in [hiddenCells] are drawn as empty (`null`) so an animated
+/// overlay can draw their moving or transforming content without duplication.
 final class CellsPainter<C extends Coord, TCell extends Object>
     extends CustomPainter {
   /// Paints [cells] laid out by [geometry], each with [contentOf].
@@ -14,9 +17,10 @@ final class CellsPainter<C extends Coord, TCell extends Object>
     required this.geometry,
     required this.contentOf,
     required this.painter,
+    this.hiddenCells = const {},
   });
 
-  /// The cells to paint, in drawing order.
+  /// The cells to paint.
   final Iterable<C> cells;
 
   /// Where each cell goes.
@@ -28,16 +32,19 @@ final class CellsPainter<C extends Coord, TCell extends Object>
   /// The variant's painter.
   final CellPainter<TCell> painter;
 
+  /// Cells temporarily drawn as empty while animated in an overlay.
+  final Set<C> hiddenCells;
+
   /// The gap between neighboring cells, as a fraction of a cell.
   static const double gap = 0.08;
 
   @override
   void paint(Canvas canvas, Size size) {
-    for (final cell in cells) {
+    for (final cell in geometry.sortedByDepth(cells)) {
       painter.paintCell(
         canvas,
         geometry.outlineOf(cell, gap: gap),
-        contentOf(cell),
+        hiddenCells.contains(cell) ? null : contentOf(cell),
       );
     }
   }

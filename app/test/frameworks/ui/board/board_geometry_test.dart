@@ -111,4 +111,83 @@ void main() {
       expect(geometry.bounds.height, closeTo(onBoard.height, 1e-3));
     });
   });
+
+  group('T-26 · generic geometry capabilities', () {
+    test(
+      'should_return_all_polygon_vertices_shrunk_by_gap_when_calling_polygonOf',
+      () {
+        // Arrange
+        final geometry = BoardGeometry.fit(const HexLayout(), radius4, size);
+        const cell = HexCoord(1, -1);
+
+        // Act
+        final full = geometry.polygonOf(cell);
+        final shrunk = geometry.polygonOf(cell, gap: 0.2);
+
+        // Assert
+        expect(full, hasLength(6));
+        expect(shrunk, hasLength(6));
+        final center = geometry.centerOf(cell);
+        for (var i = 0; i < full.length; i++) {
+          final expected = center + (full[i] - center) * 0.8;
+          expect(shrunk[i].dx, closeTo(expected.dx, 1e-6));
+          expect(shrunk[i].dy, closeTo(expected.dy, 1e-6));
+        }
+      },
+    );
+
+    test(
+      'should_keep_cellAt_synchronized_with_drawing_when_verticalScale_is_set',
+      () {
+        // Arrange
+        const verticalScale = 0.75;
+        final flat = BoardGeometry.fit(const HexLayout(), radius4, size);
+        final tilted = BoardGeometry.fit(
+          const HexLayout(),
+          radius4,
+          size,
+          verticalScale: verticalScale,
+        );
+        const cell = HexCoord(2, -1);
+
+        // Act
+        final point = tilted.centerOf(cell);
+        final hit = tilted.cellAt(point);
+
+        // Assert
+        expect(hit, cell);
+        expect(
+          tilted.bounds.height / tilted.bounds.width,
+          closeTo(
+            (flat.bounds.height / flat.bounds.width) * verticalScale,
+            1e-6,
+          ),
+        );
+      },
+    );
+
+    test(
+      'should_sort_cells_by_ascending_center_dy_when_calling_sortedByDepth',
+      () {
+        // Arrange
+        final geometry = BoardGeometry.fit(const HexLayout(), radius4, size);
+        final unsorted = [
+          const HexCoord(0, 2),
+          const HexCoord(0, -2),
+          const HexCoord(0, 0),
+        ];
+
+        // Act
+        final ordered = geometry.sortedByDepth(unsorted);
+
+        // Assert
+        for (var i = 1; i < ordered.length; i++) {
+          expect(
+            geometry.centerOf(ordered[i - 1]).dy,
+            lessThanOrEqualTo(geometry.centerOf(ordered[i]).dy),
+          );
+        }
+      },
+    );
+  });
 }

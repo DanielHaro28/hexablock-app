@@ -33,7 +33,7 @@ App móvil Flutter con un **motor de juego genérico** y cuatro variantes (Hexa 
 - **Pruebas primero:** cada ejemplo `E-*` de las reglas es una prueba con su ID en el `group` (`docs/testing/ESTRATEGIA-PRUEBAS.md` §5 y §6). Una persona revisa las pruebas escritas por la IA (D-59).
 - **Definition of Done** (D-64): criterios de aceptación cumplidos, pruebas, CI en verde, PR revisado, textos en es y en, diseño acordado, documentos y `AI_USAGE.md` al día, integrado en `main`.
 - **Uso de IA:** al terminar un PR hecho con IA, `/ai-usage` agrega la entrada a `AI_USAGE.md` (obligatorio, enunciado §7.2).
-- **Documentos compartidos con `hexablock-api`** (ADR-001, SECURITY-BASELINE, ARQ-00, 01-GLOSARIO, 02-RN-NIVELES, 02-RN-CUENTA-PROGRESO-RANKING, APPROVED-TOOLS) y el **contrato** (`docs/contracts/`, copia del de la API): se cambian en los dos repos con `/paired-change`.
+- **Documentos compartidos con `hexablock-api`** (ADR-001, SECURITY-BASELINE, ARQ-00, 01-GLOSARIO, 02-RN-NIVELES, 02-RN-CUENTA-PROGRESO-RANKING, 02-RN-ECONOMIA, 02-RN-TIENDA, APPROVED-TOOLS) y el **contrato** (`docs/contracts/`, copia del de la API): se cambian en los dos repos con `/paired-change`.
 
 ## Comandos
 
@@ -66,6 +66,7 @@ App móvil Flutter con un **motor de juego genérico** y cuatro variantes (Hexa 
 | Tareas, responsables y horas | Issues del repo y `docs/plan/PLAN-ENTREGA.md` |
 | Seguridad | `docs/security/SECURITY-BASELINE.md` |
 | Niveles incluidos | `app/assets/levels/` (catálogo en `docs/levels/CATALOGO.md`) |
+| Poderes, miel, tienda y modificadores | Plan: `docs/plan/poderes-y-miel/README.md`. Reglas: `02-RN-ECONOMIA.md`, `02-RN-TIENDA.md`, `02-RN-PODERES.md`, `02-RN-MODIFICADORES.md` (y el §14/§15 de cada `02-RN-HEXA-*.md`). Agentes: `.claude/rules/powers-economy.md` |
 
 ## Decisiones y memoria
 

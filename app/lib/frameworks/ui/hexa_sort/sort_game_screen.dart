@@ -6,6 +6,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
+import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
@@ -16,9 +17,11 @@ import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import '../game/game_page_keys.dart';
 import '../game/how_to_play.dart';
+import '../game/move_animation.dart';
+import 'sort_animation_painter.dart';
 import 'sort_cell_painter.dart';
 import 'sort_keys.dart';
-import 'sort_transfer_frames.dart';
+import 'sort_move_timeline.dart';
 import 'sort_tray.dart';
 
 /// The game screen of Hexa Sort: the common [GamePage] with the goals of
@@ -57,15 +60,31 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context
         .read<GameCubit<C, ColorStack, PlaceStack<C>, SortState<C>>>();
+    final colors = HexaColors.of(context);
+    final cellPainter = SortCellPainter(colors);
     return GamePage<C, ColorStack, PlaceStack<C>, SortState<C>>(
       titleOf: (texts) => texts.gameTitleHexaSort,
-      accent: HexaColors.of(context).gameSort,
+      accent: colors.gameSort,
       layout: layout,
       sounds: sounds,
       howToPlay: howToPlay,
-      cellPainter: const SortCellPainter(),
+      cellPainter: cellPainter,
+      verticalScale: AppSizes.sortVerticalScale,
       onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
-      framesOf: SortTransferFrames.of,
+      overlayOf: (previousBoard, _, state, events) {
+        final timeline = SortMoveTimeline.of(previousBoard, state, events);
+        if (timeline == null) return null;
+        return MoveOverlay(
+          timeline: timeline,
+          buildPainter: (geometry, progress) => SortAnimationPainter(
+            geometry: geometry,
+            timeline: timeline,
+            progress: progress,
+            cellPainter: cellPainter,
+            colors: colors,
+          ),
+        );
+      },
       movesOf: (state) => state.moves,
       endings: GameEndings(
         victoryTitleOf: (data) => data.texts.levelClearedTitle,

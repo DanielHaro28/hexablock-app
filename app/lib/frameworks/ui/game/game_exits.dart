@@ -17,6 +17,7 @@ final class GameExits extends InheritedWidget {
     this.toLevels,
     this.toRetryLevel,
     this.toMenu,
+    this.toSignIn,
     super.key,
   });
 
@@ -34,6 +35,9 @@ final class GameExits extends InheritedWidget {
   /// Goes back to the home screen, or `null` if the screen offers none.
   final VoidCallback? toMenu;
 
+  /// Opens the account screen to sign in without leaving the game (RN-COM-87).
+  final VoidCallback? toSignIn;
+
   /// The ways out above [context], or `null` if there are none.
   static GameExits? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GameExits>();
@@ -43,5 +47,6 @@ final class GameExits extends InheritedWidget {
       toNextLevel != oldWidget.toNextLevel ||
       toLevels != oldWidget.toLevels ||
       toRetryLevel != oldWidget.toRetryLevel ||
-      toMenu != oldWidget.toMenu;
+      toMenu != oldWidget.toMenu ||
+      toSignIn != oldWidget.toSignIn;
 }

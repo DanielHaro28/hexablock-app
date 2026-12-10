@@ -384,4 +384,217 @@ void main() {
       account.thenTheSessionIsKept();
     });
   });
+
+  group('RF-73', () {
+    test(
+      'should_ask_to_import_guest_progress_when_signing_in_with_guest_progress',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        await account.thenTheAccountIsActive();
+        account
+          ..thenTheGuestImportIsAsked(asked: true)
+          ..thenTheScreenIsDone(done: false);
+      },
+    );
+
+    test('should_ask_to_import_guest_progress_when_creating_an_account_with_guest_progress', () async {
+      // Arrange
+      final account = AccountCubitTestApi()
+        ..givenTheApiCreatesTheAccount()
+        ..givenTheGuestHasProgress();
+
+      // Act
+      await account.whenThePlayerSends();
+
+      // Assert
+      await account.thenTheAccountIsActive();
+      account
+        ..thenTheGuestImportIsAsked(asked: true)
+        ..thenTheScreenIsDone(done: false);
+    });
+
+    test(
+      'should_finish_without_asking_when_the_guest_has_no_progress',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()..givenTheApiSignsTheAccountIn();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        await account.thenTheAccountIsActive();
+        account
+          ..thenTheGuestImportIsAsked(asked: false)
+          ..thenTheScreenIsDone(done: true);
+      },
+    );
+
+    test(
+      'should_finish_without_asking_when_checking_guest_progress_fails',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress()
+          ..givenCheckingGuestProgressFails();
+
+        // Act
+        await account.whenThePlayerSignsIn();
+
+        // Assert
+        await account.thenTheAccountIsActive();
+        account
+          ..thenTheGuestImportIsAsked(asked: false)
+          ..thenTheScreenIsDone(done: true);
+        await account.thenTheGuestStillHasItsProgress();
+      },
+    );
+  });
+
+  group('RN-COM-83', () {
+    test('should_consolidate_clear_guest_sync_and_finish_when_the_player_accepts_import', () async {
+      // Arrange
+      final account = AccountCubitTestApi()
+        ..givenTheApiSignsTheAccountIn()
+        ..givenTheGuestHasProgress();
+
+      // Act
+      await account.whenThePlayerSignsInAndImportsGuestProgress();
+
+      // Assert
+      await account.thenTheAccountHasTheGuestProgress();
+      await account.thenTheGuestHasNoProgress();
+      account
+        ..thenASyncWasAsked(asked: true)
+        ..thenTheGuestImportIsAsked(asked: false)
+        ..thenTheScreenIsDone(done: true);
+    });
+  });
+
+  group('RN-COM-88', () {
+    test(
+      'should_keep_guest_progress_and_finish_when_the_player_declines_import',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await account.whenThePlayerSignsInAndSkipsGuestImport();
+
+        // Assert
+        await account.thenTheGuestStillHasItsProgress();
+        account
+          ..thenASyncWasAsked(asked: false)
+          ..thenTheGuestImportIsAsked(asked: false)
+          ..thenTheScreenIsDone(done: true);
+      },
+    );
+
+    test(
+      'should_not_import_twice_when_accept_is_tapped_twice_at_once',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress()
+          ..givenImportingTakesItsTime();
+
+        // Act
+        await account.whenThePlayerImportsGuestProgressTwiceAtOnce();
+
+        // Assert
+        account
+          ..thenTheImportRan(times: 1)
+          ..thenTheScreenIsDone(done: true);
+      },
+    );
+
+    test(
+      'should_stay_asking_with_the_failure_when_importing_guest_progress_fails',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress()
+          ..givenImportingGuestProgressFails();
+
+        // Act
+        await account.whenThePlayerSignsInAndImportsGuestProgress();
+
+        // Assert
+        account
+          ..thenTheGuestImportIsAsked(asked: true)
+          ..thenTheScreenIsDone(done: false)
+          ..thenTheGuestImportFailedWith(const PersistenceFailure());
+        await account.thenTheGuestStillHasItsProgress();
+      },
+    );
+
+    test(
+      'should_import_and_finish_when_the_player_retries_after_a_failure',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await account.whenThePlayerRetriesGuestImportAfterAFailure();
+
+        // Assert
+        await account.thenTheAccountHasTheGuestProgress();
+        await account.thenTheGuestHasNoProgress();
+        account
+          ..thenTheGuestImportFailedWith(null)
+          ..thenTheScreenIsDone(done: true);
+      },
+    );
+
+    test('should_ignore_skip_while_importing_guest_progress', () async {
+      // Arrange
+      final account = AccountCubitTestApi()
+        ..givenTheApiSignsTheAccountIn()
+        ..givenTheGuestHasProgress()
+        ..givenImportingTakesItsTime();
+
+      // Act
+      await account.whenThePlayerTriesToSkipWhileImporting();
+
+      // Assert
+      await account.thenTheAccountHasTheGuestProgress();
+      await account.thenTheGuestHasNoProgress();
+      account
+        ..thenTheImportRan(times: 1)
+        ..thenTheScreenIsDone(done: true);
+    });
+
+    test(
+      'should_preserve_guest_import_sheet_when_connectivity_changes',
+      () async {
+        // Arrange
+        final account = AccountCubitTestApi()
+          ..givenTheApiSignsTheAccountIn()
+          ..givenTheGuestHasProgress();
+
+        // Act
+        await account.whenConnectivityChangesWhileAskingGuestImport();
+
+        // Assert
+        account
+          ..thenTheGuestImportIsAsked(asked: true)
+          ..thenTheScreenIsDone(done: false);
+      },
+    );
+  });
 }

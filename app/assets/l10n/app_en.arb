@@ -274,6 +274,11 @@
       }
     }
   },
+  "sessionExpiredSyncNotice": "Your session expired. Sign in to sync.",
+  "accountGuestProgressTitle": "You have progress as a guest",
+  "accountGuestProgressBody": "Shall we move it to your account?",
+  "accountGuestProgressAccept": "Yes, move it",
+  "accountGuestProgressSkip": "Not now",
   "howToPlayTitle": "How to play",
   "@howToPlayTitle": {
     "description": "Title of the help screen of a game, and name of the «?» buttons that open it (NAV-05)."

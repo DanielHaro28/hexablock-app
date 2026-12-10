@@ -152,7 +152,7 @@ final class BoardViewDriver {
 }
 
 /// Records which cell and content were painted.
-final class _RecordingPainter implements CellPainter<String> {
+final class _RecordingPainter extends CellPainter<String> {
   const _RecordingPainter(this._geometry, this._painted);
 
   final BoardGeometry<HexCoord> _geometry;

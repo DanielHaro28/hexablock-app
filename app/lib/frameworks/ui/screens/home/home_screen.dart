@@ -17,6 +17,7 @@ import '../../components/hexa_top_bar.dart';
 import '../../components/hexa_variant_card.dart';
 import '../../navigation/app_navigator.dart';
 import '../../navigation/app_route.dart';
+import '../../sync/session_expired_notice.dart';
 import 'home_game.dart';
 import 'home_keys.dart';
 
@@ -73,6 +74,7 @@ final class _HomeScreenState extends State<HomeScreen> {
       showsUnreadableSave: _unreadableSave,
       onSettings: () => _open(context, const SettingsRoute()),
       onLeaderboard: () => _open(context, const LeaderboardRoute()),
+      onSignIn: () => _open(context, const AccountRoute()),
       onPlay: (game) => _open(
         context,
         game.byLevels ? LevelSelectRoute(game.gameId) : GameRoute(game.gameId),
@@ -95,6 +97,7 @@ class HomeView extends StatelessWidget {
     required this.onLeaderboard,
     required this.onPlay,
     required this.onContinue,
+    this.onSignIn,
     this.showsUnreadableSave = false,
     super.key,
   });
@@ -110,6 +113,9 @@ class HomeView extends StatelessWidget {
 
   /// Opens the leaderboard.
   final VoidCallback onLeaderboard;
+
+  /// Opens the account screen when the expired-session notice is tapped.
+  final VoidCallback? onSignIn;
 
   /// Starts [game]: a new game, or its level selection.
   final void Function(HomeGame game) onPlay;
@@ -135,6 +141,13 @@ class HomeView extends StatelessWidget {
                 icon: HexaIconName.settings,
                 label: texts.homeSettings,
                 onPressed: onSettings,
+              ),
+            ),
+            SessionExpiredNotice(
+              onSignIn: onSignIn,
+              padding: const EdgeInsets.symmetric(
+                horizontal: HexaSpacing.s16,
+                vertical: HexaSpacing.s8,
               ),
             ),
             if (showsUnreadableSave)

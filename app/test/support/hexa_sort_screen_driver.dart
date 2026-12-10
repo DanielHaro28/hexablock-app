@@ -15,6 +15,7 @@ import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
+import 'package:hexablock_app/frameworks/theme/app_sizes.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
@@ -67,6 +68,14 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// The boards drawn while the player watched (RN-HS-45).
   final List<Board<HexCoord, ColorStack>> _drawn = [];
 
+  bool _reduceAnimations = false;
+
+  /// The device has `MediaQuery.disableAnimations` turned on.
+  HexaSortScreenDriver givenReducedAnimations() {
+    _reduceAnimations = true;
+    return this;
+  }
+
   /// The device is in [language] (`es` or `en`, RNF-50).
   HexaSortScreenDriver givenTheLanguage(String language) {
     _tester.platformDispatcher.localesTestValue = [Locale(language)];
@@ -103,9 +112,15 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// the level selection does (HS-01).
   Future<void> whenThePlayerOpensTheLevel(String levelId) async {
     final getIt = await _startTheApp();
+    final route = openGame(getIt, HexaSortModule.id, levelId: levelId);
     await openOverTheMenu(
       _tester,
-      openGame(getIt, HexaSortModule.id, levelId: levelId),
+      _reduceAnimations
+          ? MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: route,
+            )
+          : route,
     );
   }
 
@@ -115,7 +130,15 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
     String levelId,
   ) async {
     final getIt = await _startTheApp();
-    await _tester.pumpWidget(HexaBlockApp(home: getIt<AppNavigator>().home));
+    final home = getIt<AppNavigator>().home;
+    await _tester.pumpWidget(
+      _reduceAnimations
+          ? MediaQuery(
+              data: const MediaQueryData(disableAnimations: true),
+              child: HexaBlockApp(home: home),
+            )
+          : HexaBlockApp(home: home),
+    );
     await _settleWithTheDevice();
     await _tap(HomeKeys.card(HexaSortModule.id));
     await _tap(LevelSelectKeys.level(levelId));
@@ -248,6 +271,7 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       view.layout,
       view.board.cells,
       _tester.getSize(board),
+      verticalScale: view.verticalScale,
     );
     await _tester.tapAt(_tester.getTopLeft(board) + geometry.centerOf(cell));
   }
@@ -272,6 +296,16 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
     await _tester.pump(_aFrame);
     await _tapAt(second);
     await _tester.pumpAndSettle();
+  }
+
+  /// The player taps [cell] and advances the animation clock by [elapsed].
+  Future<void> whenThePlayerTapsAndAdvances(
+    HexCoord cell,
+    Duration elapsed,
+  ) async {
+    await _tapAt(cell);
+    await _tester.pump();
+    await _tester.pump(elapsed);
   }
 
   /// The player taps [cell] and looks at the screen while its cascade still
@@ -419,6 +453,24 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
     expect(find.byKey(GamePageKeys.victory), findsNothing);
     expect(find.byKey(GamePageKeys.gameOver), findsNothing);
     expect(find.byKey(SortKeys.tray), findsOneWidget);
+  }
+
+  /// The board uses the inclined 2.5D vertical foreshortening (T-27).
+  void thenTheBoardIsInclined() {
+    final view = _tester.widget<_Board>(find.byKey(GamePageKeys.board));
+    expect(view.verticalScale, AppSizes.sortVerticalScale);
+  }
+
+  /// An animated overlay painter is currently active on the board.
+  void thenAnOverlayAnimationIsActive() {
+    final view = _tester.widget<_Board>(find.byKey(GamePageKeys.board));
+    expect(view.overlayPainter, isNotNull);
+  }
+
+  /// No animated overlay painter is active on the board.
+  void thenNoOverlayAnimationIsActive() {
+    final view = _tester.widget<_Board>(find.byKey(GamePageKeys.board));
+    expect(view.overlayPainter, isNull);
   }
 
   /// The board takes no taps on its cells: the screen cut them off, not

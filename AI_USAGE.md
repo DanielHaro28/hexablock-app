@@ -2385,6 +2385,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA planteó una decisión que no estaba en `DECISIONES.md`, de qué celda se agarra una pieza colocada, con dos opciones (el mismo agarre que la bandeja; la celda tocada bajo el dedo) y recomendó la primera. dicpc eligió «opción A». ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | La IA tomó cuatro decisiones menores por su cuenta y las dejó escritas en D-252 para que el equipo las vea: mover a las mismas celdas se rechaza, `validMoves` solo lista colocaciones, mover suena como colocar y retirar no suena, y la pieza arrastrada no se atenúa en su sitio. Los `switch` sobre las clases selladas obligaron a cubrir los movimientos nuevos en la pantalla, el sonido y la vista previa. En esta máquina no hay Python: `check_ids.py` y `check_tables.py` quedan para el CI |
 
+### IA-236 · Diálogo para importar progreso de invitado al iniciar sesión o registrarse (#61, API-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity, Gemini 4 Neon (High), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | `implementar la issue API-06 con el skill de /implement-story`; luego al consultar qué ocurre al tocar fuera de la hoja o pulsar Atrás: «opcion a y sigue» |
+| Resultado | Issue #61: ampliación de `AccountState` (`GuestImportStep`, `guestImportFailure`, `askingGuestImport`, `importingGuestProgress`, `done`) y `AccountCubit` (`CheckGuestProgress` tras `Login`/`Register`, `importGuestProgress()`, `skipGuestImport()`). En la interfaz: `HexaSheetDialog` (`_GuestImportSheet`) en `AccountScreen` con claves en `AccountKeys`, cuatro textos en `app_es.arb` y `app_en.arb`, y cableado en `app_pages.dart` usando los casos de uso ya registrados en `get_it`. Pruebas nuevas escritas primero: 9 en `account_cubit_test.dart` (`AccountCubitTestApi`) y 8 en `account_screen_test.dart` (`AccountScreenDriver`) bajo `RF-73`, `RN-COM-83` y `RN-COM-88`. Actualización de `ARQ-03-APP-DETALLE.md` y `05-TRAZABILIDAD.md` |
+| Modificaciones del equipo | El usuario eligió la opción A propuesta: tocar fuera de la hoja o pulsar Atrás del sistema mientras se pregunta equivale a «Ahora no» (deja intacto el progreso de invitado y cierra), mientras que durante la importación ambos botones, el fondo y Atrás quedan bloqueados. DanielHaro28 revisó las pruebas escritas por la IA sin cambios (D-59) |
+| Lecciones | `architecture-reviewer` detectó una rama `Right` muerta en el antiguo `_after` de `AccountCubit` porque `_run` ya manejaba `Right` antes; se reemplazó por `_afterFailure(AppFailure)` |
+
+### IA-237 · Aviso en pantalla de sesión vencida al sincronizar (#62, API-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity, Gemini 4 Neon (Medium) |
+| Prompt | `implementar la issue API-08 con el skill de /implement-story` y aprobación del plan (`Dale`) |
+| Resultado | Issue #62 (parte pendiente tras #248 y #249): `HexaSessionExpiredNotice` y `ComponentKeys.sessionExpiredNotice` en `app/lib/frameworks/ui/components/`, `sessionExpiredSyncNotice` en `app_es.arb` y `app_en.arb`, provisión de `SyncCubit` en `HexaBlockApp` y `main.dart`, `GameExits.toSignIn` y su cableado en `game_exits_wiring.dart`, y ubicación del aviso sin pausar la partida en `GamePage`, `HomeScreen` y `LevelSelectScreen`. Pruebas nuevas de componente y pantalla (`session_expired_notice_test.dart`, `session_expired_notice_driver.dart` y ampliación de `home_screen_driver.dart` y `home_screen_test.dart`, grupos `RN-COM-87` y `API-08`) y actualización de `docs/requirements/05-TRAZABILIDAD.md` (RF-63) |
+| Modificaciones del equipo | El usuario revisó y aprobó el plan antes de implementar, y revisó las pruebas nuevas (D-59, `@DanielHaro28`) |
+| Lecciones | En la primera prueba de semántica, `HexaTappable` expone también la acción `focus` además de `tap` y el *matcher* `matchesSemantics` falló hasta añadir `hasFocusAction: true`. En `SessionExpiredNoticeDriver` se usó inicialmente `SyncReport(sent: 1)` omitiendo `confirmed`, lo que falló al compilar y se corrigió con `SyncReport.nothingToSend` y `confirmed: 1` |
+
 ### IA-238 · Deshacer y rehacer sin límite en Hexa Fit (#42, HF-05) — solo app
 
 | Campo | Contenido |
@@ -2429,6 +2451,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA propuso el plan en dos PR y cerrar D-154 agregando en Inicio solo el botón de Clasificación, y dicpc lo aprobó. ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | El primer estado guardaba solo los identificadores de los niveles, y el selector necesita el número de cada uno: lo señaló el `architecture-reviewer`, junto con una respuesta atrasada sin prueba. Se corrigieron las dos cosas. No encontró bloqueantes |
 
+### IA-243 · Corrección de hallazgos de revisión técnica del aviso de sesión vencida (API-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
+| Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #297) |
+| Resultado | Issue #62 (PR #297): `RegisterUseCase` envuelto con `PullAfterLogin` para limpiar `SyncNeedsSignIn` al crear cuenta, `SyncCubit` preserva `SyncNeedsSignIn` ante `SessionFailure(expired: false)` tras un 401, `GamePage` pausa la partida al tocar el aviso, `_LevelGameExitsState.toSignIn` verifica `_leaving`, `AppNavigator.pushIfCurrent` centraliza la guarda, `LevelSelectScreen` recarga niveles al volver, separado el banner puro `HexaNoticeBanner` (48 dp, superficie única) en `components/` del conector `SessionExpiredNotice` en `ui/sync/` con `buildWhen` y `switch` exhaustivo, más la prueba `SEC-MOB-04` (`should_clear_token_and_navigate_to_login_when_api_returns_401`) y pruebas de `SyncCubit` y `SessionExpiredNotice` |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Lecciones | Cuando un `401` limpia la sesión en `ISessionStore`, el siguiente `sync()` lee `session == null` (`expired: false`): si `SyncCubit` no preserva `SyncNeedsSignIn`, oculta el aviso prematuramente |
+
 ### IA-244 · Corrección de hallazgos de revisión técnica de animaciones continuas (#295) — solo app
 
 | Campo | Contenido |
@@ -2439,6 +2472,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #295 (PR #302): eliminada la fuga de `CurvedAnimation` en `_AnimatedSheetEntranceState`, bloqueada la entrada del jugador durante `playing` (`IgnorePointer` en tablero, bandeja y acciones + `!playing && canUndo` en Deshacer), agregado flush de `_pending` al interrumpirse por un nuevo movimiento y cancelación al cambiar `board` con `events` idénticos (`const []`), ordenamiento defensivo de `cues` por `at`, `_TrackedMoveAnimation` en `GamePage` para recuperar el color de la pieza colocada desde `previousState` en `LinesMoveTimeline` cuando se borra entera en el mismo turno, `==`/`hashCode`, validación `isFinite` y caché de `sortedByDepth` en `BoardGeometry`, reemplazo de `Color.fromRGBO` literales por color de tema y caché de proyecciones en `FitAnimationPainter`, guardas `t >= 1`, soporte de `FitPieceMoved` y pruebas nuevas |
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | `identical(oldWidget.events, widget.events)` con `const []` canonizado en Dart ocultaba cambios posteriores de `board` (como `undo`/`restart`), y crear `CurvedAnimation` dentro de `build()` acumula listeners en el `AnimationController` |
+
+### IA-241 · Hexa Sort: pilas 3D en tablero inclinado y transferencia con volteo Flip 3D (#296) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity con Gemini 4 Neon (Medium) y subagente `architecture-reviewer` |
+| Prompt | Literal: «implementar la issue #296 con el skill de /implement-story». Tras el plan: «Ok dale» |
+| Resultado | Issue #296 (rama apilada `feat/t-27-sort-3d-flip` sobre la rama de animaciones continuas, capa 4, agnóstico a la figura — RNF-04). Tema y tablero genérico: tokens 3D/animación en `AppSizes` y `AppMotion` (D-66), interfaz opcional `PolygonCellPainter` en `cell_painter.dart` y `cells_painter.dart`, y `verticalScale` en `ShapeView`. Hexa Sort: `SortDiscPainter` (disco 3D extruido sobre N vértices de `BoardGeometry.polygonOf`, cara lateral ~18 % más oscura, highlight, sombra y compresión suave de pilas altas), `SortCellPainter` (renderizado completo de `ColorStack.tiles` y lectura de `HexaColors.of(context)` eliminando el `TODO` de `crema`), `SortMoveTimeline` (reemplaza `SortTransferFrames`, lógica pura sin `Canvas` ni reglas con `StackPlaced`, `StackTransferred` escalonado con alturas Z reales y volteo 180°, `GoalCompleted` con elevación/destello/encogimiento y `cues` D-166) y `SortAnimationPainter`, activados en `SortGameScreen` y `SortTray`. Pruebas: unitarias puras (`sort_move_timeline_test`, `sort_disc_painter_test`), actualización de `HexaSortScreenDriver` (`_tapAt` con `verticalScale`) y widget tests en `hexa_sort_game_test` (cascada continua y `MediaQuery.disableAnimations` → `AppMotion.reducedFade`). Registro de la decisión visual en `docs/DECISIONES.md` |
+| Modificaciones del equipo | El usuario aprobó el plan sin cambios. @DanielHaro28 revisó y aprobó las pruebas escritas por la IA (D-59) |
+| Lecciones | (1) `HexaSortScreenDriver._tapAt` necesitó recibir `verticalScale` en `BoardGeometry.fit` para que el hit-testing de los widget tests coincidiera con el tablero inclinado. (2) En la cascada continua (`SortMoveTimeline`), cada ficha sale de su celda de origen al despegar y aparece en el destino al aterrizar, por lo que las aserciones de secuencia en `RN-HS-45` y `RN-HS-50` se ajustaron para reflejar ese orden real. (3) El `architecture-reviewer` no encontró bloqueantes y señaló tres mejoras menores (eliminar `!` en `boardsAfter` y `Offset.lerp`, extraer `AppSizes.sortShadowOpacity` y quitar un `if` muerto), todas aplicadas antes del commit |
+
+### IA-245 · Corrección de hallazgos de revisión técnica de Hexa Sort 3D y Flip 3D (#296) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
+| Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #304) |
+| Resultado | Issue #296 (PR #304): unificado `CellPainter` como clase abstracta con `paintPolygon` por defecto eliminando `PolygonCellPainter` y el downcast en `CellsPainter`, inyectado `CellPainter<ColorStack>` en `SortAnimationPainter`, corregido el eje del Flip 3D proyectando vértices en Dart antes de extruir en pantalla y usando `toPolygon` tras el punto medio, separadas las pasadas de sombras y discos ordenados por profundidad en `_paintFlying`, envuelto `_paintClearingGoal` en un único `saveLayer`, optimizados `SortDiscPainter` (caché de `darken`, culling de aristas traseras en un único `Path`, reutilización de `Paint`) y `SortCellPainter` (`canvas.translate`, caché de `TextPainter`, centrado por centroide), memoizado `_TransferPhase.boardAt`, agregadas guardas `t >= 1.0`, validación de `previousBoard` y `switch` exhaustivo en `SortMoveTimeline`, eliminado token muerto `AppMotion.sortLandingBounce`, añadido margen superior en `SortTray` y verificación real de píxeles en `sort_disc_painter_test.dart` |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Lecciones | Escalar `Canvas` no uniformemente (`scale(1, flipScaleY)`) alrededor de `SortDiscPainter.paintDisc` cizallaba la extrusión vertical `(0, +thickness)`; proyectar los vértices en Dart mantiene la extrusión ortogonal |
 
 ### IA-246 · La pantalla de la clasificación y cómo se llega a ella (#30, NAV-07, parte 2 de 2) — solo app
 
@@ -2451,16 +2506,40 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | dicpc eligió cerrar D-154 solo con el botón de Clasificación, como recomendó la IA, sin el icono de cuenta del prototipo. ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono contra la API |
 | Lecciones | Las filas con resultados largos se salían por la derecha: lo detectaron las pruebas de widget, y ahora el resultado se encoge. El `architecture-reviewer` no encontró bloqueantes; se corrigieron el formato del tiempo, que vivía en la carpeta de Hexa Fit, dos casos sin prueba y dos documentos. Queda pendiente que el driver reutilice los dobles compartidos del ranking |
 
+### IA-247 · Corrección de hallazgos de revisión técnica del diálogo de importación de invitado (API-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+
+| Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
+| Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #294) |
+| Resultado | Issue #61 (PR #294): unificado `PopScope` en `AccountScreen` para enrutar Atrás en `asking` por `skipGuestImport()` y evitar el doble `finishAutofillContext()`, bloqueado el foco por teclado detrás de `_GuestImportSheet` con `ExcludeFocus`, desacoplado `_GuestImportSheet` de `AccountCubit`, limpiados 3 helpers sin uso y envuelto `_progress.save` en `unawaited`, agregado `succeedSaves()` en `FakeProgressRepository` y 5 pruebas nuevas en `account_cubit_test.dart` y `account_screen_test.dart` (67/67 pasando) |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Lecciones | `BlockSemantics` y el scrim bloquean lectores de pantalla y toques, pero no la navegación por teclado (`Focus`), por lo que hace falta `ExcludeFocus` detrás de las hojas modales |
+
 ### IA-248 · Consultar cómo se juega: pantalla «Cómo jugar» desde la partida y la pausa (#28, NAV-05) — solo app
 
 | Campo | Contenido |
 |---|---|
 | Fecha | 09-12-2026 |
+
 | Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
 | Prompt | `/implement-story NAV-05` con contexto extra (paráfrasis): el «?» no hace nada y el prototipo no tiene la pantalla; proponer 2 opciones con los componentes del sistema y esperar respuesta; el resumen de reglas, victoria y derrota sale de `02-RN-*.md` y va en los ARB es y en, corto y sin inventar reglas; se abre desde el «?» de cada partida y desde la pausa; cada módulo de variante aporta su texto, sin un `switch` por variante; prueba de widget para abrir y cerrar desde la partida y la pausa en es y en. Después: «Mejor opción B» |
 | Resultado | `HowToPlayScreen`, `HowToPlay` en cada `VariantModule`, el «?» en la barra de la partida y en la pausa, textos en es y en, `how_to_play_test` con `HowToPlayDriver`, D-257 y los documentos de la historia, la trazabilidad, el diseño y la extensibilidad |
 | Modificaciones del equipo | La IA propuso una hoja inferior (recomendada) o una pantalla completa, y dicpc eligió la pantalla completa. La IA recomendó además no abrirla desde la tarjeta del inicio, que el diseño no incluye; dicpc no lo objetó y quedó fuera (D-257). ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono |
 | Lecciones | El contexto daba por puesto el «?» en la barra, pero las partidas usan su propia barra y no lo tenían: la IA lo comprobó en el código antes de proponer. Una prueba buscaba «star» y también encontraba «Restart»: falló al correrla. El `architecture-reviewer` no encontró bloqueantes; señaló que el «?» de la barra, estando en pausa, habría reanudado la partida al volver, y que las cantidades de las reglas estaban escritas a mano en los textos. Se corrigieron las dos cosas |
+
+### IA-259 · Módulos de poderes, miel, tienda y modificadores — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`), con dos subagentes para la arquitectura y los requisitos |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Monta el prototipo en el repo y crea los módulos de todo esto (economía, tienda, poderes, modificadores, el quinto juego), súper detallados, guiándote por cómo están escritas las reglas, la arquitectura y las capas, para que sirvan de instrucción a los agentes y al equipo. Completa los documentos que ya existen. Todo está aprobado menos el quinto juego, que queda abierto para que Daniel y Diana opinen. Haz un README con el plan y divide los issues entre los tres» |
+| Resultado | Reglas nuevas `02-RN-ECONOMIA`, `02-RN-TIENDA` (compartidas), `02-RN-PODERES`, `02-RN-MODIFICADORES` y el §14/§15 de cada variante, con ejemplos verificados con `tools/reference-sim/`; D-262 a D-271 cerradas y D-272, D-273 abiertas; ARQ-00 a ARQ-04, `EXTENSIBILITY.md` §5 a §8, requisitos, historias y trazabilidad; plan, quinto juego y prototipo en `docs/plan/poderes-y-miel/`; `.claude/rules/powers-economy.md`. En la API, ECO-03, ECO-04 y pruebas pendientes (`it.todo`) para los ejemplos compartidos |
+| Modificaciones del equipo | @DavidCR20 decidió en la sesión: la cartera vive en el servidor (no solo en el teléfono, para no perderla al cambiar de teléfono), el servidor calcula la miel ganada, una partida con poderes no cuenta para el ranking, todo antes del 14-12, y Derretir en vez de la Pista de Fit, porque la Pista mostraba la solución (RN-HF-13). Falta la revisión de @DanielHaro28 y @dicpc |
+| Lecciones | Los poderes «sin efecto en el tablero» (Ojo, Reloj) chocaban con «un poder es un movimiento con historial»: se resolvió con RN-POD-03 y `PowerSpec.changesBoard`. El CI de la API exige una prueba por ejemplo compartido, así que los ejemplos nuevos necesitan `it.todo` hasta su Issue |
 
 ## 4. Evaluación crítica
 
@@ -2646,6 +2725,9 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El mejor intento desaparecía de la hoja si llegaba una vista previa tardía: `preview` y `clearPreview` no lo copiaban (IA-239) | `architecture-reviewer` antes del PR | Las dos emisiones pasan `bestAttempt` |
 | Separar `timelineOf` y `overlayPainterOf` en `GamePage` obligaba a las tres variantes a hacer un `switch` por tipo concreto sobre `MoveTimeline` (no `sealed`); además había operadores `!` evitables (`lerpDouble(...)!`), `CellPainter` instanciado en cada `paint()` y `shouldRepaint` sin comparar `geometry` ni colores (IA-240) | Subagente `architecture-reviewer` antes del PR (1 bloqueante y 3 sugerencias) | `MoveOverlay` empareja `MoveTimeline` con su builder tipado (cero downcasts), interpolación lineal directa sin `dart:ui` ni `!`, inyección de `CellPainter` por constructor y `shouldRepaint` completo |
 | `_AnimatedSheetEntranceState.build()` fugaba instancias de `CurvedAnimation`, la entrada (swipe/drag/Deshacer) no se bloqueaba durante `playing`, `MoveAnimation` descartaba `_pending` al interrumpirse y no cancelaba con `const []` consecutivos, `LinesMoveTimeline` perdía el color al borrarse la pieza entera y los painters usaban `Color.fromRGBO` literales (IA-240) | Revisión técnica y auditoría de arquitectura posteriores al PR (#302) | `CurvedAnimation` en `initState`/`dispose`, `IgnorePointer(ignoring: playing)` + `!playing && canUndo`, flush de `_pending`, guarda `oldWidget.board != widget.board`, respaldo con `previousState`, colores de tema y pruebas nuevas (IA-244) |
+| Flip 3D tenía el eje de volteo invertido (giro lateral) y extrusión cizallada, `_paintFlying` dibujaba sombras sobre discos voladores sin ordenar por profundidad, `paint()` creaba `TextPainter`/`Path`/`Paint` por frame, `CellsPainter` hacía downcast a `PolygonCellPainter`, `SortAnimationPainter` instanciaba `SortCellPainter` en `paint()`, `AppMotion.sortLandingBounce` no se usaba y `SortTray` recortaba pilas de 4 discos (IA-241) | Revisión técnica y auditoría de arquitectura posteriores al PR (#304) | `CellPainter` unificado sin downcast, DI en `SortAnimationPainter`, proyección de Flip 3D en Dart con dos pasadas ordenadas en `_paintFlying`, culling de aristas traseras y caché de `TextPainter`/`darken`, memoización en `_TransferPhase`, padding en `SortTray` y verificación real de píxeles en tests (IA-245) |
+| El aviso de sesión vencida quedaba atascado al crear cuenta nueva, se ocultaba en el siguiente `sync()` tras un 401, no pausaba partidas cronometradas al tocarlo, medía 40 dp con doble borde, importaba `flutter_bloc` desde `components/` y faltaba la prueba `SEC-MOB-04` de 401 (IA-237) | Revisión técnica y auditoría de seguridad posteriores al PR (#297) | `RegisterUseCase` dispara `sync()`, `SyncCubit` preserva `SyncNeedsSignIn`, `GamePage` pausa al tocar, `HexaNoticeBanner` (48 dp, superficie única) queda puro en `components/`, `SessionExpiredNotice` pasa a `ui/sync/` y se añadió la prueba `SEC-MOB-04` (IA-243) |
+| `AccountScreen` llamaba dos veces a `TextInput.finishAutofillContext()`, dejaba el foco de teclado activo detrás de `_GuestImportSheet` y permitía que Atrás en `asking` hiciera pop directo sin pasar por `skipGuestImport()` (IA-236) | Revisión técnica posterior al PR (#294) | `PopScope` bloquea el pop directo en `asking` y llama a `skipGuestImport()`, `ExcludeFocus` bloquea el foco detrás de la hoja, `_GuestImportSheet` recibe props mínimas y se añadieron pruebas de borde (IA-247) |
 | El «?» de la barra, tocado con la partida en pausa, la habría reanudado al cerrar la ayuda, y las cantidades de las reglas (piezas de la bandeja, fichas de una meta) estaban escritas a mano en los textos (IA-248) | `architecture-reviewer` antes del PR (sugerencias, sin bloqueantes) | En pausa solo abre la ayuda y vuelve a la pausa; las cantidades salen de las constantes de las variantes |
 
 ### 4.3 Reflexión del equipo

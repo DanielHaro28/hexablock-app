@@ -30,7 +30,11 @@ docs/
 │   │   └── componentes/                   guía de cada componente (en inglés, como en el origen)
 │   └── pantallas/                         una captura PNG por pantalla del prototipo (REVISION-DISENO §1)
 ├── plan/
-│   └── PLAN-ENTREGA.md                    equipo, milestones, tablero, Issues y hoja de ruta de la planificación (Paso 7)
+│   ├── PLAN-ENTREGA.md                    equipo, milestones, tablero, Issues y hoja de ruta de la planificación (Paso 7)
+│   └── poderes-y-miel/                    plan de poderes, miel, tienda y modificadores (D-262 a D-271)
+│       ├── README.md                      qué se agrega, reglas para los agentes, capas, orden e Issues
+│       ├── QUINTO-JUEGO.md                opciones del quinto juego (D-272, abierta)
+│       └── poderes-y-miel.html            prototipo: maquetas de poderes, modificadores, tienda y quinto juego
 ├── levels/                                CATALOGO.md e informe del generador de los niveles de app/assets/levels/ (Paso 6)
 ├── testing/
 │   └── ESTRATEGIA-PRUEBAS.md              pirámide, dobles, cobertura, pruebas del código de IA y CI (Paso 6)
@@ -48,6 +52,10 @@ docs/
 │   ├── 02-RN-HEXA-MERGE.md
 │   ├── 02-RN-NIVELES.md                   [compartido]
 │   ├── 02-RN-CUENTA-PROGRESO-RANKING.md   [compartido]
+│   ├── 02-RN-ECONOMIA.md                  [compartido] miel: ganarla, gastarla, saldo y sincronización
+│   ├── 02-RN-TIENDA.md                    [compartido] catálogo, compra, temas y avatares
+│   ├── 02-RN-PODERES.md                   reglas comunes de los poderes y el rescate
+│   ├── 02-RN-MODIFICADORES.md             reglas comunes de los modificadores de mapa
 │   ├── 03-REQUISITOS.md                   RF y RNF de la app
 │   ├── 04-HISTORIAS.md                    historias de la app
 │   └── 05-TRAZABILIDAD.md                 enunciado → RF → HU → RN → pruebas (app)
@@ -78,6 +86,8 @@ Los marcados **[compartido]** existen en los dos repos y deben ser **idénticos*
 | `requirements/01-GLOSARIO.md` | Mismo vocabulario en ambos repos |
 | `requirements/02-RN-NIVELES.md` | La app y el backend validan niveles |
 | `requirements/02-RN-CUENTA-PROGRESO-RANKING.md` | La app y el backend consolidan el progreso con la misma regla |
+| `requirements/02-RN-ECONOMIA.md` | La app y el backend calculan la misma miel ganada y el mismo saldo |
+| `requirements/02-RN-TIENDA.md` | La app y el backend leen el mismo catálogo y validan las mismas compras |
 | `ai/APPROVED-TOOLS.md` | Las mismas herramientas de IA en los dos repos (SEC-AGT-04) |
 
 **Regla:** un cambio en un documento compartido se hace con un PR en cada repo, con el mismo contenido, y se enlazan entre sí. El CI de documentos comprueba que las dos copias queden iguales; para eso, los dos PR usan el mismo nombre de rama (D-72).

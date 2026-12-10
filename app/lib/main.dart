@@ -38,11 +38,13 @@ Future<void> main() async {
   final audio = getIt<AudioFacade>();
   // Not awaited: the first screen does not wait for the sounds.
   unawaited(audio.preload(effectsOf(getIt)));
-  unawaited(getIt<SyncCubit>().start());
+  final sync = getIt<SyncCubit>();
+  unawaited(sync.start());
   runApp(
     HexaBlockApp(
       settings: settings,
       audio: audio,
+      sync: sync,
       home: getIt<AppNavigator>().home,
     ),
   );

@@ -125,7 +125,7 @@ class _PauseOverlayState extends State<PauseOverlay> {
       key: GamePageKeys.pauseSheet,
       notice: switch (settings?.state.failedChange) {
         SoundEffectsChange() || MusicChange() => texts.settingsSaveFailed,
-        LanguageChange() || null => null,
+        LanguageChange() || CellShapeChange() || null => null,
       },
       title: texts.pausedTitle,
       sections: [

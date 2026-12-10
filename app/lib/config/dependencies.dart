@@ -47,6 +47,7 @@ import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/board/hex_layout.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
+import 'active_cell_shape.dart';
 import 'api_config.dart';
 import 'app_pages.dart';
 import 'forget_account_after_logout.dart';
@@ -239,6 +240,18 @@ Future<void> registerDependencies(
       name: 'GetSignedInAccount',
     ),
   );
+  final getCellShape = chain.wrap(
+    GetCellShapeUseCase(settings, savedGames, profiles),
+    name: 'GetCellShape',
+  );
+  final settingsCubit = SettingsCubit(
+    getSettings: chain.wrap(GetSettingsUseCase(settings), name: 'GetSettings'),
+    updateSettings: chain.wrap(
+      UpdateSettingsUseCase(settings, savedGames, profiles),
+      name: 'UpdateSettings',
+    ),
+    getCellShape: getCellShape,
+  );
   getIt
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
@@ -304,22 +317,21 @@ Future<void> registerDependencies(
           chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
           rankingCache.clear,
         ),
-        () => signedInAccount.value = null,
+        () {
+          signedInAccount.value = null;
+          // The guest has its own games (RN-TOP-31).
+          unawaited(settingsCubit.loadCellShape());
+        },
       ),
     )
     ..registerSingleton<IConnectivity>(network)
+    ..registerSingleton(settingsCubit, dispose: (cubit) => cubit.close())
     ..registerSingleton(
-      SettingsCubit(
-        getSettings: chain.wrap(
-          GetSettingsUseCase(settings),
-          name: 'GetSettings',
-        ),
-        updateSettings: chain.wrap(
-          UpdateSettingsUseCase(settings),
-          name: 'UpdateSettings',
-        ),
+      ActiveCellShape(
+        getCellShape,
+        available: () => topologies.ids,
+        fallback: defaultTopology,
       ),
-      dispose: (cubit) => cubit.close(),
     )
     ..registerSingleton(
       AudioFacade(audioDevice ?? AudioplayersDevice(), appLogger),

@@ -15,6 +15,9 @@ abstract final class SettingsKeys {
   /// The chips of the language (NAV-03).
   static const languageChips = ValueKey<String>('settings-language-chips');
 
+  /// The chips of the cell shape (NAV-08).
+  static const cellShapeChips = ValueKey<String>('settings-cell-shape-chips');
+
   /// The note that a change could not be kept.
   static const saveFailed = ValueKey<String>('settings-save-failed');
 

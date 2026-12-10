@@ -152,7 +152,11 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
         name: 'test',
       ),
       updateSettings: ExceptionAspect(
-        UpdateSettingsUseCase(repository),
+        UpdateSettingsUseCase(
+          repository,
+          FakeSavedGameRepository<Object>(),
+          FakeProfileRepository(),
+        ),
         FakeLogger(),
         name: 'test',
       ),

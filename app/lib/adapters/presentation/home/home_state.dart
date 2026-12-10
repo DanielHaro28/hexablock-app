@@ -60,6 +60,19 @@ final class HomeUnknownStatus extends HomeCardStatus {
   int get hashCode => (HomeUnknownStatus).hashCode;
 }
 
+/// A game played by levels has none for the chosen cell shape: «No
+/// disponible con esta figura» (RN-TOP-34).
+final class HomeUnavailableShape extends HomeCardStatus {
+  /// A game that cannot be played with this shape.
+  const HomeUnavailableShape();
+
+  @override
+  bool operator ==(Object other) => other is HomeUnavailableShape;
+
+  @override
+  int get hashCode => (HomeUnavailableShape).hashCode;
+}
+
 /// The state of the home screen.
 sealed class HomeState {
   const HomeState();

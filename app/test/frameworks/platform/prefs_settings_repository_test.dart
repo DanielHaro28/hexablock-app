@@ -134,4 +134,21 @@ void main() {
       },
     );
   });
+
+  group('RN-TOP-30', () {
+    test('should_keep_the_cell_shape_when_the_app_opens_again', () async {
+      // Arrange
+      final preferences = SettingsRepositoryTestApi();
+
+      // Act
+      await preferences.whenTheSettingsAreSavedAndReadAgain(
+        SettingsMother.withCellShape('square'),
+      );
+
+      // Assert
+      preferences.thenTheSettingsReadAre(
+        SettingsMother.withCellShape('square'),
+      );
+    });
+  });
 }

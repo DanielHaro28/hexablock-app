@@ -10,13 +10,18 @@ import 'settings_state.dart';
 /// rules, and the language of the device is resolved by [Settings] when the
 /// player never chose one.
 final class SettingsCubit extends Cubit<SettingsState> {
-  /// A presenter over [getSettings] and [updateSettings], already wrapped
-  /// by their aspects.
-  SettingsCubit({required this._getSettings, required this._updateSettings})
-    : super(const SettingsState());
+  /// A presenter over [getSettings], [updateSettings] and [getCellShape],
+  /// already wrapped by their aspects. Without [getCellShape] it knows no
+  /// cell shape.
+  SettingsCubit({
+    required this._getSettings,
+    required this._updateSettings,
+    this._getCellShape,
+  }) : super(const SettingsState());
 
   final ICommandService<(), Settings> _getSettings;
   final ICommandService<SettingsChange, Settings> _updateSettings;
+  final ICommandService<(), CellShapeChoice>? _getCellShape;
 
   /// The last task asked for that is not done yet, or `null`.
   Future<void>? _queue;
@@ -45,6 +50,18 @@ final class SettingsCubit extends Cubit<SettingsState> {
   Future<void> toggleMusic() =>
       _inOrder(() => _make(MusicChange(on: !state.settings.musicOn)));
 
+  /// Reads the cell shape and whether it can change, which depends on the
+  /// games of the active profile, so the settings ask each time they open
+  /// (RN-TOP-31).
+  Future<void> loadCellShape() => _inOrder(_readCellShape);
+
+  /// The player chooses the cell shape [shape] (RN-TOP-30). It is read
+  /// again afterwards, so the screen also shows it locked if it was refused.
+  Future<void> chooseCellShape(String shape) => _inOrder(() async {
+    await _make(CellShapeChange(shape));
+    await _readCellShape();
+  });
+
   /// Runs [task] once the ones asked for before are done: each change reads
   /// and writes all the settings, so two at once would lose one, and a late
   /// [load] would show what was there before a change. What a switch asks
@@ -69,13 +86,33 @@ final class SettingsCubit extends Cubit<SettingsState> {
     if (!isClosed) emit(_after(result, change));
   }
 
+  /// If it cannot be read, the screen keeps what it showed.
+  Future<void> _readCellShape() async {
+    final result = await _getCellShape?.execute(());
+    if (isClosed) return;
+    if (result case Right(:final value)) {
+      emit(
+        SettingsState(
+          settings: state.settings,
+          cellShape: value,
+          failure: state.failure,
+          failedChange: state.failedChange,
+        ),
+      );
+    }
+  }
+
   SettingsState _after(
     Either<AppFailure, Settings> result, [
     SettingsChange? change,
   ]) => switch (result) {
-    Right(:final value) => SettingsState(settings: value),
+    Right(:final value) => SettingsState(
+      settings: value,
+      cellShape: state.cellShape,
+    ),
     Left(:final value) => SettingsState(
       settings: state.settings,
+      cellShape: state.cellShape,
       failure: value,
       failedChange: change,
     ),

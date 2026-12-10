@@ -840,6 +840,30 @@
   "@shapeHexagons": {
     "description": "The hexagonal cell shape."
   },
+  "shapeSquares": "Cuadrados",
+  "@shapeSquares": {
+    "description": "The square cell shape."
+  },
+  "shapeTriangles": "Triángulos",
+  "@shapeTriangles": {
+    "description": "The triangular cell shape."
+  },
+  "shapeCubes": "Cubos",
+  "@shapeCubes": {
+    "description": "The cubic cell shape."
+  },
+  "settingsCellShapeSection": "FIGURA DE LAS CELDAS",
+  "@settingsCellShapeSection": {
+    "description": "Heading of the cell shape section of the settings."
+  },
+  "settingsCellShapeLocked": "Termina o cierra tu partida para cambiar la figura.",
+  "@settingsCellShapeLocked": {
+    "description": "Why the cell shape cannot change while a game is in progress."
+  },
+  "homeShapeUnavailable": "No disponible con esta figura",
+  "@homeShapeUnavailable": {
+    "description": "Footer of a game card that has no levels for the chosen cell shape."
+  },
   "leaderboardShortHexaLines": "Lines",
   "@leaderboardShortHexaLines": {
     "description": "Short name of Hexa Lines in the tabs of the leaderboard."

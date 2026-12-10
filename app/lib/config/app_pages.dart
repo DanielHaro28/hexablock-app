@@ -10,7 +10,9 @@ import '../adapters/presentation/account/sign_out_cubit.dart';
 import '../adapters/presentation/home/home_cubit.dart';
 import '../adapters/presentation/leaderboard/leaderboard_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
+import '../adapters/presentation/settings/settings_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
+import '../frameworks/ui/components/cell_shape_name.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/navigation/app_route.dart';
 import '../frameworks/ui/screens/account/account_screen.dart';
@@ -20,6 +22,7 @@ import '../frameworks/ui/screens/leaderboard/leaderboard_screen.dart';
 import '../frameworks/ui/screens/levels/level_select_screen.dart';
 import '../frameworks/ui/screens/placeholder/placeholder_screen.dart';
 import '../frameworks/ui/screens/settings/settings_screen.dart';
+import 'active_cell_shape.dart';
 import 'app_version.dart';
 import 'game_catalog.dart';
 import 'game_exits_wiring.dart';
@@ -39,7 +42,12 @@ Widget pageFor(GetIt getIt, AppRoute route) {
     HomeRoute() => BlocProvider(
       create: (_) => HomeCubit(
         gameIds: [for (final game in gameCatalog) game.gameId],
-        topologyId: defaultTopology,
+        loadShape: getIt<ActiveCellShape>().refresh,
+        gamesWithLevels: {
+          for (final game in gameCatalog)
+            if (game.byLevels) game.gameId,
+        },
+        loadLevels: loadLevelsOf(getIt),
         getProgress: getIt<AspectChain>().wrap(
           GetProgressUseCase(
             getIt<IProgressRepository>(),
@@ -68,7 +76,7 @@ Widget pageFor(GetIt getIt, AppRoute route) {
         when getIt<VariantRegistry>().contains(gameId) =>
       BlocProvider(
         create: (_) => LevelSelectCubit(
-          game: GameKey(gameId, defaultTopology),
+          game: GameKey(gameId, getIt<ActiveCellShape>().id),
           loadLevels: loadLevelsOf(getIt),
           // The new levels of the game, checked by the validator its
           // module registered (LVL-01, D-205, D-206).
@@ -94,6 +102,9 @@ Widget pageFor(GetIt getIt, AppRoute route) {
         // expired (RN-COM-87) or that a 401 cleared (SEC-MOB-04) shows
         // «Iniciar sesión», which works for it (D-238).
         unawaited(getIt<SignedInAccount>().load());
+        // Whether the cell shape can change depends on the games in
+        // progress, which may have changed since the last visit (RN-TOP-31).
+        unawaited(getIt<SettingsCubit>().loadCellShape());
         return SignOutCubit(logout: getIt<ICommandService<(), Profile>>());
       },
       child: ValueListenableBuilder(
@@ -103,12 +114,15 @@ Widget pageFor(GetIt getIt, AppRoute route) {
           version: appVersion,
           // A second tap before the account screen covers the settings
           // does not open another one.
-          onSignIn: () {
+          onSignIn: () async {
             if (ModalRoute.isCurrentOf(context) ?? true) {
-              navigator.push(context, const AccountRoute());
+              await navigator.push(context, const AccountRoute());
+              // The account that signed in has its own games.
+              await getIt<SettingsCubit>().loadCellShape();
             }
           },
           signedInAs: account?.displayName,
+          shapes: getIt<TopologyRegistry>().ids.toList(),
         ),
       ),
     ),
@@ -119,7 +133,7 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       create: (_) {
         unawaited(getIt<SignedInAccount>().load());
         return LeaderboardCubit(
-          topologyId: defaultTopology,
+          topologyId: getIt<ActiveCellShape>().id,
           initialGameId: gameCatalog.first.gameId,
           gamesWithLevels: {
             for (final game in gameCatalog)
@@ -134,8 +148,9 @@ Widget pageFor(GetIt getIt, AppRoute route) {
         valueListenable: getIt<SignedInAccount>(),
         builder: (context, account, _) => LeaderboardScreen(
           games: gameCatalog,
-          // Hexagons are the only shape for now (D-26, DIS-07).
-          shapeName: (texts) => texts.shapeHexagons,
+          // The ranking is the one of the active shape (RN-TOP-32, DIS-04).
+          shapeName: (texts) =>
+              cellShapeName(texts, getIt<ActiveCellShape>().id),
           signedIn: account != null,
           onBack: () => navigator.back(context),
           onSignIn: () async {

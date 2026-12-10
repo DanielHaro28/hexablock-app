@@ -2429,6 +2429,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | dicpc eligió cerrar D-154 solo con el botón de Clasificación, como recomendó la IA, sin el icono de cuenta del prototipo. ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono contra la API |
 | Lecciones | Las filas con resultados largos se salían por la derecha: lo detectaron las pruebas de widget, y ahora el resultado se encoge. El `architecture-reviewer` no encontró bloqueantes; se corrigieron el formato del tiempo, que vivía en la carpeta de Hexa Fit, dos casos sin prueba y dos documentos. Queda pendiente que el driver reutilice los dobles compartidos del ranking |
 
+### IA-248 · Consultar cómo se juega: pantalla «Cómo jugar» desde la partida y la pausa (#28, NAV-05) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story NAV-05` con contexto extra (paráfrasis): el «?» no hace nada y el prototipo no tiene la pantalla; proponer 2 opciones con los componentes del sistema y esperar respuesta; el resumen de reglas, victoria y derrota sale de `02-RN-*.md` y va en los ARB es y en, corto y sin inventar reglas; se abre desde el «?» de cada partida y desde la pausa; cada módulo de variante aporta su texto, sin un `switch` por variante; prueba de widget para abrir y cerrar desde la partida y la pausa en es y en. Después: «Mejor opción B» |
+| Resultado | `HowToPlayScreen`, `HowToPlay` en cada `VariantModule`, el «?» en la barra de la partida y en la pausa, textos en es y en, `how_to_play_test` con `HowToPlayDriver`, D-257 y los documentos de la historia, la trazabilidad, el diseño y la extensibilidad |
+| Modificaciones del equipo | La IA propuso una hoja inferior (recomendada) o una pantalla completa, y dicpc eligió la pantalla completa. La IA recomendó además no abrirla desde la tarjeta del inicio, que el diseño no incluye; dicpc no lo objetó y quedó fuera (D-257). ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono |
+| Lecciones | El contexto daba por puesto el «?» en la barra, pero las partidas usan su propia barra y no lo tenían: la IA lo comprobó en el código antes de proponer. Una prueba buscaba «star» y también encontraba «Restart»: falló al correrla. El `architecture-reviewer` no encontró bloqueantes; señaló que el «?» de la barra, estando en pausa, habría reanudado la partida al volver, y que las cantidades de las reglas estaban escritas a mano en los textos. Se corrigieron las dos cosas |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2611,6 +2622,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Al guardar el nivel ganado, el `GameCubit` volvía a emitir el estado sin los eventos del movimiento; con un guardado rápido, la pantalla nunca animaba la cascada de Hexa Sort (IA-239) | La prueba `should_wait_for_the_cascade_when_it_wins_the_level` falló al correr todas las pruebas | Esa emisión conserva los eventos, que la pantalla anima una sola vez |
 | El tiempo de la victoria se cortaba a segundos mientras las estrellas comparan milisegundos: 40,5 s se leía «0:40» sin la estrella de «≤ 0:40» (IA-239) | `architecture-reviewer` antes del PR | El equipo eligió redondear hacia arriba en la victoria (D-255), con una prueba |
 | El mejor intento desaparecía de la hoja si llegaba una vista previa tardía: `preview` y `clearPreview` no lo copiaban (IA-239) | `architecture-reviewer` antes del PR | Las dos emisiones pasan `bestAttempt` |
+| El «?» de la barra, tocado con la partida en pausa, la habría reanudado al cerrar la ayuda, y las cantidades de las reglas (piezas de la bandeja, fichas de una meta) estaban escritas a mano en los textos (IA-248) | `architecture-reviewer` antes del PR (sugerencias, sin bloqueantes) | En pausa solo abre la ayuda y vuelve a la pausa; las cantidades salen de las constantes de las variantes |
 
 ### 4.3 Reflexión del equipo
 

@@ -2539,6 +2539,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DavidCR20 eligió la opción A de D-274 (la configuración nombra el campo del nivel, `goals` en Sort) frente a una función por variante o cambiar la tabla de D-262. ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
 | Lecciones | El plan no había visto que el progreso guardado no sabe cuántas metas tiene un nivel de Sort: apareció al leer `LevelAttempt` antes de programar, y se decidió (D-274) en vez de improvisar. La IA escribió el código antes que las pruebas, al revés de `/implement-story`: se compensó rompiendo el código a propósito (tres mutaciones) para comprobar que las pruebas fallan por la razón esperada. El revisor de arquitectura pidió renombrar el resultado a `Earnings` (se confundía con la configuración), sacar un nombre de variante de un comentario de la capa 2 y probar `WalletSnapshot` |
 
+### IA-262 · ECO-01 (2/3): archivos de economía y tienda, y la miel en Drift — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | ECO-01 (#316), PR 2 de 3: `app/assets/economy/economy.json` y `app/assets/shop/catalog.json` con las tablas de RN-ECO-11, 14, RN-POD-10, RN-PODERES §5 y el catálogo inicial de RN-TND; `EconomyConfigMapper`, `ShopCatalogMapper`, `AssetEconomyConfig` y `AssetShopCatalog`; Drift versión 3 con `spend_entries` y `wallet_snapshot`, su migración y `DriftSpendLedgerRepository` y `DriftWalletSnapshotRepository`. Pruebas con `EconomyFilesTestApi` (los archivos reales, E-ECO-1 con el `economy.json` que viaja) y `WalletStorageTestApi` (Drift en memoria), y la migración desde la versión 2. Corrige el ejemplo compartido E-ECO-2 |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y la corrección de E-ECO-2 |
+| Lecciones | Probar E-ECO-1 con la configuración real mostró que el récord de 12 850 en Lines también regala una Bomba (RN-ECO-14), y que E-ECO-2 usaba con ese perfil una Bomba «pagando su precio», cuando RN-POD-11 gasta primero el inventario. Se corrigió el ejemplo sin cambiar sus números (dos Bombas: la del regalo y una pagada). La historia pasó de 2 a 3 PR para que cada uno se pueda revisar (D-137) |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2727,6 +2738,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El aviso de sesión vencida quedaba atascado al crear cuenta nueva, se ocultaba en el siguiente `sync()` tras un 401, no pausaba partidas cronometradas al tocarlo, medía 40 dp con doble borde, importaba `flutter_bloc` desde `components/` y faltaba la prueba `SEC-MOB-04` de 401 (IA-237) | Revisión técnica y auditoría de seguridad posteriores al PR (#297) | `RegisterUseCase` dispara `sync()`, `SyncCubit` preserva `SyncNeedsSignIn`, `GamePage` pausa al tocar, `HexaNoticeBanner` (48 dp, superficie única) queda puro en `components/`, `SessionExpiredNotice` pasa a `ui/sync/` y se añadió la prueba `SEC-MOB-04` (IA-243) |
 | `AccountScreen` llamaba dos veces a `TextInput.finishAutofillContext()`, dejaba el foco de teclado activo detrás de `_GuestImportSheet` y permitía que Atrás en `asking` hiciera pop directo sin pasar por `skipGuestImport()` (IA-236) | Revisión técnica posterior al PR (#294) | `PopScope` bloquea el pop directo en `asking` y llama a `skipGuestImport()`, `ExcludeFocus` bloquea el foco detrás de la hoja, `_GuestImportSheet` recibe props mínimas y se añadieron pruebas de borde (IA-247) |
 | La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
+| E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
 
 ### 4.3 Reflexión del equipo
 

@@ -18,26 +18,36 @@ void main() {
   );
 
   group('E-ECO-2', () {
+    // The profile of E-ECO-1: 134 jars and the Bomb of its Lines record.
+    const gifts = {EconomyMother.bomb: 1};
     final bought = [
       SpendEntryMother.purchase(ShopMother.hammerPack, jars: 75, units: 3),
+      SpendEntryMother.powerFromInventory(ShopMother.bomb),
       SpendEntryMother.powerPaid(ShopMother.bomb, jars: 35),
     ];
 
-    test('should_leave_24_jars_and_3_hammers_when_a_pack_and_a_bomb_are'
-        '_paid', () {
+    test('should_leave_24_jars_3_hammers_and_no_bomb_when_a_pack_and_two'
+        '_bombs_are_spent', () {
       // Arrange
       final entries = bought;
 
       // Act
-      final wallet = walletOf(134, entries);
+      final wallet = walletOf(134, entries, gifts: gifts);
 
       // Assert
-      expect((wallet.balance, wallet.units(ShopMother.hammer)), (24, 3));
+      expect(
+        (
+          wallet.balance,
+          wallet.units(ShopMother.hammer),
+          wallet.units(ShopMother.bomb),
+        ),
+        (24, 3, 0),
+      );
     });
 
     test('should_not_pay_a_theme_of_120_when_24_jars_are_left', () {
       // Arrange
-      final wallet = walletOf(134, bought);
+      final wallet = walletOf(134, bought, gifts: gifts);
 
       // Act
       final canPay = wallet.canPay(120);
@@ -55,7 +65,7 @@ void main() {
       ];
 
       // Act
-      final wallet = walletOf(134, entries);
+      final wallet = walletOf(134, entries, gifts: gifts);
 
       // Assert
       expect((wallet.balance, wallet.units(ShopMother.hammer)), (24, 2));

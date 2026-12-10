@@ -25,8 +25,9 @@ import 'variant_module.dart';
 /// repository has when it starts (D-188), and a won level is kept as
 /// completed with its attempt (RN-COM-73), compared by the best attempt of
 /// Hexa Fit (RN-HF-71), the same rule the download of the progress
-/// consolidates with (D-213). The stars and the time of an attempt come with
-/// HF-06.
+/// consolidates with (D-213). Its games measure their time with the clock of
+/// the app, and an attempt keeps its stars, its time and its moves
+/// (RN-HF-52, 62).
 final class HexaFitModule implements LevelVariantModule {
   /// The module over the levels of [_levels], whose games are wired by
   /// [_wiring], with the cell shapes of [_topologies], with which its
@@ -81,7 +82,7 @@ final class HexaFitModule implements LevelVariantModule {
                 entry.topology,
                 entry.coordOf,
               ),
-          }),
+          }, _wiring.clock),
         ),
         key,
         options,
@@ -89,12 +90,24 @@ final class HexaFitModule implements LevelVariantModule {
           CellJson(entry.topology, entry.coordOf, entry.cellOf),
         ),
         keepsRecord: false,
-        levelResultOf: (won) => LevelCompletedResult(
-          key,
-          levelId: won.levelId,
-          moves: won.moves,
-          model: _bestAttempt,
-        ),
+        levelResultOf: (won, activeTime) {
+          // Every game of Hexa Fit measures its time (RN-HF-52): without
+          // it, no star of the time can be given.
+          final time =
+              activeTime ?? (throw StateError('Hexa Fit has no timer'));
+          return LevelCompletedResult(
+            key,
+            levelId: won.levelId,
+            moves: won.moves,
+            stars: FitStars.of(
+              won.level.thresholds,
+              moves: won.moves,
+              time: time,
+            ).count,
+            timeMs: time.inMilliseconds,
+            model: _bestAttempt,
+          );
+        },
       )..start(),
       child: FitGameScreen<C>(layout: entry.layout, sounds: sounds),
     );

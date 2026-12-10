@@ -56,6 +56,7 @@ final class GameReady<C extends Coord, TMove, TState>
     this.canRedo,
     this.undoSteps = 0,
     this.newRecord = false,
+    this.bestAttempt,
   });
 
   /// The state of the game.
@@ -100,10 +101,15 @@ final class GameReady<C extends Coord, TMove, TState>
   /// `false` if that one could not be saved.
   final bool newRecord;
 
+  /// The best attempt of the level just won, the one of this game included
+  /// (RN-HF-71), or `null` until it is saved.
+  final LevelAttempt? bestAttempt;
+
   @override
   bool operator ==(Object other) =>
       other is GameReady<C, TMove, TState> &&
       other.newRecord == newRecord &&
+      other.bestAttempt == bestAttempt &&
       other.canUndo == canUndo &&
       other.canRedo == canRedo &&
       other.undoSteps == undoSteps &&
@@ -135,6 +141,7 @@ final class GameReady<C extends Coord, TMove, TState>
     canRedo,
     undoSteps,
     newRecord,
+    bestAttempt,
     Object.hashAll(events),
   );
 
@@ -142,6 +149,7 @@ final class GameReady<C extends Coord, TMove, TState>
   String toString() =>
       'GameReady($phase, rejection: $rejection, failure: $failure, '
       'preview: $preview, record: $record, newRecord: $newRecord, '
+      'bestAttempt: $bestAttempt, '
       'canUndo: $canUndo, canRedo: $canRedo, undoSteps: $undoSteps, $state)';
 }
 

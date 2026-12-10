@@ -2511,11 +2511,24 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Campo | Contenido |
 |---|---|
 | Fecha | 09-12-2026 |
+
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #294) |
 | Resultado | Issue #61 (PR #294): unificado `PopScope` en `AccountScreen` para enrutar Atrás en `asking` por `skipGuestImport()` y evitar el doble `finishAutofillContext()`, bloqueado el foco por teclado detrás de `_GuestImportSheet` con `ExcludeFocus`, desacoplado `_GuestImportSheet` de `AccountCubit`, limpiados 3 helpers sin uso y envuelto `_progress.save` en `unawaited`, agregado `succeedSaves()` en `FakeProgressRepository` y 5 pruebas nuevas en `account_cubit_test.dart` y `account_screen_test.dart` (67/67 pasando) |
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | `BlockSemantics` y el scrim bloquean lectores de pantalla y toques, pero no la navegación por teclado (`Focus`), por lo que hace falta `ExcludeFocus` detrás de las hojas modales |
+
+### IA-248 · Consultar cómo se juega: pantalla «Cómo jugar» desde la partida y la pausa (#28, NAV-05) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story NAV-05` con contexto extra (paráfrasis): el «?» no hace nada y el prototipo no tiene la pantalla; proponer 2 opciones con los componentes del sistema y esperar respuesta; el resumen de reglas, victoria y derrota sale de `02-RN-*.md` y va en los ARB es y en, corto y sin inventar reglas; se abre desde el «?» de cada partida y desde la pausa; cada módulo de variante aporta su texto, sin un `switch` por variante; prueba de widget para abrir y cerrar desde la partida y la pausa en es y en. Después: «Mejor opción B» |
+| Resultado | `HowToPlayScreen`, `HowToPlay` en cada `VariantModule`, el «?» en la barra de la partida y en la pausa, textos en es y en, `how_to_play_test` con `HowToPlayDriver`, D-257 y los documentos de la historia, la trazabilidad, el diseño y la extensibilidad |
+| Modificaciones del equipo | La IA propuso una hoja inferior (recomendada) o una pantalla completa, y dicpc eligió la pantalla completa. La IA recomendó además no abrirla desde la tarjeta del inicio, que el diseño no incluye; dicpc no lo objetó y quedó fuera (D-257). ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono |
+| Lecciones | El contexto daba por puesto el «?» en la barra, pero las partidas usan su propia barra y no lo tenían: la IA lo comprobó en el código antes de proponer. Una prueba buscaba «star» y también encontraba «Restart»: falló al correrla. El `architecture-reviewer` no encontró bloqueantes; señaló que el «?» de la barra, estando en pausa, habría reanudado la partida al volver, y que las cantidades de las reglas estaban escritas a mano en los textos. Se corrigieron las dos cosas |
 
 ### IA-259 · Módulos de poderes, miel, tienda y modificadores — compartido
 
@@ -2715,6 +2728,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Flip 3D tenía el eje de volteo invertido (giro lateral) y extrusión cizallada, `_paintFlying` dibujaba sombras sobre discos voladores sin ordenar por profundidad, `paint()` creaba `TextPainter`/`Path`/`Paint` por frame, `CellsPainter` hacía downcast a `PolygonCellPainter`, `SortAnimationPainter` instanciaba `SortCellPainter` en `paint()`, `AppMotion.sortLandingBounce` no se usaba y `SortTray` recortaba pilas de 4 discos (IA-241) | Revisión técnica y auditoría de arquitectura posteriores al PR (#304) | `CellPainter` unificado sin downcast, DI en `SortAnimationPainter`, proyección de Flip 3D en Dart con dos pasadas ordenadas en `_paintFlying`, culling de aristas traseras y caché de `TextPainter`/`darken`, memoización en `_TransferPhase`, padding en `SortTray` y verificación real de píxeles en tests (IA-245) |
 | El aviso de sesión vencida quedaba atascado al crear cuenta nueva, se ocultaba en el siguiente `sync()` tras un 401, no pausaba partidas cronometradas al tocarlo, medía 40 dp con doble borde, importaba `flutter_bloc` desde `components/` y faltaba la prueba `SEC-MOB-04` de 401 (IA-237) | Revisión técnica y auditoría de seguridad posteriores al PR (#297) | `RegisterUseCase` dispara `sync()`, `SyncCubit` preserva `SyncNeedsSignIn`, `GamePage` pausa al tocar, `HexaNoticeBanner` (48 dp, superficie única) queda puro en `components/`, `SessionExpiredNotice` pasa a `ui/sync/` y se añadió la prueba `SEC-MOB-04` (IA-243) |
 | `AccountScreen` llamaba dos veces a `TextInput.finishAutofillContext()`, dejaba el foco de teclado activo detrás de `_GuestImportSheet` y permitía que Atrás en `asking` hiciera pop directo sin pasar por `skipGuestImport()` (IA-236) | Revisión técnica posterior al PR (#294) | `PopScope` bloquea el pop directo en `asking` y llama a `skipGuestImport()`, `ExcludeFocus` bloquea el foco detrás de la hoja, `_GuestImportSheet` recibe props mínimas y se añadieron pruebas de borde (IA-247) |
+| El «?» de la barra, tocado con la partida en pausa, la habría reanudado al cerrar la ayuda, y las cantidades de las reglas (piezas de la bandeja, fichas de una meta) estaban escritas a mano en los textos (IA-248) | `architecture-reviewer` antes del PR (sugerencias, sin bloqueantes) | En pausa solo abre la ayuda y vuelve a la pausa; las cantidades salen de las constantes de las variantes |
 
 ### 4.3 Reflexión del equipo
 

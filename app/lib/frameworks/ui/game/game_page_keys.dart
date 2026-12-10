@@ -71,6 +71,12 @@ abstract final class GamePageKeys {
   /// The pause button of the top bar.
   static const pause = ValueKey<String>('game-pause');
 
+  /// The «?» button of the top bar, which opens "How to play" (NAV-05).
+  static const help = ValueKey<String>('game-help');
+
+  /// The «?» button of the pause sheet (NAV-05).
+  static const pauseHelp = ValueKey<String>('game-pause-help');
+
   /// The sheet of a paused game.
   static const pauseSheet = ValueKey<String>('game-pause-sheet');
 

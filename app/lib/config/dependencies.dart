@@ -54,6 +54,7 @@ import '../frameworks/ui/board/hex_layout.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import 'api_config.dart';
 import 'app_pages.dart';
+import 'device_only_wallet_gateway.dart';
 import 'forget_account_after_logout.dart';
 import 'forget_ranking_after_profile_change.dart';
 import 'game_launcher.dart';
@@ -213,9 +214,20 @@ Future<void> registerDependencies(
       connectivity ?? ConnectivityAdapter(Connectivity());
   final IProgressGateway progressGateway = HttpProgressGateway(api);
   final ISyncOutbox outbox = DriftSyncOutbox(database);
+  // The honey of the account goes with the progress (ECO-02).
+  const IWalletGateway walletGateway = DeviceOnlyWalletGateway();
   // Only with a valid session (D-174), and safe to retry (RN-COM-84).
   final syncProgress = chain.wrap(
-    SyncProgressUseCase(progressGateway, outbox, profiles),
+    SyncProgressUseCase(
+      progressGateway,
+      outbox,
+      profiles,
+      walletGateway,
+      spends,
+      walletSnapshots,
+      appClock,
+      unitOfWork,
+    ),
     name: 'SyncProgress',
     retry: const NetworkRetryPolicy(),
     requiresSession: true,
@@ -230,6 +242,10 @@ Future<void> registerDependencies(
       bestAttempts,
       profiles,
       unitOfWork,
+      walletGateway,
+      spends,
+      walletSnapshots,
+      appClock,
     ),
     name: 'PullProgress',
     retry: const NetworkRetryPolicy(),
@@ -403,6 +419,7 @@ Future<void> registerDependencies(
             bestAttempts,
             profiles,
             unitOfWork,
+            spends,
           ),
           name: 'ImportGuestProgress',
           requiresSession: true,

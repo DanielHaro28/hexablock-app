@@ -198,6 +198,7 @@ final class AccountScreenDriver {
               const _DriverProgressModels(),
               _profiles,
               _unitOfWork,
+              FakeSpendLedgerRepository(),
             ),
             logger,
             name: 'ImportGuestProgress',

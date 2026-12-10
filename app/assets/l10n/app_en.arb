@@ -365,9 +365,36 @@
   "@sortHowToPlayLose": {
     "description": "Defeat of Hexa Sort on its help screen (RN-HS-53, 54)."
   },
-  "mergeHowToPlayRules": "Swipe the board to move all the tiles. Two equal tiles that collide merge into one with double the value and you score points. Each move brings a new tile. You can undo your last move.",
+  "mergeHowToPlayRules": "Swipe the board to move all the tiles. Two equal tiles that collide merge into one with double the value and you score points. Each move brings a new tile. You can undo your last move. Later, stones that never move appear, tiles that fall asleep and do not move for a few turns, and a flower that multiplies the points of the merge that lands on it.",
   "@mergeHowToPlayRules": {
-    "description": "Rules of Hexa Merge on its help screen (RN-HM-20, 30, 41, 60, 80)."
+    "description": "Rules of Hexa Merge on its help screen (RN-HM-20, 30, 41, 60, 80, 101 to 103)."
+  },
+  "mergeStones": "{count, plural, =1{1 stone} other{{count} stones}}",
+  "@mergeStones": {
+    "description": "Stones on the Hexa Merge board, in the line under the markers (RN-HM-101).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeTilesAsleep": "{count, plural, =1{1 tile asleep} other{{count} tiles asleep}}",
+  "@mergeTilesAsleep": {
+    "description": "Tiles asleep on the Hexa Merge board, in the line under the markers (RN-HM-102).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeFlower": "Flower ×{multiplier}",
+  "@mergeFlower": {
+    "description": "The flower on the Hexa Merge board and how many times its points a merge on it scores (RN-HM-103).",
+    "placeholders": {
+      "multiplier": {
+        "type": "int"
+      }
+    }
   },
   "mergeHowToPlayWin": "You win by making the {target} tile. Then you can keep playing to improve your record.",
   "@mergeHowToPlayWin": {

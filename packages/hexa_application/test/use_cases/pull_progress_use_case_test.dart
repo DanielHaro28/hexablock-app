@@ -39,6 +39,38 @@ void main() {
           ..thenTheDownloadTook(1);
       },
     );
+
+    test(
+      'should_queue_a_record_when_download_improves_only_its_ranked_score',
+      () async {
+        // Arrange
+        final api = SyncTestApi()
+            .givenTheDeviceHas(
+              ProgressMother.game,
+              HighScoreProgress.withRanked(9000, later, ranked: null),
+            )
+            .givenTheServerHas(
+              ProgressMother.game,
+              ProgressMother.record(score: 7500),
+            );
+
+        // Act
+        await api.whenTheProgressIsDownloaded();
+
+        // Assert
+        api
+          ..thenTheDeviceHas(
+            ProgressMother.game,
+            ProgressMother.record(
+              score: 9000,
+              at: later,
+              ranked: (score: 7500, achievedAt: ProgressMother.earlier),
+            ),
+          )
+          ..thenStillPendingIn(ProgressMother.game, {const ResultKey.record()})
+          ..thenTheDownloadTook(1);
+      },
+    );
   });
 
   group('RN-COM-90', () {

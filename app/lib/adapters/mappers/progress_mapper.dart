@@ -132,7 +132,7 @@ final class ProgressMapper {
         }
         if (ranked.length != 1) return null;
         final rankedBest = _record(ranked['best']);
-        if (rankedBest == null) return null;
+        if (rankedBest == null || rankedBest.score > best.score) return null;
         return HighScoreProgress.withRanked(
           best.score,
           best.achievedAt,

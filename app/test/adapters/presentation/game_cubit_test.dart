@@ -1466,6 +1466,24 @@ void main() {
       // Assert
       game.thenTheSavedRecordsAre(overall: 9000, ranked: 7500);
     });
+
+    test('should_keep_a_level_without_a_ranked_attempt_when_winning_after_using_a_power', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenEveryMoveWins()
+          .givenRescuePowers()
+          .givenAGameWasSavedWith(score: 0, powersUsed: 1)
+          .givenTheSavedGameContinues()
+          .givenTheGameStarted()
+          .givenThePlayerResumed();
+
+      // Act
+      await game.whenThePlayerPlays(0);
+
+      // Assert
+      game.thenTheCompletedLevelIsUnranked();
+    });
   });
 
   group('D-221', () {

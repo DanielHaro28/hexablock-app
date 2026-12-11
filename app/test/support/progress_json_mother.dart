@@ -28,6 +28,16 @@ abstract final class ProgressJsonMother {
     return json;
   }
 
+  /// A server response whose ranked record exceeds the overall record.
+  static Map<String, Object?> linesWithRankedHigherThanOverall() {
+    final json = linesRankedProgress();
+    final hex = _section(json, 'hex');
+    final ranked = hex['ranked'] = _map(hex['ranked']);
+    final best = ranked['best'] = _map(ranked['best']);
+    best['score'] = 9500;
+    return json;
+  }
+
   /// The update with one level that was only completed with powers.
   static Map<String, Object?> fitRankedUpdate() =>
       _read('$_examples/ranked.progress-update.json');

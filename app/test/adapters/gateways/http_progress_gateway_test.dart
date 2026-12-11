@@ -155,6 +155,21 @@ void main() {
         api.thenTheAnswerIsNotUnderstood();
       },
     );
+
+    test('should_reject_a_ranked_record_higher_than_the_overall_record_when_downloading', () async {
+      // Arrange
+      final api = ProgressGatewayTestApi().givenTheServerAnswers(
+        ProgressJsonMother.all([
+          ProgressJsonMother.linesWithRankedHigherThanOverall(),
+        ]),
+      );
+
+      // Act
+      await api.whenAllTheProgressIsRead();
+
+      // Assert
+      api.thenTheAnswerIsNotUnderstood();
+    });
   });
 
   group('RN-COM-86', () {

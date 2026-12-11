@@ -178,7 +178,8 @@ final class HighScoreResult extends GameResult {
   int get hashCode => Object.hash(game, score, powersUsed);
 
   @override
-  String toString() => 'HighScoreResult($game, $score)';
+  String toString() =>
+      'HighScoreResult($game, $score, powersUsed: $powersUsed)';
 }
 
 /// A completed level [levelId] of a level-based game, evaluated with [model]

@@ -2725,7 +2725,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Codex, GPT-6, con subagentes de revisión de arquitectura y seguridad |
 | Prompt | «/implement-story ECO-05». |
 | Resultado | Issue #318. Guardado y consolidación del progreso general y del resultado sin poderes, migración de Drift de la versión 3 a la 4, sincronización con `ranked` y pruebas de E-POD-4, persistencia y contrato. |
-| Modificaciones del equipo | El usuario aprobó el plan e indicó 1 h para el PR. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Modificaciones del equipo | El usuario aprobó el plan e indicó 1 h para el PR. @DanielHaro28 revisó las pruebas escritas por la IA (D-59) y en la revisión se añadieron validación de `ranked.best.score <= best.score`, `powersUsed` en `HighScoreResult.toString()` y pruebas de descarga mixta de récords, rechazo de récord `ranked` mayor al general y victoria de nivel con poderes en `GameCubit`. |
 | Lecciones | La prueba inicial reprodujo el récord con poderes sobrescribiendo el de ranking. En la descarga, una fila que reúne un resultado mejor de cada lado debe mantenerse pendiente hasta sincronizar ambos. |
 
 ## 4. Evaluación crítica

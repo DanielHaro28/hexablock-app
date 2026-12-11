@@ -548,6 +548,51 @@ void main() {
     });
   });
 
+  group('RN-TOP-34', () {
+    testWidgets(
+      'should_say_not_available_when_there_is_no_level_for_the_shape',
+      (tester) async {
+        // Arrange
+        final home = HomeViewDriver(tester)
+          ..givenTheGameHasNoLevelsForTheShape();
+
+        // Act
+        await home.whenItIsShown();
+
+        // Assert
+        home.thenTheFooterSays('No disponible con esta figura');
+      },
+    );
+
+    testWidgets('should_say_it_in_english_when_the_device_is_in_english', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester)
+        ..givenTheDeviceLanguageIs('en')
+        ..givenTheGameHasNoLevelsForTheShape();
+
+      // Act
+      await home.whenItIsShown();
+
+      // Assert
+      home.thenTheFooterSays('Not available with this shape');
+    });
+
+    testWidgets('should_open_nothing_when_an_unavailable_card_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester)..givenTheGameHasNoLevelsForTheShape();
+
+      // Act
+      await home.whenThePlayerTapsTheCard();
+
+      // Assert
+      home.thenItAsked(const []);
+    });
+  });
+
   group('RN-ECO-40', () {
     testWidgets(
       'should_show_the_starting_gift_when_a_new_guest_opens_the_app',

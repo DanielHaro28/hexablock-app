@@ -10,6 +10,9 @@ abstract final class SettingsMother {
   static Settings inLanguage([AppLanguage language = AppLanguage.es]) =>
       Settings(language: language);
 
+  /// A player who chose the cell shape [shape].
+  static Settings withCellShape(String shape) => Settings(cellShape: shape);
+
   /// A player who chose which sounds to hear (both on by default), and
   /// [language] if any.
   static Settings withAudio({

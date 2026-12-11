@@ -111,7 +111,11 @@ final class SavedGameStore implements ISavedGameIndex {
 
   /// Whether [profile] has a saved game, counting the pending operations
   /// before the rows.
-  Future<bool> exists(ProfileId profile) => runDrift(() async {
+  Future<bool> exists(ProfileId profile) async =>
+      await savedShapeOf(profile) != null;
+
+  @override
+  Future<String?> savedShapeOf(ProfileId profile) => runDrift(() async {
     // Taken before reading: a write that ends meanwhile says the same.
     final pending = {
       for (final MapEntry(:key, :value) in _pending.entries)
@@ -129,7 +133,10 @@ final class SavedGameStore implements ISavedGameIndex {
         GameKey(row.read(table.gameId)!, row.read(table.topology)!): true,
       ...pending,
     };
-    return games.containsValue(true);
+    for (final MapEntry(:key, value: saved) in games.entries) {
+      if (saved) return key.topologyId;
+    }
+    return null;
   });
 
   void _schedule(SavedGameKey key, _Write write) {

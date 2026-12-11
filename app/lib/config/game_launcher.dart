@@ -3,19 +3,21 @@ import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'active_cell_shape.dart';
 import 'registries.dart';
 import 'variant_module.dart';
 
 /// Draws the seed of a new game when the player gives none (RN-COM-45).
 typedef SeedSource = int Function();
 
-/// The cell shape of a new game until NAV-08 lets the player choose one:
-/// hexagons (RN-TOP-30).
+/// The cell shape of a new game while the player never chose one: hexagons
+/// (RN-TOP-30).
 const defaultTopology = 'hex';
 
-/// The screen of a new game of [gameId] on the default cell shape, with
+/// The screen of a new game of [gameId] on the [ActiveCellShape], with
 /// what `registerDependencies` registered in [getIt], on the level [levelId]
-/// for a game played by levels. With [resume] it is the saved game instead.
+/// for a game played by levels. With [resume] it is the saved game instead,
+/// which keeps the shape it was started with (RN-TOP-31).
 ///
 /// The home screen opens it from the card of a game without levels or with
 /// a saved game (NAV-01, DIS-11), through `pageFor`; the level selection
@@ -26,7 +28,7 @@ Widget openGame(
   String? levelId,
   bool resume = false,
 }) {
-  final entry = getIt<TopologyRegistry>()[defaultTopology];
+  final entry = getIt<TopologyRegistry>()[getIt<ActiveCellShape>().id];
   final module = getIt<VariantRegistry>()[gameId];
   final options = resume
       ? const ContinueSaved()

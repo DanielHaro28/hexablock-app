@@ -177,3 +177,33 @@ X X . X X X X X X    r=+0
 
 - Bandeja = {dominó, línea de 3, triángulo de 3} → ninguna cabe en ninguna posición → **fin de partida**.
 - Bandeja = {dominó, línea de 3, mono} → el mono cabe → **la partida continúa**.
+
+## 14. Poderes
+
+Reglas comunes de los poderes (límite, pago, rescate, ranking): `02-RN-PODERES.md`.
+
+| ID | Regla | Fuente | Estado |
+|---|---|---|---|
+| RN-HL-90 | Hexa Lines tiene tres poderes: **Bomba**, **Bandeja nueva** y **Gota**. Los tres son **de rescate** (RN-POD-20): sirven cuando ninguna pieza cabe (RN-HL-51). Ninguno suma puntos ni cambia la racha (RN-HL-63) | Equipo | ✅ D-266 (10-12) |
+| RN-HL-91 | **Bomba** (`lines-bomb`): elige una celda; se vacían **ella y todas sus vecinas** (RN-COM-10), con lo que tengan encima (cera, hielo y flor incluidos). Válida si al menos una de esas celdas estaba ocupada. Después se evalúa el fin de partida (RN-HL-50). **Nunca empeora:** solo vacía celdas, así que toda pieza que cabía sigue cabiendo | Equipo | ✅ D-266 (10-12) |
+| RN-HL-92 | **Bandeja nueva** (`lines-tray`): las piezas que quedan en la bandeja se cambian por **el mismo número** de piezas nuevas (RN-HL-24). Si ninguna de las nuevas cabe, se generan otra vez, hasta **10 veces**; si tras la décima ninguna cabe, la última se cambia por un **mono**. Válida si la bandeja tiene alguna pieza. **Nunca empeora:** la bandeja que resulta siempre tiene una pieza que cabe, porque mientras la partida sigue hay al menos una celda vacía | Equipo | ✅ D-266 (10-12) |
+| RN-HL-93 | **Gota** (`lines-drop`): agrega a la bandeja una pieza **mono** extra; la bandeja nueva se genera cuando se colocan **todas**, incluida la gota (cambia RN-HL-21 solo para esa bandeja). Como máximo una gota en la bandeja a la vez. Válida si hay alguna celda vacía. **Nunca empeora:** no quita ninguna pieza y la gota cabe en cualquier celda vacía. Colocar la gota es un movimiento normal: suma su celda y puede eliminar líneas | Equipo | ✅ D-266 (10-12) |
+
+**E-HL-5 — Bomba de rescate.** El tablero de E-HL-4 con la bandeja {dominó, línea de 3, triángulo de 3}: ninguna cabe → **en rescate**. Bomba en `(0,0)` → se vacían `(0,0)` y sus 6 vecinas, que estaban ocupadas: quedan **45** celdas ocupadas, y ahora caben las tres piezas (verificado con el simulador) → **en juego**. El puntaje no cambia.
+
+**E-HL-6 — Gota de rescate.** El mismo caso de E-HL-5, usando una Gota en vez de la Bomba: la bandeja pasa a {dominó, línea de 3, triángulo de 3, mono}; el mono cabe en cualquiera de las 9 celdas vacías → **en juego**. La bandeja nueva se genera cuando se colocan las cuatro.
+
+## 15. Modificadores
+
+Reglas comunes de los modificadores: `02-RN-MODIFICADORES.md`. En Hexa Lines aparecen al subir el puntaje (RN-MOD-03).
+
+| ID | Regla | Fuente | Estado |
+|---|---|---|---|
+| RN-HL-100 | **Cuándo aparecen.** Cada vez que se genera una **bandeja nueva** (RN-HL-21), antes de evaluar el fin de partida (RN-HL-50), se prueba en este orden: **flor** (si el puntaje ≥ 300), **cera** (≥ 1 000) y **hielo** (≥ 2 000). Cada uno aparece si `siguiente() mod 100 <` su probabilidad (25, 20 y 15), en la celda candidata de índice `siguiente() mod (candidatas)`, en orden de lectura. Un modificador cuyo umbral no se alcanzó, o que ya está en su máximo, **no consume valores** del generador (RN-MOD-03). Umbrales, probabilidades y máximos se leen de la configuración | Equipo | ✅ D-270 (10-12) |
+| RN-HL-101 | **Flor de miel** (máximo 2): aparece en una celda **vacía** sin flor. Una pieza se puede colocar encima. Cuando se elimina una línea que pasa por la flor, el turno suma **+20 puntos** por flor (después del cálculo de RN-HL-64, sin multiplicar) y la flor desaparece. Da **puntos, no miel** (RN-ECO-10) | Equipo | ✅ D-270 (10-12) |
+| RN-HL-102 | **Cera** (máximo 3): aparece en una celda **vacía** y la deja **ocupada por cera** (sin color). Cuenta como ocupada para las líneas y para colocar piezas. Se vacía como cualquier celda al eliminarse una línea que la contiene | Equipo | ✅ D-270 (10-12) |
+| RN-HL-103 | **Hielo** (máximo 2): aparece sobre una celda **ocupada por un color**. La primera vez que se elimina una línea que la contiene, la celda **no se vacía**: solo se rompe el hielo (la línea cuenta igual para la puntuación, RN-HL-42). La siguiente vez se vacía | Equipo | ✅ D-270 (10-12) |
+
+**E-HL-7 — Hielo.** El turno de E-HL-1 con hielo sobre `(1,−4)`: se completa la fila `r = −4` → se vacían `(0,−4)`, `(2,−4)`, `(3,−4)` y `(4,−4)`; `(1,−4)` **queda ocupada sin hielo**. Puntos: **27**, igual que sin hielo.
+
+**E-HL-8 — Sin umbral no se gasta el generador.** Una partida con puntaje menor que 300 genera exactamente las mismas bandejas que antes de existir los modificadores (RN-MOD-03).

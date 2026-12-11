@@ -135,8 +135,11 @@ Los cuatro paquetes de dominio y aplicación no tienen dependencias de terceros.
 | **5ª variante** | Carpeta en `hexa_variants/`; su mapper en `app/adapters/mappers/`; su painter de contenido de celda en `app/frameworks/ui/`; su configuración en `assets/` | Solo el **registro** en `app/lib/config/` | **Sin cambios** |
 | **Nueva topología** | Clase en `hexa_topologies/`; su layout en `app/frameworks/ui/`; su anexo en `02-RN-TOPOLOGIAS.md`; su catálogo de piezas | Solo el **registro** en `app/lib/config/` | **Sin cambios** |
 | **Cambio de regla** (por ejemplo, otro puntaje) | Una nueva estrategia de puntuación, o un cambio de configuración | La configuración de la variante | **Sin cambios** |
+| **Un poder** | Su `TMove` en la carpeta de la variante; su ícono, sonido y animación en `app/` | `availablePowers` de la variante, el catálogo `app/assets/shop/catalog.json` (y su copia en la API) y los `.arb` | **Sin cambios** |
+| **Un modificador** | Su campo en el estado de la variante y su regla en los pasos del turno; su ícono | La configuración de la variante (umbrales) o la sección `variant` de los niveles | **Sin cambios** |
+| **Un artículo de la tienda** | Su ícono o su juego de tokens (tema) | Solo el catálogo (y su copia en la API) y los `.arb` | **Sin cambios** |
 
-El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENSIBILITY.md`.
+El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENSIBILITY.md` (§5 a §7 para poderes, modificadores y tienda; el plan de esos módulos, en `docs/plan/poderes-y-miel/README.md`).
 
 ## 4. Componentes por capa
 
@@ -151,6 +154,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | Progreso | `hexa_engine` | Modelo de progreso genérico y **consolidación** (RN-COM-83), parametrizada por el criterio de mejor intento de cada variante |
 | Topologías concretas | `hexa_topologies` | Anexos A a D de `02-RN-TOPOLOGIAS.md`: por cada figura, su coordenada y su topología (`HexCoord` + `HexTopology`, `SquareCoord`, `TriCoord`, `CubeCoord`…). Aquí vive también **`HexBoard<TCell>`**, el nombre que usa el enunciado para el tablero hexagonal: **no** puede vivir en `hexa_engine`, porque usa la topología hexagonal |
 | Variantes | `hexa_variants` | Por variante: reglas, puntuación, fuente de piezas, criterio de mejor intento, validador de niveles (estructural y geométrico) y su fábrica |
+| Poderes y rescate | `hexa_engine` (genérico) y `hexa_variants` (cada poder) | `IPowerCapable` y `PowerSpec` (sin nombres de poderes) y la fase en rescate en el motor; los movimientos de poder (`SortHammerMove`…) y los modificadores (`SortState.wasps`…) en cada variante (ARQ-02 §7.1, §8.1; D-266, D-267, D-270) |
 
 ### 4.2 Capa 2 — casos de uso y puertos
 
@@ -169,6 +173,9 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `ImportGuestProgressUseCase` | Consolida el progreso de invitado en la cuenta | `IProgressRepository`, `IProfileRepository` |
 | `GetLeaderboardUseCase` | Consulta el ranking | `ILeaderboardGateway` |
 | `SyncLeaderboardUseCase` | (nombre del enunciado) Envía resultados que cuentan para el ranking; puede unificarse con `SyncProgressUseCase` | `IProgressGateway` |
+| `UsePowerUseCase` | Cobra el poder (inventario o miel) y juega su movimiento en una sola unidad de trabajo, para todas las variantes (RN-POD-13) | `ISpendLedgerRepository`, `IShopCatalog`, `IUnitOfWork`, `ISavedGameRepository` |
+| `PurchaseItemUseCase` / `GetWalletUseCase` | Compra en la tienda; saldo, miel ganada e inventario (con `RewardPolicy` y `Wallet`, servicios puros) | `ISpendLedgerRepository`, `IWalletSnapshotRepository`, `IShopCatalog`, `IEconomyConfig` |
+| `SelectThemeUseCase` / `SelectAvatarUseCase` | Eligen un tema o un avatar del inventario (RN-TND-20, 21) | `ISettingsRepository`, `IProfileRepository` |
 
 **Puertos** (interfaces definidas en `hexa_application`):
 
@@ -189,6 +196,9 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `IClock` | Hora actual y tiempo activo | Reloj del sistema (en pruebas: reloj falso) |
 | `IConnectivity` | Saber si hay red | `connectivity_plus` (API-08) |
 | `ILogger` | Registro estructurado (lo usan los aspectos, no los casos de uso) | Logger de plataforma |
+| `ISpendLedgerRepository` / `IWalletSnapshotRepository` | Historial de gastos por perfil y último saldo del servidor (RN-ECO-20, 31) | Repositorio → Drift |
+| `IShopCatalog` / `IEconomyConfig` | Catálogo de la tienda; tabla de recompensas, logros y límite de poderes | Lector de assets |
+| `IWalletGateway` | Enviar los gastos y traer el saldo de la cuenta | Gateway → dio |
 
 **Aspectos** (decoradores en `hexa_application/aspects/`): envuelven cualquier caso de uso y solo dependen de puertos (`ILogger`, `IClock`, `ISessionStore`). Como envuelven el caso de uso **genérico**, aplican a las 4 variantes sin cambios (§3.5 del enunciado). Elegidos (D-40, D-41): registro, métricas, errores con reintentos y sesión, en ese orden de adentro hacia afuera; detalle en `ARQ-03-APP-DETALLE.md` §5.
 
@@ -196,7 +206,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 
 | Componente | Responsabilidad |
 |---|---|
-| **Cubits** por tipo de pantalla | `GameCubit` (genérico: sirve para las 4 variantes), `LevelSelectCubit`, `HomeCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit`. Escuchan los eventos de dominio y exponen un estado listo para dibujar |
+| **Cubits** por tipo de pantalla | `GameCubit` (genérico: sirve para las 4 variantes, con una sola acción `usePower`), `LevelSelectCubit`, `HomeCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit`, `WalletCubit` (contador de tarros) y `ShopCubit` (tienda). Escuchan los eventos de dominio y exponen un estado listo para dibujar |
 | **Gateways** | Implementan los puertos remotos sobre dio; traducen errores HTTP a errores de aplicación |
 | **Mappers** | Dominio ↔ DTO de la API; **serialización del estado de cada variante** (para pausar y guardar). El paso entre el dominio y las filas de Drift lo hace cada repositorio, en la capa 4 (D-156) |
 
@@ -204,9 +214,9 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 
 | Componente | Responsabilidad |
 |---|---|
-| **UI** | Pantallas y widgets. El tablero se dibuja combinando dos estrategias: el **layout de la topología** (dónde está cada celda y en qué celda cayó el toque) y el **pintor del contenido** de cada variante (color, pila, número, pieza) |
+| **UI** | Pantallas y widgets. El tablero se dibuja combinando dos estrategias: el **layout de la topología** (dónde está cada celda y en qué celda cayó el toque) y el **pintor del contenido** de cada variante (color, pila, número, pieza). La barra de poderes y el diálogo de rescate se arman solos con `availablePowers`; el contador de tarros, la tienda, los temas (otro juego de tokens de la `ThemeExtension`, D-152) y los avatares son comunes a todas las variantes. Íconos en `app/assets/powers/` y `app/assets/modifiers/` |
 | **Audio** | Fachada (`AudioFacade`, con `audioplayers`, D-150) que recibe un `SoundId`: no hay audio en los casos de uso. La pantalla toca el sonido de cada evento al animarlo, y el `EventSounds` de cada variante, entregado por su `VariantModule`, dice cuál es (D-166) |
-| **Persistencia** | Drift: tablas `profiles`, `level_results`, `records`, `downloaded_levels`, `level_sync_cursors` y `saved_games` (D-37, D-48, D-49; columnas en `ARQ-04-APP-DATOS.md`), y los repositorios que implementan sobre ellas los puertos de la capa 2: `DriftProfileRepository`, `DriftProgressRepository`, `DriftUnitOfWork` y después `DriftSavedGameRepository`, `DriftSyncOutbox` y `LevelRepository` (D-156, D-158) |
+| **Persistencia** | Drift: tablas `profiles`, `level_results`, `records`, `downloaded_levels`, `level_sync_cursors`, `saved_games`, `spend_entries` y `wallet_snapshot` (D-37, D-48, D-49, D-263; columnas en `ARQ-04-APP-DATOS.md`), y los repositorios que implementan sobre ellas los puertos de la capa 2: `DriftProfileRepository`, `DriftProgressRepository`, `DriftUnitOfWork` y después `DriftSavedGameRepository`, `DriftSyncOutbox` y `LevelRepository` (D-156, D-158); con la miel, `DriftSpendLedgerRepository`, `DriftWalletSnapshotRepository` y los lectores de `assets/shop/catalog.json` y `assets/economy/economy.json` (ARQ-03 §4) |
 | **Red** | dio con interceptores: token JWT, tiempo de espera, traducción de errores |
 | **Plataforma** | `flutter_secure_storage`, `shared_preferences`, `connectivity_plus`, logger, y los repositorios sobre ellos (`SecureSessionStore`, el de preferencias), `ConnectivityAdapter` y `SystemClock` (D-156) |
 | **Composition root** | `main.dart` + `get_it`: crea las implementaciones, aplica los decoradores y registra variantes y topologías |
@@ -220,7 +230,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | Parámetros de cada variante | `assets/config/<gameId>.json` | por topología: forma del tablero y catálogo; además pesos, fórmula de puntaje, ficha objetivo |
 | Niveles incluidos | `assets/levels/<gameId>/*.json` | Validados en CI con el validador de niveles |
 
-**Figura elegida por el jugador (D-25):** `StartGameUseCase` lee la figura de `ISettingsRepository`, el *composition root* la despacha con la función genérica de ARQ-A-09 y la partida queda creada con su `TCoord`. Mientras exista una partida en curso o en pausa, `SettingsCubit` bloquea la opción (RN-TOP-31). Las figuras que aparecen en Ajustes son las registradas en `app/lib/config/` (RN-TOP-30).
+**Figura elegida por el jugador (D-25):** `GetCellShapeUseCase` dice con qué figura se juega y `ActiveCellShape` (en `app/lib/config/`) la guarda para las pantallas; el *composition root* la despacha con la función genérica de ARQ-A-09 y la partida queda creada con su `TCoord`. Mientras exista una partida en curso o en pausa, la opción está bloqueada en Ajustes y `UpdateSettingsUseCase` rechaza el cambio (RN-TOP-31, D-275). Las figuras que aparecen en Ajustes son las registradas en `app/lib/config/` (RN-TOP-30), y la sección solo aparece si hay más de una (DIS-07).
 
 ## 6. Flujos principales
 

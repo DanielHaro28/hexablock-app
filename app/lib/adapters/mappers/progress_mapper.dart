@@ -1,5 +1,7 @@
 import 'package:hexa_application/hexa_application.dart';
 
+import 'contract_values.dart';
+
 /// Writes the progress the app sends to the API and reads what comes back,
 /// as `docs/contracts/schemas/progress.schema.json` says (RN-COM-83 to 86,
 /// 90, D-45, D-46).
@@ -32,9 +34,6 @@ final class ProgressMapper {
   static final _gameId = RegExp(r'^[a-z][a-z0-9-]{0,39}$');
   static final _topology = RegExp(r'^[a-z]{1,20}$');
   static final _levelId = RegExp(r'^[a-z]+-[a-z]+-[0-9]{3,4}$');
-  static final _utcInstant = RegExp(
-    r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?Z$',
-  );
 
   /// The body of `PUT /v1/me/progress/{gameId}` for [update]: its
   /// `progressUpdate`.
@@ -133,7 +132,7 @@ final class ProgressMapper {
   static HighScoreProgress? _record(Object? json) {
     if (json is! Map<Object?, Object?> || json.length != 2) return null;
     final score = _count(json['score']);
-    final achievedAt = _instant(json['achievedAt']);
+    final achievedAt = readContractInstant(json['achievedAt']);
     if (score == null || achievedAt == null) return null;
     return HighScoreProgress(score, achievedAt);
   }
@@ -148,7 +147,7 @@ final class ProgressMapper {
         )) {
       return null;
     }
-    final achievedAt = _instant(json['achievedAt']);
+    final achievedAt = readContractInstant(json['achievedAt']);
     final values = {
       for (final key in _attemptKeys)
         if (json.containsKey(key)) key: _count(json[key]),
@@ -199,7 +198,7 @@ final class ProgressMapper {
       switch (progress) {
         HighScoreProgress(:final score, :final achievedAt) => {
           'kind': 'highScore',
-          'best': {'score': score, 'achievedAt': _instantOf(achievedAt)},
+          'best': {'score': score, 'achievedAt': contractInstantOf(achievedAt)},
         },
         LevelsProgress(:final levels) => {
           'kind': 'levels',
@@ -215,41 +214,9 @@ final class ProgressMapper {
     if (attempt.timeMs case final timeMs?) 'timeMs': timeMs,
     'moves': attempt.moves,
     if (attempt.score case final score?) 'score': score,
-    'achievedAt': _instantOf(attempt.achievedAt),
+    'achievedAt': contractInstantOf(attempt.achievedAt),
   };
 
   /// [json] if it is a whole number of at least 0, or `null`.
   static int? _count(Object? json) => json is int && json >= 0 ? json : null;
-
-  /// The instant in [json], or `null` if it is not an RFC 3339 instant in
-  /// UTC (`common.schema.json`, D-46). A date that does not exist, as
-  /// February 31, is refused: Dart would move it to the next month.
-  static DateTime? _instant(Object? json) {
-    if (json is! String) return null;
-    final parts = _utcInstant.firstMatch(json);
-    final instant = DateTime.tryParse(json);
-    if (parts == null || instant == null) return null;
-    final written = [for (var i = 1; i <= 6; i++) int.parse(parts[i]!)];
-    final read = [
-      instant.year,
-      instant.month,
-      instant.day,
-      instant.hour,
-      instant.minute,
-      instant.second,
-    ];
-    for (var i = 0; i < written.length; i++) {
-      if (written[i] != read[i]) return null;
-    }
-    return instant;
-  }
-
-  /// [instant] as the contract writes it: in UTC, with its milliseconds
-  /// only if it has them (`2026-11-10T14:12:00Z`).
-  static String _instantOf(DateTime instant) {
-    final text = instant.toUtc().toIso8601String();
-    return text.endsWith('.000Z')
-        ? '${text.substring(0, text.length - 5)}Z'
-        : text;
-  }
 }

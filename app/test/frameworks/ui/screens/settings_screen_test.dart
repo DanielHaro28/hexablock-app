@@ -558,4 +558,128 @@ void main() {
       },
     );
   });
+
+  group('RN-TOP-30', () {
+    testWidgets('should_hide_the_shapes_when_there_is_only_one', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenNoShapeSectionIsShown();
+    });
+
+    testWidgets('should_offer_the_shapes_when_there_are_two', (tester) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheShapes(['hex', 'square']);
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings
+        ..thenTheShapeSectionOffers('FIGURA DE LAS CELDAS', [
+          'Hexágonos',
+          'Cuadrados',
+        ])
+        ..thenTheSelectedShapeIs('hex')
+        ..thenTheShapesAreNotLocked();
+    });
+
+    testWidgets('should_name_the_shapes_in_english_when_in_english', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en')
+        ..givenTheShapes(['hex', 'square']);
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheShapeSectionOffers('CELL SHAPE', ['Hexagons', 'Squares']);
+    });
+
+    testWidgets('should_keep_the_chosen_shape_when_the_app_opens_again', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheShapes(['hex', 'square']);
+      await settings.givenTheAppIsOpen();
+      await settings.whenThePlayerTapsTheShape('square');
+
+      // Act
+      await settings.whenTheAppOpensAgain();
+
+      // Assert
+      settings.thenTheSelectedShapeIs('square');
+    });
+  });
+
+  group('RN-TOP-31', () {
+    testWidgets('should_lock_the_shapes_when_a_game_is_in_progress', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheShapes(['hex', 'square'])
+        ..givenAGameInProgressOn('hex');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheShapesAreLocked(
+        'Termina o cierra tu partida para cambiar la figura.',
+      );
+    });
+
+    testWidgets('should_keep_the_shape_when_a_locked_chip_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheShapes(['hex', 'square'])
+        ..givenAGameInProgressOn('hex');
+      await settings.givenTheAppIsOpen();
+
+      // Act
+      await settings.whenThePlayerTapsTheShape('square');
+
+      // Assert
+      settings.thenTheSelectedShapeIs('hex');
+    });
+  });
+
+  group('RN-TOP-30', () {
+    testWidgets('should_name_the_triangles_when_they_are_offered', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheShapes(['hex', 'tri']);
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheShapeSectionOffers('FIGURA DE LAS CELDAS', [
+        'Hexágonos',
+        'Triángulos',
+      ]);
+    });
+  });
 }

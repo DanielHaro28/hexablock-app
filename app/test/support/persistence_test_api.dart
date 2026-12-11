@@ -613,6 +613,12 @@ final class PersistenceTestApi {
     expect(await _savedGames.exists(ProfileId.guest), exists);
   }
 
+  /// The cell shape of the guest's saved game is [shape], or `null` if there
+  /// is none (RN-TOP-31).
+  Future<void> thenTheGuestsSavedShapeIs(String? shape) async {
+    expect(await _savedGames.savedShapeOf(ProfileId.guest), shape);
+  }
+
   /// The unit of work gave back [result], unchanged.
   void thenTheUnitReturned(Object? result) {
     _expectNoError();

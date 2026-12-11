@@ -2,6 +2,11 @@
   "gameId": "hexa-merge",
   "percentOfFours": 10,
   "target": 2048,
+  "modifiers": {
+    "stone": { "fromTile": 256, "max": 2, "chance": 10 },
+    "asleep": { "fromTile": 128, "chance": 10, "slides": 3 },
+    "flower": { "fromScore": 2000, "multiplier": 2 }
+  },
   "topologies": {
     "hex": {
       "board": { "kind": "hexagon", "size": [2] }

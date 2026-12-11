@@ -1,11 +1,20 @@
+import 'dart:math';
+
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
 import '../game_keys.dart';
+import '../ports/clock.dart';
 import '../ports/profile_repository.dart';
 import '../ports/progress_gateway.dart';
+import '../ports/spend_ledger_repository.dart';
 import '../ports/sync_outbox.dart';
+import '../ports/unit_of_work.dart';
+import '../ports/wallet_gateway.dart';
+import '../ports/wallet_snapshot_repository.dart';
 import '../sync.dart';
+import '../wallet.dart';
+import '../wallet_sync.dart';
 
 /// Sends the results of the active account that the server has not
 /// confirmed and keeps what it consolidates (RF-72, RN-COM-86, ARQ-04 §4).
@@ -31,14 +40,45 @@ import '../sync.dart';
 /// (`SignInRule`), that one's requests go out with its own token, an
 /// expired one or none, unless a whole sign-out and sign-in fit between
 /// the check and the request leaving.
+///
+/// After the progress, it sends the spend entries of the account that are
+/// still pending (RN-ECO-30, ARQ-04 §4), because the server computes the
+/// earned honey with the progress it already has: the phone never sends
+/// it (RN-ECO-31). They go in batches of at most
+/// [SpendsResult.maxEntries], as the contract allows. With each answer,
+/// as one [IUnitOfWork], the accepted entries stop being pending, the
+/// rejected ones leave the history (the purchase is undone, RN-ECO-33,
+/// D-277), the history the server keeps is joined by id (the entries of
+/// another phone of the account, RN-ECO-32) and its wallet is kept as the
+/// account's (RN-ECO-31). The balance may then be negative: `Wallet`
+/// pays nothing until it is ≥ 0 again (RN-ECO-22, 32). If a batch fails,
+/// its entries and the ones after it stay pending, and sending them again
+/// is safe (RN-ECO-30). The sync report counts only the progress.
 final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
   /// Sends the pending results of the active profile of [_profiles], read
-  /// from [_outbox], through [_progress].
-  SyncProgressUseCase(this._progress, this._outbox, this._profiles);
+  /// from [_outbox], through [_progress], and then its pending spend
+  /// entries of [_spends] through [_wallets], keeping each answer in
+  /// [_spends] and [_snapshots], received at [_clock]'s time, inside a
+  /// unit of [_unitOfWork].
+  SyncProgressUseCase(
+    this._progress,
+    this._outbox,
+    this._profiles,
+    this._wallets,
+    this._spends,
+    this._snapshots,
+    this._clock,
+    this._unitOfWork,
+  );
 
   final IProgressGateway _progress;
   final ISyncOutbox _outbox;
   final IProfileRepository _profiles;
+  final IWalletGateway _wallets;
+  final ISpendLedgerRepository _spends;
+  final IWalletSnapshotRepository _snapshots;
+  final IClock _clock;
+  final IUnitOfWork _unitOfWork;
 
   @override
   Future<Either<AppFailure, SyncReport>> execute(() command) async {
@@ -52,7 +92,9 @@ final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
     for (final entry in _byGame(pending).entries) {
       // Each request is sent with the session of the moment: once another
       // account is active, nothing more of this one is sent (D-237).
-      if (!await _stillActive(profile)) break;
+      if (!await _stillActive(profile)) {
+        return Right(SyncReport(sent: sent, confirmed: confirmed));
+      }
       final answer = await _progress.push(
         GameProgress(entry.key, {
           for (final results in entry.value)
@@ -62,7 +104,9 @@ final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
       // The answer may belong to the account that signed in meanwhile:
       // its results stay pending, and sending them again is safe
       // (RN-COM-84).
-      if (!await _stillActive(profile)) break;
+      if (!await _stillActive(profile)) {
+        return Right(SyncReport(sent: sent, confirmed: confirmed));
+      }
       for (final results in entry.value) {
         sent += results.revisions.length;
         final consolidated = answer.sections[results.game.topologyId];
@@ -70,8 +114,57 @@ final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
         confirmed += await _outbox.markSent(profile, results, consolidated);
       }
     }
+    await _sendSpends(profile);
     return Right(SyncReport(sent: sent, confirmed: confirmed));
   }
+
+  /// Sends the pending spend entries of [profile] in batches and keeps
+  /// each answer, as long as [profile] is still the active one (D-237).
+  Future<void> _sendSpends(ProfileId profile) async {
+    final pending = await _spends.pending(profile);
+    for (var start = 0; start < pending.length; start += _batch) {
+      if (!await _stillActive(profile)) return;
+      final batch = pending.sublist(start, min(start + _batch, pending.length));
+      final answer = await _wallets.pushSpends(batch);
+      final kept = await _unitOfWork.run(() async {
+        // The answer may belong to the account that signed in meanwhile:
+        // the entries stay pending (RN-ECO-30).
+        if (!await _stillActive(profile)) return false;
+        await _keep(profile, batch, answer);
+        return true;
+      });
+      if (!kept) return;
+    }
+  }
+
+  /// Keeps [answer] to [batch]: the accepted entries are sent, the rejected
+  /// ones leave the history (RN-ECO-33), the server's history is joined by
+  /// id (RN-ECO-32) and its wallet is the account's (RN-ECO-31). An entry
+  /// without an outcome stays pending.
+  Future<void> _keep(
+    ProfileId profile,
+    List<SpendEntry> batch,
+    SpendsResult answer,
+  ) async {
+    final ids = {for (final entry in batch) entry.id};
+    final outcomes = [
+      for (final outcome in answer.outcomes)
+        if (ids.contains(outcome.id)) outcome,
+    ];
+    await _spends.markSent(profile, [
+      for (final outcome in outcomes)
+        if (outcome.accepted) outcome.id,
+    ]);
+    await _spends.remove(profile, [
+      for (final outcome in outcomes)
+        if (!outcome.accepted) outcome.id,
+    ]);
+    await _spends.merge(profile, answer.wallet.history);
+    await _snapshots.write(profile, answer.wallet.snapshotAt(_clock.now()));
+  }
+
+  /// The most entries of one request (the contract's limit).
+  static const _batch = SpendsResult.maxEntries;
 
   /// Whether [profile] is still the active profile.
   Future<bool> _stillActive(ProfileId profile) async =>

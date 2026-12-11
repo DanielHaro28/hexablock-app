@@ -4,7 +4,7 @@
 >
 > Las rutas son las del código real, con Hexa Lines como modelo: donde esta guía dice `hexa_fill`, mira el archivo equivalente de `hexa_lines`. Una pieza ya está decidida pero llega con su historia, y la guía lo dice: el *codec* de la partida guardada (NAV-04).
 >
-> **Última actualización:** 2026-12-03 (revisión de TEC-02: comprobación de variantes en las partes genéricas de la app, `VALIDATED` en `levelcheck.py` y piezas ya integradas en `main`) · 2026-11-30 (D-176: la prueba del contrato de la fábrica pide la fábrica a la Testing API, como la de Hexa Lines) · 2026-11-29 (D-176: las pruebas y el Mother de una figura nueva, subtarea 8/10 de #174) · 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
+> **Última actualización:** 2026-12-10 (§5 a §8: agregar un poder, un modificador o un artículo de la tienda, D-266 a D-270) · 2026-12-03 (revisión de TEC-02: comprobación de variantes en las partes genéricas de la app, `VALIDATED` en `levelcheck.py` y piezas ya integradas en `main`) · 2026-11-30 (D-176: la prueba del contrato de la fábrica pide la fábrica a la Testing API, como la de Hexa Lines) · 2026-11-29 (D-176: las pruebas y el Mother de una figura nueva, subtarea 8/10 de #174) · 2026-11-28 (D-176 y D-177: la Testing API y los Mothers de una variante nueva) · 2026-11-27 (D-130: rutas reales, la lista completa de lo que cambia y el registro de variantes de las herramientas)
 
 ![Diagrama de extensibilidad](diagrams/extensibilidad.png)
 
@@ -17,12 +17,14 @@ Fuente editable: `docs/diagrams/extensibilidad.mmd`.
 | Grupo | Qué | ¿Toca el motor o los casos de uso? |
 |---|---|---|
 | **Nunca cambia** | `hexa_engine`, `hexa_application`, las carpetas de las otras 4 variantes, `GameCubit`, `BoardView` y los *painters* comunes | — |
-| **Clases nuevas** | La carpeta de la variante en `hexa_variants`, su *mapper* y su *codec* en la capa 3, su pantalla, su *painter* y su `EventSounds` en la capa 4, y su `VariantModule` (o `LevelVariantModule` si se juega por niveles, D-232) | No |
+| **Clases nuevas** | La carpeta de la variante en `hexa_variants`, su *mapper* y su *codec* en la capa 3, su pantalla, su *painter*, su `EventSounds` y su `HowToPlay` en la capa 4, y su `VariantModule` (o `LevelVariantModule` si se juega por niveles, D-232) | No |
 | **Registro** | Una línea de `export` por archivo público, el módulo y la carga de su JSON en `dependencies.dart` (si se juega por niveles, el mismo módulo da su validador y su regla del mejor intento, y los registros se arman con ellos, D-232), su tarjeta del inicio y su entrada en `tools/variants.json` | No |
 | **Configuración y datos** | Su JSON, sus niveles, sus textos en es y en, su color de juego y sus sonidos; en el **contrato**, su `gameId` (con `/paired-change`), y en el backend, su `gameId` permitido | No |
 | **Documentos** | Sus reglas, sus requisitos e historias, la trazabilidad y RN-COM-01 («exactamente 4 variantes») | No |
 
 El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` que no conoce (SEC-API-06). Es configuración validada, no código del motor, y `tool/check_architecture.dart` falla si la lista del contrato no coincide con `tools/variants.json`.
+
+**Poderes, modificadores y artículos de la tienda** (D-266, D-269, D-270): un poder es un movimiento nuevo de la variante y una línea en su `availablePowers`; un modificador, un campo de su estado y su regla; un artículo, una entrada del catálogo. Ninguno toca el motor ni los casos de uso (§5 a §8).
 
 ## 1. Lo que nunca se modifica
 
@@ -93,9 +95,10 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | Crear | Qué implementa |
 |---|---|
 | `app/lib/frameworks/ui/hexa_fill/` | Su pantalla y su *painter* de celda, como `lines_game_screen.dart` y `lines_cell_painter.dart`: cómo se dibuja una `FillColor` en una celda de **cualquier** figura (el *layout* lo pone la topología). Si sus hojas de fin de partida no son las comunes, le pasa a `GamePage` un `GameEndings` con su título y sus secciones, que leen un `SheetData` (D-234) |
+| `app/lib/frameworks/ui/hexa_fill/fill_how_to_play.dart` | `fillHowToPlay`: el `HowToPlay` con las reglas, la victoria y la derrota, cortas, como textos de los ARB es y en (NAV-05, D-257) |
 | `app/lib/frameworks/ui/hexa_fill/fill_event_sounds.dart` | `FillEventSounds implements EventSounds`: qué sonido toca cada `FillEvent`; los del motor los cubre `CommonEventSounds` (D-166; el contrato está en `frameworks/audio/event_sounds.dart`) |
 | `app/lib/config/fill_level_validator.dart` (si es por niveles) | `FillLevelValidator implements ILevelValidator`: arma cada nivel descargado con su *mapper* y su builder sobre la topología del juego (visitando su `TopologyEntry`) y devuelve `false`, sin lanzar, si no se puede, como `sort_level_validator.dart` (RN-COM-71, 76, D-200, D-205) |
-| `app/lib/config/hexa_fill_module.dart` | `HexaFillModule implements VariantModule`: su `gameId`, sus `sounds` y `open<C>()`, que crea `HexaFillFactory<C>` y pide su `GameCubit` a `GameWiring.cubitFor` (ARQ-02 §3.1), como `hexa_lines_module.dart`. El módulo solo da lo suyo: el caso de uso de inicio, como función de la partida guardada (`(savedGames) => StartGameUseCase(family, savedGames, key)`), y si su pantalla muestra récord (`keepsRecord`). `GameWiring` arma una sola vez para todas las variantes la partida guardada, los demás casos de uso envueltos por `AspectChain` y el récord, así que la variante no los copia. Si es por niveles, su inicio es `LevelCatalogStartGame` con una función que arma la fábrica con el catálogo de los niveles leídos (D-188), y pasa `levelResultOf`, el `LevelCompletedResult` de su victoria con su `fillBestAttempt<LevelAttempt>`, para que el nivel ganado quede completado y desbloquee el siguiente (RN-COM-73, D-195, D-230), como `hexa_sort_module.dart`. Si es por niveles, el módulo es `HexaFillModule implements LevelVariantModule` y da también `bestAttempt` (su `fillBestAttempt<LevelAttempt>`, la misma de `levelResultOf`) y `levelValidator` (su `FillLevelValidator`); los dos son obligatorios, así que un módulo que olvide uno no compila (D-232) |
+| `app/lib/config/hexa_fill_module.dart` | `HexaFillModule implements VariantModule`: su `gameId`, sus `sounds`, su `howToPlay` y `open<C>()`, que crea `HexaFillFactory<C>` y pide su `GameCubit` a `GameWiring.cubitFor` (ARQ-02 §3.1), como `hexa_lines_module.dart`. El módulo solo da lo suyo: el caso de uso de inicio, como función de la partida guardada (`(savedGames) => StartGameUseCase(family, savedGames, key)`), y si su pantalla muestra récord (`keepsRecord`). `GameWiring` arma una sola vez para todas las variantes la partida guardada, los demás casos de uso envueltos por `AspectChain` y el récord, así que la variante no los copia. Si es por niveles, su inicio es `LevelCatalogStartGame` con una función que arma la fábrica con el catálogo de los niveles leídos (D-188), y pasa `levelResultOf`, el `LevelCompletedResult` de su victoria con su `fillBestAttempt<LevelAttempt>`, para que el nivel ganado quede completado y desbloquee el siguiente (RN-COM-73, D-195, D-230), como `hexa_sort_module.dart`. Si es por niveles, el módulo es `HexaFillModule implements LevelVariantModule` y da también `bestAttempt` (su `fillBestAttempt<LevelAttempt>`, la misma de `levelResultOf`) y `levelValidator` (su `FillLevelValidator`); los dos son obligatorios, así que un módulo que olvide uno no compila (D-232) |
 
 | Modificar | Cambio |
 |---|---|
@@ -184,5 +187,46 @@ En ningún caso se modifica `GameEngine`, `Board` ni un caso de uso.
 | `packages/hexa_topologies/lib/hexa_topologies.dart` | Los `export` de la figura |
 | `app/lib/config/dependencies.dart` | Una línea en el registro: `..add(const TopologyEntry(XTopology(), XLayout(), _xCoord, _xCell))`, con el `CoordOf` que lee una celda `[…]` de la configuración y el `CellOf` que la escribe igual (D-219). El *Visitor* (D-29) recupera el tipo `XCoord`, sin `switch` |
 | `tool/check_architecture.dart` | Los nombres de la figura (`XCoord`, `XTopology`) en `_shapeIds`, para que el motor no pueda nombrarlos (RNF-04) |
+| `app/lib/frameworks/ui/components/cell_shape_name.dart` y los ARB | El nombre que muestran Ajustes y la clasificación. Los de `hex`, `square`, `tri` y `cube` ya están; solo hace falta para otra figura |
 
 Ninguna variante cambia: sus reglas usan las operaciones de `GridTopology`, así que funcionan con la figura nueva.
+
+## 5. Agregar un poder
+
+Ejemplo: un cuarto poder de Hexa Lines, o los 3 de una variante nueva. Las reglas comunes están en `02-RN-PODERES.md` y el plan en `docs/plan/poderes-y-miel/README.md` §3. Un poder es un **movimiento** (`TMove`) que entra por `playTurn` (D-36, D-266): no hay código de poderes en el motor ni en los casos de uso.
+
+1. **Regla y ejemplo.** Agrega la regla en §14 del `02-RN-HEXA-*.md` de la variante (`id`, precio, qué elige, si es de rescate) con su **demostración de que nunca empeora** (RN-POD-02), y su fila en `02-RN-PODERES.md` §5. Escribe un ejemplo `E-*` verificado con `tools/reference-sim/`, como E-HS-10 o E-HL-5, y agrega su ID a `tool/examples_pending.txt` (D-271).
+2. **Prueba primero.** En `packages/hexa_variants/test/hexa_<variante>/`, una prueba con el ID del ejemplo en el `group`, por la Testing API de la variante (D-176).
+3. **Capa 1: el movimiento.** En `packages/hexa_variants/lib/src/hexa_<variante>/`, un movimiento nuevo de la familia *sealed* de la variante (como `LinesBombMove`), su validación en `rejectionOf` (sin efecto es inválido, RN-POD-04; el límite de usos, RN-POD-10) y su efecto en los pasos del turno (`apply`, `resolve`…). Si el poder cambia algo que deshacer no debe devolver, lo conserva el `carryOver` (D-109). Nunca `playTurn`.
+4. **Capa 1: su `PowerSpec`.** Una línea en `availablePowers` de las reglas de la variante (`IPowerCapable`, ARQ-02 §7.1): `PowerSpec('lines-…', target: …, isRescue: …)`, y en la función que arma el `TMove` de cada `id`, que conecta el `VariantModule`.
+5. **Precio.** Un artículo `kind: power` con su `id` y su precio en `app/assets/shop/catalog.json`, y la **misma** línea en la copia de la API (`/paired-change`, RN-TND-02). Un precio nunca cambia: otro precio es otro `id` (RN-TND-03).
+6. **Capa 4: lo que se ve y se oye.** Su ícono en `app/assets/powers/`, sus textos (nombre e instrucción, «Toca una celda…») en `app_es.arb` y `app_en.arb`, su sonido en el `EventSounds` de la variante y su animación en el `framesOf` de la variante (RN-POD-42, D-166).
+7. **Comprobar.** Quita el ID de `tool/examples_pending.txt` y corre `dart run tool/check_examples_covered.dart` y `dart run tool/check_architecture.dart`.
+
+## 6. Agregar un modificador
+
+Ejemplo: un modificador nuevo de Hexa Merge. Las reglas comunes están en `02-RN-MODIFICADORES.md` (D-270).
+
+1. **Regla y ejemplo.** Agrega la regla en §15 del `02-RN-HEXA-*.md` de la variante y su fila en `02-RN-MODIFICADORES.md` §2. Si lo declara el nivel (Sort, Fit), también su campo y sus validaciones en `02-RN-NIVELES.md` (como RN-HS-13 y RN-HF-14). Si aparece por umbral (Lines, Merge), dice en qué paso del turno y que **no consume el generador** antes de su umbral (RN-MOD-03). Escribe un ejemplo `E-*` verificado con `tools/reference-sim/`, como E-HS-12 o E-HM-9, y agrégalo a `tool/examples_pending.txt`.
+2. **Prueba primero**, con el ID del ejemplo en el `group`. Agrega también una prueba de que una partida sin el umbral sigue igual que antes (como E-HL-8).
+3. **Capa 1: el estado y la regla.** Un campo en el estado de la variante (como `SortState.wasps`) y su efecto en los pasos del turno que dice la regla, con el generador de la partida (RN-COM-40). Sus cambios son eventos de la variante (RN-MOD-04). Si es de nivel, su lectura en el builder y el validador del nivel.
+4. **Configuración o nivel.** Umbrales, probabilidades y máximos en `app/assets/config/<gameId>.json` (RN-COM-04), o el campo en la sección `variant` de los niveles (con `/paired-change` del esquema del nivel, D-23). Corre `python -I tools/reference-sim/levelcheck.py`: un modificador nunca deja un nivel sin solución (RN-MOD-05).
+5. **Capa 3: el codec.** El *codec* del estado guarda el campo nuevo y sube su `codec_version` (ARQ-04 §8).
+6. **Capa 4.** Su ícono en `app/assets/modifiers/`, cómo lo dibuja el *painter* de celda de la variante, sus textos en es y en y el sonido de sus eventos.
+
+## 7. Agregar un artículo a la tienda
+
+1. **Regla.** Si es un tipo nuevo de artículo, cambia `02-RN-TIENDA.md` (compartido, `/paired-change`). Un paquete, un tema o un avatar más solo agrega su fila al catálogo inicial.
+2. **Catálogo.** Una entrada en `app/assets/shop/catalog.json` (`id` legible que nunca se reutiliza, `kind`, `price`, contenido, nombre en es y en, `order`) y la **misma** en la copia de la API (RN-TND-02 a 04). La validación del catálogo de la app y de la API la comprueba.
+3. **Lo que se ve.** Un tema es otro juego de tokens de la `ThemeExtension` (D-152), con su paleta en `docs/design/sistema/`; un avatar, su dibujo en `app/assets/`; los textos, en los `.arb`.
+4. **Prueba.** La prueba del catálogo lo lee y lo valida; si el artículo trae una regla nueva, su ejemplo `E-TND-*` verificado, como E-TND-1.
+
+## 8. Lo que nunca se toca al agregar un poder, un modificador o un artículo
+
+| Pieza | Por qué no hace falta tocarla |
+|---|---|
+| `packages/hexa_engine/`, `IPowerCapable`, `PowerSpec`, la fase en rescate y `playTurn` | El poder es un `TMove` más y el motor solo ve `PowerSpec` (D-36, D-266, D-267) |
+| `UsePowerUseCase`, `Wallet`, `RewardPolicy` y los demás casos de uso | Cobran y juegan cualquier poder por su `id` y su precio del catálogo |
+| `GameCubit` y su acción `usePower`, la barra de poderes y el diálogo de rescate | Se arman con `availablePowers` |
+| La tienda (`ShopCubit` y su pantalla) y el contador de tarros | Muestran lo que dice el catálogo |
+| Las tablas de Drift (`spend_entries`, `wallet_snapshot`) | Una entrada nombra el artículo o el poder por su `id` |

@@ -1,5 +1,6 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'lines_modifiers.dart';
 import 'lines_state.dart';
 
 /// The scoring of Hexa Lines (RN-HL-60): one point per placed cell plus the
@@ -13,7 +14,10 @@ import 'lines_state.dart';
 final class LinesScoring<C extends Coord>
     implements IScoringPolicy<LinesState<C>, LinesEvent<C>> {
   /// The scoring with [lineBonus] for the cleared lines.
-  const LinesScoring(this._lineBonus);
+  const LinesScoring(this._lineBonus, {this.flowerPoints = 0});
+
+  /// Points for a flower cleared by a line, unaffected by the streak.
+  final int flowerPoints;
 
   final IScoringPolicy<LinesState<C>, LinesEvent<C>> _lineBonus;
 
@@ -26,7 +30,14 @@ final class LinesScoring<C extends Coord>
             switch (event) {
               PiecePlaced(:final cells) => cells.length,
               LinesCleared() => 0, // scored by the line bonus
-              TrayRefilled() || LinesPowerApplied() => 0,
+              LinesModifierChanged(
+                modifier: LinesModifier.flower,
+                appeared: false,
+              ) =>
+                flowerPoints,
+              TrayRefilled() ||
+              LinesPowerApplied() ||
+              LinesModifierChanged() => 0,
             },
       ) +
       _lineBonus.pointsFor(state, events);
@@ -53,7 +64,10 @@ final class LineBonus<C extends Coord>
         (sum, event) =>
             sum +
             switch (event) {
-              PiecePlaced() || TrayRefilled() || LinesPowerApplied() => 0,
+              PiecePlaced() ||
+              TrayRefilled() ||
+              LinesPowerApplied() ||
+              LinesModifierChanged() => 0,
               LinesCleared(:final lines) =>
                 lines.fold(
                       0,

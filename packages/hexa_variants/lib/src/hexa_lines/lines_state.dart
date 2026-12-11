@@ -1,5 +1,6 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'lines_modifiers.dart';
 import 'lines_piece.dart';
 
 /// The state of a Hexa Lines game (ARQ-02 §4.2): immutable, so a turn
@@ -26,7 +27,20 @@ final class LinesState<C extends Coord>
     this.streak = 0,
     this.powersUsed = 0,
     this.isPowerTurn = false,
-  }) : tray = List.unmodifiable(tray) {
+    Set<C> flowers = const {},
+    Set<C> wax = const {},
+    Set<C> ice = const {},
+  }) : tray = List.unmodifiable(tray),
+       flowers = Set.unmodifiable(flowers),
+       wax = Set.unmodifiable(wax),
+       ice = Set.unmodifiable(ice) {
+    if (!flowers.every(board.contains) ||
+        !wax.every(
+          (cell) => board.contains(cell) && board.cell(cell) == null,
+        ) ||
+        !ice.every(board.contents.containsKey)) {
+      throw ArgumentError('Modifiers do not match the board cells');
+    }
     if (powersUsed < 0) {
       throw ArgumentError.value(
         powersUsed,
@@ -74,6 +88,23 @@ final class LinesState<C extends Coord>
   /// Set only between applying a power and the resolution step.
   final bool isPowerTurn;
 
+  /// Flowers may be covered by a piece and persist until removed.
+  final Set<C> flowers;
+
+  /// Occupied cells without a piece color.
+  final Set<C> wax;
+
+  /// Frozen cells with a piece color.
+  final Set<C> ice;
+
+  /// Whether a piece or wax occupies [cell] (RN-HL-102).
+  bool isOccupied(C cell) =>
+      board.contents.containsKey(cell) || wax.contains(cell);
+
+  /// Cells where a piece or wax fits, in reading order.
+  Iterable<C> get emptyCells =>
+      board.emptyCells.where((cell) => !wax.contains(cell));
+
   /// This state with the given changes.
   LinesState<C> copyWith({
     Board<C, PieceColor>? board,
@@ -83,6 +114,9 @@ final class LinesState<C extends Coord>
     int? streak,
     int? powersUsed,
     bool? isPowerTurn,
+    Set<C>? flowers,
+    Set<C>? wax,
+    Set<C>? ice,
   }) => LinesState(
     board: board ?? this.board,
     tray: tray ?? this.tray,
@@ -92,6 +126,9 @@ final class LinesState<C extends Coord>
     streak: streak ?? this.streak,
     powersUsed: powersUsed ?? this.powersUsed,
     isPowerTurn: isPowerTurn ?? this.isPowerTurn,
+    flowers: flowers ?? this.flowers,
+    wax: wax ?? this.wax,
+    ice: ice ?? this.ice,
   );
 
   @override
@@ -104,6 +141,12 @@ final class LinesState<C extends Coord>
       other.streak == streak &&
       other.powersUsed == powersUsed &&
       other.isPowerTurn == isPowerTurn &&
+      flowers.length == other.flowers.length &&
+      flowers.containsAll(other.flowers) &&
+      wax.length == other.wax.length &&
+      wax.containsAll(other.wax) &&
+      ice.length == other.ice.length &&
+      ice.containsAll(other.ice) &&
       _sameTray(other.tray);
 
   bool _sameTray(List<LinesPiece<C>?> others) {
@@ -124,6 +167,9 @@ final class LinesState<C extends Coord>
     streak,
     powersUsed,
     isPowerTurn,
+    Object.hashAllUnordered(flowers),
+    Object.hashAllUnordered(wax),
+    Object.hashAllUnordered(ice),
   );
 
   @override
@@ -202,6 +248,19 @@ final class PlacePiece<C extends Coord> extends LinesMove<C> {
 /// in the order of RN-HL §11 (RN-COM-25).
 sealed class LinesEvent<C extends Coord> extends GameEvent<C> {
   const LinesEvent();
+}
+
+/// A modifier appeared or was removed during a turn (RN-MOD-04).
+final class LinesModifierChanged<C extends Coord> extends LinesEvent<C> {
+  const LinesModifierChanged(
+    this.modifier,
+    this.cell, {
+    required this.appeared,
+  });
+
+  final LinesModifier modifier;
+  final C cell;
+  final bool appeared;
 }
 
 /// A successful power turn, with any cells the bomb cleared (RN-COM-25).

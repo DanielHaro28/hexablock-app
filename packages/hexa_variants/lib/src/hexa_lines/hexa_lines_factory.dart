@@ -1,6 +1,7 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
 import 'hexa_lines_rules.dart';
+import 'lines_modifiers.dart';
 import 'lines_piece.dart';
 import 'lines_piece_source.dart';
 import 'lines_scoring.dart';
@@ -24,7 +25,8 @@ final class HexaLinesFactory<C extends Coord>
     this.maxPowers = 0,
   }) : _source = LinesPieceSource(topology, config.catalog),
        _emptyBoard = Board.of(topology, config.board),
-       _scoring = _createScoring(config.scoring),
+       _scoring = _createScoring(config.scoring, config.modifiers),
+       _modifiers = config.modifiers,
        _monoColor = config.catalog
            .firstWhere(
              (family) => family.shape.cells.length == 1,
@@ -35,6 +37,7 @@ final class HexaLinesFactory<C extends Coord>
   final IPieceSource<LinesPiece<C>> _source;
   final Board<C, PieceColor> _emptyBoard;
   final PieceColor _monoColor;
+  final LinesModifiers? _modifiers;
 
   /// The number of powers a game permits (RN-POD-10).
   final int maxPowers;
@@ -44,20 +47,27 @@ final class HexaLinesFactory<C extends Coord>
   /// The scoring of RN-HL-60 to 64 with the configured [values] (RNF-11,
   /// D-139): the streak multiplies only the line bonus, so it rounds once
   /// (D-101). Another policy is one line here (ARQ-02 §10).
-  static IScoringPolicy<LinesState<C>, LinesEvent<C>>
-  _createScoring<C extends Coord>(LinesScoringConfig values) => LinesScoring<C>(
+  static IScoringPolicy<LinesState<C>, LinesEvent<C>> _createScoring<
+    C extends Coord
+  >(LinesScoringConfig values, LinesModifiers? modifiers) => LinesScoring<C>(
     StreakMultiplier<C>(
       LineBonus<C>(values.pointsPerLineCell),
       maxMultiplier: values.maxStreakMultiplier,
     ),
+    flowerPoints: modifiers?.flowerPoints ?? 0,
   );
 
   /// Not `const`: a constant cannot use the type variable `C`, so Dart
   /// would infer `HexaLinesRules<Never>`, which covariance lets through and
   /// fails only when a state is passed in.
   @override
-  HexaLinesRules<C> createRules() =>
-      HexaLinesRules<C>(_scoring, _source, _monoColor, maxPowers);
+  HexaLinesRules<C> createRules() => HexaLinesRules<C>(
+    _scoring,
+    _source,
+    _monoColor,
+    maxPowers,
+    modifiers: _modifiers,
+  );
 
   /// An empty board (RN-HL-10, 11) and a tray of pieces drawn from
   /// `options.seed` (RN-HL-20, RN-COM-41).

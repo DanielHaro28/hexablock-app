@@ -425,5 +425,14 @@
   "powerLinesTrayEffect": "Keeps the same number of pieces and guarantees that at least one fits.",
   "powerLinesDropName": "Drop",
   "powerLinesDropInstruction": "Add a one-cell piece to the tray.",
-  "powerLinesDropEffect": "The extra piece fits in any empty cell."
+  "powerLinesDropEffect": "The extra piece fits in any empty cell.",
+  "linesModifierFlower": "Honey flower",
+  "linesModifierWax": "Wax",
+  "linesModifierIce": "Ice",
+  "linesModifierFlowerAppeared": "A honey flower appeared.",
+  "linesModifierWaxAppeared": "Wax appeared.",
+  "linesModifierIceAppeared": "Ice formed.",
+  "linesModifierFlowerRemoved": "A honey flower was removed.",
+  "linesModifierWaxRemoved": "Wax was removed.",
+  "linesModifierIceRemoved": "The ice broke."
 }

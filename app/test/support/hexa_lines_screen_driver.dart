@@ -230,6 +230,14 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
     await _tester.pump();
   }
 
+  void thenTheModifierIsVisible(LinesModifier modifier, HexCoord cell) {
+    expect(find.byKey(ValueKey((modifier, cell))), findsOneWidget);
+  }
+
+  void thenTheModifierIsGone(LinesModifier modifier, HexCoord cell) {
+    expect(find.byKey(ValueKey((modifier, cell))), findsNothing);
+  }
+
   /// The board has [count] cells in all.
   void thenTheBoardHasCells(int count) {
     expect(_boardView.board.cells, hasLength(count));

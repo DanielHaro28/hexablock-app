@@ -75,6 +75,26 @@ void main() {
     }
   });
 
+  group('RN-HL-100', () {
+    test('should_use_the_modifier_values_when_reading_the_shipped_config', () {
+      // Arrange
+      final json = LinesConfigJsonMother.shipped();
+
+      // Act
+      final modifiers = mapper.fromJson(json, 'hex', hexCell).modifiers!;
+
+      // Assert
+      expect(
+        [
+          for (final spawn in [modifiers.flower, modifiers.wax, modifiers.ice])
+            (spawn.fromScore, spawn.max, spawn.chance),
+        ],
+        [(300, 2, 25), (1000, 3, 20), (2000, 2, 15)],
+      );
+      expect(modifiers.flowerPoints, 20);
+    });
+  });
+
   group('RNF-11', () {
     test('should_read_the_scoring_of_rn_hl_61_and_63_when_the_file_has_it', () {
       // Arrange

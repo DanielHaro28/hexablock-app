@@ -50,6 +50,7 @@ final class HexaLinesTestApi<C extends Coord> {
   ShapeSpec _board;
   final List<LinesFamily<C>> _catalog;
   int _maxPowers = 0;
+  LinesModifiers? _modifiers;
   int _pointsPerLineCell = _defaultPointsPerLineCell;
   List<LinesPiece<C>>? _nextTray;
 
@@ -71,6 +72,7 @@ final class HexaLinesTestApi<C extends Coord> {
     LinesConfig(
       board: _board,
       catalog: _catalog,
+      modifiers: _modifiers,
       scoring: LinesScoringConfig(
         pointsPerLineCell: _pointsPerLineCell,
         maxStreakMultiplier: _maxStreakMultiplier,
@@ -78,6 +80,31 @@ final class HexaLinesTestApi<C extends Coord> {
     ),
     maxPowers: _maxPowers,
   );
+
+  HexaLinesTestApi<C> givenTheModifiers(LinesModifiers modifiers) {
+    _beforeTheGameStarts('givenTheModifiers');
+    _modifiers = modifiers;
+    return this;
+  }
+
+  void thenTheModifiersAre({
+    Set<C> flowers = const {},
+    Set<C> wax = const {},
+    Set<C> ice = const {},
+  }) {
+    expect(_after.flowers, flowers);
+    expect(_after.wax, wax);
+    expect(_after.ice, ice);
+  }
+
+  void thenTheModifierChangesAre(List<(LinesModifier, C, bool)> changes) {
+    expect(
+      _events.whereType<LinesModifierChanged<C>>().map(
+        (event) => (event.modifier, event.cell, event.appeared),
+      ),
+      changes,
+    );
+  }
 
   HexaLinesTestApi<C> givenThePowerLimit(int maxPowers) {
     _beforeTheGameStarts('givenThePowerLimit');
@@ -491,10 +518,12 @@ final class HexaLinesTestApi<C extends Coord> {
           LineBonus<C>(_pointsPerLineCell),
           maxMultiplier: _maxStreakMultiplier,
         ),
+        flowerPoints: _modifiers?.flowerPoints ?? 0,
       ),
       StubPieceSource(_game.random, nextTray),
       _catalog.first.color,
       _maxPowers,
+      modifiers: _modifiers,
     );
   }
 

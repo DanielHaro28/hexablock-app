@@ -1179,5 +1179,14 @@
   "powerLinesTrayEffect": "Mantiene la misma cantidad de piezas y garantiza que al menos una quepa.",
   "powerLinesDropName": "Gota",
   "powerLinesDropInstruction": "Agrega una pieza de una celda a la bandeja.",
-  "powerLinesDropEffect": "La pieza extra cabe en cualquier celda vacía."
+  "powerLinesDropEffect": "La pieza extra cabe en cualquier celda vacía.",
+  "linesModifierFlower": "Flor de miel",
+  "linesModifierWax": "Cera",
+  "linesModifierIce": "Hielo",
+  "linesModifierFlowerAppeared": "Apareció una flor de miel.",
+  "linesModifierWaxAppeared": "Apareció cera.",
+  "linesModifierIceAppeared": "Se formó hielo.",
+  "linesModifierFlowerRemoved": "Se eliminó una flor de miel.",
+  "linesModifierWaxRemoved": "Se eliminó cera.",
+  "linesModifierIceRemoved": "Se rompió el hielo."
 }

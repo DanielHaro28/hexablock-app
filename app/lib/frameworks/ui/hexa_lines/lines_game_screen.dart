@@ -4,6 +4,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../../adapters/presentation/game/game_cubit.dart';
+import '../../../adapters/presentation/game/game_screen_state.dart';
 import '../../audio/event_sounds.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_drag_context.dart';
@@ -17,6 +18,7 @@ import '../game/move_animation.dart';
 import 'lines_animation_painter.dart';
 import 'lines_board_target.dart';
 import 'lines_cell_painter.dart';
+import 'lines_modifiers_layer.dart';
 import 'lines_move_timeline.dart';
 import 'lines_preview.dart';
 import 'lines_tray.dart';
@@ -53,6 +55,7 @@ final class _LinesGameScreenState<C extends Coord>
     extends State<LinesGameScreen<C>> {
   /// Created with the first state, which brings the topology.
   BoardDragContext<C>? _drag;
+  List<(LinesModifier, bool)> _modifierChanges = const [];
 
   BoardDragContext<C> _dragOn(LinesState<C> state) =>
       _drag ??= BoardDragContext(widget.layout, state.board.topology);
@@ -69,7 +72,7 @@ final class _LinesGameScreenState<C extends Coord>
         .read<GameCubit<C, PieceColor, LinesMove<C>, LinesState<C>>>();
     final colors = HexaColors.of(context);
     const cellPainter = LinesCellPainter();
-    return GamePage<C, PieceColor, LinesMove<C>, LinesState<C>>(
+    final page = GamePage<C, PieceColor, LinesMove<C>, LinesState<C>>(
       titleOf: (texts) => texts.gameTitleHexaLines,
       accent: colors.gameLines,
       layout: widget.layout,
@@ -77,6 +80,9 @@ final class _LinesGameScreenState<C extends Coord>
       howToPlay: widget.howToPlay,
       cellPainter: cellPainter,
       showsRecord: true,
+      statusOf: _modifierChanges.isEmpty
+          ? null
+          : (_, _) => LinesModifierNotice(changes: _modifierChanges),
       overlayOf: (previousBoard, previousState, state, events) {
         final timeline = LinesMoveTimeline.of(
           previousBoard,
@@ -123,7 +129,11 @@ final class _LinesGameScreenState<C extends Coord>
           onPreview: cubit.preview,
           onClear: cubit.clearPreview,
           onDrop: cubit.submit,
-          child: board,
+          child: LinesModifiersLayer<C>(
+            state: state,
+            geometry: geometry,
+            board: board,
+          ),
         );
       },
       trayOf: (context, state) => LinesTray<C>(
@@ -131,6 +141,30 @@ final class _LinesGameScreenState<C extends Coord>
         drag: _dragOn(state),
         onDragEnd: cubit.clearPreview,
       ),
+    );
+    return BlocListener<
+      GameCubit<C, PieceColor, LinesMove<C>, LinesState<C>>,
+      GameScreenState<C, LinesMove<C>, LinesState<C>>
+    >(
+      listenWhen: (_, current) => switch (current) {
+        GameReady(:final events) => events.isNotEmpty,
+        _ => _modifierChanges.isNotEmpty,
+      },
+      listener: (context, screen) {
+        final changes = switch (screen) {
+          GameReady(:final events) =>
+            events
+                .whereType<LinesModifierChanged<C>>()
+                .map((event) => (event.modifier, event.appeared))
+                .toSet()
+                .toList(),
+          _ => const <(LinesModifier, bool)>[],
+        };
+        if (changes.isNotEmpty || _modifierChanges.isNotEmpty) {
+          setState(() => _modifierChanges = changes);
+        }
+      },
+      child: page,
     );
   }
 }

@@ -23,6 +23,9 @@ abstract final class MergePowers {
   /// The Broom: every tile of value 2 goes away (RN-HM-93).
   static const broom = PowerSpec('merge-broom', isRescue: true);
 
+  /// The value of the tiles the Broom takes away (RN-HM-93).
+  static const broomTileValue = 2;
+
   /// The three, in the order of the power bar (RN-POD-40).
   static const all = [hammer, swap, broom];
 

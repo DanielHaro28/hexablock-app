@@ -22,32 +22,39 @@ void main() {
   };
 
   group('RN-POD-42', () {
-    test('should_have_texts_for_exactly_the_three_powers_of_the_bar', () {
-      // Act
-      final ids = mergePowerTexts.keys;
-
-      // Assert
-      expect(ids, [for (final power in MergePowers.all) power.id]);
-    });
-
-    for (final language in expected.keys) {
-      test('should_name_and_explain_each_power_in_$language', () {
-        // Arrange
-        final texts = lookupAppLocalizations(Locale(language));
-
+    test(
+      'should_have_texts_for_exactly_the_three_powers_when_the_bar_reads_them',
+      () {
         // Act
-        final shown = {
-          for (final MapEntry(key: id, value: power) in mergePowerTexts.entries)
-            id: (power.name(texts), power.instruction(texts)),
-        };
+        final ids = mergePowerTexts.keys;
 
         // Assert
-        for (final MapEntry(key: id, value: (name, instruction))
-            in expected[language]!.entries) {
-          expect(shown[id]!.$1, name);
-          expect(shown[id]!.$2, startsWith(instruction));
-        }
-      });
+        expect(ids, [for (final power in MergePowers.all) power.id]);
+      },
+    );
+
+    for (final language in expected.keys) {
+      test(
+        'should_name_and_explain_each_power_when_the_language_is_$language',
+        () {
+          // Arrange
+          final texts = lookupAppLocalizations(Locale(language));
+
+          // Act
+          final shown = {
+            for (final MapEntry(key: id, value: power)
+                in mergePowerTexts.entries)
+              id: (power.name(texts), power.instruction(texts)),
+          };
+
+          // Assert
+          for (final MapEntry(key: id, value: (name, instruction))
+              in expected[language]!.entries) {
+            expect(shown[id]!.$1, name);
+            expect(shown[id]!.$2, startsWith(instruction));
+          }
+        },
+      );
     }
   });
 }

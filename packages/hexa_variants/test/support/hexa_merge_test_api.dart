@@ -49,6 +49,7 @@ final class HexaMergeTestApi<C extends Coord> {
   List<MergeMove<C>>? _validMoves;
   List<PowerSpec>? _rescuePowers;
   List<PowerSpec>? _powers;
+  MergeMove<C>? _builtMove;
   MergeState<C>? _started;
   MergeState<C>? _other;
   Object? _configurationError;
@@ -186,6 +187,12 @@ final class HexaMergeTestApi<C extends Coord> {
   /// it (RN-POD-04, 10).
   void whenThePlayerChecksThePower(MergeMove<C> move) {
     _reason = _rules.rejectionOf(_game, move);
+  }
+
+  /// The move of the power [powerId] is built from what the player tapped,
+  /// [target] (RN-POD-41).
+  void whenThePowerMoveIsBuilt(String powerId, Object? target) {
+    _builtMove = MergePowers.moveOf<C>(powerId, target);
   }
 
   /// The rules list the powers of the bar (RN-POD-40).
@@ -332,6 +339,17 @@ final class HexaMergeTestApi<C extends Coord> {
   /// The turn of the power published exactly [events] (RN-HM-91 to 93).
   void thenThePowerEventsAre(List<MergeEvent<C>> events) {
     expect(_events, events);
+  }
+
+  /// The move built is [move].
+  void thenTheMoveIs(MergeMove<C> move) {
+    expect(_builtMove, move);
+  }
+
+  /// No move was built: the target is not what the power needs, or the
+  /// power is not of Hexa Merge.
+  void thenNoMoveIsBuilt() {
+    expect(_builtMove, isNull);
   }
 
   /// The bar offers exactly [powers], in order (RN-HM-90, RN-POD-40).

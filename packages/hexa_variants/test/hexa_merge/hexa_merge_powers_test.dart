@@ -297,7 +297,7 @@ void main() {
       game.thenThePowerIsAMove();
     });
 
-    test('should_reject_a_configuration_with_a_negative_limit', () {
+    test('should_reject_the_configuration_when_the_limit_is_negative', () {
       // Arrange
       final game = HexaMergeTestApi.onHexagons().givenThePowers(-1);
 
@@ -415,50 +415,62 @@ void main() {
   });
 
   group('RN-POD-41', () {
-    test('should_build_the_hammer_on_the_tapped_cell', () {
+    test('should_build_the_hammer_on_the_cell_when_a_cell_is_tapped', () {
+      // Arrange
+      final game = merge();
+
       // Act
-      final move = MergePowers.moveOf<HexCoord>('merge-hammer', center);
+      game.whenThePowerMoveIsBuilt('merge-hammer', center);
 
       // Assert
-      expect(move, const MergeHammerMove(center));
+      game.thenTheMoveIs(const MergeHammerMove(center));
     });
 
-    test('should_build_the_swap_of_the_two_tapped_cells', () {
+    test('should_build_the_swap_of_both_cells_when_two_cells_are_tapped', () {
+      // Arrange
+      final game = merge();
+
       // Act
-      final move = MergePowers.moveOf<HexCoord>('merge-swap', (center, east));
+      game.whenThePowerMoveIsBuilt('merge-swap', (center, east));
 
       // Assert
-      expect(move, const MergeSwapMove(center, east));
+      game.thenTheMoveIs(const MergeSwapMove(center, east));
     });
 
-    test('should_build_the_broom_without_a_target', () {
+    test('should_build_the_broom_when_it_is_chosen_without_a_target', () {
+      // Arrange
+      final game = merge();
+
       // Act
-      final move = MergePowers.moveOf<HexCoord>('merge-broom', null);
+      game.whenThePowerMoveIsBuilt('merge-broom', null);
 
       // Assert
-      expect(move, const MergeBroomMove());
+      game.thenTheMoveIs(const MergeBroomMove());
     });
 
     test(
       'should_build_nothing_when_the_target_is_not_what_the_power_needs',
       () {
+        // Arrange
+        final game = merge();
+
         // Act
-        final move = MergePowers.moveOf<HexCoord>('merge-hammer', (
-          center,
-          east,
-        ));
+        game.whenThePowerMoveIsBuilt('merge-hammer', (center, east));
 
         // Assert
-        expect(move, isNull);
+        game.thenNoMoveIsBuilt();
       },
     );
 
     test('should_build_nothing_when_the_power_is_not_of_hexa_merge', () {
+      // Arrange
+      final game = merge();
+
       // Act
-      final move = MergePowers.moveOf<HexCoord>('sort-hammer', center);
+      game.whenThePowerMoveIsBuilt('sort-hammer', center);
 
       // Assert
-      expect(move, isNull);
+      game.thenNoMoveIsBuilt();
     });
   });
 }

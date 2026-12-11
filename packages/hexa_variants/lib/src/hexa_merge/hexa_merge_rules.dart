@@ -235,10 +235,11 @@ final class HexaMergeRules<C extends Coord>
         !state.asleep.containsKey(second);
   }
 
-  /// The cells of the tiles of value 2, in reading order (RN-HM-93).
+  /// The cells of the tiles the Broom takes away, in reading order
+  /// (RN-HM-93).
   List<C> _twos(MergeState<C> state) => [
     for (final MapEntry(key: cell, value: tile) in state.board.contents.entries)
-      if (tile.value == 2) cell,
+      if (tile.value == MergePowers.broomTileValue) cell,
   ];
 
   /// The three powers of Hexa Merge (RN-HM-90, RN-POD-40).

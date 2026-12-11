@@ -2,8 +2,9 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
-/// Importing the guest's progress into the account (RN-COM-88, D-05,
-/// D-225, D-226), through [GuestImportTestApi] (D-176).
+/// Importing the guest's progress and its spend entries into the account
+/// (RN-COM-88, RN-ECO-35, D-05, D-225, D-226), through
+/// [GuestImportTestApi] (D-176).
 void main() {
   final later = ProgressMother.earlier.add(const Duration(hours: 1));
 
@@ -398,6 +399,60 @@ void main() {
         ..thenTheGuestHas(ProgressMother.game, ProgressMother.record())
         ..thenTheImportTook(0, saved: 0);
     });
+  });
+
+  group('RN-ECO-35', () {
+    final guestBought = SpendEntryMother.purchase(ShopMother.avatar, jars: 40);
+    final guestUsed = SpendEntryMother.powerPaid(ShopMother.bomb, jars: 35);
+    final accountUsed = SpendEntryMother.powerFromInventory(ShopMother.hammer);
+
+    test('should_move_the_guest_spends_to_the_account_pending_to_send_when'
+        '_the_progress_is_imported', () async {
+      // Arrange
+      final api = GuestImportTestApi()
+          .givenTheGuestHas(ProgressMother.game, ProgressMother.record())
+          .givenTheAccountSpent([accountUsed])
+          .givenTheGuestSpent([guestBought, guestUsed]);
+
+      // Act
+      await api.whenTheGuestProgressIsImported();
+
+      // Assert
+      await api.thenTheAccountSpendsAre(
+        [accountUsed, guestBought, guestUsed],
+        pending: [guestBought, guestUsed],
+      );
+    });
+
+    test('should_leave_the_guest_without_spends_when_the_progress_is'
+        '_imported', () async {
+      // Arrange
+      final api = GuestImportTestApi()
+          .givenTheGuestHas(ProgressMother.game, ProgressMother.record())
+          .givenTheGuestSpent([guestBought]);
+
+      // Act
+      await api.whenTheGuestProgressIsImported();
+
+      // Assert
+      await api.thenTheGuestSpendsAre([]);
+    });
+
+    test(
+      'should_leave_the_spends_with_the_guest_when_nobody_signed_in',
+      () async {
+        // Arrange
+        final api = GuestImportTestApi()
+            .givenNobodySignedIn()
+            .givenTheGuestSpent([guestBought]);
+
+        // Act
+        await api.whenTheGuestProgressIsImported();
+
+        // Assert
+        await api.thenTheGuestSpendsAre([guestBought]);
+      },
+    );
   });
 
   group('D-158', () {

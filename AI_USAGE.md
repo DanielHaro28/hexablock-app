@@ -2607,6 +2607,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
 | Lecciones | Los documentos no fijaban la forma JSON de cada modificador: se eligió `{ cell, goals }` para avispas y panales (como `initialStacks`), una lista de celdas para las de miel y booleanos en cada pieza; HS-07 y HF-08 deben leer esos nombres. La regla (h) no necesita girar formas, solo trasladarlas, así que la valida también la API; en triángulos un desplazamiento impar cambia ▲ por ▼ y es un giro (RN-TRI-07), y sin una prueba para eso se habría aceptado |
 
+### IA-269 · ECO-02 (1/2): sincronizar la cartera (casos de uso)
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | ECO-02 (#317), PR 1 de 2 (capa 2): puerto `IWalletGateway` con `RemoteWallet`, `SpendOutcome` y `SpendsResult` (lotes de hasta 100, el límite del contrato). `SyncProgressUseCase` envía después del progreso los gastos pendientes de la cuenta, marca los aceptados, quita los rechazados (RN-ECO-33, D-277), junta por id el historial del servidor y guarda su cartera en una `IUnitOfWork`; `PullProgressUseCase` descarga la cartera al iniciar sesión (RN-ECO-34); `ImportGuestProgressUseCase` pasa los gastos del invitado a la cuenta (RN-ECO-35). Cerrar sesión ya devolvía el saldo del invitado (RN-ECO-36): se agregó la prueba. `FakeWalletGateway` y `WalletSyncTestApi` en `hexa_test_support`; pruebas de E-ECO-3 y E-TND-3, que salen de `tool/examples_pending.txt`. En la app, solo el *composition root*: `DeviceOnlyWalletGateway` hasta que llegue `HttpWalletGateway` (PR 2) |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | E-ECO-3 mostró que guardar solo el saldo que devuelve el servidor no basta: si el teléfono A no junta el historial que viene en la respuesta, sigue viendo 20 tarros cuando la cuenta tiene −15 y puede gastarlos. Por eso la sincronización también junta el historial por id. Al conectar el *composition root* se vio que el puerto nuevo necesita un adaptador aunque el *gateway* HTTP sea del PR siguiente |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

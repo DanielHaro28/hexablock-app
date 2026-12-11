@@ -4,8 +4,12 @@ import 'package:test/test.dart';
 
 import '../application/fake_profile_repository.dart';
 import '../application/fake_progress_gateway.dart';
+import '../application/fake_spend_ledger_repository.dart';
 import '../application/fake_sync_outbox.dart';
 import '../application/fake_unit_of_work.dart';
+import '../application/fake_wallet_gateway.dart';
+import '../application/fake_wallet_snapshot_repository.dart';
+import '../engine/fake_clock.dart';
 import '../mothers/profile_mother.dart';
 import '../mothers/progress_mother.dart';
 
@@ -23,7 +27,8 @@ import '../mothers/progress_mother.dart';
 /// best attempt, unless a `given…` says otherwise (D-213).
 ///
 /// The account of [ProfileMother.account] is the active profile: the
-/// `SessionAspect` lets the sync run only with a session (D-174).
+/// `SessionAspect` lets the sync run only with a session (D-174). It has
+/// no honey to sync: that is `WalletSyncTestApi`.
 final class SyncTestApi {
   static final _account = ProfileMother.account();
 
@@ -164,6 +169,10 @@ final class SyncTestApi {
       _Rules(_rules, _rule),
       profiles,
       FakeUnitOfWork(),
+      FakeWalletGateway(),
+      FakeSpendLedgerRepository(),
+      FakeWalletSnapshotRepository(),
+      FakeClock(),
     );
     try {
       _pulled = await pull.execute(());
@@ -189,7 +198,16 @@ final class SyncTestApi {
       _api.whilePushing = () =>
           profiles.keep(ProfileMother.account(id: _otherAccount.value));
     }
-    final sync = SyncProgressUseCase(_api, _outbox, profiles);
+    final sync = SyncProgressUseCase(
+      _api,
+      _outbox,
+      profiles,
+      FakeWalletGateway(),
+      FakeSpendLedgerRepository(),
+      FakeWalletSnapshotRepository(),
+      FakeClock(),
+      FakeUnitOfWork(),
+    );
     try {
       _result = await sync.execute(());
     } on Object catch (error) {

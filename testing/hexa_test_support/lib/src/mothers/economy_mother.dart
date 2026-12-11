@@ -109,6 +109,20 @@ abstract final class EconomyMother {
     updatedAt: ProgressMother.now,
   );
 
+  /// The wallet the API answers for an account (RN-ECO-31, 34): [earned]
+  /// and [spent] jars, its [inventory] and the [history] it keeps.
+  static RemoteWallet remoteWallet({
+    int earned = 0,
+    int spent = 0,
+    Map<String, int> inventory = const {},
+    List<SpendEntry> history = const [],
+  }) => RemoteWallet(
+    earned: earned,
+    spent: spent,
+    inventory: inventory,
+    history: history,
+  );
+
   /// [earned] jars and the [gifts] of the achievements.
   static Earnings earnings(int earned, [Map<String, int> gifts = const {}]) =>
       Earnings(earned, gifts);

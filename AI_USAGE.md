@@ -2541,6 +2541,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ Pendiente: revisión humana de las pruebas (D-59) |
 | Lecciones | Un récord que no se pudo leer no es un récord de 0: tratarlo así hacía prometer récords falsos. Los IDs `IA-*` son comunes a los dos repos: hay que buscar el siguiente libre en los dos `main` y en los PR abiertos |
 
+### IA-251 · El récord del nivel en la victoria de Hexa Sort (#261, DIS-09) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Toma los issues sin asignar» (#261 entre ellos) |
+| Resultado | La hoja de victoria de Hexa Sort agrega la nota «Récord del nivel: N mov. · puntaje» / «Level best: N moves · score» con el `bestAttempt` que `GameCubit` ya lee al guardar el nivel (HF-06), sin tocar el presentador ni `GamePage` (D-227). La primera vez muestra el intento recién guardado; si no se pudo guardar, no hay nota. Texto nuevo en es y en, `SortKeys.victoryBest`, paso `givenTheLevelWasCompletedIn` del driver y 2 pruebas (group RN-HS-71) |
+| Modificaciones del equipo | ⚠️ Pendiente: revisión humana de las pruebas (D-59) |
+| Lecciones | Lo que el Issue esperaba del presentador ya había llegado con HF-06: leer el código antes de planear evitó cambiar `GameCubit` |
+
 ### IA-252 · Login, registro y ranking con un token vencido (api #88, H-09) — compartido
 
 | Campo | Contenido |

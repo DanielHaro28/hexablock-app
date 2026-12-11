@@ -7,6 +7,9 @@ abstract final class SortKeys {
   /// The goals met out of the level's goals (RN-HS-52).
   static const goals = ValueKey<String>('sort-goals');
 
+  /// The best attempt of the level on the victory sheet (DIS-09).
+  static const victoryBest = ValueKey<String>('sort-victory-best');
+
   /// The stack the tray offers (RN-HS-20).
   static const tray = ValueKey<String>('sort-tray');
 }

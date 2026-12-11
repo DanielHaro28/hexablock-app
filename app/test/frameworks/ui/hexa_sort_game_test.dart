@@ -225,6 +225,46 @@ void main() {
     });
   });
 
+  group('RN-HS-71', () {
+    testWidgets('should_show_the_saved_best_of_the_level_when_it_is_better', (
+      tester,
+    ) async {
+      // Arrange: the same moves with more points (RN-HS-71)
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex902OneGoal(),
+          )
+          .givenTheLevelWasCompletedIn('sort-hex-902', moves: 1, score: 12850)
+          .givenTheLevelIsOpen('sort-hex-902');
+
+      // Act
+      await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+      // Assert
+      app.thenTheVictoryShows('Récord del nivel: 1 mov. · 12\u00A0850');
+    });
+
+    testWidgets(
+      'should_show_this_game_as_the_best_when_the_level_is_first_completed',
+      (tester) async {
+        // Arrange
+        final app = await HexaSortScreenDriver(tester)
+            .givenTheLanguage('en')
+            .givenALevelDownloadedAfterTheAppStarted(
+              LevelJsonMother.sortHex902OneGoal(),
+            )
+            .givenTheLevelIsOpen('sort-hex-902');
+
+        // Act
+        await app.whenThePlayerTaps(const HexCoord(1, -1));
+
+        // Assert: the attempt just saved is the level's best.
+        app.thenTheVictoryShows('Level best: 1 move · 104');
+      },
+    );
+  });
+
   group('HS-01', () {
     testWidgets('should_show_the_goals_of_the_level_when_it_opens', (
       tester,

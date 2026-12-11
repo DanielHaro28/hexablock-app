@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
@@ -89,16 +90,25 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
       movesOf: (state) => state.moves,
       endings: GameEndings(
         victoryTitleOf: (data) => data.texts.levelClearedTitle,
-        // The goals met, the moves and the score (RN-HS-61, DIS-09); the
-        // best of the level comes after PRG-04.
+        // The goals met, the moves and the score (RN-HS-61), and the best
+        // of the level once it is saved (DIS-09, RN-HS-71): the first time,
+        // the attempt just saved.
         victorySectionsOf: (data) {
-          final SheetData(:texts, :state) = data;
+          final SheetData(:texts, :state, :bestAttempt) = data;
           return [
             SheetChip(
               text: texts.goalsProgress(state.goalsMet, state.goals),
               color: data.accent,
             ),
             _movesAndScore(data),
+            if (bestAttempt case LevelAttempt(:final moves, :final score?))
+              SheetNote(
+                texts.sortLevelBest(
+                  moves,
+                  groupedNumber(score, texts.homeNumberGroupSeparator),
+                ),
+                key: SortKeys.victoryBest,
+              ),
           ];
         },
         defeatTitleOf: (data) => data.texts.sortDefeatTitle,

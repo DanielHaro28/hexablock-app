@@ -206,7 +206,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-POD-1 | RN-PODERES | Inventario antes que miel | Aplicación | ✅ `use_power_use_case_test.dart` |
 | E-POD-2 | RN-PODERES | Límite de 3 poderes por partida | Dominio | `packages/hexa_engine/test/game/game_powers_test.dart` |
 | E-POD-3 | RN-PODERES | Rescate con la Gota, o fin directo sin poderes | Dominio y aplicación | ✅ `use_power_use_case_test.dart` (movimiento de rescate genérico) |
-| E-POD-4 | RN-PODERES | Récord con poderes y récord sin poderes para el ranking | Aplicación | ⏳ Pendiente (ECO-05) |
+| E-POD-4 | RN-PODERES | Récord con poderes y récord sin poderes para el ranking | Aplicación | `hexa_application/test/use_cases/save_progress_use_case_test` |
 
 ---
 

@@ -436,7 +436,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Claude Opus 5.5 (`claude-opus-5-5`) en claude.ai, con `gh` |
 | Prompt | Literal: "D03 A / D20 Recomendacion / M0 vamos a eso" |
 | Resultado | Workspace de pub con `hexa_engine`, `hexa_topologies`, `hexa_variants`, `hexa_application`, `hexa_test_support` y `app/`; `analysis_options.yaml` estricto sin paquetes de terceros; proyecto Android generado con `flutter create` en el CI (Flutter 3.50.0) y `pubspec.lock`. Revisión de las 25 skills oficiales: 8 copiadas con su commit y licencia, 17 descartadas con el motivo en APPROVED-TOOLS (D-88). Una prueba de *widget* mínima escrita por Claude |
-| Modificaciones del equipo | Pendiente: revisar la prueba de *widget* (D-59) y confirmar el `applicationId` `io.github.danielharo28.hexablock_app` antes del primer release |
+| Modificaciones del equipo | @DanielHaro28 revisó la prueba de *widget* escrita por Claude (D-59). Pendiente: confirmar el `applicationId` `io.github.danielharo28.hexablock_app` antes del primer release |
 | Lecciones | Desde Flutter 3.47 `package:flutter/material.dart` está obsoleto (Material pasó al paquete `material_ui`); el análisis estricto lo detectó en el CI. El esqueleto usa solo `widgets.dart` |
 
 ### IA-38 · TEC-04 (app): CI y release firmado
@@ -1604,6 +1604,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #48, subtarea 2/2, PR #216, apilado sobre la 1/2. **Código (capa 4):** `GamePage` muestra «¡Nivel superado!» / «Level cleared!» en lugar de la bandeja cuando la victoria no deja seguir (RN-HS-52), el tablero ignora los toques con la partida terminada y `movesOf` agrega el marcador de movimientos antes del puntaje (DIS-09); textos en es y en. **Pruebas:** grupos DIS-09, RN-HS-52, RN-HS-53 y HS-05 de `hexa_sort_game_test`, con los niveles `sort-hex-902` y `sort-hex-903` en `LevelJsonMother`. **Documentos:** D-194 en DECISIONES, trazabilidad y, el 02-12, la confirmación de D-189, D-190, D-193 y D-194 y la precisión de D-194. Las seis entradas de esta pila se escribieron en este PR, a pedido del usuario, y después cada una pasó al suyo. `architecture-reviewer` y `security-reviewer` revisaron el cambio de código, sin bloqueantes |
 | Modificaciones del equipo | El usuario confirmó D-189, D-190, D-193 y D-194 y corrigió D-194: el aviso de victoria debe ser uno solo y genérico, porque lo usan Sort y Merge. La precisión (el título lo da cada variante con `victoryTitleOf`, sobre el aviso de #209) quedó en DECISIONES; falta aplicarla en el código y el acuerdo de DavidCR20, a quien Claude le escribió en #209 y #207 a pedido del usuario. El usuario decidió dejar las integraciones para después. De la revisión de arquitectura se aplicó: se quitó la prueba de tocar después de perder y se completaron los nombres de las pruebas. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | Claude cerró D-194 mirando solo su pila, y otro PR abierto (#209) agrega su propio aviso de victoria a la misma pantalla: antes de decidir algo de una pantalla común hay que mirar los PR abiertos de los demás. Al explicar D-190, Claude leyó en el código que el aviso final, el puntaje y las metas están fuera de `MoveAnimation` y aparecerían antes de que termine la cascada; se corrigió en IA-161: el aviso espera a la cascada y el puntaje, los movimientos y las metas cambian al instante, como eligió el usuario |
+
 ### IA-163 · Llevar a `main` los ajustes de NAV-03, revisar el PR y corregirlo — solo app
 
 | Campo | Contenido |
@@ -2459,7 +2460,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #297) |
 | Resultado | Issue #62 (PR #297): `RegisterUseCase` envuelto con `PullAfterLogin` para limpiar `SyncNeedsSignIn` al crear cuenta, `SyncCubit` preserva `SyncNeedsSignIn` ante `SessionFailure(expired: false)` tras un 401, `GamePage` pausa la partida al tocar el aviso, `_LevelGameExitsState.toSignIn` verifica `_leaving`, `AppNavigator.pushIfCurrent` centraliza la guarda, `LevelSelectScreen` recarga niveles al volver, separado el banner puro `HexaNoticeBanner` (48 dp, superficie única) en `components/` del conector `SessionExpiredNotice` en `ui/sync/` con `buildWhen` y `switch` exhaustivo, más la prueba `SEC-MOB-04` (`should_clear_token_and_navigate_to_login_when_api_returns_401`) y pruebas de `SyncCubit` y `SessionExpiredNotice` |
-| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | Cuando un `401` limpia la sesión en `ISessionStore`, el siguiente `sync()` lee `session == null` (`expired: false`): si `SyncCubit` no preserva `SyncNeedsSignIn`, oculta el aviso prematuramente |
 
 ### IA-244 · Corrección de hallazgos de revisión técnica de animaciones continuas (#295) — solo app
@@ -2470,7 +2471,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #302) |
 | Resultado | Issue #295 (PR #302): eliminada la fuga de `CurvedAnimation` en `_AnimatedSheetEntranceState`, bloqueada la entrada del jugador durante `playing` (`IgnorePointer` en tablero, bandeja y acciones + `!playing && canUndo` en Deshacer), agregado flush de `_pending` al interrumpirse por un nuevo movimiento y cancelación al cambiar `board` con `events` idénticos (`const []`), ordenamiento defensivo de `cues` por `at`, `_TrackedMoveAnimation` en `GamePage` para recuperar el color de la pieza colocada desde `previousState` en `LinesMoveTimeline` cuando se borra entera en el mismo turno, `==`/`hashCode`, validación `isFinite` y caché de `sortedByDepth` en `BoardGeometry`, reemplazo de `Color.fromRGBO` literales por color de tema y caché de proyecciones en `FitAnimationPainter`, guardas `t >= 1`, soporte de `FitPieceMoved` y pruebas nuevas |
-| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | `identical(oldWidget.events, widget.events)` con `const []` canonizado en Dart ocultaba cambios posteriores de `board` (como `undo`/`restart`), y crear `CurvedAnimation` dentro de `build()` acumula listeners en el `AnimationController` |
 
 ### IA-241 · Hexa Sort: pilas 3D en tablero inclinado y transferencia con volteo Flip 3D (#296) — solo app
@@ -2492,7 +2493,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #304) |
 | Resultado | Issue #296 (PR #304): unificado `CellPainter` como clase abstracta con `paintPolygon` por defecto eliminando `PolygonCellPainter` y el downcast en `CellsPainter`, inyectado `CellPainter<ColorStack>` en `SortAnimationPainter`, corregido el eje del Flip 3D proyectando vértices en Dart antes de extruir en pantalla y usando `toPolygon` tras el punto medio, separadas las pasadas de sombras y discos ordenados por profundidad en `_paintFlying`, envuelto `_paintClearingGoal` en un único `saveLayer`, optimizados `SortDiscPainter` (caché de `darken`, culling de aristas traseras en un único `Path`, reutilización de `Paint`) y `SortCellPainter` (`canvas.translate`, caché de `TextPainter`, centrado por centroide), memoizado `_TransferPhase.boardAt`, agregadas guardas `t >= 1.0`, validación de `previousBoard` y `switch` exhaustivo en `SortMoveTimeline`, eliminado token muerto `AppMotion.sortLandingBounce`, añadido margen superior en `SortTray` y verificación real de píxeles en `sort_disc_painter_test.dart` |
-| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | Escalar `Canvas` no uniformemente (`scale(1, flipScaleY)`) alrededor de `SortDiscPainter.paintDisc` cizallaba la extrusión vertical `(0, +thickness)`; proyectar los vértices en Dart mantiene la extrusión ortogonal |
 
 ### IA-246 · La pantalla de la clasificación y cómo se llega a ella (#30, NAV-07, parte 2 de 2) — solo app
@@ -2515,7 +2516,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #294) |
 | Resultado | Issue #61 (PR #294): unificado `PopScope` en `AccountScreen` para enrutar Atrás en `asking` por `skipGuestImport()` y evitar el doble `finishAutofillContext()`, bloqueado el foco por teclado detrás de `_GuestImportSheet` con `ExcludeFocus`, desacoplado `_GuestImportSheet` de `AccountCubit`, limpiados 3 helpers sin uso y envuelto `_progress.save` en `unawaited`, agregado `succeedSaves()` en `FakeProgressRepository` y 5 pruebas nuevas en `account_cubit_test.dart` y `account_screen_test.dart` (67/67 pasando) |
-| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | `BlockSemantics` y el scrim bloquean lectores de pantalla y toques, pero no la navegación por teclado (`Focus`), por lo que hace falta `ExcludeFocus` detrás de las hojas modales |
 
 ### IA-248 · Consultar cómo se juega: pantalla «Cómo jugar» desde la partida y la pausa (#28, NAV-05) — solo app
@@ -2703,7 +2704,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Codex, GPT-6, con revisión de arquitectura por subagente |
 | Prompt | «Hola, /implement-story POD-01». El usuario aprobó dos PR apilados y se reservó las decisiones de diseño. |
 | Resultado | Issue #313. Contrato genérico de poderes y acceso opcional desde el motor y la sesión. |
-| Modificaciones del equipo | El usuario aprobó el plan en dos partes. La revisión humana del contrato está pendiente. |
+| Modificaciones del equipo | El usuario aprobó el plan en dos partes. La revisión humana del contrato está pendiente. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | La sesión puede exponer la capacidad del motor directamente, manteniendo una única referencia a las reglas. |
 
 ### IA-273 · Rescate, historial y guardado (POD-01, PR 2) — solo app
@@ -2714,8 +2715,19 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Codex, GPT-6, con subagentes de pruebas, persistencia y revisión |
 | Prompt | Continuar con la implementación de POD-01 en dos PR. El usuario autorizó subagentes y comunicó 2 h reales para la historia completa. |
 | Resultado | Issue #313. Fase de rescate, clasificación de poderes en el turno, historial, guardado y restauración. Pruebas con reglas falsas, incluidas las del límite de tres usos, y regresiones de persistencia y pausa. |
-| Modificaciones del equipo | El usuario confirmó el alcance. ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Modificaciones del equipo | El usuario confirmó el alcance. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | La prueba inicial mostró que la derrota terminaba la partida aun con un rescate disponible. La prueba de segundo plano detectó que el filtro de pausa del cubit impedía guardar el rescate pausado. |
+
+### IA-275 · ECO-05: progreso sin poderes — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6, con subagentes de revisión de arquitectura y seguridad |
+| Prompt | «/implement-story ECO-05». |
+| Resultado | Issue #318. Guardado y consolidación del progreso general y del resultado sin poderes, migración de Drift de la versión 3 a la 4, sincronización con `ranked` y pruebas de E-POD-4, persistencia y contrato. |
+| Modificaciones del equipo | El usuario aprobó el plan e indicó 1 h para el PR. @DanielHaro28 revisó las pruebas escritas por la IA (D-59) y en la revisión se añadieron validación de `ranked.best.score <= best.score`, `powersUsed` en `HighScoreResult.toString()` y pruebas de descarga mixta de récords, rechazo de récord `ranked` mayor al general y victoria de nivel con poderes en `GameCubit`. |
+| Lecciones | La prueba inicial reprodujo el récord con poderes sobrescribiendo el de ranking. En la descarga, una fila que reúne un resultado mejor de cada lado debe mantenerse pendiente hasta sincronizar ambos. |
 
 ### IA-274 · Cobro y rescate de poderes (POD-02) — solo app
 
@@ -2727,6 +2739,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #314. Caso de uso genérico, inventario antes que miel, fin directo sin rescate pagable, integración con el cubit y guardado transaccional del turno. Pruebas de E-POD-1 y E-POD-3 con una variante de prueba, y de reversión de la transacción con Drift en memoria. |
 | Modificaciones del equipo | El usuario aprobó el plan, avisó que estaba integrando POD-01 e indicó 1 h real. @DanielHaro28 revisó las pruebas escritas por la IA (D-59) y en la revisión se añadieron `shouldCommit` en `GameEngine.submitWith`, retorno explícito `(jars, units)` en `Wallet.powerCost` y pruebas de descarte por `shouldCommit`, poder sin cambio de tablero en Drift y fallo `cannot-pay` en `GameCubit`. |
 | Lecciones | Las revisiones detectaron que escribir el gasto antes del guardado podía restaurar un tablero anterior al cobro. Se guardó el turno preparado junto con el gasto y se verificó la reversión mediante un fallo de guardado en SQLite. |
+
 ### IA-279 · HF-08: modificadores de Hexa Fit y niveles 16 a 18 — compartido
 
 | Campo | Contenido |
@@ -2752,6 +2765,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 
 | Problema | Cómo se detectó | Corrección |
 |---|---|---|
+| Una respuesta de sincronización podía omitir un récord sin poderes ya enviado (IA-275) | Revisión de seguridad del mapper | El gateway rechaza la confirmación incompleta y el resultado sigue en la cola. |
+| Una interrupción entre el final de la migración y la escritura de la versión podía provocar que SQLite intentara agregar las columnas de nuevo (IA-275) | Revisión de arquitectura del ciclo de apertura de Drift | La transacción que agrega y rellena las columnas también escribe la versión. |
 | Mermaid para todos los diagramas, aunque no dibuja la notación de plantilla de §4.1 | Contraste con el enunciado | Diagrama de clases en PlantUML (ADR rev. 1.4) |
 | Estrellas válidas "0–3" en SEC-API-06, mientras RN-COM-108 decía 1–3 | Revisión cruzada (IA-07) | 1–3 (D-10: completar da al menos 1★) |
 | E-COM-3 con un puntaje de Hexa Sort imposible (100; el mínimo es 101) | Revisión cruzada contra RN-HS-60 (IA-07) | 112 |

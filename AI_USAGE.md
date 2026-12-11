@@ -2717,6 +2717,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario confirmó el alcance. ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
 | Lecciones | La prueba inicial mostró que la derrota terminaba la partida aun con un rescate disponible. La prueba de segundo plano detectó que el filtro de pausa del cubit impedía guardar el rescate pausado. |
 
+### IA-275 · ECO-05: progreso sin poderes — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6, con subagentes de revisión de arquitectura y seguridad |
+| Prompt | «/implement-story ECO-05». |
+| Resultado | Issue #318. Guardado y consolidación del progreso general y del resultado sin poderes, migración de Drift de la versión 3 a la 4, sincronización con `ranked` y pruebas de E-POD-4, persistencia y contrato. |
+| Modificaciones del equipo | El usuario aprobó el plan e indicó 1 h para el PR. ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | La prueba inicial reprodujo el récord con poderes sobrescribiendo el de ranking. En la descarga, una fila que reúne un resultado mejor de cada lado debe mantenerse pendiente hasta sincronizar ambos. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2731,6 +2742,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 
 | Problema | Cómo se detectó | Corrección |
 |---|---|---|
+| Una respuesta de sincronización podía omitir un récord sin poderes ya enviado (IA-275) | Revisión de seguridad del mapper | El gateway rechaza la confirmación incompleta y el resultado sigue en la cola. |
+| Una interrupción entre el final de la migración y la escritura de la versión podía provocar que SQLite intentara agregar las columnas de nuevo (IA-275) | Revisión de arquitectura del ciclo de apertura de Drift | La transacción que agrega y rellena las columnas también escribe la versión. |
 | Mermaid para todos los diagramas, aunque no dibuja la notación de plantilla de §4.1 | Contraste con el enunciado | Diagrama de clases en PlantUML (ADR rev. 1.4) |
 | Estrellas válidas "0–3" en SEC-API-06, mientras RN-COM-108 decía 1–3 | Revisión cruzada (IA-07) | 1–3 (D-10: completar da al menos 1★) |
 | E-COM-3 con un puntaje de Hexa Sort imposible (100; el mínimo es 101) | Revisión cruzada contra RN-HS-60 (IA-07) | 112 |

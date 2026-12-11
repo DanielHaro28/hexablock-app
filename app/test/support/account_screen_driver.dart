@@ -168,7 +168,11 @@ final class AccountScreenDriver {
         name: 'GetSettings',
       ),
       updateSettings: ExceptionAspect(
-        UpdateSettingsUseCase(settings),
+        UpdateSettingsUseCase(
+          settings,
+          FakeSavedGameRepository<Object>(),
+          FakeProfileRepository(),
+        ),
         logger,
         name: 'UpdateSettings',
       ),

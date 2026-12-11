@@ -160,4 +160,53 @@ void main() {
       },
     );
   });
+
+  group('RN-TOP-34', () {
+    test(
+      'should_say_unavailable_when_a_game_has_no_level_for_the_shape',
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()..givenNoLevelsForTheShape();
+
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(
+          const HomeNewGame(),
+          const HomeUnavailableShape(),
+        );
+      },
+    );
+
+    test(
+      'should_still_offer_the_game_when_its_levels_cannot_be_read',
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()..givenTheLevelsCannotBeRead();
+
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(const HomeNewGame(), const HomeNewGame());
+      },
+    );
+
+    test(
+      'should_offer_to_continue_when_a_game_without_levels_was_saved',
+      () async {
+        // Arrange
+        final home = HomeCubitTestApi()
+          ..givenNoLevelsForTheShape()
+          ..givenASavedGameOf(HomeCubitTestApi.byLevels);
+
+        // Act
+        await home.whenTheHomeLoads();
+
+        // Assert
+        home.thenTheCardsShow(const HomeNewGame(), const HomeSavedGame());
+      },
+    );
+  });
 }

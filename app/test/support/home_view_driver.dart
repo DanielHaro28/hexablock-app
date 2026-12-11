@@ -49,6 +49,12 @@ final class HomeViewDriver {
     return this;
   }
 
+  /// Hexa Lines cannot be played with the chosen cell shape (RN-TOP-34).
+  HomeViewDriver givenTheGameHasNoLevelsForTheShape() {
+    _state = const HomeReady({_lines: HomeUnavailableShape()});
+    return this;
+  }
+
   /// The view is on the display.
   Future<void> whenItIsShown() => _show();
 

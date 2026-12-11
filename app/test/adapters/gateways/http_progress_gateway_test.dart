@@ -47,6 +47,131 @@ void main() {
     ),
   });
 
+  group('RN-COM-116', () {
+    test(
+      'should_reject_confirmation_when_the_server_discards_a_ranked_record',
+      () async {
+        // Arrange
+        final sent = GameProgress('hexa-lines', {
+          'hex': ProgressMother.record(
+            score: 9000,
+            ranked: (score: 7500, achievedAt: ProgressMother.earlier),
+          ),
+          'square': HighScoreProgress.withRanked(
+            860,
+            ProgressMother.earlier,
+            ranked: null,
+          ),
+        });
+        final api = ProgressGatewayTestApi().givenTheServerAnswers(
+          ProgressJsonMother.linesWithoutHexRankedRecord(),
+        );
+
+        // Act
+        await api.whenTheProgressIsSent(sent);
+
+        // Assert
+        api.thenTheAnswerIsNotUnderstood();
+      },
+    );
+
+    test(
+      'should_round_trip_distinct_and_absent_ranked_records_when_syncing',
+      () async {
+        // Arrange
+        final lines = GameProgress('hexa-lines', {
+          'hex': ProgressMother.record(
+            score: 9000,
+            at: DateTime.utc(2026, 11, 14, 18),
+            ranked: (
+              score: 7500,
+              achievedAt: DateTime.utc(2026, 11, 12, 18, 30),
+            ),
+          ),
+          'square': HighScoreProgress.withRanked(
+            860,
+            DateTime.utc(2026, 11, 13, 9, 15),
+            ranked: null,
+          ),
+        });
+        final json = ProgressJsonMother.linesRankedProgress();
+        final api = ProgressGatewayTestApi().givenTheServerAnswers(json);
+
+        // Act
+        await api.whenTheProgressIsSent(lines);
+
+        // Assert
+        api
+          ..thenThePutWentTo('/v1/me/progress/hexa-lines', {
+            'sections': json['sections'],
+          })
+          ..thenTheAnswerIs(lines);
+      },
+    );
+
+    test(
+      'should_round_trip_an_omitted_ranked_attempt_when_syncing_levels',
+      () async {
+        // Arrange
+        final levels = GameProgress('hexa-fit', {
+          'hex': ProgressMother.levels(
+            {
+              'fit-hex-002': fit(3, 25000, 3, '2026-11-10T15:00:00Z'),
+              'fit-hex-003': fit(3, 55000, 4, '2026-11-10T15:20:00Z'),
+            },
+            ranked: {'fit-hex-002': fit(3, 28000, 3, '2026-11-09T20:10:00Z')},
+          ),
+        });
+        final update = ProgressJsonMother.fitRankedUpdate();
+        final api = ProgressGatewayTestApi().givenTheServerAnswers({
+          'gameId': 'hexa-fit',
+          ...update,
+        });
+
+        // Act
+        await api.whenTheProgressIsSent(levels);
+
+        // Assert
+        api
+          ..thenThePutWentTo('/v1/me/progress/hexa-fit', update)
+          ..thenTheAnswerIs(levels);
+      },
+    );
+
+    test(
+      'should_reject_ranked_attempts_for_uncompleted_levels_when_downloading',
+      () async {
+        // Arrange
+        final api = ProgressGatewayTestApi().givenTheServerAnswers(
+          ProgressJsonMother.all([
+            ProgressJsonMother.fitWithUnknownRankedLevel(),
+          ]),
+        );
+
+        // Act
+        await api.whenAllTheProgressIsRead();
+
+        // Assert
+        api.thenTheAnswerIsNotUnderstood();
+      },
+    );
+
+    test('should_reject_a_ranked_record_higher_than_the_overall_record_when_downloading', () async {
+      // Arrange
+      final api = ProgressGatewayTestApi().givenTheServerAnswers(
+        ProgressJsonMother.all([
+          ProgressJsonMother.linesWithRankedHigherThanOverall(),
+        ]),
+      );
+
+      // Act
+      await api.whenAllTheProgressIsRead();
+
+      // Assert
+      api.thenTheAnswerIsNotUnderstood();
+    });
+  });
+
   group('RN-COM-86', () {
     test(
       'should_send_only_the_level_that_changed_as_the_contract_writes_it',

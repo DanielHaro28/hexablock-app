@@ -477,6 +477,61 @@ class $LevelResultsTable extends LevelResults
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _rankedMovesMeta = const VerificationMeta(
+    'rankedMoves',
+  );
+  @override
+  late final GeneratedColumn<int> rankedMoves = GeneratedColumn<int>(
+    'ranked_moves',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rankedStarsMeta = const VerificationMeta(
+    'rankedStars',
+  );
+  @override
+  late final GeneratedColumn<int> rankedStars = GeneratedColumn<int>(
+    'ranked_stars',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rankedTimeMsMeta = const VerificationMeta(
+    'rankedTimeMs',
+  );
+  @override
+  late final GeneratedColumn<int> rankedTimeMs = GeneratedColumn<int>(
+    'ranked_time_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rankedScoreMeta = const VerificationMeta(
+    'rankedScore',
+  );
+  @override
+  late final GeneratedColumn<int> rankedScore = GeneratedColumn<int>(
+    'ranked_score',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rankedAchievedAtMeta = const VerificationMeta(
+    'rankedAchievedAt',
+  );
+  @override
+  late final GeneratedColumn<int> rankedAchievedAt = GeneratedColumn<int>(
+    'ranked_achieved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _pendingMeta = const VerificationMeta(
     'pending',
   );
@@ -515,6 +570,11 @@ class $LevelResultsTable extends LevelResults
     moves,
     score,
     achievedAt,
+    rankedMoves,
+    rankedStars,
+    rankedTimeMs,
+    rankedScore,
+    rankedAchievedAt,
     pending,
     revision,
   ];
@@ -596,6 +656,51 @@ class $LevelResultsTable extends LevelResults
     } else if (isInserting) {
       context.missing(_achievedAtMeta);
     }
+    if (data.containsKey('ranked_moves')) {
+      context.handle(
+        _rankedMovesMeta,
+        rankedMoves.isAcceptableOrUnknown(
+          data['ranked_moves']!,
+          _rankedMovesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ranked_stars')) {
+      context.handle(
+        _rankedStarsMeta,
+        rankedStars.isAcceptableOrUnknown(
+          data['ranked_stars']!,
+          _rankedStarsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ranked_time_ms')) {
+      context.handle(
+        _rankedTimeMsMeta,
+        rankedTimeMs.isAcceptableOrUnknown(
+          data['ranked_time_ms']!,
+          _rankedTimeMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ranked_score')) {
+      context.handle(
+        _rankedScoreMeta,
+        rankedScore.isAcceptableOrUnknown(
+          data['ranked_score']!,
+          _rankedScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ranked_achieved_at')) {
+      context.handle(
+        _rankedAchievedAtMeta,
+        rankedAchievedAt.isAcceptableOrUnknown(
+          data['ranked_achieved_at']!,
+          _rankedAchievedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('pending')) {
       context.handle(
         _pendingMeta,
@@ -658,6 +763,26 @@ class $LevelResultsTable extends LevelResults
         DriftSqlType.int,
         data['${effectivePrefix}achieved_at'],
       )!,
+      rankedMoves: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ranked_moves'],
+      ),
+      rankedStars: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ranked_stars'],
+      ),
+      rankedTimeMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ranked_time_ms'],
+      ),
+      rankedScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ranked_score'],
+      ),
+      rankedAchievedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ranked_achieved_at'],
+      ),
       pending: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}pending'],
@@ -703,6 +828,21 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
   /// Timestamp in UTC milliseconds when this attempt was achieved.
   final int achievedAt;
 
+  /// Moves in the best attempt without powers, if one exists.
+  final int? rankedMoves;
+
+  /// Stars in the best attempt without powers, if applicable.
+  final int? rankedStars;
+
+  /// Active time in the best attempt without powers, if applicable.
+  final int? rankedTimeMs;
+
+  /// Score in the best attempt without powers, if applicable.
+  final int? rankedScore;
+
+  /// UTC milliseconds when the best attempt without powers was achieved.
+  final int? rankedAchievedAt;
+
   /// Whether this result has pending changes to sync (D-49).
   final bool pending;
 
@@ -718,6 +858,11 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
     required this.moves,
     this.score,
     required this.achievedAt,
+    this.rankedMoves,
+    this.rankedStars,
+    this.rankedTimeMs,
+    this.rankedScore,
+    this.rankedAchievedAt,
     required this.pending,
     required this.revision,
   });
@@ -739,6 +884,21 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
       map['score'] = Variable<int>(score);
     }
     map['achieved_at'] = Variable<int>(achievedAt);
+    if (!nullToAbsent || rankedMoves != null) {
+      map['ranked_moves'] = Variable<int>(rankedMoves);
+    }
+    if (!nullToAbsent || rankedStars != null) {
+      map['ranked_stars'] = Variable<int>(rankedStars);
+    }
+    if (!nullToAbsent || rankedTimeMs != null) {
+      map['ranked_time_ms'] = Variable<int>(rankedTimeMs);
+    }
+    if (!nullToAbsent || rankedScore != null) {
+      map['ranked_score'] = Variable<int>(rankedScore);
+    }
+    if (!nullToAbsent || rankedAchievedAt != null) {
+      map['ranked_achieved_at'] = Variable<int>(rankedAchievedAt);
+    }
     map['pending'] = Variable<bool>(pending);
     map['revision'] = Variable<int>(revision);
     return map;
@@ -761,6 +921,21 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
           ? const Value.absent()
           : Value(score),
       achievedAt: Value(achievedAt),
+      rankedMoves: rankedMoves == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankedMoves),
+      rankedStars: rankedStars == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankedStars),
+      rankedTimeMs: rankedTimeMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankedTimeMs),
+      rankedScore: rankedScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankedScore),
+      rankedAchievedAt: rankedAchievedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankedAchievedAt),
       pending: Value(pending),
       revision: Value(revision),
     );
@@ -781,6 +956,11 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
       moves: serializer.fromJson<int>(json['moves']),
       score: serializer.fromJson<int?>(json['score']),
       achievedAt: serializer.fromJson<int>(json['achievedAt']),
+      rankedMoves: serializer.fromJson<int?>(json['rankedMoves']),
+      rankedStars: serializer.fromJson<int?>(json['rankedStars']),
+      rankedTimeMs: serializer.fromJson<int?>(json['rankedTimeMs']),
+      rankedScore: serializer.fromJson<int?>(json['rankedScore']),
+      rankedAchievedAt: serializer.fromJson<int?>(json['rankedAchievedAt']),
       pending: serializer.fromJson<bool>(json['pending']),
       revision: serializer.fromJson<int>(json['revision']),
     );
@@ -798,6 +978,11 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
       'moves': serializer.toJson<int>(moves),
       'score': serializer.toJson<int?>(score),
       'achievedAt': serializer.toJson<int>(achievedAt),
+      'rankedMoves': serializer.toJson<int?>(rankedMoves),
+      'rankedStars': serializer.toJson<int?>(rankedStars),
+      'rankedTimeMs': serializer.toJson<int?>(rankedTimeMs),
+      'rankedScore': serializer.toJson<int?>(rankedScore),
+      'rankedAchievedAt': serializer.toJson<int?>(rankedAchievedAt),
       'pending': serializer.toJson<bool>(pending),
       'revision': serializer.toJson<int>(revision),
     };
@@ -813,6 +998,11 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
     int? moves,
     Value<int?> score = const Value.absent(),
     int? achievedAt,
+    Value<int?> rankedMoves = const Value.absent(),
+    Value<int?> rankedStars = const Value.absent(),
+    Value<int?> rankedTimeMs = const Value.absent(),
+    Value<int?> rankedScore = const Value.absent(),
+    Value<int?> rankedAchievedAt = const Value.absent(),
     bool? pending,
     int? revision,
   }) => LevelResultRow(
@@ -825,6 +1015,13 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
     moves: moves ?? this.moves,
     score: score.present ? score.value : this.score,
     achievedAt: achievedAt ?? this.achievedAt,
+    rankedMoves: rankedMoves.present ? rankedMoves.value : this.rankedMoves,
+    rankedStars: rankedStars.present ? rankedStars.value : this.rankedStars,
+    rankedTimeMs: rankedTimeMs.present ? rankedTimeMs.value : this.rankedTimeMs,
+    rankedScore: rankedScore.present ? rankedScore.value : this.rankedScore,
+    rankedAchievedAt: rankedAchievedAt.present
+        ? rankedAchievedAt.value
+        : this.rankedAchievedAt,
     pending: pending ?? this.pending,
     revision: revision ?? this.revision,
   );
@@ -841,6 +1038,21 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
       achievedAt: data.achievedAt.present
           ? data.achievedAt.value
           : this.achievedAt,
+      rankedMoves: data.rankedMoves.present
+          ? data.rankedMoves.value
+          : this.rankedMoves,
+      rankedStars: data.rankedStars.present
+          ? data.rankedStars.value
+          : this.rankedStars,
+      rankedTimeMs: data.rankedTimeMs.present
+          ? data.rankedTimeMs.value
+          : this.rankedTimeMs,
+      rankedScore: data.rankedScore.present
+          ? data.rankedScore.value
+          : this.rankedScore,
+      rankedAchievedAt: data.rankedAchievedAt.present
+          ? data.rankedAchievedAt.value
+          : this.rankedAchievedAt,
       pending: data.pending.present ? data.pending.value : this.pending,
       revision: data.revision.present ? data.revision.value : this.revision,
     );
@@ -858,6 +1070,11 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
           ..write('moves: $moves, ')
           ..write('score: $score, ')
           ..write('achievedAt: $achievedAt, ')
+          ..write('rankedMoves: $rankedMoves, ')
+          ..write('rankedStars: $rankedStars, ')
+          ..write('rankedTimeMs: $rankedTimeMs, ')
+          ..write('rankedScore: $rankedScore, ')
+          ..write('rankedAchievedAt: $rankedAchievedAt, ')
           ..write('pending: $pending, ')
           ..write('revision: $revision')
           ..write(')'))
@@ -875,6 +1092,11 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
     moves,
     score,
     achievedAt,
+    rankedMoves,
+    rankedStars,
+    rankedTimeMs,
+    rankedScore,
+    rankedAchievedAt,
     pending,
     revision,
   );
@@ -891,6 +1113,11 @@ class LevelResultRow extends DataClass implements Insertable<LevelResultRow> {
           other.moves == this.moves &&
           other.score == this.score &&
           other.achievedAt == this.achievedAt &&
+          other.rankedMoves == this.rankedMoves &&
+          other.rankedStars == this.rankedStars &&
+          other.rankedTimeMs == this.rankedTimeMs &&
+          other.rankedScore == this.rankedScore &&
+          other.rankedAchievedAt == this.rankedAchievedAt &&
           other.pending == this.pending &&
           other.revision == this.revision);
 }
@@ -905,6 +1132,11 @@ class LevelResultsCompanion extends UpdateCompanion<LevelResultRow> {
   final Value<int> moves;
   final Value<int?> score;
   final Value<int> achievedAt;
+  final Value<int?> rankedMoves;
+  final Value<int?> rankedStars;
+  final Value<int?> rankedTimeMs;
+  final Value<int?> rankedScore;
+  final Value<int?> rankedAchievedAt;
   final Value<bool> pending;
   final Value<int> revision;
   final Value<int> rowid;
@@ -918,6 +1150,11 @@ class LevelResultsCompanion extends UpdateCompanion<LevelResultRow> {
     this.moves = const Value.absent(),
     this.score = const Value.absent(),
     this.achievedAt = const Value.absent(),
+    this.rankedMoves = const Value.absent(),
+    this.rankedStars = const Value.absent(),
+    this.rankedTimeMs = const Value.absent(),
+    this.rankedScore = const Value.absent(),
+    this.rankedAchievedAt = const Value.absent(),
     this.pending = const Value.absent(),
     this.revision = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -932,6 +1169,11 @@ class LevelResultsCompanion extends UpdateCompanion<LevelResultRow> {
     required int moves,
     this.score = const Value.absent(),
     required int achievedAt,
+    this.rankedMoves = const Value.absent(),
+    this.rankedStars = const Value.absent(),
+    this.rankedTimeMs = const Value.absent(),
+    this.rankedScore = const Value.absent(),
+    this.rankedAchievedAt = const Value.absent(),
     this.pending = const Value.absent(),
     this.revision = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -951,6 +1193,11 @@ class LevelResultsCompanion extends UpdateCompanion<LevelResultRow> {
     Expression<int>? moves,
     Expression<int>? score,
     Expression<int>? achievedAt,
+    Expression<int>? rankedMoves,
+    Expression<int>? rankedStars,
+    Expression<int>? rankedTimeMs,
+    Expression<int>? rankedScore,
+    Expression<int>? rankedAchievedAt,
     Expression<bool>? pending,
     Expression<int>? revision,
     Expression<int>? rowid,
@@ -965,6 +1212,11 @@ class LevelResultsCompanion extends UpdateCompanion<LevelResultRow> {
       if (moves != null) 'moves': moves,
       if (score != null) 'score': score,
       if (achievedAt != null) 'achieved_at': achievedAt,
+      if (rankedMoves != null) 'ranked_moves': rankedMoves,
+      if (rankedStars != null) 'ranked_stars': rankedStars,
+      if (rankedTimeMs != null) 'ranked_time_ms': rankedTimeMs,
+      if (rankedScore != null) 'ranked_score': rankedScore,
+      if (rankedAchievedAt != null) 'ranked_achieved_at': rankedAchievedAt,
       if (pending != null) 'pending': pending,
       if (revision != null) 'revision': revision,
       if (rowid != null) 'rowid': rowid,
@@ -981,6 +1233,11 @@ class LevelResultsCompanion extends UpdateCompanion<LevelResultRow> {
     Value<int>? moves,
     Value<int?>? score,
     Value<int>? achievedAt,
+    Value<int?>? rankedMoves,
+    Value<int?>? rankedStars,
+    Value<int?>? rankedTimeMs,
+    Value<int?>? rankedScore,
+    Value<int?>? rankedAchievedAt,
     Value<bool>? pending,
     Value<int>? revision,
     Value<int>? rowid,
@@ -995,6 +1252,11 @@ class LevelResultsCompanion extends UpdateCompanion<LevelResultRow> {
       moves: moves ?? this.moves,
       score: score ?? this.score,
       achievedAt: achievedAt ?? this.achievedAt,
+      rankedMoves: rankedMoves ?? this.rankedMoves,
+      rankedStars: rankedStars ?? this.rankedStars,
+      rankedTimeMs: rankedTimeMs ?? this.rankedTimeMs,
+      rankedScore: rankedScore ?? this.rankedScore,
+      rankedAchievedAt: rankedAchievedAt ?? this.rankedAchievedAt,
       pending: pending ?? this.pending,
       revision: revision ?? this.revision,
       rowid: rowid ?? this.rowid,
@@ -1031,6 +1293,21 @@ class LevelResultsCompanion extends UpdateCompanion<LevelResultRow> {
     if (achievedAt.present) {
       map['achieved_at'] = Variable<int>(achievedAt.value);
     }
+    if (rankedMoves.present) {
+      map['ranked_moves'] = Variable<int>(rankedMoves.value);
+    }
+    if (rankedStars.present) {
+      map['ranked_stars'] = Variable<int>(rankedStars.value);
+    }
+    if (rankedTimeMs.present) {
+      map['ranked_time_ms'] = Variable<int>(rankedTimeMs.value);
+    }
+    if (rankedScore.present) {
+      map['ranked_score'] = Variable<int>(rankedScore.value);
+    }
+    if (rankedAchievedAt.present) {
+      map['ranked_achieved_at'] = Variable<int>(rankedAchievedAt.value);
+    }
     if (pending.present) {
       map['pending'] = Variable<bool>(pending.value);
     }
@@ -1055,6 +1332,11 @@ class LevelResultsCompanion extends UpdateCompanion<LevelResultRow> {
           ..write('moves: $moves, ')
           ..write('score: $score, ')
           ..write('achievedAt: $achievedAt, ')
+          ..write('rankedMoves: $rankedMoves, ')
+          ..write('rankedStars: $rankedStars, ')
+          ..write('rankedTimeMs: $rankedTimeMs, ')
+          ..write('rankedScore: $rankedScore, ')
+          ..write('rankedAchievedAt: $rankedAchievedAt, ')
           ..write('pending: $pending, ')
           ..write('revision: $revision, ')
           ..write('rowid: $rowid')
@@ -1122,6 +1404,28 @@ class $RecordsTable extends Records with TableInfo<$RecordsTable, RecordRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _rankedScoreMeta = const VerificationMeta(
+    'rankedScore',
+  );
+  @override
+  late final GeneratedColumn<int> rankedScore = GeneratedColumn<int>(
+    'ranked_score',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rankedAchievedAtMeta = const VerificationMeta(
+    'rankedAchievedAt',
+  );
+  @override
+  late final GeneratedColumn<int> rankedAchievedAt = GeneratedColumn<int>(
+    'ranked_achieved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _pendingMeta = const VerificationMeta(
     'pending',
   );
@@ -1156,6 +1460,8 @@ class $RecordsTable extends Records with TableInfo<$RecordsTable, RecordRow> {
     topology,
     score,
     achievedAt,
+    rankedScore,
+    rankedAchievedAt,
     pending,
     revision,
   ];
@@ -1211,6 +1517,24 @@ class $RecordsTable extends Records with TableInfo<$RecordsTable, RecordRow> {
     } else if (isInserting) {
       context.missing(_achievedAtMeta);
     }
+    if (data.containsKey('ranked_score')) {
+      context.handle(
+        _rankedScoreMeta,
+        rankedScore.isAcceptableOrUnknown(
+          data['ranked_score']!,
+          _rankedScoreMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ranked_achieved_at')) {
+      context.handle(
+        _rankedAchievedAtMeta,
+        rankedAchievedAt.isAcceptableOrUnknown(
+          data['ranked_achieved_at']!,
+          _rankedAchievedAtMeta,
+        ),
+      );
+    }
     if (data.containsKey('pending')) {
       context.handle(
         _pendingMeta,
@@ -1252,6 +1576,14 @@ class $RecordsTable extends Records with TableInfo<$RecordsTable, RecordRow> {
         DriftSqlType.int,
         data['${effectivePrefix}achieved_at'],
       )!,
+      rankedScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ranked_score'],
+      ),
+      rankedAchievedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ranked_achieved_at'],
+      ),
       pending: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}pending'],
@@ -1285,6 +1617,12 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
   /// Timestamp in UTC milliseconds when the record was achieved.
   final int achievedAt;
 
+  /// Best score without powers, if one exists.
+  final int? rankedScore;
+
+  /// UTC milliseconds when the best score without powers was achieved.
+  final int? rankedAchievedAt;
+
   /// Whether this record has pending changes to sync (D-49).
   final bool pending;
 
@@ -1296,6 +1634,8 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     required this.topology,
     required this.score,
     required this.achievedAt,
+    this.rankedScore,
+    this.rankedAchievedAt,
     required this.pending,
     required this.revision,
   });
@@ -1307,6 +1647,12 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     map['topology'] = Variable<String>(topology);
     map['score'] = Variable<int>(score);
     map['achieved_at'] = Variable<int>(achievedAt);
+    if (!nullToAbsent || rankedScore != null) {
+      map['ranked_score'] = Variable<int>(rankedScore);
+    }
+    if (!nullToAbsent || rankedAchievedAt != null) {
+      map['ranked_achieved_at'] = Variable<int>(rankedAchievedAt);
+    }
     map['pending'] = Variable<bool>(pending);
     map['revision'] = Variable<int>(revision);
     return map;
@@ -1319,6 +1665,12 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
       topology: Value(topology),
       score: Value(score),
       achievedAt: Value(achievedAt),
+      rankedScore: rankedScore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankedScore),
+      rankedAchievedAt: rankedAchievedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rankedAchievedAt),
       pending: Value(pending),
       revision: Value(revision),
     );
@@ -1335,6 +1687,8 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
       topology: serializer.fromJson<String>(json['topology']),
       score: serializer.fromJson<int>(json['score']),
       achievedAt: serializer.fromJson<int>(json['achievedAt']),
+      rankedScore: serializer.fromJson<int?>(json['rankedScore']),
+      rankedAchievedAt: serializer.fromJson<int?>(json['rankedAchievedAt']),
       pending: serializer.fromJson<bool>(json['pending']),
       revision: serializer.fromJson<int>(json['revision']),
     );
@@ -1348,6 +1702,8 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
       'topology': serializer.toJson<String>(topology),
       'score': serializer.toJson<int>(score),
       'achievedAt': serializer.toJson<int>(achievedAt),
+      'rankedScore': serializer.toJson<int?>(rankedScore),
+      'rankedAchievedAt': serializer.toJson<int?>(rankedAchievedAt),
       'pending': serializer.toJson<bool>(pending),
       'revision': serializer.toJson<int>(revision),
     };
@@ -1359,6 +1715,8 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     String? topology,
     int? score,
     int? achievedAt,
+    Value<int?> rankedScore = const Value.absent(),
+    Value<int?> rankedAchievedAt = const Value.absent(),
     bool? pending,
     int? revision,
   }) => RecordRow(
@@ -1367,6 +1725,10 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     topology: topology ?? this.topology,
     score: score ?? this.score,
     achievedAt: achievedAt ?? this.achievedAt,
+    rankedScore: rankedScore.present ? rankedScore.value : this.rankedScore,
+    rankedAchievedAt: rankedAchievedAt.present
+        ? rankedAchievedAt.value
+        : this.rankedAchievedAt,
     pending: pending ?? this.pending,
     revision: revision ?? this.revision,
   );
@@ -1379,6 +1741,12 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
       achievedAt: data.achievedAt.present
           ? data.achievedAt.value
           : this.achievedAt,
+      rankedScore: data.rankedScore.present
+          ? data.rankedScore.value
+          : this.rankedScore,
+      rankedAchievedAt: data.rankedAchievedAt.present
+          ? data.rankedAchievedAt.value
+          : this.rankedAchievedAt,
       pending: data.pending.present ? data.pending.value : this.pending,
       revision: data.revision.present ? data.revision.value : this.revision,
     );
@@ -1392,6 +1760,8 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
           ..write('topology: $topology, ')
           ..write('score: $score, ')
           ..write('achievedAt: $achievedAt, ')
+          ..write('rankedScore: $rankedScore, ')
+          ..write('rankedAchievedAt: $rankedAchievedAt, ')
           ..write('pending: $pending, ')
           ..write('revision: $revision')
           ..write(')'))
@@ -1405,6 +1775,8 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
     topology,
     score,
     achievedAt,
+    rankedScore,
+    rankedAchievedAt,
     pending,
     revision,
   );
@@ -1417,6 +1789,8 @@ class RecordRow extends DataClass implements Insertable<RecordRow> {
           other.topology == this.topology &&
           other.score == this.score &&
           other.achievedAt == this.achievedAt &&
+          other.rankedScore == this.rankedScore &&
+          other.rankedAchievedAt == this.rankedAchievedAt &&
           other.pending == this.pending &&
           other.revision == this.revision);
 }
@@ -1427,6 +1801,8 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
   final Value<String> topology;
   final Value<int> score;
   final Value<int> achievedAt;
+  final Value<int?> rankedScore;
+  final Value<int?> rankedAchievedAt;
   final Value<bool> pending;
   final Value<int> revision;
   final Value<int> rowid;
@@ -1436,6 +1812,8 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     this.topology = const Value.absent(),
     this.score = const Value.absent(),
     this.achievedAt = const Value.absent(),
+    this.rankedScore = const Value.absent(),
+    this.rankedAchievedAt = const Value.absent(),
     this.pending = const Value.absent(),
     this.revision = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1446,6 +1824,8 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     required String topology,
     required int score,
     required int achievedAt,
+    this.rankedScore = const Value.absent(),
+    this.rankedAchievedAt = const Value.absent(),
     this.pending = const Value.absent(),
     this.revision = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1460,6 +1840,8 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     Expression<String>? topology,
     Expression<int>? score,
     Expression<int>? achievedAt,
+    Expression<int>? rankedScore,
+    Expression<int>? rankedAchievedAt,
     Expression<bool>? pending,
     Expression<int>? revision,
     Expression<int>? rowid,
@@ -1470,6 +1852,8 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
       if (topology != null) 'topology': topology,
       if (score != null) 'score': score,
       if (achievedAt != null) 'achieved_at': achievedAt,
+      if (rankedScore != null) 'ranked_score': rankedScore,
+      if (rankedAchievedAt != null) 'ranked_achieved_at': rankedAchievedAt,
       if (pending != null) 'pending': pending,
       if (revision != null) 'revision': revision,
       if (rowid != null) 'rowid': rowid,
@@ -1482,6 +1866,8 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     Value<String>? topology,
     Value<int>? score,
     Value<int>? achievedAt,
+    Value<int?>? rankedScore,
+    Value<int?>? rankedAchievedAt,
     Value<bool>? pending,
     Value<int>? revision,
     Value<int>? rowid,
@@ -1492,6 +1878,8 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
       topology: topology ?? this.topology,
       score: score ?? this.score,
       achievedAt: achievedAt ?? this.achievedAt,
+      rankedScore: rankedScore ?? this.rankedScore,
+      rankedAchievedAt: rankedAchievedAt ?? this.rankedAchievedAt,
       pending: pending ?? this.pending,
       revision: revision ?? this.revision,
       rowid: rowid ?? this.rowid,
@@ -1516,6 +1904,12 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
     if (achievedAt.present) {
       map['achieved_at'] = Variable<int>(achievedAt.value);
     }
+    if (rankedScore.present) {
+      map['ranked_score'] = Variable<int>(rankedScore.value);
+    }
+    if (rankedAchievedAt.present) {
+      map['ranked_achieved_at'] = Variable<int>(rankedAchievedAt.value);
+    }
     if (pending.present) {
       map['pending'] = Variable<bool>(pending.value);
     }
@@ -1536,6 +1930,8 @@ class RecordsCompanion extends UpdateCompanion<RecordRow> {
           ..write('topology: $topology, ')
           ..write('score: $score, ')
           ..write('achievedAt: $achievedAt, ')
+          ..write('rankedScore: $rankedScore, ')
+          ..write('rankedAchievedAt: $rankedAchievedAt, ')
           ..write('pending: $pending, ')
           ..write('revision: $revision, ')
           ..write('rowid: $rowid')
@@ -4385,6 +4781,11 @@ typedef $$LevelResultsTableCreateCompanionBuilder =
       required int moves,
       Value<int?> score,
       required int achievedAt,
+      Value<int?> rankedMoves,
+      Value<int?> rankedStars,
+      Value<int?> rankedTimeMs,
+      Value<int?> rankedScore,
+      Value<int?> rankedAchievedAt,
       Value<bool> pending,
       Value<int> revision,
       Value<int> rowid,
@@ -4400,6 +4801,11 @@ typedef $$LevelResultsTableUpdateCompanionBuilder =
       Value<int> moves,
       Value<int?> score,
       Value<int> achievedAt,
+      Value<int?> rankedMoves,
+      Value<int?> rankedStars,
+      Value<int?> rankedTimeMs,
+      Value<int?> rankedScore,
+      Value<int?> rankedAchievedAt,
       Value<bool> pending,
       Value<int> revision,
       Value<int> rowid,
@@ -4473,6 +4879,31 @@ class $$LevelResultsTableFilterComposer
 
   ColumnFilters<int> get achievedAt => $composableBuilder(
     column: $table.achievedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankedMoves => $composableBuilder(
+    column: $table.rankedMoves,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankedStars => $composableBuilder(
+    column: $table.rankedStars,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankedTimeMs => $composableBuilder(
+    column: $table.rankedTimeMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankedScore => $composableBuilder(
+    column: $table.rankedScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankedAchievedAt => $composableBuilder(
+    column: $table.rankedAchievedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4559,6 +4990,31 @@ class $$LevelResultsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get rankedMoves => $composableBuilder(
+    column: $table.rankedMoves,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rankedStars => $composableBuilder(
+    column: $table.rankedStars,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rankedTimeMs => $composableBuilder(
+    column: $table.rankedTimeMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rankedScore => $composableBuilder(
+    column: $table.rankedScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rankedAchievedAt => $composableBuilder(
+    column: $table.rankedAchievedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get pending => $composableBuilder(
     column: $table.pending,
     builder: (column) => ColumnOrderings(column),
@@ -4625,6 +5081,31 @@ class $$LevelResultsTableAnnotationComposer
 
   GeneratedColumn<int> get achievedAt => $composableBuilder(
     column: $table.achievedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rankedMoves => $composableBuilder(
+    column: $table.rankedMoves,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rankedStars => $composableBuilder(
+    column: $table.rankedStars,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rankedTimeMs => $composableBuilder(
+    column: $table.rankedTimeMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rankedScore => $composableBuilder(
+    column: $table.rankedScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rankedAchievedAt => $composableBuilder(
+    column: $table.rankedAchievedAt,
     builder: (column) => column,
   );
 
@@ -4695,6 +5176,11 @@ class $$LevelResultsTableTableManager
                 Value<int> moves = const Value.absent(),
                 Value<int?> score = const Value.absent(),
                 Value<int> achievedAt = const Value.absent(),
+                Value<int?> rankedMoves = const Value.absent(),
+                Value<int?> rankedStars = const Value.absent(),
+                Value<int?> rankedTimeMs = const Value.absent(),
+                Value<int?> rankedScore = const Value.absent(),
+                Value<int?> rankedAchievedAt = const Value.absent(),
                 Value<bool> pending = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4708,6 +5194,11 @@ class $$LevelResultsTableTableManager
                 moves: moves,
                 score: score,
                 achievedAt: achievedAt,
+                rankedMoves: rankedMoves,
+                rankedStars: rankedStars,
+                rankedTimeMs: rankedTimeMs,
+                rankedScore: rankedScore,
+                rankedAchievedAt: rankedAchievedAt,
                 pending: pending,
                 revision: revision,
                 rowid: rowid,
@@ -4723,6 +5214,11 @@ class $$LevelResultsTableTableManager
                 required int moves,
                 Value<int?> score = const Value.absent(),
                 required int achievedAt,
+                Value<int?> rankedMoves = const Value.absent(),
+                Value<int?> rankedStars = const Value.absent(),
+                Value<int?> rankedTimeMs = const Value.absent(),
+                Value<int?> rankedScore = const Value.absent(),
+                Value<int?> rankedAchievedAt = const Value.absent(),
                 Value<bool> pending = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4736,6 +5232,11 @@ class $$LevelResultsTableTableManager
                 moves: moves,
                 score: score,
                 achievedAt: achievedAt,
+                rankedMoves: rankedMoves,
+                rankedStars: rankedStars,
+                rankedTimeMs: rankedTimeMs,
+                rankedScore: rankedScore,
+                rankedAchievedAt: rankedAchievedAt,
                 pending: pending,
                 revision: revision,
                 rowid: rowid,
@@ -4811,6 +5312,8 @@ typedef $$RecordsTableCreateCompanionBuilder = RecordsCompanion Function({
   required String topology,
   required int score,
   required int achievedAt,
+  Value<int?> rankedScore,
+  Value<int?> rankedAchievedAt,
   Value<bool> pending,
   Value<int> revision,
   Value<int> rowid,
@@ -4821,6 +5324,8 @@ typedef $$RecordsTableUpdateCompanionBuilder = RecordsCompanion Function({
   Value<String> topology,
   Value<int> score,
   Value<int> achievedAt,
+  Value<int?> rankedScore,
+  Value<int?> rankedAchievedAt,
   Value<bool> pending,
   Value<int> revision,
   Value<int> rowid,
@@ -4874,6 +5379,16 @@ class $$RecordsTableFilterComposer
 
   ColumnFilters<int> get achievedAt => $composableBuilder(
     column: $table.achievedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankedScore => $composableBuilder(
+    column: $table.rankedScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rankedAchievedAt => $composableBuilder(
+    column: $table.rankedAchievedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4940,6 +5455,16 @@ class $$RecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get rankedScore => $composableBuilder(
+    column: $table.rankedScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rankedAchievedAt => $composableBuilder(
+    column: $table.rankedAchievedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get pending => $composableBuilder(
     column: $table.pending,
     builder: (column) => ColumnOrderings(column),
@@ -4994,6 +5519,16 @@ class $$RecordsTableAnnotationComposer
 
   GeneratedColumn<int> get achievedAt => $composableBuilder(
     column: $table.achievedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rankedScore => $composableBuilder(
+    column: $table.rankedScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get rankedAchievedAt => $composableBuilder(
+    column: $table.rankedAchievedAt,
     builder: (column) => column,
   );
 
@@ -5060,6 +5595,8 @@ class $$RecordsTableTableManager
                 Value<String> topology = const Value.absent(),
                 Value<int> score = const Value.absent(),
                 Value<int> achievedAt = const Value.absent(),
+                Value<int?> rankedScore = const Value.absent(),
+                Value<int?> rankedAchievedAt = const Value.absent(),
                 Value<bool> pending = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5069,6 +5606,8 @@ class $$RecordsTableTableManager
                 topology: topology,
                 score: score,
                 achievedAt: achievedAt,
+                rankedScore: rankedScore,
+                rankedAchievedAt: rankedAchievedAt,
                 pending: pending,
                 revision: revision,
                 rowid: rowid,
@@ -5080,6 +5619,8 @@ class $$RecordsTableTableManager
                 required String topology,
                 required int score,
                 required int achievedAt,
+                Value<int?> rankedScore = const Value.absent(),
+                Value<int?> rankedAchievedAt = const Value.absent(),
                 Value<bool> pending = const Value.absent(),
                 Value<int> revision = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5089,6 +5630,8 @@ class $$RecordsTableTableManager
                 topology: topology,
                 score: score,
                 achievedAt: achievedAt,
+                rankedScore: rankedScore,
+                rankedAchievedAt: rankedAchievedAt,
                 pending: pending,
                 revision: revision,
                 rowid: rowid,

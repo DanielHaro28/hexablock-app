@@ -56,12 +56,24 @@ final class FakeProgressGateway implements IProgressGateway {
   /// keeps of each result that was sent, and only of those (RN-COM-86).
   static VariantProgress _answer(VariantProgress sent, VariantProgress? kept) =>
       switch ((sent, kept)) {
-        (LevelsProgress(:final levels), LevelsProgress(levels: final best)) =>
-          LevelsProgress({
-            for (final MapEntry(:key, :value) in levels.entries)
-              key: best[key] ?? value,
-          }),
+        (final LevelsProgress sent, final LevelsProgress kept) =>
+          _answeredLevels(sent, kept),
         (HighScoreProgress(), final HighScoreProgress best) => best,
         _ => sent,
       };
+
+  static LevelsProgress _answeredLevels(
+    LevelsProgress sent,
+    LevelsProgress kept,
+  ) {
+    final ranked = <String, LevelAttempt>{};
+    for (final id in sent.levels.keys) {
+      final source = kept.levels.containsKey(id) ? kept : sent;
+      if (source.ranked[id] case final attempt?) ranked[id] = attempt;
+    }
+    return LevelsProgress({
+      for (final MapEntry(:key, :value) in sent.levels.entries)
+        key: kept.levels[key] ?? value,
+    }, ranked: ranked);
+  }
 }

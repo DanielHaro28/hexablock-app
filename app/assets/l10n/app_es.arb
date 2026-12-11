@@ -528,6 +528,37 @@
   "@fitRotateAction": {
     "description": "Spoken name of the button that turns the selected piece of the tray of Hexa Fit."
   },
+  "fitPieceNoRotateLabel": "Pieza {number} de {total}, {cells} celdas, no gira",
+  "@fitPieceNoRotateLabel": {
+    "description": "Spoken name of a piece of the tray of Hexa Fit that cannot be turned.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "cells": {
+        "type": "int"
+      }
+    }
+  },
+  "fitAnchoredPieceLabel": "Pieza anclada",
+  "@fitAnchoredPieceLabel": {
+    "description": "Spoken name of the anchor on a piece that cannot be moved."
+  },
+  "fitNoticeAnchored": "Las piezas con ancla ya están puestas y no se mueven",
+  "@fitNoticeAnchored": {
+    "description": "Hexa Fit level with an anchored piece."
+  },
+  "fitNoticeSpare": "Sobran piezas: no las necesitas todas",
+  "@fitNoticeSpare": {
+    "description": "Hexa Fit level with a piece that does not go in the figure."
+  },
+  "fitNoticeNoRotate": "Las piezas con candado no giran",
+  "@fitNoticeNoRotate": {
+    "description": "Hexa Fit level with a piece that cannot be turned."
+  },
   "fitPieceLabel": "Pieza {number} de {total}, {cells} celdas",
   "@fitPieceLabel": {
     "description": "Spoken name of a piece of the tray of Hexa Fit.",

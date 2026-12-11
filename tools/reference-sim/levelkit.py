@@ -14,7 +14,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from hexsim import hexagon, neighbors, orientations, sort_resolve, top_run, xorshift32
+from hexsim import hexagon, neighbors, normalize, orientations, sort_resolve, top_run, xorshift32
 
 # ---------------------------------------------------------------- Hexa Fit
 
@@ -22,7 +22,12 @@ from hexsim import hexagon, neighbors, orientations, sort_resolve, top_run, xors
 def fit_solve(level, cap=100000):
     v = level["variant"]
     figure = {tuple(c) for c in v["figure"]}
-    pieces = [(p["id"], orientations([tuple(c) for c in p["shape"]])) for p in v["pieces"]]
+    ref = {pid: frozenset(map(tuple, cells)) for pid, cells in v["solution"].items()}
+    # modifiers (RN-HF-100 to 102): a piece that does not rotate has only its initial orientation,
+    # an anchored one starts placed, and a spare one may stay in the tray
+    pieces = [(p["id"], orientations([tuple(c) for c in p["shape"]])[:] if not p.get("noRotate")
+               else [normalize([tuple(c) for c in p["shape"]])]) for p in v["pieces"]]
+    anchored = {i: p["id"] for i, p in enumerate(v["pieces"]) if p.get("anchored")}
     order = sorted(figure, key=lambda c: (c[1], c[0]))
     solutions = []
     nodes = 0
@@ -58,8 +63,8 @@ def fit_solve(level, cap=100000):
                     for c in cells:
                         del occ[c]
 
-    rec({}, frozenset(), {})
-    ref = {pid: frozenset(map(tuple, cells)) for pid, cells in v["solution"].items()}
+    start = {c: pid for pid in anchored.values() for c in ref[pid]}
+    rec(start, frozenset(anchored), {pid: ref[pid] for pid in anchored.values()})
     # pieces with the same shape are interchangeable: compare as a multiset of cell sets
     ref_found = any(sorted(map(sorted, s.values())) == sorted(map(sorted, ref.values())) for s in solutions)
     return {"solutions": len(solutions), "nodes": nodes, "reference_ok": ref_found,

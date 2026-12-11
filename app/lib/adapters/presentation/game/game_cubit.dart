@@ -279,7 +279,7 @@ final class GameCubit<
     if (_options is! StartNew || _recordUseCases == null) return null;
     switch (await _startGame.execute(const ContinueSaved())) {
       case Right(value: final session):
-        final failure = await _saveRecord(session.engine.state);
+        final failure = await _saveRecord(session, session.engine.state);
         await session.engine.close();
         return failure;
       case Left(value: RuleFailure(code: StartGameUseCase.noSavedGame)):
@@ -374,7 +374,7 @@ final class GameCubit<
           AppFailure? failure;
           if (old != null) {
             if (!_ended(old.engine.phase)) {
-              failure = await _saveRecord(old.engine.state);
+              failure = await _saveRecord(old, old.engine.state);
             }
             await old.engine.close();
           }
@@ -487,7 +487,7 @@ final class GameCubit<
     try {
       if (session.engine.phase.acceptsMoves) await pause();
       if (!_ended(session.engine.phase)) {
-        final failure = await _saveRecord(session.engine.state);
+        final failure = await _saveRecord(session, session.engine.state);
         if (isClosed || !identical(_session, session)) return false;
         if (failure != null && !_leaveWarned) {
           _leaveWarned = true;
@@ -935,7 +935,7 @@ final class GameCubit<
     TState finished,
   ) async {
     final before = _record;
-    final failure = await _saveRecord(finished);
+    final failure = await _saveRecord(session, finished);
     if (isClosed || !identical(_session, session)) return;
     // Not a new record if it could not be saved, or if the saved one is
     // another, such as a higher one that could not be read at the start.
@@ -958,7 +958,9 @@ final class GameCubit<
   ) async {
     final useCases = _levelUseCases;
     if (useCases == null) return;
-    final completed = useCases.resultOf(won, session.timer?.activeTime);
+    final completed = useCases
+        .resultOf(won, session.timer?.activeTime)
+        .withPowersUsed(session.powers?.powersUsed(won) ?? 0);
     final result = await useCases.saveProgress.execute(completed);
     if (isClosed || !identical(_session, session)) return;
     final screen = state;
@@ -1004,11 +1006,18 @@ final class GameCubit<
   /// Saves the score of [finished] as the record if it beats it, and keeps
   /// the record that is saved in [_record]; returns why it could not, or
   /// `null`.
-  Future<AppFailure?> _saveRecord(TState finished) async {
+  Future<AppFailure?> _saveRecord(
+    GameSession<C, TCell, TMove, TState> session,
+    TState finished,
+  ) async {
     final useCases = _recordUseCases;
     if (useCases == null) return null;
     final result = await useCases.saveProgress.execute(
-      HighScoreResult(useCases.game, finished.score),
+      HighScoreResult(
+        useCases.game,
+        finished.score,
+        powersUsed: session.powers?.powersUsed(finished) ?? 0,
+      ),
     );
     switch (result) {
       case Right(value: final progress):

@@ -8,6 +8,7 @@ master seed always gives the same candidates.
 Usage:
   python3 -I tools/reference-sim/levelgen.py app/assets/levels  # writes 15 Fit + 10 Sort files
   python3 -I tools/reference-sim/levelgen.py app/assets/levels --seed N  # another set of candidates
+  python3 -I tools/reference-sim/levelgen.py app/assets/levels --modifiers  # writes only Fit 16-18
 
 Hexa Fit: the figure is built by gluing pieces together, so a solution is known from the start;
 levelkit.fit_solve counts every solution and measures the search effort, and the candidate is
@@ -172,6 +173,82 @@ def generate_fit(rng, first_level=None):
     return levels
 
 
+# ------------------------------------------------------------------ Hexa Fit modifiers (RN-HF-14)
+# (modifier, pieces in the figure, cells, name); one new modifier per level (RN-MOD-10, 11)
+FIT_MODIFIER_PLAN = [
+    ("anchored", 5, 20, ("Echar raíces", "Taking root")),
+    ("spare", 5, 22, ("La intrusa", "The odd one out")),
+    ("noRotate", 6, 26, ("Sin vuelta", "No turning")),
+]
+FIT_MODIFIER_MAX_SOLUTIONS = 4
+
+
+def modified_level(rng, order, modifier, pieces, cells, names):
+    built = build_fit(rng, pieces, cells)
+    if not built:
+        return None
+    figure, placed = built
+    target = rng.randrange(pieces)
+    spare = None
+    if modifier == "spare":
+        spare = random_polyhex(rng, len(placed[target][0]))
+        if any(normalize(spare) in orientations(shape) for shape, _ in placed):
+            return None
+    colors = rng.sample(COLORS, pieces + (spare is not None))
+    entries = [(shape, c, i == target and modifier != "spare") for i, (shape, c) in enumerate(placed)]
+    if spare is not None:
+        entries.insert(rng.randrange(1, pieces), (spare, None, True))
+    cq = round(statistics.mean(c[0] for c in figure)); cr = round(statistics.mean(c[1] for c in figure))
+    shift = lambda c: [c[0] - cq, c[1] - cr]
+    out, solution = [], {}
+    for i, (shape, where, marked) in enumerate(entries):
+        pid = chr(ord("A") + i)
+        if where is None:
+            tray = rng.choice(orientations(shape))
+        else:
+            sol = normalize(where)
+            turned = [o for o in orientations(shape) if o != sol]
+            if marked and modifier == "noRotate" and not turned:
+                return None  # a symmetric piece would not show the modifier
+            tray = sol if marked and modifier == "noRotate" else rng.choice(turned or [sol])
+            solution[pid] = [shift(c) for c in sorted(where, key=lambda c: (c[1], c[0]))]
+        piece = {"id": pid, "color": colors[i], "shape": [list(c) for c in tray]}
+        if marked:
+            piece[modifier] = True
+        out.append(piece)
+    return {
+        "id": f"fit-hex-{order:03d}", "gameId": "hexa-fit", "topology": "hex",
+        "order": order, "version": 1, "name": {"es": names[0], "en": names[1]},
+        "variant": {
+            "figure": [shift(c) for c in sorted(figure, key=lambda c: (c[1], c[0]))],
+            "pieces": out,
+            "starThresholds": {"moves": len(out) + 1, "timeMs": 20000 * len(out)},
+            "solution": solution,
+        },
+    }
+
+
+def generate_fit_modifiers(rng, first_order=16):
+    levels, prev_nodes = [], 0
+    for i, (modifier, pieces, cells, names) in enumerate(FIT_MODIFIER_PLAN):
+        cands = []
+        for _ in range(600):
+            lvl = modified_level(rng, first_order + i, modifier, pieces, cells, names)
+            if not lvl:
+                continue
+            st = fit_solve(lvl, cap=FIT_MODIFIER_MAX_SOLUTIONS + 1)
+            if st["reference_ok"] and st["solutions"] <= FIT_MODIFIER_MAX_SOLUTIONS and st["nodes"] > prev_nodes:
+                cands.append((st["nodes"], st["solutions"], len(cands), lvl, st))
+            if len(cands) >= 25:
+                break
+        if not cands:
+            raise SystemExit(f"Fit level {first_order + i}: no candidate with {modifier}")
+        cands.sort(key=lambda c: c[:3])
+        nodes, _, _, lvl, st = cands[len(cands) // 3]
+        levels.append((lvl, st)); prev_nodes = nodes
+    return levels
+
+
 # ------------------------------------------------------------------ Hexa Sort (D-55, D-28)
 # (goals, colors, initial stacks); levels 1-6 'any' without stacks, 7-10 hex with stacks
 SORT_PLAN = [(1, 3, 0), (2, 3, 0), (3, 3, 0), (3, 4, 0), (5, 4, 0), (5, 5, 0),
@@ -236,6 +313,11 @@ def main(argv):
     out = pathlib.Path(argv[1])
     master = int(argv[argv.index("--seed") + 1]) if "--seed" in argv else 2026
     rng = random.Random(master)
+    if "--modifiers" in argv:
+        for lvl, st in generate_fit_modifiers(rng):
+            (out / "hexa-fit" / f"{lvl['id']}.json").write_text(json.dumps(lvl, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            print(lvl["id"], st)
+        return
     first = None
     ex = pathlib.Path(__file__).resolve().parents[2] / "docs/contracts/examples/E-HF-NIVEL.fit-hex-001.level.json"
     if ex.exists():

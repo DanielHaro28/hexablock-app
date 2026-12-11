@@ -7,6 +7,72 @@ import 'package:test/test.dart';
 void main() {
   final later = ProgressMother.earlier.add(const Duration(hours: 1));
 
+  group('RN-COM-116', () {
+    test(
+      'should_queue_a_level_when_download_improves_only_its_ranked_attempt',
+      () async {
+        // Arrange
+        final local = ProgressMother.attempt(moves: 2);
+        final ranked = ProgressMother.attempt(moves: 4);
+        final api = SyncTestApi()
+            .givenTheDeviceHas(
+              ProgressMother.game,
+              ProgressMother.levels({'a': local}, ranked: {}),
+            )
+            .givenTheServerHas(
+              ProgressMother.game,
+              ProgressMother.levels({'a': ranked}),
+            );
+
+        // Act
+        await api.whenTheProgressIsDownloaded();
+
+        // Assert
+        api
+          ..thenTheDeviceHas(
+            ProgressMother.game,
+            ProgressMother.levels({'a': local}, ranked: {'a': ranked}),
+          )
+          ..thenStillPendingIn(ProgressMother.game, {
+            const ResultKey.level('a'),
+          })
+          ..thenTheDownloadTook(1);
+      },
+    );
+
+    test(
+      'should_queue_a_record_when_download_improves_only_its_ranked_score',
+      () async {
+        // Arrange
+        final api = SyncTestApi()
+            .givenTheDeviceHas(
+              ProgressMother.game,
+              HighScoreProgress.withRanked(9000, later, ranked: null),
+            )
+            .givenTheServerHas(
+              ProgressMother.game,
+              ProgressMother.record(score: 7500),
+            );
+
+        // Act
+        await api.whenTheProgressIsDownloaded();
+
+        // Assert
+        api
+          ..thenTheDeviceHas(
+            ProgressMother.game,
+            ProgressMother.record(
+              score: 9000,
+              at: later,
+              ranked: (score: 7500, achievedAt: ProgressMother.earlier),
+            ),
+          )
+          ..thenStillPendingIn(ProgressMother.game, {const ResultKey.record()})
+          ..thenTheDownloadTook(1);
+      },
+    );
+  });
+
   group('RN-COM-90', () {
     test('should_keep_every_game_and_shape_of_the_server_when_the_device_has'
         '_none', () async {

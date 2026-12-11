@@ -2530,6 +2530,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA propuso una hoja inferior (recomendada) o una pantalla completa, y dicpc eligió la pantalla completa. La IA recomendó además no abrirla desde la tarjeta del inicio, que el diseño no incluye; dicpc no lo objetó y quedó fuera (D-257). ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono |
 | Lecciones | El contexto daba por puesto el «?» en la barra, pero las partidas usan su propia barra y no lo tenían: la IA lo comprobó en el código antes de proponer. Una prueba buscaba «star» y también encontraba «Restart»: falló al correrla. El `architecture-reviewer` no encontró bloqueantes; señaló que el «?» de la barra, estando en pausa, habría reanudado la partida al volver, y que las cantidades de las reglas estaban escritas a mano en los textos. Se corrigieron las dos cosas |
 
+### IA-252 · Login, registro y ranking con un token vencido (api #88, H-09) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Toma los issues sin asignar» (api #88 entre ellos) |
+| Resultado | 4 pruebas e2e: con un token vencido o con la firma alterada, `POST /v1/auth/login` responde 200 y `POST /v1/auth/register` 201, como sin cabecera (las versiones de la app anteriores a hexablock-app#287 lo mandan, D-237). `AccountHttpTestApi` manda en sus `POST` la cabecera `Authorization` de la prueba. El contrato dice en `getLeaderboard` que un token inválido o vencido se ignora, sin `me` y sin 401 (SEC-MOB-04), copiado a la app (`/paired-change`). La API no cambia |
+| Modificaciones del equipo | ⚠️ Pendiente: revisión humana de las pruebas (D-59) |
+| Lecciones | Lo que un cliente viejo manda también es parte del contrato: una ruta pública debe ignorar un token que ya no sirve |
+
 ### IA-259 · Módulos de poderes, miel, tienda y modificadores — compartido
 
 | Campo | Contenido |

@@ -69,6 +69,7 @@ export 'src/use_cases/get_leaderboard_use_case.dart';
 export 'src/use_cases/get_progress_use_case.dart';
 export 'src/use_cases/get_settings_use_case.dart';
 export 'src/use_cases/get_signed_in_account_use_case.dart';
+export 'src/use_cases/get_wallet_use_case.dart';
 export 'src/use_cases/has_guest_progress_use_case.dart';
 export 'src/use_cases/has_saved_game_use_case.dart';
 export 'src/use_cases/import_guest_progress_use_case.dart';

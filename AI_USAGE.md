@@ -2638,7 +2638,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
 | Resultado | hexablock-api #103, PR 1 de 2: módulo `wallet` (dominio): `rewardOf` (port de `RewardPolicy`), `Wallet.of`, `validateSpends` (RN-ECO-33, RN-TND-03, 04, 12, 13) y los lectores de `economy.json` y `catalog.json`, copiados en `prisma/seed/`. Pruebas de E-ECO-1 a 5 y E-TND-1 a 3 (se borró `pending-examples.spec.ts`). Contrato: `GET /v1/me/wallet` y `POST /v1/me/wallet/spends` con `wallet.schema.json` y sus ejemplos. En la app, la copia del contrato y `check_shared.py` compara también las copias de la economía y del catálogo. D-277 |
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59), el contrato y D-277 |
-| Lecciones | El port se comparó línea a línea con el `RewardPolicy` de Dart: los mismos casos, el mismo orden de logros y el mismo error si la configuración no coincide con el progreso. Al validar los gastos se encontró que 02-RN-TIENDA decía que la compra de un artículo desconocido «queda pendiente» y RN-ECO-33 que se rechaza: D-277 deja una sola respuesta. RF-111 decía que el servidor valida con el saldo, y RN-ECO-32 dice que no: se corrigió la frase |
+| Lecciones | El port se comparó línea a línea con el `RewardPolicy` de Dart: los mismos casos, el mismo orden de logros y el mismo error si la configuración no coincide con el progreso. Al validar los gastos se encontró que 02-RN-TIENDA decía que la compra de un artículo desconocido «queda pendiente» y RN-ECO-33 que se rechaza: D-277 deja una sola respuesta. El requisito de validación de gastos decía que el servidor valida con el saldo, y RN-ECO-32 dice que no: se corrigió la frase |
 
 ### IA-267 · HM-07 (2/2): los modificadores de Hexa Merge en la pantalla
 
@@ -2717,6 +2717,16 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario confirmó el alcance. ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
 | Lecciones | La prueba inicial mostró que la derrota terminaba la partida aun con un rescate disponible. La prueba de segundo plano detectó que el filtro de pausa del cubit impedía guardar el rescate pausado. |
 
+### IA-274 · Cobro y rescate de poderes (POD-02) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6, con subagentes de revisión de arquitectura y seguridad |
+| Prompt | `/implement-story POD-02` |
+| Resultado | Issue #314. Caso de uso genérico, inventario antes que miel, fin directo sin rescate pagable, integración con el cubit y guardado transaccional del turno. Pruebas de E-POD-1 y E-POD-3 con una variante de prueba, y de reversión de la transacción con Drift en memoria. |
+| Modificaciones del equipo | El usuario aprobó el plan, avisó que estaba integrando POD-01 e indicó 1 h real. @DanielHaro28 revisó las pruebas escritas por la IA (D-59) y en la revisión se añadieron `shouldCommit` en `GameEngine.submitWith`, retorno explícito `(jars, units)` en `Wallet.powerCost` y pruebas de descarte por `shouldCommit`, poder sin cambio de tablero en Drift y fallo `cannot-pay` en `GameCubit`. |
+| Lecciones | Las revisiones detectaron que escribir el gasto antes del guardado podía restaurar un tablero anterior al cobro. Se guardó el turno preparado junto con el gasto y se verificó la reversión mediante un fallo de guardado en SQLite. |
 ### IA-279 · HF-08: modificadores de Hexa Fit y niveles 16 a 18 — compartido
 
 | Campo | Contenido |
@@ -2921,6 +2931,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
 | E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
 | El filtro de pausa del cubit ignoraba el rescate | Prueba de segundo plano en POD-01 (IA-273) | Se consulta la transición de pausa de la fase y se comprueba la reanudación |
+| El cobro se confirmaba antes de guardar el turno de poder (IA-274) | Revisiones de arquitectura y seguridad | Se guarda el turno junto con el gasto y se comprueba la reversión con un fallo de escritura en SQLite. |
 | Los avisos de los modificadores hablaban de una sola pieza («La pieza con candado no gira»), aunque las reglas permiten varias: un nivel descargado con dos mostraría un texto falso (IA-279) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Textos en plural en es y en, con las pruebas de pantalla actualizadas |
 | Un archivo de apoyo de las pruebas quedó sin formatear después de editarlo con un script, y el CI lo habría rechazado (IA-279) | `dart format --set-exit-if-changed` sobre los archivos cambiados, después de traer `main` | Se formateó en un commit aparte |
 
@@ -2939,6 +2950,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Formato de commits | Conventional Commits 1.0.0 | Enunciado §6.2, ADR-001 §2.4 |
 | Aspectos como decoradores de una abstracción genérica de un método (`ICommandService<TCommand>`) y su composición en el *Composition Root* | M. Seemann y S. van Deursen, *Dependency Injection Principles, Practices, and Patterns*, Manning, 2019, cap. 10 (§10.3) | D-160; `hexa_application/lib/src/command_service.dart`, `aspects/` |
 | Arquitectura de pruebas: unidad de comportamiento, AAA, Object Mother, los cuatro pilares; Testing API y acoplamiento estructural | V. Khorikov, *Unit Testing: Principles, Practices, and Patterns*, Manning, 2020, cap. 2 a 4; R. C. Martin, *Clean Architecture*, Prentice Hall, 2018, cap. 28, "The Test Boundary". Son lecturas del curso, no sugerencias de la IA | D-176; #174; `ESTRATEGIA-PRUEBAS.md` §5.1; `hexa_test_support/lib/src/api/` |
+| UUID aleatorio para el historial de gastos | K. Davis, B. Peabody y P. Leach, RFC 9562 §5.4, IETF, 2024, <https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4> | `app/lib/config/dependencies.dart` |
 
 Cuando el código implemente uno de estos algoritmos, el comentario de la clase cita la fuente (§7.3).
 

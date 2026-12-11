@@ -177,20 +177,16 @@ Future<void> registerDependencies(
   // when the player comes back, and whatever changes the active profile or
   // its wallet reads it again when it ends (RN-ECO-34 to 36); the shop and
   // the games will when they spend (TND-01, POD-02).
-  final wallet = WalletCubit(
-    chain.wrap(
-      GetWalletUseCase(
-        profiles,
-        progress,
-        appLevels,
-        spends,
-        walletSnapshots,
-        economy,
-        shop,
-      ),
-      name: 'GetWallet',
-    ),
+  final getWallet = GetWalletUseCase(
+    profiles,
+    progress,
+    appLevels,
+    spends,
+    walletSnapshots,
+    economy,
+    shop,
   );
+  final wallet = WalletCubit(chain.wrap(getWallet, name: 'GetWallet'));
   void reloadWallet() => unawaited(wallet.load());
   final seeds = newSeed ?? _secureSeed;
   final topologies = TopologyRegistry()
@@ -213,6 +209,13 @@ Future<void> registerDependencies(
     chain: chain,
     newSeed: seeds,
     savedGames: savedGames,
+    wallet: getWallet,
+    spends: spends,
+    newSpendId: _newSpendId,
+    afterSpending: () {
+      reloadWallet();
+      unawaited(sync.sync());
+    },
     // A game that ended sends its progress (RF-72, D-223).
     afterSavingProgress: () => unawaited(sync.sync()),
   );
@@ -497,3 +500,21 @@ HexCoord _hexCoord(List<int> cell) => switch (cell) {
 List<int> _hexCell(HexCoord cell) => [cell.q, cell.r];
 
 int _secureSeed() => Random.secure().nextInt(Xorshift32.maxSeed + 1);
+
+/// A random RFC 9562 §5.4 UUID for a local ledger entry (RN-ECO-20).
+String _newSpendId() {
+  final random = Random.secure();
+  final bytes = List.generate(16, (_) => random.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  final hex = bytes
+      .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+      .join();
+  return [
+    hex.substring(0, 8),
+    hex.substring(8, 12),
+    hex.substring(12, 16),
+    hex.substring(16, 20),
+    hex.substring(20),
+  ].join('-');
+}

@@ -46,10 +46,26 @@ final class FakeSavedGameRepository<TState>
   }
 
   @override
-  Future<void> flush() async {
+  Future<void> flush({SavedGameKey? key}) async {
     if (_flushFails) throw const PersistenceException();
-    _saved.addAll(_waiting);
-    _waiting.clear();
+    if (key == null) {
+      _saved.addAll(_waiting);
+      _waiting.clear();
+    } else if (_waiting.remove(key) case final game?) {
+      _saved[key] = game;
+    }
+  }
+
+  @override
+  Future<void> writeImmediately(
+    SavedGameKey key,
+    SavedGame<TState>? game,
+  ) async {
+    if (game == null) {
+      delete(key);
+    } else {
+      _saved[key] = game;
+    }
   }
 
   @override

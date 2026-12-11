@@ -712,7 +712,7 @@ final class PausedPhase extends GamePhase {
 ```
 
 - **Sin deshacer ni cronómetro.** `RescuePhase` no permite deshacer (`allowsUndo` es `false`: solo acepta poderes de rescate, RN-POD-21) y no cuenta tiempo activo. Fit no llega a esta fase (RN-POD-23).
-- **Pagar no es cosa del motor.** `rescuePowers` mira el tablero y los usos. Si el jugador no puede pagar ninguno (sin inventario ni miel), `ApplyMoveUseCase` llama a `endRescue()` en el mismo turno y la pantalla ve el fin de partida directamente (E-POD-3, ARQ-03 §3).
+- **Pagar no es cosa del motor.** `rescuePowers` mira el tablero y los usos. Antes de publicar el resultado de una derrota, la capa de aplicación comprueba si se puede pagar alguno. Si no alcanza el inventario ni la miel, el motor publica el fin de partida directamente (E-POD-3, ARQ-03 §3).
 - **Se guarda.** Una partida en rescate se guarda como una en curso; `GameSession.snapshot()` agrega `inRescue`, y `VariantFamily.continueSession` usa `GameEngine.paused(rules, state, inRescue: saved.inRescue)`: al continuar, `resume` vuelve al rescate (RN-POD-22).
 
 ---

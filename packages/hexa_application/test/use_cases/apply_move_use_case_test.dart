@@ -26,7 +26,10 @@ void main() {
   group('RN-POD-22', () {
     test('should_save_the_rescue_offer_when_the_last_cell_is_filled', () async {
       // Arrange
-      final game = GameUseCasesTestApi().givenAGameOf(1).givenRescuePowers();
+      final game = GameUseCasesTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenPowerFunds(units: 1);
 
       // Act
       await game.whenThePlayerPlays(0);

@@ -41,6 +41,86 @@ void main() {
     });
   });
 
+  group('RN-POD-13', () {
+    test('should_publish_the_power_turn_when_external_work_confirms', () async {
+      // Arrange
+      final game = GameEngineTestApi()
+          .givenPowersWithLimit(2)
+          .givenTheCellIsTaken(0);
+
+      // Act
+      await game.whenThePlayerTriesToCommitPower();
+
+      // Assert
+      game
+        ..thenTheTurnStayedPrivateUntilConfirmation()
+        ..thenTheMoveIsAccepted()
+        ..thenTheCellIsEmpty(0)
+        ..thenOneTurnWasCommitted()
+        ..thenTheTurnWasCommittedAfterItsEvents();
+    });
+
+    test(
+      'should_discard_the_prepared_power_when_external_work_fails',
+      () async {
+        // Arrange
+        final game = GameEngineTestApi()
+            .givenPowersWithLimit(2)
+            .givenTheCellIsTaken(0);
+
+        // Act
+        await game.whenThePlayerTriesToCommitPower(confirms: false);
+
+        // Assert
+        game
+          ..thenTheTurnStayedPrivateUntilConfirmation()
+          ..thenTheCallIsRefused()
+          ..thenTheStateIsUnchanged()
+          ..thenThePhaseIs(playing)
+          ..thenNothingWasPublished()
+          ..thenNothingWasCommitted();
+      },
+    );
+
+    test(
+      'should_discard_the_prepared_power_when_should_commit_returns_false',
+      () async {
+        // Arrange
+        final game = GameEngineTestApi()
+            .givenPowersWithLimit(2)
+            .givenTheCellIsTaken(0);
+
+        // Act
+        await game.whenThePlayerTriesToCommitPower(commits: false);
+
+        // Assert
+        game
+          ..thenTheTurnStayedPrivateUntilConfirmation()
+          ..thenTheStateIsUnchanged()
+          ..thenThePhaseIs(playing)
+          ..thenNothingWasPublished()
+          ..thenNothingWasCommitted();
+      },
+    );
+
+    test(
+      'should_publish_a_rejection_when_the_prepared_power_has_no_effect',
+      () async {
+        // Arrange
+        final game = GameEngineTestApi().givenPowersWithLimit(2);
+
+        // Act
+        await game.whenThePlayerTriesToCommitPower();
+
+        // Assert
+        game
+          ..thenTheMoveIsRejectedBecause(const InvalidMove())
+          ..thenTheListenersGot(const [MoveRejected<FakeCoord>(InvalidMove())])
+          ..thenNothingWasCommitted();
+      },
+    );
+  });
+
   group('RN-POD-04', () {
     test('should_keep_the_state_when_a_power_would_have_no_effect', () async {
       // Arrange
@@ -79,6 +159,27 @@ void main() {
   });
 
   group('RN-POD-20', () {
+    test(
+      'should_publish_a_final_defeat_when_external_work_declines_rescue',
+      () async {
+        // Arrange
+        final game = GameEngineTestApi()
+            .givenAGameOf(1)
+            .givenPowersWithLimit(2);
+
+        // Act
+        await game.whenThePlayerPlaysWithoutAffordableRescue(0);
+
+        // Assert
+        game
+          ..thenTheOutcomeIs(const Defeat())
+          ..thenThePhaseIs(gameOver)
+          ..thenTheLastEventOfThePlayIs(
+            const PhaseChanged<FakeCoord>(ResolvingPhase(), gameOver),
+          );
+      },
+    );
+
     test('should_enter_rescue_when_a_defeat_has_rescue_powers', () async {
       // Arrange
       final game = GameEngineTestApi().givenAGameOf(1).givenPowersWithLimit(2);

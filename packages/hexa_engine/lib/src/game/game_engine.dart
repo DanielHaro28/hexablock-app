@@ -85,6 +85,7 @@ final class GameEngine<
   TState _state;
   GamePhase _phase;
   bool _publishing = false;
+  Completer<void>? _pendingTurn;
 
   /// The current state of the game.
   @override
@@ -126,57 +127,121 @@ final class GameEngine<
   /// and rethrows.
   MoveResult<C, TState> submit(TMove move) {
     _checkUsable('submit');
-    final before = _phase;
-    if (!before.acceptsMoves) return _reject(const NotAcceptingMoves._());
     final power = powers?.powerOf(move);
-    if (before.acceptsOnlyRescuePowers && power?.isRescue != true) {
-      return _reject(const NotAcceptingMoves._());
+    switch (_play(move, power)) {
+      case RejectedTurn(:final reason):
+        return _reject(reason);
+      case final PlayedTurn<C, TState> played:
+        final result = _accepted(played, _rescueOptions(played).isNotEmpty);
+        _commit(move, result, power);
+        return result;
     }
+  }
 
-    final resolving = before.onTurnStarted();
-    _phase = resolving; // a move submitted now is rejected (RN-COM-24)
-    final PlayedTurn<C, TState> turn;
-    final GameOutcome outcome;
+  /// Prepares a move inside [work] and commits it only after [work] succeeds.
+  ///
+  /// [work] can decline the turn by returning without calling its callback, by
+  /// throwing, or by returning a value for which [shouldCommit] returns `false`.
+  /// [canRescue] is consulted only on a defeat with eligible rescue powers.
+  /// Until the work succeeds, no turn events or undo history are published.
+  Future<R> submitWith<R>(
+    TMove move,
+    Future<R> Function(Future<MoveResult<C, TState>> Function() play) work, {
+    FutureOr<bool> Function(List<PowerSpec> powers)? canRescue,
+    bool Function(R result)? shouldCommit,
+  }) async {
+    _checkUsable('submitWith');
+    final pending = _pendingTurn = Completer<void>();
+    var played = false;
+    MoveResult<C, TState>? prepared;
+    PowerSpec? power;
     try {
-      switch (_rules.playTurn(_state, move)) {
-        case RejectedTurn(:final reason):
-          _phase = before;
-          return _reject(reason);
-        case final PlayedTurn<C, TState> played:
-          turn = played;
+      final result = await work(() async {
+        if (played) throw StateError('A pending turn can only be played once');
+        played = true;
+        power = powers?.powerOf(move);
+        switch (_play(move, power)) {
+          case RejectedTurn(:final reason):
+            return prepared = _rejected(reason);
+          case final PlayedTurn<C, TState> accepted:
+            final rescue = _rescueOptions(accepted);
+            final offerRescue =
+                rescue.isNotEmpty && (await canRescue?.call(rescue) ?? true);
+            return prepared = _accepted(accepted, offerRescue);
+        }
+      });
+      if (shouldCommit?.call(result) ?? true) {
+        switch (prepared) {
+          case final AcceptedMove<C, TState> accepted:
+            _commit(move, accepted, power);
+          case final RejectedMove<C, TState> rejected:
+            _publish(rejected.events);
+          case null:
+            break;
+        }
       }
-      outcome = switch (turn.outcome) {
-        Defeat() => Defeat(
-          canRescue: powers?.rescuePowers(turn.state).isNotEmpty ?? false,
-        ),
-        final evaluated => evaluated,
-      };
-    } catch (_) {
-      _phase = before;
-      rethrow;
+      return result;
+    } finally {
+      _pendingTurn = null;
+      pending.complete();
+    }
+  }
+
+  TurnResult<C, TState> _play(TMove move, PowerSpec? power) {
+    final before = _phase;
+    if (!before.acceptsMoves ||
+        (before.acceptsOnlyRescuePowers && power?.isRescue != true)) {
+      return RejectedTurn(_state, const NotAcceptingMoves._());
     }
 
-    final state = turn.state;
-    final stateBefore = _state;
-    final scoreBefore = stateBefore.score;
-    _state = state;
-    _phase = resolving.onTurnFinished(outcome);
-    final events = List<GameEvent<C>>.unmodifiable([
-      PhaseChanged<C>(before, resolving),
-      ...turn.events,
-      if (state.score != scoreBefore) ScoreChanged<C>(scoreBefore, state.score),
-      PhaseChanged<C>(resolving, _phase),
-    ]);
+    _phase = before.onTurnStarted();
+    try {
+      return _rules.playTurn(_state, move);
+    } finally {
+      _phase = before;
+    }
+  }
+
+  List<PowerSpec> _rescueOptions(PlayedTurn<C, TState> turn) =>
+      turn.outcome is Defeat
+      ? powers?.rescuePowers(turn.state) ?? const []
+      : const [];
+
+  AcceptedMove<C, TState> _accepted(
+    PlayedTurn<C, TState> turn,
+    bool canRescue,
+  ) {
+    final outcome = turn.outcome is Defeat
+        ? Defeat(canRescue: canRescue)
+        : turn.outcome;
+    final resolving = _phase.onTurnStarted();
+    final next = resolving.onTurnFinished(outcome);
+    final score = turn.state.score;
+    return AcceptedMove(
+      turn.state,
+      List<GameEvent<C>>.unmodifiable([
+        PhaseChanged<C>(_phase, resolving),
+        ...turn.events,
+        if (score != _state.score) ScoreChanged<C>(_state.score, score),
+        PhaseChanged<C>(resolving, next),
+      ]),
+      outcome,
+    );
+  }
+
+  void _commit(TMove move, AcceptedMove<C, TState> turn, PowerSpec? power) {
+    final before = _state;
+    _state = turn.state;
+    _phase = _phase.onTurnStarted().onTurnFinished(turn.outcome);
     _publish(
-      events,
+      turn.events,
       committed: MoveCommand(
         move,
-        stateBefore,
-        state,
+        before,
+        _state,
         changesBoard: power?.changesBoard ?? true,
       ),
     );
-    return AcceptedMove(state, events, outcome);
   }
 
   /// Why [move] would be rejected now, or `null` if it would be played: the
@@ -190,7 +255,9 @@ final class GameEngine<
   /// Throws a [StateError] if the engine is closed.
   RejectionReason? check(TMove move) {
     if (isClosed) throw StateError('check: the engine is closed');
-    if (!_phase.acceptsMoves) return const NotAcceptingMoves._();
+    if ((_pendingTurn != null && !_publishing) || !_phase.acceptsMoves) {
+      return const NotAcceptingMoves._();
+    }
     if (_phase.acceptsOnlyRescuePowers &&
         powers?.powerOf(move)?.isRescue != true) {
       return const NotAcceptingMoves._();
@@ -201,7 +268,10 @@ final class GameEngine<
   /// Ends a rescue with the current state and score (RN-POD-22).
   void endRescue() {
     _checkUsable('endRescue');
-    _moveTo(_phase.onEndRescue());
+    _moveTo(switch (_phase) {
+      PausedPhase(inRescue: true) => const GameOverPhase(),
+      _ => _phase.onEndRescue(),
+    });
   }
 
   /// Pauses a game in play or in rescue (RN-COM-31, RN-COM-32). In any other
@@ -257,14 +327,22 @@ final class GameEngine<
       throw StateError('close: called from a synchronous listener (D-32)');
     }
     if (isClosed) return Future.value();
+    if (_pendingTurn case final pending?) {
+      return pending.future.then((_) => close());
+    }
     return Future.wait([_sync.close(), _async.close(), _committed.close()]);
   }
 
   RejectedMove<C, TState> _reject(RejectionReason reason) {
-    final events = List<GameEvent<C>>.unmodifiable([MoveRejected<C>(reason)]);
-    _publish(events);
-    return RejectedMove(reason, events);
+    final result = _rejected(reason);
+    _publish(result.events);
+    return result;
   }
+
+  RejectedMove<C, TState> _rejected(RejectionReason reason) => RejectedMove(
+    reason,
+    List<GameEvent<C>>.unmodifiable([MoveRejected<C>(reason)]),
+  );
 
   void _moveTo(GamePhase next) {
     if (next == _phase) return;
@@ -288,6 +366,7 @@ final class GameEngine<
   }
 
   void _checkUsable(String operation) {
+    if (_pendingTurn != null) throw StateError('$operation: a turn is pending');
     if (isClosed) {
       throw StateError('$operation: the engine is closed');
     }

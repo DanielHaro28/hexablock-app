@@ -66,16 +66,40 @@ final class SavedGameStore implements ISavedGameIndex {
 
   /// Writes what is pending, the writes that failed before included, and
   /// throws a [PersistenceException] if any of them fails.
-  Future<void> flush() {
+  Future<void> flush({SavedGameKey? key}) {
     final flushed = _previous.then((_) async {
       var failed = false;
-      for (final MapEntry(:key, :value) in _pending.entries.toList()) {
-        if (!await _apply(key, value)) failed = true;
+      for (final entry in _pending.entries.toList()) {
+        if (key != null && entry.key != key) continue;
+        if (!await _apply(entry.key, entry.value)) failed = true;
       }
       if (failed) throw const PersistenceException();
     });
     _queue = flushed.then<void>((_) {}, onError: (Object _) {});
     return flushed;
+  }
+
+  /// Writes in the caller's transaction after earlier queued writes have
+  /// been flushed. The paid move and its spend can then commit together.
+  Future<void> writeImmediately(
+    SavedGameKey key,
+    String Function()? encode,
+    int codecVersion,
+  ) async {
+    if (_pending.containsKey(key)) throw const PersistenceException();
+    _revisions[key] = revisionOf(key) + 1;
+    await runDrift(
+      () => _persist(
+        key,
+        encode == null
+            ? null
+            : (
+                stateJson: encode(),
+                codecVersion: codecVersion,
+                savedAt: _clock.now().toUtc().millisecondsSinceEpoch,
+              ),
+      ),
+    );
   }
 
   /// The saved game of [key]: the pending operation counts before the row.

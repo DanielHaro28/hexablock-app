@@ -96,7 +96,15 @@ final class FakeVariantFamily
     null when !allowsRedo => GameSession(engine),
     final limit => GameSession(
       engine,
-      undo: UndoHistory(engine, limit: limit, allowsRedo: allowsRedo),
+      undo: UndoHistory(
+        engine,
+        limit: limit,
+        allowsRedo: allowsRedo,
+        carryOver: engine.powers == null
+            ? null
+            : (restored, current) =>
+                  restored.after('undo', powersUsed: current.powersUsed),
+      ),
     ),
   };
 }

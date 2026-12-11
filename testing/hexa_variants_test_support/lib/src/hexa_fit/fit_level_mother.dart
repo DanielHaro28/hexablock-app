@@ -72,9 +72,8 @@ abstract final class FitLevelMother {
 
   /// E-HF-NIVEL with a third piece, a domino, that does not go in the
   /// figure (RN-HF-101).
-  static FitLevel<HexCoord> withASparePiece() => _example(
-    spare: const [HexCoord(0, 0), HexCoord(1, 0)],
-  );
+  static FitLevel<HexCoord> withASparePiece() =>
+      _example(spare: const [HexCoord(0, 0), HexCoord(1, 0)]);
 
   /// [threeSingles] with the first piece anchored, so there are empty cells
   /// it could move to if it were not (RN-HF-100).

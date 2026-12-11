@@ -53,6 +53,10 @@ final class DriftSavedGameRepository<TState>
   @override
   Future<bool> exists(ProfileId profile) => _store.exists(profile);
 
+  @override
+  Future<String?> savedShapeOf(ProfileId profile) =>
+      _store.savedShapeOf(profile);
+
   String _encode(SavedGame<TState> game) => jsonEncode({
     'state': _codec.encode(game.state),
     'undo': switch (game.undo) {

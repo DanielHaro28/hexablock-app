@@ -310,12 +310,13 @@ class HomeView extends StatelessWidget {
       onTap: () {
         // Until the cards are read, a saved game would not be known of, and
         // a tap would replace it with a new one.
-        if (state is HomeLoading) return;
+        if (state is HomeLoading || status is HomeUnavailableShape) return;
         saved ? onContinue(game) : onPlay(game);
       },
       footer: switch (status) {
         null || HomeUnknownStatus() => null,
         HomeNewGame() => HexaCardNew(texts.homeNew),
+        HomeUnavailableShape() => HexaCardMeta(texts.homeShapeUnavailable),
         HomeRecord(:final score) => HexaCardMeta(
           texts.homeRecord(
             groupedNumber(score, texts.homeNumberGroupSeparator),

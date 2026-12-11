@@ -15,9 +15,11 @@ import '../board/topology_layout.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'merge_animation_painter.dart';
 import 'merge_cell_painter.dart';
+import 'merge_modifiers_layer.dart';
 import 'merge_move_timeline.dart';
 import 'swipe_direction.dart';
 
@@ -36,11 +38,20 @@ final class MergeGameScreen<C extends Coord> extends StatefulWidget {
   const MergeGameScreen({
     required this.layout,
     required this.sounds,
+    required this.howToPlay,
+    this.modifiers,
     super.key,
   });
 
+  /// The modifiers the game plays with, or `null` if it has none: the
+  /// screen then draws none and has no line about them (RN-HM-100).
+  final MergeModifiers? modifiers;
+
   /// What each event of the game sounds like (D-166).
   final EventSounds sounds;
+
+  /// What "How to play" explains (NAV-05).
+  final HowToPlay howToPlay;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
@@ -115,6 +126,7 @@ final class _MergeGameScreenState<C extends Coord>
       accent: colors.gameMerge,
       layout: widget.layout,
       sounds: widget.sounds,
+      howToPlay: widget.howToPlay,
       cellPainter: cellPainter,
       showsRecord: true,
       overlayOf: (previousBoard, _, state, events) {
@@ -147,6 +159,13 @@ final class _MergeGameScreenState<C extends Coord>
           ];
         },
       ),
+      statusOf: switch (widget.modifiers) {
+        null => null,
+        final modifiers => (context, state) => MergeModifiersStatus<C>(
+          state: state,
+          modifiers: modifiers,
+        ),
+      },
       boardDecoratorOf: (context, state, geometry, board) => AnimatedBuilder(
         animation: _nudgeController,
         builder: (context, child) =>
@@ -154,7 +173,11 @@ final class _MergeGameScreenState<C extends Coord>
         child: _SwipeArea(
           directionOf: _directionsOn(state).of,
           onSlide: (direction, delta) => _handleSlide(cubit, direction, delta),
-          child: board,
+          child: MergeModifiersLayer<C>(
+            state: state,
+            geometry: geometry,
+            board: board,
+          ),
         ),
       ),
     );

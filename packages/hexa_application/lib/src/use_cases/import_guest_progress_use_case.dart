@@ -8,6 +8,7 @@ import '../guest_import.dart';
 import '../ports/profile_repository.dart';
 import '../ports/progress_models.dart';
 import '../ports/progress_repository.dart';
+import '../ports/spend_ledger_repository.dart';
 import '../ports/unit_of_work.dart';
 import '../progress.dart';
 import '../progress_consolidation.dart';
@@ -35,22 +36,30 @@ import '../progress_consolidation.dart';
 /// write fails, nothing is imported (D-158). It runs only with a session
 /// (`SessionAspect`, D-174), and with the guest active it imports nothing
 /// (RN-COM-81).
+///
+/// The guest's spend entries go with its progress, in the same unit of
+/// work (RN-ECO-35): they move to the account pending to send, so the
+/// next sync sends them, and the account pays with the honey of the
+/// progress it receives. The guest keeps no entry, so nothing is imported
+/// twice.
 final class ImportGuestProgressUseCase
     implements ICommandService<ImportGuestProgress, GuestImport> {
-  /// Imports the guest's progress of [_progress] into the active profile of
-  /// [_profiles], comparing the levels by the rules of [_models], inside a
-  /// unit of [_unitOfWork].
+  /// Imports the guest's progress of [_progress] and its spend entries of
+  /// [_spends] into the active profile of [_profiles], comparing the
+  /// levels by the rules of [_models], inside a unit of [_unitOfWork].
   ImportGuestProgressUseCase(
     this._progress,
     this._models,
     this._profiles,
     this._unitOfWork,
+    this._spends,
   );
 
   final IProgressRepository _progress;
   final IProgressModels _models;
   final IProfileRepository _profiles;
   final IUnitOfWork _unitOfWork;
+  final ISpendLedgerRepository _spends;
 
   @override
   Future<Either<AppFailure, GuestImport>> execute(
@@ -75,6 +84,7 @@ final class ImportGuestProgressUseCase
         await _progress.remove(ProfileId.guest, game);
         taken++;
       }
+      await _spends.moveTo(ProfileId.guest, account);
       return GuestImport(taken: taken, saved: saved);
     }),
   );

@@ -4,6 +4,7 @@ import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
 
 import '../support/progress_json_mother.dart';
 import '../support/sync_wiring_test_api.dart';
+import '../support/wallet_json_mother.dart';
 
 /// The download of the progress at sign-in as the app wires it (API-03,
 /// RN-COM-90, D-213, D-224): the `Login` that `registerDependencies`
@@ -46,6 +47,7 @@ void main() {
         ..thenTheRequestsWentTo([
           '/v1/auth/login',
           '/v1/me/progress',
+          '/v1/me/wallet',
           '/v1/me/progress/hexa-fit',
         ])
         ..thenTheSyncShows(
@@ -53,6 +55,29 @@ void main() {
         );
       await app.thenTheQueueIsEmpty();
     });
+  });
+
+  group('RN-ECO-34', () {
+    test(
+      'should_keep_the_spend_history_of_the_server_when_the_account_signs_in',
+      () async {
+        // Arrange
+        final app = SyncWiringTestApi()
+            .givenTheServerKeepsAtSignIn(
+              ProgressJsonMother.fitOnTheServer(),
+              wallet: WalletJsonMother.ecoTwo(),
+            )
+            .givenTheServerAnswers(ProgressJsonMother.fitAnswer([]));
+
+        // Act
+        await app.whenTheAccountSignsIn();
+
+        // Assert
+        await app.thenTheAccountSpendHistoryIs(
+          WalletJsonMother.ecoTwoWallet().history,
+        );
+      },
+    );
   });
 
   group('D-224', () {

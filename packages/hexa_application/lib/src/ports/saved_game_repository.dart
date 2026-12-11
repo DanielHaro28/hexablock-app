@@ -9,6 +9,11 @@ abstract interface class ISavedGameIndex {
   /// first (D-172). It does not read the game, so one that turns out to be
   /// damaged counts too.
   Future<bool> contains(SavedGameKey key);
+
+  /// The topology id of a saved game of [profile], in any variant, or
+  /// `null` if it has none (RN-TOP-31, RN-COM-113), counting the pending
+  /// saves and removals first (D-172).
+  Future<String?> savedShapeOf(ProfileId profile);
 }
 
 /// Where the game in progress is kept on the device (D-37, ARQ-03 §4).
@@ -30,8 +35,8 @@ abstract interface class ISavedGameIndex {
 /// - keeps the failed operation as the pending one of its key, so the next
 ///   operation on that key replaces it (a save writes the whole game) or
 ///   [flush] writes it again, and keeps the queue working;
-/// - answers [load], [exists] and [contains] with what is pending before what is
-///   written, so a finished game whose removal failed is not offered to
+/// - answers [load], [exists], [contains] and [savedShapeOf] with what is
+///   pending before what is written, so a finished game whose removal failed is not offered to
 ///   continue while the app runs.
 ///
 /// If the app dies with a removal still pending, the finished game is on

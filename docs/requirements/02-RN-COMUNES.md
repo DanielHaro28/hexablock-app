@@ -5,7 +5,7 @@
 | Estado | Borrador para revisión del equipo |
 | Fecha | 2026-11-11 |
 | Repositorio | `hexablock-app` (`docs/requirements/02-RN-COMUNES.md`) |
-| Relacionados | `01-GLOSARIO.md`, `02-RN-TOPOLOGIAS.md`, `02-RN-HEXA-*.md`, `02-RN-NIVELES.md`, `02-RN-CUENTA-PROGRESO-RANKING.md` |
+| Relacionados | `01-GLOSARIO.md`, `02-RN-TOPOLOGIAS.md`, `02-RN-HEXA-*.md`, `02-RN-NIVELES.md`, `02-RN-CUENTA-PROGRESO-RANKING.md`, `02-RN-ECONOMIA.md`, `02-RN-TIENDA.md`, `02-RN-PODERES.md`, `02-RN-MODIFICADORES.md` |
 
 ---
 
@@ -34,6 +34,10 @@ El profesor avisó que la forma de las celdas puede cambiar: **triángulos, cuad
 | `02-RN-HEXA-LINES.md` · `-FIT` · `-SORT` · `-MERGE` | Reglas de cada variante | App |
 | `02-RN-NIVELES.md` | Esquema y validaciones de niveles | **Compartido** |
 | `02-RN-CUENTA-PROGRESO-RANKING.md` | Perfiles, sincronización, consolidación, ranking | **Compartido** |
+| `02-RN-ECONOMIA.md` | Miel: cómo se gana y se gasta, historial de gastos, saldo, sincronización | **Compartido** |
+| `02-RN-TIENDA.md` | Catálogo, compra y uso de lo comprado | **Compartido** |
+| `02-RN-PODERES.md` | Reglas comunes de los poderes: límite, pago, rescate, ranking (cada poder está en el §14 de su variante) | App |
+| `02-RN-MODIFICADORES.md` | Reglas comunes de los modificadores de mapa (cada uno está en el §15 de su variante) | App |
 
 ### 0.4 Notación de los ejemplos
 

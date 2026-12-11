@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Decidido (17-11-2026)**: el equipo adoptó todas las recomendaciones, con la mejora de D-32 (D-29 a D-35 en `docs/DECISIONES.md`). D-36 decidida el 20-11 (§9.6); D-93 a D-96, el 21-11 en el *spike* del ciclo de turno (§2, §6, §9.2, §9.6); D-97 a D-101, el mismo día, en las estrategias (§9.7); D-102 a D-107 y D-109, el 22-11, en deshacer, el cronómetro y la sesión (§5 a §8); D-111, D-113 y D-116, el mismo día, en cómo se guarda y continúa una partida (§7, §8, §9.7); D-124, el 23-11, en dónde vive `VariantFamily` y qué recibe una partida nueva (§9.1) |
+| Estado | **Decidido (17-11-2026)**: el equipo adoptó todas las recomendaciones, con la mejora de D-32 (D-29 a D-35 en `docs/DECISIONES.md`). D-36 decidida el 20-11 (§9.6); D-93 a D-96, el 21-11 en el *spike* del ciclo de turno (§2, §6, §9.2, §9.6); D-97 a D-101, el mismo día, en las estrategias (§9.7); D-102 a D-107 y D-109, el 22-11, en deshacer, el cronómetro y la sesión (§5 a §8); D-111, D-113 y D-116, el mismo día, en cómo se guarda y continúa una partida (§7, §8, §9.7); D-124, el 23-11, en dónde vive `VariantFamily` y qué recibe una partida nueva (§9.1); D-266 y D-267, el 10-12, en los poderes y la fase en rescate (§7, §8) |
 | Fecha | 2026-11-17 (revisión: D-32 con retorno síncrono a la pantalla; decidido el mismo día) |
 | Repositorio | `hexablock-app` (`docs/architecture/ARQ-02-MOTOR.md`) |
 | Parte de | Responde las 6 preguntas del Paso 3 que dejó `ARQ-01-APP-GENERAL.md` |
@@ -32,7 +32,8 @@ Lo que decidió el equipo (D-07, D-29 a D-36). Las secciones 3 a 9 tienen el det
 | Motivo de un rechazo | Jerarquía abierta `RejectionReason` (`InvalidMove`, `NotAcceptingMoves` y los de cada variante); las reglas validan con `rejectionOf` | §6, §9.6 | D-95 |
 | Vista previa | `IGameRules.rejectionOf` es público y `GameEngine.check(move)` da el motivo que daría `submit` (la fase o las reglas) sin jugar el movimiento ni publicar nada; la pantalla lo pide mientras se arrastra una pieza | §9.6 | D-138 |
 | Capacidades opcionales | Interfaces segregadas (`IUndoable`, `ITimed`, `IRandomSeeded`, `ILevelBased`) que la fábrica compone en una `GameSession`; `IMonotonicClock` en el dominio. `ILevelBased.levelId`; `ITimed.activeTime` es un `Duration`; `ActiveTimer` calcula el tiempo al leerlo, la fase dice si corre y deshacer no lo retrocede. `GameSession.snapshot()` da el estado, el historial y el tiempo que guarda la partida | §7 | D-33, D-104 a D-106, D-113 |
-| Fases | Patrón **State** con 5 fases *sealed*; `Victory(canContinue)` para Merge. Una partida guardada vuelve con `GameEngine.paused` | §8 | D-34, D-111 |
+| Fases | Patrón **State** con 5 fases *sealed* (6 con `RescuePhase`, D-267); `Victory(canContinue)` para Merge. Una partida guardada vuelve con `GameEngine.paused` | §8 | D-34, D-111 |
+| Poderes y rescate | Capacidad genérica `IPowerCapable` + `PowerSpec` (datos, sin nombres de poderes); cada poder es un `TMove` que entra por `playTurn`. Una derrota con poderes de rescate pasa a la fase `RescuePhase`, que solo acepta esos poderes | §7, §8 | D-266, D-267 |
 | Patrones del dominio | 14: Abstract Factory, Builder, Factory Method; Bridge, Composite, Decorator; Strategy, Template Method, State, Observer, Command, Memento, Iterator, Visitor | §9 | D-35 |
 | Template Method protegido | Regla en la plantilla de PR + prueba de arquitectura en CI que falla si una variante declara `playTurn` | §9.6 | D-36 |
 | Decoradores de reglas | Extienden `GameRules` y delegan cada paso en las reglas que envuelven; nunca declaran `playTurn` | §9.2, §9.6 | D-96 |
@@ -46,7 +47,7 @@ Lo que decidió el equipo (D-07, D-29 a D-36). Las secciones 3 a 9 tienen el det
 | La figura de la celda también es genérica: `Board<TCoord, TCell>` (hexágonos, cuadrados, triángulos, cubos) | D-07, D-18, D-25, RNF-04 |
 | El motor no tiene condicionales por variante ni por figura | Enunciado §3.2 (LSP), RNF-02 |
 | Ciclo fijo: validar → aplicar → resolver → evaluar → notificar; cada paso visible se notifica en orden | RN-COM-20 a 25 |
-| Fases: en juego, resolviendo, en pausa, victoria, derrota; Merge sigue tras la victoria | RN-COM-30, 31; RN-HM-51 |
+| Fases: en juego, resolviendo, en pausa, victoria, derrota; Merge sigue tras la victoria; en rescate antes de perder | RN-COM-30, 31; RN-HM-51; RN-POD-20 a 22 |
 | Determinismo con semilla; el generador es parte del estado y se restaura al deshacer | RN-COM-40 a 45 |
 | Deshacer: Lines no, Fit ilimitado + rehacer, Sort no, Merge 1 | RN-COM-60 a 63 |
 | Tiempo activo en Fit (sin pausas) | RN-COM-52, RN-HF-52 |
@@ -255,11 +256,11 @@ Opciones consideradas: Anexo A.3.2.
 |---|---|---|---|---|
 | **`TCell`** | `PieceColor` (solo visual, RN-HL-01; fijo por familia, D-131) | `PieceId` (*extension type* sobre `int`, RN-HF-01) | `ColorStack` (lista inmutable de colores, de abajo arriba; bloque de cima, RN-HS-02) | `Tile` (valor potencia de 2) que implementa `Mergeable<Tile>` |
 | **`TMove`** | `PlacePiece<C>(trayIndex, anchor)` | *sealed* `FitMove<C>`: `PlaceFitPiece`, `MoveFitPiece`, `RemoveFitPiece`, `RotateFitPiece` (este no cuenta como movimiento, RN-HF-61) | `PlaceStack<C>(cell)` | `Slide(direction)` |
-| **`TState`** | Tablero, bandeja de 3 casillas fijas (`null` si ya se colocó, D-133), generador (`Xorshift32`), puntaje, racha `k`, semilla | Tablero (= figura), bandeja con orientaciones, piezas colocadas, movimientos | Tablero, pila de la bandeja, generador, metas cumplidas y objetivo, movimientos, puntaje, semilla | Tablero, puntaje, generador, semilla y si la ficha objetivo ya estaba antes del último turno (para anunciar la victoria una sola vez, RN-HM-51). El valor objetivo va en las reglas, que lo leen de la configuración |
+| **`TState`** | Tablero, bandeja de 3 casillas fijas (`null` si ya se colocó, D-133), generador (`Xorshift32`), puntaje, racha `k`, semilla | Tablero (= figura), bandeja con orientaciones, piezas colocadas, movimientos | Tablero, pila de la bandeja, generador, metas cumplidas y objetivo, movimientos, puntaje, semilla | Tablero, puntaje, generador, semilla y si la ficha objetivo ya estaba antes del último turno (para anunciar la victoria una sola vez, RN-HM-51). Con HM-07, también los modificadores (RN-MOD-04): las piedras, las fichas dormidas con sus deslizamientos, la flor y la ficha más grande que tuvo la partida (umbrales de RN-HM-100). El valor objetivo va en las reglas, que lo leen de la configuración |
 | **`TPiece`** (de `IPieceSource`) | `LinesPiece<C>` (forma + color de su familia); el catálogo es `LinesConfig<C>`, con la forma base de cada familia, y las orientaciones las da la topología (D-132) | Sin fuente: las piezas del nivel están en la bandeja desde el inicio (RN-HF-20, 21; D-97) | `ColorStack` | `Tile` (la ficha nueva: 90 % de 2, 10 % de 4; la celda la eligen las reglas con el mismo generador, RN-HM-21) |
-| **Aplicar** | Ocupar las celdas | Colocar, mover, retirar o rotar | Poner la pila | Deslizar y fusionar en un solo paso, con `SlideMergeResolver` (RN-HM-40 a 42) |
+| **Aplicar** | Ocupar las celdas | Colocar, mover, retirar o rotar | Poner la pila | Deslizar y fusionar en un solo paso, con `SlideMergeResolver` (RN-HM-40 a 42); las piedras y las fichas dormidas no se mueven y parten las líneas en tramos (RN-HM-101, 102) |
 | **Resolver** | Vaciar las líneas completas de todos los ejes (un paso, RN-HL-43) | — (RN-HF-40) | Cascada con cola y desempate horario (RN-HS-42, 43) | — (fusionar en otro paso obligaría a guardar en el estado la dirección del deslizamiento, que la partida guardada no necesita; D-179, abierta) |
-| **Después de resolver** | Bandeja nueva si quedó vacía (RN-HL-21) | — | Pila nueva en la bandeja (RN-HS-20) | Ficha nueva (RN-HM-20, 21) |
+| **Después de resolver** | Bandeja nueva si quedó vacía (RN-HL-21) | — | Pila nueva en la bandeja (RN-HS-20) | Ficha nueva (RN-HM-20, 21) y, desde sus umbrales, si nace dormida, una piedra y la flor (RN-HM-100 a 103) |
 | **Evaluar** | Derrota si no hay movimientos válidos (*default*) | Victoria si la figura está cubierta; nunca derrota | Victoria si se cumplen las metas; si no, derrota sin movimientos válidos (*default*) | Victoria con ficha ≥ objetivo (puede seguir); derrota sin movimientos válidos (*default*) |
 
 Tres de las cuatro variantes usan la misma condición de derrota, "no quedan movimientos válidos": Lines (ninguna pieza cabe), Sort (no hay celda vacía) y Merge (ningún deslizamiento cambia el tablero). Por eso esa condición va como comportamiento por defecto en la clase base (Template Method, §9).
@@ -565,6 +566,42 @@ final session = GameSession(engine, undo: undo);
 | `ITimed` | — | ✓ | — | — |
 | `IRandomSeeded` | ✓ | — | ✓ | ✓ |
 | `ILevelBased` | — | ✓ | ✓ | — |
+| `IPowerCapable` | ✓ | ✓ (sin rescate) | ✓ | ✓ |
+
+### 7.1 Poderes: `IPowerCapable` (D-266)
+
+Un poder es un **movimiento**: un `TMove` más de la variante (`SortHammerMove`, `LinesBombMove`, `FitMeltMove`…) que entra por `submit` y `playTurn`, como cualquier otro (RN-POD-03). La variante lo valida en `rejectionOf` y lo aplica en sus pasos del turno; ninguna sobrescribe `playTurn` (D-36). Por eso la resolución, los eventos, guardar, continuar y deshacer funcionan sin código nuevo.
+
+El motor solo tiene una capacidad genérica y un dato. **No contiene nombres de poderes**: los `id` (`sort-hammer`…) viven en `hexa_variants` y en el catálogo de la tienda (RN-TND-02).
+
+```dart
+// hexa_engine: no power or variant names here
+enum PowerTarget { none, cell, twoCells, trayPiece } // what the player taps (RN-POD-41)
+
+final class PowerSpec { // data, no behaviour
+  const PowerSpec(this.id, {this.target = PowerTarget.none, this.isRescue = false, this.changesBoard = true});
+  final String id;           // the catalog id, e.g. given by the variant
+  final PowerTarget target;
+  final bool isRescue;       // usable in RescuePhase (RN-POD-20, 23)
+  final bool changesBoard;   // false: played but kept out of the undo history (RN-POD-03)
+}
+
+/// Implemented by the rules of a variant with powers. The factory passes them
+/// to GameEngine (`powers:`) and GameSession exposes them, like `undo` (D-33).
+abstract interface class IPowerCapable<TState, TMove> {
+  List<PowerSpec> availablePowers(TState state); // the variant's 3 (RN-POD-01, 40)
+  int powersUsed(TState state);                  // kept in the state (RN-POD-16)
+  List<PowerSpec> rescuePowers(TState state);    // rescue powers that apply now (RN-POD-20)
+  PowerSpec? powerOf(TMove move);                // null for a normal move (RN-POD-21)
+}
+```
+
+- **Usos.** El estado de la variante guarda los usos de la partida (RN-POD-16). Deshacer no los devuelve: la variante los conserva con su `carryOver`, como los movimientos de Fit (D-109, RN-POD-12). La variante rechaza en `rejectionOf` un poder cuando `powersUsed` llegó al límite de su configuración (RN-POD-10) o cuando no tendría efecto (RN-POD-04).
+- **Rescate.** `rescuePowers(state)` devuelve los poderes de rescate que todavía se pueden usar en ese estado (quedan usos y el movimiento sería válido). Si el jugador **puede pagarlos** (inventario o miel, RN-POD-11) no lo sabe el motor: lo decide la capa 2 (ARQ-03 §3). Hexa Fit devuelve siempre una lista vacía (RN-POD-23).
+- **`powerOf(move)`** le dice al motor si un movimiento es un poder y cuál. Lo usa solo la fase en rescate, para aceptar únicamente poderes de rescate (§8).
+- **Poderes que no cambian el tablero** (el Ojo de abeja y el Reloj de arena de Fit) traen `changesBoard: false`: pasan por `playTurn` como cualquier poder y su efecto queda en el estado (las piezas marcadas, la pausa del tiempo, que el reloj de la capa 4 lee), pero `GameSession` no los guarda en el historial de deshacer (RN-POD-03). En rescate no se deshace (RN-POD-24).
+- **Cobro.** El motor no cobra nada: la economía no entra a la capa 1. `UsePowerUseCase` cobra y juega el movimiento en una sola unidad de trabajo (RN-POD-13, ARQ-03 §3).
+- **Pantalla.** La barra de poderes se arma con `availablePowers` y `PowerSpec.target`, sin conocer la variante. El `TMove` de cada poder lo arma una función de la variante (`hexa_variants`) que su `VariantModule` conecta en `GameWiring`, como `levelResultOf` (D-195).
 
 ---
 
@@ -633,7 +670,50 @@ final class Defeat extends GameOutcome { const Defeat(); }
 
 **La resolución es síncrona.** El motor pasa por `ResolvingPhase` mientras calcula el turno y la publica en los eventos (`PhaseChanged`). Con eso cumple RN-COM-24: un `submit` que llegue durante un turno se rechaza. La animación posterior la controla la vista.
 
-**Una partida guardada vuelve en pausa (D-111).** `GameEngine(rules, state)` empieza en `PlayingPhase`; `GameEngine.paused(rules, state)` empieza en `PausedPhase` sin publicar nada, y solo `resume` la lleva a en juego (RN-COM-34). No hay un parámetro con la fase inicial: arrancar resolviendo o terminado no tiene sentido (D-34). El estado guardado siempre es de una partida en curso, porque un turno que la termina no se guarda (D-110) y el de una victoria que permite seguir se guarda recién al elegir seguir (D-112), así que el motor no necesita evaluar el estado al arrancar.
+**Una partida guardada vuelve en pausa (D-111).** `GameEngine(rules, state)` empieza en `PlayingPhase`; `GameEngine.paused(rules, state)` empieza en `PausedPhase` sin publicar nada, y solo `resume` la lleva a en juego (RN-COM-34). No hay un parámetro con la fase inicial: arrancar resolviendo o terminado no tiene sentido (D-34). El estado guardado siempre es de una partida en curso, porque un turno que la termina no se guarda (D-110) y el de una victoria que permite seguir se guarda recién al elegir seguir (D-112), así que el motor no necesita evaluar el estado al arrancar. La única excepción es una partida **en rescate**, que sí se guarda (RN-POD-22, §8.1).
+
+### 8.1 Fase en rescate (D-267)
+
+Cuando un turno termina en derrota y quedan poderes de rescate, la partida no termina: pasa a `RescuePhase` (RN-POD-20). El motor pregunta a `IPowerCapable.rescuePowers(state)` después de que las reglas evaluaron el turno, y entrega a la fase `Defeat(canRescue: true)`, igual que `Victory(canContinue)` (§8). Así el motor sigue sin saber qué variante tiene rescate.
+
+| Desde | Disparador | Hacia | Regla |
+|---|---|---|---|
+| `ResolvingPhase` | `Defeat(canRescue: true)` (`rescuePowers` no está vacío) | `RescuePhase` | RN-POD-20 |
+| `ResolvingPhase` | `Defeat(canRescue: false)` | `GameOverPhase` | RN-COM-31 |
+| `RescuePhase` | `submit` de un poder de rescate (`powerOf(move)?.isRescue`) | `ResolvingPhase` | RN-POD-21 |
+| `RescuePhase` | `submit` de otro movimiento o de un poder que no es de rescate | Sin cambio: `MoveRejected(NotAcceptingMoves)` | RN-POD-21 |
+| `ResolvingPhase` (tras el poder) | Se evalúa otra vez: `Ongoing`, `Defeat(canRescue: true)` o `Defeat(canRescue: false)` | `PlayingPhase`, `RescuePhase` o `GameOverPhase` | RN-POD-21 |
+| `RescuePhase` | `endRescue()` (el jugador elige «Terminar» o sale) | `GameOverPhase`, con el puntaje que tenía | RN-POD-22 |
+| `RescuePhase` | `pause()` (la app pasa a segundo plano) | `PausedPhase(inRescue: true)`; `resume()` vuelve a `RescuePhase` | RN-POD-22, RN-COM-32 |
+
+```dart
+// hexa_engine (additions to §8)
+// GamePhase gains: bool get acceptsOnlyRescuePowers => false; GamePhase onEndRescue() => this;
+final class Defeat extends GameOutcome { const Defeat({this.canRescue = false}); final bool canRescue; }
+
+// In ResolvingPhase.onTurnFinished:
+//   Defeat(canRescue: true) => const RescuePhase(),
+//   Defeat() => const GameOverPhase(),
+
+final class RescuePhase extends GamePhase {
+  const RescuePhase();
+  @override bool get acceptsMoves => true;
+  @override bool get acceptsOnlyRescuePowers => true; // the engine asks IPowerCapable.powerOf
+  @override GamePhase onTurnStarted() => const ResolvingPhase();
+  @override GamePhase onEndRescue() => const GameOverPhase(); // "Terminar" or leaving (RN-POD-22)
+  @override GamePhase onPause() => const PausedPhase(inRescue: true);
+}
+
+final class PausedPhase extends GamePhase {
+  const PausedPhase({this.inRescue = false});
+  final bool inRescue;
+  @override GamePhase onResume() => inRescue ? const RescuePhase() : const PlayingPhase();
+}
+```
+
+- **Sin deshacer ni cronómetro.** `RescuePhase` no permite deshacer (`allowsUndo` es `false`: solo acepta poderes de rescate, RN-POD-21) y no cuenta tiempo activo. Fit no llega a esta fase (RN-POD-23).
+- **Pagar no es cosa del motor.** `rescuePowers` mira el tablero y los usos. Si el jugador no puede pagar ninguno (sin inventario ni miel), `ApplyMoveUseCase` llama a `endRescue()` en el mismo turno y la pantalla ve el fin de partida directamente (E-POD-3, ARQ-03 §3).
+- **Se guarda.** Una partida en rescate se guarda como una en curso; `GameSession.snapshot()` agrega `inRescue`, y `VariantFamily.continueSession` usa `GameEngine.paused(rules, state, inRescue: saved.inRescue)`: al continuar, `resume` vuelve al rescate (RN-POD-22).
 
 ---
 
@@ -848,6 +928,7 @@ sortBestAttempt<LevelAttempt>(moves: (a) => a.moves, score: (a) => a.score ?? 0)
 | Un cambio de regla (p. ej., límite de movimientos) | Un decorador que extiende `GameRules` (D-96, §9.6), conectado en `createRules()` de la fábrica | Sin cambios |
 | Una 5ª variante | Una carpeta en `hexa_variants` (`VariantFamily` + reglas + eventos) y su `VariantModule` registrado en `app/lib/config/` | Sin cambios |
 | Otra figura de celda | Una `GridTopology` nueva en `hexa_topologies`, su layout y su registro | Sin cambios |
+| Un poder o un modificador nuevo | Un `TMove` o un campo del estado en la carpeta de la variante, su `PowerSpec` en `availablePowers` y su precio en el catálogo (`EXTENSIBILITY.md` §5, §6) | Sin cambios |
 
 ## 11. Riesgos y cómo se verifican
 
@@ -862,7 +943,7 @@ sortBestAttempt<LevelAttempt>(moves: (a) => a.moves, score: (a) => a.score ?? 0)
 
 ## 12. Decisiones de este documento
 
-D-29 a D-36, D-90 a D-107, D-109, D-111, D-113, D-116, D-124, D-131 a D-133 y D-138, en `docs/DECISIONES.md` (D-67).
+D-29 a D-36, D-90 a D-107, D-109, D-111, D-113, D-116, D-124, D-131 a D-133, D-138, D-266 (poderes como movimientos e `IPowerCapable`, §7.1) y D-267 (fase en rescate, §8.1), en `docs/DECISIONES.md` (D-67).
 
 ## Anexo A — Opciones consideradas (D-68)
 

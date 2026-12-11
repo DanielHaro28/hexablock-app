@@ -16,6 +16,7 @@ import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_stat_chip.dart';
 import '../components/time_text.dart';
 import '../game/game_page.dart';
+import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'fit_animation_painter.dart';
 import 'fit_board_target.dart';
@@ -41,10 +42,18 @@ import 'fit_tray.dart';
 /// asks for a preview, and letting the piece go plays the move.
 final class FitGameScreen<C extends Coord> extends StatefulWidget {
   /// The screen of a game drawn with [layout].
-  const FitGameScreen({required this.layout, required this.sounds, super.key});
+  const FitGameScreen({
+    required this.layout,
+    required this.sounds,
+    required this.howToPlay,
+    super.key,
+  });
 
   /// What each event of the game sounds like (D-166).
   final EventSounds sounds;
+
+  /// What "How to play" explains (NAV-05).
+  final HowToPlay howToPlay;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
@@ -106,6 +115,7 @@ final class _FitGameScreenState<C extends Coord>
             accent: themeColors.gameFit,
             layout: widget.layout,
             sounds: widget.sounds,
+            howToPlay: widget.howToPlay,
             showsScore: false,
             endings: fitEndings<C>(),
             // «Deshacer» and «Rehacer» are in the bottom bar with «Rotar».

@@ -2723,6 +2723,904 @@ class LevelSyncCursorsCompanion extends UpdateCompanion<LevelSyncCursorRow> {
   }
 }
 
+class $SpendEntriesTable extends SpendEntries
+    with TableInfo<$SpendEntriesTable, SpendEntryRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SpendEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES profiles (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _jarsMeta = const VerificationMeta('jars');
+  @override
+  late final GeneratedColumn<int> jars = GeneratedColumn<int>(
+    'jars',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unitsMeta = const VerificationMeta('units');
+  @override
+  late final GeneratedColumn<int> units = GeneratedColumn<int>(
+    'units',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pendingMeta = const VerificationMeta(
+    'pending',
+  );
+  @override
+  late final GeneratedColumn<bool> pending = GeneratedColumn<bool>(
+    'pending',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pending" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    id,
+    kind,
+    itemId,
+    jars,
+    units,
+    createdAt,
+    pending,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'spend_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SpendEntryRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('jars')) {
+      context.handle(
+        _jarsMeta,
+        jars.isAcceptableOrUnknown(data['jars']!, _jarsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_jarsMeta);
+    }
+    if (data.containsKey('units')) {
+      context.handle(
+        _unitsMeta,
+        units.isAcceptableOrUnknown(data['units']!, _unitsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_unitsMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('pending')) {
+      context.handle(
+        _pendingMeta,
+        pending.isAcceptableOrUnknown(data['pending']!, _pendingMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId, id};
+  @override
+  SpendEntryRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SpendEntryRow(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      jars: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}jars'],
+      )!,
+      units: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}units'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      pending: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pending'],
+      )!,
+    );
+  }
+
+  @override
+  $SpendEntriesTable createAlias(String alias) {
+    return $SpendEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class SpendEntryRow extends DataClass implements Insertable<SpendEntryRow> {
+  /// Owner profile identifier.
+  final String profileId;
+
+  /// Entry identifier, a UUID made on the phone, so sending it again
+  /// changes nothing (RN-ECO-32).
+  final String id;
+
+  /// `purchase` or `power`.
+  final String kind;
+
+  /// The item bought or the power used.
+  final String itemId;
+
+  /// Jars paid, 0 if the inventory paid.
+  final int jars;
+
+  /// Inventory units it adds (a purchase) or takes (a power).
+  final int units;
+
+  /// Timestamp in UTC milliseconds when the entry was written.
+  final int createdAt;
+
+  /// Whether the server has not received this entry yet (RN-ECO-30).
+  final bool pending;
+  const SpendEntryRow({
+    required this.profileId,
+    required this.id,
+    required this.kind,
+    required this.itemId,
+    required this.jars,
+    required this.units,
+    required this.createdAt,
+    required this.pending,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['item_id'] = Variable<String>(itemId);
+    map['jars'] = Variable<int>(jars);
+    map['units'] = Variable<int>(units);
+    map['created_at'] = Variable<int>(createdAt);
+    map['pending'] = Variable<bool>(pending);
+    return map;
+  }
+
+  SpendEntriesCompanion toCompanion(bool nullToAbsent) {
+    return SpendEntriesCompanion(
+      profileId: Value(profileId),
+      id: Value(id),
+      kind: Value(kind),
+      itemId: Value(itemId),
+      jars: Value(jars),
+      units: Value(units),
+      createdAt: Value(createdAt),
+      pending: Value(pending),
+    );
+  }
+
+  factory SpendEntryRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SpendEntryRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      itemId: serializer.fromJson<String>(json['itemId']),
+      jars: serializer.fromJson<int>(json['jars']),
+      units: serializer.fromJson<int>(json['units']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      pending: serializer.fromJson<bool>(json['pending']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'itemId': serializer.toJson<String>(itemId),
+      'jars': serializer.toJson<int>(jars),
+      'units': serializer.toJson<int>(units),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'pending': serializer.toJson<bool>(pending),
+    };
+  }
+
+  SpendEntryRow copyWith({
+    String? profileId,
+    String? id,
+    String? kind,
+    String? itemId,
+    int? jars,
+    int? units,
+    int? createdAt,
+    bool? pending,
+  }) => SpendEntryRow(
+    profileId: profileId ?? this.profileId,
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    itemId: itemId ?? this.itemId,
+    jars: jars ?? this.jars,
+    units: units ?? this.units,
+    createdAt: createdAt ?? this.createdAt,
+    pending: pending ?? this.pending,
+  );
+  SpendEntryRow copyWithCompanion(SpendEntriesCompanion data) {
+    return SpendEntryRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      jars: data.jars.present ? data.jars.value : this.jars,
+      units: data.units.present ? data.units.value : this.units,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      pending: data.pending.present ? data.pending.value : this.pending,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpendEntryRow(')
+          ..write('profileId: $profileId, ')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('jars: $jars, ')
+          ..write('units: $units, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('pending: $pending')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(profileId, id, kind, itemId, jars, units, createdAt, pending);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SpendEntryRow &&
+          other.profileId == this.profileId &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.itemId == this.itemId &&
+          other.jars == this.jars &&
+          other.units == this.units &&
+          other.createdAt == this.createdAt &&
+          other.pending == this.pending);
+}
+
+class SpendEntriesCompanion extends UpdateCompanion<SpendEntryRow> {
+  final Value<String> profileId;
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String> itemId;
+  final Value<int> jars;
+  final Value<int> units;
+  final Value<int> createdAt;
+  final Value<bool> pending;
+  final Value<int> rowid;
+  const SpendEntriesCompanion({
+    this.profileId = const Value.absent(),
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.itemId = const Value.absent(),
+    this.jars = const Value.absent(),
+    this.units = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.pending = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SpendEntriesCompanion.insert({
+    required String profileId,
+    required String id,
+    required String kind,
+    required String itemId,
+    required int jars,
+    required int units,
+    required int createdAt,
+    this.pending = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       id = Value(id),
+       kind = Value(kind),
+       itemId = Value(itemId),
+       jars = Value(jars),
+       units = Value(units),
+       createdAt = Value(createdAt);
+  static Insertable<SpendEntryRow> custom({
+    Expression<String>? profileId,
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? itemId,
+    Expression<int>? jars,
+    Expression<int>? units,
+    Expression<int>? createdAt,
+    Expression<bool>? pending,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (itemId != null) 'item_id': itemId,
+      if (jars != null) 'jars': jars,
+      if (units != null) 'units': units,
+      if (createdAt != null) 'created_at': createdAt,
+      if (pending != null) 'pending': pending,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SpendEntriesCompanion copyWith({
+    Value<String>? profileId,
+    Value<String>? id,
+    Value<String>? kind,
+    Value<String>? itemId,
+    Value<int>? jars,
+    Value<int>? units,
+    Value<int>? createdAt,
+    Value<bool>? pending,
+    Value<int>? rowid,
+  }) {
+    return SpendEntriesCompanion(
+      profileId: profileId ?? this.profileId,
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      itemId: itemId ?? this.itemId,
+      jars: jars ?? this.jars,
+      units: units ?? this.units,
+      createdAt: createdAt ?? this.createdAt,
+      pending: pending ?? this.pending,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (jars.present) {
+      map['jars'] = Variable<int>(jars.value);
+    }
+    if (units.present) {
+      map['units'] = Variable<int>(units.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (pending.present) {
+      map['pending'] = Variable<bool>(pending.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpendEntriesCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('itemId: $itemId, ')
+          ..write('jars: $jars, ')
+          ..write('units: $units, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('pending: $pending, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WalletSnapshotsTable extends WalletSnapshots
+    with TableInfo<$WalletSnapshotsTable, WalletSnapshotRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WalletSnapshotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  @override
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES profiles (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _earnedMeta = const VerificationMeta('earned');
+  @override
+  late final GeneratedColumn<int> earned = GeneratedColumn<int>(
+    'earned',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _spentMeta = const VerificationMeta('spent');
+  @override
+  late final GeneratedColumn<int> spent = GeneratedColumn<int>(
+    'spent',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _inventoryJsonMeta = const VerificationMeta(
+    'inventoryJson',
+  );
+  @override
+  late final GeneratedColumn<String> inventoryJson = GeneratedColumn<String>(
+    'inventory_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    profileId,
+    earned,
+    spent,
+    inventoryJson,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'wallet_snapshot';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WalletSnapshotRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('earned')) {
+      context.handle(
+        _earnedMeta,
+        earned.isAcceptableOrUnknown(data['earned']!, _earnedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_earnedMeta);
+    }
+    if (data.containsKey('spent')) {
+      context.handle(
+        _spentMeta,
+        spent.isAcceptableOrUnknown(data['spent']!, _spentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_spentMeta);
+    }
+    if (data.containsKey('inventory_json')) {
+      context.handle(
+        _inventoryJsonMeta,
+        inventoryJson.isAcceptableOrUnknown(
+          data['inventory_json']!,
+          _inventoryJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_inventoryJsonMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {profileId};
+  @override
+  WalletSnapshotRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WalletSnapshotRow(
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      earned: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}earned'],
+      )!,
+      spent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}spent'],
+      )!,
+      inventoryJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}inventory_json'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $WalletSnapshotsTable createAlias(String alias) {
+    return $WalletSnapshotsTable(attachedDatabase, alias);
+  }
+}
+
+class WalletSnapshotRow extends DataClass
+    implements Insertable<WalletSnapshotRow> {
+  /// Owner profile identifier.
+  final String profileId;
+
+  /// Honey earned, as the server computed it.
+  final int earned;
+
+  /// Jars spent, as the server counted them.
+  final int spent;
+
+  /// The inventory, as JSON `{itemId: units}`.
+  final String inventoryJson;
+
+  /// Timestamp in UTC milliseconds when the server sent it.
+  final int updatedAt;
+  const WalletSnapshotRow({
+    required this.profileId,
+    required this.earned,
+    required this.spent,
+    required this.inventoryJson,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['profile_id'] = Variable<String>(profileId);
+    map['earned'] = Variable<int>(earned);
+    map['spent'] = Variable<int>(spent);
+    map['inventory_json'] = Variable<String>(inventoryJson);
+    map['updated_at'] = Variable<int>(updatedAt);
+    return map;
+  }
+
+  WalletSnapshotsCompanion toCompanion(bool nullToAbsent) {
+    return WalletSnapshotsCompanion(
+      profileId: Value(profileId),
+      earned: Value(earned),
+      spent: Value(spent),
+      inventoryJson: Value(inventoryJson),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory WalletSnapshotRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WalletSnapshotRow(
+      profileId: serializer.fromJson<String>(json['profileId']),
+      earned: serializer.fromJson<int>(json['earned']),
+      spent: serializer.fromJson<int>(json['spent']),
+      inventoryJson: serializer.fromJson<String>(json['inventoryJson']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'profileId': serializer.toJson<String>(profileId),
+      'earned': serializer.toJson<int>(earned),
+      'spent': serializer.toJson<int>(spent),
+      'inventoryJson': serializer.toJson<String>(inventoryJson),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+    };
+  }
+
+  WalletSnapshotRow copyWith({
+    String? profileId,
+    int? earned,
+    int? spent,
+    String? inventoryJson,
+    int? updatedAt,
+  }) => WalletSnapshotRow(
+    profileId: profileId ?? this.profileId,
+    earned: earned ?? this.earned,
+    spent: spent ?? this.spent,
+    inventoryJson: inventoryJson ?? this.inventoryJson,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  WalletSnapshotRow copyWithCompanion(WalletSnapshotsCompanion data) {
+    return WalletSnapshotRow(
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      earned: data.earned.present ? data.earned.value : this.earned,
+      spent: data.spent.present ? data.spent.value : this.spent,
+      inventoryJson: data.inventoryJson.present
+          ? data.inventoryJson.value
+          : this.inventoryJson,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletSnapshotRow(')
+          ..write('profileId: $profileId, ')
+          ..write('earned: $earned, ')
+          ..write('spent: $spent, ')
+          ..write('inventoryJson: $inventoryJson, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(profileId, earned, spent, inventoryJson, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WalletSnapshotRow &&
+          other.profileId == this.profileId &&
+          other.earned == this.earned &&
+          other.spent == this.spent &&
+          other.inventoryJson == this.inventoryJson &&
+          other.updatedAt == this.updatedAt);
+}
+
+class WalletSnapshotsCompanion extends UpdateCompanion<WalletSnapshotRow> {
+  final Value<String> profileId;
+  final Value<int> earned;
+  final Value<int> spent;
+  final Value<String> inventoryJson;
+  final Value<int> updatedAt;
+  final Value<int> rowid;
+  const WalletSnapshotsCompanion({
+    this.profileId = const Value.absent(),
+    this.earned = const Value.absent(),
+    this.spent = const Value.absent(),
+    this.inventoryJson = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WalletSnapshotsCompanion.insert({
+    required String profileId,
+    required int earned,
+    required int spent,
+    required String inventoryJson,
+    required int updatedAt,
+    this.rowid = const Value.absent(),
+  }) : profileId = Value(profileId),
+       earned = Value(earned),
+       spent = Value(spent),
+       inventoryJson = Value(inventoryJson),
+       updatedAt = Value(updatedAt);
+  static Insertable<WalletSnapshotRow> custom({
+    Expression<String>? profileId,
+    Expression<int>? earned,
+    Expression<int>? spent,
+    Expression<String>? inventoryJson,
+    Expression<int>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (profileId != null) 'profile_id': profileId,
+      if (earned != null) 'earned': earned,
+      if (spent != null) 'spent': spent,
+      if (inventoryJson != null) 'inventory_json': inventoryJson,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WalletSnapshotsCompanion copyWith({
+    Value<String>? profileId,
+    Value<int>? earned,
+    Value<int>? spent,
+    Value<String>? inventoryJson,
+    Value<int>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return WalletSnapshotsCompanion(
+      profileId: profileId ?? this.profileId,
+      earned: earned ?? this.earned,
+      spent: spent ?? this.spent,
+      inventoryJson: inventoryJson ?? this.inventoryJson,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (earned.present) {
+      map['earned'] = Variable<int>(earned.value);
+    }
+    if (spent.present) {
+      map['spent'] = Variable<int>(spent.value);
+    }
+    if (inventoryJson.present) {
+      map['inventory_json'] = Variable<String>(inventoryJson.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WalletSnapshotsCompanion(')
+          ..write('profileId: $profileId, ')
+          ..write('earned: $earned, ')
+          ..write('spent: $spent, ')
+          ..write('inventoryJson: $inventoryJson, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2736,6 +3634,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LevelSyncCursorsTable levelSyncCursors = $LevelSyncCursorsTable(
     this,
   );
+  late final $SpendEntriesTable spendEntries = $SpendEntriesTable(this);
+  late final $WalletSnapshotsTable walletSnapshots = $WalletSnapshotsTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2747,6 +3649,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     savedGames,
     downloadedLevels,
     levelSyncCursors,
+    spendEntries,
+    walletSnapshots,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -2770,6 +3674,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('saved_games', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'profiles',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('spend_entries', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'profiles',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('wallet_snapshot', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -2845,6 +3763,44 @@ final class $$ProfilesTableReferences
     ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_savedGamesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$SpendEntriesTable, List<SpendEntryRow>>
+  _spendEntriesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.spendEntries,
+    aliasName: 'profiles__id__spend_entries__profile_id',
+  );
+
+  $$SpendEntriesTableProcessedTableManager get spendEntriesRefs {
+    final manager = $$SpendEntriesTableTableManager(
+      $_db,
+      $_db.spendEntries,
+    ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_spendEntriesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$WalletSnapshotsTable, List<WalletSnapshotRow>>
+  _walletSnapshotsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.walletSnapshots,
+    aliasName: 'profiles__id__wallet_snapshot__profile_id',
+  );
+
+  $$WalletSnapshotsTableProcessedTableManager get walletSnapshotsRefs {
+    final manager = $$WalletSnapshotsTableTableManager(
+      $_db,
+      $_db.walletSnapshots,
+    ).filter((f) => f.profileId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _walletSnapshotsRefsTable($_db),
+    );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -2951,6 +3907,56 @@ class $$ProfilesTableFilterComposer
           }) => $$SavedGamesTableFilterComposer(
             $db: $db,
             $table: $db.savedGames,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> spendEntriesRefs(
+    Expression<bool> Function($$SpendEntriesTableFilterComposer f) f,
+  ) {
+    final $$SpendEntriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.spendEntries,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpendEntriesTableFilterComposer(
+            $db: $db,
+            $table: $db.spendEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> walletSnapshotsRefs(
+    Expression<bool> Function($$WalletSnapshotsTableFilterComposer f) f,
+  ) {
+    final $$WalletSnapshotsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.walletSnapshots,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WalletSnapshotsTableFilterComposer(
+            $db: $db,
+            $table: $db.walletSnapshots,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3096,6 +4102,56 @@ class $$ProfilesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> spendEntriesRefs<T extends Object>(
+    Expression<T> Function($$SpendEntriesTableAnnotationComposer a) f,
+  ) {
+    final $$SpendEntriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.spendEntries,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpendEntriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.spendEntries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> walletSnapshotsRefs<T extends Object>(
+    Expression<T> Function($$WalletSnapshotsTableAnnotationComposer a) f,
+  ) {
+    final $$WalletSnapshotsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.walletSnapshots,
+      getReferencedColumn: (t) => t.profileId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$WalletSnapshotsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.walletSnapshots,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ProfilesTableTableManager
@@ -3115,6 +4171,8 @@ class $$ProfilesTableTableManager
             bool levelResultsRefs,
             bool recordsRefs,
             bool savedGamesRefs,
+            bool spendEntriesRefs,
+            bool walletSnapshotsRefs,
           })
         > {
   $$ProfilesTableTableManager(_$AppDatabase db, $ProfilesTable table)
@@ -3173,6 +4231,8 @@ class $$ProfilesTableTableManager
                 levelResultsRefs = false,
                 recordsRefs = false,
                 savedGamesRefs = false,
+                spendEntriesRefs = false,
+                walletSnapshotsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -3180,6 +4240,8 @@ class $$ProfilesTableTableManager
                     if (levelResultsRefs) db.levelResults,
                     if (recordsRefs) db.records,
                     if (savedGamesRefs) db.savedGames,
+                    if (spendEntriesRefs) db.spendEntries,
+                    if (walletSnapshotsRefs) db.walletSnapshots,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -3244,6 +4306,46 @@ class $$ProfilesTableTableManager
                           referencedColumn: 'profile_id',
                           typedResults: items,
                         ),
+                      if (spendEntriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProfileRow,
+                          $ProfilesTable,
+                          SpendEntryRow,
+                          $SpendEntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProfilesTableReferences
+                              ._spendEntriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).spendEntriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'profile_id',
+                          typedResults: items,
+                        ),
+                      if (walletSnapshotsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ProfileRow,
+                          $ProfilesTable,
+                          WalletSnapshotRow,
+                          $WalletSnapshotsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProfilesTableReferences
+                              ._walletSnapshotsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProfilesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).walletSnapshotsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'profile_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3268,6 +4370,8 @@ typedef $$ProfilesTableProcessedTableManager =
         bool levelResultsRefs,
         bool recordsRefs,
         bool savedGamesRefs,
+        bool spendEntriesRefs,
+        bool walletSnapshotsRefs,
       })
     >;
 typedef $$LevelResultsTableCreateCompanionBuilder =
@@ -4832,6 +5936,706 @@ typedef $$LevelSyncCursorsTableProcessedTableManager =
       LevelSyncCursorRow,
       PrefetchHooks Function()
     >;
+typedef $$SpendEntriesTableCreateCompanionBuilder =
+    SpendEntriesCompanion Function({
+      required String profileId,
+      required String id,
+      required String kind,
+      required String itemId,
+      required int jars,
+      required int units,
+      required int createdAt,
+      Value<bool> pending,
+      Value<int> rowid,
+    });
+typedef $$SpendEntriesTableUpdateCompanionBuilder =
+    SpendEntriesCompanion Function({
+      Value<String> profileId,
+      Value<String> id,
+      Value<String> kind,
+      Value<String> itemId,
+      Value<int> jars,
+      Value<int> units,
+      Value<int> createdAt,
+      Value<bool> pending,
+      Value<int> rowid,
+    });
+
+final class $$SpendEntriesTableReferences
+    extends BaseReferences<_$AppDatabase, $SpendEntriesTable, SpendEntryRow> {
+  $$SpendEntriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ProfilesTable _profileIdTable(_$AppDatabase db) =>
+      db.profiles.createAlias('spend_entries__profile_id__profiles__id');
+
+  $$ProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profile_id')!;
+
+    final manager = $$ProfilesTableTableManager(
+      $_db,
+      $_db.profiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SpendEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $SpendEntriesTable> {
+  $$SpendEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get jars => $composableBuilder(
+    column: $table.jars,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get units => $composableBuilder(
+    column: $table.units,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pending => $composableBuilder(
+    column: $table.pending,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProfilesTableFilterComposer get profileId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SpendEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SpendEntriesTable> {
+  $$SpendEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemId => $composableBuilder(
+    column: $table.itemId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get jars => $composableBuilder(
+    column: $table.jars,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get units => $composableBuilder(
+    column: $table.units,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get pending => $composableBuilder(
+    column: $table.pending,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProfilesTableOrderingComposer get profileId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SpendEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SpendEntriesTable> {
+  $$SpendEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get itemId =>
+      $composableBuilder(column: $table.itemId, builder: (column) => column);
+
+  GeneratedColumn<int> get jars =>
+      $composableBuilder(column: $table.jars, builder: (column) => column);
+
+  GeneratedColumn<int> get units =>
+      $composableBuilder(column: $table.units, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get pending =>
+      $composableBuilder(column: $table.pending, builder: (column) => column);
+
+  $$ProfilesTableAnnotationComposer get profileId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SpendEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SpendEntriesTable,
+          SpendEntryRow,
+          $$SpendEntriesTableFilterComposer,
+          $$SpendEntriesTableOrderingComposer,
+          $$SpendEntriesTableAnnotationComposer,
+          $$SpendEntriesTableCreateCompanionBuilder,
+          $$SpendEntriesTableUpdateCompanionBuilder,
+          (SpendEntryRow, $$SpendEntriesTableReferences),
+          SpendEntryRow,
+          PrefetchHooks Function({bool profileId})
+        > {
+  $$SpendEntriesTableTableManager(_$AppDatabase db, $SpendEntriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SpendEntriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SpendEntriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SpendEntriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> itemId = const Value.absent(),
+                Value<int> jars = const Value.absent(),
+                Value<int> units = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<bool> pending = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SpendEntriesCompanion(
+                profileId: profileId,
+                id: id,
+                kind: kind,
+                itemId: itemId,
+                jars: jars,
+                units: units,
+                createdAt: createdAt,
+                pending: pending,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required String id,
+                required String kind,
+                required String itemId,
+                required int jars,
+                required int units,
+                required int createdAt,
+                Value<bool> pending = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SpendEntriesCompanion.insert(
+                profileId: profileId,
+                id: id,
+                kind: kind,
+                itemId: itemId,
+                jars: jars,
+                units: units,
+                createdAt: createdAt,
+                pending: pending,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SpendEntriesTable, SpendEntryRow>(table),
+                  $$SpendEntriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({profileId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (profileId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.profileId,
+                        referencedTable: $$SpendEntriesTableReferences
+                            ._profileIdTable(db),
+                        referencedColumn: $$SpendEntriesTableReferences
+                            ._profileIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SpendEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SpendEntriesTable,
+      SpendEntryRow,
+      $$SpendEntriesTableFilterComposer,
+      $$SpendEntriesTableOrderingComposer,
+      $$SpendEntriesTableAnnotationComposer,
+      $$SpendEntriesTableCreateCompanionBuilder,
+      $$SpendEntriesTableUpdateCompanionBuilder,
+      (SpendEntryRow, $$SpendEntriesTableReferences),
+      SpendEntryRow,
+      PrefetchHooks Function({bool profileId})
+    >;
+typedef $$WalletSnapshotsTableCreateCompanionBuilder =
+    WalletSnapshotsCompanion Function({
+      required String profileId,
+      required int earned,
+      required int spent,
+      required String inventoryJson,
+      required int updatedAt,
+      Value<int> rowid,
+    });
+typedef $$WalletSnapshotsTableUpdateCompanionBuilder =
+    WalletSnapshotsCompanion Function({
+      Value<String> profileId,
+      Value<int> earned,
+      Value<int> spent,
+      Value<String> inventoryJson,
+      Value<int> updatedAt,
+      Value<int> rowid,
+    });
+
+final class $$WalletSnapshotsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $WalletSnapshotsTable,
+          WalletSnapshotRow
+        > {
+  $$WalletSnapshotsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ProfilesTable _profileIdTable(_$AppDatabase db) =>
+      db.profiles.createAlias('wallet_snapshot__profile_id__profiles__id');
+
+  $$ProfilesTableProcessedTableManager get profileId {
+    final $_column = $_itemColumn<String>('profile_id')!;
+
+    final manager = $$ProfilesTableTableManager(
+      $_db,
+      $_db.profiles,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_profileIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$WalletSnapshotsTableFilterComposer
+    extends Composer<_$AppDatabase, $WalletSnapshotsTable> {
+  $$WalletSnapshotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get earned => $composableBuilder(
+    column: $table.earned,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get spent => $composableBuilder(
+    column: $table.spent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get inventoryJson => $composableBuilder(
+    column: $table.inventoryJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ProfilesTableFilterComposer get profileId {
+    final $$ProfilesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableFilterComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WalletSnapshotsTableOrderingComposer
+    extends Composer<_$AppDatabase, $WalletSnapshotsTable> {
+  $$WalletSnapshotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get earned => $composableBuilder(
+    column: $table.earned,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get spent => $composableBuilder(
+    column: $table.spent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get inventoryJson => $composableBuilder(
+    column: $table.inventoryJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ProfilesTableOrderingComposer get profileId {
+    final $$ProfilesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableOrderingComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WalletSnapshotsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $WalletSnapshotsTable> {
+  $$WalletSnapshotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get earned =>
+      $composableBuilder(column: $table.earned, builder: (column) => column);
+
+  GeneratedColumn<int> get spent =>
+      $composableBuilder(column: $table.spent, builder: (column) => column);
+
+  GeneratedColumn<String> get inventoryJson => $composableBuilder(
+    column: $table.inventoryJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$ProfilesTableAnnotationComposer get profileId {
+    final $$ProfilesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.profileId,
+      referencedTable: $db.profiles,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProfilesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.profiles,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$WalletSnapshotsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $WalletSnapshotsTable,
+          WalletSnapshotRow,
+          $$WalletSnapshotsTableFilterComposer,
+          $$WalletSnapshotsTableOrderingComposer,
+          $$WalletSnapshotsTableAnnotationComposer,
+          $$WalletSnapshotsTableCreateCompanionBuilder,
+          $$WalletSnapshotsTableUpdateCompanionBuilder,
+          (WalletSnapshotRow, $$WalletSnapshotsTableReferences),
+          WalletSnapshotRow,
+          PrefetchHooks Function({bool profileId})
+        > {
+  $$WalletSnapshotsTableTableManager(
+    _$AppDatabase db,
+    $WalletSnapshotsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$WalletSnapshotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$WalletSnapshotsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$WalletSnapshotsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> profileId = const Value.absent(),
+                Value<int> earned = const Value.absent(),
+                Value<int> spent = const Value.absent(),
+                Value<String> inventoryJson = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => WalletSnapshotsCompanion(
+                profileId: profileId,
+                earned: earned,
+                spent: spent,
+                inventoryJson: inventoryJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String profileId,
+                required int earned,
+                required int spent,
+                required String inventoryJson,
+                required int updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => WalletSnapshotsCompanion.insert(
+                profileId: profileId,
+                earned: earned,
+                spent: spent,
+                inventoryJson: inventoryJson,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$WalletSnapshotsTable, WalletSnapshotRow>(table),
+                  $$WalletSnapshotsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({profileId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (profileId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.profileId,
+                        referencedTable: $$WalletSnapshotsTableReferences
+                            ._profileIdTable(db),
+                        referencedColumn: $$WalletSnapshotsTableReferences
+                            ._profileIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$WalletSnapshotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $WalletSnapshotsTable,
+      WalletSnapshotRow,
+      $$WalletSnapshotsTableFilterComposer,
+      $$WalletSnapshotsTableOrderingComposer,
+      $$WalletSnapshotsTableAnnotationComposer,
+      $$WalletSnapshotsTableCreateCompanionBuilder,
+      $$WalletSnapshotsTableUpdateCompanionBuilder,
+      (WalletSnapshotRow, $$WalletSnapshotsTableReferences),
+      WalletSnapshotRow,
+      PrefetchHooks Function({bool profileId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4848,4 +6652,8 @@ class $AppDatabaseManager {
       $$DownloadedLevelsTableTableManager(_db, _db.downloadedLevels);
   $$LevelSyncCursorsTableTableManager get levelSyncCursors =>
       $$LevelSyncCursorsTableTableManager(_db, _db.levelSyncCursors);
+  $$SpendEntriesTableTableManager get spendEntries =>
+      $$SpendEntriesTableTableManager(_db, _db.spendEntries);
+  $$WalletSnapshotsTableTableManager get walletSnapshots =>
+      $$WalletSnapshotsTableTableManager(_db, _db.walletSnapshots);
 }

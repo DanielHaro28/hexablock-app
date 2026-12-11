@@ -189,3 +189,54 @@ Las dos vecinas tienen R×2 y la colocada R×1, así que gana una vecina. En ord
 - Colores: 1909268553 mod 3 = 0 → `red`; entre `[green, blue]`, 1833517003 mod 2 = 1 → `blue`; entre `[red, green]`, 482289907 mod 2 = 1 → `green`.
 - Pila, de abajo hacia arriba: **red, red, blue, green**. Se gastaron 6 números (2 + 1 + 3).
 - _Si se sorteara de nuevo al repetir el color (la opción descartada en D-60), el tercer bloque saldría `green` dos veces, gastaría 5 números de color en vez de 3 y todas las pilas siguientes cambiarían._
+
+## 14. Poderes
+
+Reglas comunes de los poderes (límite, pago, rescate, ranking): `02-RN-PODERES.md`.
+
+| ID | Regla | Fuente | Estado |
+|---|---|---|---|
+| RN-HS-90 | Hexa Sort tiene tres poderes: **Martillo**, **Intercambio** y **Otra pila**. Ninguno cuenta como pila colocada (RN-HS-71, RN-POD-15) | Equipo | ✅ D-266 (10-12) |
+| RN-HS-91 | **Martillo** (`sort-hammer`, de rescate): elige una celda con pila (sin avispa, RN-HS-102) y la pila se **elimina completa**; la celda queda vacía. No hay resolución: quitar una pila no cambia la cima de ninguna otra, así que no crea coincidencias. **Nunca empeora** (RN-POD-02): deja una celda vacía más, y la derrota es no tener celdas vacías (RN-HS-53) | Equipo | ✅ D-266 (10-12) |
+| RN-HS-92 | **Intercambio** (`sort-swap`): elige dos celdas con pila (sin avispa) cuyas pilas sean distintas, y las pilas cambian de lugar. Después se resuelve con RN-HS-42, con la cola empezando por **la primera celda elegida y luego la segunda**. **Nunca empeora:** la resolución solo mueve o elimina fichas, así que ninguna celda vacía se llena | Equipo | ✅ D-266 (10-12) |
+| RN-HS-93 | **Otra pila** (`sort-reroll`): la pila de la bandeja se cambia por la **siguiente del generador** (RN-HS-21); la descartada no vuelve. **Nunca empeora:** no toca el tablero | Equipo | ✅ D-266 (10-12) |
+
+**E-HS-10 — Martillo de rescate.** Nivel con 3 metas, 18 celdas ocupadas y la pila de la bandeja sin coincidencias (como en E-HS-7): colocarla llena el tablero → con un Martillo disponible, la partida pasa a **en rescate** (RN-POD-20). Martillo sobre cualquier pila → queda **1 celda vacía** → la partida vuelve a **en juego**.
+
+**E-HS-11 — Intercambio con cascada.**
+
+| Celda | Antes | Después de intercambiar `(0,0)` y `(1,0)` y resolver |
+|---|---|---|
+| `(0,0)` (primera elegida) | `GB` | `RRRR` |
+| `(1,0)` (segunda elegida) | `RRR` | `G` |
+| `(0,1)` | `R` | _(vacía)_ |
+| `(2,−1)` | `BB` | `BBB` |
+
+Pasos (verificados con el simulador): después del intercambio `(0,0)` = `RRR` y `(1,0)` = `GB`. Se evalúa `(0,0)`: su vecina `(0,1)` tiene cima R → 1×R de `(0,1)` a `(0,0)` (R×3 > R×1). Se evalúa `(1,0)`: su vecina `(2,−1)` tiene cima B (B×2 > B×1) → 1×B de `(1,0)` a `(2,−1)`.
+
+## 15. Modificadores
+
+Reglas comunes de los modificadores: `02-RN-MODIFICADORES.md`. Todos los de Hexa Sort los declara el nivel (RN-HS-13, en `02-RN-NIVELES.md`).
+
+| ID | Regla | Fuente | Estado |
+|---|---|---|---|
+| RN-HS-100 | **Huecos:** el nivel define un tablero propio (`board`, RN-COM-75) sin esas celdas. No hay regla nueva: un hueco no existe, así que tampoco es vecina de nadie | Equipo | ✅ D-270 (10-12) |
+| RN-HS-101 | **Pilas iniciales:** las del nivel (RN-HS-11). Ya existen | RN-HS-11 | ✅ |
+| RN-HS-102 | **Avispa:** el nivel pone una avispa sobre una pila inicial, con un número **n** de 1 a 3. Mientras está, esa pila **no da ni recibe fichas**: no forma parte de ningún grupo de RN-HS-42, y los poderes no la pueden elegir. Cada **meta cumplida en una celda vecina** de la avispa baja **n** en 1. Al llegar a 0 la avispa **se va volando**, y la celda se agrega a la cola de evaluación del mismo turno (puede transferir en ese turno) | Equipo | ✅ D-270 (10-12) |
+| RN-HS-103 | **Celda de miel:** celda marcada por el nivel. Una meta cuyo destino es esa celda vale **200** puntos en vez de 100 (RN-HS-60). La marca se queda. Da **puntos, no miel** (RN-ECO-10) | Equipo | ✅ D-270 (10-12) |
+| RN-HS-104 | **Panal tapado:** celda cerrada por el nivel, con un número **n** de 1 a 3. No se puede colocar en ella (como una celda ocupada, RN-HS-31) y **no cuenta como celda vacía** para la derrota (RN-HS-53). Cada **meta cumplida en una celda vecina** baja **n** en 1; al llegar a 0 se abre y queda como una celda vacía normal | Equipo | ✅ D-270 (10-12) |
+| RN-HS-105 | Notificaciones de los modificadores, después de la meta que los cambia: **avispa: quedan n** o **avispa se fue**, y **panal: quedan n** o **panal abierto** (RN-MOD-04) | Equipo, RN-COM-25 | ✅ D-270 (10-12) |
+
+**E-HS-12 — La avispa no da ni recibe.** Avispa con n = 2 sobre `(1,0)`.
+
+| Celda | Antes | Después |
+|---|---|---|
+| `(0,0)` → colocada | `R` | `RR` |
+| `(1,0)` (avispa) | `GRR` | `GRR` (no participa) |
+| `(−1,0)` | `BR` | `B` |
+
+Verificado con el simulador: el grupo es solo `(0,0)` y `(−1,0)`, que empatan con R×1; la evaluada es `(0,0)` → es el destino (RN-HS-43). _Sin la avispa, el destino habría sido `(1,0)` (R×2) y habría quedado `GRRRR`._
+
+**E-HS-13 — Panal tapado que se abre.** El turno de E-HS-4 con un panal tapado de n = 1 en `(2,−1)`, vecina de `(1,0)`: la meta se cumple en `(1,0)` → n llega a 0 → **panal abierto**: `(2,−1)` queda vacía y se puede colocar en ella desde el turno siguiente. Con n = 2 quedaría **cerrado, n = 1**.
+
+**E-HS-14 — Celda de miel.** El turno de E-HS-4 con `(1,0)` marcada como celda de miel → la meta vale 200: puntos = 4 + 200 = **204** (sin la marca, 104).

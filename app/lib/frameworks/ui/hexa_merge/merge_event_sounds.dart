@@ -5,8 +5,8 @@ import '../../audio/app_sounds.dart';
 import '../../audio/event_sounds.dart';
 import '../../audio/sound_id.dart';
 
-/// What sounds in Hexa Merge: two tiles merging (D-199). Sliding and the
-/// new tile are silent.
+/// What sounds in Hexa Merge: two tiles merging (D-199). Sliding, the new
+/// tile and the modifiers (RN-HM-100 to 103) are silent.
 final class MergeEventSounds implements EventSounds {
   /// The sounds of Hexa Merge.
   const MergeEventSounds();
@@ -16,7 +16,13 @@ final class MergeEventSounds implements EventSounds {
       ? null
       : switch (event) {
           TilesMerged() => AppSounds.pop,
-          TilesSlid() || TileSpawned() => null,
+          TilesSlid() ||
+          TileSpawned() ||
+          StonePlaced() ||
+          TileFellAsleep() ||
+          TileWokeUp() ||
+          FlowerPlaced() ||
+          FlowerUsed() => null,
         };
 
   @override

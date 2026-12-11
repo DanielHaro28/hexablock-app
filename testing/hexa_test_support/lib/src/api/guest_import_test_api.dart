@@ -3,6 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../application/fake_profile_repository.dart';
+import '../application/fake_spend_ledger_repository.dart';
 import '../application/fake_sync_outbox.dart';
 import '../application/fake_unit_of_work.dart';
 import '../mothers/profile_mother.dart';
@@ -25,6 +26,7 @@ final class GuestImportTestApi {
   static final _account = ProfileMother.account();
 
   final _device = FakeSyncOutbox();
+  final _spends = FakeSpendLedgerRepository();
   final _unitOfWork = FakeUnitOfWork();
   Profile _active = _account;
 
@@ -39,6 +41,19 @@ final class GuestImportTestApi {
   /// (RN-COM-81, D-209).
   GuestImportTestApi givenTheGuestHas(GameKey game, VariantProgress progress) {
     _device.keep(ProfileId.guest, game, progress, pending: false);
+    return this;
+  }
+
+  /// The guest spent [entries] on the device: they never sync while they
+  /// are the guest's (RN-ECO-35).
+  GuestImportTestApi givenTheGuestSpent(List<SpendEntry> entries) {
+    _spends.keep(ProfileId.guest, entries);
+    return this;
+  }
+
+  /// The account spent [entries] on the device, already sent.
+  GuestImportTestApi givenTheAccountSpent(List<SpendEntry> entries) {
+    _spends.keep(_account.id, entries, pending: false);
     return this;
   }
 
@@ -91,6 +106,7 @@ final class GuestImportTestApi {
         active: _active,
       ),
       _unitOfWork,
+      _spends,
     );
     try {
       _imported = await import.execute(const ImportGuestProgress());
@@ -149,6 +165,22 @@ final class GuestImportTestApi {
   void thenTheFailureComesThroughAndNothingIsKept(AppException failure) {
     expect(_error, same(failure));
     expect(_unitOfWork.failed, 1);
+  }
+
+  /// The account's spend history is [entries], in this order, and
+  /// [pending] of them wait for the next sync (RN-ECO-35).
+  Future<void> thenTheAccountSpendsAre(
+    List<SpendEntry> entries, {
+    required List<SpendEntry> pending,
+  }) async {
+    expect(_error, isNull, reason: 'the use case threw $_error');
+    expect(await _spends.all(_account.id), entries);
+    expect(await _spends.pending(_account.id), pending);
+  }
+
+  /// The guest's spend history is [entries].
+  Future<void> thenTheGuestSpendsAre(List<SpendEntry> entries) async {
+    expect(await _spends.all(ProfileId.guest), entries);
   }
 
   /// The app learns that the guest [has] progress to import, or not.

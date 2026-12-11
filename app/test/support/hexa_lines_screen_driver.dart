@@ -25,6 +25,7 @@ import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_game_screen.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -428,9 +429,10 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
       HexaBlockApp(
         home: BlocProvider.value(
           value: cubit,
-          child: const LinesGameScreen<HexCoord>(
+          child: LinesGameScreen<HexCoord>(
             layout: _layout,
-            sounds: LinesEventSounds(),
+            sounds: const LinesEventSounds(),
+            howToPlay: linesHowToPlay,
           ),
         ),
       ),

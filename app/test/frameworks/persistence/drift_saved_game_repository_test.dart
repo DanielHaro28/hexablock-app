@@ -308,4 +308,34 @@ void main() {
       });
     }
   });
+
+  group('RN-TOP-31', () {
+    test('should_say_the_shape_of_the_saved_game_when_it_is_stored', () async {
+      // Arrange
+      final persistence = PersistenceTestApi()
+          .givenTheGameWasSaved(lines, 'lines')
+          .givenTheWritesFinished();
+
+      // Act
+      await persistence.whenTheAppIsReopened();
+
+      // Assert
+      await persistence.thenTheGuestsSavedShapeIs('hex');
+    });
+
+    test('should_say_no_shape_when_the_saved_game_was_deleted', () async {
+      // Arrange
+      final persistence = PersistenceTestApi()
+          .givenTheGameWasSaved(lines, 'lines')
+          .givenTheWritesFinished()
+          .givenTheGameWasDeleted(lines)
+          .givenTheWritesFinished();
+
+      // Act
+      await persistence.whenTheGameIsLoaded(lines);
+
+      // Assert
+      await persistence.thenTheGuestsSavedShapeIs(null);
+    });
+  });
 }

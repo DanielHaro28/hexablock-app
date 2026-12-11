@@ -56,10 +56,13 @@ flutter:
   generate: true
   assets:
     - assets/config/
+    - assets/economy/
+    - assets/shop/
     - assets/levels/hexa-fit/
     - assets/levels/hexa-sort/
     # Design system SVGs (D-151), copied from the design system.
     - assets/icons/
+    - assets/modifiers/
     - assets/games/
     - assets/mascot/
     # Music and effects (D-199), with their licenses in LICENSES.md.

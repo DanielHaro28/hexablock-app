@@ -13,7 +13,8 @@
 /// `SettingsTestApi` for reading and changing the settings,
 /// `LeaderboardTestApi` for reading a ranking, `LeaderboardCacheTestApi`
 /// for reading one with and without a connection, and
-/// `AspectsTestApi` for a use case wrapped with its aspects. They are, with
+/// `AspectsTestApi` for a use case wrapped with its aspects, and
+/// `WalletSyncTestApi` for syncing the honey of an account. They are, with
 /// each package's `test/support/`, where a test builds a use case, a
 /// `GameCubit` or a `GameEngine`; the doubles that start a game
 /// (`StubStartGame`, `FakeVariantFamily`) build one too. The Object Mothers
@@ -25,7 +26,7 @@
 /// `FakeProgressRepository`, `FakeProfileRepository`,
 /// `FakeLevelRepository`), a server of levels (`FakeLevelGateway`), the
 /// rankings of the API and their last pages (`FakeLeaderboardGateway`,
-/// `FakeLeaderboardCache`),
+/// `FakeLeaderboardCache`), the wallet of the API (`FakeWalletGateway`),
 /// a level validator (`FakeLevelValidator`), a unit of work (`FakeUnitOfWork`), a session
 /// store (`InMemorySessionStore`), a settings repository
 /// (`InMemorySettingsRepository`), `.right` to read a service that
@@ -58,10 +59,13 @@ export 'src/api/sync_test_api.dart';
 export 'src/api/timer_test_api.dart';
 export 'src/api/undo_test_api.dart';
 export 'src/api/unit_of_work_test_api.dart';
+export 'src/api/wallet_sync_test_api.dart';
+export 'src/api/wallet_test_api.dart';
 export 'src/application/either_values.dart';
 export 'src/application/fake_auth_gateway.dart';
 export 'src/application/fake_connectivity.dart';
 export 'src/application/fake_delay.dart';
+export 'src/application/fake_economy_files.dart';
 export 'src/application/fake_leaderboard_cache.dart';
 export 'src/application/fake_leaderboard_gateway.dart';
 export 'src/application/fake_level_gateway.dart';
@@ -72,8 +76,11 @@ export 'src/application/fake_profile_repository.dart';
 export 'src/application/fake_progress_gateway.dart';
 export 'src/application/fake_progress_repository.dart';
 export 'src/application/fake_saved_game_repository.dart';
+export 'src/application/fake_spend_ledger_repository.dart';
 export 'src/application/fake_sync_outbox.dart';
 export 'src/application/fake_unit_of_work.dart';
+export 'src/application/fake_wallet_gateway.dart';
+export 'src/application/fake_wallet_snapshot_repository.dart';
 export 'src/application/in_memory_session_store.dart';
 export 'src/application/in_memory_settings_repository.dart';
 export 'src/application/stub_start_game.dart';
@@ -90,6 +97,7 @@ export 'src/engine/topology_contract.dart';
 export 'src/engine/variant_family_contract.dart';
 export 'src/mothers/account_mother.dart';
 export 'src/mothers/board_mother.dart';
+export 'src/mothers/economy_mother.dart';
 export 'src/mothers/leaderboard_mother.dart';
 export 'src/mothers/level_mother.dart';
 export 'src/mothers/profile_mother.dart';
@@ -97,4 +105,6 @@ export 'src/mothers/progress_mother.dart';
 export 'src/mothers/session_mother.dart';
 export 'src/mothers/settings_mother.dart';
 export 'src/mothers/shape_mother.dart';
+export 'src/mothers/shop_mother.dart';
 export 'src/mothers/snapshot_mother.dart';
+export 'src/mothers/spend_entry_mother.dart';

@@ -2511,11 +2511,156 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Campo | Contenido |
 |---|---|
 | Fecha | 09-12-2026 |
+
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #294) |
 | Resultado | Issue #61 (PR #294): unificado `PopScope` en `AccountScreen` para enrutar Atrás en `asking` por `skipGuestImport()` y evitar el doble `finishAutofillContext()`, bloqueado el foco por teclado detrás de `_GuestImportSheet` con `ExcludeFocus`, desacoplado `_GuestImportSheet` de `AccountCubit`, limpiados 3 helpers sin uso y envuelto `_progress.save` en `unawaited`, agregado `succeedSaves()` en `FakeProgressRepository` y 5 pruebas nuevas en `account_cubit_test.dart` y `account_screen_test.dart` (67/67 pasando) |
 | Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
 | Lecciones | `BlockSemantics` y el scrim bloquean lectores de pantalla y toques, pero no la navegación por teclado (`Focus`), por lo que hace falta `ExcludeFocus` detrás de las hojas modales |
+
+### IA-248 · Consultar cómo se juega: pantalla «Cómo jugar» desde la partida y la pausa (#28, NAV-05) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 09-12-2026 |
+
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | `/implement-story NAV-05` con contexto extra (paráfrasis): el «?» no hace nada y el prototipo no tiene la pantalla; proponer 2 opciones con los componentes del sistema y esperar respuesta; el resumen de reglas, victoria y derrota sale de `02-RN-*.md` y va en los ARB es y en, corto y sin inventar reglas; se abre desde el «?» de cada partida y desde la pausa; cada módulo de variante aporta su texto, sin un `switch` por variante; prueba de widget para abrir y cerrar desde la partida y la pausa en es y en. Después: «Mejor opción B» |
+| Resultado | `HowToPlayScreen`, `HowToPlay` en cada `VariantModule`, el «?» en la barra de la partida y en la pausa, textos en es y en, `how_to_play_test` con `HowToPlayDriver`, D-257 y los documentos de la historia, la trazabilidad, el diseño y la extensibilidad |
+| Modificaciones del equipo | La IA propuso una hoja inferior (recomendada) o una pantalla completa, y dicpc eligió la pantalla completa. La IA recomendó además no abrirla desde la tarjeta del inicio, que el diseño no incluye; dicpc no lo objetó y quedó fuera (D-257). ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono |
+| Lecciones | El contexto daba por puesto el «?» en la barra, pero las partidas usan su propia barra y no lo tenían: la IA lo comprobó en el código antes de proponer. Una prueba buscaba «star» y también encontraba «Restart»: falló al correrla. El `architecture-reviewer` no encontró bloqueantes; señaló que el «?» de la barra, estando en pausa, habría reanudado la partida al volver, y que las cantidades de las reglas estaban escritas a mano en los textos. Se corrigieron las dos cosas |
+
+### IA-259 · Módulos de poderes, miel, tienda y modificadores — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`), con dos subagentes para la arquitectura y los requisitos |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Monta el prototipo en el repo y crea los módulos de todo esto (economía, tienda, poderes, modificadores, el quinto juego), súper detallados, guiándote por cómo están escritas las reglas, la arquitectura y las capas, para que sirvan de instrucción a los agentes y al equipo. Completa los documentos que ya existen. Todo está aprobado menos el quinto juego, que queda abierto para que Daniel y Diana opinen. Haz un README con el plan y divide los issues entre los tres» |
+| Resultado | Reglas nuevas `02-RN-ECONOMIA`, `02-RN-TIENDA` (compartidas), `02-RN-PODERES`, `02-RN-MODIFICADORES` y el §14/§15 de cada variante, con ejemplos verificados con `tools/reference-sim/`; D-262 a D-271 cerradas y D-272, D-273 abiertas; ARQ-00 a ARQ-04, `EXTENSIBILITY.md` §5 a §8, requisitos, historias y trazabilidad; plan, quinto juego y prototipo en `docs/plan/poderes-y-miel/`; `.claude/rules/powers-economy.md`. En la API, ECO-03, ECO-04 y pruebas pendientes (`it.todo`) para los ejemplos compartidos |
+| Modificaciones del equipo | @DavidCR20 decidió en la sesión: la cartera vive en el servidor (no solo en el teléfono, para no perderla al cambiar de teléfono), el servidor calcula la miel ganada, una partida con poderes no cuenta para el ranking, todo antes del 14-12, y Derretir en vez de la Pista de Fit, porque la Pista mostraba la solución (RN-HF-13). Falta la revisión de @DanielHaro28 y @dicpc |
+| Lecciones | Los poderes «sin efecto en el tablero» (Ojo, Reloj) chocaban con «un poder es un movimiento con historial»: se resolvió con RN-POD-03 y `PowerSpec.changesBoard`. El CI de la API exige una prueba por ejemplo compartido, así que los ejemplos nuevos necesitan `it.todo` hasta su Issue |
+
+### IA-260 · ECO-01 (1/2): tipos y puertos de la miel en la capa 2 — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`), con un subagente (Sonnet) como revisor de arquitectura |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Arranca con el primer PR de ECO-01 (tipos y puertos de la miel). Procede con lo recomendado siempre que no rompa nada, no afecte el funcionamiento de la app, respete las reglas del repo y no deje deuda técnica: respeta la arquitectura y construye capa por capa» |
+| Resultado | ECO-01 (#316), PR 1 de 2, solo capa 2: `EconomyConfig` (`LevelReward`, `RecordReward`, logros), `RewardPolicy` → `Earnings`, `ShopCatalog` y `ShopItem`, `SpendEntry`, `Wallet` y `WalletSnapshot`; puertos `ISpendLedgerRepository`, `IWalletSnapshotRepository`, `IEconomyConfig` e `IShopCatalog`. Mothers `EconomyMother`, `ShopMother` y `SpendEntryMother`, y `LevelMother` con su sección `variant`. Pruebas de E-ECO-1, 2, 4 y 5 y de las reglas que no cubren (RN-ECO-11, 14, 20 a 22, 31, 32, RN-TND-02, 03, RN-POD-10, 11, D-274). Decisión D-274 en los dos repos; ARQ-03, ESTRATEGIA-PRUEBAS §5.1 y trazabilidad al día |
+| Modificaciones del equipo | @DavidCR20 eligió la opción A de D-274 (la configuración nombra el campo del nivel, `goals` en Sort) frente a una función por variante o cambiar la tabla de D-262. ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | El plan no había visto que el progreso guardado no sabe cuántas metas tiene un nivel de Sort: apareció al leer `LevelAttempt` antes de programar, y se decidió (D-274) en vez de improvisar. La IA escribió el código antes que las pruebas, al revés de `/implement-story`: se compensó rompiendo el código a propósito (tres mutaciones) para comprobar que las pruebas fallan por la razón esperada. El revisor de arquitectura pidió renombrar el resultado a `Earnings` (se confundía con la configuración), sacar un nombre de variante de un comentario de la capa 2 y probar `WalletSnapshot` |
+
+### IA-261 · Elegir la figura de las celdas en Ajustes (#31, NAV-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | `/implement-story NAV-08` con contexto extra (paráfrasis): usar como referencia las pantallas Ajustes y AjustesFigura (bloqueada) y su prototipo, avisando si no coincide con el sistema de diseño o los DIS; el selector usa ChoiceChips; mientras solo exista la topología hexagonal la sección queda oculta (DIS-07, D-26); implementar y probar el bloqueo con partida en curso (RN-TOP-31) y la tarjeta «No disponible con esta figura» (RN-TOP-34), y que la sección aparezca solo con más de una figura en el registro. Después: «Sí, con la A» |
+| Resultado | Issue #31: la figura en `Settings` y en las preferencias, `GetCellShapeUseCase`, el bloqueo en `UpdateSettingsUseCase`, `savedShapeOf` en las partidas guardadas, `ActiveCellShape` en lugar de la figura fija en Inicio, partidas, niveles y clasificación, la sección de Ajustes, la tarjeta no disponible, textos en es y en, pruebas, D-275 y los documentos de reglas, arquitectura, extensibilidad y trazabilidad |
+| Modificaciones del equipo | La IA encontró que la figura se guarda por dispositivo y las partidas por perfil, así que una partida podía quedar escondida con Ajustes bloqueado, y propuso tres opciones. dicpc eligió la A, la recomendada: mientras haya una partida guardada, la app juega con su figura (D-275). ⚠️ completar: revisión de las pruebas por una persona (D-59) |
+| Lecciones | La IA nombró los triángulos `triangle` cuando el id del contrato es `tri`, y las pruebas no lo vieron porque solo probaban cuadrados: lo encontró el `architecture-reviewer`. La sección no se puede probar a mano todavía, porque la app solo registra hexágonos: se comprueba con una segunda figura simulada en las pruebas |
+
+### IA-262 · ECO-01 (2/3): archivos de economía y tienda, y la miel en Drift — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | ECO-01 (#316), PR 2 de 3: `app/assets/economy/economy.json` y `app/assets/shop/catalog.json` con las tablas de RN-ECO-11, 14, RN-POD-10, RN-PODERES §5 y el catálogo inicial de RN-TND; `EconomyConfigMapper`, `ShopCatalogMapper`, `AssetEconomyConfig` y `AssetShopCatalog`; Drift versión 3 con `spend_entries` y `wallet_snapshot`, su migración y `DriftSpendLedgerRepository` y `DriftWalletSnapshotRepository`. Pruebas con `EconomyFilesTestApi` (los archivos reales, E-ECO-1 con el `economy.json` que viaja) y `WalletStorageTestApi` (Drift en memoria), y la migración desde la versión 2. Corrige el ejemplo compartido E-ECO-2 |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y la corrección de E-ECO-2 |
+| Lecciones | Probar E-ECO-1 con la configuración real mostró que el récord de 12 850 en Lines también regala una Bomba (RN-ECO-14), y que E-ECO-2 usaba con ese perfil una Bomba «pagando su precio», cuando RN-POD-11 gasta primero el inventario. Se corrigió el ejemplo sin cambiar sus números (dos Bombas: la del regalo y una pagada). La historia pasó de 2 a 3 PR para que cada uno se pueda revisar (D-137) |
+
+### IA-263 · ECO-01 (3/3): `GetWalletUseCase` y el contador de tarros
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | ECO-01 (#316), PR 3 de 3: `GetWalletUseCase` (capa 2: la miel ganada mayor entre la del servidor y la del dispositivo, RN-ECO-31), `WalletCubit` (capa 3) y el contador de tarros en Inicio (`HexaJarCounter`, ícono `jar`, textos en es y en, aviso de saldo negativo de RN-ECO-41), registrados en la raíz de composición. Dobles `FakeSpendLedgerRepository`, `FakeWalletSnapshotRepository`, `FakeEconomyConfig` y `FakeShopCatalog`, con `WalletTestApi` y `WalletCubitTestApi`. `groupedNumber` ahora agrupa los negativos |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | El revisor de arquitectura no encontró bloqueos; se aplicaron sus sugerencias (la regla del saldo negativo en un solo lugar, la primera lectura del contador en la pantalla y no al armar la página, una Mother para la cartera del servidor). Queda para ECO-02 decidir si el inventario que manda el servidor sirve de piso, porque hoy el inventario sale del historial unido y de los regalos del progreso del dispositivo |
+
+### IA-264 · HM-07 (1/2): los modificadores de Hexa Merge en las reglas
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | HM-07 (#326), PR 1 de 2: la piedra, la ficha dormida y la flor ×2 en el estado y en las reglas de Hexa Merge (RN-HM-100 a 103), con sus eventos; `SlideMergeResolver` parte las líneas en las celdas fijas; `MergeModifiers` en la configuración y en `MergeConfigMapper`; `MergeStateCodec` versión 2. Pruebas de E-HM-9, E-HM-10, RN-HM-101 a 103, RN-MOD-03 y 04. D-276 (dónde aparecen la piedra y la flor) |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y D-276 |
+| Lecciones | La regla decía «celda vacía» y una piedra podía tapar la flor para siempre: se precisó con D-276, con la opción recomendada. El umbral de la piedra dice «desde que aparece por primera vez una ficha ≥ 256»: el estado guarda la ficha más grande que tuvo la partida, porque un poder (el Martillo) podrá romper esa ficha. Los modificadores no se encienden en `hexa-merge.json` hasta el PR 2, que los dibuja: así la app nunca tiene una piedra invisible |
+
+### IA-265 · ECO-03 (1/2): el dominio de la cartera en la API y su contrato — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`, con un subagente para el port a TypeScript) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | hexablock-api #103, PR 1 de 2: módulo `wallet` (dominio): `rewardOf` (port de `RewardPolicy`), `Wallet.of`, `validateSpends` (RN-ECO-33, RN-TND-03, 04, 12, 13) y los lectores de `economy.json` y `catalog.json`, copiados en `prisma/seed/`. Pruebas de E-ECO-1 a 5 y E-TND-1 a 3 (se borró `pending-examples.spec.ts`). Contrato: `GET /v1/me/wallet` y `POST /v1/me/wallet/spends` con `wallet.schema.json` y sus ejemplos. En la app, la copia del contrato y `check_shared.py` compara también las copias de la economía y del catálogo. D-277 |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59), el contrato y D-277 |
+| Lecciones | El port se comparó línea a línea con el `RewardPolicy` de Dart: los mismos casos, el mismo orden de logros y el mismo error si la configuración no coincide con el progreso. Al validar los gastos se encontró que 02-RN-TIENDA decía que la compra de un artículo desconocido «queda pendiente» y RN-ECO-33 que se rechaza: D-277 deja una sola respuesta. RF-111 decía que el servidor valida con el saldo, y RN-ECO-32 dice que no: se corrigió la frase |
+
+### IA-267 · HM-07 (2/2): los modificadores de Hexa Merge en la pantalla
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | HM-07 (#326), PR 2 de 2: `MergeModifiersLayer` dibuja sobre el tablero la piedra, la marca de la ficha dormida y la flor con los íconos del prototipo (`app/assets/modifiers/`), sin tomar toques ni leerse en voz alta; `MergeModifiersStatus` es la línea bajo los marcadores que los nombra (aviso y lectura accesible, RN-MOD-04), con plurales en es y en; `hexa-merge.json` enciende los modificadores con los valores de RN-HM-100 a 103 y «Cómo jugar» los explica. Pruebas de pantalla con `HexaMergeScreenDriver` (E-HM-9, E-HM-10, RN-HM-100, 102, RN-MOD-04) |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y el diseño de los íconos |
+| Lecciones | Dos mutaciones (no dibujar las piedras, no nombrar la flor) hicieron fallar una prueba cada una. Los modificadores se encendieron recién con la pantalla, para que la app nunca tuviera piedras invisibles entre un PR y otro |
+
+### IA-268 · T-29: los modificadores de los niveles en el validador de la API — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`), en un subagente |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | hexablock-api #102: el dominio del módulo `levels` valida los modificadores. Hexa Sort (RN-HS-13): `wasps`, `honeyCells` y `covered` dentro del tablero y sin repetir celda, la avispa sobre una pila inicial, la celda de miel y el panal sin pila, y una celda vacía sin contar los panales (`rn-hs-13-*`). Hexa Fit (RN-HF-14): (a) y (d) sin las piezas de sobra, una pieza de sobra sin celdas en la solución (`rn-hf-14-d`), una pieza `noRotate` en su orientación inicial (`rn-hf-14-h`, con `isTranslationOf`), (i) y `anchored` con `spare` (`rn-hf-14-anchored-spare`). Contrato: `level.schema.json` gana los campos opcionales (n de 1 a 3, nada con la topología `any`) y `check_contracts.py` prueba copias de los ejemplos con modificadores; en la app, solo la copia del contrato. Pruebas con `describe` RN-HS-13, RN-HF-14 y E-HF-7 |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | Los documentos no fijaban la forma JSON de cada modificador: se eligió `{ cell, goals }` para avispas y panales (como `initialStacks`), una lista de celdas para las de miel y booleanos en cada pieza; HS-07 y HF-08 deben leer esos nombres. La regla (h) no necesita girar formas, solo trasladarlas, así que la valida también la API; en triángulos un desplazamiento impar cambia ▲ por ▼ y es un giro (RN-TRI-07), y sin una prueba para eso se habría aceptado |
+
+### IA-269 · ECO-02 (1/2): sincronizar la cartera (casos de uso)
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | ECO-02 (#317), PR 1 de 2 (capa 2): puerto `IWalletGateway` con `RemoteWallet`, `SpendOutcome` y `SpendsResult` (lotes de hasta 100, el límite del contrato). `SyncProgressUseCase` envía después del progreso los gastos pendientes de la cuenta, marca los aceptados, quita los rechazados (RN-ECO-33, D-277), junta por id el historial del servidor y guarda su cartera en una `IUnitOfWork`; `PullProgressUseCase` descarga la cartera al iniciar sesión (RN-ECO-34); `ImportGuestProgressUseCase` pasa los gastos del invitado a la cuenta (RN-ECO-35). Cerrar sesión ya devolvía el saldo del invitado (RN-ECO-36): se agregó la prueba. `FakeWalletGateway` y `WalletSyncTestApi` en `hexa_test_support`; pruebas de E-ECO-3 y E-TND-3, que salen de `tool/examples_pending.txt`. En la app, solo el *composition root*: `DeviceOnlyWalletGateway` hasta que llegue `HttpWalletGateway` (PR 2) |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | E-ECO-3 mostró que guardar solo el saldo que devuelve el servidor no basta: si el teléfono A no junta el historial que viene en la respuesta, sigue viendo 20 tarros cuando la cuenta tiene −15 y puede gastarlos. Por eso la sincronización también junta el historial por id. Al conectar el *composition root* se vio que el puerto nuevo necesita un adaptador aunque el *gateway* HTTP sea del PR siguiente |
+
+### IA-270 · ECO-02 (2/2): el gateway de la cartera y el contador
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | ECO-02 (#317), PR 2 de 2 (capas 3 y 4): `HttpWalletGateway` y `WalletMapper`, probados con `E-ECO-2.wallet.json` y `E-TND-3.*` y con los errores de `ApiClient` (401, 400, 413, 429, 500, sin conexión), igual que el progreso; la lectura y escritura de instantes del contrato pasó a `contract_values.dart` para compartirla con `ProgressMapper`. En el *composition root* reemplaza a `DeviceOnlyWalletGateway`, que se borró; sin `API_BASE_URL` usa `OfflineApiClient`, como el progreso. `ReloadWalletAfterChange` (`config`) vuelve a leer el contador al terminar `Register`, `Login`, `Logout`, `ImportGuestProgress`, `PullProgress` y `SyncProgress` (RN-ECO-34 a 36, 40), y `WalletCubit` solo muestra la última lectura. Con saldo negativo, el contador explica a un lector de pantalla por qué no se puede gastar (`walletJarsNegative` en es y en, región viva) y el aviso de Inicio no se oye dos veces (RN-ECO-41). `WalletGatewayTestApi`, `WalletJsonMother`, `WalletCubitTestApi` y los *drivers* de Inicio ampliados; las pruebas de *wiring* que respondían una sola cosa ahora responden también la cartera |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | Con el *gateway* real, la cartera viaja en la misma unidad que el progreso al iniciar sesión: un servidor que todavía no tenga `/v1/me/wallet` hace fallar toda la descarga, así que la API de ECO-03 tiene que estar desplegada antes que esta versión de la app. Dos lecturas del contador al mismo tiempo (una sincronización y un cierre de sesión) podían dejar el saldo de la cuenta en pantalla del invitado: por eso gana la última |
+
+### IA-271 · ECO-04: el ranking solo cuenta partidas sin poderes — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | hexablock-api #104: el progreso guarda aparte el resultado sin poderes (RN-COM-116) y los rankings leen solo ese (RN-COM-100). Contrato: cada sección de `progress.schema.json` puede traer `ranked` (`{ best? }` en un récord, `{ levels }` en una sección por niveles); si no lo trae, sus resultados son también los sin poderes, así que una app sin poderes sigue funcionando y contando para el ranking, y el servidor lo deja fuera cuando es igual a los resultados. Ejemplos `ranked.progress-update.json` y `lines-ranked.progress.json`; `check_contracts.py` consolida también `ranked`. Dominio: `RankedResults` y `ProgressConsolidator` (E-COM-2 y E-COM-3 siguen pasando). Prisma: columnas `ranked_*` en `best_attempts` y la migración `20261210224146_ranked_results`, que copia los récords y mejores intentos guardados como resultados sin poderes. 30 pruebas nuevas (14 unitarias, 8 de integración y 8 e2e). En la app, solo la copia del contrato; leer `ranked` es ECO-05 |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | La app actual rechaza una sección con una clave de más (`ProgressMapper` exige dos claves), así que agregar `ranked` siempre en la respuesta la habría roto: por eso el servidor lo deja fuera cuando es igual a los resultados, y una sección sin `ranked` quiere decir «todo sin poderes», que es justo lo que pasaba antes de los poderes. Con esa misma lectura la migración no necesita tocar el JSON de `progress` |
 
 ## 4. Evaluación crítica
 
@@ -2704,6 +2849,11 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Flip 3D tenía el eje de volteo invertido (giro lateral) y extrusión cizallada, `_paintFlying` dibujaba sombras sobre discos voladores sin ordenar por profundidad, `paint()` creaba `TextPainter`/`Path`/`Paint` por frame, `CellsPainter` hacía downcast a `PolygonCellPainter`, `SortAnimationPainter` instanciaba `SortCellPainter` en `paint()`, `AppMotion.sortLandingBounce` no se usaba y `SortTray` recortaba pilas de 4 discos (IA-241) | Revisión técnica y auditoría de arquitectura posteriores al PR (#304) | `CellPainter` unificado sin downcast, DI en `SortAnimationPainter`, proyección de Flip 3D en Dart con dos pasadas ordenadas en `_paintFlying`, culling de aristas traseras y caché de `TextPainter`/`darken`, memoización en `_TransferPhase`, padding en `SortTray` y verificación real de píxeles en tests (IA-245) |
 | El aviso de sesión vencida quedaba atascado al crear cuenta nueva, se ocultaba en el siguiente `sync()` tras un 401, no pausaba partidas cronometradas al tocarlo, medía 40 dp con doble borde, importaba `flutter_bloc` desde `components/` y faltaba la prueba `SEC-MOB-04` de 401 (IA-237) | Revisión técnica y auditoría de seguridad posteriores al PR (#297) | `RegisterUseCase` dispara `sync()`, `SyncCubit` preserva `SyncNeedsSignIn`, `GamePage` pausa al tocar, `HexaNoticeBanner` (48 dp, superficie única) queda puro en `components/`, `SessionExpiredNotice` pasa a `ui/sync/` y se añadió la prueba `SEC-MOB-04` (IA-243) |
 | `AccountScreen` llamaba dos veces a `TextInput.finishAutofillContext()`, dejaba el foco de teclado activo detrás de `_GuestImportSheet` y permitía que Atrás en `asking` hiciera pop directo sin pasar por `skipGuestImport()` (IA-236) | Revisión técnica posterior al PR (#294) | `PopScope` bloquea el pop directo en `asking` y llama a `skipGuestImport()`, `ExcludeFocus` bloquea el foco detrás de la hoja, `_GuestImportSheet` recibe props mínimas y se añadieron pruebas de borde (IA-247) |
+| El «?» de la barra, tocado con la partida en pausa, la habría reanudado al cerrar la ayuda, y las cantidades de las reglas (piezas de la bandeja, fichas de una meta) estaban escritas a mano en los textos (IA-248) | `architecture-reviewer` antes del PR (sugerencias, sin bloqueantes) | En pausa solo abre la ayuda y vuelve a la pausa; las cantidades salen de las constantes de las variantes |
+| El nombre de la figura se buscaba con el id `triangle`, pero el del contrato es `tri`: al registrar triángulos, Ajustes y la clasificación habrían mostrado el texto sin traducir (IA-261) | Subagente `architecture-reviewer` antes del PR | Se corrigió el id, con una prueba que falló antes del cambio |
+| La figura activa solo se volvía a leer en Inicio: al iniciar sesión desde una partida, «Siguiente nivel» usaba la figura de la cuenta anterior (IA-261) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Se vuelve a leer cada vez que cambia la cuenta con la sesión iniciada |
+| La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
+| E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
 
 ### 4.3 Reflexión del equipo
 

@@ -5,6 +5,7 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 
 import '../../../support/home_screen_driver.dart';
 import '../../../support/home_view_driver.dart';
+import '../../../support/wallet_json_mother.dart';
 
 void main() {
   group('RN-COM-110', () {
@@ -656,6 +657,30 @@ void main() {
     });
   });
 
+  group('RN-ECO-40 · sync', () {
+    testWidgets(
+      'should_show_the_balance_of_the_server_when_a_sync_ends_on_the_home',
+      (tester) async {
+        // Arrange: E-TND-3. Before the sync, 50 of the starting gift less
+        // 60 and 40; the server rejects the first purchase, keeps the
+        // second and computed 134 earned.
+        final home = HomeScreenDriver(tester)
+            .givenTheAccountSpentWithoutSyncing(
+              WalletJsonMother.tndThreeEntries(),
+            )
+            .givenTheApiAnswers(WalletJsonMother.tndThreeResult());
+
+        // Act
+        await home.whenTheAppOpensAndSyncs();
+
+        // Assert
+        home
+          ..thenTheJarCounterShows('94')
+          ..thenThereIsNoNegativeBalanceNotice();
+      },
+    );
+  });
+
   group('RN-ECO-41', () {
     testWidgets('should_explain_the_negative_balance_when_it_is_below_zero', (
       tester,
@@ -670,12 +695,50 @@ void main() {
 
       // Assert
       home
-        ..thenTheJarCounterShows('-15', spoken: '-15 honey jars')
+        ..thenTheJarCounterExplains(
+          '-15',
+          spoken:
+              "-15 honey jars. Your balance is negative: you can't spend "
+              'honey until it is 0 or more again.',
+        )
         ..thenTheNegativeBalanceNoticeSays(
           "Your balance is negative: you can't spend honey until it is 0 or "
           'more again.',
         );
     });
+
+    testWidgets(
+      'should_explain_the_negative_balance_in_spanish_when_a_screen_reader_reads_the_counter',
+      (tester) async {
+        // Arrange
+        final home = HomeViewDriver(tester).givenTheBalanceIs(-1340);
+
+        // Act
+        await home.whenItIsShown();
+
+        // Assert
+        home.thenTheJarCounterExplains(
+          '-1\u00A0340',
+          spoken:
+              '-1\u00A0340 tarros de miel. Tu saldo es negativo: no puedes '
+              'gastar miel hasta que vuelva a ser 0 o más.',
+        );
+      },
+    );
+
+    testWidgets(
+      'should_not_read_the_notice_twice_when_a_screen_reader_reads_the_home',
+      (tester) async {
+        // Arrange
+        final home = HomeViewDriver(tester).givenTheBalanceIs(-15);
+
+        // Act
+        await home.whenItIsShown();
+
+        // Assert
+        home.thenTheNegativeBalanceNoticeIsNotHeardTwice();
+      },
+    );
 
     testWidgets('should_not_warn_when_the_balance_is_zero', (tester) async {
       // Arrange

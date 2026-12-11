@@ -126,6 +126,31 @@ final class HomeViewDriver {
     expect(_tester.getSemantics(counter), matchesSemantics(label: spoken));
   }
 
+  /// The jar counter shows [number] and a screen reader says [spoken] as
+  /// soon as it changes, since it explains why honey cannot be spent
+  /// (RN-ECO-41).
+  void thenTheJarCounterExplains(String number, {required String spoken}) {
+    final counter = find.byKey(HomeKeys.jarCounter);
+    expect(
+      find.descendant(of: counter, matching: find.text(number)),
+      findsOneWidget,
+    );
+    expect(
+      _tester.getSemantics(counter),
+      matchesSemantics(label: spoken, isLiveRegion: true),
+    );
+  }
+
+  /// A screen reader does not hear the notice of the negative balance on
+  /// its own: the counter already says it (RN-ECO-41).
+  void thenTheNegativeBalanceNoticeIsNotHeardTwice() {
+    final notice = find.byKey(HomeKeys.negativeBalance);
+    expect(notice, findsOneWidget);
+    final text = find.descendant(of: notice, matching: find.byType(Text));
+    final written = _tester.widget<Text>(text.first).data!;
+    expect(find.bySemanticsLabel(written), findsNothing);
+  }
+
   /// There is no jar counter.
   void thenThereIsNoJarCounter() {
     expect(find.byKey(HomeKeys.jarCounter), findsNothing);

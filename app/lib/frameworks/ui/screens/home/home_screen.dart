@@ -191,10 +191,14 @@ class HomeView extends StatelessWidget {
                     vertical: HexaSpacing.s8,
                   ),
                   child: Center(
-                    child: HexaStatChip(
-                      key: HomeKeys.negativeBalance,
-                      text: texts.walletNegative,
-                      color: colors.coral,
+                    // The counter already says it to a screen reader
+                    // (RN-ECO-41): it is not heard twice.
+                    child: ExcludeSemantics(
+                      child: HexaStatChip(
+                        key: HomeKeys.negativeBalance,
+                        text: texts.walletNegative,
+                        color: colors.coral,
+                      ),
                     ),
                   ),
                 ),

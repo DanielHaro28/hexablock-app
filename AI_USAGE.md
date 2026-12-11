@@ -2585,6 +2585,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
 | Lecciones | El revisor de arquitectura no encontró bloqueos; se aplicaron sus sugerencias (la regla del saldo negativo en un solo lugar, la primera lectura del contador en la pantalla y no al armar la página, una Mother para la cartera del servidor). Queda para ECO-02 decidir si el inventario que manda el servidor sirve de piso, porque hoy el inventario sale del historial unido y de los regalos del progreso del dispositivo |
 
+### IA-264 · HM-07 (1/2): los modificadores de Hexa Merge en las reglas
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | HM-07 (#326), PR 1 de 2: la piedra, la ficha dormida y la flor ×2 en el estado y en las reglas de Hexa Merge (RN-HM-100 a 103), con sus eventos; `SlideMergeResolver` parte las líneas en las celdas fijas; `MergeModifiers` en la configuración y en `MergeConfigMapper`; `MergeStateCodec` versión 2. Pruebas de E-HM-9, E-HM-10, RN-HM-101 a 103, RN-MOD-03 y 04. D-276 (dónde aparecen la piedra y la flor) |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y D-276 |
+| Lecciones | La regla decía «celda vacía» y una piedra podía tapar la flor para siempre: se precisó con D-276, con la opción recomendada. El umbral de la piedra dice «desde que aparece por primera vez una ficha ≥ 256»: el estado guarda la ficha más grande que tuvo la partida, porque un poder (el Martillo) podrá romper esa ficha. Los modificadores no se encienden en `hexa-merge.json` hasta el PR 2, que los dibuja: así la app nunca tiene una piedra invisible |
+
 ### IA-265 · ECO-03 (1/2): el dominio de la cartera en la API y su contrato — compartido
 
 | Campo | Contenido |

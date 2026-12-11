@@ -170,4 +170,152 @@ void main() {
       expect(tile.hashCode, Tile(64).hashCode);
     });
   });
+
+  group('RN-HM-101', () {
+    test('should_throw_when_a_stone_is_on_a_tile', () {
+      // Arrange
+      final valid = MergeStateMother.state(tiles: {const HexCoord(0, 0): 2});
+
+      // Act
+      MergeState<HexCoord> invalid() => MergeState(
+        board: valid.board,
+        random: valid.random,
+        seed: valid.seed,
+        stones: {const HexCoord(0, 0)},
+      );
+
+      // Assert
+      expect(invalid, throwsArgumentError);
+    });
+
+    test('should_throw_when_a_stone_is_off_the_board', () {
+      // Arrange
+      final valid = MergeStateMother.state();
+
+      // Act
+      MergeState<HexCoord> invalid() => MergeState(
+        board: valid.board,
+        random: valid.random,
+        seed: valid.seed,
+        stones: {const HexCoord(5, 0)},
+      );
+
+      // Assert
+      expect(invalid, throwsArgumentError);
+    });
+
+    test('should_be_the_same_stone_event_when_the_cell_is', () {
+      // Arrange
+      const placed = StonePlaced(HexCoord(1, 0));
+
+      // Act
+      const same = StonePlaced(HexCoord(1, 0));
+
+      // Assert
+      expect(same, placed);
+      expect(same.hashCode, placed.hashCode);
+      expect('$same', contains('StonePlaced'));
+      expect(same, isNot(const StonePlaced(HexCoord(0, 1))));
+    });
+  });
+
+  group('RN-HM-102', () {
+    test('should_throw_when_an_empty_cell_is_asleep', () {
+      // Arrange
+      final valid = MergeStateMother.state();
+
+      // Act
+      MergeState<HexCoord> invalid() => MergeState(
+        board: valid.board,
+        random: valid.random,
+        seed: valid.seed,
+        asleep: {const HexCoord(0, 0): 3},
+      );
+
+      // Assert
+      expect(invalid, throwsArgumentError);
+    });
+
+    test('should_throw_when_a_tile_sleeps_for_no_slide', () {
+      // Arrange
+      final valid = MergeStateMother.state(tiles: {const HexCoord(0, 0): 2});
+
+      // Act
+      MergeState<HexCoord> invalid() => MergeState(
+        board: valid.board,
+        random: valid.random,
+        seed: valid.seed,
+        asleep: {const HexCoord(0, 0): 0},
+      );
+
+      // Assert
+      expect(invalid, throwsArgumentError);
+    });
+
+    test('should_be_the_same_sleep_event_when_the_cell_and_the_slides_are', () {
+      // Arrange
+      const fellAsleep = TileFellAsleep(HexCoord(1, 0), 3);
+
+      // Act
+      const same = TileFellAsleep(HexCoord(1, 0), 3);
+
+      // Assert
+      expect(same, fellAsleep);
+      expect(same.hashCode, fellAsleep.hashCode);
+      expect('$same', allOf(contains('TileFellAsleep'), contains('3')));
+      expect(same, isNot(const TileFellAsleep(HexCoord(1, 0), 2)));
+    });
+
+    test('should_be_the_same_wake_up_event_when_the_cell_is', () {
+      // Arrange
+      const wokeUp = TileWokeUp(HexCoord(1, 0));
+
+      // Act
+      const same = TileWokeUp(HexCoord(1, 0));
+
+      // Assert
+      expect(same, wokeUp);
+      expect(same.hashCode, wokeUp.hashCode);
+      expect('$same', contains('TileWokeUp'));
+      expect(same, isNot(const TileWokeUp(HexCoord(0, 1))));
+    });
+  });
+
+  group('RN-HM-103', () {
+    test('should_throw_when_the_flower_is_on_a_stone', () {
+      // Arrange
+      final valid = MergeStateMother.state();
+
+      // Act
+      MergeState<HexCoord> invalid() => MergeState(
+        board: valid.board,
+        random: valid.random,
+        seed: valid.seed,
+        stones: {const HexCoord(0, 0)},
+        flower: const HexCoord(0, 0),
+      );
+
+      // Assert
+      expect(invalid, throwsArgumentError);
+    });
+
+    test('should_be_the_same_flower_events_when_the_cell_is', () {
+      // Arrange
+      const placed = FlowerPlaced(HexCoord(1, 0));
+      const used = FlowerUsed(HexCoord(1, 0));
+
+      // Act
+      const samePlaced = FlowerPlaced(HexCoord(1, 0));
+      const sameUsed = FlowerUsed(HexCoord(1, 0));
+
+      // Assert
+      expect(samePlaced, placed);
+      expect(samePlaced.hashCode, placed.hashCode);
+      expect('$samePlaced', contains('FlowerPlaced'));
+      expect(sameUsed, used);
+      expect(sameUsed.hashCode, used.hashCode);
+      expect('$sameUsed', contains('FlowerUsed'));
+      expect(sameUsed, isNot(placed));
+    });
+  });
 }

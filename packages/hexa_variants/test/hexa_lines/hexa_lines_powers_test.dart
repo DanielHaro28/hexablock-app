@@ -1,4 +1,7 @@
+import 'package:hexa_engine/hexa_engine.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:test/test.dart';
 
@@ -60,6 +63,91 @@ void main() {
         ..thenTheStreakIs(2)
         ..thenTheGameIsPlaying();
     });
+
+    test('should_clear_occupied_neighbor_when_bomb_targets_an_empty_cell', () {
+      // Arrange
+      const occupied = HexCoord(1, 0);
+      final game = HexaLinesTestApi.onHexagons()
+          .givenThePowerLimit(3)
+          .givenTheGame(LinesStateMother.state(occupied: const [occupied]));
+
+      // Act
+      game.whenTheEngineUsesBomb(center);
+
+      // Assert
+      game
+        ..thenTheBoardIsEmpty()
+        ..thenTheScoreIs(0);
+    });
+
+    test('should_reject_the_bomb_when_the_cell_is_outside_the_board', () {
+      // Arrange
+      final game = HexaLinesTestApi.onHexagons()
+          .givenThePowerLimit(3)
+          .givenTheGame(blocked);
+
+      // Act
+      game.whenTheEngineUsesBomb(const HexCoord(10, 0));
+
+      // Assert
+      game.thenTheEngineRejectedThePower(uses: 0);
+    });
+
+    test('should_stay_in_rescue_when_bomb_does_not_free_a_fit_and_uses_remain', () {
+      // Arrange: a 1-cell board? On radius-4, leave only corner (4, -4) and
+      // its neighbors occupied while a 3-cell line cannot fit in 2 cells.
+      // Simpler: board full except one isolated corner; bomb the far corner
+      // where only 1 cell is occupied? No, bomb clears cell + neighbors (4 cells
+      // on a corner). Use a 4-cell piece? Even simpler: fill the board except
+      // (0,0) and put a 3-cell line in tray, then bomb a cell whose neighborhood
+      // has only 2 cells? On a corner (4, -4) there are 4 cells so a line of 3
+      // fits! Instead, test with a piece larger than 7 cells? No, use a 2-cell
+      // custom board!
+      final game = HexaLinesTestApi.onHexagons()
+          .givenThePowerLimit(2)
+          .givenTheGame(
+            LinesStateMother.fullBut(
+              const {},
+              tray: [triangle, null, null],
+            ).copyWith(
+              board: Board<HexCoord, PieceColor>(const HexTopology(), const [
+                HexCoord(0, 0),
+                HexCoord(1, 0),
+              ]).withCells({const HexCoord(0, 0): mono.color}),
+            ),
+          )
+          .givenTheGameIsInRescue();
+
+      // Act
+      game.whenTheEngineUsesBomb(const HexCoord(0, 0));
+
+      // Assert: triangle needs 3 cells, board only has 2 -> still in rescue.
+      game.thenTheGameIsInRescue();
+    });
+
+    test('should_end_the_game_when_last_rescue_bomb_still_leaves_no_fit', () {
+      // Arrange
+      final game = HexaLinesTestApi.onHexagons()
+          .givenThePowerLimit(1)
+          .givenTheGame(
+            LinesStateMother.fullBut(
+              const {},
+              tray: [triangle, null, null],
+            ).copyWith(
+              board: Board<HexCoord, PieceColor>(const HexTopology(), const [
+                HexCoord(0, 0),
+                HexCoord(1, 0),
+              ]).withCells({const HexCoord(0, 0): mono.color}),
+            ),
+          )
+          .givenTheGameIsInRescue();
+
+      // Act
+      game.whenTheEngineUsesBomb(const HexCoord(0, 0));
+
+      // Assert
+      game.thenTheGameIsOver();
+    });
   });
 
   group('E-HL-6', () {
@@ -116,6 +204,61 @@ void main() {
       // Assert
       game.thenTheTrayIs([domino, line, triangle]);
     });
+
+    test(
+      'should_reuse_the_extra_slot_when_drop_is_used_again_before_refill',
+      () {
+        // Arrange
+        final game = HexaLinesTestApi.onHexagons()
+            .givenThePowerLimit(3)
+            .givenTheGame(
+              LinesStateMother.state(tray: [domino, line, triangle]),
+            )
+            .givenTheEngineHasUsedDrop()
+            .givenTheEngineHasPlayed(3, at: center);
+
+        // Act
+        game.whenTheEngineUsesDrop();
+
+        // Assert
+        game
+          ..thenTheTrayHasPieces(4)
+          ..thenTheLastPieceIsAMono();
+      },
+    );
+
+    test('should_reject_drop_and_new_tray_when_the_board_is_full', () {
+      // Arrange
+      final full = LinesStateMother.fullBut(
+        const {},
+        tray: [domino, line, triangle],
+      );
+      final game = HexaLinesTestApi.onHexagons()
+          .givenThePowerLimit(3)
+          .givenTheGame(full);
+
+      // Act / Assert
+      game
+        ..whenTheEngineUsesDrop()
+        ..thenTheEngineRejectedThePower(uses: 0)
+        ..whenTheEngineUsesNewTray()
+        ..thenTheEngineRejectedThePower(uses: 0);
+    });
+
+    test(
+      'should_fit_drop_on_both_orientations_when_played_on_two_cell_types',
+      () {
+        // Arrange
+        final topology = SortLevelMother.twoCellTypes;
+        const up = FakeCoord(0, 0);
+        const down = FakeCoord(1, 0);
+        final drop = LinesPiece.drop(const CellShape(up), mono.color);
+
+        // Act / Assert
+        expect(drop.cellsAt(topology, up), {up});
+        expect(drop.cellsAt(topology, down), {down});
+      },
+    );
   });
 
   group('RN-POD-04 and RN-POD-10', () {
@@ -159,6 +302,30 @@ void main() {
       // Assert
       game.thenTheEngineRejectedThePower(uses: 1);
     });
+
+    test('should_map_and_compare_lines_power_moves_and_events', () {
+      // Arrange / Act / Assert
+      expect(
+        linesPowerMoveOf<HexCoord>('lines-bomb', center),
+        const LinesBomb(center),
+      );
+      expect(
+        linesPowerMoveOf<HexCoord>('lines-tray', null),
+        const LinesNewTray<HexCoord>(),
+      );
+      expect(
+        linesPowerMoveOf<HexCoord>('lines-drop', null),
+        const LinesDrop<HexCoord>(),
+      );
+      expect(linesPowerMoveOf<HexCoord>('unknown', null), isNull);
+      expect(linesPowerMoveOf<HexCoord>('lines-bomb', null), isNull);
+      expect(linesPowerMoveOf<HexCoord>('lines-tray', center), isNull);
+      expect(linesPowerMoveOf<HexCoord>('lines-drop', center), isNull);
+      expect(
+        LinesPowerApplied<HexCoord>(LinesBomb.spec, clearedCells: [center]),
+        LinesPowerApplied<HexCoord>(LinesBomb.spec, clearedCells: [center]),
+      );
+    });
   });
 
   group('RN-HL-92', () {
@@ -183,6 +350,25 @@ void main() {
           ..thenTheScoreIs(200)
           ..thenTheStreakIs(2)
           ..thenTheGameIsPlaying();
+      },
+    );
+
+    test(
+      'should_preserve_empty_slot_positions_when_first_draw_already_fits',
+      () {
+        // Arrange
+        final game = HexaLinesTestApi.onHexagons()
+            .givenThePowerLimit(3)
+            .givenTheGame(
+              LinesStateMother.state(tray: [domino, null, triangle]),
+            )
+            .givenTheNextTrayIs([mono, domino]);
+
+        // Act
+        game.whenTheEngineUsesNewTray();
+
+        // Assert
+        game.thenTheTrayIs([mono, null, domino]);
       },
     );
   });

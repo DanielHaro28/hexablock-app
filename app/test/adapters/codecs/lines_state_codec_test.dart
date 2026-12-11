@@ -34,6 +34,99 @@ void main() {
       // Assert
       codec.thenTheStateReadIsTheSame();
     });
+
+    test('should_refuse_to_read_when_powers_used_is_negative', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedFieldIs(['powers_used'], -1);
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_powers_used_is_missing_in_v2', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedFieldIsAbsent('powers_used');
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_is_drop_is_placed_in_a_regular_slot', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedFieldIs(
+            ['tray'],
+            [
+              {
+                'shape': [
+                  [0, 0],
+                ],
+                'color': 'red',
+                'is_drop': true,
+              },
+              null,
+              null,
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_a_drop_piece_has_more_than_one_cell', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.withDrop())
+          .givenTheSavedFieldIs(
+            ['tray'],
+            [
+              null,
+              null,
+              null,
+              {
+                'shape': [
+                  [0, 0],
+                  [1, 0],
+                ],
+                'color': 'red',
+                'is_drop': true,
+              },
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_the_legacy_version_is_unsupported', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedVersion(0);
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
   });
 
   group('RN-COM-42', () {

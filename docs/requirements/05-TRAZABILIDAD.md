@@ -128,7 +128,7 @@
 | RF-101 | POD-01, POD-02, POD-03 | RN-POD-01 a 04, 10 a 16, 40 a 42 | E-POD-1, E-POD-2 | |
 | RF-102 | POD-01, POD-02, POD-03 | RN-POD-20 a 23 | E-POD-3, E-HS-10, E-HL-5, E-HL-6 | |
 | RF-103 | HS-06 | RN-HS-90 a 93 | E-HS-10, E-HS-11 | |
-| RF-104 | HL-07 | RN-HL-90 a 93 | E-HL-5, E-HL-6 | `hexa_lines_powers_test.dart` |
+| RF-104 | HL-07 | RN-HL-90 a 93 | E-HL-5, E-HL-6 | Dominio: `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` (groups E-HL-5, E-HL-6, RN-HL-91 a 93, RN-POD-04, RN-POD-10). Códec: `app/test/adapters/codecs/lines_state_codec_test.dart` (group RN-POD-16) |
 | RF-105 | HM-06 | RN-HM-90 a 94 | E-HM-8 | |
 | RF-106 | HF-07 | RN-HF-90 a 93 | E-HF-5, E-HF-6 | |
 | RF-107 | HS-07 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HS-13, 100 a 105 | E-HS-12, E-HS-13, E-HS-14 | |
@@ -160,8 +160,8 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HL-2 | RN-HEXA-LINES | Dos líneas cruzadas, celda compartida, 101 / 151 puntos | Dominio | |
 | E-HL-3 | RN-HEXA-LINES | Colocaciones inválidas | Dominio y widget | `hexa_variants/test/hexa_lines/hexa_lines_rules_test.dart`; al soltar la pieza: `app/test/frameworks/ui/hexa_lines/lines_drag_test.dart` |
 | E-HL-4 | RN-HEXA-LINES | Fin de partida y continuación con un mono | Dominio | |
-| E-HL-5 | RN-HEXA-LINES | Bomba de rescate, 45 celdas ocupadas | Dominio | `hexa_lines_powers_test.dart` |
-| E-HL-6 | RN-HEXA-LINES | Gota de rescate y bandeja de cuatro piezas | Dominio | `hexa_lines_powers_test.dart` |
+| E-HL-5 | RN-HEXA-LINES | Bomba de rescate, 45 celdas ocupadas | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` |
+| E-HL-6 | RN-HEXA-LINES | Gota de rescate y bandeja de cuatro piezas | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` |
 | E-HL-7 | RN-HEXA-LINES | Hielo: la celda queda ocupada, 27 puntos | Dominio | ⏳ Pendiente (HL-08) |
 | E-HL-8 | RN-HEXA-LINES | Sin umbral no se gasta el generador | Dominio | ⏳ Pendiente (HL-08) |
 | E-HF-NIVEL | RN-NIVELES (compartido) | Nivel válido y sus 3 variaciones inválidas, incluida la geométrica (f) | Dominio | |

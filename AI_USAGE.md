@@ -2739,6 +2739,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aprobó usar POD-02 como base y pidió delegar la ejecución de las pruebas a GPT-6.1 Terra. @DanielHaro28 confirmó que revisó las pruebas (D-59) y registró 1 h real. |
 | Lecciones | La revisión detectó que activar el límite de poderes antes de POD-03 dejaría al jugador en rescate sin controles. El registro de módulos conserva los poderes desactivados hasta que esté disponible el diálogo. La revisión también detectó que era necesario subir la versión del códec del juego y conservar la lectura de partidas anteriores. |
 
+### IA-281 · Modificadores de Hexa Lines (HL-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6), con GPT-6.1 Terra para ejecutar las pruebas. |
+| Prompt | `/Implement-story HL-08, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens` |
+| Resultado | Implementó flores, cera e hielo al reponer la bandeja, sus efectos al eliminar líneas, los avisos en es y en, y el guardado compatible con las dos versiones anteriores. Agregó pruebas de dominio, códec y pantalla para el Issue #324. |
+| Modificaciones del equipo | ⚠️ completar tras la revisión humana de las pruebas escritas por IA (D-59). |
+| Lecciones | La reseña detectó que animar todas las celdas de una línea habría hecho desaparecer también la ficha que conserva el hielo. Se limitó la animación a las celdas vaciadas y se agregó una regresión. El bono de flor quedó en la política de puntaje, fuera del multiplicador de racha. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2934,6 +2945,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El filtro de pausa del cubit ignoraba el rescate | Prueba de segundo plano en POD-01 (IA-273) | Se consulta la transición de pausa de la fase y se comprueba la reanudación |
 | El cobro se confirmaba antes de guardar el turno de poder (IA-274) | Revisiones de arquitectura y seguridad | Se guarda el turno junto con el gasto y se comprueba la reversión con un fallo de escritura en SQLite. |
 | HL-07: la primera implementación activaba el rescate antes del diálogo y mantenía v1 al cambiar los datos guardados | Revisiones de arquitectura y seguridad | Se difirió la activación a POD-03 y se agregó lectura de v1 al publicar el códec v2 |
+| HL-08: la animación inicial incluía la ficha cuyo hielo se rompió y el bono de flor se calculaba fuera de la política de puntaje | Revisión de arquitectura de IA-281 | La animación usa las celdas realmente vaciadas y la política agrega el bono a partir del evento de la flor |
 
 ### 4.3 Reflexión del equipo
 

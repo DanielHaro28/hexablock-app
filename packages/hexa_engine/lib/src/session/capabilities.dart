@@ -66,11 +66,32 @@ final class PowerSpec {
   final PowerTarget target;
   final bool isRescue;
   final bool changesBoard;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PowerSpec &&
+      other.id == id &&
+      other.target == target &&
+      other.isRescue == isRescue &&
+      other.changesBoard == changesBoard;
+
+  @override
+  int get hashCode => Object.hash(id, target, isRescue, changesBoard);
+
+  @override
+  String toString() =>
+      'PowerSpec($id, target: $target, isRescue: $isRescue, '
+      'changesBoard: $changesBoard)';
 }
 
 /// Optional rules capability for identifying powers and tracking their uses.
 abstract interface class IPowerCapable<TState, TMove> {
   List<PowerSpec> availablePowers(TState state);
+
+  /// Maximum number of power uses allowed for [state] from the variant's
+  /// configuration (RN-POD-10, RN-POD-40).
+  int maxPowers(TState state);
+
   int powersUsed(TState state);
   List<PowerSpec> rescuePowers(TState state);
   PowerSpec? powerOf(TMove move);

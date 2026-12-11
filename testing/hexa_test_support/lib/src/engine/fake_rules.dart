@@ -56,6 +56,9 @@ final class FakePowers implements IPowerCapable<FakeState, FakeMove> {
   ];
 
   @override
+  int maxPowers(FakeState state) => limit;
+
+  @override
   int powersUsed(FakeState state) => state.powersUsed;
 
   @override

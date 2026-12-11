@@ -213,6 +213,12 @@ final class SessionTestApi {
     expect(_theEngine.state.board.cell(const FakeCoord(0, 0)), isNotNull);
   }
 
+  /// The current state has the same step trace as after turn [move], proving
+  /// redo restored the state produced by a non-board power (RN-POD-03).
+  void thenTheStateMatchesStepsAfterMove(int move) {
+    expect(_theEngine.state.steps, _after(move).steps);
+  }
+
   /// The engine has the very state that move [move] reached.
   void thenTheGameIsTheOneAfterMove(int move) {
     expect(
@@ -232,9 +238,19 @@ final class SessionTestApi {
     expect(_itsUndo.undoSteps, turns);
   }
 
+  /// No turn can be undone right now.
+  void thenNoTurnCanBeUndone() {
+    expect(_itsUndo.canUndo, isFalse);
+  }
+
   /// No move can be redone.
   void thenNoTurnCanBeRedone() {
     expect(_itsUndo.canRedo, isFalse);
+  }
+
+  /// The game allows at most [limit] power uses.
+  void thenThePowerLimitIs(int limit) {
+    expect(_theSession.powers?.maxPowers(_theEngine.state), limit);
   }
 
   /// The game has used [uses] powers.

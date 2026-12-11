@@ -218,10 +218,63 @@ void main() {
     });
   });
 
+  group('RN-POD-21', () {
+    test('should_accept_only_rescue_powers_when_in_rescue', () {
+      // Arrange
+      const phases = <GamePhase>[
+        playing,
+        resolving,
+        paused,
+        PausedPhase(inRescue: true),
+        victory,
+        continuable,
+        gameOver,
+        rescue,
+      ];
+
+      // Act
+      final rescueOnly = phases.where((phase) => phase.acceptsOnlyRescuePowers);
+
+      // Assert
+      expect(rescueOnly, [rescue]);
+    });
+  });
+
+  group('RN-POD-22', () {
+    test('should_end_the_game_when_ending_rescue_from_rescue_phase', () {
+      // Act
+      final next = rescue.onEndRescue();
+
+      // Assert
+      expect(next, gameOver);
+      expect(rescue.toString(), 'RescuePhase()');
+    });
+
+    test('should_stay_in_the_same_phase_when_ending_rescue_outside_rescue', () {
+      // Arrange
+      const phases = <GamePhase>[
+        playing,
+        resolving,
+        paused,
+        PausedPhase(inRescue: true),
+        victory,
+        continuable,
+        gameOver,
+      ];
+
+      // Act & Assert
+      for (final phase in phases) {
+        expect(phase.onEndRescue(), same(phase));
+      }
+    });
+  });
+
   group('D-34', () {
     test('should_be_equal_when_two_outcomes_are_the_same_kind', () {
       // Arrange
       final built = Victory(canContinue: [false].single);
+      final rescueDefeat = Defeat(canRescue: [true].single);
+      final pausedInRescue = PausedPhase(inRescue: [true].single);
 
       // Act
       final same = built == const Victory();
@@ -231,6 +284,15 @@ void main() {
       expect(built.hashCode, const Victory().hashCode);
       expect(const Victory(canContinue: true), isNot(const Victory()));
       expect(const Ongoing(), isNot(const Defeat()));
+      expect(rescueDefeat, const Defeat(canRescue: true));
+      expect(rescueDefeat.hashCode, const Defeat(canRescue: true).hashCode);
+      expect(rescueDefeat, isNot(const Defeat()));
+      expect(pausedInRescue, const PausedPhase(inRescue: true));
+      expect(
+        pausedInRescue.hashCode,
+        const PausedPhase(inRescue: true).hashCode,
+      );
+      expect(pausedInRescue, isNot(const PausedPhase()));
     });
   });
 }

@@ -35,7 +35,8 @@ void main() {
       session
         ..thenTheSessionUndoesWithTheHistoryOfTheGame()
         ..thenTheSessionTimesWithTheTimerOfTheGame()
-        ..thenTheSessionOffersItsPowers();
+        ..thenTheSessionOffersItsPowers()
+        ..thenThePowerLimitIs(2);
     });
 
     test('should_undo_through_the_session_when_it_has_undo', () async {
@@ -203,6 +204,47 @@ void main() {
 
       // Assert
       session.thenNoTurnCanBeRedone();
+    });
+
+    test(
+      'should_keep_the_non_board_power_effect_when_redoing_after_undo',
+      () async {
+        // Arrange
+        final session = SessionTestApi()
+            .givenAGameWithPowers()
+            .givenTheGameCanRedo()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerUsedPower(FakePower.observe)
+            .givenThePlayerUndid();
+
+        // Act
+        await session.whenThePlayerRedoes();
+
+        // Assert
+        session
+          ..thenTheFirstCellIsOccupied()
+          ..thenTheGameHasUsedPowers(1)
+          ..thenTheStateMatchesStepsAfterMove(2);
+      },
+    );
+  });
+
+  group('RN-POD-24', () {
+    test('should_not_undo_when_the_game_is_in_rescue', () async {
+      // Arrange
+      final session = SessionTestApi()
+          .givenAGameWithPowers(cells: 1)
+          .givenTheGameCanUndo()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await session.whenThePlayerUndoes();
+
+      // Assert
+      session
+        ..thenNoTurnCanBeUndone()
+        ..thenTheFirstCellIsOccupied()
+        ..thenThePhaseIs(const RescuePhase());
     });
   });
 

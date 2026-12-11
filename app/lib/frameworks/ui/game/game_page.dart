@@ -279,8 +279,8 @@ final class GamePage<
       _ => null,
     };
     return PopScope(
-      // Back pauses a game in progress, or continues a paused one (D-217).
-      canPop: phase is! PlayingPhase && phase is! PausedPhase,
+      // Back pauses a game in progress or rescue, or continues a paused one (D-217).
+      canPop: phase?.onPause() is! PausedPhase,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (phase is PausedPhase) {
@@ -415,8 +415,7 @@ final class GamePage<
                               accent: accent,
                               // Only a game in progress can be paused; once
                               // paused, the button stays, behind the sheet.
-                              onPause:
-                                  phase is PlayingPhase || phase is PausedPhase
+                              onPause: phase.onPause() is PausedPhase
                                   ? context
                                         .read<
                                           GameCubit<C, TCell, TMove, TState>

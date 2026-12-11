@@ -118,6 +118,9 @@ final class RescuePhase extends GamePhase {
 
   @override
   GamePhase onPause() => const PausedPhase(inRescue: true);
+
+  @override
+  String toString() => 'RescuePhase()';
 }
 
 /// Paused: no moves until the player resumes (RN-COM-24, RN-COM-31).

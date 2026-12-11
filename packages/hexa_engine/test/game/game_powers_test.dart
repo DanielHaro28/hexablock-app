@@ -230,6 +230,58 @@ void main() {
     );
   });
 
+  group('RN-POD-14', () {
+    test('should_reject_a_power_when_the_game_is_paused', () async {
+      // Arrange
+      final game = GameEngineTestApi()
+          .givenPowersWithLimit(2)
+          .givenThePlayerPaused();
+
+      // Act
+      await game.whenThePlayerUsesPower(FakePower.observe);
+
+      // Assert
+      game
+        ..thenTheMoveIsRejectedBecauseTheGameIsNotAcceptingMoves()
+        ..thenTheGameHasUsedPowers(0)
+        ..thenTheStateIsUnchanged();
+    });
+
+    test('should_reject_a_power_when_the_game_is_over', () async {
+      // Arrange
+      final game = GameEngineTestApi()
+          .givenAGameOf(1)
+          .givenPowersWithLimit(0)
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerUsesPower(FakePower.observe);
+
+      // Assert
+      game
+        ..thenTheMoveIsRejectedBecauseTheGameIsNotAcceptingMoves()
+        ..thenThePhaseIs(gameOver)
+        ..thenTheStateIsUnchanged();
+    });
+
+    test('should_reject_a_power_when_the_game_is_won', () async {
+      // Arrange
+      final game = GameEngineTestApi()
+          .givenPowersWithLimit(2)
+          .givenEveryMoveWins()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await game.whenThePlayerUsesPower(FakePower.observe);
+
+      // Assert
+      game
+        ..thenTheMoveIsRejectedBecauseTheGameIsNotAcceptingMoves()
+        ..thenTheGameHasUsedPowers(0)
+        ..thenTheStateIsUnchanged();
+    });
+  });
+
   group('RN-POD-22', () {
     test('should_keep_the_score_when_the_player_ends_rescue', () async {
       // Arrange
@@ -250,6 +302,19 @@ void main() {
         ..thenTheListenersGot(const [
           PhaseChanged<FakeCoord>(rescue, gameOver),
         ]);
+    });
+
+    test('should_do_nothing_when_ending_rescue_while_playing', () async {
+      // Arrange
+      final game = GameEngineTestApi().givenPowersWithLimit(2);
+
+      // Act
+      await game.whenThePlayerEndsRescue();
+
+      // Assert
+      game
+        ..thenThePhaseIs(playing)
+        ..thenNothingWasPublished();
     });
 
     test('should_return_to_rescue_when_resuming_a_paused_rescue', () async {

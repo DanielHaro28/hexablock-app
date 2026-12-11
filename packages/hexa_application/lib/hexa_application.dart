@@ -64,6 +64,7 @@ export 'src/use_cases/apply_move_use_case.dart';
 export 'src/use_cases/check_move_use_case.dart';
 export 'src/use_cases/continue_playing_use_case.dart';
 export 'src/use_cases/download_levels_use_case.dart';
+export 'src/use_cases/get_cell_shape_use_case.dart';
 export 'src/use_cases/get_leaderboard_use_case.dart';
 export 'src/use_cases/get_progress_use_case.dart';
 export 'src/use_cases/get_settings_use_case.dart';

@@ -9,9 +9,6 @@ E-TRI-2
 E-TND-1
 E-TND-2
 E-POD-4
-E-HS-12
-E-HS-13
-E-HS-14
 E-HL-5
 E-HL-6
 E-HL-7

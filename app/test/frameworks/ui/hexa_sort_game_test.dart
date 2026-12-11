@@ -15,6 +15,72 @@ import '../../support/level_json_mother.dart';
 /// The stacks of each level come from its seed; the ones below were
 /// computed with `tools/reference-sim/levelkit.py` (`tray_sequence`).
 void main() {
+  group('RN-HS-105', () {
+    testWidgets('should_hold_the_notice_until_after_the_goal_animation', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901WithCoveredComb(),
+          )
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTapsAndAdvances(
+        const HexCoord(1, -1),
+        const Duration(milliseconds: 500),
+      );
+
+      // Assert: the goal is still clearing.
+      app.thenItDoesNotShow('Panal abierto');
+    });
+
+    testWidgets('should_show_the_notice_when_the_goal_has_finished_clearing', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901WithCoveredComb(),
+          )
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTapsAndAdvances(
+        const HexCoord(1, -1),
+        const Duration(milliseconds: 750),
+      );
+
+      // Assert
+      app.thenItShows('Panal abierto');
+    });
+
+    testWidgets('should_keep_the_notice_readable_when_motion_is_reduced', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenReducedAnimations()
+          .givenTheLanguage('en')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901WithCoveredComb(),
+          )
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTapsAndAdvances(
+        const HexCoord(1, -1),
+        const Duration(milliseconds: 500),
+      );
+
+      // Assert
+      app.thenItShows('Comb opened');
+    });
+  });
+
   group('PRG-01', () {
     testWidgets(
       'should_show_the_goals_the_moves_and_the_score_when_the_level_is_cleared',

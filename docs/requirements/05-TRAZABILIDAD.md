@@ -131,7 +131,7 @@
 | RF-104 | HL-07 | RN-HL-90 a 93 | E-HL-5, E-HL-6 | |
 | RF-105 | HM-06 | RN-HM-90 a 94 | E-HM-8 | |
 | RF-106 | HF-07 | RN-HF-90 a 93 | E-HF-5, E-HF-6 | |
-| RF-107 | HS-07 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HS-13, 100 a 105 | E-HS-12, E-HS-13, E-HS-14 | |
+| RF-107 | HS-07 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HS-13, 100 a 105 | E-HS-12, E-HS-13, E-HS-14 | Dominio: `hexa_variants/test/hexa_sort/hexa_sort_modifiers_test.dart`. Validación y guardado: `app/test/config/sort_level_validator_test.dart` y `app/test/adapters/codecs/sort_state_codec_test.dart`. Niveles incluidos: `app/test/frameworks/persistence/asset_level_reader_test.dart` y `tools/reference-sim/levelcheck.py` |
 | RF-108 | HL-08 | RN-MOD-03, 04, 06, RN-HL-100 a 103 | E-HL-7, E-HL-8 | |
 | RF-109 | HM-07 | RN-MOD-03, 04, 06, RN-HM-100 a 103 | E-HM-9, E-HM-10 | Capa 1: `hexa_variants/test/hexa_merge/hexa_merge_modifiers_test` (groups E-HM-9, E-HM-10, RN-HM-101 a 103, RN-MOD-03, 04). Configuración y partida guardada: `app/test/adapters/mappers/merge_config_mapper_test` (group RN-HM-100) y `app/test/adapters/codecs/merge_state_codec_test` (group RN-MOD-04). Pantalla: `app/test/frameworks/ui/hexa_merge/merge_modifiers_screen_test` (groups E-HM-9, E-HM-10, RN-HM-100, RN-HM-102, RN-MOD-04) |
 | RF-110 | HF-08 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HF-14, 100 a 102 | E-HF-7 | |
@@ -182,9 +182,9 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HS-7 | RN-HEXA-SORT | Victoria y derrota | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_end_test.dart` |
 | E-HS-10 | RN-HEXA-SORT | Martillo de rescate: en rescate y vuelve a en juego | Dominio | `hexa_sort_end_test.dart` |
 | E-HS-11 | RN-HEXA-SORT | Intercambio con cascada desde la primera celda elegida | Dominio | `hexa_sort_powers_test.dart` |
-| E-HS-12 | RN-HEXA-SORT | La avispa no da ni recibe | Dominio | ⏳ Pendiente (HS-07) |
-| E-HS-13 | RN-HEXA-SORT | Panal tapado que se abre | Dominio | ⏳ Pendiente (HS-07) |
-| E-HS-14 | RN-HEXA-SORT | Celda de miel, 204 puntos | Dominio | ⏳ Pendiente (HS-07) |
+| E-HS-12 | RN-HEXA-SORT | La avispa no da ni recibe | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_modifiers_test.dart` |
+| E-HS-13 | RN-HEXA-SORT | Panal tapado que se abre | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_modifiers_test.dart` |
+| E-HS-14 | RN-HEXA-SORT | Celda de miel, 204 puntos | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_modifiers_test.dart` |
 | E-HM-1 | RN-HEXA-MERGE | Fusión hacia el E, 12 puntos | Dominio | |
 | E-HM-2 | RN-HEXA-MERGE | Una fusión por ficha | Dominio | |
 | E-HM-3 | RN-HEXA-MERGE | Diagonal NE | Dominio | |

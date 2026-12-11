@@ -507,9 +507,19 @@ final class GamePage<
                                           previewOf(state, preview),
                                         _ => null,
                                       },
-                                      decorate: switch (boardDecoratorOf) {
-                                        null => null,
-                                        final decorate =>
+                                      decorate: switch ((
+                                        overlay?.decorateBoard,
+                                        boardDecoratorOf,
+                                      )) {
+                                        (final animate?, _) =>
+                                          (geometry, board) => animate(
+                                            context,
+                                            geometry,
+                                            board,
+                                            progress,
+                                          ),
+                                        (null, null) => null,
+                                        (null, final decorate?) =>
                                           (geometry, board) => decorate(
                                             context,
                                             state,

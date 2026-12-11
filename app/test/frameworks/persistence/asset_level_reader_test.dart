@@ -5,7 +5,7 @@ import '../../support/bundled_levels_test_api.dart';
 void main() {
   group('RN-HS-72', () {
     test(
-      'should_have_at_least_10_levels_when_hexa_sort_is_played_on_hexagons',
+      'should_have_15_levels_when_hexa_sort_is_played_on_hexagons',
       () async {
         // Arrange
         final levels = BundledLevelsTestApi();
@@ -15,7 +15,7 @@ void main() {
 
         // Assert
         levels
-          ..thenThereAreAtLeastLevels(10)
+          ..thenThereAreLevels(15)
           ..thenEveryLevelIsOf('hexa-sort')
           ..thenNoTwoLevelsShareAnIdOrAnOrder();
       },

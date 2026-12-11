@@ -3,7 +3,7 @@
   "variants": [
     { "gameId": "hexa-lines", "dart": "HexaLines", "folder": "hexa_lines", "prefix": "HL", "levels": null },
     { "gameId": "hexa-fit", "dart": "HexaFit", "folder": "hexa_fit", "prefix": "HF", "levels": 15 },
-    { "gameId": "hexa-sort", "dart": "HexaSort", "folder": "hexa_sort", "prefix": "HS", "levels": 10 },
+    { "gameId": "hexa-sort", "dart": "HexaSort", "folder": "hexa_sort", "prefix": "HS", "levels": 15 },
     { "gameId": "hexa-merge", "dart": "HexaMerge", "folder": "hexa_merge", "prefix": "HM", "levels": null }
   ]
 }

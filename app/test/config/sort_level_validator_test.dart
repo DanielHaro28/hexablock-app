@@ -148,6 +148,67 @@ void main() {
     });
   });
 
+  group('RN-HS-13', () {
+    final invalid = {
+      'wasp_without_a_stack': LevelJsonMother.sortHex007WithVariant('wasps', [
+        {
+          'cell': [0, 0],
+          'goals': 1,
+        },
+      ]),
+      'wasp_countdown_is_four': LevelJsonMother.sortHex007WithVariant('wasps', [
+        {
+          'cell': [2, -2],
+          'goals': 4,
+        },
+      ]),
+      'honey_cell_is_outside': LevelJsonMother.sortHex007WithVariant(
+        'honeyCells',
+        [
+          [10, 0],
+        ],
+      ),
+      'honey_cell_has_an_initial_stack': LevelJsonMother.sortHex007WithVariant(
+        'honeyCells',
+        [
+          [2, -2],
+        ],
+      ),
+      'covered_cell_is_repeated': LevelJsonMother.sortHex007WithVariant(
+        'covered',
+        [
+          {
+            'cell': [0, 0],
+            'goals': 1,
+          },
+          {
+            'cell': [0, 0],
+            'goals': 2,
+          },
+        ],
+      ),
+      'any_topology_has_a_modifier': LevelJsonMother.sortAny001WithVariant(
+        'honeyCells',
+        [
+          [0, 0],
+        ],
+      ),
+    };
+
+    for (final MapEntry(key: description, value: json) in invalid.entries) {
+      test('should_reject_a_level_when_$description', () {
+        // Arrange
+        final validation = LevelValidatorTestApi().givenTheLevel(json);
+
+        // Act
+        validation.whenItIsCheckedFor();
+
+        // Assert
+        validation.thenItIsRejected();
+      });
+    }
+  });
+
   group('RN-COM-76', () {
     test('should_reject_the_level_when_a_stack_is_outside_the_board', () {
       // Arrange

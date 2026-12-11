@@ -7,9 +7,9 @@ Needs:  jsonschema >= 4.18 (same as docs/contracts/check_contracts.py)
 2. Hexa Fit: RN-HF-12 a-g, the reference solution is valid, the number of solutions fits the
    tier (D-54) and the search effort grows from one level to the next.
 3. Hexa Sort: RN-HS-12, the greedy bot wins (D-55) and its moves grow from one level to the next;
-   levels 1-6 use topology 'any' without stacks and 7-10 use hex with stacks (D-28).
+   levels 1-6 use topology 'any' without stacks and 7 onwards use hex with stacks (D-28); 11-15 introduce modifiers (RN-MOD-11).
 4. Ids, order and file names match (D-47); each variant has the number of levels that
-   tools/variants.json gives it (15 Fit and 10 Sort, enunciado §5.1), and every folder of levels
+   tools/variants.json gives it (15 Fit and 15 Sort), and every folder of levels
    belongs to a variant registered there (D-130).
 5. Contract examples with the same id are identical to the real level, and the stars in
    E-COM-2 and E-COM-3 are possible with the thresholds of the real levels (RN-HF-62).
@@ -21,7 +21,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from hexsim import hexagon, render  # noqa: E402
-from levelkit import fit_solve, sort_play  # noqa: E402
+from levelkit import fit_solve, sort_board, sort_play  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
 from referencing import Registry, Resource  # noqa: E402
 
@@ -95,13 +95,30 @@ for i, lvl in enumerate(sorted(fit, key=lambda l: l["order"])):
 
 # ---------- Hexa Sort ----------
 sort_rows, prev = [], 0
-board = set(hexagon(2))
+sort_modifier_fields = {"board": 11, "wasps": 12, "honeyCells": 13, "covered": 14}
 for i, lvl in enumerate(sorted(sort, key=lambda l: l["order"])):
     v = lvl["variant"]
     expected_topology = "any" if i < 6 else "hex"
     if lvl["topology"] != expected_topology or lvl["id"] != f"sort-{expected_topology}-{i + 1:03d}":
         fail(f"{lvl['id']}: topology or id does not follow D-28")
+    board = set(sort_board(lvl))
     stacks = v.get("initialStacks", [])
+    stack_cells = {tuple(s["cell"]) for s in stacks}
+    wasps = [tuple(item["cell"]) for item in v.get("wasps", [])]
+    honey = [tuple(cell) for cell in v.get("honeyCells", [])]
+    covered = [tuple(item["cell"]) for item in v.get("covered", [])]
+    modifiers = wasps + honey + covered
+    if (len(modifiers) != len(set(modifiers)) or not set(modifiers) <= board
+            or not set(wasps) <= stack_cells or stack_cells.intersection(honey + covered)):
+        fail(f"{lvl['id']}: RN-HS-13 (modifier cells)")
+        continue
+    for field, first in sort_modifier_fields.items():
+        if bool(v.get(field)) != (i + 1 >= first):
+            fail(f"{lvl['id']}: RN-MOD-11 ({field} starts at level {first})")
+    if i + 1 >= 11 and not board < set(hexagon(2)):
+        fail(f"{lvl['id']}: RN-HS-100 (custom board must have holes)")
+    if len(stack_cells) != len(stacks):
+        fail(f"{lvl['id']}: RN-HS-12 (repeated initial stack cell)")
     if (i < 6) == bool(stacks): fail(f"{lvl['id']}: initial stacks do not follow D-28")
     for s in stacks:
         top = s["stack"][-1]; run = 0
@@ -110,9 +127,10 @@ for i, lvl in enumerate(sorted(sort, key=lambda l: l["order"])):
             run += 1
         if tuple(s["cell"]) not in board or not set(s["stack"]) <= set(v["palette"]) or run >= 10:
             fail(f"{lvl['id']}: RN-HS-12 (initial stack {s['cell']})")
-    if len(stacks) >= len(board): fail(f"{lvl['id']}: RN-HS-12 (no empty cell)")
+    if len(stacks) + len(covered) >= len(board): fail(f"{lvl['id']}: RN-HS-12/13 (no empty cell)")
     g = sort_play(lvl, beam=1, max_moves=300)
     b = sort_play(lvl, beam=30, max_moves=300)
+    if not b["won"]: fail(f"{lvl['id']}: beam of 30 does not win")
     if not g["won"]: fail(f"{lvl['id']}: the greedy bot does not win (D-55)")
     elif g["moves"] <= prev: fail(f"{lvl['id']}: greedy moves {g['moves']} do not grow (previous {prev})")
     prev = g.get("moves", prev)
@@ -154,11 +172,14 @@ out = ["# Catálogo de niveles", "",
 for lvl, st in fit_rows:
     v = lvl["variant"]
     out.append(f"| {lvl['order']} | `{lvl['id']}` | {lvl['name']['es']} / {lvl['name']['en']} | {st['pieces']} | {st['cells']} | {st['solutions']} | {st['nodes']} | {v['starThresholds']['moves']} | {v['starThresholds']['timeMs'] // 1000} s |")
-out += ["", "## Hexa Sort (10)", "",
-        "| # | Id | Nombre | Figura | Metas | Colores | Pilas iniciales | Voraz | Haz de 30 |", "|---|---|---|---|---|---|---|---|---|"]
+out += ["", f"## Hexa Sort ({len(sort_rows)})", "",
+        "| # | Id | Nombre | Figura | Metas | Colores | Pilas iniciales | Huecos / avispas / miel / tapados | Voraz | Haz de 30 |", "|---|---|---|---|---|---|---|---|---|---|"]
 for lvl, g, b in sort_rows:
     v = lvl["variant"]
-    out.append(f"| {lvl['order']} | `{lvl['id']}` | {lvl['name']['es']} / {lvl['name']['en']} | {lvl['topology']} | {v['goals']} | {len(v['palette'])} | {len(v.get('initialStacks', []))} | {g['moves']} mov., {g.get('score', '-')} pts | {b['moves']} mov. |")
+    counts = [len(hexagon(2)) - len(sort_board(lvl)),
+              *(len(v.get(field, [])) for field in ("wasps", "honeyCells", "covered"))]
+    modifiers = " / ".join(map(str, counts))
+    out.append(f"| {lvl['order']} | `{lvl['id']}` | {lvl['name']['es']} / {lvl['name']['en']} | {lvl['topology']} | {v['goals']} | {len(v['palette'])} | {len(v.get('initialStacks', []))} | {modifiers} | {g['moves']} mov., {g.get('score', '-')} pts | {b['moves']} mov. |")
 out += ["", "La columna **Voraz** es lo que logra un jugador que elige siempre la mejor jugada inmediata; **Haz de 30** mira varias jugadas adelante. Las dos ganan todos los niveles. Verificado solo en hexágonos; los niveles `any` se prueban en las otras figuras cuando cada una esté implementada.", "",
         "## Figuras de Hexa Fit", "",
         "Cada letra es la pieza que cubre esa celda en la solución de referencia. El jugador ve la figura vacía y las piezas en la bandeja, cada una en otra orientación.", ""]

@@ -1179,5 +1179,24 @@
         "example": "-15"
       }
     }
-  }
+  },
+  "sortHoneyCell": "Celda de miel",
+  "sortWaspRemaining": "Avispa: quedan {remaining}",
+  "@sortWaspRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "sortWaspLeft": "La avispa se fue",
+  "sortCoveredRemaining": "Panal tapado: quedan {remaining}",
+  "@sortCoveredRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "sortCombOpened": "Panal abierto"
 }

@@ -2739,6 +2739,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario confirmó que revisó las pruebas e indicó 1 h real. |
 | Lecciones | Las pruebas iniciales detectaron que Sort no entraba en rescate y que el códec aceptaba usos negativos. Las pruebas de pantalla del primer pase detectaron que faltaba el diálogo para salir del rescate: la app seguirá mostrando la derrota de Sort hasta que POD-03 aporte el diálogo. El códec escribe la versión 2 y conserva la lectura de la versión 1. |
 
+### IA-278 · Modificadores de Hexa Sort y niveles 11 a 15 (HS-07) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6.2, con GPT-6.1 Terra para ejecutar las pruebas y subagentes para la revisión de arquitectura y seguridad |
+| Prompt | «/Implement-story HS-07, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens». Después aprobó el plan con «Ok». |
+| Resultado | Issue #322. Huecos, avispas, celdas de miel y panales tapados en Hexa Sort, validados al cargar el nivel. El códec guarda los contadores y lee las versiones 1 y 2. La pantalla muestra los avisos en es y en, incluidos con movimiento reducido. El simulador comprobó los niveles 11 a 15. Se añadieron pruebas del dominio, de la pantalla, del validador y del códec. |
+| Modificaciones del equipo | El usuario aprobó el plan sobre la rama de los poderes de Sort, confirmó que revisó las pruebas e indicó 1 hora real. |
+| Lecciones | Las revisiones detectaron que el modo de movimiento reducido podía comprimir avisos hasta volverlos ilegibles y que un guardado dañado podía omitir del tablero una celda de miel. Se mantuvo el tiempo de lectura por aviso y se verificó la forma del tablero al decodificar. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2933,6 +2944,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
 | El filtro de pausa del cubit ignoraba el rescate | Prueba de segundo plano en POD-01 (IA-273) | Se consulta la transición de pausa de la fase y se comprueba la reanudación |
 | El cobro se confirmaba antes de guardar el turno de poder (IA-274) | Revisiones de arquitectura y seguridad | Se guarda el turno junto con el gasto y se comprueba la reversión con un fallo de escritura en SQLite. |
+| Los avisos de Sort se comprimían junto con la animación con movimiento reducido y el códec admitía tableros que omitían una celda de miel | Revisiones de arquitectura y seguridad (IA-278) | Mantener la duración de los avisos con movimiento reducido y descartar guardados cuya forma no coincida con su nivel |
 
 ### 4.3 Reflexión del equipo
 

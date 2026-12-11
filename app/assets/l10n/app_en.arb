@@ -26,8 +26,10 @@
   "defeatBody": "Take a breather and try again.",
   "linesDefeatBody": "No piece fits any more. Take a breather and try again. Your best is still {record}.",
   "linesDefeatNewRecordBody": "No piece fits any more. Your new best is {score}.",
+  "linesDefeatUnknownRecordBody": "No piece fits any more. Take a breather and try again.",
   "mergeDefeatBody": "You got to the {tile} tile. Your best is still {record}.",
   "mergeDefeatNewRecordBody": "You got to the {tile} tile. Your new best is {score}.",
+  "mergeDefeatUnknownRecordBody": "You got to the {tile} tile.",
   "sortDefeatTitle": "Board full",
   "sortDefeatBody": "You reached {met} of {goals} goals. Take a breather and try again.",
   "sortLevelBest": "Level best: {moves, plural, =1{1 move} other{{moves} moves}} · {score}",
@@ -98,9 +100,11 @@
   "pausedBody": "Take your time, we'll be right here.",
   "resumeAction": "Continue",
   "restartLevelAction": "Restart level",
+  "restartFailed": "We couldn't start again. You're still in this game.",
   "leaveGameTitle": "Leave this game?",
   "leaveGameKeepsRecord": "This game ends here. Your score ({score}) doesn't beat your best ({record}).",
   "leaveGameNewRecord": "This game ends here. {score} will be your new best!",
+  "leaveGameScoreOnly": "This game ends here. Your score: {score}.",
   "leaveAction": "Leave",
   "recordNotSaved": "We couldn't save your best. If you leave again, it will be lost.",
   "pauseAbiLabel": "Abi the little bee, hugging a cup",
@@ -165,6 +169,30 @@
   "shapeHexagons": "Hexagons",
   "@shapeHexagons": {
     "description": "The hexagonal cell shape."
+  },
+  "shapeSquares": "Squares",
+  "@shapeSquares": {
+    "description": "The square cell shape."
+  },
+  "shapeTriangles": "Triangles",
+  "@shapeTriangles": {
+    "description": "The triangular cell shape."
+  },
+  "shapeCubes": "Cubes",
+  "@shapeCubes": {
+    "description": "The cubic cell shape."
+  },
+  "settingsCellShapeSection": "CELL SHAPE",
+  "@settingsCellShapeSection": {
+    "description": "Heading of the cell shape section of the settings."
+  },
+  "settingsCellShapeLocked": "Finish or close your game to change the shape.",
+  "@settingsCellShapeLocked": {
+    "description": "Why the cell shape cannot change while a game is in progress."
+  },
+  "homeShapeUnavailable": "Not available with this shape",
+  "@homeShapeUnavailable": {
+    "description": "Footer of a game card that has no levels for the chosen cell shape."
   },
   "leaderboardShortHexaLines": "Lines",
   "@leaderboardShortHexaLines": {
@@ -279,5 +307,114 @@
   "accountGuestProgressTitle": "You have progress as a guest",
   "accountGuestProgressBody": "Shall we move it to your account?",
   "accountGuestProgressAccept": "Yes, move it",
-  "accountGuestProgressSkip": "Not now"
+  "accountGuestProgressSkip": "Not now",
+  "howToPlayTitle": "How to play",
+  "@howToPlayTitle": {
+    "description": "Title of the help screen of a game, and name of the «?» buttons that open it (NAV-05)."
+  },
+  "howToPlayRulesHeading": "Rules",
+  "@howToPlayRulesHeading": {
+    "description": "Heading of the rules on the help screen (NAV-05)."
+  },
+  "howToPlayWinHeading": "How you win",
+  "@howToPlayWinHeading": {
+    "description": "Heading of the victory condition on the help screen (NAV-05)."
+  },
+  "howToPlayLoseHeading": "How you lose",
+  "@howToPlayLoseHeading": {
+    "description": "Heading of the defeat condition on the help screen (NAV-05)."
+  },
+  "linesHowToPlayRules": "Drag the pieces from the tray to the board; they can't be rotated. When you complete a line in any direction, it clears and you score points. After using all {count} pieces you get {count} new ones.",
+  "@linesHowToPlayRules": {
+    "description": "Rules of Hexa Lines on its help screen (RN-HL-21, 22, 40, 41).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "linesHowToPlayWin": "There is no victory: play as long as you can and beat your record.",
+  "@linesHowToPlayWin": {
+    "description": "Victory of Hexa Lines on its help screen (RN-HL-52, 70)."
+  },
+  "linesHowToPlayLose": "The game ends when no piece in the tray fits on the board.",
+  "@linesHowToPlayLose": {
+    "description": "Defeat of Hexa Lines on its help screen (RN-HL-51)."
+  },
+  "fitHowToPlayRules": "Cover the whole shape with the pieces of the level, without overlapping them. You can rotate them in the tray, move them or take them back, and undo and redo with no limit.",
+  "@fitHowToPlayRules": {
+    "description": "Rules of Hexa Fit on its help screen (RN-HF-30 to 33, 80)."
+  },
+  "fitHowToPlayWin": "You win by covering the shape. You get one star for completing it, one for using few moves and one for doing it fast.",
+  "@fitHowToPlayWin": {
+    "description": "Victory of Hexa Fit on its help screen (RN-HF-50, 62)."
+  },
+  "fitHowToPlayLose": "You can't lose. Restart the level whenever you like.",
+  "@fitHowToPlayLose": {
+    "description": "Defeat of Hexa Fit on its help screen (RN-HF-51)."
+  },
+  "sortHowToPlayRules": "Place the stack from the tray on an empty cell. Tiles of the same color on top of neighboring stacks move together on their own. When {count} or more tiles of one color gather on top of a stack, they are removed and you complete a goal.",
+  "@sortHowToPlayRules": {
+    "description": "Rules of Hexa Sort on its help screen (RN-HS-30, 40, 50).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortHowToPlayWin": "You win by completing all the goals of the level.",
+  "@sortHowToPlayWin": {
+    "description": "Victory of Hexa Sort on its help screen (RN-HS-52)."
+  },
+  "sortHowToPlayLose": "You lose if the board fills up before you complete the goals.",
+  "@sortHowToPlayLose": {
+    "description": "Defeat of Hexa Sort on its help screen (RN-HS-53, 54)."
+  },
+  "mergeHowToPlayRules": "Swipe the board to move all the tiles. Two equal tiles that collide merge into one with double the value and you score points. Each move brings a new tile. You can undo your last move. Later, stones that never move appear, tiles that fall asleep and do not move for a few turns, and a flower that multiplies the points of the merge that lands on it.",
+  "@mergeHowToPlayRules": {
+    "description": "Rules of Hexa Merge on its help screen (RN-HM-20, 30, 41, 60, 80, 101 to 103)."
+  },
+  "mergeStones": "{count, plural, =1{1 stone} other{{count} stones}}",
+  "@mergeStones": {
+    "description": "Stones on the Hexa Merge board, in the line under the markers (RN-HM-101).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeTilesAsleep": "{count, plural, =1{1 tile asleep} other{{count} tiles asleep}}",
+  "@mergeTilesAsleep": {
+    "description": "Tiles asleep on the Hexa Merge board, in the line under the markers (RN-HM-102).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeFlower": "Flower ×{multiplier}",
+  "@mergeFlower": {
+    "description": "The flower on the Hexa Merge board and how many times its points a merge on it scores (RN-HM-103).",
+    "placeholders": {
+      "multiplier": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeHowToPlayWin": "You win by making the {target} tile. Then you can keep playing to improve your record.",
+  "@mergeHowToPlayWin": {
+    "description": "Victory of Hexa Merge on its help screen (RN-HM-50, 51).",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeHowToPlayLose": "You lose when no swipe changes the board.",
+  "@mergeHowToPlayLose": {
+    "description": "Defeat of Hexa Merge on its help screen (RN-HM-52)."
+  },
+  "walletJars": "{jars} honey jars",
+  "walletNegative": "Your balance is negative: you can't spend honey until it is 0 or more again.",
+  "walletJarsNegative": "{jars} honey jars. Your balance is negative: you can't spend honey until it is 0 or more again."
 }

@@ -291,7 +291,7 @@ void main() {
       screen
         ..thenNoVictoryIsShown()
         ..thenTheCellShows(const HexCoord(2, 0), 2048)
-        ..thenTheScoreReads('2048');
+        ..thenTheScoreReads('2,048');
     });
   });
 
@@ -311,7 +311,7 @@ void main() {
         screen
           ..thenNoVictoryIsShown()
           ..thenTheScoreReads('0')
-          ..thenTheRecordReads('2048');
+          ..thenTheRecordReads('2,048');
       },
     );
   });
@@ -362,7 +362,7 @@ void main() {
       await screen.whenTheScreenOpens();
 
       // Assert
-      screen.thenTheRecordReads('2048');
+      screen.thenTheRecordReads('2,048');
     });
   });
 

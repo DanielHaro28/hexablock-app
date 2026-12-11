@@ -52,6 +52,7 @@ final class GameReady<C extends Coord, TMove, TState>
     this.failure,
     this.preview,
     this.record,
+    this.recordKnown = true,
     this.canUndo,
     this.canRedo,
     this.undoSteps = 0,
@@ -82,6 +83,11 @@ final class GameReady<C extends Coord, TMove, TState>
   /// none yet or keeps no record. It changes when the game ends, not while
   /// the score goes past it (RN-HL-71, D-142).
   final int? record;
+
+  /// Whether the saved record could be read (D-258). When it could not,
+  /// [record] is `null` too, but the game may well have one: the screen then
+  /// hides the record and promises no new one.
+  final bool recordKnown;
 
   /// Whether the last turn can be undone now, or `null` if the game cannot
   /// undo at all: then the screen shows no undo button (D-33, RN-COM-60).
@@ -119,6 +125,7 @@ final class GameReady<C extends Coord, TMove, TState>
       other.failure == failure &&
       other.preview == preview &&
       other.record == record &&
+      other.recordKnown == recordKnown &&
       _sameEvents(other.events);
 
   bool _sameEvents(List<GameEvent<C>> others) {
@@ -137,6 +144,7 @@ final class GameReady<C extends Coord, TMove, TState>
     failure,
     preview,
     record,
+    recordKnown,
     canUndo,
     canRedo,
     undoSteps,
@@ -148,7 +156,7 @@ final class GameReady<C extends Coord, TMove, TState>
   @override
   String toString() =>
       'GameReady($phase, rejection: $rejection, failure: $failure, '
-      'preview: $preview, record: $record, newRecord: $newRecord, '
+      'preview: $preview, record: $record, recordKnown: $recordKnown, newRecord: $newRecord, '
       'bestAttempt: $bestAttempt, '
       'canUndo: $canUndo, canRedo: $canRedo, undoSteps: $undoSteps, $state)';
 }

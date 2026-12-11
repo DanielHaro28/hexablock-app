@@ -31,18 +31,69 @@ final class MergeConfigMapper {
       _ => throw FormatException('malformed entry for $topologyId', entry),
     };
     return switch (json) {
-      {
-        'percentOfFours': final int percentOfFours,
-        'target': final int target,
-      } =>
-        MergeConfig(
-          board: board,
-          percentOfFours: percentOfFours,
-          target: target,
-        ),
-      _ => throw const FormatException('no percentOfFours or target'),
+      {'percentOfFours': final int percentOfFours} => MergeConfig(
+        board: board,
+        percentOfFours: percentOfFours,
+        target: targetOf(json),
+        modifiers: modifiersOf(json),
+      ),
+      _ => throw const FormatException('no percentOfFours'),
     };
   }
+
+  /// The target tile in [json], the same on every topology (RN-HM-50).
+  /// The thresholds and chances of the modifiers (RN-HM-100 to 103), or
+  /// `null` if the file has none: then no modifier appears (RN-MOD-03).
+  ///
+  /// Throws a [FormatException] if they are malformed or out of range.
+  MergeModifiers? modifiersOf(Map<String, Object?> json) =>
+      switch (json['modifiers']) {
+        null => null,
+        {
+          'stone': {
+            'fromTile': final int stoneFromTile,
+            'max': final int maxStones,
+            'chance': final int stoneChance,
+          },
+          'asleep': {
+            'fromTile': final int sleepFromTile,
+            'chance': final int sleepChance,
+            'slides': final int sleepSlides,
+          },
+          'flower': {
+            'fromScore': final int flowerFromScore,
+            'multiplier': final int flowerMultiplier,
+          },
+        } =>
+          _checked(
+            () => MergeModifiers(
+              stoneFromTile: stoneFromTile,
+              maxStones: maxStones,
+              stoneChance: stoneChance,
+              sleepFromTile: sleepFromTile,
+              sleepChance: sleepChance,
+              sleepSlides: sleepSlides,
+              flowerFromScore: flowerFromScore,
+              flowerMultiplier: flowerMultiplier,
+            ),
+          ),
+        final other => throw FormatException('malformed modifiers', other),
+      };
+
+  /// What [build] gives, with an [ArgumentError] of a value out of range
+  /// turned into the [FormatException] of a broken file.
+  static T _checked<T>(T Function() build) {
+    try {
+      return build();
+    } on ArgumentError catch (error) {
+      throw FormatException('modifiers out of range: ${error.message}');
+    }
+  }
+
+  int targetOf(Map<String, Object?> json) => switch (json['target']) {
+    final int target => target,
+    _ => throw const FormatException('no target'),
+  };
 
   List<int> _ints(List<Object?> json) {
     final ints = json.whereType<int>().toList();

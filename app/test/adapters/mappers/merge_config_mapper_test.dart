@@ -150,4 +150,66 @@ void main() {
       expect(read, throwsFormatException);
     });
   });
+
+  group('RN-HM-100', () {
+    test('should_read_the_thresholds_when_the_file_has_modifiers', () {
+      // Arrange
+      final json = MergeConfigJsonMother.withModifiers();
+
+      // Act
+      final modifiers = mapper.fromJson(json, 'hex').modifiers;
+
+      // Assert
+      expect(
+        (
+          modifiers?.stoneFromTile,
+          modifiers?.maxStones,
+          modifiers?.stoneChance,
+          modifiers?.sleepFromTile,
+          modifiers?.sleepChance,
+          modifiers?.sleepSlides,
+          modifiers?.flowerFromScore,
+          modifiers?.flowerMultiplier,
+        ),
+        (256, 2, 10, 128, 10, 3, 2000, 2),
+      );
+    });
+
+    test('should_read_no_modifiers_when_the_file_has_none', () {
+      // Arrange
+      final json = MergeConfigJsonMother.shipped()..remove('modifiers');
+
+      // Act
+      final config = mapper.fromJson(json, 'hex');
+
+      // Assert (RN-MOD-03)
+      expect(config.modifiers, isNull);
+    });
+
+    test('should_fail_when_a_chance_is_not_a_number', () {
+      // Arrange
+      final json = MergeConfigJsonMother.withTheModifiers(
+        MergeConfigJsonMother.modifiers(stoneChance: 'ten'),
+      );
+
+      // Act
+      MergeConfig read() => mapper.fromJson(json, 'hex');
+
+      // Assert
+      expect(read, throwsFormatException);
+    });
+
+    test('should_fail_when_a_chance_is_not_a_percentage', () {
+      // Arrange
+      final json = MergeConfigJsonMother.withTheModifiers(
+        MergeConfigJsonMother.modifiers(stoneChance: 120),
+      );
+
+      // Act
+      MergeConfig read() => mapper.fromJson(json, 'hex');
+
+      // Assert
+      expect(read, throwsFormatException);
+    });
+  });
 }

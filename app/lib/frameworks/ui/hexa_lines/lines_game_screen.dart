@@ -8,9 +8,11 @@ import '../../audio/event_sounds.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_drag_context.dart';
 import '../board/topology_layout.dart';
+import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'lines_animation_painter.dart';
 import 'lines_board_target.dart';
@@ -30,11 +32,15 @@ final class LinesGameScreen<C extends Coord> extends StatefulWidget {
   const LinesGameScreen({
     required this.layout,
     required this.sounds,
+    required this.howToPlay,
     super.key,
   });
 
   /// What each event of the game sounds like (D-166).
   final EventSounds sounds;
+
+  /// What "How to play" explains (NAV-05).
+  final HowToPlay howToPlay;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
@@ -68,6 +74,7 @@ final class _LinesGameScreenState<C extends Coord>
       accent: colors.gameLines,
       layout: widget.layout,
       sounds: widget.sounds,
+      howToPlay: widget.howToPlay,
       cellPainter: cellPainter,
       showsRecord: true,
       overlayOf: (previousBoard, previousState, state, events) {
@@ -93,11 +100,16 @@ final class _LinesGameScreenState<C extends Coord>
         defeatSectionsOf: (data) {
           final SheetData(:texts, :state, :record, :newRecord) = data;
           return [
-            SheetBody(
-              newRecord
-                  ? texts.linesDefeatNewRecordBody(state.score)
-                  : texts.linesDefeatBody(record ?? 0),
-            ),
+            SheetBody(switch ((newRecord, record)) {
+              (true, _) => texts.linesDefeatNewRecordBody(
+                scoreText(texts, state.score),
+              ),
+              (false, final record?) => texts.linesDefeatBody(
+                scoreText(texts, record),
+              ),
+              // A record that could not be read is not named (D-258).
+              (false, null) => texts.linesDefeatUnknownRecordBody,
+            }),
             scoreStatsOf(data),
           ];
         },

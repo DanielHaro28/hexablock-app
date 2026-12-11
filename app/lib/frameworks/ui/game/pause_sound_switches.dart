@@ -27,6 +27,7 @@ final class PauseSoundSwitches extends StatelessWidget {
     return BlocBuilder<SettingsCubit, SettingsState>(
       bloc: settings,
       builder: (context, state) => Row(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

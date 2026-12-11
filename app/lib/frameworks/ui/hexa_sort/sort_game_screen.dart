@@ -18,6 +18,7 @@ import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import '../game/game_page_keys.dart';
+import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'sort_animation_painter.dart';
 import 'sort_cell_painter.dart';
@@ -41,10 +42,18 @@ import 'sort_tray.dart';
 /// (HS-05, D-194, PRG-01). Either way, tapping the board does nothing.
 final class SortGameScreen<C extends Coord> extends StatelessWidget {
   /// The screen of a game drawn with [layout].
-  const SortGameScreen({required this.layout, required this.sounds, super.key});
+  const SortGameScreen({
+    required this.layout,
+    required this.sounds,
+    required this.howToPlay,
+    super.key,
+  });
 
   /// What each event of the game sounds like (D-166).
   final EventSounds sounds;
+
+  /// What "How to play" explains (NAV-05).
+  final HowToPlay howToPlay;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;
@@ -60,6 +69,7 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
       accent: colors.gameSort,
       layout: layout,
       sounds: sounds,
+      howToPlay: howToPlay,
       cellPainter: cellPainter,
       verticalScale: AppSizes.sortVerticalScale,
       onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
@@ -130,10 +140,10 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
 SheetStats _movesAndScore<C extends Coord>(SheetData<SortState<C>> data) {
   final SheetData(:texts, :state) = data;
   return SheetStats([
-    SheetStat(label: texts.movesLabel, value: '${state.moves}'),
+    SheetStat(label: texts.movesLabel, value: scoreText(texts, state.moves)),
     SheetStat(
       label: texts.scoreLabel,
-      value: '${state.score}',
+      value: scoreText(texts, state.score),
       valueKey: GamePageKeys.sheetScore,
     ),
   ]);

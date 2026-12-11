@@ -142,3 +142,30 @@ Con tiempo de 45 s: ★ por completar; 3 movimientos ≤ `m` = 3 → ★ de movi
 **E-HF-3 — Rehacer descartado.** Colocar A → colocar B → deshacer (B vuelve) → rotar B → **rehacer ya no está disponible** (RN-HF-82).
 
 **E-HF-4 — Mejor intento** (en el nivel de E-HF-NIVEL, `m` = 3 y `t` = 40 s). Intento 1: 2★, 00:50, 2 mov. Intento 2: 2★, 00:45, 3 mov. → mejor intento = **intento 2** (mismas estrellas, menos tiempo; los movimientos solo desempatan). Las estrellas son coherentes con los umbrales: los dos ganan la de movimientos y pierden la de tiempo.
+
+## 14. Poderes
+
+Reglas comunes de los poderes (límite, pago, ranking): `02-RN-PODERES.md`. Hexa Fit no tiene rescate porque no tiene derrota (RN-POD-23). Ningún poder muestra la solución de referencia (RN-HF-13).
+
+| ID | Regla | Fuente | Estado |
+|---|---|---|---|
+| RN-HF-90 | Hexa Fit tiene tres poderes: **Ojo de abeja**, **Reloj de arena** y **Derretir**. Ninguno cuenta como movimiento (RN-HF-61, RN-POD-15) | Equipo | ✅ D-268 (10-12) |
+| RN-HF-91 | **Ojo de abeja** (`fit-eye`): mira las piezas **colocadas** y marca en rojo las que **no ocupan esas celdas en ninguna solución completa** del nivel (soluciones que cumplen RN-HF-30 y los modificadores del nivel, con las piezas derretidas como piezas de 1). Si ninguna queda marcada pero **no existe una solución que las contenga a todas a la vez**, avisa «Así no se puede terminar» sin marcar ninguna; si existe, dice «Vas bien». No mueve nada; la marca dura hasta el siguiente movimiento. Válido si hay al menos una pieza colocada que no sea anclada. **No muestra la solución:** solo responde sí o no sobre lo que el jugador ya puso | Equipo | ✅ D-268 (10-12) |
+| RN-HF-92 | **Reloj de arena** (`fit-hourglass`): el tiempo activo (RN-HF-52) **se detiene 20 s** de juego (configuración); la pausa no los consume. Válido si no hay otro reloj corriendo. No cambia el tablero ni entra al historial | Equipo | ✅ D-268 (10-12) |
+| RN-HF-93 | **Derretir** (`fit-melt`): elige una pieza **de la bandeja** de 2 o más celdas (no anclada, RN-HF-100) y la cambia por **tantas piezas de 1 celda** como celdas tenía, del mismo color. Entra al historial: deshacerlo devuelve la pieza entera. **Nunca deja el nivel sin solución:** cualquier solución sigue valiendo con una pieza de 1 en cada celda que iba a ocupar la pieza derretida. **No es gratis para las estrellas:** cada pieza de 1 se coloca con un movimiento (RN-HF-61) y el umbral `m` no cambia | Equipo | ✅ D-268 (10-12) |
+
+**E-HF-5 — Ojo de abeja.** En el nivel de E-HF-NIVEL, después del paso 1 de E-HF-1 (A colocada en `(0,0)(1,0)(1,1)`): el nivel tiene 2 soluciones (A en `{(2,−1),(2,0),(1,1)}` o en `{(0,0),(0,1),(1,1)}`, verificado con el simulador) y en ninguna A ocupa esas celdas → el Ojo **marca A**. No cuenta como movimiento.
+
+**E-HF-6 — Derretir rescata un mal comienzo.** Después del paso 1 de E-HF-1, B no cabe en las celdas libres `(0,1)`, `(2,−1)` y `(2,0)`. Derretir B → tres piezas de 1. Colocarlas en esas tres celdas → figura cubierta → **victoria** con 4 movimientos (> `m` = 3): sin la estrella de movimientos. Con 40 s o menos: **2★**.
+
+## 15. Modificadores
+
+Reglas comunes de los modificadores: `02-RN-MODIFICADORES.md`. Todos los de Hexa Fit los declara el nivel (RN-HF-14, en `02-RN-NIVELES.md`).
+
+| ID | Regla | Fuente | Estado |
+|---|---|---|---|
+| RN-HF-100 | **Pieza anclada:** empieza **colocada** en las celdas que le da la solución de referencia y **no se puede** retirar, mover, rotar ni derretir. No cuenta como movimiento. Es parte del enunciado del nivel, no una pista: la decide quien diseña el nivel (RN-HF-13 sigue igual) | Equipo | ✅ D-270 (10-12) |
+| RN-HF-101 | **Pieza de sobra:** el nivel puede traer piezas que **no van** en la figura (el jugador no sabe cuáles). La **victoria** es la figura cubierta (RN-HF-50), aunque queden piezas en la bandeja | Equipo | ✅ D-270 (10-12) |
+| RN-HF-102 | **Pieza sin giro:** rotarla es inválido (RN-HF-31); en la solución de referencia va en su orientación inicial | Equipo | ✅ D-270 (10-12) |
+
+**E-HF-7 — Pieza sin giro.** El nivel de E-HF-NIVEL con A sin giro: rotar A → **inválido** (no entra al historial). Además, en las 2 soluciones del nivel A va girada (1 o 3 pasos, verificado con el simulador), así que con A sin giro **el nivel no tiene solución** y el validador lo rechaza (RN-HF-14). Con B sin giro el nivel sí es válido: la solución de referencia pone B sin rotar.

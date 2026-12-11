@@ -28,9 +28,17 @@ final class SettingsCubitTestApi {
         name: 'GetSettings',
       ),
       updateSettings: _unwrapped
-          ? UpdateSettingsUseCase(_repository)
+          ? UpdateSettingsUseCase(
+              _repository,
+              FakeSavedGameRepository<Object>(),
+              FakeProfileRepository(),
+            )
           : ExceptionAspect(
-              UpdateSettingsUseCase(_repository),
+              UpdateSettingsUseCase(
+                _repository,
+                FakeSavedGameRepository<Object>(),
+                FakeProfileRepository(),
+              ),
               logger,
               name: 'UpdateSettings',
             ),

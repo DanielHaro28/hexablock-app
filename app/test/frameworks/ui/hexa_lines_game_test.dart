@@ -80,7 +80,7 @@ void main() {
         await app.whenTheAppOpensHexaLines();
 
         // Assert
-        app.thenTheRecordReads('1240');
+        app.thenTheRecordReads('1,240');
       },
     );
   });
@@ -98,7 +98,7 @@ void main() {
       await app.whenTheAppOpensHexaLines();
 
       // Assert
-      app.thenTheRecordReads('1880');
+      app.thenTheRecordReads('1,880');
     });
   });
 }

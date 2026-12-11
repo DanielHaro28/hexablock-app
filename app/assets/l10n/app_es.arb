@@ -103,43 +103,61 @@
   },
   "linesDefeatBody": "Ninguna pieza cabe ya. Tómate un respiro y vuelve a intentarlo. Tu récord sigue en {record}.",
   "@linesDefeatBody": {
-    "description": "Body of the defeat sheet of Hexa Lines (PRG-02).",
+    "description": "Body of the defeat sheet of Hexa Lines (PRG-02). The record is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "record": {
-        "type": "int"
+        "type": "String",
+        "example": "12 850"
       }
     }
   },
   "linesDefeatNewRecordBody": "Ninguna pieza cabe ya. Tu nuevo récord es {score}.",
   "@linesDefeatNewRecordBody": {
-    "description": "Body of the defeat sheet of Hexa Lines after a new record (PRG-02).",
+    "description": "Body of the defeat sheet of Hexa Lines after a new record (PRG-02). The score is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "score": {
-        "type": "int"
+        "type": "String",
+        "example": "3 420"
       }
     }
   },
+  "linesDefeatUnknownRecordBody": "Ninguna pieza cabe ya. Tómate un respiro y vuelve a intentarlo.",
+  "@linesDefeatUnknownRecordBody": {
+    "description": "Body of the defeat sheet of Hexa Lines when the record could not be read, so it is not named (D-258)."
+  },
   "mergeDefeatBody": "Llegaste hasta la ficha {tile}. Tu récord sigue en {record}.",
   "@mergeDefeatBody": {
-    "description": "Body of the defeat sheet of Hexa Merge, with its highest tile (PRG-02).",
+    "description": "Body of the defeat sheet of Hexa Merge, with its highest tile (PRG-02). The record is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "tile": {
         "type": "int"
       },
       "record": {
-        "type": "int"
+        "type": "String",
+        "example": "12 850"
       }
     }
   },
   "mergeDefeatNewRecordBody": "Llegaste hasta la ficha {tile}. Tu nuevo récord es {score}.",
   "@mergeDefeatNewRecordBody": {
-    "description": "Body of the defeat sheet of Hexa Merge after a new record (PRG-02).",
+    "description": "Body of the defeat sheet of Hexa Merge after a new record (PRG-02). The score is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "tile": {
         "type": "int"
       },
       "score": {
-        "type": "int"
+        "type": "String",
+        "example": "3 420"
+      }
+    }
+  },
+  "mergeDefeatUnknownRecordBody": "Llegaste hasta la ficha {tile}.",
+  "@mergeDefeatUnknownRecordBody": {
+    "description": "Body of the defeat sheet of Hexa Merge when the record could not be read, so it is not named (D-258).",
+    "placeholders": {
+      "tile": {
+        "type": "int",
+        "example": "1024"
       }
     }
   },
@@ -580,28 +598,45 @@
   "@restartLevelAction": {
     "description": "Button of the pause sheet of a game played by levels (D-215)."
   },
+  "restartFailed": "No pudimos empezar de nuevo. Sigues en esta partida.",
+  "@restartFailed": {
+    "description": "Notice of the pause sheet when the new game or the level again could not start: the player is still in this game (D-259)."
+  },
   "leaveGameTitle": "¿Salir de la partida?",
   "@leaveGameTitle": {
     "description": "Title of the confirmation to leave a game that keeps a record."
   },
   "leaveGameKeepsRecord": "La partida termina aquí. Tu puntaje ({score}) no supera tu récord ({record}).",
   "@leaveGameKeepsRecord": {
-    "description": "Confirmation to leave when the score does not beat the record.",
+    "description": "Confirmation to leave when the score does not beat the record. The score and record are already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "score": {
-        "type": "int"
+        "type": "String",
+        "example": "3 420"
       },
       "record": {
-        "type": "int"
+        "type": "String",
+        "example": "12 850"
       }
     }
   },
   "leaveGameNewRecord": "La partida termina aquí. ¡{score} será tu nuevo récord!",
   "@leaveGameNewRecord": {
-    "description": "Confirmation to leave when the score beats the record.",
+    "description": "Confirmation to leave when the score beats the record. The score is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "score": {
-        "type": "int"
+        "type": "String",
+        "example": "3 420"
+      }
+    }
+  },
+  "leaveGameScoreOnly": "La partida termina aquí. Tu puntaje: {score}.",
+  "@leaveGameScoreOnly": {
+    "description": "Confirmation to leave when the record could not be read, so nothing is compared (D-258). The score is already formatted with homeNumberGroupSeparator.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "3 420"
       }
     }
   },
@@ -853,6 +888,30 @@
   "@shapeHexagons": {
     "description": "The hexagonal cell shape."
   },
+  "shapeSquares": "Cuadrados",
+  "@shapeSquares": {
+    "description": "The square cell shape."
+  },
+  "shapeTriangles": "Triángulos",
+  "@shapeTriangles": {
+    "description": "The triangular cell shape."
+  },
+  "shapeCubes": "Cubos",
+  "@shapeCubes": {
+    "description": "The cubic cell shape."
+  },
+  "settingsCellShapeSection": "FIGURA DE LAS CELDAS",
+  "@settingsCellShapeSection": {
+    "description": "Heading of the cell shape section of the settings."
+  },
+  "settingsCellShapeLocked": "Termina o cierra tu partida para cambiar la figura.",
+  "@settingsCellShapeLocked": {
+    "description": "Why the cell shape cannot change while a game is in progress."
+  },
+  "homeShapeUnavailable": "No disponible con esta figura",
+  "@homeShapeUnavailable": {
+    "description": "Footer of a game card that has no levels for the chosen cell shape."
+  },
   "leaderboardShortHexaLines": "Lines",
   "@leaderboardShortHexaLines": {
     "description": "Short name of Hexa Lines in the tabs of the leaderboard."
@@ -962,6 +1021,112 @@
       }
     }
   },
+  "howToPlayTitle": "Cómo jugar",
+  "@howToPlayTitle": {
+    "description": "Title of the help screen of a game, and name of the «?» buttons that open it (NAV-05)."
+  },
+  "howToPlayRulesHeading": "Reglas",
+  "@howToPlayRulesHeading": {
+    "description": "Heading of the rules on the help screen (NAV-05)."
+  },
+  "howToPlayWinHeading": "Cómo ganas",
+  "@howToPlayWinHeading": {
+    "description": "Heading of the victory condition on the help screen (NAV-05)."
+  },
+  "howToPlayLoseHeading": "Cómo pierdes",
+  "@howToPlayLoseHeading": {
+    "description": "Heading of the defeat condition on the help screen (NAV-05)."
+  },
+  "linesHowToPlayRules": "Arrastra las piezas de la bandeja al tablero; no se pueden girar. Cuando completas una línea en cualquier dirección, se borra y sumas puntos. Al usar las {count} piezas recibes otras {count}.",
+  "@linesHowToPlayRules": {
+    "description": "Rules of Hexa Lines on its help screen (RN-HL-21, 22, 40, 41).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "linesHowToPlayWin": "No hay victoria: juega todo lo que puedas y supera tu récord.",
+  "@linesHowToPlayWin": {
+    "description": "Victory of Hexa Lines on its help screen (RN-HL-52, 70)."
+  },
+  "linesHowToPlayLose": "La partida termina cuando ninguna pieza de la bandeja cabe en el tablero.",
+  "@linesHowToPlayLose": {
+    "description": "Defeat of Hexa Lines on its help screen (RN-HL-51)."
+  },
+  "fitHowToPlayRules": "Cubre toda la figura con las piezas del nivel, sin encimarlas. Puedes girarlas en la bandeja, moverlas o retirarlas, y deshacer y rehacer sin límite.",
+  "@fitHowToPlayRules": {
+    "description": "Rules of Hexa Fit on its help screen (RN-HF-30 to 33, 80)."
+  },
+  "fitHowToPlayWin": "Ganas al cubrir la figura. Recibes una estrella por completarla, otra por usar pocos movimientos y otra por hacerlo rápido.",
+  "@fitHowToPlayWin": {
+    "description": "Victory of Hexa Fit on its help screen (RN-HF-50, 62)."
+  },
+  "fitHowToPlayLose": "No puedes perder. Si quieres, reinicia el nivel.",
+  "@fitHowToPlayLose": {
+    "description": "Defeat of Hexa Fit on its help screen (RN-HF-51)."
+  },
+  "sortHowToPlayRules": "Coloca la pila de la bandeja en una celda vacía. Las fichas del mismo color en la cima de pilas vecinas se juntan solas. Al reunir {count} o más fichas de un color arriba de una pila, se eliminan y cumples una meta.",
+  "@sortHowToPlayRules": {
+    "description": "Rules of Hexa Sort on its help screen (RN-HS-30, 40, 50).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sortHowToPlayWin": "Ganas al cumplir todas las metas del nivel.",
+  "@sortHowToPlayWin": {
+    "description": "Victory of Hexa Sort on its help screen (RN-HS-52)."
+  },
+  "sortHowToPlayLose": "Pierdes si el tablero se llena antes de cumplir las metas.",
+  "@sortHowToPlayLose": {
+    "description": "Defeat of Hexa Sort on its help screen (RN-HS-53, 54)."
+  },
+  "mergeHowToPlayRules": "Desliza el tablero para mover todas las fichas. Dos fichas iguales que chocan se unen en una del doble de valor y sumas puntos. Cada movimiento trae una ficha nueva. Puedes deshacer el último. Más adelante aparecen piedras que no se mueven, fichas dormidas que no se mueven por unos turnos y una flor que multiplica los puntos de la unión que cae en ella.",
+  "@mergeHowToPlayRules": {
+    "description": "Rules of Hexa Merge on its help screen (RN-HM-20, 30, 41, 60, 80, 101 to 103)."
+  },
+  "mergeStones": "{count, plural, =1{1 piedra} other{{count} piedras}}",
+  "@mergeStones": {
+    "description": "Stones on the Hexa Merge board, in the line under the markers (RN-HM-101).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeTilesAsleep": "{count, plural, =1{1 ficha dormida} other{{count} fichas dormidas}}",
+  "@mergeTilesAsleep": {
+    "description": "Tiles asleep on the Hexa Merge board, in the line under the markers (RN-HM-102).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeFlower": "Flor ×{multiplier}",
+  "@mergeFlower": {
+    "description": "The flower on the Hexa Merge board and how many times its points a merge on it scores (RN-HM-103).",
+    "placeholders": {
+      "multiplier": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeHowToPlayWin": "Ganas al formar la ficha {target}. Después puedes seguir jugando para mejorar tu récord.",
+  "@mergeHowToPlayWin": {
+    "description": "Victory of Hexa Merge on its help screen (RN-HM-50, 51).",
+    "placeholders": {
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeHowToPlayLose": "Pierdes cuando ningún deslizamiento cambia el tablero.",
+  "@mergeHowToPlayLose": {
+    "description": "Defeat of Hexa Merge on its help screen (RN-HM-52)."
+  },
   "sessionExpiredSyncNotice": "Tu sesión venció. Inicia sesión para sincronizar.",
   "@sessionExpiredSyncNotice": {
     "description": "Quiet chip under the top bar or markers when the session expired and sync cannot run (RN-COM-87, DIS-12)."
@@ -981,5 +1146,29 @@
   "accountGuestProgressSkip": "Ahora no",
   "@accountGuestProgressSkip": {
     "description": "Secondary action on the guest progress sheet: leaves the guest's progress intact."
+  },
+  "walletJars": "{jars} tarros de miel",
+  "@walletJars": {
+    "description": "Spoken text of the jar counter on the home screen (RN-ECO-40). The number is already formatted with homeNumberGroupSeparator.",
+    "placeholders": {
+      "jars": {
+        "type": "String",
+        "example": "134"
+      }
+    }
+  },
+  "walletNegative": "Tu saldo es negativo: no puedes gastar miel hasta que vuelva a ser 0 o más.",
+  "@walletNegative": {
+    "description": "Notice under the jar counter when the balance is negative, after two phones spent offline (RN-ECO-41)."
+  },
+  "walletJarsNegative": "{jars} tarros de miel. Tu saldo es negativo: no puedes gastar miel hasta que vuelva a ser 0 o más.",
+  "@walletJarsNegative": {
+    "description": "Spoken text of the jar counter when the balance is negative (RN-ECO-41): the jars and why honey cannot be spent. The number is already formatted with homeNumberGroupSeparator and carries its minus sign.",
+    "placeholders": {
+      "jars": {
+        "type": "String",
+        "example": "-15"
+      }
+    }
   }
 }

@@ -16,6 +16,7 @@
 - **Historias nuevas:** NAV-06, NAV-07, NAV-08, API-06, API-07, API-08, TEC-06 a TEC-09 (app) y TEC-10 (api).
 - **Separación por repositorio (11-11):** las historias que tocan app y servidor (API-01 a 03, LVL-01) aparecen en **los dos repos con el mismo ID**, cada una con los criterios de su lado. Las que son solo de servidor (API-04, LVL-02, TEC-05, TEC-10) están en `hexablock-api`. En GitHub se crea **un Issue por repo**, con el mismo ID y la etiqueta `app` o `api`.
 - **Topologías (11-11):** TEC-06 cubre triángulos, cuadrados, hexágonos y cubos; TEC-07 a TEC-09 son nuevas.
+- **Poderes, miel, tienda y modificadores (10-12, D-262 a D-271):** historias nuevas HS-06, HS-07, HL-07, HL-08, HM-06, HM-07, HF-07, HF-08 y las épicas 10 a 12 (POD, ECO, TND). Son *Should*: el enunciado no las pide, pero el equipo acordó que entran antes de la entrega (D-271); si falta tiempo, los modificadores se cortan primero (`docs/plan/poderes-y-miel/README.md` §5).
 
 ## Formato
 
@@ -31,16 +32,19 @@
 | Épica | Prefijo | Historias | Alcance |
 |---|---|---|---|
 | 1. Navegación y experiencia general | NAV | 8 | Inicio, ajustes, audio, idioma, pausa, cuenta, ranking, figura de celdas |
-| 2. Hexa Lines | HL | 6 | Partida sin fin, líneas, récord |
-| 3. Hexa Fit | HF | 6 | Niveles, rotación, deshacer/rehacer, estrellas |
-| 4. Hexa Sort | HS | 5 | Pilas, cascada, metas |
-| 5. Hexa Merge | HM | 5 | Deslizar, fusión, semilla, deshacer |
+| 2. Hexa Lines | HL | 8 | Partida sin fin, líneas, récord, poderes, modificadores |
+| 3. Hexa Fit | HF | 8 | Niveles, rotación, deshacer/rehacer, estrellas, poderes, modificadores |
+| 4. Hexa Sort | HS | 7 | Pilas, cascada, metas, poderes, modificadores |
+| 5. Hexa Merge | HM | 7 | Deslizar, fusión, semilla, deshacer, poderes, modificadores |
 | 6. Progreso local y resultados | PRG | 5 | Victoria, derrota, guardado local, desbloqueo, error de lectura |
 | 7. Cuenta, sincronización y ranking (parte app) | API | 7 | Registro, sesión, invitado, importar, cerrar sesión, offline, sync |
 | 8. Niveles remotos (parte app) | LVL | 1 | Descarga y validación de niveles |
 | 9. Historias técnicas (app) | TEC | 9 | Motor, extensibilidad, AOP, CI, topologías, estructura de la partida |
+| 10. Poderes | POD | 3 | Capacidad del motor, rescate, usar y pagar un poder, barra de poderes |
+| 11. Economía (miel) (parte app) | ECO | 3 | Miel ganada, saldo, sincronización, resultado sin poderes |
+| 12. Tienda | TND | 2 | Catálogo, compra, temas y avatares |
 
-**Total en la app: 52 historias** (43 funcionales + 9 técnicas). En `hexablock-api`: 9 (6 funcionales + 3 técnicas), de las cuales 5 comparten ID con la app (API-01, API-02, API-03, LVL-01, TEC-04).
+**Total en la app: 68 historias** (59 funcionales + 9 técnicas). En `hexablock-api`: 9 (6 funcionales + 3 técnicas), de las cuales 5 comparten ID con la app (API-01, API-02, API-03, LVL-01, TEC-04), más ECO-03 y ECO-04 (solo de servidor, 10-12).
 
 ---
 
@@ -81,7 +85,7 @@ Como jugador, quiero pausar la partida, para retomarla después sin perder el es
 
 ### NAV-05 · Consultar cómo se juega
 Como jugador nuevo, quiero ver las reglas de cada variante, para entender el objetivo antes de jugar.
-- Dado que estoy en la tarjeta de una variante o en pausa, cuando toco "Cómo jugar", entonces veo un resumen de reglas, victoria y derrota en mi idioma.
+- Dado que estoy en una partida o en pausa, cuando toco "Cómo jugar" («?»), entonces veo un resumen de reglas, victoria y derrota en mi idioma. Al cerrarlo vuelvo a donde estaba (D-257).
 
 **Should** · RF-08 _(subida de Could por D-66: el diseño ya la incluye en todas las partidas)_
 
@@ -160,6 +164,27 @@ Como jugador, quiero ver mi puntaje actual y mi récord, para intentar superarme
 
 **Must** · RF-24 · RN-HL-60 a 64, 70, 71
 
+### HL-07 · Usar los poderes de Hexa Lines _(nueva, D-266)_
+Como jugador, quiero usar la Bomba, la Bandeja nueva y la Gota, para seguir jugando cuando ninguna pieza cabe.
+- Dado que ninguna pieza cabe y puedo usar un poder de rescate, entonces la partida pasa a **en rescate** en vez de terminar (RN-HL-90, RN-POD-20, E-HL-5).
+- Dado que uso la Bomba en una celda, entonces se vacían ella y sus vecinas, con lo que tengan encima, y el puntaje no cambia (RN-HL-91, E-HL-5).
+- Dado que uso la Bandeja nueva, entonces las piezas de la bandeja se cambian por el mismo número de piezas nuevas y al menos una cabe (RN-HL-92).
+- Dado que uso la Gota, entonces la bandeja recibe un mono extra y la bandeja nueva llega cuando coloco todas las piezas, incluida la gota (RN-HL-93, E-HL-6).
+- Dado que uso cualquiera de los tres, entonces no suma puntos ni cambia la racha (RN-HL-90, RN-POD-15).
+
+**Should** · RF-104 · RN-HL-90 a 93, RN-POD-02, 15, 20
+
+### HL-08 · Encontrar modificadores en Hexa Lines _(nueva, D-270)_
+Como jugador, quiero que aparezcan flores, cera e hielo al subir el puntaje, para que una partida larga cambie.
+- Dado que se genera una bandeja nueva y el puntaje pasó un umbral, entonces puede aparecer una flor, una cera o un hielo, en ese orden y con el generador de la partida (RN-HL-100).
+- Dado que el puntaje es menor que 300, entonces la partida genera las mismas bandejas que sin modificadores (RN-MOD-03, E-HL-8).
+- Dado que elimino una línea que pasa por una flor, entonces el turno suma 20 puntos más y la flor desaparece (RN-HL-101).
+- Dado que hay cera en una celda, entonces cuenta como ocupada hasta que se elimina una línea que la contiene (RN-HL-102).
+- Dado que elimino una línea con una celda con hielo, entonces esa celda queda ocupada sin hielo y la línea puntúa igual (RN-HL-103, E-HL-7).
+- Dado que salgo y continúo la partida, entonces los modificadores siguen donde estaban (RN-MOD-04).
+
+**Should** · RF-108 · RN-MOD-03, 04, RN-HL-100 a 103
+
 ---
 
 ## Épica 3 · Hexa Fit
@@ -212,6 +237,27 @@ Como jugador, quiero ganar estrellas por completar, por ser eficiente y por ser 
 
 **Must** · RF-34 · RN-HF-50 a 52, 60 a 64, 70, 71
 
+### HF-07 · Usar los poderes de Hexa Fit _(nueva, D-268)_
+Como jugador, quiero usar el Ojo de abeja, el Reloj de arena y Derretir, para destrabar un nivel sin que me muestren la solución.
+- Dado que tengo piezas colocadas, cuando uso el Ojo de abeja, entonces se marcan en rojo las que no ocupan esas celdas en ninguna solución, o veo «Vas bien» o «Así no se puede terminar» (RN-HF-91, E-HF-5).
+- El Ojo de abeja no mueve nada, no muestra la solución de referencia y responde dentro del tiempo de RNF-37 (RN-HF-13, RN-HF-91).
+- Dado que uso el Reloj de arena, entonces el tiempo activo se detiene 20 s de juego, y no puedo usar otro mientras corre (RN-HF-92).
+- Dado que derrito una pieza de la bandeja de 2 o más celdas, entonces se cambia por piezas de 1 celda del mismo color, y deshacer la devuelve entera (RN-HF-93, E-HF-6).
+- Dado que coloco las piezas derretidas, entonces cada una cuenta como un movimiento y el umbral de estrellas no cambia (RN-HF-61, RN-HF-93, E-HF-6).
+- Ningún poder cuenta como movimiento y Hexa Fit no tiene rescate (RN-HF-90, RN-POD-23).
+
+**Should** · RF-106 · RN-HF-90 a 93, RN-POD-04, 23 · RNF-37
+
+### HF-08 · Modificadores de Hexa Fit y niveles 16 a 18 _(nueva, D-270)_
+Como jugador, quiero niveles con piezas ancladas, de sobra y sin giro, para que los niveles nuevos tengan otro desafío.
+- Dado que abro un nivel con una pieza anclada, entonces empieza colocada y no puedo retirarla, moverla, rotarla ni derretirla (RN-HF-100).
+- Dado que el nivel trae piezas de sobra, entonces gano al cubrir la figura aunque queden piezas en la bandeja (RN-HF-101).
+- Dado que una pieza es sin giro, cuando intento rotarla, entonces el movimiento es inválido y no entra al historial (RN-HF-102, E-HF-7).
+- Dado que los modificadores de un nivel lo dejan sin solución, entonces el validador lo rechaza (RN-HF-14, RN-MOD-05, E-HF-7).
+- Los niveles 16 a 18 estrenan los modificadores de a uno (RN-MOD-10, 11).
+
+**Should** · RF-110 · RN-HF-14, 100 a 102, RN-MOD-02, 04, 05, 10, 11
+
 ---
 
 ## Épica 4 · Hexa Sort
@@ -252,6 +298,28 @@ Como jugador, quiero saber cuándo gané o perdí, para pasar de nivel o reinten
 - Dado que al terminar la resolución no quedan celdas vacías y no gané, entonces pierdo (RN-HS-53, E-HS-7).
 
 **Must** · RF-43, RF-44 · RN-HS-52 a 54, 60, 61
+
+### HS-06 · Usar los poderes de Hexa Sort _(nueva, D-266)_
+Como jugador, quiero usar el Martillo, el Intercambio y Otra pila, para salvar un nivel cuando el tablero se llena.
+- Dado que coloco una pila que llena el tablero y puedo usar un Martillo, entonces la partida pasa a **en rescate** en vez de perder (RN-POD-20, E-HS-10).
+- Dado que uso el Martillo sobre una pila sin avispa, entonces la pila se elimina completa y la celda queda vacía, sin resolución (RN-HS-91, E-HS-10).
+- Dado que intercambio dos pilas distintas, entonces cambian de lugar y la cascada se resuelve empezando por la primera celda elegida (RN-HS-92, E-HS-11).
+- Dado que uso Otra pila, entonces la pila de la bandeja se cambia por la siguiente del generador (RN-HS-93).
+- Ningún poder cuenta como pila colocada (RN-HS-90, RN-POD-15).
+
+**Should** · RF-103 · RN-HS-90 a 93, RN-POD-02, 15, 20
+
+### HS-07 · Modificadores de Hexa Sort y niveles 11 a 15 _(nueva, D-270)_
+Como jugador, quiero niveles con huecos, avispas, celdas de miel y panales tapados, para que los niveles nuevos tengan otro desafío.
+- Dado que el nivel declara huecos, entonces esas celdas no existen ni son vecinas de nadie (RN-HS-100).
+- Dado que una pila tiene una avispa, entonces no da ni recibe fichas hasta que se cumplen sus metas en celdas vecinas, y ningún poder la puede elegir (RN-HS-102, E-HS-12).
+- Dado que cumplo una meta en una celda de miel, entonces la meta vale 200 puntos (RN-HS-103, E-HS-14).
+- Dado que hay un panal tapado, entonces no puedo colocar en él ni cuenta como celda vacía, y se abre al cumplir sus metas en celdas vecinas (RN-HS-104, E-HS-13).
+- Dado que una avispa o un panal cambia, entonces veo su aviso después de la meta que lo cambió (RN-HS-105).
+- Dado que un nivel declara modificadores inválidos, entonces se descarta (RN-HS-13, RN-COM-71).
+- Los niveles 11 a 15 estrenan los modificadores de a uno, y `levelcheck.py` los juega antes de incluirlos (RN-MOD-05, 10, 11).
+
+**Should** · RF-107 · RN-HS-13, 100 a 105, RN-MOD-02, 04, 05, 10, 11
 
 ---
 
@@ -294,6 +362,26 @@ Como jugador, quiero saber cuándo gané o perdí y ver mi récord, para medir m
 - Dado que termino con un puntaje mayor al récord, entonces el récord se actualiza y se guarda (RN-HM-70).
 
 **Must** · RF-54 · RN-HM-50 a 53, 70
+
+### HM-06 · Usar los poderes de Hexa Merge _(nueva, D-266)_
+Como jugador, quiero usar el Martillo, el Intercambio y la Escoba, para seguir jugando cuando el tablero se traba.
+- Dado que ningún deslizamiento cambia el tablero y puedo usar un poder de rescate, entonces la partida pasa a **en rescate** en vez de perder (RN-HM-90, RN-POD-20).
+- Dado que uso el Martillo en una celda con ficha o con piedra, entonces la celda queda vacía (RN-HM-91).
+- Dado que intercambio dos fichas de valor distinto que no están dormidas, entonces cambian de lugar (RN-HM-92).
+- Dado que uso la Escoba, entonces se quitan todas las fichas de valor 2, el puntaje no cambia y no aparece ficha nueva (RN-HM-93, E-HM-8).
+- Dado que deshago después de un poder, entonces se revierte el poder pero no vuelve el uso (RN-HM-94, RN-POD-12).
+
+**Should** · RF-105 · RN-HM-90 a 94, RN-POD-02, 12, 20
+
+### HM-07 · Encontrar modificadores en Hexa Merge _(nueva, D-270)_
+Como jugador, quiero que aparezcan piedras, fichas dormidas y flores al avanzar, para que una partida larga cambie.
+- Dado que pasé el umbral de la piedra, entonces puede aparecer una piedra después de la ficha nueva; la piedra parte la línea en tramos (RN-HM-100, 101, E-HM-9).
+- Dado que pasé el umbral de la ficha dormida, entonces una ficha nueva puede nacer dormida por 3 deslizamientos (RN-HM-102).
+- Dado que una fusión queda sobre una flor ×2, entonces suma el doble y la flor se va (RN-HM-103, E-HM-10).
+- Dado que no alcancé ningún umbral, entonces la partida es igual que sin modificadores (RN-MOD-03).
+- Dado que deshago, entonces los modificadores vuelven como estaban (RN-MOD-04).
+
+**Should** · RF-109 · RN-MOD-03, 04, RN-HM-100 a 103
 
 ---
 
@@ -496,3 +584,109 @@ Como equipo de desarrollo, quiero una pantalla de partida genérica conectada al
 - La pantalla sigue la estructura común de la página 26 del diseño (D-66), con los textos en es y en.
 
 **Must** · RF-20, RNF-02, RNF-07 · Va antes de HL-02, HF-02, HS-02 y HM-01
+
+---
+
+## Épica 10 · Poderes
+
+> Las reglas comunes están en `02-RN-PODERES.md`. Lo que hace cada poder está en la historia de su variante: HS-06, HL-07, HM-06 y HF-07. El plan y el orden están en `docs/plan/poderes-y-miel/README.md`.
+
+### POD-01 · Capacidad de poderes y estado de rescate en el motor _(nueva, D-266, D-267)_
+Como equipo de desarrollo, quiero una capacidad genérica de poderes y una fase de rescate en el motor, para que cada variante agregue sus poderes sin tocar el motor.
+- `IPowerCapable<TState, TMove>` es una capacidad opcional, como `IUndoable` (D-33): da los poderes disponibles, los usados y los de rescate, sin nombres de variantes (RNF-02).
+- Un poder es un `TMove` que sigue el ciclo del turno y entra por `playTurn`; ninguna variante sobrescribe `playTurn` (RN-POD-03, D-36).
+- Dado que un poder no cambiaría nada, entonces es inválido (RN-POD-04); y solo se acepta con la partida en juego o en rescate (RN-POD-14).
+- Dado que ya se usaron 3 poderes en la partida, entonces un cuarto es inválido aunque haya inventario (RN-POD-10, E-POD-2).
+- Dado que el turno termina en derrota y hay poderes de rescate, entonces la partida pasa a **en rescate**; ahí solo se aceptan poderes de rescate y después de cada uno se evalúa otra vez el fin (RN-POD-20, 21).
+- Dado que deshago, entonces el contador de usos de la partida se conserva; los usos viajan en la partida guardada (RN-POD-12, 16).
+
+**Should** · RF-101, RF-102 · RN-POD-01 a 04, 10, 12, 14 a 16, 20 a 23 · RNF-02, RNF-03
+
+### POD-02 · Usar un poder _(nueva, D-266)_
+Como jugador, quiero que un poder se pague primero con mi inventario y después con miel, para no gastar miel si ya lo tengo.
+- Dado que tengo ese poder en el inventario, entonces se gasta una unidad; si no, se pagan sus tarros (RN-POD-11, E-POD-1).
+- Dado que no tengo inventario ni miel suficiente, entonces el poder no se puede usar (RN-POD-11, RN-ECO-22, E-POD-1).
+- Dado que el movimiento del poder es inválido, entonces no se cobra; si se cobra, el movimiento ocurre, en la misma unidad de trabajo (RN-POD-13).
+- Dado que deshago, entonces no recupero la unidad, los tarros ni el uso (RN-POD-12, RN-ECO-23).
+- Dado que el turno termina en derrota y no puedo pagar ningún poder de rescate, entonces la partida termina directamente (RN-POD-20, E-POD-3).
+- Dado que juego sin guardar, entonces no puedo usar poderes (RN-ECO-37).
+- Un solo `UsePowerUseCase` y una sola acción `GameCubit.usePower` sirven para todas las variantes (RNF-07).
+
+**Should** · RF-101, RF-102 · RN-POD-11 a 13, 20, RN-ECO-22, 23, 37 · RNF-07
+
+### POD-03 · Barra de poderes, contador de tarros y diálogo de rescate _(nueva, D-266, D-267)_
+Como jugador, quiero ver mis poderes y mi miel durante la partida, para saber qué puedo usar.
+- Dado que juego, entonces veo la barra con los 3 poderes de la variante; cada botón muestra las unidades del inventario o el precio, y los usos que quedan (RN-POD-40).
+- Dado que toco un poder que elige celdas, entonces queda marcado con su instrucción; al tocar un objetivo válido se usa, y al tocar el poder otra vez se cancela sin cobrar (RN-POD-41).
+- Dado que no tengo inventario ni miel, entonces el botón está deshabilitado y ofrece ir a la tienda; con 3 usos en la partida, la barra se deshabilita y lo explica (RN-POD-10, 11).
+- Dado que la partida pasa a en rescate, entonces veo el diálogo para usar un poder de rescate o terminar; si salgo, al continuar vuelve el rescate (RN-POD-20, 22).
+- Dado que usé un poder, entonces la pantalla de fin avisa que la partida no cuenta para el ranking (RN-POD-31).
+- Veo el contador de tarros en la partida, también si el saldo es negativo (RN-ECO-40, 41).
+- Cada poder tiene su ícono, su sonido, su animación y sus textos en es y en (RN-POD-42, RNF-50).
+
+**Should** · RF-97, RF-100, RF-101, RF-102 · RN-POD-10, 11, 20, 22, 31, 40 a 42, RN-ECO-40, 41 · RNF-50
+
+---
+
+## Épica 11 · Economía (miel)
+
+> Las reglas están en `02-RN-ECONOMIA.md` (compartido). **ECO-03** (la cartera en la API) y **ECO-04** (el resultado sin poderes en el progreso y el ranking del servidor) son solo de servidor y van en `hexablock-api`; en la app las cubren **ECO-02** y **ECO-05**.
+
+### ECO-01 · Ganar miel y ver mi saldo _(nueva, D-262, D-263)_
+Como jugador, quiero ganar miel con mi progreso y ver cuánta tengo, para gastarla en poderes y en la tienda.
+- Dado mi progreso, entonces la miel ganada es la suma de la tabla de recompensas, leída de la configuración de economía (RN-ECO-10, 11, E-ECO-1).
+- Dado que repito un nivel igual, entonces no gano miel; si lo mejoro, sí (RN-ECO-12, E-ECO-4).
+- Dado que cumplo un logro por primera vez, entonces recibo un uso gratis de su poder, una sola vez por perfil (RN-ECO-14, E-ECO-5).
+- Dado que gasto, entonces se agrega una entrada al historial de gastos y el saldo es la miel ganada menos los tarros gastados (RN-ECO-20, 21, E-ECO-2).
+- Dado que el saldo no alcanza, entonces el gasto se rechaza y nada cambia (RN-ECO-22, E-ECO-2).
+- Cada perfil (cuenta o invitado) tiene su propia miel, y veo el contador de tarros en Inicio (RN-ECO-02, 40).
+
+**Should** · RF-94, RF-95, RF-97 · RN-ECO-01, 02, 10 a 14, 20 a 22, 40
+
+### ECO-02 · Sincronizar mi miel con la cuenta _(nueva, D-263, D-264)_
+Como jugador registrado, quiero que mi miel y lo que compré se guarden en mi cuenta, para no perderlos si cambio de teléfono.
+- Dado que gasto con sesión, entonces la entrada sale por la cola de sincronización, y si llega dos veces al servidor cuenta una sola (RN-ECO-30).
+- La app nunca envía miel ganada: guarda el saldo, la miel ganada, la gastada y el inventario que devuelve la API (RN-ECO-31).
+- Dado que gasté en dos teléfonos sin conexión, entonces los historiales se juntan por id; si el saldo queda negativo, no puedo gastar miel hasta que vuelva a ser ≥ 0 y el contador lo explica (RN-ECO-32, 41, E-ECO-3).
+- Dado que el servidor rechaza una entrada, entonces la app la quita de su historial (RN-ECO-33, E-TND-3).
+- Dado que inicio sesión en otro dispositivo, entonces se descargan el saldo, el inventario y el historial de gastos (RN-ECO-34).
+- Dado que importo el progreso de invitado, entonces también se importan sus gastos (RN-ECO-35).
+- Dado que cierro sesión, entonces vuelvo al saldo del perfil invitado (RN-ECO-36).
+
+**Should** · RF-96 · RN-ECO-30 a 36, 41
+
+### ECO-05 · Guardar mi resultado sin poderes _(nueva, D-265)_
+Como jugador, quiero que mis partidas con poderes cuenten para mi progreso pero no para el ranking, para que el ranking sea justo.
+- Dado que termino una partida sin poderes, entonces se actualizan el récord o el mejor intento y también los sin poderes (RN-COM-116).
+- Dado que usé al menos un poder, entonces la partida cuenta para el progreso y la miel, pero no cambia el resultado sin poderes (RN-POD-30, RN-ECO-13, E-POD-4).
+- La consolidación se aplica a cada resultado por separado, y el resultado sin poderes se sincroniza con el progreso (RN-COM-83, 116).
+- Dado que completé un nivel solo con poderes, entonces cuenta como completado pero no tiene mejor intento sin poderes (RN-COM-116, RN-COM-100).
+
+**Should** · RF-100 · RN-COM-83, 100, 116, RN-POD-30, RN-ECO-13
+
+---
+
+## Épica 12 · Tienda
+
+> Las reglas están en `02-RN-TIENDA.md` (compartido).
+
+### TND-01 · Comprar en la tienda _(nueva, D-269)_
+Como jugador, quiero comprar poderes, paquetes, temas y avatares con mi miel, para ayudarme en las partidas y personalizar la app.
+- Dado que abro la tienda, entonces veo el catálogo incluido en la app, en el orden de `order`, con los nombres en mi idioma y el contador de tarros (RN-TND-01, 02, RN-ECO-40).
+- Dado que el catálogo no pasa sus validaciones, entonces la app no lo usa (RN-TND-04).
+- Dado que compro, entonces se comprueba el saldo, se escribe el gasto y el artículo entra al inventario en una sola unidad de trabajo (RN-TND-10, E-TND-2).
+- Dado que ya compré un tema o un avatar, entonces la tienda muestra «Usar» o «En uso» y no lo vuelve a vender (RN-TND-12, E-TND-1).
+- Dado que no hay conexión, entonces compro con el saldo local y el gasto se envía al sincronizar (RN-TND-11).
+- Dado que un artículo está retirado, entonces la compra se rechaza con «Este artículo ya no se vende» (RN-TND-03).
+- Dado que juego sin guardar, entonces la tienda está deshabilitada (RN-ECO-37).
+
+**Should** · RF-98 · RN-TND-01 a 04, 10 a 13, RN-ECO-22, 37, 40
+
+### TND-02 · Usar mis temas y avatares _(nueva, D-269)_
+Como jugador, quiero elegir un tema y un avatar entre los que compré, para personalizar la app.
+- Dado que estoy en Ajustes, entonces elijo el tema solo entre los del inventario; el tema por defecto siempre está, y la elección se guarda en las preferencias del perfil (RN-TND-20).
+- El tema es otro juego de tokens de la `ThemeExtension` (D-152).
+- Dado que estoy en mi perfil, entonces elijo el avatar entre los del inventario y se guarda en la cuenta; dónde más se ve depende de D-273 (RN-TND-21).
+- Lo comprado no se pierde (RN-TND-13).
+
+**Should** · RF-99 · RN-TND-13, 20, 21

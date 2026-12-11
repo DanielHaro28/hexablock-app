@@ -27,6 +27,8 @@ import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_how_to_play.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -72,9 +74,16 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
 
   MergeState<HexCoord> _game = MergeStateMother.state();
 
+  /// The modifiers the screen is told the game plays with: those of the
+  /// shipped configuration (RN-HM-100).
+  MergeModifiers? _modifiers = const MergeConfigMapper().modifiersOf(
+    MergeConfigJsonMother.shipped(),
+  );
+
   /// The board as the player's first swipe left it, new tile included.
   Board<HexCoord, Tile>? _afterTheFirstSwipe;
   FakeProgressRepository _progress = FakeProgressRepository();
+  bool _newGamesFail = false;
   bool _open = false;
   final _saved = FakeSavedGameRepository<MergeState<HexCoord>>();
   final _device = FakeAudioDevice();
@@ -84,6 +93,13 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   HexaMergeScreenDriver givenTheGame(MergeState<HexCoord> state) {
     _beforeTheScreenOpens('givenTheGame');
     _game = state;
+    return this;
+  }
+
+  /// The configuration of Hexa Merge has no modifiers (RN-HM-100).
+  HexaMergeScreenDriver givenAConfigurationWithoutModifiers() {
+    _beforeTheScreenOpens('givenAConfigurationWithoutModifiers');
+    _modifiers = null;
     return this;
   }
 
@@ -103,6 +119,21 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   HexaMergeScreenDriver givenTheRecordCannotBeSaved() {
     _beforeTheScreenOpens('givenTheRecordCannotBeSaved');
     _progress.failSaves();
+    return this;
+  }
+
+  /// The record of the player cannot be read: the device refuses it
+  /// (RNF-35). Call it after [givenTheRecord].
+  HexaMergeScreenDriver givenTheRecordCannotBeRead() {
+    _beforeTheScreenOpens('givenTheRecordCannotBeRead');
+    _progress.failLoads();
+    return this;
+  }
+
+  /// Only the first game starts: a new game, or restarting, fails (RNF-35).
+  HexaMergeScreenDriver givenNewGamesCannotStart() {
+    _beforeTheScreenOpens('givenNewGamesCannotStart');
+    _newGamesFail = true;
     return this;
   }
 
@@ -151,7 +182,11 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
         name: 'test',
       ),
       updateSettings: ExceptionAspect(
-        UpdateSettingsUseCase(repository),
+        UpdateSettingsUseCase(
+          repository,
+          FakeSavedGameRepository<Object>(),
+          FakeProfileRepository(),
+        ),
         FakeLogger(),
         name: 'test',
       ),
@@ -255,6 +290,50 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   }
 
   /// There is no undo button: a lost game is not undone (RN-HM-83).
+  /// The board shows a stone on each of [cells], and on no other cell
+  /// (RN-HM-101).
+  void thenTheStonesShownAre(Set<HexCoord> cells) {
+    _thenTheMarksAre(MergeKeys.stone, cells);
+  }
+
+  /// The board marks the tiles of [cells] as asleep, and no other
+  /// (RN-HM-102).
+  void thenTheTilesShownAsleepAre(Set<HexCoord> cells) {
+    _thenTheMarksAre(MergeKeys.asleep, cells);
+  }
+
+  /// The board shows the flower on [cell], or none if it is `null`
+  /// (RN-HM-103).
+  void thenTheFlowerShownIs(HexCoord? cell) {
+    _thenTheMarksAre(MergeKeys.flower, {?cell});
+  }
+
+  /// The line under the markers reads [label] (RN-MOD-04).
+  void thenTheModifiersLineReads(String label) {
+    expect(
+      _tester.getSemantics(find.byKey(MergeKeys.modifiers)),
+      matchesSemantics(label: label),
+    );
+  }
+
+  /// There is no line about the modifiers under the markers.
+  void thenThereIsNoModifiersLine() {
+    expect(find.byKey(MergeKeys.modifiers), findsNothing);
+  }
+
+  void _thenTheMarksAre(
+    ValueKey<String> Function(Coord cell) keyOf,
+    Set<HexCoord> cells,
+  ) {
+    for (final cell in _game.board.cells) {
+      expect(
+        find.byKey(keyOf(cell)),
+        cells.contains(cell) ? findsOneWidget : findsNothing,
+        reason: '$cell',
+      );
+    }
+  }
+
   void thenThereIsNoUndoButton() {
     expect(find.byKey(GamePageKeys.undo), findsNothing);
   }
@@ -401,6 +480,11 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     expect(_textOf(GamePageKeys.record), record);
   }
 
+  /// The screen shows no record marker (D-258).
+  void thenThereIsNoRecordMarker() {
+    expect(find.byKey(GamePageKeys.record), findsNothing);
+  }
+
   /// The screen shows [text].
   void thenItShows(String text) {
     expect(find.text(text), findsOneWidget);
@@ -446,7 +530,10 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     await owner.resolve();
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
-      startGame: StubStartGame(_rules, _game, undoLimit: 1),
+      startGame: _OnlyTheFirstStart(
+        StubStartGame(_rules, _game, undoLimit: 1),
+        othersFail: _newGamesFail,
+      ),
       options: StartNew(NewGameOptions(seed: MergeStateMother.seed)),
       applyMoveFor: (session) => ExceptionAspect(
         ApplyMoveUseCase(session, _saved, owner),
@@ -516,9 +603,11 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
       settings: await _settingsCubit(),
       BlocProvider.value(
         value: cubit,
-        child: const MergeGameScreen<HexCoord>(
+        child: MergeGameScreen<HexCoord>(
           layout: _layout,
-          sounds: MergeEventSounds(),
+          sounds: const MergeEventSounds(),
+          howToPlay: mergeHowToPlay(target: 2048),
+          modifiers: _modifiers,
         ),
       ),
     );
@@ -551,5 +640,36 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
       logger: FakeLogger(),
     );
     return getIt;
+  }
+}
+
+/// A start that opens the first game with [_start], and fails every new
+/// game after it when [othersFail] (RNF-35).
+final class _OnlyTheFirstStart
+    implements
+        ICommandService<
+          StartOptions,
+          GameSession<HexCoord, Tile, Slide, MergeState<HexCoord>>
+        > {
+  _OnlyTheFirstStart(this._start, {required this.othersFail});
+
+  final ICommandService<
+    StartOptions,
+    GameSession<HexCoord, Tile, Slide, MergeState<HexCoord>>
+  >
+  _start;
+
+  final bool othersFail;
+  int _started = 0;
+
+  @override
+  Future<
+    Either<AppFailure, GameSession<HexCoord, Tile, Slide, MergeState<HexCoord>>>
+  >
+  execute(StartOptions command) async {
+    if (command is StartNew && othersFail && _started++ > 0) {
+      return const Left(PersistenceFailure());
+    }
+    return _start.execute(command);
   }
 }

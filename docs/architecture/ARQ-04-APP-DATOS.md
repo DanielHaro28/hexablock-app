@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador para revisión del equipo, basado en D-27, D-37, D-45, D-47 a D-49 |
+| Estado | Borrador para revisión del equipo, basado en D-27, D-37, D-45, D-47 a D-49; la miel y el resultado sin poderes, en D-263 y D-265 (10-12) |
 | Fecha | 2026-11-19 |
 | Repositorio | `hexablock-app` (`docs/architecture/ARQ-04-APP-DATOS.md`) |
 | Parte de | `ARQ-01-APP-GENERAL.md` §4 (persistencia) y `ARQ-03-APP-DETALLE.md` (puertos) |
@@ -14,6 +14,8 @@
 | Dato | Dónde | Por qué |
 |---|---|---|
 | Perfiles, resultados, récords, partidas guardadas, niveles descargados y cursores | **Drift** (SQLite) | Consultas por clave, transacciones y migraciones probadas (ADR-001 §2.1) |
+| Historial de gastos y último saldo del servidor | **Drift** (SQLite) | El gasto y el movimiento del poder van en una transacción (RN-POD-13, RN-TND-10) |
+| Catálogo de la tienda y configuración de economía | `assets/shop/catalog.json` y `assets/economy/economy.json` | Viajan dentro del APK, con copia idéntica en la API (RN-TND-02, D-269) |
 | Ajustes (figura, idioma, sonido) | `shared_preferences` | Pocos valores sueltos |
 | JWT | `flutter_secure_storage` (Keystore de Android) | Es una credencial (SEC-MOB-01); nunca va a SQLite ni a los registros |
 | Niveles incluidos | `assets/levels/<gameId>/<id>.json` | Viajan dentro del APK; el CI los valida con `level.schema.json` y el validador del dominio |
@@ -30,6 +32,10 @@
 | `saved_games` | perfil, `gameId`, figura | La partida en curso o en pausa (D-37). `codec_version` permite leer partidas guardadas por una versión anterior del APK |
 | `downloaded_levels` | `gameId`, `id` (desde la versión 2, D-202) | Niveles bajados de la API, ya validados (RN-COM-71, 76), con el JSON del contrato que escribe y vuelve a leer `LevelMapper` |
 | `level_sync_cursors` | `gameId`, figura | El `nextCursor` de la última descarga (D-48, RN-COM-77) |
+| `spend_entries` (desde la versión 3, ECO-01) | perfil e `id` (UUID generado en el teléfono) | Una entrada del historial de gastos (RN-ECO-20): perfil, `kind` (`purchase` o `power`), el artículo o el poder (`itemId`), los tarros pagados (0 si se usó el inventario), las unidades de inventario que suma o resta, `created_at` y `pending` (todavía no se envió al servidor, D-49). Solo se agregan filas; una rechazada por el servidor se borra (RN-ECO-33) |
+| `wallet_snapshot` (desde la versión 3, ECO-01; la llena ECO-02) | perfil | Lo último que devolvió el servidor para la cuenta (RN-ECO-31): miel ganada, gastada (el saldo es la resta, no se guarda), inventario (JSON `{itemId: unidades}`) y `updated_at`. El invitado no tiene fila (RN-ECO-35) |
+
+`level_results` y `records` suman en la versión 4 el **resultado sin poderes** (RN-COM-116, ECO-05): `level_results` agrega el mejor intento sin poderes (`ranked_moves`, `ranked_stars`, `ranked_time_ms`, `ranked_score` y `ranked_achieved_at`, todas opcionales: un nivel completado solo con poderes no lo tiene), y `records` el récord sin poderes (`ranked_score` y `ranked_achieved_at`). Cada uno se consolida aparte y viaja con la misma marca `pending` de su fila.
 
 Todas las fechas se guardan como milisegundos UTC (`int`) y se convierten a ISO 8601 al hablar con la API (D-46).
 
@@ -62,6 +68,8 @@ En **una transacción**:
 3. Si el resultado mejoró, se escribe la fila con `revision + 1` y, si pertenece a una cuenta, con `pending = true` (para el perfil `guest` se escribe con `pending = false`, RN-COM-81, D-209; solo pasa a `pending = true` al importarlo a una cuenta, RN-COM-88, §4). Si no mejoró, no se toca nada y no hay nada que enviar.
 4. Se borra la partida guardada de esa variante y figura (RN-COM-35).
 
+Una partida **sin poderes** consolida también las columnas `ranked_*` de la fila en el mismo paso; una **con poderes** solo consolida el récord o el mejor intento (RN-COM-116, RN-POD-30).
+
 La transacción es `IUnitOfWork.run` (D-158) y solo se deshace si algo lanza. Si un caso de uso que escribe en ella puede devolver un `Left` (una regla que lo detiene después de escribir), usa `runEither`, que deshace la transacción y devuelve el `Left` sin cambios (D-171).
 
 ## 4. Sincronizar (`SyncProgressUseCase`, RN-COM-86, D-49)
@@ -77,6 +85,15 @@ Lo implementan `SyncProgressUseCase` (capa 2), `HttpProgressGateway` (capa 3) y 
 **Cuándo se envía** (API-08, D-223): `SyncCubit` (ARQ-03 §4) ejecuta `SyncProgress` al abrir la app con red, cada vez que la red vuelve con la app abierta y cada vez que una partida guarda su progreso (`SyncAfterSave`), sin que el juego espere. Sin red no envía y las filas siguen pendientes (RN-COM-85); con la sesión vencida, `SessionAspect` lo detiene antes de leer la cola y la pantalla pide iniciar sesión (RN-COM-87).
 
 **Al iniciar sesión en un dispositivo nuevo** (RN-COM-90): `GET /v1/me/progress` → se consolida con las filas del perfil de la cuenta, sin marcarlas como pendientes. Lo implementa `PullProgressUseCase` (API-03 5/5, D-213, D-224): en una transacción, cada resultado en el que gana el servidor se escribe con `DriftSyncOutbox.keepConfirmed`, con `pending = false` y `revision + 1`; uno en el que gana el dispositivo no se toca y sigue pendiente si lo estaba. La app la pide después de cada inicio de sesión que sale bien, no solo en un dispositivo nuevo: la consolidación da lo mismo si se repite (RN-COM-84). Si no hay red o la descarga falla, `SyncCubit` la repite cuando vuelve la red mientras la app sigue abierta; si se cierra la app antes, espera al próximo inicio de sesión (D-224). **Importar el progreso de invitado** (RN-COM-88): `ImportGuestProgressUseCase` (API-06, D-225, D-226), en una transacción, lee todas las filas de `guest` (`DriftProgressRepository.all`), consolida cada juego y figura con las de la cuenta y guarda el resultado con `save`. Así, quedan con `pending = true` y `revision + 1` solo los resultados en los que ganó el invitado, y un nivel que no cambió queda como estaba. Después borra las filas de ese juego y figura de `guest` (`remove`), para que no se importen dos veces ni en dos cuentas. Si algo falla, la transacción se deshace entera.
+
+**Gastos de miel** (RN-ECO-30 a 35, D-263, ECO-02). La cola de los gastos son las filas de `spend_entries` con `pending`, igual que los resultados (D-49):
+1. `UsePowerUseCase` y `PurchaseItemUseCase` escriben la entrada con `pending = true` en la misma transacción que el movimiento o el inventario. El invitado también escribe sus entradas, pero no las envía (RN-ECO-35).
+2. `SyncProgressUseCase`, después del progreso, envía las pendientes de la cuenta en un lote con `POST /v1/me/wallet/spends`. Las envía después del progreso porque el servidor calcula la miel ganada con el progreso que ya tiene (RN-ECO-31).
+3. El servidor las guarda **por id**: una entrada repetida no se duplica (RN-ECO-30). Responde por entrada (aceptada o rechazada con su motivo) y con el saldo de la cuenta.
+4. En una transacción: las aceptadas pasan a `pending = false`, las rechazadas se borran (la compra se deshace; un poder ya usado no se revierte en el tablero, RN-ECO-33), el historial que devuelve el servidor se junta por id sin marcarlo pendiente (las entradas de otro teléfono, RN-ECO-32) y el saldo se escribe en `wallet_snapshot`. Las pendientes viajan en lotes de hasta 100 (el límite del contrato). El teléfono **nunca** envía miel ganada (RN-ECO-31).
+5. Si la petición falla, las entradas siguen pendientes. Reenviar es seguro, porque el servidor junta por id (RN-ECO-32).
+
+Al **iniciar sesión**, `PullProgressUseCase` pide además `GET /v1/me/wallet`: junta el historial de la cuenta con las filas locales por id (unión, sin marcarlas pendientes) y escribe `wallet_snapshot` (RN-ECO-34). Al **importar** el progreso de invitado, sus entradas pasan a la cuenta con `pending = true` en la misma transacción (RN-ECO-35). Al **cerrar sesión**, las filas de la cuenta se quedan para cuando vuelva (RN-ECO-36).
 
 ## 5. Niveles disponibles
 
@@ -96,7 +113,7 @@ Una actualización del APK no puede perder el progreso. Cada cambio de tablas:
 - trae su paso de migración;
 - trae una prueba que migra una base de la versión anterior (con los volcados de esquema de Drift).
 
-La versión 1 es la de PRG-03 (`app/drift_schemas/drift_schema_v1.json`). La **versión 2** (LVL-01 2/4, D-202) cambia la clave de `downloaded_levels` a `(gameId, id)`: la migración reconstruye la tabla y copia sus filas. Cada versión nueva, desde `app/`:
+La versión 1 es la de PRG-03 (`app/drift_schemas/drift_schema_v1.json`). La **versión 2** (LVL-01 2/4, D-202) cambia la clave de `downloaded_levels` a `(gameId, id)`: la migración reconstruye la tabla y copia sus filas. La **versión 3** (ECO-01, D-263) crea `spend_entries` y `wallet_snapshot`. La **versión 4** (ECO-05, D-265) agrega a `level_results` y `records` las columnas del resultado sin poderes; van en versiones separadas para que los dos Issues no cambien la misma migración. Las columnas nuevas son opcionales, así que las filas que ya existen no se reconstruyen: la migración copia el récord y el mejor intento de cada fila como su resultado sin poderes, porque antes de esta versión no había poderes (RN-COM-116). Si dos Issues cambian las tablas, el segundo que se integra toma el siguiente número. Cada versión nueva, desde `app/`:
 1. agrega su volcado con `dart run drift_dev schema dump lib/frameworks/persistence/app_database.dart drift_schemas/`;
 2. regenera los pasos con `dart run drift_dev schema steps drift_schemas/ lib/frameworks/persistence/app_database.steps.dart` y escribe el suyo en `stepByStep` de `app_database.dart`, sobre las tablas como las dejó esa versión;
 3. regenera el esquema de cada versión para las pruebas con `dart run drift_dev schema generate --data-classes --companions drift_schemas/ test/generated_migrations/` y prueba la migración en `test/frameworks/persistence/app_database_migration_test.dart` (`DatabaseMigrationTestApi`). El CI regenera el código de Drift y falla si `app_database.g.dart` no coincide con las tablas (#149), así un cambio de tablas no pasa sin regenerar.
@@ -116,5 +133,6 @@ La versión 1 es la de PRG-03 (`app/drift_schemas/drift_schema_v1.json`). La **v
 - guarda el estado completo, el estado del generador (RN-COM-42), el historial de deshacer y el tiempo activo (D-37). El historial es un `UndoSnapshot`: los estados a los que se puede deshacer y rehacer, escritos con el mismo codec del estado, sin movimientos (D-107). El estado actual no se repite en él; la escritura va en la cola del repositorio, fuera del turno. Lo que se escribe es el `SavedGame<TState>` de `GameSession.snapshot()` (D-113), y el codec de una variante con cronómetro siempre escribe su tiempo activo, porque continuar sin él le daría a Fit un tiempo de cero (RN-HF-62);
 - `codec_version` sube cuando cambia el formato. Si una versión nueva del APK no puede leer una partida vieja, la descarta con un aviso; el progreso no se toca, porque vive en otras tablas. Una fila de otra versión o dañada se borra, se registra como advertencia solo con el tipo del error (D-172) y `load` devuelve «no hay partida»; el aviso al jugador va en la pantalla de inicio (NAV-04);
 - las celdas se escriben como en los archivos de configuración (`[q, r]`, D-219) y una partida de Hexa Sort lleva su nivel completo (RN-COM-115, D-165);
+- guarda los **usos de poderes** de la partida (RN-POD-16), los **modificadores** del estado con sus contadores (avispas, panales, cera, hielo, piedras, fichas dormidas…, RN-MOD-04) y si la partida está **en rescate** (`inRescue`, RN-POD-22, ARQ-02 §8.1). Agregarlos sube el `codec_version` de la variante;
 - cada codec tiene una prueba de ida y vuelta: guardar, leer y comparar que el estado sea idéntico, incluida la siguiente pieza que sale del generador.
 

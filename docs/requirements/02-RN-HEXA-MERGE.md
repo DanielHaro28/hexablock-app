@@ -83,7 +83,7 @@ Partida **sin fin**, estilo 2048. El jugador desliza el tablero en una de las di
 
 | ID | Regla | Fuente | Estado |
 |---|---|---|---|
-| RN-HM-70 | Se muestran el **puntaje actual** y el **récord**. Al terminar la partida (derrota, nueva partida o salir), si el puntaje supera el récord, el récord se actualiza y se guarda | Enunciado §5.1, HU HM-05 | ✅ |
+| RN-HM-70 | Se muestran el **puntaje actual** y el **récord**. Al terminar la partida (derrota, nueva partida o salir), si el puntaje supera el récord, el récord se actualiza y se guarda | Enunciado §5.1, HU HM-05; si el récord no se pudo leer, no se muestra ni se anuncia uno nuevo (D-258) | ✅ |
 
 ## 10. Deshacer
 
@@ -174,3 +174,32 @@ Ninguna de las 6 direcciones cambia el tablero → **derrota**.
 ```
 
 **E-HM-7 — Deshacer.** Desde el tablero "Después" de E-HM-1 (puntaje 12): deslizar O, deshacer → vuelven el tablero "Después" de E-HM-1, el puntaje 12 y el estado del generador; deshacer queda deshabilitado. Volver a deslizar O produce exactamente la misma ficha nueva que la primera vez.
+
+## 14. Poderes
+
+Reglas comunes de los poderes (límite, pago, rescate, ranking): `02-RN-PODERES.md`.
+
+| ID | Regla | Fuente | Estado |
+|---|---|---|---|
+| RN-HM-90 | Hexa Merge tiene tres poderes: **Martillo**, **Intercambio** y **Escoba**. Los tres son **de rescate** (RN-POD-20). Ninguno desliza, fusiona, suma puntos ni hace aparecer una ficha nueva (RN-HM-20 solo ocurre después de deslizar) | Equipo | ✅ D-266 (10-12) |
+| RN-HM-91 | **Martillo** (`merge-hammer`): elige una celda con ficha o con piedra (RN-HM-101) y la vacía. **Nunca empeora:** solo vacía una celda, y la derrota exige no tener celdas vacías (RN-HM-53) | Equipo | ✅ D-266 (10-12) |
+| RN-HM-92 | **Intercambio** (`merge-swap`): elige dos fichas de **valor distinto** (no dormidas, RN-HM-102) y cambian de lugar. **Nunca empeora:** el número de fichas y de celdas vacías no cambia, y puede dejar dos iguales vecinas | Equipo | ✅ D-266 (10-12) |
+| RN-HM-93 | **Escoba** (`merge-broom`): quita **todas las fichas de valor 2** del tablero. Válida si hay al menos una. **Nunca empeora:** solo vacía celdas | Equipo | ✅ D-266 (10-12) |
+| RN-HM-94 | Deshacer (RN-HM-80) después de un poder revierte el poder, como cualquier último movimiento válido; no devuelve el uso (RN-POD-12) | Equipo | ✅ D-266 (10-12) |
+
+**E-HM-8 — Escoba.** Tablero con fichas `2` en `(0,0)`, `(−1,0)` y `(1,−1)`, `8` en `(1,0)`, `16` en `(0,−1)` y `4` en `(0,1)`. Escoba → quedan `8`, `16` y `4`; tres celdas más vacías; puntaje igual; **no** aparece ficha nueva.
+
+## 15. Modificadores
+
+Reglas comunes de los modificadores: `02-RN-MODIFICADORES.md`. En Hexa Merge aparecen al pasar umbrales (RN-MOD-03), justo **después de la ficha nueva** de RN-HM-21 y antes de evaluar la victoria y la derrota (RN-HM-43), en este orden: piedra, flor. La ficha dormida se decide al crear la ficha nueva.
+
+| ID | Regla | Fuente | Estado |
+|---|---|---|---|
+| RN-HM-100 | **Umbrales** (configuración): **piedra** desde que aparece por primera vez una ficha ≥ **256**; **ficha dormida** desde una ficha ≥ **128**; **flor ×2** desde **2 000** puntos. Un modificador sin umbral alcanzado, o en su máximo, **no consume valores** del generador | Equipo | ✅ D-270 (10-12) |
+| RN-HM-101 | **Piedra** (máximo 2): aparece si `siguiente() mod 100 < 10`, en la celda libre de índice `siguiente() mod (libres)`: sin ficha, sin piedra y sin flor; si no hay ninguna, no se pide ningún valor (D-276). Es una celda fija **sin ficha**: ninguna ficha entra ni pasa. **Parte la línea** en tramos y cada tramo se procesa como una línea propia (RN-HM-40). No es una celda vacía para la derrota (RN-HM-53) ni para la ficha nueva | Equipo, D-276 | ✅ D-270 (10-12), D-276 (10-12) |
+| RN-HM-102 | **Ficha dormida:** desde su umbral, al crear cada ficha nueva se pide un valor más: si `siguiente() mod 100 < 10`, nace **dormida por 3 deslizamientos**. Dormida, actúa como una piedra (no se mueve ni se fusiona). Después de cada deslizamiento válido le queda uno menos; al llegar a 0 despierta | Equipo | ✅ D-270 (10-12) |
+| RN-HM-103 | **Flor ×2** (máximo 1): aparece si no hay otra, en la celda libre de índice `siguiente() mod (libres)`, como la piedra (D-276). Una fusión cuya ficha resultante queda **sobre la flor** suma el **doble** (RN-HM-60) y la flor se va. Una ficha que solo pasa o se queda encima sin fusionarse no la usa | Equipo, D-276 | ✅ D-270 (10-12), D-276 (10-12) |
+
+**E-HM-9 — La piedra parte la línea.** Fila `r = 0` de un tablero de radio 2: `2` en `(−2,0)`, piedra en `(0,0)` y `2` en `(2,0)`. Deslizar al E → el tramo de la izquierda lleva el `2` a `(−1,0)`; el de la derecha deja el `2` en `(2,0)`. **No hay fusión**: la piedra las separa.
+
+**E-HM-10 — Flor ×2.** Flor en `(2,0)`; `4` en `(1,0)` y `4` en `(2,0)`. Deslizar al E → se fusionan en `8` en `(2,0)`, sobre la flor → suma **16** en vez de 8, y la flor se va.

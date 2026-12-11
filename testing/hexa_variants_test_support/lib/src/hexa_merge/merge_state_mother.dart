@@ -30,7 +30,58 @@ abstract final class MergeStateMother {
     Map<HexCoord, int> tiles = const {},
     int score = 0,
     Xorshift32? random,
-  }) => _on(topology, board, tiles: tiles, score: score, random: random);
+    Set<HexCoord> stones = const {},
+    Map<HexCoord, int> asleep = const {},
+    HexCoord? flower,
+  }) => _on(
+    topology,
+    board,
+    tiles: tiles,
+    score: score,
+    random: random,
+    stones: stones,
+    asleep: asleep,
+    flower: flower,
+  );
+
+  /// The modifiers of RN-HM-100 to 103: a stone from a 256 tile with a
+  /// 10 % chance (2 at most), a tile asleep for 3 slides from a 128 tile
+  /// with a 10 % chance, and the flower ×2 from 2 000 points. A test about
+  /// one modifier gives a chance of 100 to make it appear, or a threshold
+  /// out of reach to keep it away.
+  static MergeModifiers modifiers({
+    int stoneFromTile = 256,
+    int maxStones = 2,
+    int stoneChance = 10,
+    int sleepFromTile = 128,
+    int sleepChance = 10,
+    int sleepSlides = 3,
+    int flowerFromScore = 2000,
+    int flowerMultiplier = 2,
+  }) => MergeModifiers(
+    stoneFromTile: stoneFromTile,
+    maxStones: maxStones,
+    stoneChance: stoneChance,
+    sleepFromTile: sleepFromTile,
+    sleepChance: sleepChance,
+    sleepSlides: sleepSlides,
+    flowerFromScore: flowerFromScore,
+    flowerMultiplier: flowerMultiplier,
+  );
+
+  /// The row `r = 0` of E-HM-9: 2 on `(−2, 0)`, a stone on `(0, 0)` and 2
+  /// on `(2, 0)`.
+  static MergeState<HexCoord> exampleHm9() => state(
+    tiles: {const HexCoord(-2, 0): 2, const HexCoord(2, 0): 2},
+    stones: {const HexCoord(0, 0)},
+  );
+
+  /// The board of E-HM-10: the flower on `(2, 0)`, 4 on `(1, 0)` and 4 on
+  /// `(2, 0)`.
+  static MergeState<HexCoord> exampleHm10() => state(
+    tiles: {const HexCoord(1, 0): 4, const HexCoord(2, 0): 4},
+    flower: const HexCoord(2, 0),
+  );
 
   /// A state on the 4 × 4 board of squares with [tiles].
   static MergeState<FakeCoord> onSquares({
@@ -170,6 +221,9 @@ abstract final class MergeStateMother {
     required Map<C, int> tiles,
     required int score,
     Xorshift32? random,
+    Set<C> stones = const {},
+    Map<C, int> asleep = const {},
+    C? flower,
   }) => MergeState(
     board: Board<C, Tile>.of(topology, shape).withCells({
       for (final MapEntry(:key, :value) in tiles.entries) key: Tile(value),
@@ -177,5 +231,8 @@ abstract final class MergeStateMother {
     random: random ?? Xorshift32(seed),
     seed: seed,
     score: score,
+    stones: stones,
+    asleep: asleep,
+    flower: flower,
   );
 }

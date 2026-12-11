@@ -1,5 +1,6 @@
 import '../board/coord.dart';
 import '../game/game_engine.dart';
+import '../game/game_phase.dart';
 import '../game/game_state.dart';
 import '../time/active_timer.dart';
 import '../undo/undo_history.dart';
@@ -53,6 +54,10 @@ final class GameSession<
   /// listener would miss the last turn.
   SavedGame<TState> snapshot() => SavedGame(
     engine.state,
+    inRescue: switch (engine.phase) {
+      RescuePhase() || PausedPhase(inRescue: true) => true,
+      _ => false,
+    },
     undo: _undo?.snapshot(),
     activeTime: _timer?.activeTime,
   );

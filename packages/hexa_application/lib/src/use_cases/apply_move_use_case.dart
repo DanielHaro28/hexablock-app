@@ -13,7 +13,7 @@ import '../ports/saved_game_repository.dart';
 /// move synchronously (D-32); then, once `submit` returned, so that the
 /// snapshot has the turn (D-113):
 ///
-/// - a game that goes on is saved, without waiting (D-37);
+/// - a game that goes on or offers rescue is saved, without waiting (D-37);
 /// - a game that ended is removed (RN-COM-35, D-110);
 /// - a victory that lets the player keep playing is neither, because
 ///   `ContinuePlayingUseCase` saves it if they do (D-112);
@@ -39,9 +39,11 @@ final class ApplyMoveUseCase<
   ) async {
     final result = _session.engine.submit(command);
     switch (result) {
-      case AcceptedMove(outcome: Ongoing()):
+      case AcceptedMove(outcome: Ongoing() || Defeat(canRescue: true)):
         _savedGames.scheduleSave(_owner.key, _session.snapshot());
-      case AcceptedMove(outcome: Defeat() || Victory(canContinue: false)):
+      case AcceptedMove(
+        outcome: Defeat(canRescue: false) || Victory(canContinue: false),
+      ):
         _savedGames.delete(_owner.key);
       case AcceptedMove(outcome: Victory(canContinue: true)):
       case RejectedMove():

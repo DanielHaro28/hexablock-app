@@ -2706,6 +2706,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aprobó el plan en dos partes. La revisión humana del contrato está pendiente. |
 | Lecciones | La sesión puede exponer la capacidad del motor directamente, manteniendo una única referencia a las reglas. |
 
+### IA-273 · Rescate, historial y guardado (POD-01, PR 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Codex, GPT-6, con subagentes de pruebas, persistencia y revisión |
+| Prompt | Continuar con la implementación de POD-01 en dos PR. El usuario autorizó subagentes y comunicó 2 h reales para la historia completa. |
+| Resultado | Issue #313. Fase de rescate, clasificación de poderes en el turno, historial, guardado y restauración. Pruebas con reglas falsas, incluidas las del límite de tres usos, y regresiones de persistencia y pausa. |
+| Modificaciones del equipo | El usuario confirmó el alcance. ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | La prueba inicial mostró que la derrota terminaba la partida aun con un rescate disponible. La prueba de segundo plano detectó que el filtro de pausa del cubit impedía guardar el rescate pausado. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2898,6 +2909,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La figura activa solo se volvía a leer en Inicio: al iniciar sesión desde una partida, «Siguiente nivel» usaba la figura de la cuenta anterior (IA-261) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Se vuelve a leer cada vez que cambia la cuenta con la sesión iniciada |
 | La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
 | E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
+| El filtro de pausa del cubit ignoraba el rescate | Prueba de segundo plano en POD-01 (IA-273) | Se consulta la transición de pausa de la fase y se comprueba la reanudación |
 
 ### 4.3 Reflexión del equipo
 

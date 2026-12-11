@@ -54,7 +54,12 @@ final class FakeVariantFamily
   @override
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> createSession(
     NewGameOptions options,
-  ) => _withUndo(GameEngine(createRules(), _initialState(options)));
+  ) {
+    final rules = createRules();
+    return _withUndo(
+      GameEngine(rules, _initialState(options), powers: rules.powers),
+    );
+  }
 
   FakeState _initialState(NewGameOptions options) {
     final catalog = levels;
@@ -73,7 +78,17 @@ final class FakeVariantFamily
   @override
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> continueSession(
     SavedGame<FakeState> saved,
-  ) => _withUndo(GameEngine.paused(createRules(), saved.state));
+  ) {
+    final rules = createRules();
+    return _withUndo(
+      GameEngine.paused(
+        rules,
+        saved.state,
+        powers: rules.powers,
+        inRescue: saved.inRescue,
+      ),
+    );
+  }
 
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _withUndo(
     GameEngine<FakeCoord, FakeCell, FakeMove, FakeState> engine,

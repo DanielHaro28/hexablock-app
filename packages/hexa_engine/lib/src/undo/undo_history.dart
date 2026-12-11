@@ -132,6 +132,13 @@ final class UndoHistory<TMove, TState> implements IUndoable {
 
   void _record(MoveCommand<TMove, TState> command) {
     _undone.clear(); // a new move discards what could be redone (RN-COM-62)
+    if (!command.changesBoard) {
+      if (_done.isNotEmpty) {
+        final last = _done.removeLast();
+        _done.add(MoveCommand(last.move, last.before, command.after));
+      }
+      return;
+    }
     _done.add(command);
     if (limit case final limit? when _done.length > limit) _done.removeAt(0);
   }

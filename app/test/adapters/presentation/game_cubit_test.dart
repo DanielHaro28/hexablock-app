@@ -70,6 +70,43 @@ void main() {
     );
   });
 
+  group('RN-POD-22', () {
+    test('should_pause_rescue_when_the_app_goes_to_the_background', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenEveryTurnScores(1)
+          .givenTheGameKeepsARecord()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen
+        ..thenRescueIsPaused()
+        ..thenNoRecordIsSaved();
+    });
+
+    test('should_offer_rescue_again_when_the_player_resumes', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerResumes();
+
+      // Assert
+      screen.thenTheGameOffersRescue();
+    });
+  });
+
   group('RN-COM-31', () {
     test(
       'should_show_the_game_over_phase_when_the_move_ends_the_game',

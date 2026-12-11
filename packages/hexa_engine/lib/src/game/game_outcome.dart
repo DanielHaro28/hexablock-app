@@ -41,10 +41,19 @@ final class Victory extends GameOutcome {
   String toString() => 'Victory(canContinue: $canContinue)';
 }
 
-/// The player lost: the game is over.
+/// A loss that may still offer a rescue power (RN-POD-20).
 final class Defeat extends GameOutcome {
-  const Defeat();
+  const Defeat({this.canRescue = false});
+
+  final bool canRescue;
 
   @override
-  String toString() => 'Defeat()';
+  bool operator ==(Object other) =>
+      other is Defeat && other.canRescue == canRescue;
+
+  @override
+  int get hashCode => Object.hash(Defeat, canRescue);
+
+  @override
+  String toString() => canRescue ? 'Defeat(canRescue: true)' : 'Defeat()';
 }

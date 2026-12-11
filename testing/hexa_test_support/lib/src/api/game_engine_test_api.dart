@@ -54,6 +54,7 @@ final class GameEngineTestApi {
   bool _rulesBreak = false;
   bool _onlyTheRequiredSteps = false;
   bool _startsPaused = false;
+  FakePowers? _powers;
   int? _cellTriedWhileResolving;
   void Function(_Engine engine)? _listenerTriesTo;
   void Function(_Engine engine)? _commitListenerTriesTo;
@@ -167,6 +168,17 @@ final class GameEngineTestApi {
     return this;
   }
 
+  /// The game offers its powers with a shared use limit.
+  GameEngineTestApi givenPowersWithLimit(int limit) {
+    _beforeTheRulesAreBuilt('givenPowersWithLimit');
+    _powers = FakePowers(limit: limit);
+    return this;
+  }
+
+  /// The only cell is filled and the game is waiting for a rescue power.
+  GameEngineTestApi givenTheGameIsInRescue({int limit = 2}) =>
+      givenAGameOf(1).givenPowersWithLimit(limit).givenThePlayerPlayed(0);
+
   /// Something that listens to the engine's events as they happen tries to
   /// play a move on [cell] (D-32).
   GameEngineTestApi givenAListenerThatPlays(int cell) =>
@@ -200,6 +212,16 @@ final class GameEngineTestApi {
   GameEngineTestApi givenThePlayerPlayed(int cell) =>
       _step('givenThePlayerPlayed', (e) => e.submit(_on(cell)));
 
+  /// The player already used [power].
+  GameEngineTestApi givenThePlayerUsedPower(FakePower power) =>
+      _step('givenThePlayerUsedPower', (e) {
+        if (e.submit(FakeMove.usePower(power, _at(0))) case RejectedMove(
+          :final reason,
+        )) {
+          fail('The power $power was rejected: $reason');
+        }
+      });
+
   /// The player paused the game.
   GameEngineTestApi givenThePlayerPaused() =>
       _step('givenThePlayerPaused', (e) => e.pause());
@@ -224,6 +246,12 @@ final class GameEngineTestApi {
   Future<void> whenThePlayerPlays(int cell) =>
       _when('whenThePlayerPlays', (e) => _move = e.submit(_on(cell)));
 
+  /// The player uses [power], targeting [cell] if required.
+  Future<void> whenThePlayerUsesPower(FakePower power, {int cell = 0}) => _when(
+    'whenThePlayerUsesPower',
+    (e) => _move = e.submit(FakeMove.usePower(power, _at(cell))),
+  );
+
   /// The player puts a piece on a cell that is on no board.
   Future<void> whenThePlayerPlaysOffTheBoard() => _when(
     'whenThePlayerPlaysOffTheBoard',
@@ -238,6 +266,10 @@ final class GameEngineTestApi {
   Future<void> whenThePlayerResumes() =>
       _when('whenThePlayerResumes', (e) => e.resume());
 
+  /// The player chooses to end the game from rescue.
+  Future<void> whenThePlayerEndsRescue() =>
+      _when('whenThePlayerEndsRescue', (e) => e.endRescue());
+
   /// The player chooses to keep playing after a victory.
   Future<void> whenThePlayerContinues() =>
       _when('whenThePlayerContinues', (e) => e.continuePlaying());
@@ -249,6 +281,12 @@ final class GameEngineTestApi {
   /// The screen asks whether a piece could go on [cell] (D-138).
   Future<void> whenTheMoveIsChecked(int cell) =>
       _when('whenTheMoveIsChecked', (e) => _found(e.check(_on(cell))));
+
+  /// The screen asks whether [power] can be used on [cell].
+  Future<void> whenThePowerIsChecked(FakePower power, {int cell = 0}) => _when(
+    'whenThePowerIsChecked',
+    (e) => _found(e.check(FakeMove.usePower(power, _at(cell)))),
+  );
 
   /// The screen asks whether a piece could go on a cell that is on no board
   /// (D-138).
@@ -391,6 +429,11 @@ final class GameEngineTestApi {
   /// The score is [score].
   void thenTheScoreIs(int score) {
     expect(_stateAfterTheWhen.score, score);
+  }
+
+  /// The game state's use count is [uses].
+  void thenTheGameHasUsedPowers(int uses) {
+    expect(_powers?.powersUsed(_stateAfterTheWhen), uses);
   }
 
   /// The steps of the rules ran in this order: [steps] (D-36).
@@ -577,8 +620,8 @@ final class GameEngineTestApi {
   ) async {
     _beforeTheFirstWhen(name);
     final engine = _engine = _startsPaused
-        ? GameEngine.paused(_rules, _start)
-        : GameEngine(_rules, _start);
+        ? GameEngine.paused(_rules, _start, powers: _powers)
+        : GameEngine(_rules, _start, powers: _powers);
     addTearDown(_end);
     for (final step in _steps) {
       final done = step(engine);
@@ -679,6 +722,7 @@ final class GameEngineTestApi {
           },
           canContinue: _canKeepPlaying,
           onApply: _onApply,
+          powers: _powers,
         );
 
   /// The rules of [givenRulesWithOnlyTheRequiredSteps], which have no hooks:

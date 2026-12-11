@@ -58,6 +58,7 @@ final class DriftSavedGameRepository<TState>
       _store.savedShapeOf(profile);
 
   String _encode(SavedGame<TState> game) => jsonEncode({
+    if (game.inRescue) 'inRescue': true,
     'state': _codec.encode(game.state),
     'undo': switch (game.undo) {
       null => null,
@@ -71,13 +72,19 @@ final class DriftSavedGameRepository<TState>
 
   SavedGame<TState> _decode(String stateJson) =>
       switch (jsonDecode(stateJson)) {
-        {
-          'state': final Map<String, Object?> state,
-          'undo': final undo,
-          'activeTimeMs': final int? activeTime,
-        } =>
+        final Map<String, Object?> json &&
+            {
+              'state': final Map<String, Object?> state,
+              'undo': final undo,
+              'activeTimeMs': final int? activeTime,
+            } =>
           SavedGame(
             _codec.decode(state),
+            inRescue: switch (json) {
+              {'inRescue': final bool flag} => flag,
+              {'inRescue': _} => invalidSavedGame(),
+              _ => false,
+            },
             undo: _history(undo),
             activeTime: activeTime == null
                 ? null

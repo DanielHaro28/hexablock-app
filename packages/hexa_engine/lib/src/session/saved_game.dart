@@ -13,7 +13,15 @@ import '../undo/undo_snapshot.dart';
 final class SavedGame<TState> {
   /// A snapshot of [state] with the parts of the capabilities the session
   /// has.
-  const SavedGame(this.state, {this.undo, this.activeTime});
+  const SavedGame(
+    this.state, {
+    this.undo,
+    this.activeTime,
+    this.inRescue = false,
+  });
+
+  /// Whether resuming this saved game should offer rescue (RN-POD-22).
+  final bool inRescue;
 
   /// The current state of the game.
   final TState state;

@@ -56,6 +56,7 @@ final class GameCubitTestApi {
   // What the `given…` set before the presenter is built.
   int _pointsPerTurn = 0;
   int _cells = 3;
+  FakePowers? _powers;
   bool _everyMoveWins = false;
   bool _canKeepPlaying = false;
   bool _keepsARecord = false;
@@ -101,6 +102,13 @@ final class GameCubitTestApi {
   GameCubitTestApi givenAGameOf(int cells) {
     _beforeTheWhen('givenAGameOf');
     _cells = cells;
+    return this;
+  }
+
+  /// A full board can still be rescued (RN-POD-20).
+  GameCubitTestApi givenRescuePowers() {
+    _beforeTheWhen('givenRescuePowers');
+    _powers = const FakePowers();
     return this;
   }
 
@@ -508,6 +516,16 @@ final class GameCubitTestApi {
         await restarting;
       });
 
+  /// The player can choose a rescue power (RN-POD-20).
+  void thenTheGameOffersRescue() {
+    expect(_ready.phase, const RescuePhase());
+  }
+
+  /// The game paused in rescue, preserving the offer (RN-POD-22).
+  void thenRescueIsPaused() {
+    expect(_ready.phase, const PausedPhase(inRescue: true));
+  }
+
   /// The game is paused (RN-COM-31).
   void thenTheGameIsPaused() {
     expect(_ready.phase, const PausedPhase());
@@ -884,6 +902,7 @@ final class GameCubitTestApi {
       undoLimit: _undoLimit,
       allowsRedo: _allowsRedo,
       rules: () => FakeRules(
+        powers: _powers,
         pointsPerTurn: _pointsPerTurn,
         victoryWhen: _everyMoveWins ? (_) => true : null,
         canContinue: _canKeepPlaying,

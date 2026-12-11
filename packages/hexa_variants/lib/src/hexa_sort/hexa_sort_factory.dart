@@ -90,5 +90,7 @@ final class HexaSortFactory<C extends Coord>
   @override
   GameSession<C, ColorStack, PlaceStack<C>, SortState<C>> continueSession(
     SavedGame<SortState<C>> saved,
-  ) => GameSession(GameEngine.paused(createRules(), saved.state));
+  ) => GameSession(
+    GameEngine.paused(createRules(), saved.state, inRescue: saved.inRescue),
+  );
 }

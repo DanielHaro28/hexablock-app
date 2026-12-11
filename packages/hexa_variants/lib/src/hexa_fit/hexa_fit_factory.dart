@@ -60,7 +60,7 @@ final class HexaFitFactory<C extends Coord>
   GameSession<C, PieceId, FitMove<C>, FitState<C>> continueSession(
     SavedGame<FitState<C>> saved,
   ) => _sessionOf(
-    GameEngine.paused(createRules(), saved.state),
+    GameEngine.paused(createRules(), saved.state, inRescue: saved.inRescue),
     from: saved.undo,
     elapsed: saved.activeTime ?? Duration.zero,
   );

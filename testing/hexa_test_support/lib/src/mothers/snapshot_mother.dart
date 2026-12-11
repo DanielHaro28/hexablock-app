@@ -57,6 +57,15 @@ abstract final class SnapshotMother {
     activeTime: activeTime,
   );
 
+  /// A saved one-cell game that is waiting for a rescue power.
+  static SavedGame<FakeState> savedGameInRescue() => SavedGame(
+    FakeState(
+      BoardMother.empty(width: 1)
+          .withCells({const FakeCoord(0, 0): const FakeCell('x')}),
+    ),
+    inRescue: true,
+  );
+
   /// A game with chance saved after [played] moves on a row of [cells], of
   /// which the last [undone] were undone (D-107, RN-COM-61).
   static SavedGame<FakeSeededState> savedGameWithChance({

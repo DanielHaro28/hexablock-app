@@ -8,7 +8,15 @@ import 'restorable.dart';
 /// and redoing restores [after].
 final class MoveCommand<TMove, TState> {
   /// The command for [move], which took the game from [before] to [after].
-  const MoveCommand(this.move, this.before, this.after);
+  const MoveCommand(
+    this.move,
+    this.before,
+    this.after, {
+    this.changesBoard = true,
+  });
+
+  /// Whether the history keeps a step for this turn (RN-POD-03).
+  final bool changesBoard;
 
   /// The move that was played, or `null` for a turn restored from a saved
   /// game: a saved history keeps only states (D-107). Undo and redo never

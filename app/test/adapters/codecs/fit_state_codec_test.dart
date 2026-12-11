@@ -115,4 +115,65 @@ void main() {
       codec.thenItIsRefused();
     });
   });
+
+  group('RN-MOD-04', () {
+    for (final (name, level) in [
+      ('is_anchored', FitLevelMother.withAnchoredA()),
+      ('is_spare', FitLevelMother.withASparePiece()),
+      ('does_not_rotate', FitLevelMother.withNoRotateB()),
+    ]) {
+      test('should_read_the_same_state_when_a_piece_$name', () {
+        // Arrange
+        final codec = StateCodecTestApi.fit().givenTheState(
+          FitStateMother.start(level),
+        );
+
+        // Act
+        codec.whenItIsSavedAndReadBack();
+
+        // Assert
+        codec.thenTheStateReadIsTheSame();
+      });
+    }
+
+    test('should_refuse_to_read_when_an_anchored_piece_left_its_place', () {
+      // Arrange
+      final codec = StateCodecTestApi.fit()
+          .givenTheState(FitStateMother.start(FitLevelMother.withAnchoredA()))
+          .givenTheSavedFieldIs(['board', 'contents'], <Object?>[]);
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_a_piece_that_does_not_rotate_turned', () {
+      // Arrange: B turned one step.
+      final codec = StateCodecTestApi.fit()
+          .givenTheState(FitStateMother.start(FitLevelMother.withNoRotateB()))
+          .givenTheSavedFieldIs(
+            ['shapes'],
+            [
+              [
+                [0, 0],
+                [1, 0],
+                [1, 1],
+              ],
+              [
+                [0, 0],
+                [0, 1],
+                [-1, 1],
+              ],
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+  });
 }

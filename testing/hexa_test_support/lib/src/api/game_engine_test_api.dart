@@ -98,6 +98,7 @@ final class GameEngineTestApi {
   RejectionReason? _checkFound;
   bool? _valid;
   Object? _error;
+  bool? _turnStayedPrivate;
   bool _errorExpected = false;
 
   /// The game is a row of [cells] empty cells (3 if no test says otherwise).
@@ -251,6 +252,35 @@ final class GameEngineTestApi {
     'whenThePlayerUsesPower',
     (e) => _move = e.submit(FakeMove.usePower(power, _at(cell))),
   );
+
+  /// Prepares a power inside external work, which then confirms or fails.
+  Future<void> whenThePlayerTriesToCommitPower({
+    bool confirms = true,
+    bool commits = true,
+  }) => _when('whenThePlayerTriesToCommitPower', (e) async {
+    _move = await e.submitWith(FakeMove.usePower(FakePower.clear, _at(0)), (
+      play,
+    ) async {
+      final prepared = await play();
+      _turnStayedPrivate =
+          identical(e.state, _stateBefore) &&
+          _published.isEmpty &&
+          _publishedLater.isEmpty &&
+          _committed.isEmpty;
+      if (!confirms) throw StateError('could not confirm the turn');
+      return prepared;
+    }, shouldCommit: (_) => commits);
+  });
+
+  /// Plays the last move with the application declining all rescue options.
+  Future<void> whenThePlayerPlaysWithoutAffordableRescue(int cell) =>
+      _when('whenThePlayerPlaysWithoutAffordableRescue', (e) async {
+        _move = await e.submitWith(
+          _on(cell),
+          (play) => play(),
+          canRescue: (_) async => false,
+        );
+      });
 
   /// The player puts a piece on a cell that is on no board.
   Future<void> whenThePlayerPlaysOffTheBoard() => _when(
@@ -555,6 +585,11 @@ final class GameEngineTestApi {
   void thenTheListenerWasRefusedEveryTime() {
     expect(_listenerCalls, greaterThan(0));
     expect(_listenerRefusals, hasLength(_listenerCalls));
+  }
+
+  /// External work could see the prepared result without exposing the turn.
+  void thenTheTurnStayedPrivateUntilConfirmation() {
+    expect(_turnStayedPrivate, isTrue);
   }
 
   /// No turn was committed (D-31).

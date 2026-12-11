@@ -397,7 +397,7 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
         FakeLogger(),
         name: 'test',
       ),
-      leaveGame: ExceptionAspect(
+      leaveGameFor: (session) => ExceptionAspect(
         LeaveGameUseCase(saved, owner),
         FakeLogger(),
         name: 'test',

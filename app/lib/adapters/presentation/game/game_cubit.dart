@@ -14,6 +14,19 @@ typedef ApplyMoveFor<
   GameSession<C, TCell, TMove, TState> session,
 );
 
+/// Builds the paid move use case of a session.
+typedef UsePowerFor<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+> = ICommandService<UsePower<TMove>, MoveResult<C, TState>> Function(
+  GameSession<C, TCell, TMove, TState> session,
+);
+
+/// Translates a power id and target into the variant's move.
+typedef PowerMoveOf<TMove> = TMove? Function(String powerId, Object? target);
+
 /// Builds the check use case of a session (D-138), already wrapped by its
 /// aspects.
 typedef CheckMoveFor<
@@ -158,8 +171,10 @@ final class GameCubit<
     required this._checkMoveFor,
     required this._pauseGameFor,
     required this._resumeGameFor,
-    required this._leaveGame,
+    required this._leaveGameFor,
     required this._restartOptions,
+    this._usePowerFor,
+    this._powerMoveOf,
     this._undoMoveFor,
     this._redoMoveFor,
     this._continuePlayingFor,
@@ -183,7 +198,14 @@ final class GameCubit<
   final ResumeGameFor<C, TCell, TMove, TState> _resumeGameFor;
 
   /// Removes the saved game of the game the player leaves.
-  final ICommandService<(), ()> _leaveGame;
+  final ICommandService<(), ()> Function(
+    GameSession<C, TCell, TMove, TState> session,
+  )
+  _leaveGameFor;
+  final UsePowerFor<C, TCell, TMove, TState>? _usePowerFor;
+  final PowerMoveOf<TMove>? _powerMoveOf;
+  ICommandService<UsePower<TMove>, MoveResult<C, TState>>? _usePower;
+  Future<void>? _pendingTurn;
 
   /// How the game starts again, on the level `levelId` if it has levels.
   final StartOptions Function(String? levelId) _restartOptions;
@@ -333,6 +355,7 @@ final class GameCubit<
   /// Ends this game and starts the one of [options], as [newGame] says.
   /// Returns `false` only if the new game could not start.
   Future<bool> _startAnother(StartOptions Function() options) async {
+    if (_pendingTurn != null) return false;
     if (_startingANewGame || _leaving) return true;
     _startingANewGame = true;
     _replacing = true;
@@ -422,7 +445,10 @@ final class GameCubit<
   Future<void> pause() async {
     final session = _session;
     final pauseGame = _pauseGame;
-    if (session == null || pauseGame == null || _replacing) {
+    if (session == null ||
+        pauseGame == null ||
+        _replacing ||
+        _pendingTurn != null) {
       // Also reached after leave(), where nothing reads it: the screen closes.
       _pauseAsked = true;
       return;
@@ -456,7 +482,7 @@ final class GameCubit<
   Future<bool> leave() async {
     final session = _session;
     if (session == null) return true;
-    if (_leaving || _startingANewGame) return false;
+    if (_leaving || _startingANewGame || _pendingTurn != null) return false;
     _leaving = true;
     try {
       if (session.engine.phase.acceptsMoves) await pause();
@@ -470,7 +496,7 @@ final class GameCubit<
         }
       }
       // It never fails: a removal that cannot be written stays queued (D-172).
-      await _leaveGame.execute(());
+      await _leaveGameFor(session).execute(());
       // Let go of the game, so a late pause cannot save it again.
       _leave();
       await session.engine.close();
@@ -478,6 +504,27 @@ final class GameCubit<
     } finally {
       _leaving = false;
     }
+  }
+
+  /// Ends the current rescue and shows the final score (RN-POD-22).
+  Future<void> endRescue() async {
+    final session = _session;
+    if (session == null ||
+        session.engine.phase is! RescuePhase ||
+        _pendingTurn != null ||
+        _leaving ||
+        _replacing) {
+      return;
+    }
+    final finish = _leaveGameFor(session).execute(());
+    await _runTurn(
+      session,
+      finish.then(
+        (result) => result.map<MoveResult<C, TState>>(
+          (_) => AcceptedMove(session.engine.state, const [], const Defeat()),
+        ),
+      ),
+    );
   }
 
   /// Runs [change], a pause or a resume, and shows the phase of [session] as
@@ -534,6 +581,7 @@ final class GameCubit<
     }
     _session = session;
     _applyMove = _applyMoveFor(session);
+    _usePower = _usePowerFor?.call(session);
     _checkMove = _checkMoveFor(session);
     // Only a game that can undo gets the use case and the button (D-33).
     _undoMove = session.undo == null ? null : _undoMoveFor?.call(session);
@@ -563,6 +611,7 @@ final class GameCubit<
   void _leave() {
     _session = null;
     _applyMove = null;
+    _usePower = null;
     _checkMove = null;
     _undoMove = null;
     _redoMove = null;
@@ -614,9 +663,56 @@ final class GameCubit<
   Future<void> submit(TMove move) async {
     final session = _session;
     final applyMove = _applyMove;
-    if (session == null || applyMove == null) return;
+    if (session == null ||
+        applyMove == null ||
+        _pendingTurn != null ||
+        (session.powers != null && (_leaving || _replacing || _undoing))) {
+      return;
+    }
+    await _runTurn(session, applyMove.execute(move));
+  }
+
+  /// Plays the paid move built by this variant for [powerId] and [target].
+  Future<void> usePower(String powerId, [Object? target]) async {
+    final session = _session;
+    final usePower = _usePower;
+    if (session == null ||
+        usePower == null ||
+        _pendingTurn != null ||
+        _leaving ||
+        _replacing ||
+        _undoing) {
+      return;
+    }
+    final move = _powerMoveOf?.call(powerId, target);
+    if (move == null) return;
+    await _runTurn(session, usePower.execute((powerId: powerId, move: move)));
+  }
+
+  Future<void> _runTurn(
+    GameSession<C, TCell, TMove, TState> session,
+    Future<Either<AppFailure, MoveResult<C, TState>>> pending,
+  ) async {
     _previewVersion++;
-    final result = await applyMove.execute(move);
+    final turn = _showTurn(session, pending);
+    if (session.powers == null) return turn;
+    _pendingTurn = turn;
+    try {
+      await turn;
+    } finally {
+      _pendingTurn = null;
+      if (_pauseAsked && !isClosed && identical(_session, session)) {
+        _pauseAsked = false;
+        await pause();
+      }
+    }
+  }
+
+  Future<void> _showTurn(
+    GameSession<C, TCell, TMove, TState> session,
+    Future<Either<AppFailure, MoveResult<C, TState>>> pending,
+  ) async {
+    final result = await pending;
     if (isClosed || !identical(_session, session)) return;
     final engine = session.engine;
     // The score of a game that this move ends, or `null` if it goes on.
@@ -699,7 +795,9 @@ final class GameCubit<
   /// Runs [travel], the undo or the redo, and shows the game it restored.
   Future<void> _travel(ICommandService<(), TState>? travel) async {
     final session = _session;
-    if (session == null || travel == null || _undoing) return;
+    if (session == null || travel == null || _undoing || _pendingTurn != null) {
+      return;
+    }
     _undoing = true;
     _previewVersion++;
     final Either<AppFailure, TState> result;
@@ -750,7 +848,7 @@ final class GameCubit<
   /// ends is shown later, on the last state emitted, and keeps its preview.
   Future<void> preview(TMove move) async {
     final checkMove = _checkMove;
-    if (checkMove == null) return;
+    if (checkMove == null || _pendingTurn != null) return;
     final version = ++_previewVersion;
     final result = await checkMove.execute(move);
     if (isClosed || version != _previewVersion) return;
@@ -978,6 +1076,8 @@ final class GameCubit<
 
   @override
   Future<void> close() async {
+    final pending = _pendingTurn;
+    if (pending != null) await pending;
     await _session?.engine.close();
     return super.close();
   }

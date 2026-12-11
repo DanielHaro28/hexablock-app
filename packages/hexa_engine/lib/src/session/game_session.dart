@@ -1,7 +1,9 @@
 import '../board/coord.dart';
 import '../game/game_engine.dart';
+import '../game/game_outcome.dart';
 import '../game/game_phase.dart';
 import '../game/game_state.dart';
+import '../game/move_result.dart';
 import '../time/active_timer.dart';
 import '../undo/undo_history.dart';
 import 'capabilities.dart';
@@ -59,6 +61,18 @@ final class GameSession<
       _ => false,
     },
     undo: _undo?.snapshot(),
+    activeTime: _timer?.activeTime,
+  );
+
+  /// The snapshot of a prepared turn, before the engine publishes it.
+  /// Paying for a power saves this snapshot in the same transaction.
+  SavedGame<TState> snapshotAfter(
+    AcceptedMove<C, TState> turn, {
+    required bool changesBoard,
+  }) => SavedGame(
+    turn.state,
+    inRescue: turn.outcome == const Defeat(canRescue: true),
+    undo: _undo?.snapshotAfterTurn(changesBoard: changesBoard),
     activeTime: _timer?.activeTime,
   );
 }

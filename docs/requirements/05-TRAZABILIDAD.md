@@ -171,7 +171,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HF-4 | RN-HEXA-FIT | Mejor intento | Dominio | |
 | E-HF-5 | RN-HEXA-FIT | Ojo de abeja marca la pieza que no va en ninguna solución | Dominio | ⏳ Pendiente (HF-07) |
 | E-HF-6 | RN-HEXA-FIT | Derretir: victoria con 4 movimientos y 2★ | Dominio | ⏳ Pendiente (HF-07) |
-| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | ⏳ Pendiente (HF-08) |
+| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | |
 | E-HS-1 | RN-HEXA-SORT | Transferencia simple | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-2 | RN-HEXA-SORT | Empate → pila colocada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-3 | RN-HEXA-SORT | Cascada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
@@ -203,9 +203,9 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-TND-1 | RN-TIENDA (compartido) | Un tema se compra una sola vez | Aplicación | ⏳ Pendiente (TND-01) |
 | E-TND-2 | RN-TIENDA (compartido) | Paquete repetible | Aplicación | ⏳ Pendiente (TND-01) |
 | E-TND-3 | RN-TIENDA (compartido) | Precio que no coincide: el servidor rechaza esa entrada y la app la quita | Adaptadores | ⏳ Pendiente (ECO-02; el servidor, ECO-03) |
-| E-POD-1 | RN-PODERES | Inventario antes que miel | Aplicación | ⏳ Pendiente (POD-02) |
+| E-POD-1 | RN-PODERES | Inventario antes que miel | Aplicación | ✅ `use_power_use_case_test.dart` |
 | E-POD-2 | RN-PODERES | Límite de 3 poderes por partida | Dominio | `packages/hexa_engine/test/game/game_powers_test.dart` |
-| E-POD-3 | RN-PODERES | Rescate con la Gota, o fin directo sin poderes | Dominio y aplicación | ⏳ Pendiente (POD-02) |
+| E-POD-3 | RN-PODERES | Rescate con la Gota, o fin directo sin poderes | Dominio y aplicación | ✅ `use_power_use_case_test.dart` (movimiento de rescate genérico) |
 | E-POD-4 | RN-PODERES | Récord con poderes y récord sin poderes para el ranking | Aplicación | `hexa_application/test/use_cases/save_progress_use_case_test` |
 
 ---

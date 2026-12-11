@@ -43,8 +43,63 @@ void main() {
       // Assert
       expect(
         [for (final level in levels) level.order],
-        [for (var number = 1; number <= 15; number++) number],
+        [for (var number = 1; number <= 18; number++) number],
       );
+    });
+  });
+
+  group('RN-HF-14', () {
+    test('should_read_the_modifier_when_a_piece_is_anchored', () {
+      // Arrange
+      final json = LevelJsonMother.fitHex001WithPieceA('anchored', true);
+
+      // Act
+      final level = read(json);
+
+      // Assert
+      expect(level, FitLevelMother.withAnchoredA());
+    });
+
+    test('should_read_no_modifier_when_the_flag_is_false', () {
+      // Arrange
+      final json = LevelJsonMother.fitHex001WithPieceA('anchored', false);
+
+      // Act
+      final level = read(json);
+
+      // Assert
+      expect(level.pieces.first.modifiers, isEmpty);
+    });
+
+    test('should_reject_the_level_when_a_turned_piece_does_not_rotate', () {
+      // Arrange
+      final json = LevelJsonMother.fitHex001WithPieceA('noRotate', true);
+
+      // Act
+      void act() => read(json);
+
+      // Assert
+      expect(
+        act,
+        throwsA(
+          isA<InvalidFitLevel>().having(
+            (error) => error.problem,
+            'problem',
+            FitLevelProblem.solutionRotated,
+          ),
+        ),
+      );
+    });
+
+    test('should_read_a_spare_piece_when_it_has_no_solution', () {
+      // Arrange
+      final json = LevelJsonMother.fitHex001WithASparePiece();
+
+      // Act
+      final level = read(json);
+
+      // Assert
+      expect(level, FitLevelMother.withASparePiece());
     });
   });
 
@@ -66,6 +121,14 @@ void main() {
       'an empty shape': LevelJsonMother.fitHex001WithPieceA(
         'shape',
         <Object?>[],
+      ),
+      'a modifier that is not a boolean': LevelJsonMother.fitHex001WithPieceA(
+        'anchored',
+        'yes',
+      ),
+      'an unknown piece field': LevelJsonMother.fitHex001WithPieceA(
+        'frozen',
+        true,
       ),
       'zero moves': LevelJsonMother.fitHex001WithVariant('starThresholds', {
         'moves': 0,

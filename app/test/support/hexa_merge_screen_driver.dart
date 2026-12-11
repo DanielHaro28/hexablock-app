@@ -555,7 +555,7 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
         FakeLogger(),
         name: 'test',
       ),
-      leaveGame: ExceptionAspect(
+      leaveGameFor: (session) => ExceptionAspect(
         LeaveGameUseCase(_saved, owner),
         FakeLogger(),
         name: 'test',

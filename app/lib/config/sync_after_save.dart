@@ -11,7 +11,9 @@ import 'package:hexa_application/hexa_application.dart';
 final class SyncAfterSave<TCommand, TResult>
     implements ICommandService<TCommand, TResult> {
   /// [_save], followed by [_afterSaving] when it saved.
-  SyncAfterSave(this._save, this._afterSaving);
+  SyncAfterSave(this._save, this._afterSaving, {this._saved});
+
+  final bool Function(TResult)? _saved;
 
   final ICommandService<TCommand, TResult> _save;
   final void Function() _afterSaving;
@@ -19,7 +21,9 @@ final class SyncAfterSave<TCommand, TResult>
   @override
   Future<Either<AppFailure, TResult>> execute(TCommand command) async {
     final result = await _save.execute(command);
-    if (result is Right<AppFailure, TResult>) _afterSaving();
+    if (result case Right(:final value) when _saved?.call(value) ?? true) {
+      _afterSaving();
+    }
     return result;
   }
 }

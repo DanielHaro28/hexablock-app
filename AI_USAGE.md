@@ -2541,6 +2541,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DavidCR20 decidió en la sesión: la cartera vive en el servidor (no solo en el teléfono, para no perderla al cambiar de teléfono), el servidor calcula la miel ganada, una partida con poderes no cuenta para el ranking, todo antes del 14-12, y Derretir en vez de la Pista de Fit, porque la Pista mostraba la solución (RN-HF-13). Falta la revisión de @DanielHaro28 y @dicpc |
 | Lecciones | Los poderes «sin efecto en el tablero» (Ojo, Reloj) chocaban con «un poder es un movimiento con historial»: se resolvió con RN-POD-03 y `PowerSpec.changesBoard`. El CI de la API exige una prueba por ejemplo compartido, así que los ejemplos nuevos necesitan `it.todo` hasta su Issue |
 
+### IA-260 · ECO-01 (1/2): tipos y puertos de la miel en la capa 2 — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`), con un subagente (Sonnet) como revisor de arquitectura |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Arranca con el primer PR de ECO-01 (tipos y puertos de la miel). Procede con lo recomendado siempre que no rompa nada, no afecte el funcionamiento de la app, respete las reglas del repo y no deje deuda técnica: respeta la arquitectura y construye capa por capa» |
+| Resultado | ECO-01 (#316), PR 1 de 2, solo capa 2: `EconomyConfig` (`LevelReward`, `RecordReward`, logros), `RewardPolicy` → `Earnings`, `ShopCatalog` y `ShopItem`, `SpendEntry`, `Wallet` y `WalletSnapshot`; puertos `ISpendLedgerRepository`, `IWalletSnapshotRepository`, `IEconomyConfig` e `IShopCatalog`. Mothers `EconomyMother`, `ShopMother` y `SpendEntryMother`, y `LevelMother` con su sección `variant`. Pruebas de E-ECO-1, 2, 4 y 5 y de las reglas que no cubren (RN-ECO-11, 14, 20 a 22, 31, 32, RN-TND-02, 03, RN-POD-10, 11, D-274). Decisión D-274 en los dos repos; ARQ-03, ESTRATEGIA-PRUEBAS §5.1 y trazabilidad al día |
+| Modificaciones del equipo | @DavidCR20 eligió la opción A de D-274 (la configuración nombra el campo del nivel, `goals` en Sort) frente a una función por variante o cambiar la tabla de D-262. ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | El plan no había visto que el progreso guardado no sabe cuántas metas tiene un nivel de Sort: apareció al leer `LevelAttempt` antes de programar, y se decidió (D-274) en vez de improvisar. La IA escribió el código antes que las pruebas, al revés de `/implement-story`: se compensó rompiendo el código a propósito (tres mutaciones) para comprobar que las pruebas fallan por la razón esperada. El revisor de arquitectura pidió renombrar el resultado a `Earnings` (se confundía con la configuración), sacar un nombre de variante de un comentario de la capa 2 y probar `WalletSnapshot` |
+
 ### IA-261 · Elegir la figura de las celdas en Ajustes (#31, NAV-08) — solo app
 
 | Campo | Contenido |
@@ -2742,6 +2753,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El «?» de la barra, tocado con la partida en pausa, la habría reanudado al cerrar la ayuda, y las cantidades de las reglas (piezas de la bandeja, fichas de una meta) estaban escritas a mano en los textos (IA-248) | `architecture-reviewer` antes del PR (sugerencias, sin bloqueantes) | En pausa solo abre la ayuda y vuelve a la pausa; las cantidades salen de las constantes de las variantes |
 | El nombre de la figura se buscaba con el id `triangle`, pero el del contrato es `tri`: al registrar triángulos, Ajustes y la clasificación habrían mostrado el texto sin traducir (IA-261) | Subagente `architecture-reviewer` antes del PR | Se corrigió el id, con una prueba que falló antes del cambio |
 | La figura activa solo se volvía a leer en Inicio: al iniciar sesión desde una partida, «Siguiente nivel» usaba la figura de la cuenta anterior (IA-261) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Se vuelve a leer cada vez que cambia la cuenta con la sesión iniciada |
+| La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
 
 ### 4.3 Reflexión del equipo
 

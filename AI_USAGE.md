@@ -2607,6 +2607,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59), el contrato y D-277 |
 | Lecciones | El port se comparó línea a línea con el `RewardPolicy` de Dart: los mismos casos, el mismo orden de logros y el mismo error si la configuración no coincide con el progreso. Al validar los gastos se encontró que 02-RN-TIENDA decía que la compra de un artículo desconocido «queda pendiente» y RN-ECO-33 que se rechaza: D-277 deja una sola respuesta. RF-111 decía que el servidor valida con el saldo, y RN-ECO-32 dice que no: se corrigió la frase |
 
+### IA-267 · HM-07 (2/2): los modificadores de Hexa Merge en la pantalla
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | HM-07 (#326), PR 2 de 2: `MergeModifiersLayer` dibuja sobre el tablero la piedra, la marca de la ficha dormida y la flor con los íconos del prototipo (`app/assets/modifiers/`), sin tomar toques ni leerse en voz alta; `MergeModifiersStatus` es la línea bajo los marcadores que los nombra (aviso y lectura accesible, RN-MOD-04), con plurales en es y en; `hexa-merge.json` enciende los modificadores con los valores de RN-HM-100 a 103 y «Cómo jugar» los explica. Pruebas de pantalla con `HexaMergeScreenDriver` (E-HM-9, E-HM-10, RN-HM-100, 102, RN-MOD-04) |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y el diseño de los íconos |
+| Lecciones | Dos mutaciones (no dibujar las piedras, no nombrar la flor) hicieron fallar una prueba cada una. Los modificadores se encendieron recién con la pantalla, para que la app nunca tuviera piedras invisibles entre un PR y otro |
+
 ### IA-268 · T-29: los modificadores de los niveles en el validador de la API — compartido
 
 | Campo | Contenido |

@@ -1035,9 +1035,36 @@
   "@sortHowToPlayLose": {
     "description": "Defeat of Hexa Sort on its help screen (RN-HS-53, 54)."
   },
-  "mergeHowToPlayRules": "Desliza el tablero para mover todas las fichas. Dos fichas iguales que chocan se unen en una del doble de valor y sumas puntos. Cada movimiento trae una ficha nueva. Puedes deshacer el último.",
+  "mergeHowToPlayRules": "Desliza el tablero para mover todas las fichas. Dos fichas iguales que chocan se unen en una del doble de valor y sumas puntos. Cada movimiento trae una ficha nueva. Puedes deshacer el último. Más adelante aparecen piedras que no se mueven, fichas dormidas que no se mueven por unos turnos y una flor que multiplica los puntos de la unión que cae en ella.",
   "@mergeHowToPlayRules": {
-    "description": "Rules of Hexa Merge on its help screen (RN-HM-20, 30, 41, 60, 80)."
+    "description": "Rules of Hexa Merge on its help screen (RN-HM-20, 30, 41, 60, 80, 101 to 103)."
+  },
+  "mergeStones": "{count, plural, =1{1 piedra} other{{count} piedras}}",
+  "@mergeStones": {
+    "description": "Stones on the Hexa Merge board, in the line under the markers (RN-HM-101).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeTilesAsleep": "{count, plural, =1{1 ficha dormida} other{{count} fichas dormidas}}",
+  "@mergeTilesAsleep": {
+    "description": "Tiles asleep on the Hexa Merge board, in the line under the markers (RN-HM-102).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mergeFlower": "Flor ×{multiplier}",
+  "@mergeFlower": {
+    "description": "The flower on the Hexa Merge board and how many times its points a merge on it scores (RN-HM-103).",
+    "placeholders": {
+      "multiplier": {
+        "type": "int"
+      }
+    }
   },
   "mergeHowToPlayWin": "Ganas al formar la ficha {target}. Después puedes seguir jugando para mejorar tu récord.",
   "@mergeHowToPlayWin": {

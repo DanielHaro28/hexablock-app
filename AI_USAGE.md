@@ -2563,6 +2563,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA encontró que la figura se guarda por dispositivo y las partidas por perfil, así que una partida podía quedar escondida con Ajustes bloqueado, y propuso tres opciones. dicpc eligió la A, la recomendada: mientras haya una partida guardada, la app juega con su figura (D-275). ⚠️ completar: revisión de las pruebas por una persona (D-59) |
 | Lecciones | La IA nombró los triángulos `triangle` cuando el id del contrato es `tri`, y las pruebas no lo vieron porque solo probaban cuadrados: lo encontró el `architecture-reviewer`. La sección no se puede probar a mano todavía, porque la app solo registra hexágonos: se comprueba con una segunda figura simulada en las pruebas |
 
+### IA-262 · ECO-01 (2/3): archivos de economía y tienda, y la miel en Drift — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | ECO-01 (#316), PR 2 de 3: `app/assets/economy/economy.json` y `app/assets/shop/catalog.json` con las tablas de RN-ECO-11, 14, RN-POD-10, RN-PODERES §5 y el catálogo inicial de RN-TND; `EconomyConfigMapper`, `ShopCatalogMapper`, `AssetEconomyConfig` y `AssetShopCatalog`; Drift versión 3 con `spend_entries` y `wallet_snapshot`, su migración y `DriftSpendLedgerRepository` y `DriftWalletSnapshotRepository`. Pruebas con `EconomyFilesTestApi` (los archivos reales, E-ECO-1 con el `economy.json` que viaja) y `WalletStorageTestApi` (Drift en memoria), y la migración desde la versión 2. Corrige el ejemplo compartido E-ECO-2 |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y la corrección de E-ECO-2 |
+| Lecciones | Probar E-ECO-1 con la configuración real mostró que el récord de 12 850 en Lines también regala una Bomba (RN-ECO-14), y que E-ECO-2 usaba con ese perfil una Bomba «pagando su precio», cuando RN-POD-11 gasta primero el inventario. Se corrigió el ejemplo sin cambiar sus números (dos Bombas: la del regalo y una pagada). La historia pasó de 2 a 3 PR para que cada uno se pueda revisar (D-137) |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2754,6 +2765,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El nombre de la figura se buscaba con el id `triangle`, pero el del contrato es `tri`: al registrar triángulos, Ajustes y la clasificación habrían mostrado el texto sin traducir (IA-261) | Subagente `architecture-reviewer` antes del PR | Se corrigió el id, con una prueba que falló antes del cambio |
 | La figura activa solo se volvía a leer en Inicio: al iniciar sesión desde una partida, «Siguiente nivel» usaba la figura de la cuenta anterior (IA-261) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Se vuelve a leer cada vez que cambia la cuenta con la sesión iniciada |
 | La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
+| E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
 
 ### 4.3 Reflexión del equipo
 

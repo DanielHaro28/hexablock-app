@@ -62,6 +62,7 @@ flutter:
     - assets/levels/hexa-sort/
     # Design system SVGs (D-151), copied from the design system.
     - assets/icons/
+    - assets/modifiers/
     - assets/games/
     - assets/mascot/
     # The modifiers of the levels, from the prototype (D-270).

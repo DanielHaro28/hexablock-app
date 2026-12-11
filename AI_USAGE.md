@@ -2585,6 +2585,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
 | Lecciones | El revisor de arquitectura no encontró bloqueos; se aplicaron sus sugerencias (la regla del saldo negativo en un solo lugar, la primera lectura del contador en la pantalla y no al armar la página, una Mother para la cartera del servidor). Queda para ECO-02 decidir si el inventario que manda el servidor sirve de piso, porque hoy el inventario sale del historial unido y de los regalos del progreso del dispositivo |
 
+### IA-264 · HM-07 (1/2): los modificadores de Hexa Merge en las reglas
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | HM-07 (#326), PR 1 de 2: la piedra, la ficha dormida y la flor ×2 en el estado y en las reglas de Hexa Merge (RN-HM-100 a 103), con sus eventos; `SlideMergeResolver` parte las líneas en las celdas fijas; `MergeModifiers` en la configuración y en `MergeConfigMapper`; `MergeStateCodec` versión 2. Pruebas de E-HM-9, E-HM-10, RN-HM-101 a 103, RN-MOD-03 y 04. D-276 (dónde aparecen la piedra y la flor) |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y D-276 |
+| Lecciones | La regla decía «celda vacía» y una piedra podía tapar la flor para siempre: se precisó con D-276, con la opción recomendada. El umbral de la piedra dice «desde que aparece por primera vez una ficha ≥ 256»: el estado guarda la ficha más grande que tuvo la partida, porque un poder (el Martillo) podrá romper esa ficha. Los modificadores no se encienden en `hexa-merge.json` hasta el PR 2, que los dibuja: así la app nunca tiene una piedra invisible |
+
 ### IA-265 · ECO-03 (1/2): el dominio de la cartera en la API y su contrato — compartido
 
 | Campo | Contenido |
@@ -2595,6 +2606,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | hexablock-api #103, PR 1 de 2: módulo `wallet` (dominio): `rewardOf` (port de `RewardPolicy`), `Wallet.of`, `validateSpends` (RN-ECO-33, RN-TND-03, 04, 12, 13) y los lectores de `economy.json` y `catalog.json`, copiados en `prisma/seed/`. Pruebas de E-ECO-1 a 5 y E-TND-1 a 3 (se borró `pending-examples.spec.ts`). Contrato: `GET /v1/me/wallet` y `POST /v1/me/wallet/spends` con `wallet.schema.json` y sus ejemplos. En la app, la copia del contrato y `check_shared.py` compara también las copias de la economía y del catálogo. D-277 |
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59), el contrato y D-277 |
 | Lecciones | El port se comparó línea a línea con el `RewardPolicy` de Dart: los mismos casos, el mismo orden de logros y el mismo error si la configuración no coincide con el progreso. Al validar los gastos se encontró que 02-RN-TIENDA decía que la compra de un artículo desconocido «queda pendiente» y RN-ECO-33 que se rechaza: D-277 deja una sola respuesta. RF-111 decía que el servidor valida con el saldo, y RN-ECO-32 dice que no: se corrigió la frase |
+
+### IA-267 · HM-07 (2/2): los modificadores de Hexa Merge en la pantalla
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | HM-07 (#326), PR 2 de 2: `MergeModifiersLayer` dibuja sobre el tablero la piedra, la marca de la ficha dormida y la flor con los íconos del prototipo (`app/assets/modifiers/`), sin tomar toques ni leerse en voz alta; `MergeModifiersStatus` es la línea bajo los marcadores que los nombra (aviso y lectura accesible, RN-MOD-04), con plurales en es y en; `hexa-merge.json` enciende los modificadores con los valores de RN-HM-100 a 103 y «Cómo jugar» los explica. Pruebas de pantalla con `HexaMergeScreenDriver` (E-HM-9, E-HM-10, RN-HM-100, 102, RN-MOD-04) |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y el diseño de los íconos |
+| Lecciones | Dos mutaciones (no dibujar las piedras, no nombrar la flor) hicieron fallar una prueba cada una. Los modificadores se encendieron recién con la pantalla, para que la app nunca tuviera piedras invisibles entre un PR y otro |
 
 ### IA-268 · T-29: los modificadores de los niveles en el validador de la API — compartido
 
@@ -2628,6 +2650,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | ECO-02 (#317), PR 2 de 2 (capas 3 y 4): `HttpWalletGateway` y `WalletMapper`, probados con `E-ECO-2.wallet.json` y `E-TND-3.*` y con los errores de `ApiClient` (401, 400, 413, 429, 500, sin conexión), igual que el progreso; la lectura y escritura de instantes del contrato pasó a `contract_values.dart` para compartirla con `ProgressMapper`. En el *composition root* reemplaza a `DeviceOnlyWalletGateway`, que se borró; sin `API_BASE_URL` usa `OfflineApiClient`, como el progreso. `ReloadWalletAfterChange` (`config`) vuelve a leer el contador al terminar `Register`, `Login`, `Logout`, `ImportGuestProgress`, `PullProgress` y `SyncProgress` (RN-ECO-34 a 36, 40), y `WalletCubit` solo muestra la última lectura. Con saldo negativo, el contador explica a un lector de pantalla por qué no se puede gastar (`walletJarsNegative` en es y en, región viva) y el aviso de Inicio no se oye dos veces (RN-ECO-41). `WalletGatewayTestApi`, `WalletJsonMother`, `WalletCubitTestApi` y los *drivers* de Inicio ampliados; las pruebas de *wiring* que respondían una sola cosa ahora responden también la cartera |
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
 | Lecciones | Con el *gateway* real, la cartera viaja en la misma unidad que el progreso al iniciar sesión: un servidor que todavía no tenga `/v1/me/wallet` hace fallar toda la descarga, así que la API de ECO-03 tiene que estar desplegada antes que esta versión de la app. Dos lecturas del contador al mismo tiempo (una sincronización y un cierre de sesión) podían dejar el saldo de la cuenta en pantalla del invitado: por eso gana la última |
+
+### IA-271 · ECO-04: el ranking solo cuenta partidas sin poderes — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5, `claude-opus-5-5`) |
+| Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
+| Resultado | hexablock-api #104: el progreso guarda aparte el resultado sin poderes (RN-COM-116) y los rankings leen solo ese (RN-COM-100). Contrato: cada sección de `progress.schema.json` puede traer `ranked` (`{ best? }` en un récord, `{ levels }` en una sección por niveles); si no lo trae, sus resultados son también los sin poderes, así que una app sin poderes sigue funcionando y contando para el ranking, y el servidor lo deja fuera cuando es igual a los resultados. Ejemplos `ranked.progress-update.json` y `lines-ranked.progress.json`; `check_contracts.py` consolida también `ranked`. Dominio: `RankedResults` y `ProgressConsolidator` (E-COM-2 y E-COM-3 siguen pasando). Prisma: columnas `ranked_*` en `best_attempts` y la migración `20261210224146_ranked_results`, que copia los récords y mejores intentos guardados como resultados sin poderes. 30 pruebas nuevas (14 unitarias, 8 de integración y 8 e2e). En la app, solo la copia del contrato; leer `ranked` es ECO-05 |
+| Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
+| Lecciones | La app actual rechaza una sección con una clave de más (`ProgressMapper` exige dos claves), así que agregar `ranked` siempre en la respuesta la habría roto: por eso el servidor lo deja fuera cuando es igual a los resultados, y una sección sin `ranked` quiere decir «todo sin poderes», que es justo lo que pasaba antes de los poderes. Con esa misma lectura la migración no necesita tocar el JSON de `progress` |
 
 ### IA-273 · HF-08: modificadores de Hexa Fit y niveles 16 a 18 — solo app
 

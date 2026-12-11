@@ -20,6 +20,13 @@ import 'tile.dart';
 /// sleeps (RN-HM-102); and the [flower] (RN-HM-103). [reachedTile] is the
 /// largest tile the game ever had, so a threshold reached stays reached
 /// even if a power breaks that tile (RN-HM-100).
+///
+/// [powersUsed] counts the powers of the game (RN-POD-16): it travels in
+/// the saved game and undoing does not give a use back (RN-POD-12).
+/// [newTileDue] is only true inside a turn, between the slide and its new
+/// tile (D-279): a power never brings a new tile (RN-HM-90), and the step
+/// that adds it does not get the move. Every state between turns has it
+/// false, so it is not saved.
 final class MergeState<C extends Coord>
     implements GameState<C, Tile>, IRandomSeeded {
   /// A state with [board], the generator [random], the [seed] the game
@@ -29,9 +36,9 @@ final class MergeState<C extends Coord>
   /// [targetAlreadyReached], with its modifiers: the [stones], the tiles
   /// [asleep] and the [flower].
   ///
-  /// Throws an [ArgumentError] if [score] is negative (RN-COM-50), a
-  /// modifier is not on the board, a stone holds a tile or the flower, a
-  /// tile asleep is not a tile or sleeps for no slide.
+  /// Throws an [ArgumentError] if [score] or [powersUsed] is negative
+  /// (RN-COM-50), a modifier is not on the board, a stone holds a tile or
+  /// the flower, a tile asleep is not a tile or sleeps for no slide.
   MergeState({
     required this.board,
     required this.random,
@@ -42,11 +49,16 @@ final class MergeState<C extends Coord>
     Set<C> stones = const {},
     Map<C, int> asleep = const {},
     this.flower,
+    this.powersUsed = 0,
+    this.newTileDue = false,
   }) : reachedTile = _max(reachedTile, _highestOf(board)),
        stones = Set.unmodifiable(stones),
        asleep = Map.unmodifiable(asleep) {
     if (score < 0) {
       throw ArgumentError.value(score, 'score', 'must not be negative');
+    }
+    if (powersUsed < 0) {
+      throw ArgumentError.value(powersUsed, 'powersUsed', 'must not be < 0');
     }
     for (final stone in stones) {
       if (!board.contains(stone) || board.cell(stone) != null) {
@@ -92,6 +104,12 @@ final class MergeState<C extends Coord>
   /// The cell of the flower, if there is one (RN-HM-103).
   final C? flower;
 
+  /// How many powers the game used (RN-POD-10, 16).
+  final int powersUsed;
+
+  /// Whether the turn slid and its new tile is still to come (D-279).
+  final bool newTileDue;
+
   /// The cells that do not move in a slide: the stones and the tiles
   /// asleep (RN-HM-101, 102).
   Set<C> get fixedCells => {...stones, ...asleep.keys};
@@ -121,6 +139,8 @@ final class MergeState<C extends Coord>
     Map<C, int>? asleep,
     C? flower,
     bool withoutFlower = false,
+    int? powersUsed,
+    bool? newTileDue,
   }) => MergeState(
     board: board ?? this.board,
     random: random ?? this.random,
@@ -131,6 +151,8 @@ final class MergeState<C extends Coord>
     stones: stones ?? this.stones,
     asleep: asleep ?? this.asleep,
     flower: withoutFlower ? null : flower ?? this.flower,
+    powersUsed: powersUsed ?? this.powersUsed,
+    newTileDue: newTileDue ?? this.newTileDue,
   );
 
   @override
@@ -146,7 +168,9 @@ final class MergeState<C extends Coord>
       other.stones.containsAll(stones) &&
       other.asleep.length == asleep.length &&
       asleep.entries.every((entry) => other.asleep[entry.key] == entry.value) &&
-      other.flower == flower;
+      other.flower == flower &&
+      other.powersUsed == powersUsed &&
+      other.newTileDue == newTileDue;
 
   @override
   int get hashCode => Object.hash(
@@ -161,6 +185,8 @@ final class MergeState<C extends Coord>
       asleep.entries.map((entry) => Object.hash(entry.key, entry.value)),
     ),
     flower,
+    powersUsed,
+    newTileDue,
   );
 
   @override
@@ -168,27 +194,8 @@ final class MergeState<C extends Coord>
       'MergeState(score: $score, seed: $seed, '
       'targetAlreadyReached: $targetAlreadyReached, '
       'reachedTile: $reachedTile, stones: $stones, '
-      'asleep: $asleep, flower: $flower, $board)';
-}
-
-/// The only Hexa Merge move: slide every tile towards [direction], one of
-/// the directions of the board's topology (RN-HM-30).
-final class Slide {
-  /// A slide towards [direction].
-  const Slide(this.direction);
-
-  /// Where the tiles go.
-  final Direction direction;
-
-  @override
-  bool operator ==(Object other) =>
-      other is Slide && other.direction == direction;
-
-  @override
-  int get hashCode => direction.hashCode;
-
-  @override
-  String toString() => 'Slide(${direction.id})';
+      'asleep: $asleep, flower: $flower, powersUsed: $powersUsed, '
+      'newTileDue: $newTileDue, $board)';
 }
 
 /// What a Hexa Merge turn did, for the screen, the sound and the score, in
@@ -376,4 +383,75 @@ final class FlowerUsed<C extends Coord> extends MergeEvent<C> {
 
   @override
   String toString() => 'FlowerUsed($cell)';
+}
+
+/// The Hammer emptied [cell]: its tile or its stone went away (RN-HM-91).
+final class CellHammered<C extends Coord> extends MergeEvent<C> {
+  /// The Hammer emptied [cell].
+  const CellHammered(this.cell);
+
+  /// The cell emptied.
+  final C cell;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CellHammered<C> && other.cell == cell;
+
+  @override
+  int get hashCode => Object.hash(CellHammered, cell);
+
+  @override
+  String toString() => 'CellHammered($cell)';
+}
+
+/// The Swap made the tiles on [first] and [second] change places
+/// (RN-HM-92).
+final class TilesSwapped<C extends Coord> extends MergeEvent<C> {
+  /// The tiles on [first] and [second] changed places.
+  const TilesSwapped(this.first, this.second);
+
+  /// The cell of one tile.
+  final C first;
+
+  /// The cell of the other tile.
+  final C second;
+
+  @override
+  bool operator ==(Object other) =>
+      other is TilesSwapped<C> &&
+      other.first == first &&
+      other.second == second;
+
+  @override
+  int get hashCode => Object.hash(TilesSwapped, first, second);
+
+  @override
+  String toString() => 'TilesSwapped($first, $second)';
+}
+
+/// The Broom took away the tiles of value 2 on [cells], in reading order
+/// (RN-HM-93).
+final class TilesSwept<C extends Coord> extends MergeEvent<C> {
+  /// The tiles on [cells] went away.
+  TilesSwept(Iterable<C> cells) : cells = List.unmodifiable(cells);
+
+  /// The cells emptied.
+  final List<C> cells;
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! TilesSwept<C> || other.cells.length != cells.length) {
+      return false;
+    }
+    for (var i = 0; i < cells.length; i++) {
+      if (other.cells[i] != cells[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(TilesSwept, Object.hashAll(cells));
+
+  @override
+  String toString() => 'TilesSwept($cells)';
 }

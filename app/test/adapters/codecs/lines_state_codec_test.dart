@@ -46,6 +46,12 @@ void main() {
           [0, 0],
         ],
       ),
+      (
+        'flowers',
+        [
+          [10, 0],
+        ],
+      ),
     ]) {
       test(
         'should_refuse_to_read_when_saved_${modifier}_cells_are_invalid',
@@ -65,6 +71,39 @@ void main() {
         },
       );
     }
+
+    test('should_refuse_to_read_when_modifiers_are_missing_in_v3', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedFieldIsAbsent('modifiers');
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_wax_and_flower_overlap_in_save', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(
+            LinesStateMother.state().copyWith(flowers: {const HexCoord(1, 0)}),
+          )
+          .givenTheSavedFieldIs(
+            ['modifiers', 'wax'],
+            [
+              [1, 0],
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
 
     test(
       'should_keep_powers_and_the_drop_when_the_save_predates_modifiers',
@@ -110,6 +149,99 @@ void main() {
 
       // Assert
       codec.thenTheStateReadIsTheSame();
+    });
+
+    test('should_refuse_to_read_when_powers_used_is_negative', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedFieldIs(['powers_used'], -1);
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_powers_used_is_missing_in_v2', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedFieldIsAbsent('powers_used');
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_is_drop_is_placed_in_a_regular_slot', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedFieldIs(
+            ['tray'],
+            [
+              {
+                'shape': [
+                  [0, 0],
+                ],
+                'color': 'red',
+                'is_drop': true,
+              },
+              null,
+              null,
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_a_drop_piece_has_more_than_one_cell', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.withDrop())
+          .givenTheSavedFieldIs(
+            ['tray'],
+            [
+              null,
+              null,
+              null,
+              {
+                'shape': [
+                  [0, 0],
+                  [1, 0],
+                ],
+                'color': 'red',
+                'is_drop': true,
+              },
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_to_read_when_the_legacy_version_is_unsupported', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedVersion(0);
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
     });
   });
 

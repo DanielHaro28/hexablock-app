@@ -2736,7 +2736,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Codex, GPT-6, con GPT-6.1 Terra para ejecutar las pruebas y subagentes de revisión de arquitectura y seguridad |
 | Prompt | `/Implement-story HL-07, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens` |
 | Resultado | Issue #323. Bomba, Bandeja nueva y Gota en el ciclo de turno, conexión con POD-02, textos en español e inglés y códec v2 con lectura de v1. Pruebas de E-HL-5, E-HL-6, regeneración de bandeja, límite y guardado. |
-| Modificaciones del equipo | El usuario aprobó usar POD-02 como base y pidió delegar la ejecución de las pruebas a GPT-6.1 Terra. @DanielHaro28 confirmó que revisó las pruebas (D-59) y registró 1 h real. |
+| Modificaciones del equipo | El usuario aprobó usar POD-02 como base y pidió delegar la ejecución de las pruebas a GPT-6.1 Terra. @DanielHaro28 confirmó que revisó las pruebas (D-59) y registró 1 h real. En la revisión de PR #351 (D-59) se añadieron `==`/`hashCode`/`toString` en `LinesBomb`/`LinesNewTray`/`LinesDrop`/`LinesPowerApplied`, descripciones `@clave` en `app_es.arb`, rutas completas en `05-TRAZABILIDAD.md` y pruebas de casos borde para Bomba, Bandeja nueva, Gota en triángulos, `linesPowerMoveOf` y validaciones del códec v2. |
 | Lecciones | La revisión detectó que activar el límite de poderes antes de POD-03 dejaría al jugador en rescate sin controles. El registro de módulos conserva los poderes desactivados hasta que esté disponible el diálogo. La revisión también detectó que era necesario subir la versión del códec del juego y conservar la lectura de partidas anteriores. |
 
 ### IA-281 · Modificadores de Hexa Lines (HL-08) — solo app
@@ -2747,7 +2747,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | OpenAI Codex (GPT-6), con GPT-6.1 Terra para ejecutar las pruebas. |
 | Prompt | `/Implement-story HL-08, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens` |
 | Resultado | Implementó flores, cera e hielo al reponer la bandeja, sus efectos al eliminar líneas, los avisos en es y en, y el guardado compatible con las dos versiones anteriores. Agregó pruebas de dominio, códec y pantalla para el Issue #324. |
-| Modificaciones del equipo | @DanielHaro28 confirmó que revisó las pruebas escritas por IA (D-59) y registró 1 h real. |
+| Modificaciones del equipo | @DanielHaro28 confirmó que revisó las pruebas escritas por IA (D-59) y registró 1 h real. En la revisión de PR #352 (D-59) se excluyeron celdas con flor del spawn de cera y se validó `!wax.any(flowers.contains)` en `LinesState`, se comprobó `candidates.isEmpty` antes de consumir RNG en `afterResolve`, se condicionó el bono de flor a `LinesCleared` en `LinesScoring`, y se añadieron pruebas de cruce de líneas con hielo, segundo vaciado, poderes sin spawn, exclusión cera/flor, topología alternativa y validaciones del códec v3. |
 | Lecciones | La reseña detectó que animar todas las celdas de una línea habría hecho desaparecer también la ficha que conserva el hielo. Se limitó la animación a las celdas vaciadas y se agregó una regresión. El bono de flor quedó en la política de puntaje, fuera del multiplicador de racha. |
 
 ## 4. Evaluación crítica

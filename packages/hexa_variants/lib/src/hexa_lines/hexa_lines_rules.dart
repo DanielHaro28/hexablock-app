@@ -260,19 +260,21 @@ final class HexaLinesRules<C extends Coord>
         if (next.score < spawn.fromScore || marked.length >= spawn.max) {
           continue;
         }
-        final (appears, afterRoll) = next.random.chance(spawn.chance);
-        next = next.copyWith(random: afterRoll);
-        if (!appears) continue;
         final candidates = switch (modifier) {
           LinesModifier.flower => next.emptyCells.where(
             (cell) => !marked.contains(cell),
           ),
-          LinesModifier.wax => next.emptyCells,
+          LinesModifier.wax => next.emptyCells.where(
+            (cell) => !next.flowers.contains(cell),
+          ),
           LinesModifier.ice => next.board.contents.keys.where(
             (cell) => !marked.contains(cell),
           ),
         }.toList();
         if (candidates.isEmpty) continue;
+        final (appears, afterRoll) = next.random.chance(spawn.chance);
+        next = next.copyWith(random: afterRoll);
+        if (!appears) continue;
         final (index, afterCell) = next.random.nextInt(candidates.length);
         final cell = candidates[index];
         final updated = {...marked, cell};

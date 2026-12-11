@@ -22,25 +22,28 @@ final class LinesScoring<C extends Coord>
   final IScoringPolicy<LinesState<C>, LinesEvent<C>> _lineBonus;
 
   @override
-  int pointsFor(LinesState<C> state, Iterable<LinesEvent<C>> events) =>
-      events.fold(
-        0,
-        (sum, event) =>
-            sum +
-            switch (event) {
-              PiecePlaced(:final cells) => cells.length,
-              LinesCleared() => 0, // scored by the line bonus
-              LinesModifierChanged(
-                modifier: LinesModifier.flower,
-                appeared: false,
-              ) =>
-                flowerPoints,
-              TrayRefilled() ||
-              LinesPowerApplied() ||
-              LinesModifierChanged() => 0,
-            },
-      ) +
-      _lineBonus.pointsFor(state, events);
+  int pointsFor(LinesState<C> state, Iterable<LinesEvent<C>> events) {
+    final clearedLines = events.any((event) => event is LinesCleared<C>);
+    return events.fold(
+          0,
+          (sum, event) =>
+              sum +
+              switch (event) {
+                PiecePlaced(:final cells) => cells.length,
+                LinesCleared() => 0, // scored by the line bonus
+                LinesModifierChanged(
+                  modifier: LinesModifier.flower,
+                  appeared: false,
+                )
+                    when clearedLines =>
+                  flowerPoints,
+                TrayRefilled() ||
+                LinesPowerApplied() ||
+                LinesModifierChanged() => 0,
+              },
+        ) +
+        _lineBonus.pointsFor(state, events);
+  }
 }
 
 /// The line bonus times the combo (RN-HL-61, 62): Σ [pointsPerCell] ×

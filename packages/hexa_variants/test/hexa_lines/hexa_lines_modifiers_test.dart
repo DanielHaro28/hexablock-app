@@ -38,6 +38,38 @@ void main() {
         ..thenTheModifiersAre()
         ..thenTheModifierChangesAre([(LinesModifier.ice, frozen, false)]);
     });
+
+    test(
+      'should_keep_cell_when_two_lines_cross_on_ice_and_clear_it_on_next_line',
+      () {
+        // Arrange (RN-HL-103): exampleHl2 crosses on (4, -4); place mono on (4, -4)
+        // with ice on an already occupied cell (3, -4) on the top row.
+        const shared = HexCoord(4, -4);
+        const iced = HexCoord(3, -4);
+        final game = HexaLinesTestApi.onHexagons().givenTheGame(
+          LinesStateMother.exampleHl2(tray: [mono, mono, mono])
+              .copyWith(ice: {iced}),
+        );
+
+        // Act: first line clears both lines except the iced cell.
+        game.whenThePlayerPlaces(0, at: shared);
+
+        // Assert: iced cell survives without ice.
+        game
+          ..thenTheOccupiedCellsAre([iced])
+          ..thenTheModifiersAre()
+          ..thenTheModifierChangesAre([(LinesModifier.ice, iced, false)]);
+
+        // Act: completing the top row a second time now clears the cell.
+        final second = HexaLinesTestApi.onHexagons().givenTheGame(
+          LinesStateMother.exampleHl1(tray: [domino, mono, mono]),
+        );
+        second.whenThePlayerPlaces(0, at: rowAnchor);
+
+        // Assert
+        second.thenTheBoardIsEmpty();
+      },
+    );
   });
 
   group('E-HL-8', () {
@@ -79,7 +111,7 @@ void main() {
       game
         ..thenTheModifierChangesAre([
           (LinesModifier.flower, const HexCoord(0, -2), true),
-          (LinesModifier.wax, const HexCoord(1, 1), true),
+          (LinesModifier.wax, const HexCoord(-1, -2), true),
           (LinesModifier.ice, center, true),
         ])
         ..thenTheGeneratorIs(Xorshift32(3579130850));
@@ -110,6 +142,82 @@ void main() {
 
       // Assert
       game.thenANewTrayIsDrawnFromTheGenerator();
+    });
+
+    test(
+      'should_not_spawn_wax_on_a_flower_cell_and_reject_overlap_in_state',
+      () {
+        // Arrange: mark every empty cell except center and otherEmpty with a
+        // flower so placing at center leaves only otherEmpty eligible for wax.
+        const otherEmpty = HexCoord(2, 0);
+        final base = LinesStateMother.state(tray: [mono, null, null]);
+        final flowers = base.board.cells
+            .where((cell) => cell != center && cell != otherEmpty)
+            .toSet();
+        final alwaysWax = LinesModifiers(
+          flower: LinesModifierSpawn(fromScore: 9999, max: 1, chance: 100),
+          wax: LinesModifierSpawn(fromScore: 0, max: 1, chance: 100),
+          ice: LinesModifierSpawn(fromScore: 9999, max: 1, chance: 100),
+          flowerPoints: 20,
+        );
+        final state = base.copyWith(flowers: flowers);
+        final game = HexaLinesTestApi.onHexagons()
+            .givenTheModifiers(alwaysWax)
+            .givenTheGame(state);
+
+        // Act
+        game.whenThePlayerPlaces(0, at: center);
+
+        // Assert: wax lands on otherEmpty, never on a flower cell.
+        game.thenTheModifiersAre(flowers: flowers, wax: {otherEmpty});
+        expect(() => state.copyWith(wax: {flowers.first}), throwsArgumentError);
+      },
+    );
+
+    test('should_not_spawn_modifiers_when_using_new_tray_or_drop_powers', () {
+      // Arrange
+      final always = LinesModifiers(
+        flower: LinesModifierSpawn(fromScore: 0, max: 2, chance: 100),
+        wax: LinesModifierSpawn(fromScore: 0, max: 3, chance: 100),
+        ice: LinesModifierSpawn(fromScore: 0, max: 2, chance: 100),
+        flowerPoints: 20,
+      );
+      final game = HexaLinesTestApi.onHexagons()
+          .givenTheModifiers(always)
+          .givenThePowerLimit(3)
+          .givenTheGame(
+            LinesStateMother.state(
+              occupied: const [center],
+              tray: [mono, null, null],
+              score: 2500,
+            ),
+          );
+
+      // Act
+      game
+        ..whenTheEngineUsesDrop()
+        ..thenTheModifiersAre()
+        ..whenTheEngineUsesNewTray()
+        ..thenTheModifiersAre();
+    });
+
+    test('should_score_zero_when_flower_is_removed_without_clearing_lines', () {
+      // Arrange
+      const scoring = LinesScoring<HexCoord>(LineBonus(5), flowerPoints: 20);
+      final state = LinesStateMother.state();
+
+      // Act / Assert
+      expect(
+        scoring.pointsFor(state, [
+          LinesPowerApplied<HexCoord>(LinesBomb.spec, clearedCells: [center]),
+          const LinesModifierChanged<HexCoord>(
+            LinesModifier.flower,
+            center,
+            appeared: false,
+          ),
+        ]),
+        0,
+      );
     });
   });
 

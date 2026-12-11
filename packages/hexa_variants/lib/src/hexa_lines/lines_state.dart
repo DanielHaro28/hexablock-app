@@ -38,6 +38,7 @@ final class LinesState<C extends Coord>
         !wax.every(
           (cell) => board.contains(cell) && board.cell(cell) == null,
         ) ||
+        wax.any(flowers.contains) ||
         !ice.every(board.contents.containsKey)) {
       throw ArgumentError('Modifiers do not match the board cells');
     }
@@ -194,6 +195,15 @@ final class LinesBomb<C extends Coord> extends LinesMove<C> {
   );
 
   final C cell;
+
+  @override
+  bool operator ==(Object other) => other is LinesBomb<C> && other.cell == cell;
+
+  @override
+  int get hashCode => cell.hashCode;
+
+  @override
+  String toString() => 'LinesBomb($cell)';
 }
 
 /// Replaces the pieces left in the tray (RN-HL-92).
@@ -201,6 +211,15 @@ final class LinesNewTray<C extends Coord> extends LinesMove<C> {
   const LinesNewTray();
 
   static const spec = PowerSpec('lines-tray', isRescue: true);
+
+  @override
+  bool operator ==(Object other) => other is LinesNewTray<C>;
+
+  @override
+  int get hashCode => (LinesNewTray).hashCode;
+
+  @override
+  String toString() => 'LinesNewTray()';
 }
 
 /// Adds a one-cell piece to the tray (RN-HL-93).
@@ -208,6 +227,15 @@ final class LinesDrop<C extends Coord> extends LinesMove<C> {
   const LinesDrop();
 
   static const spec = PowerSpec('lines-drop', isRescue: true);
+
+  @override
+  bool operator ==(Object other) => other is LinesDrop<C>;
+
+  @override
+  int get hashCode => (LinesDrop).hashCode;
+
+  @override
+  String toString() => 'LinesDrop()';
 }
 
 /// Maps the selection from the power UI to a typed turn.
@@ -270,6 +298,19 @@ final class LinesPowerApplied<C extends Coord> extends LinesEvent<C> {
 
   final PowerSpec power;
   final Set<C> clearedCells;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LinesPowerApplied<C> &&
+      other.power == power &&
+      other.clearedCells.length == clearedCells.length &&
+      other.clearedCells.containsAll(clearedCells);
+
+  @override
+  int get hashCode => Object.hash(power, Object.hashAllUnordered(clearedCells));
+
+  @override
+  String toString() => 'LinesPowerApplied($power, clearedCells: $clearedCells)';
 }
 
 /// The piece of slot [trayIndex] now fills [cells] (RN-HL-32).

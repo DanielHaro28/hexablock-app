@@ -13,6 +13,7 @@ import '../components/hexa_sheet_dialog.dart';
 import '../components/hexa_tappable.dart';
 import '../components/sheet_sections.dart';
 import 'game_page_keys.dart';
+import 'pause_help_button.dart';
 import 'pause_sound_switches.dart';
 
 /// What the confirmation to leave says about the record.
@@ -34,6 +35,7 @@ final class PauseOverlay extends StatefulWidget {
     required this.onResume,
     required this.onRestart,
     required this.onLeave,
+    required this.onHelp,
     super.key,
   });
 
@@ -52,6 +54,9 @@ final class PauseOverlay extends StatefulWidget {
   /// Ends the game and goes to the menu; `false` if the game is still on
   /// screen because its record could not be saved.
   final Future<bool> Function() onLeave;
+
+  /// Opens "How to play" over the pause (NAV-05).
+  final VoidCallback onHelp;
 
   @override
   State<PauseOverlay> createState() => _PauseOverlayState();
@@ -114,19 +119,28 @@ class _PauseOverlayState extends State<PauseOverlay> {
       );
     }
     // Without settings above, as in a test that is not about sound, the
-    // sheet has no switches.
+    // sheet has no sound switches.
     final settings = context.watch<SettingsCubit?>();
     return HexaSheetDialog(
       key: GamePageKeys.pauseSheet,
       notice: switch (settings?.state.failedChange) {
         SoundEffectsChange() || MusicChange() => texts.settingsSaveFailed,
-        LanguageChange() || null => null,
+        LanguageChange() || CellShapeChange() || null => null,
       },
       title: texts.pausedTitle,
       sections: [
         SheetBody(texts.pausedBody),
-        if (settings != null)
-          SheetControls(PauseSoundSwitches(settings: settings)),
+        SheetControls(
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: HexaSpacing.s16,
+            runSpacing: HexaSpacing.s16,
+            children: [
+              if (settings != null) PauseSoundSwitches(settings: settings),
+              PauseHelpButton(onPressed: widget.onHelp),
+            ],
+          ),
+        ),
       ],
       mascot: AbiPose.cup,
       mascotLabel: texts.pauseAbiLabel,

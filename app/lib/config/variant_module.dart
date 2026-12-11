@@ -3,6 +3,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import '../frameworks/audio/event_sounds.dart';
+import '../frameworks/ui/game/how_to_play.dart';
 import 'topology_entry.dart';
 
 /// What a variant registers in the app (ARQ-02 §3.1, EXTENSIBILITY.md): it
@@ -20,6 +21,9 @@ abstract interface class VariantModule {
 
   /// What each event of this variant sounds like (D-166).
   EventSounds get sounds;
+
+  /// What "How to play" says about this variant (NAV-05).
+  HowToPlay get howToPlay;
 
   /// The game screen of this variant on [entry]'s cell shape, started with
   /// [options].

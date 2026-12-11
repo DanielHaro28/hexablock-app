@@ -21,7 +21,11 @@ final class AudioScopeDriver {
   final _repository = InMemorySettingsRepository();
   late final SettingsCubit _settings = SettingsCubit(
     getSettings: GetSettingsUseCase(_repository),
-    updateSettings: UpdateSettingsUseCase(_repository),
+    updateSettings: UpdateSettingsUseCase(
+      _repository,
+      FakeSavedGameRepository<Object>(),
+      FakeProfileRepository(),
+    ),
   );
 
   static const _button = 'Tap';

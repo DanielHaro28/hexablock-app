@@ -7,7 +7,7 @@ import 'package:hexa_application/hexa_application.dart';
 import '../frameworks/ui/game/game_exits.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/navigation/app_route.dart';
-import 'game_launcher.dart';
+import 'active_cell_shape.dart';
 import 'load_levels.dart';
 
 /// The game of [route] with the ways out its route allows (PRG-01, D-228).
@@ -35,6 +35,7 @@ Widget gameWithExits(GetIt getIt, GameRoute route, Widget game) {
     navigator: navigator,
     gameId: route.gameId,
     levelId: levelId,
+    shape: getIt<ActiveCellShape>().id,
     loadLevels: loadLevelsOf(getIt),
     child: game,
   );
@@ -45,6 +46,7 @@ final class _LevelGameExits extends StatefulWidget {
     required this.navigator,
     required this.gameId,
     required this.levelId,
+    required this.shape,
     required this.loadLevels,
     required this.child,
   });
@@ -52,6 +54,7 @@ final class _LevelGameExits extends StatefulWidget {
   final AppNavigator navigator;
   final String gameId;
   final String levelId;
+  final String shape;
   final ICommandService<GameKey, List<LevelSummary>> loadLevels;
   final Widget child;
 
@@ -77,7 +80,7 @@ final class _LevelGameExitsState extends State<_LevelGameExits> {
 
   Future<void> _readTheNextLevel() async {
     final levels = await widget.loadLevels.execute(
-      GameKey(widget.gameId, defaultTopology),
+      GameKey(widget.gameId, widget.shape),
     );
     final ids = switch (levels) {
       Right(:final value) => [for (final level in value) level.level.id],

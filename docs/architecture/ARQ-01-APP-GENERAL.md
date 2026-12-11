@@ -230,7 +230,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | Parámetros de cada variante | `assets/config/<gameId>.json` | por topología: forma del tablero y catálogo; además pesos, fórmula de puntaje, ficha objetivo |
 | Niveles incluidos | `assets/levels/<gameId>/*.json` | Validados en CI con el validador de niveles |
 
-**Figura elegida por el jugador (D-25):** `StartGameUseCase` lee la figura de `ISettingsRepository`, el *composition root* la despacha con la función genérica de ARQ-A-09 y la partida queda creada con su `TCoord`. Mientras exista una partida en curso o en pausa, `SettingsCubit` bloquea la opción (RN-TOP-31). Las figuras que aparecen en Ajustes son las registradas en `app/lib/config/` (RN-TOP-30).
+**Figura elegida por el jugador (D-25):** `GetCellShapeUseCase` dice con qué figura se juega y `ActiveCellShape` (en `app/lib/config/`) la guarda para las pantallas; el *composition root* la despacha con la función genérica de ARQ-A-09 y la partida queda creada con su `TCoord`. Mientras exista una partida en curso o en pausa, la opción está bloqueada en Ajustes y `UpdateSettingsUseCase` rechaza el cambio (RN-TOP-31, D-275). Las figuras que aparecen en Ajustes son las registradas en `app/lib/config/` (RN-TOP-30), y la sección solo aparece si hay más de una (DIS-07).
 
 ## 6. Flujos principales
 

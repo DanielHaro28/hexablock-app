@@ -192,8 +192,6 @@ Future<void> registerDependencies(
     ),
   );
   void reloadWallet() => unawaited(wallet.load());
-  // The most powers a game uses, the same for every game (RN-POD-10).
-  final powersPerGame = (await economy.read()).powersPerGame;
   final seeds = newSeed ?? _secureSeed;
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
@@ -229,7 +227,7 @@ Future<void> registerDependencies(
     HexaLinesModule(linesConfig, wiring),
     HexaFitModule(appLevels, wiring, topologies),
     HexaSortModule(sortConfig, appLevels, wiring, topologies),
-    HexaMergeModule(mergeConfig, wiring, powersPerGame),
+    HexaMergeModule(mergeConfig, wiring),
   ]) {
     variants.add(module);
     if (module case final LevelVariantModule levelModule) {

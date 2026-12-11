@@ -24,9 +24,22 @@ final class LinesState<C extends Coord>
     required this.seed,
     this.score = 0,
     this.streak = 0,
+    this.powersUsed = 0,
+    this.isPowerTurn = false,
   }) : tray = List.unmodifiable(tray) {
-    if (tray.length != traySize) {
-      throw ArgumentError.value(tray, 'tray', 'must have $traySize slots');
+    if (powersUsed < 0) {
+      throw ArgumentError.value(
+        powersUsed,
+        'powersUsed',
+        'must not be negative',
+      );
+    }
+    if (tray.length < traySize || tray.length > traySize + powersUsed) {
+      throw ArgumentError.value(tray.length, 'tray', 'invalid slot count');
+    }
+    if (tray.nonNulls.where((piece) => piece.isDrop).length > 1 ||
+        tray.take(traySize).nonNulls.any((piece) => piece.isDrop)) {
+      throw ArgumentError.value(tray, 'tray', 'invalid drop slot');
     }
     if (streak < 0) {
       throw ArgumentError.value(streak, 'streak', 'must not be negative');
@@ -55,6 +68,12 @@ final class LinesState<C extends Coord>
   /// at least one line; 0 after a turn that cleared none (RN-HL-63).
   final int streak;
 
+  /// The number of successful powers in the entire game (RN-POD-16).
+  final int powersUsed;
+
+  /// Set only between applying a power and the resolution step.
+  final bool isPowerTurn;
+
   /// This state with the given changes.
   LinesState<C> copyWith({
     Board<C, PieceColor>? board,
@@ -62,6 +81,8 @@ final class LinesState<C extends Coord>
     Xorshift32? random,
     int? score,
     int? streak,
+    int? powersUsed,
+    bool? isPowerTurn,
   }) => LinesState(
     board: board ?? this.board,
     tray: tray ?? this.tray,
@@ -69,6 +90,8 @@ final class LinesState<C extends Coord>
     seed: seed,
     score: score ?? this.score,
     streak: streak ?? this.streak,
+    powersUsed: powersUsed ?? this.powersUsed,
+    isPowerTurn: isPowerTurn ?? this.isPowerTurn,
   );
 
   @override
@@ -79,28 +102,80 @@ final class LinesState<C extends Coord>
       other.seed == seed &&
       other.score == score &&
       other.streak == streak &&
+      other.powersUsed == powersUsed &&
+      other.isPowerTurn == isPowerTurn &&
       _sameTray(other.tray);
 
   bool _sameTray(List<LinesPiece<C>?> others) {
-    for (var i = 0; i < traySize; i++) {
+    if (others.length != tray.length) return false;
+    for (var i = 0; i < tray.length; i++) {
       if (others[i] != tray[i]) return false;
     }
     return true;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(board, Object.hashAll(tray), random, seed, score, streak);
+  int get hashCode => Object.hash(
+    board,
+    Object.hashAll(tray),
+    random,
+    seed,
+    score,
+    streak,
+    powersUsed,
+    isPowerTurn,
+  );
 
   @override
   String toString() =>
-      'LinesState(score: $score, streak: $streak, seed: $seed, tray: $tray, '
+      'LinesState(score: $score, streak: $streak, seed: $seed, powersUsed: $powersUsed, tray: $tray, '
       '$board)';
 }
 
-/// The only Hexa Lines move: put the piece of tray slot [trayIndex] with
+/// A placement or a power in Hexa Lines.
+sealed class LinesMove<C extends Coord> {
+  const LinesMove();
+}
+
+/// Empties the target cell and its neighbors (RN-HL-91).
+final class LinesBomb<C extends Coord> extends LinesMove<C> {
+  const LinesBomb(this.cell);
+
+  static const spec = PowerSpec(
+    'lines-bomb',
+    target: PowerTarget.cell,
+    isRescue: true,
+  );
+
+  final C cell;
+}
+
+/// Replaces the pieces left in the tray (RN-HL-92).
+final class LinesNewTray<C extends Coord> extends LinesMove<C> {
+  const LinesNewTray();
+
+  static const spec = PowerSpec('lines-tray', isRescue: true);
+}
+
+/// Adds a one-cell piece to the tray (RN-HL-93).
+final class LinesDrop<C extends Coord> extends LinesMove<C> {
+  const LinesDrop();
+
+  static const spec = PowerSpec('lines-drop', isRescue: true);
+}
+
+/// Maps the selection from the power UI to a typed turn.
+LinesMove<C>? linesPowerMoveOf<C extends Coord>(String id, Object? target) =>
+    switch ((id, target)) {
+      ('lines-bomb', final C cell) => LinesBomb(cell),
+      ('lines-tray', null) => LinesNewTray<C>(),
+      ('lines-drop', null) => LinesDrop<C>(),
+      _ => null,
+    };
+
+/// The regular Hexa Lines move: put the piece of tray slot [trayIndex] with
 /// its first cell on [anchor] (RN-HL-30, D-92).
-final class PlacePiece<C extends Coord> {
+final class PlacePiece<C extends Coord> extends LinesMove<C> {
   /// A move that places the piece of slot [trayIndex] on [anchor].
   const PlacePiece(this.trayIndex, this.anchor);
 
@@ -127,6 +202,15 @@ final class PlacePiece<C extends Coord> {
 /// in the order of RN-HL §11 (RN-COM-25).
 sealed class LinesEvent<C extends Coord> extends GameEvent<C> {
   const LinesEvent();
+}
+
+/// A successful power turn, with any cells the bomb cleared (RN-COM-25).
+final class LinesPowerApplied<C extends Coord> extends LinesEvent<C> {
+  LinesPowerApplied(this.power, {Iterable<C> clearedCells = const []})
+    : clearedCells = Set.unmodifiable(clearedCells);
+
+  final PowerSpec power;
+  final Set<C> clearedCells;
 }
 
 /// The piece of slot [trayIndex] now fills [cells] (RN-HL-32).

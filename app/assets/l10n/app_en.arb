@@ -416,5 +416,14 @@
   },
   "walletJars": "{jars} honey jars",
   "walletNegative": "Your balance is negative: you can't spend honey until it is 0 or more again.",
-  "walletJarsNegative": "{jars} honey jars. Your balance is negative: you can't spend honey until it is 0 or more again."
+  "walletJarsNegative": "{jars} honey jars. Your balance is negative: you can't spend honey until it is 0 or more again.",
+  "powerLinesBombName": "Bomb",
+  "powerLinesBombInstruction": "Choose a cell to bomb.",
+  "powerLinesBombEffect": "Clears the chosen cell and its neighbors.",
+  "powerLinesTrayName": "New tray",
+  "powerLinesTrayInstruction": "Replace the remaining pieces.",
+  "powerLinesTrayEffect": "Keeps the same number of pieces and guarantees that at least one fits.",
+  "powerLinesDropName": "Drop",
+  "powerLinesDropInstruction": "Add a one-cell piece to the tray.",
+  "powerLinesDropEffect": "The extra piece fits in any empty cell."
 }

@@ -1170,5 +1170,14 @@
         "example": "-15"
       }
     }
-  }
+  },
+  "powerLinesBombName": "Bomba",
+  "powerLinesBombInstruction": "Elige una celda para la bomba.",
+  "powerLinesBombEffect": "Vacía la celda elegida y sus vecinas.",
+  "powerLinesTrayName": "Bandeja nueva",
+  "powerLinesTrayInstruction": "Cambia las piezas que quedan.",
+  "powerLinesTrayEffect": "Mantiene la misma cantidad de piezas y garantiza que al menos una quepa.",
+  "powerLinesDropName": "Gota",
+  "powerLinesDropInstruction": "Agrega una pieza de una celda a la bandeja.",
+  "powerLinesDropEffect": "La pieza extra cabe en cualquier celda vacía."
 }

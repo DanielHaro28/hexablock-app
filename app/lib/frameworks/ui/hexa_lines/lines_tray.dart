@@ -14,8 +14,8 @@ import 'lines_cell_painter.dart';
 import 'lines_drag.dart';
 import 'lines_keys.dart';
 
-/// The tray of Hexa Lines: its three fixed slots side by side (RN-HL-20,
-/// D-133). A slot whose piece was already placed stays, empty, so the
+/// The tray of Hexa Lines: three fixed slots (RN-HL-20, D-133) plus any
+/// extra slots from a rescue drop. A slot stays empty after placement, so the
 /// other pieces do not move.
 ///
 /// Each piece can be dragged to the board (HL-02): it follows the finger,

@@ -39,6 +39,8 @@ final class StateCodecTestApi<TState> {
 
   final IGameStateCodec<TState> _codec;
   final List<(List<String>, Object?)> _changes = [];
+  final Set<String> _removedFields = {};
+  int? _savedVersion;
   TState? _state;
   TState? _read;
   Object? _error;
@@ -58,6 +60,18 @@ final class StateCodecTestApi<TState> {
     return this;
   }
 
+  /// The saved state predates the top-level [field].
+  StateCodecTestApi<TState> givenTheSavedFieldIsAbsent(String field) {
+    _removedFields.add(field);
+    return this;
+  }
+
+  /// What version of the codec wrote the saved state.
+  StateCodecTestApi<TState> givenTheSavedVersion(int version) {
+    _savedVersion = version;
+    return this;
+  }
+
   /// Writes the state and reads it back from its JSON text.
   void whenItIsSavedAndReadBack() {
     final state = _state ?? fail('no givenTheState');
@@ -69,8 +83,16 @@ final class StateCodecTestApi<TState> {
       }
       field[path.last] = value;
     }
+    for (final field in _removedFields) {
+      json.remove(field);
+    }
     try {
-      _read = _codec.decode(json);
+      final codec = _codec;
+      _read = switch (_savedVersion) {
+        final version? when codec is LegacyGameStateCodec<TState> =>
+          codec.decodeLegacy(version, json),
+        _ => codec.decode(json),
+      };
     } on FormatException catch (error) {
       _error = error;
     }

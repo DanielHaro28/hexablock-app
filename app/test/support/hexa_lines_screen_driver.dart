@@ -34,7 +34,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'defeat_sheet_steps.dart';
 
 typedef _Cubit =
-    GameCubit<HexCoord, PieceColor, PlacePiece<HexCoord>, LinesState<HexCoord>>;
+    GameCubit<HexCoord, PieceColor, LinesMove<HexCoord>, LinesState<HexCoord>>;
 typedef _Board = BoardView<HexCoord, PieceColor>;
 
 /// What the screen shows: a given game, or the app as `main` opens it.

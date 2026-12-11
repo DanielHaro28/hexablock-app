@@ -7,6 +7,35 @@ import '../../support/state_codec_test_api.dart';
 /// `LinesStateCodec` writes and reads a saved game of Hexa Lines
 /// (ARQ-04 §8, D-37).
 void main() {
+  group('RN-POD-16', () {
+    test('should_keep_the_power_count_and_drop_when_resuming', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines().givenTheState(
+        LinesStateMother.withDrop(),
+      );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenTheStateReadIsTheSame();
+    });
+
+    test('should_read_zero_uses_when_the_save_predates_powers', () {
+      // Arrange
+      final codec = StateCodecTestApi.lines()
+          .givenTheState(LinesStateMother.state())
+          .givenTheSavedVersion(1)
+          .givenTheSavedFieldIsAbsent('powers_used');
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenTheStateReadIsTheSame();
+    });
+  });
+
   group('RN-COM-42', () {
     test('should_read_the_same_state_when_it_was_written', () {
       // Arrange: a used slot, a score, a streak and a generator that moved.

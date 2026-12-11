@@ -2629,6 +2629,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
 | Lecciones | Con el *gateway* real, la cartera viaja en la misma unidad que el progreso al iniciar sesión: un servidor que todavía no tenga `/v1/me/wallet` hace fallar toda la descarga, así que la API de ECO-03 tiene que estar desplegada antes que esta versión de la app. Dos lecturas del contador al mismo tiempo (una sincronización y un cierre de sesión) podían dejar el saldo de la cuenta en pantalla del invitado: por eso gana la última |
 
+### IA-273 · HF-08: modificadores de Hexa Fit y niveles 16 a 18 — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+| Prompt | Paráfrasis fiel de @dicpc: «/implement-story HF-08», con este contexto: leer el plan de poderes y miel y las reglas de los modificadores; en el dominio, pieza anclada, piezas de sobra y pieza sin giro, sin sobrescribir `playTurn` y guardadas en el códec; el nivel las declara y uno sin solución se rechaza; niveles 16 a 18, uno por modificador, verificados con `levelcheck.py` y agregados al catálogo, sin fusionarlos antes de T-29; en pantalla, los íconos de la maqueta y textos en es y en; pruebas de E-HF-7 y una por regla. Después aprobó el plan y la instalación de `jsonschema` |
+| Resultado | HF-08 (#328). Dominio: `FitModifier` en `FitPiece`, validaciones de RN-HF-14 en `FitLevelBuilder`, las ancladas puestas al empezar y las reglas que rechazan lo que cada modificador prohíbe. Mapper y códec con `anchored`, `spare` y `noRotate` opcionales; las partidas guardadas de antes se leen igual. `levelkit.py` y `levelcheck.py` entienden los modificadores y `levelgen.py --modifiers` genera `fit-hex-016` a `018`; catálogo y `tools/variants.json` a 18. Pantalla: íconos de ancla, candado y pieza de sobra en `app/assets/modifiers/`, un aviso por modificador y textos en es y en. Pruebas de E-HF-7, que sale de `tool/examples_pending.txt`, y de RN-HF-100 a 102, RN-HF-14 y RN-MOD-04. Revisión con los subagentes `architecture-reviewer` y `security-reviewer`: sin bloqueantes en el código; el único era el esquema del contrato, resuelto al fusionarse T-29. Se abrió un pendiente sobre el umbral de movimientos en niveles con pieza anclada o de sobra |
+| Modificaciones del equipo | @dicpc aprobó el plan antes de escribir código. ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y que el equipo confirme el umbral de movimientos y que la curva de dificultad vuelva a empezar en el nivel 16 |
+| Lecciones | La IA decidió sola que, en `levelcheck.py`, el esfuerzo de búsqueda deje de tener que crecer en el nivel 16: son niveles que enseñan algo nuevo, pero la curva la tiene que confirmar el equipo. Hasta que se fusionó T-29, los niveles solo se pudieron verificar con una copia temporal del esquema con los campos nuevos, que se restauró sin commit |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2821,6 +2832,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La figura activa solo se volvía a leer en Inicio: al iniciar sesión desde una partida, «Siguiente nivel» usaba la figura de la cuenta anterior (IA-261) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Se vuelve a leer cada vez que cambia la cuenta con la sesión iniciada |
 | La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
 | E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
+| Los avisos de los modificadores hablaban de una sola pieza («La pieza con candado no gira»), aunque las reglas permiten varias: un nivel descargado con dos mostraría un texto falso (IA-273) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Textos en plural en es y en, con las pruebas de pantalla actualizadas |
+| Un archivo de apoyo de las pruebas quedó sin formatear después de editarlo con un script, y el CI lo habría rechazado (IA-273) | `dart format --set-exit-if-changed` sobre los archivos cambiados, después de traer `main` | Se formateó en un commit aparte |
 
 ### 4.3 Reflexión del equipo
 

@@ -12,6 +12,7 @@ import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_radii.dart';
 import '../../../theme/hexa_shadows.dart';
 import '../../../theme/hexa_typography.dart';
+import '../../components/cell_shape_name.dart';
 import '../../components/failure_text.dart';
 import '../../components/hexa_choice_chips.dart';
 import '../../components/hexa_icon.dart';
@@ -31,9 +32,12 @@ import 'settings_keys.dart';
 /// only after this one signs out (API-02, D-237). Next to it, «Cerrar
 /// sesión» asks the [SignOutCubit] above the screen; once it worked the
 /// guest plays again and [signedInAs] comes back `null` (API-07,
-/// RN-COM-89); if it did not, the failure shows under it. The cell shape stays out while
-/// hexagons are the only shape (DIS-07), and so do «Reduce motion», the
-/// music volume (no rule asks for them) and «Symbols on tiles» (D-147).
+/// RN-COM-89); if it did not, the failure shows under it.
+///
+/// With more than one of [shapes], a section lets the player choose the cell
+/// shape, locked while a game is in progress (RN-TOP-30, 31); with only one
+/// it stays out (DIS-07). So do «Reduce motion», the music volume (no rule
+/// asks for them) and «Symbols on tiles» (D-147).
 class SettingsScreen extends StatelessWidget {
   /// The settings screen; [onBack] leaves it and [version] is the version of
   /// the app that the footer shows. With [signedInAs], a [SignOutCubit] must
@@ -43,6 +47,7 @@ class SettingsScreen extends StatelessWidget {
     required this.version,
     this.onSignIn,
     this.signedInAs,
+    this.shapes = const [],
     super.key,
   });
 
@@ -57,6 +62,10 @@ class SettingsScreen extends StatelessWidget {
 
   /// The display name of the account signed in, or `null` for the guest.
   final String? signedInAs;
+
+  /// The topology ids of the cell shapes the app offers, the default one
+  /// first.
+  final List<String> shapes;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +106,13 @@ class SettingsScreen extends StatelessWidget {
                       title: texts.settingsLanguageSection,
                       children: const [_LanguageChips()],
                     ),
+                    if (shapes.length > 1) ...[
+                      const SizedBox(height: HexaSpacing.s16),
+                      _Section(
+                        title: texts.settingsCellShapeSection,
+                        children: [_CellShapeChips(shapes: shapes)],
+                      ),
+                    ],
                     const SizedBox(height: HexaSpacing.s16),
                     _Section(
                       key: SettingsKeys.account,
@@ -212,6 +228,48 @@ class _LanguageChips extends StatelessWidget {
   }
 }
 
+/// The cell shape chips (RN-TOP-30): locked, with the reason, while a game
+/// is in progress (RN-TOP-31). Until the shape is read they cannot be
+/// tapped.
+class _CellShapeChips extends StatelessWidget {
+  const _CellShapeChips({required this.shapes});
+
+  final List<String> shapes;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, state) {
+        final choice = state.cellShape;
+        final chosen = choice?.id;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HexaChoiceChips<String>(
+              key: SettingsKeys.cellShapeChips,
+              label: texts.settingsCellShapeSection,
+              options: [
+                for (final id in shapes)
+                  HexaChoice(value: id, label: cellShapeName(texts, id)),
+              ],
+              value: chosen != null && shapes.contains(chosen)
+                  ? chosen
+                  : shapes.first,
+              locked: choice?.locked ?? true,
+              lockedNote: (choice?.locked ?? false)
+                  ? texts.settingsCellShapeLocked
+                  : null,
+              onChange: context.read<SettingsCubit>().chooseCellShape,
+            ),
+            if (state.failedChange is CellShapeChange) const _SaveFailure(),
+          ],
+        );
+      },
+    );
+  }
+}
+
 /// The switches of the sound effects and the music: each one shows what the
 /// settings say and asks the [SettingsCubit] for the opposite (RN-COM-111).
 class _SoundSwitches extends StatelessWidget {
@@ -258,7 +316,7 @@ const _dividerHeight = 1.0;
 /// exhaustive, so a new change has to say where its failure shows.
 bool _isAboutSound(SettingsChange? change) => switch (change) {
   SoundEffectsChange() || MusicChange() => true,
-  LanguageChange() || null => false,
+  LanguageChange() || CellShapeChange() || null => false,
 };
 
 /// The note that a change could not be kept, under its control; a screen

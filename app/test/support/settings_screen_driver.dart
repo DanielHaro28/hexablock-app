@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/account/sign_out_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
@@ -43,6 +44,8 @@ final class SettingsScreenDriver {
   final _sessions = InMemorySessionStore();
   final _profiles = FakeProfileRepository();
   final _signedInAs = ValueNotifier<String?>(null);
+  final _savedGames = FakeSavedGameRepository<Object>();
+  List<String> _shapes = const ['hex'];
 
   int _backs = 0;
 
@@ -86,6 +89,21 @@ final class SettingsScreenDriver {
     return this;
   }
 
+  /// The app offers the cell shapes [ids] (RN-TOP-30).
+  SettingsScreenDriver givenTheShapes(List<String> ids) {
+    _shapes = ids;
+    return this;
+  }
+
+  /// The guest left a game unfinished on [shape] (RN-TOP-31).
+  SettingsScreenDriver givenAGameInProgressOn(String shape) {
+    _savedGames.scheduleSave(
+      SavedGameKey(ProfileId.guest, GameKey('hexa-lines', shape)),
+      const SavedGame(Object()),
+    );
+    return this;
+  }
+
   /// The app is already open on the settings screen.
   Future<SettingsScreenDriver> givenTheAppIsOpen() async {
     await whenTheAppOpens();
@@ -124,13 +142,19 @@ final class SettingsScreenDriver {
         name: 'GetSettings',
       ),
       updateSettings: ExceptionAspect(
-        UpdateSettingsUseCase(_device),
+        UpdateSettingsUseCase(_device, _savedGames, _profiles),
         _logger,
         name: 'UpdateSettings',
+      ),
+      getCellShape: ExceptionAspect(
+        GetCellShapeUseCase(_device, _savedGames, _profiles),
+        _logger,
+        name: 'GetCellShape',
       ),
     );
     addTearDown(cubit.close);
     await _tester.runAsync(cubit.load);
+    await _tester.runAsync(cubit.loadCellShape);
     final signOut = SignOutCubit(
       logout: ForgetAccountAfterLogout(
         ExceptionAspect(
@@ -152,6 +176,7 @@ final class SettingsScreenDriver {
             builder: (context, account, _) => SettingsScreen(
               onBack: () => _backs++,
               version: '1.0',
+              shapes: _shapes,
               signedInAs: account,
             ),
           ),
@@ -174,6 +199,13 @@ final class SettingsScreenDriver {
   /// The player taps the chip of [language].
   Future<void> whenThePlayerTapsTheChipOf(AppLanguage language) async {
     await _tester.tap(find.byKey(ComponentKeys.chip(language)));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player taps the chip of the cell shape [id].
+  Future<void> whenThePlayerTapsTheShape(String id) async {
+    await _tester.ensureVisible(find.byKey(ComponentKeys.chip(id)));
+    await _tester.tap(find.byKey(ComponentKeys.chip(id)));
     await _tester.pumpAndSettle();
   }
 
@@ -268,6 +300,48 @@ final class SettingsScreenDriver {
         reason: '$label knob',
       );
     }
+  }
+
+  /// There is no section to choose the cell shape (DIS-07).
+  void thenNoShapeSectionIsShown() {
+    expect(find.byKey(SettingsKeys.cellShapeChips), findsNothing);
+  }
+
+  /// The section headed [heading] offers the shapes named [names].
+  void thenTheShapeSectionOffers(String heading, List<String> names) {
+    expect(find.text(heading), findsOneWidget);
+    for (final name in names) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+  }
+
+  /// The chip of the shape [id] is the selected one.
+  void thenTheSelectedShapeIs(String id) {
+    for (final candidate in _shapes) {
+      expect(
+        _tester.getSemantics(find.byKey(ComponentKeys.chip(candidate))),
+        candidate == id
+            ? isSemantics(isSelected: true)
+            : isNot(isSemantics(isSelected: true)),
+        reason: '$candidate chip',
+      );
+    }
+  }
+
+  /// The shapes cannot change, and the screen says why with [note].
+  void thenTheShapesAreLocked(String note) {
+    expect(
+      find.descendant(
+        of: find.byKey(ComponentKeys.chipsNote),
+        matching: find.text(note),
+      ),
+      findsOneWidget,
+    );
+  }
+
+  /// Nothing says the shapes are locked.
+  void thenTheShapesAreNotLocked() {
+    expect(find.byKey(ComponentKeys.chipsNote), findsNothing);
   }
 
   /// The cell shape, «Reduce motion», the music volume and «Symbols on

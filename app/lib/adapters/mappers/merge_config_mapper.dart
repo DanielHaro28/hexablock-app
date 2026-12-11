@@ -31,18 +31,20 @@ final class MergeConfigMapper {
       _ => throw FormatException('malformed entry for $topologyId', entry),
     };
     return switch (json) {
-      {
-        'percentOfFours': final int percentOfFours,
-        'target': final int target,
-      } =>
-        MergeConfig(
-          board: board,
-          percentOfFours: percentOfFours,
-          target: target,
-        ),
-      _ => throw const FormatException('no percentOfFours or target'),
+      {'percentOfFours': final int percentOfFours} => MergeConfig(
+        board: board,
+        percentOfFours: percentOfFours,
+        target: targetOf(json),
+      ),
+      _ => throw const FormatException('no percentOfFours'),
     };
   }
+
+  /// The target tile in [json], the same on every topology (RN-HM-50).
+  int targetOf(Map<String, Object?> json) => switch (json['target']) {
+    final int target => target,
+    _ => throw const FormatException('no target'),
+  };
 
   List<int> _ints(List<Object?> json) {
     final ints = json.whereType<int>().toList();

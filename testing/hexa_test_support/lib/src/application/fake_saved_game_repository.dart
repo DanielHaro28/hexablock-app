@@ -61,4 +61,12 @@ final class FakeSavedGameRepository<TState>
   @override
   Future<bool> exists(ProfileId profile) async =>
       _saved.keys.any((key) => key.profile == profile);
+
+  @override
+  Future<String?> savedShapeOf(ProfileId profile) async {
+    for (final key in _saved.keys) {
+      if (key.profile == profile) return key.game.topologyId;
+    }
+    return null;
+  }
 }

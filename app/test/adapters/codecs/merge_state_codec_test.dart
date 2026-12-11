@@ -101,4 +101,32 @@ void main() {
       codec.thenItIsRefused();
     });
   });
+
+  group('RN-POD-16', () {
+    test('should_read_the_same_powers_used_when_they_were_written', () {
+      // Arrange
+      final codec = StateCodecTestApi.merge().givenTheState(
+        MergeStateMother.state(tiles: {const HexCoord(1, 0): 4}, powersUsed: 2),
+      );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenTheStateReadIsTheSame();
+    });
+
+    test('should_refuse_to_read_when_the_powers_used_are_negative', () {
+      // Arrange
+      final codec = StateCodecTestApi.merge()
+          .givenTheState(MergeStateMother.exampleHm1())
+          .givenTheSavedFieldIs(['powersUsed'], -1);
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+  });
 }

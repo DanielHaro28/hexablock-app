@@ -21,8 +21,9 @@ import 'variant_module.dart';
 /// record (RN-HM-70), come from the app's [GameWiring].
 final class HexaMergeModule implements VariantModule {
   /// The module, with the decoded `assets/config/hexa-merge.json`, whose
-  /// games are wired by [_wiring].
-  const HexaMergeModule(this._config, this._wiring);
+  /// games are wired by [_wiring] and use up to [_powerLimit] powers: the
+  /// `powersPerGame` of the economy (RN-POD-10, RN-COM-04).
+  const HexaMergeModule(this._config, this._wiring, this._powerLimit);
 
   /// The `gameId` of Hexa Merge in the contract.
   static const id = 'hexa-merge';
@@ -33,6 +34,7 @@ final class HexaMergeModule implements VariantModule {
 
   final Map<String, Object?> _config;
   final GameWiring _wiring;
+  final int _powerLimit;
 
   @override
   String get gameId => id;
@@ -52,9 +54,9 @@ final class HexaMergeModule implements VariantModule {
     );
     final game = GameKey(gameId, entry.topology.id);
     return BlocProvider(
-      create: (_) => _wiring.cubitFor<C, Tile, Slide, MergeState<C>>(
+      create: (_) => _wiring.cubitFor<C, Tile, MergeMove<C>, MergeState<C>>(
         (savedGames, owner) => StartGameUseCase(
-          HexaMergeFactory<C>(entry.topology, config),
+          HexaMergeFactory<C>(entry.topology, config, powerLimit: _powerLimit),
           savedGames,
           owner,
         ),

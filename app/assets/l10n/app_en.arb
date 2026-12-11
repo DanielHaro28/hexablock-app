@@ -416,5 +416,11 @@
   },
   "walletJars": "{jars} honey jars",
   "walletNegative": "Your balance is negative: you can't spend honey until it is 0 or more again.",
-  "walletJarsNegative": "{jars} honey jars. Your balance is negative: you can't spend honey until it is 0 or more again."
+  "walletJarsNegative": "{jars} honey jars. Your balance is negative: you can't spend honey until it is 0 or more again.",
+  "mergePowerHammer": "Hammer",
+  "mergePowerHammerInstruction": "Tap a tile or a stone to break it.",
+  "mergePowerSwap": "Swap",
+  "mergePowerSwapInstruction": "Tap two tiles of different value to swap them.",
+  "mergePowerBroom": "Broom",
+  "mergePowerBroomInstruction": "Takes every 2 tile off the board."
 }

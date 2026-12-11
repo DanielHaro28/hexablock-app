@@ -1170,5 +1170,29 @@
         "example": "-15"
       }
     }
+  },
+  "mergePowerHammer": "Martillo",
+  "@mergePowerHammer": {
+    "description": "Name of the Hammer of Hexa Merge on the power bar (RN-HM-91, RN-POD-42)."
+  },
+  "mergePowerHammerInstruction": "Toca una ficha o una piedra para romperla.",
+  "@mergePowerHammerInstruction": {
+    "description": "What to tap after choosing the Hammer of Hexa Merge (RN-HM-91, RN-POD-41)."
+  },
+  "mergePowerSwap": "Intercambio",
+  "@mergePowerSwap": {
+    "description": "Name of the Swap of Hexa Merge on the power bar (RN-HM-92, RN-POD-42)."
+  },
+  "mergePowerSwapInstruction": "Toca dos fichas de distinto valor para cambiarlas de lugar.",
+  "@mergePowerSwapInstruction": {
+    "description": "What to tap after choosing the Swap of Hexa Merge (RN-HM-92, RN-POD-41)."
+  },
+  "mergePowerBroom": "Escoba",
+  "@mergePowerBroom": {
+    "description": "Name of the Broom of Hexa Merge on the power bar (RN-HM-93, RN-POD-42)."
+  },
+  "mergePowerBroomInstruction": "Quita todas las fichas de 2 del tablero.",
+  "@mergePowerBroomInstruction": {
+    "description": "What the Broom of Hexa Merge does; it needs no tap on the board (RN-HM-93, RN-POD-41)."
   }
 }

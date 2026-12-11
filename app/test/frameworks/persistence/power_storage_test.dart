@@ -35,5 +35,20 @@ void main() {
         await game.thenTheSpendAndMoveWereBothRolledBack();
       },
     );
+
+    test(
+      'should_preserve_previous_undo_state_when_committing_a_non_board_power',
+      () async {
+        // Arrange
+        final game = await PowerStorageTestApi()
+            .givenASavedBoardAndAnOwnedNonBoardPower();
+
+        // Act
+        await game.whenThePlayerUsesTheNonBoardPower();
+
+        // Assert
+        await game.thenTheNonBoardPowerKeptThePreviousUndoState();
+      },
+    );
   });
 }

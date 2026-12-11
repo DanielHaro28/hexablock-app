@@ -254,21 +254,23 @@ final class GameEngineTestApi {
   );
 
   /// Prepares a power inside external work, which then confirms or fails.
-  Future<void> whenThePlayerTriesToCommitPower({bool confirms = true}) =>
-      _when('whenThePlayerTriesToCommitPower', (e) async {
-        _move = await e.submitWith(FakeMove.usePower(FakePower.clear, _at(0)), (
-          play,
-        ) async {
-          final prepared = await play();
-          _turnStayedPrivate =
-              identical(e.state, _stateBefore) &&
-              _published.isEmpty &&
-              _publishedLater.isEmpty &&
-              _committed.isEmpty;
-          if (!confirms) throw StateError('could not confirm the turn');
-          return prepared;
-        });
-      });
+  Future<void> whenThePlayerTriesToCommitPower({
+    bool confirms = true,
+    bool commits = true,
+  }) => _when('whenThePlayerTriesToCommitPower', (e) async {
+    _move = await e.submitWith(FakeMove.usePower(FakePower.clear, _at(0)), (
+      play,
+    ) async {
+      final prepared = await play();
+      _turnStayedPrivate =
+          identical(e.state, _stateBefore) &&
+          _published.isEmpty &&
+          _publishedLater.isEmpty &&
+          _committed.isEmpty;
+      if (!confirms) throw StateError('could not confirm the turn');
+      return prepared;
+    }, shouldCommit: (_) => commits);
+  });
 
   /// Plays the last move with the application declining all rescue options.
   Future<void> whenThePlayerPlaysWithoutAffordableRescue(int cell) =>

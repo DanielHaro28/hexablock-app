@@ -394,6 +394,11 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerPlays(int cell) =>
       _when('whenThePlayerPlays', (cubit) => cubit.submit(_on(cell)));
 
+  GameCubitTestApi givenThePlayerUsedTheRescuePower(int cell) => _step(
+    'givenThePlayerUsedTheRescuePower',
+    (cubit) => _await(cubit.usePower(FakePower.clear.spec.id, _on(cell).cell)),
+  );
+
   Future<void> whenThePlayerUsesTheRescuePower(int cell) => _when(
     'whenThePlayerUsesTheRescuePower',
     (cubit) => cubit.usePower(FakePower.clear.spec.id, _on(cell).cell),
@@ -405,6 +410,10 @@ final class GameCubitTestApi {
   void thenTheRescuePowerWasAppliedTo(int cell) {
     expect(_ready.state.board.cell(_on(cell).cell), isNull);
     expect(_ready.state.powersUsed, 1);
+  }
+
+  void thenCannotPayFailureIsShown() {
+    expect(_ready.failure, const RuleFailure(UsePowerUseCase.cannotPay));
   }
 
   /// The player drags a piece over [cell], without letting it go (D-138).

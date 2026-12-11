@@ -102,6 +102,28 @@ void main() {
       // Assert
       screen.thenTheGameIsOver();
     });
+
+    test(
+      'should_show_cannot_pay_failure_when_the_power_cannot_be_paid_for',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenAGameOf(2)
+            .givenRescuePowers()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerUsedTheRescuePower(0)
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await screen.whenThePlayerUsesTheRescuePower(0);
+
+        // Assert
+        screen
+          ..thenCannotPayFailureIsShown()
+          ..thenTheCellIsTaken(0);
+      },
+    );
   });
 
   group('RN-POD-22', () {

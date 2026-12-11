@@ -15,7 +15,6 @@ final class PowerStorageTestApi {
   static const _game = GameKey('fake-game', 'fake-shape');
   static const _key = SavedGameKey(ProfileId.guest, _game);
   static const _target = FakeCoord(0, 0);
-  static final _power = FakePower.clear.spec.id;
 
   final _clock = FakeClock(startDate: ProgressMother.now);
   late final _db = AppDatabase(NativeDatabase.memory(), clock: _clock);
@@ -33,14 +32,20 @@ final class PowerStorageTestApi {
   late final _session = _family.createSession(NewGameOptions(seed: 1));
   Either<AppFailure, MoveResult<FakeCoord, FakeState>>? _result;
 
-  Future<PowerStorageTestApi> givenASavedBoardAndAnOwnedPower() async {
+  Future<PowerStorageTestApi> givenASavedBoardAndAnOwnedPower() =>
+      _givenSavedBoardAndPower(FakePower.clear);
+
+  Future<PowerStorageTestApi> givenASavedBoardAndAnOwnedNonBoardPower() =>
+      _givenSavedBoardAndPower(FakePower.wait);
+
+  Future<PowerStorageTestApi> _givenSavedBoardAndPower(FakePower power) async {
     addTearDown(_db.close);
     addTearDown(_session.engine.close);
     await _profiles.activate(ProfileMother.guest());
     await _owner.resolve();
     await _ledger.append(
       _key.profile,
-      SpendEntryMother.purchase(_power, jars: 0),
+      SpendEntryMother.purchase(power.spec.id, jars: 0),
     );
     await ApplyMoveUseCase(
       _session,
@@ -59,7 +64,11 @@ final class PowerStorageTestApi {
     return this;
   }
 
-  Future<void> whenThePlayerUsesThePower() async {
+  Future<void> whenThePlayerUsesThePower() => _usePower(FakePower.clear);
+
+  Future<void> whenThePlayerUsesTheNonBoardPower() => _usePower(FakePower.wait);
+
+  Future<void> _usePower(FakePower power) async {
     final wallet = GetWalletUseCase(
       _profiles,
       FakeProgressRepository(),
@@ -84,8 +93,8 @@ final class PowerStorageTestApi {
           FakeLogger(),
           name: 'UsePower',
         ).execute((
-          powerId: _power,
-          move: const FakeMove.usePower(FakePower.clear, _target),
+          powerId: power.spec.id,
+          move: FakeMove.usePower(power, _target),
         ));
   }
 
@@ -95,6 +104,16 @@ final class PowerStorageTestApi {
     expect(saved.state.board.cell(_target), isNull);
     expect(saved.state.powersUsed, 1);
     expect(saved.undo?.undoStates.single.board.cell(_target), isNotNull);
+    expect(_session.engine.state.powersUsed, 1);
+    expect((await _ledger.pending(_key.profile)).last.id, 'power-spend');
+  }
+
+  Future<void> thenTheNonBoardPowerKeptThePreviousUndoState() async {
+    expect(_result, isA<Right<AppFailure, MoveResult<FakeCoord, FakeState>>>());
+    final saved = (await _games.load(_key))!;
+    expect(saved.state.board.cell(_target), isNotNull);
+    expect(saved.state.powersUsed, 1);
+    expect(saved.undo?.undoStates.single.board.cell(_target), isNull);
     expect(_session.engine.state.powersUsed, 1);
     expect((await _ledger.pending(_key.profile)).last.id, 'power-spend');
   }

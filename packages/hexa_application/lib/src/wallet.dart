@@ -128,15 +128,15 @@ final class Wallet {
 
   final ShopCatalog _catalog;
 
-  /// The jars needed for one use, or `null` when this power is unaffordable.
-  /// Zero means using one inventory unit. [after] is a power spend that has
-  /// been approved in this turn and is still pending (RN-POD-11, 21).
-  int? powerCost(String power, {SpendEntry? after}) {
+  /// The jars and inventory delta needed for one use, or `null` when this
+  /// power is unaffordable. [after] is a power spend that has been approved
+  /// in this turn and is still pending (RN-POD-11, 21).
+  ({int jars, int units})? powerCost(String power, {SpendEntry? after}) {
     final alreadyUsed = after?.item == power ? after!.units : 0;
-    if (units(power) + alreadyUsed >= 1) return 0;
+    if (units(power) + alreadyUsed >= 1) return (jars: 0, units: -1);
     final price = _catalog.priceOfPower(power);
     return price != null && balance - (after?.jars ?? 0) >= price
-        ? price
+        ? (jars: price, units: 0)
         : null;
   }
 

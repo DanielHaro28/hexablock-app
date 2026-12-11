@@ -77,14 +77,14 @@ final class UsePowerUseCase<
         await _savedGames.flush(key: key);
         return _unitOfWork.runEither(() async {
           wallet = await _wallet.forProfile(profile);
-          final jars = wallet.powerCost(powerId);
-          if (jars == null) return const Left(RuleFailure(cannotPay));
+          final cost = wallet.powerCost(powerId);
+          if (cost == null) return const Left(RuleFailure(cannotPay));
           spend = SpendEntry(
             id: _newSpendId(),
             kind: SpendKind.power,
             item: powerId,
-            jars: jars,
-            units: jars == 0 ? -1 : 0,
+            jars: cost.jars,
+            units: cost.units,
             createdAt: _clock.now(),
           );
           final result = await play();
@@ -105,6 +105,8 @@ final class UsePowerUseCase<
       canRescue: (powers) => powers.any(
         (power) => wallet.powerCost(power.id, after: spend) != null,
       ),
+      shouldCommit: (result) =>
+          result is Right<AppFailure, MoveResult<C, TState>>,
     );
   }
 }

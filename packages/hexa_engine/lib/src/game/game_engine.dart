@@ -140,14 +140,15 @@ final class GameEngine<
 
   /// Prepares a move inside [work] and commits it only after [work] succeeds.
   ///
-  /// [work] can decline the turn by returning without calling its callback.
-  /// If it calls the callback, it must await it and throw if it cannot commit.
+  /// [work] can decline the turn by returning without calling its callback, by
+  /// throwing, or by returning a value for which [shouldCommit] returns `false`.
   /// [canRescue] is consulted only on a defeat with eligible rescue powers.
   /// Until the work succeeds, no turn events or undo history are published.
   Future<R> submitWith<R>(
     TMove move,
     Future<R> Function(Future<MoveResult<C, TState>> Function() play) work, {
     FutureOr<bool> Function(List<PowerSpec> powers)? canRescue,
+    bool Function(R result)? shouldCommit,
   }) async {
     _checkUsable('submitWith');
     final pending = _pendingTurn = Completer<void>();
@@ -169,13 +170,15 @@ final class GameEngine<
             return prepared = _accepted(accepted, offerRescue);
         }
       });
-      switch (prepared) {
-        case final AcceptedMove<C, TState> accepted:
-          _commit(move, accepted, power);
-        case final RejectedMove<C, TState> rejected:
-          _publish(rejected.events);
-        case null:
-          break;
+      if (shouldCommit?.call(result) ?? true) {
+        switch (prepared) {
+          case final AcceptedMove<C, TState> accepted:
+            _commit(move, accepted, power);
+          case final RejectedMove<C, TState> rejected:
+            _publish(rejected.events);
+          case null:
+            break;
+        }
       }
       return result;
     } finally {

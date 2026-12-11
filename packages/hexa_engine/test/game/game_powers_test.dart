@@ -83,6 +83,27 @@ void main() {
     );
 
     test(
+      'should_discard_the_prepared_power_when_should_commit_returns_false',
+      () async {
+        // Arrange
+        final game = GameEngineTestApi()
+            .givenPowersWithLimit(2)
+            .givenTheCellIsTaken(0);
+
+        // Act
+        await game.whenThePlayerTriesToCommitPower(commits: false);
+
+        // Assert
+        game
+          ..thenTheTurnStayedPrivateUntilConfirmation()
+          ..thenTheStateIsUnchanged()
+          ..thenThePhaseIs(playing)
+          ..thenNothingWasPublished()
+          ..thenNothingWasCommitted();
+      },
+    );
+
+    test(
       'should_publish_a_rejection_when_the_prepared_power_has_no_effect',
       () async {
         // Arrange

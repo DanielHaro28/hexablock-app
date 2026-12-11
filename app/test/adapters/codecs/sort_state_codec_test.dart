@@ -66,6 +66,19 @@ void main() {
       // Assert
       codec.thenItIsRefused();
     });
+
+    test('should_refuse_to_read_when_the_legacy_version_is_unsupported', () {
+      // Arrange
+      final codec = StateCodecTestApi.sort().givenTheState(
+        SortStateMother.state(level: level),
+      );
+
+      // Act
+      codec.whenItIsSavedAndReadBack(legacyVersion: 0);
+
+      // Assert
+      codec.thenItIsRefused();
+    });
   });
 
   group('RN-COM-115', () {

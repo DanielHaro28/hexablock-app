@@ -162,14 +162,41 @@
     }
   },
   "sortHammerName": "Martillo",
+  "@sortHammerName": {
+    "description": "Name of the Hammer power in Hexa Sort (HS-06, RN-HS-91)."
+  },
   "sortHammerInstruction": "Toca una pila para aplastarla.",
+  "@sortHammerInstruction": {
+    "description": "Short instruction for the Hammer power in Hexa Sort (HS-06, RN-POD-41)."
+  },
   "sortHammerEffect": "Quita la pila completa y deja la celda vacía.",
+  "@sortHammerEffect": {
+    "description": "Effect description of the Hammer power in Hexa Sort (HS-06, RN-HS-91)."
+  },
   "sortSwapName": "Intercambio",
+  "@sortSwapName": {
+    "description": "Name of the Swap power in Hexa Sort (HS-06, RN-HS-92)."
+  },
   "sortSwapInstruction": "Toca dos pilas distintas para intercambiarlas.",
+  "@sortSwapInstruction": {
+    "description": "Short instruction for the Swap power in Hexa Sort (HS-06, RN-POD-41)."
+  },
   "sortSwapEffect": "Intercambia las pilas y empieza la cascada desde la primera que elegiste.",
+  "@sortSwapEffect": {
+    "description": "Effect description of the Swap power in Hexa Sort (HS-06, RN-HS-92)."
+  },
   "sortRerollName": "Otra pila",
+  "@sortRerollName": {
+    "description": "Name of the New stack power in Hexa Sort (HS-06, RN-HS-93)."
+  },
   "sortRerollInstruction": "Toca el poder para cambiar la pila de la bandeja.",
+  "@sortRerollInstruction": {
+    "description": "Short instruction for the New stack power in Hexa Sort (HS-06, RN-POD-41)."
+  },
   "sortRerollEffect": "Descarta la pila de la bandeja y ofrece la siguiente.",
+  "@sortRerollEffect": {
+    "description": "Effect description of the New stack power in Hexa Sort (HS-06, RN-HS-93)."
+  },
   "sortDefeatTitle": "Tablero lleno",
   "@sortDefeatTitle": {
     "description": "Title of the defeat sheet of Hexa Sort (PRG-02, RN-HS-53)."

@@ -2736,7 +2736,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Codex, GPT-6, con GPT-6.1 Terra para ejecutar las pruebas y subagentes de revisión de arquitectura y seguridad |
 | Prompt | «/Implement-story HS-06, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens». Luego aprobó el plan con «Ok». |
 | Resultado | Issue #321. Martillo, Intercambio y Otra pila como movimientos de Sort, con el límite de la configuración de economía, textos en español e inglés y guardado del contador. Pruebas de E-HS-10, E-HS-11, avance del generador, límite compartido y lectura de guardados anteriores. |
-| Modificaciones del equipo | El usuario confirmó que revisó las pruebas e indicó 1 h real. |
+| Modificaciones del equipo | El usuario confirmó que revisó las pruebas e indicó 1 h real. En la revisión de PR #349 (D-59) se añadieron `==`/`hashCode`/`toString` en `SortHammer`/`SortSwap`/`SortReroll`, descripciones `@clave` en `app_es.arb`, rutas completas en `05-TRAZABILIDAD.md` y pruebas de rechazo en rescate, casos borde de `SortSwap`, `sortPowerMoveOf`, `maxPowers < 0`, versiones no soportadas del códec y `SortMoveTimeline` con poderes. |
 | Lecciones | Las pruebas iniciales detectaron que Sort no entraba en rescate y que el códec aceptaba usos negativos. Las pruebas de pantalla del primer pase detectaron que faltaba el diálogo para salir del rescate: la app seguirá mostrando la derrota de Sort hasta que POD-03 aporte el diálogo. El códec escribe la versión 2 y conserva la lectura de la versión 1. |
 
 ## 4. Evaluación crítica

@@ -129,7 +129,7 @@
 | RF-102 | POD-01, POD-02, POD-03 | RN-POD-20 a 23 | E-POD-3, E-HS-10, E-HL-5, E-HL-6 | |
 | RF-103 | HS-06 | RN-HS-90 a 93 | E-HS-10, E-HS-11 | |
 | RF-104 | HL-07 | RN-HL-90 a 93 | E-HL-5, E-HL-6 | |
-| RF-105 | HM-06 | RN-HM-90 a 94 | E-HM-8 | |
+| RF-105 | HM-06 | RN-HM-90 a 94, RN-POD-02, 04, 10, 12, 16, 20 | E-HM-8 | Capa 1: `hexa_variants/test/hexa_merge/hexa_merge_powers_test` (groups E-HM-8, RN-HM-90 a 94, RN-POD-10, RN-POD-20, RN-POD-41). Partida guardada: `app/test/adapters/codecs/merge_state_codec_test` (group RN-POD-16). Pantalla: `app/test/frameworks/ui/hexa_merge/merge_move_timeline_test` (group RN-POD-42), `merge_power_texts_test` (group RN-POD-42) y `app/test/frameworks/audio/event_sounds_test` |
 | RF-106 | HF-07 | RN-HF-90 a 93 | E-HF-5, E-HF-6 | |
 | RF-107 | HS-07 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HS-13, 100 a 105 | E-HS-12, E-HS-13, E-HS-14 | |
 | RF-108 | HL-08 | RN-MOD-03, 04, 06, RN-HL-100 a 103 | E-HL-7, E-HL-8 | |
@@ -192,7 +192,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HM-5 | RN-HEXA-MERGE | Derrota | Dominio | |
 | E-HM-6 | RN-HEXA-MERGE | Inicio determinista con semilla | Dominio | |
 | E-HM-7 | RN-HEXA-MERGE | Deshacer restaura el generador | Dominio | |
-| E-HM-8 | RN-HEXA-MERGE | Escoba: sin fichas de 2 y sin ficha nueva | Dominio | ⏳ Pendiente (HM-06) |
+| E-HM-8 | RN-HEXA-MERGE | Escoba: sin fichas de 2 y sin ficha nueva | Dominio | |
 | E-HM-9 | RN-HEXA-MERGE | La piedra parte la línea | Dominio | ⏳ Pendiente (HM-07) |
 | E-HM-10 | RN-HEXA-MERGE | Flor ×2, 16 puntos | Dominio | ⏳ Pendiente (HM-07) |
 | E-ECO-1 | RN-ECONOMIA (compartido) | Miel ganada, 134 tarros. **Mismos datos que en el backend** | Aplicación | `hexa_application/test/reward_policy_test` (con los juegos de `EconomyMother`) y `app/test/frameworks/persistence/economy_files_test` (con el `economy.json` real) |

@@ -2717,6 +2717,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario confirmó el alcance. ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
 | Lecciones | La prueba inicial mostró que la derrota terminaba la partida aun con un rescate disponible. La prueba de segundo plano detectó que el filtro de pausa del cubit impedía guardar el rescate pausado. |
 
+### IA-276 · Los poderes de Hexa Merge (HM-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Sí, empieza HM-06. Avanza hasta terminar», con la indicación permanente de respetar las capas, construir dominio → aplicación → infraestructura, seguir las reglas del repo y no dejar deuda técnica. |
+| Resultado | Issue #325. Capa 1: la familia *sealed* `MergeMove<C>` (`Slide` y los poderes Martillo, Intercambio y Escoba), su validación en `rejectionOf` (sin efecto o sin usos → inválido) y su efecto en `apply`; `HexaMergeRules` implementa `IPowerCapable` (los tres son de rescate) y el estado guarda los usos, que deshacer no devuelve (`carryOver`). D-279: la ficha nueva solo aparece después de deslizar. `MergePowers.moveOf` arma el movimiento desde el objetivo tocado, para conectarlo cuando entre POD-02. Capas 3 y 4: el límite de usos sale de `economy.json`, el códec v3 guarda los usos, la animación y el sonido de cada poder y sus textos en es y en. Pruebas de E-HM-8, RN-HM-90 a 94, RN-POD-10, 16, 20, 41 y 42 |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | `afterResolve` no recibe el movimiento, así que la regla «un poder no trae ficha nueva» obligó a una decisión (D-279). Un poder también tiene que marcar la victoria ya anunciada (RN-HM-51): sin eso, usar el Martillo después de ganar habría anunciado la victoria otra vez. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -33,6 +33,16 @@ final class SortHammer<C extends Coord> extends SortMove<C> {
   static const spec = PowerSpec(id, target: PowerTarget.cell, isRescue: true);
 
   final C cell;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SortHammer<C> && other.cell == cell;
+
+  @override
+  int get hashCode => cell.hashCode;
+
+  @override
+  String toString() => 'SortHammer($cell)';
 }
 
 /// Exchanges two stacks in the order the player chose them (RN-HS-92).
@@ -44,6 +54,16 @@ final class SortSwap<C extends Coord> extends SortMove<C> {
 
   final C first;
   final C second;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SortSwap<C> && other.first == first && other.second == second;
+
+  @override
+  int get hashCode => Object.hash(first, second);
+
+  @override
+  String toString() => 'SortSwap($first, $second)';
 }
 
 /// Discards the tray stack and draws the next one (RN-HS-93).
@@ -52,6 +72,15 @@ final class SortReroll<C extends Coord> extends SortMove<C> {
 
   static const id = 'sort-reroll';
   static const spec = PowerSpec(id, changesBoard: false);
+
+  @override
+  bool operator ==(Object other) => other is SortReroll<C>;
+
+  @override
+  int get hashCode => (SortReroll).hashCode;
+
+  @override
+  String toString() => 'SortReroll()';
 }
 
 /// Builds a power from the tapped cell, ordered pair of cells, or no target.

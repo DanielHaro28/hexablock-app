@@ -97,6 +97,55 @@ void main() {
       // Assert
       game.thenTheMoveIsRejected();
     });
+
+    test('should_reject_a_swap_when_both_cells_are_the_same', () {
+      // Arrange
+      final game = openLevel({center: stack('BR')});
+
+      // Act
+      game.whenThePlayerSwaps(center, center);
+
+      // Assert
+      game.thenTheMoveIsRejected();
+    });
+
+    test('should_reject_a_swap_when_a_cell_is_outside_the_board', () {
+      // Arrange
+      final game = openLevel({center: stack('BR')});
+
+      // Act
+      game.whenThePlayerSwaps(center, const HexCoord(3, 0));
+
+      // Assert
+      game.thenTheMoveIsRejected();
+    });
+
+    test('should_win_the_level_when_a_swap_cascade_meets_the_last_goal', () {
+      // Arrange: swapping center and east puts 3 reds next to 7 reds on southEast.
+      final game = HexaSortTestApi.onHexagons()
+          .givenAPowerLimitOf(3)
+          .givenTheCatalog([
+            SortLevelMother.level(
+              goals: 1,
+              initialStacks: {
+                center: stack('G'),
+                east: stack('BRRR'),
+                southEast: stack('GRRRRRRR'),
+              },
+            ),
+          ])
+          .givenTheLevelIsOpen(SortLevelMother.id);
+
+      // Act
+      game.whenThePlayerSwaps(center, east);
+
+      // Assert
+      game
+        ..thenTheGoalsAre(met: 1, of: 1)
+        ..thenTheLevelIsWon()
+        ..thenTheMovesAre(0)
+        ..thenThePowerUsesAre(1);
+    });
   });
 
   group('RN-HS-93', () {
@@ -148,6 +197,44 @@ void main() {
           ..thenTheMoveIsRejected()
           ..thenTheBoardHasTheStack(center, stack('BR'))
           ..thenThePowerUsesAre(1);
+      },
+    );
+
+    test('should_reject_a_negative_power_limit_when_building_the_factory', () {
+      // Arrange
+      final level = SortLevelMother.level();
+
+      // Act / Assert
+      expect(
+        () => HexaSortFactory<HexCoord>(
+          {level.id: level},
+          SortScoringConfig(pointsPerTile: 1, pointsPerGoal: 100),
+          maxPowers: -1,
+        ),
+        throwsRangeError,
+      );
+    });
+
+    test(
+      'should_return_null_when_power_id_is_unknown_or_target_is_invalid',
+      () {
+        // Arrange / Act / Assert
+        expect(sortPowerMoveOf<HexCoord>('unknown', null), isNull);
+        expect(sortPowerMoveOf<HexCoord>(SortHammer.id, null), isNull);
+        expect(sortPowerMoveOf<HexCoord>(SortSwap.id, center), isNull);
+        expect(sortPowerMoveOf<HexCoord>(SortReroll.id, center), isNull);
+        expect(
+          sortPowerMoveOf<HexCoord>(SortHammer.id, center),
+          const SortHammer(center),
+        );
+        expect(
+          sortPowerMoveOf<HexCoord>(SortSwap.id, (center, east)),
+          const SortSwap(center, east),
+        );
+        expect(
+          sortPowerMoveOf<HexCoord>(SortReroll.id, null),
+          const SortReroll<HexCoord>(),
+        );
       },
     );
   });

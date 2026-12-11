@@ -193,6 +193,45 @@ void main() {
           [0, 0],
         ],
       ),
+      'wasp_countdown_is_zero': LevelJsonMother.sortHex007WithVariant('wasps', [
+        {
+          'cell': [2, -2],
+          'goals': 0,
+        },
+      ]),
+      'covered_cell_has_an_initial_stack':
+          LevelJsonMother.sortHex007WithVariant('covered', [
+            {
+              'cell': [2, -2],
+              'goals': 1,
+            },
+          ]),
+      'honey_and_covered_share_a_cell': () {
+        final json = LevelJsonMother.sortHex007WithVariant('honeyCells', [
+          [0, 0],
+        ]);
+        (json['variant']! as Map<String, Object?>)['covered'] = [
+          {
+            'cell': [0, 0],
+            'goals': 1,
+          },
+        ];
+        return json;
+      }(),
+      'covered_cells_leave_no_open_empty_cell': () {
+        final json = LevelJsonMother.sortHex007WithVariant('board', [
+          [2, -2],
+          [-1, -1],
+          [0, 0],
+        ]);
+        (json['variant']! as Map<String, Object?>)['covered'] = [
+          {
+            'cell': [0, 0],
+            'goals': 1,
+          },
+        ];
+        return json;
+      }(),
     };
 
     for (final MapEntry(key: description, value: json) in invalid.entries) {

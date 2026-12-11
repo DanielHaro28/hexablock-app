@@ -98,6 +98,26 @@ void main() {
         ..thenTheMovesAre(1)
         ..thenThePowerUsesAre(1);
     });
+
+    test('should_reject_non_rescue_moves_when_the_game_is_in_rescue', () {
+      // Arrange (RN-POD-21)
+      final game = openLevel(
+        null,
+        everywhereBut({center}, stack('GRR')),
+        goals: 3,
+      ).givenAStackPlacedOn(center);
+
+      // Act / Assert
+      game
+        ..whenThePlayerSwaps(center, east)
+        ..thenTheMoveIsRejected()
+        ..whenThePlayerRerolls()
+        ..thenTheMoveIsRejected()
+        ..whenThePlayerPlacesTheStackOn(center)
+        ..thenTheMoveIsRejected()
+        ..thenTheGameIsInRescue()
+        ..thenThePowerUsesAre(0);
+    });
   });
 
   group('E-HS-7', () {

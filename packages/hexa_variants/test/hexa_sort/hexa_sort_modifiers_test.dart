@@ -88,6 +88,36 @@ void main() {
       // Assert
       game.thenTheScoreIs(204);
     });
+
+    test(
+      'should_score_honey_bonus_again_when_a_second_goal_completes_on_it',
+      () {
+        // Arrange (RN-HS-103: the honey mark stays on the cell)
+        final game = HexaSortTestApi.onHexagons()
+            .givenTheCatalog([
+              SortLevelMother.level(
+                goals: 3,
+                initialStacks: {southEast: stack('R')},
+                honeyCells: {east},
+              ),
+            ])
+            .givenStacksAlreadyOnTheBoard({
+              east: stack('GGGGGGRRRRRR'),
+              northEast: stack('GGGG'),
+            })
+            .givenTheTrayOffers(stack('BRRR'))
+            .givenTheLevelIsOpen(SortLevelMother.id);
+
+        // Act: first goal clears R on east (4 + 200), then 4 G transfer from
+        // northEast onto east's 6 G (second goal on the same honey cell, +4 + 200).
+        game.whenThePlayerPlacesTheStackOn(center);
+
+        // Assert
+        game
+          ..thenTheGoalsAre(met: 2, of: 3)
+          ..thenTheScoreIs(408);
+      },
+    );
   });
   group('RN-HS-100', () {
     test('should_reject_placement_and_omit_it_from_neighbors_when_a_cell_is_a_hole', () {
@@ -138,6 +168,91 @@ void main() {
           0,
         );
     });
+
+    test(
+      'should_keep_blocking_when_a_wasp_countdown_drops_from_two_to_one',
+      () {
+        // Arrange
+        const guarded = HexCoord(1, -1);
+        final game = HexaSortTestApi.onHexagons()
+            .givenAPowerLimitOf(3)
+            .givenTheCatalog([
+              SortLevelMother.level(
+                goals: 3,
+                initialStacks: {
+                  east: stack('GRRRRRR'),
+                  southEast: stack('R'),
+                  guarded: stack('GG'),
+                },
+                wasps: {guarded: 2},
+              ),
+            ])
+            .givenTheTrayOffers(stack('BRRR'))
+            .givenTheLevelIsOpen(SortLevelMother.id);
+
+        // Act
+        game.whenThePlayerPlacesTheStackOn(center);
+
+        // Assert
+        game
+          ..thenTheBoardHasTheStack(guarded, stack('GG'))
+          ..thenTheCountdownChangedAfterTheGoal(
+            guarded,
+            SortCountdownKind.wasp,
+            1,
+          )
+          ..whenThePlayerHammers(guarded)
+          ..thenTheMoveIsRejected()
+          ..thenThePowerUsesAre(0);
+      },
+    );
+
+    test('should_enter_rescue_when_only_covered_cells_remain_and_an_unguarded_stack_exists', () {
+      // Arrange
+      final game = HexaSortTestApi.onHexagons()
+          .givenAPowerLimitOf(3)
+          .givenTheCatalog([
+            SortLevelMother.level(
+              boardCells: [west, center, east],
+              initialStacks: {west: stack('R')},
+              wasps: {west: 2},
+              covered: {east: 2},
+            ),
+          ])
+          .givenTheTrayOffers(stack('B'))
+          .givenTheLevelIsOpen(SortLevelMother.id);
+
+      // Act
+      game.whenThePlayerPlacesTheStackOn(center);
+
+      // Assert
+      game.thenTheGameIsInRescue();
+    });
+
+    test(
+      'should_offer_no_rescue_powers_when_every_stack_on_the_board_has_a_wasp',
+      () {
+        // Arrange
+        final level = SortLevelMother.level(
+          boardCells: [west, center],
+          initialStacks: {west: stack('R')},
+          wasps: {west: 2},
+        );
+        final rules = HexaSortFactory<HexCoord>(
+          {level.id: level},
+          SortScoringConfig(pointsPerTile: 1, pointsPerGoal: 100),
+          maxPowers: 3,
+        ).createRules();
+        final state = SortStateMother.state(
+          level: level,
+          stacks: {west: stack('R')},
+          wasps: {west: 2},
+        );
+
+        // Act / Assert
+        expect(rules.rescuePowers(state), isEmpty);
+      },
+    );
 
     for (final power in ['hammer', 'swap from', 'swap to']) {
       test(

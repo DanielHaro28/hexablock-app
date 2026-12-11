@@ -79,6 +79,77 @@ void main() {
       // Assert
       app.thenItShows('Comb opened');
     });
+
+    testWidgets(
+      'should_show_covered_remaining_notice_when_covered_countdown_is_two',
+      (tester) async {
+        // Arrange
+        final level = LevelJsonMother.sortHex901WithCoveredComb();
+        (level['variant']! as Map<String, Object?>)['covered'] = [
+          {
+            'cell': [2, -1],
+            'goals': 2,
+          },
+        ];
+        final app = await HexaSortScreenDriver(tester)
+            .givenReducedAnimations()
+            .givenTheLanguage('en')
+            .givenALevelDownloadedAfterTheAppStarted(level)
+            .givenTheLevelIsOpen('sort-hex-901');
+
+        // Act
+        await app.whenThePlayerTapsAndAdvances(
+          const HexCoord(1, -1),
+          const Duration(milliseconds: 500),
+        );
+
+        // Assert
+        app.thenItShows('Covered comb: 1 to go');
+      },
+    );
+
+    for (final (goals, expected) in [
+      (2, 'Wasp: 1 to go'),
+      (1, 'The wasp flew away'),
+    ]) {
+      testWidgets(
+        'should_show_wasp_notice_when_neighbor_goal_reduces_wasp_from_$goals',
+        (tester) async {
+          // Arrange
+          final level = LevelJsonMother.sortHex901WithCoveredComb();
+          final variant = level['variant']! as Map<String, Object?>;
+          variant.remove('covered');
+          final stacks = List<Object?>.from(
+            variant['initialStacks']! as List<Object?>,
+          );
+          stacks.add({
+            'cell': [2, -1],
+            'stack': ['red'],
+          });
+          variant['initialStacks'] = stacks;
+          variant['wasps'] = [
+            {
+              'cell': [2, -1],
+              'goals': goals,
+            },
+          ];
+          final app = await HexaSortScreenDriver(tester)
+              .givenReducedAnimations()
+              .givenTheLanguage('en')
+              .givenALevelDownloadedAfterTheAppStarted(level)
+              .givenTheLevelIsOpen('sort-hex-901');
+
+          // Act
+          await app.whenThePlayerTapsAndAdvances(
+            const HexCoord(1, -1),
+            const Duration(milliseconds: 500),
+          );
+
+          // Assert
+          app.thenItShows(expected);
+        },
+      );
+    }
   });
 
   group('PRG-01', () {

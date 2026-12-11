@@ -270,13 +270,22 @@ final class SortLevelBuilder<C extends Coord> {
   }
 
   /// A wasp on an initial stack leaves after [goals] neighboring goals.
-  void withWasp(C cell, int goals) => _wasps.add((cell, goals));
+  SortLevelBuilder<C> withWasp(C cell, int goals) {
+    _wasps.add((cell, goals));
+    return this;
+  }
 
   /// A cell where goals earn the honey-cell bonus.
-  void withHoneyCell(C cell) => _honeyCells.add(cell);
+  SortLevelBuilder<C> withHoneyCell(C cell) {
+    _honeyCells.add(cell);
+    return this;
+  }
 
   /// A covered comb opens after [goals] neighboring goals.
-  void withCoveredComb(C cell, int goals) => _covered.add((cell, goals));
+  SortLevelBuilder<C> withCoveredComb(C cell, int goals) {
+    _covered.add((cell, goals));
+    return this;
+  }
 
   /// The level, once every step was given and RN-HS-12 and RN-HS-13 hold.
   ///

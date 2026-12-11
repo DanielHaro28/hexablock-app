@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import '../board/coord.dart';
+import '../session/capabilities.dart';
 import '../time/timed_engine.dart';
 import '../undo/move_command.dart';
 import '../undo/restorable.dart';
@@ -52,7 +53,7 @@ final class GameEngine<
     implements UndoableEngine<TMove, TState>, TimedEngine {
   /// An engine that starts playing [initialState] with [rules]. The variant's
   /// factory builds the state, or the saved-game codec reads it (D-93).
-  GameEngine(this._rules, TState initialState)
+  GameEngine(this._rules, TState initialState, {this.powers})
     : _state = initialState,
       _phase = const PlayingPhase();
 
@@ -63,9 +64,12 @@ final class GameEngine<
   ///
   /// The saved game is always one that was going on (D-110): a finished game
   /// is never saved, so the engine does not evaluate [savedState].
-  GameEngine.paused(this._rules, TState savedState)
+  GameEngine.paused(this._rules, TState savedState, {this.powers})
     : _state = savedState,
       _phase = const PausedPhase();
+
+  /// Optional power rules supplied by the variant factory.
+  final IPowerCapable<TState, TMove>? powers;
 
   final IGameRules<C, TCell, TMove, TState> _rules;
   final _sync = StreamController<GameEvent<C>>.broadcast(sync: true);

@@ -172,6 +172,67 @@ class LevelSyncCursors extends Table {
   Set<Column<Object>> get primaryKey => {gameId, topology};
 }
 
+/// The spend history of each profile, which is also its queue to the
+/// server (ARQ-04 §2, RN-ECO-20, 30, D-263; schema version 3).
+@DataClassName('SpendEntryRow')
+class SpendEntries extends Table {
+  /// Owner profile identifier.
+  TextColumn get profileId =>
+      text().references(Profiles, #id, onDelete: KeyAction.cascade)();
+
+  /// Entry identifier, a UUID made on the phone, so sending it again
+  /// changes nothing (RN-ECO-32).
+  TextColumn get id => text()();
+
+  /// `purchase` or `power`.
+  TextColumn get kind => text()();
+
+  /// The item bought or the power used.
+  TextColumn get itemId => text()();
+
+  /// Jars paid, 0 if the inventory paid.
+  IntColumn get jars => integer()();
+
+  /// Inventory units it adds (a purchase) or takes (a power).
+  IntColumn get units => integer()();
+
+  /// Timestamp in UTC milliseconds when the entry was written.
+  IntColumn get createdAt => integer()();
+
+  /// Whether the server has not received this entry yet (RN-ECO-30).
+  BoolColumn get pending => boolean().withDefault(const Constant(true))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {profileId, id};
+}
+
+/// The last wallet the server sent for each account (ARQ-04 §2, RN-ECO-31;
+/// schema version 3). The guest has no row (RN-ECO-35).
+@DataClassName('WalletSnapshotRow')
+class WalletSnapshots extends Table {
+  @override
+  String get tableName => 'wallet_snapshot';
+
+  /// Owner profile identifier.
+  TextColumn get profileId =>
+      text().references(Profiles, #id, onDelete: KeyAction.cascade)();
+
+  /// Honey earned, as the server computed it.
+  IntColumn get earned => integer()();
+
+  /// Jars spent, as the server counted them.
+  IntColumn get spent => integer()();
+
+  /// The inventory, as JSON `{itemId: units}`.
+  TextColumn get inventoryJson => text()();
+
+  /// Timestamp in UTC milliseconds when the server sent it.
+  IntColumn get updatedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {profileId};
+}
+
 /// Local SQLite database backed by Drift (ARQ-04, ADR-001 §2.1).
 @DriftDatabase(
   tables: [
@@ -181,6 +242,8 @@ class LevelSyncCursors extends Table {
     SavedGames,
     DownloadedLevels,
     LevelSyncCursors,
+    SpendEntries,
+    WalletSnapshots,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -196,7 +259,7 @@ class AppDatabase extends _$AppDatabase {
   final IClock _clock;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -219,6 +282,11 @@ class AppDatabase extends _$AppDatabase {
       // rebuilds the table and copies its rows: their ids were unique.
       from1To2: (m, schema) =>
           m.alterTable(TableMigration(schema.downloadedLevels)),
+      // The honey of each profile (D-263): two new tables, empty.
+      from2To3: (m, schema) async {
+        await m.createTable(schema.spendEntries);
+        await m.createTable(schema.walletSnapshot);
+      },
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

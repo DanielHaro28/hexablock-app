@@ -381,5 +381,8 @@
   "mergeHowToPlayLose": "You lose when no swipe changes the board.",
   "@mergeHowToPlayLose": {
     "description": "Defeat of Hexa Merge on its help screen (RN-HM-52)."
-  }
+  },
+  "walletJars": "{jars} honey jars",
+  "walletNegative": "Your balance is negative: you can't spend honey until it is 0 or more again.",
+  "walletJarsNegative": "{jars} honey jars. Your balance is negative: you can't spend honey until it is 0 or more again."
 }

@@ -13,6 +13,57 @@ void main() {
   final level2 = ProgressMother.attempt(moves: 6);
   final better = ProgressMother.attempt(moves: 2);
 
+  group('RN-COM-116', () {
+    test(
+      'should_queue_a_new_revision_when_only_the_ranked_attempt_changes',
+      () async {
+        // Arrange
+        final progress = ProgressMother.levels(
+          {'lvl-001': better},
+          ranked: {'lvl-001': level1},
+        );
+        final outbox = SyncOutboxTestApi()
+            .givenTheAccountSaved(
+              game,
+              ProgressMother.levels({'lvl-001': better}, ranked: {}),
+            )
+            .givenTheAccountSaved(game, progress);
+
+        // Act
+        await outbox.whenThePendingResultsAreRead();
+
+        // Assert
+        outbox.thenThePendingResultsAre([
+          PendingProgress(game, progress, {
+            const ResultKey.level('lvl-001'): 2,
+          }),
+        ]);
+      },
+    );
+
+    test(
+      'should_keep_the_ranked_result_when_the_server_confirms_a_record',
+      () async {
+        // Arrange
+        final record = ProgressMother.record(
+          score: 9000,
+          ranked: (score: 7500, achievedAt: ProgressMother.earlier),
+        );
+        final outbox = SyncOutboxTestApi().givenTheAccountSaved(
+          game,
+          ProgressMother.record(score: 7000),
+        );
+
+        // Act
+        await outbox.whenTheServerAnswers(game, record);
+
+        // Assert
+        await outbox.thenTheAccountHas(game, record);
+        await outbox.thenStillPendingIn(game, {});
+      },
+    );
+  });
+
   group('D-49', () {
     test('should_list_the_pending_levels_with_their_revision', () async {
       // Arrange

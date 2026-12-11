@@ -27,8 +27,13 @@ abstract final class ProgressMother {
   static final DateTime now = DateTime.utc(2026, 11, 24, 18, 30);
 
   /// A record of [score] points, achieved [at] ([earlier] by default).
-  static HighScoreProgress record({int score = 100, DateTime? at}) =>
-      HighScoreProgress(score, at ?? earlier);
+  static HighScoreProgress record({
+    int score = 100,
+    DateTime? at,
+    ScoreRecord? ranked,
+  }) => ranked == null
+      ? HighScoreProgress(score, at ?? earlier)
+      : HighScoreProgress.withRanked(score, at ?? earlier, ranked: ranked);
 
   /// An attempt at a level in [moves] moves, achieved [at] ([earlier] by
   /// default), with the stars, time and score of the variant if it has
@@ -48,8 +53,10 @@ abstract final class ProgressMother {
   );
 
   /// The progress of a game played by levels: the best attempt of each one.
-  static LevelsProgress levels(Map<String, LevelAttempt> attempts) =>
-      LevelsProgress(attempts);
+  static LevelsProgress levels(
+    Map<String, LevelAttempt> attempts, {
+    Map<String, LevelAttempt>? ranked,
+  }) => LevelsProgress(attempts, ranked: ranked);
 
   /// The time of an attempt without one: longer than any game.
   static const _noTime = 1 << 52;

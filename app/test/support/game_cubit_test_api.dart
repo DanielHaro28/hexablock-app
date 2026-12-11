@@ -65,6 +65,7 @@ final class GameCubitTestApi {
   bool _levelIsUnsaved = false;
   bool _levelSavingWaits = false;
   int? _savedScore;
+  int _savedPowersUsed = 0;
   bool _startFails = false;
   bool _movesFail = false;
   bool _checksFail = false;
@@ -188,9 +189,13 @@ final class GameCubitTestApi {
   }
 
   /// The player left a game unfinished with [score] points (RN-COM-33).
-  GameCubitTestApi givenAGameWasSavedWith({required int score}) {
+  GameCubitTestApi givenAGameWasSavedWith({
+    required int score,
+    int powersUsed = 0,
+  }) {
     _beforeTheWhen('givenAGameWasSavedWith');
     _savedScore = score;
+    _savedPowersUsed = powersUsed;
     return this;
   }
 
@@ -774,6 +779,16 @@ final class GameCubitTestApi {
     );
   }
 
+  /// The device keeps the new record alongside a distinct ranked record.
+  void thenTheSavedRecordsAre({required int overall, required int ranked}) {
+    expect(
+      _savedProgress,
+      isA<HighScoreProgress>()
+          .having((record) => record.score, 'overall score', overall)
+          .having((record) => record.ranked?.score, 'ranked score', ranked),
+    );
+  }
+
   /// The device keeps the record of [score] that it had before.
   void thenTheSavedRecordIsStill(int score) {
     expect(_savedProgress, ProgressMother.record(score: score));
@@ -889,7 +904,9 @@ final class GameCubitTestApi {
     if (_savedScore case final score?) {
       savedGames.scheduleSave(
         _key,
-        SavedGame(FakeState(_emptyBoard, score: score)),
+        SavedGame(
+          FakeState(_emptyBoard, score: score, powersUsed: _savedPowersUsed),
+        ),
       );
     }
     if (_writingFails) savedGames.failFlushes();

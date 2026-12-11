@@ -23,9 +23,9 @@ import '../progress_consolidation.dart';
 ///
 /// Each game and shape is consolidated with [ProgressConsolidation], the
 /// same consolidation as the server's (RN-COM-83, D-213), comparing the
-/// levels by the rule of [IProgressModels]. The results where the server
-/// wins are kept through [ISyncOutbox.keepConfirmed], without marking them
-/// as pending; the ones where the device wins stay as they are, pending
+/// levels by the rule of [IProgressModels]. Consolidated results that the
+/// server already has are kept through [ISyncOutbox.keepConfirmed].
+/// A result that combines improvements from both devices stays pending
 /// until the next sync. Reading and writing run as one [IUnitOfWork], so a
 /// game saved meanwhile is not lost (D-158).
 ///
@@ -92,9 +92,7 @@ final class PullProgressUseCase implements ICommandService<(), int> {
               in game.sections.entries) {
             final key = GameKey(game.gameId, topologyId);
             final local = await _progress.load(profile, key);
-            if (_fromServer(local, server, model) case final results?) {
-              taken += await _outbox.keepConfirmed(profile, key, results);
-            }
+            taken += await _keepDownloaded(profile, key, local, server, model);
           }
         }
         await _spends.merge(profile, wallet.history);
@@ -104,37 +102,67 @@ final class PullProgressUseCase implements ICommandService<(), int> {
     );
   }
 
-  /// The results of [server] that beat [local], or `null` if there are
-  /// none or the section cannot be consolidated (D-224).
-  static VariantProgress? _fromServer(
+  Future<int> _keepDownloaded(
+    ProfileId profile,
+    GameKey game,
     VariantProgress? local,
     VariantProgress server,
     IProgressModel<LevelAttempt>? model,
-  ) {
+  ) async {
     switch ((local, server, model)) {
       case (_, LevelsProgress(), null):
       case (_, LevelsProgress(levels: Map(isEmpty: true)), _):
-        return null;
+        return 0;
       case (null, _, _):
-        return server;
+        return _outbox.keepConfirmed(profile, game, server);
       case (final HighScoreProgress local, final HighScoreProgress server, _):
         final best = ProgressConsolidation.bestRecord(local, server);
-        return best == local ? null : best;
+        if (best == local) return 0;
+        if (best == server) return _outbox.keepConfirmed(profile, game, best);
+        await _progress.save(profile, game, best);
+        return 1;
       case (
         final LevelsProgress local,
         final LevelsProgress server,
         final model?,
       ):
         final best = ProgressConsolidation.bestLevels(local, server, model);
-        final taken = {
-          for (final MapEntry(key: levelId, value: attempt)
-              in best.levels.entries)
-            if (local.levels[levelId] != attempt) levelId: attempt,
-        };
-        return taken.isEmpty ? null : LevelsProgress(taken);
+        final confirmed = <String, LevelAttempt>{};
+        final pending = <String, LevelAttempt>{};
+        for (final MapEntry(key: id, value: attempt) in best.levels.entries) {
+          final ranked = best.ranked[id];
+          if (local.levels[id] == attempt && local.ranked[id] == ranked) {
+            continue;
+          }
+          final bothOnServer =
+              server.levels[id] == attempt && server.ranked[id] == ranked;
+          (bothOnServer ? confirmed : pending)[id] = attempt;
+        }
+        if (confirmed.isNotEmpty) {
+          await _outbox.keepConfirmed(
+            profile,
+            game,
+            _selectedLevels(best, confirmed),
+          );
+        }
+        if (pending.isNotEmpty) {
+          await _progress.save(profile, game, _selectedLevels(best, pending));
+        }
+        return confirmed.length + pending.length;
       case _:
         // Another shape than the device's, or levels without a rule.
-        return null;
+        return 0;
     }
   }
+
+  static LevelsProgress _selectedLevels(
+    LevelsProgress source,
+    Map<String, LevelAttempt> levels,
+  ) => LevelsProgress(
+    levels,
+    ranked: {
+      for (final id in levels.keys)
+        if (source.ranked[id] case final attempt?) id: attempt,
+    },
+  );
 }

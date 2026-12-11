@@ -1452,6 +1452,22 @@ void main() {
     });
   });
 
+  group('RN-COM-116', () {
+    test('should_keep_the_ranked_record_when_replacing_a_saved_game_that_used_powers', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenRescuePowers()
+          .givenTheRecord(7500)
+          .givenAGameWasSavedWith(score: 9000, powersUsed: 1);
+
+      // Act
+      await game.whenTheGameStarts();
+
+      // Assert
+      game.thenTheSavedRecordsAre(overall: 9000, ranked: 7500);
+    });
+  });
+
   group('D-221', () {
     test(
       'should_keep_the_record_of_the_saved_game_when_a_new_one_starts',

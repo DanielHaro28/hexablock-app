@@ -51,43 +51,48 @@ final class SaveProgressUseCase
     final saved = await _progress.load(profile, input.game);
     // Exhaustive over both the incoming result and the saved progress shape
     // (D-45).
-    switch ((input, saved)) {
-      case (
-        HighScoreResult(:final game, :final score),
+    final updated = switch ((input, saved)) {
+      (
+        HighScoreResult(:final score, :final powersUsed),
         final HighScoreProgress? current,
-      ):
-        final record = HighScoreProgress(score, _clock.now());
-        // Compared by value with the saved one: one that equals it is not
-        // written again, so it is not queued to sync again either.
-        if (current != null &&
-            ProgressConsolidation.bestRecord(current, record) == current) {
-          return current;
-        }
-        await _progress.save(profile, game, record);
-        return record;
-      case (final LevelCompletedResult result, final LevelsProgress? current):
-        final attempt = _attemptOf(result);
-        final existing = current?.levels[result.levelId];
-        if (current != null &&
-            existing != null &&
-            ProgressConsolidation.bestAttempt(
-                  existing,
-                  attempt,
-                  result.model,
-                ) ==
-                existing) {
-          return current;
-        }
-        final updated = LevelsProgress({
-          ...?current?.levels,
-          result.levelId: attempt,
-        });
-        await _progress.save(profile, result.game, updated);
-        return updated;
-      case (HighScoreResult(), LevelsProgress()) ||
-          (LevelCompletedResult(), HighScoreProgress()):
-        throw StateError('Progress shape mismatch for ${input.game}');
-    }
+      ) =>
+        _mergeRecord(score, powersUsed, current),
+      (final LevelCompletedResult result, final LevelsProgress? current) =>
+        _mergeLevel(result, current),
+      _ => throw StateError('Progress shape mismatch for ${input.game}'),
+    };
+    if (updated != saved) await _progress.save(profile, input.game, updated);
+    return updated;
+  }
+
+  HighScoreProgress _mergeRecord(
+    int score,
+    int powersUsed,
+    HighScoreProgress? current,
+  ) {
+    final achievedAt = _clock.now();
+    final result = HighScoreProgress.withRanked(
+      score,
+      achievedAt,
+      ranked: powersUsed == 0 ? (score: score, achievedAt: achievedAt) : null,
+    );
+    return current == null
+        ? result
+        : ProgressConsolidation.bestRecord(current, result);
+  }
+
+  LevelsProgress _mergeLevel(
+    LevelCompletedResult result,
+    LevelsProgress? current,
+  ) {
+    final attempts = {result.levelId: _attemptOf(result)};
+    final progress = LevelsProgress(
+      attempts,
+      ranked: result.powersUsed == 0 ? attempts : {},
+    );
+    return current == null
+        ? progress
+        : ProgressConsolidation.bestLevels(current, progress, result.model);
   }
 
   LevelAttempt _attemptOf(LevelCompletedResult result) => LevelAttempt(

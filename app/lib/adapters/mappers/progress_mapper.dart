@@ -106,35 +106,81 @@ final class ProgressMapper {
 
   /// [json] as a section, a record or levels, or `null`.
   static VariantProgress? _section(Object? json) {
-    if (json is! Map<Object?, Object?> || json.length != 2) return null;
+    if (json is! Map<Object?, Object?>) return null;
+    final ranked = json['ranked'];
+    if (json.containsKey('ranked') && ranked is! Map<Object?, Object?>) {
+      return null;
+    }
     switch (json['kind']) {
       case 'highScore':
-        return _record(json['best']);
-      case 'levels':
-        final levels = json['levels'];
-        if (levels is! Map<Object?, Object?> || levels.length > maxLevels) {
+        if (!json.keys.every(
+          (key) => key == 'kind' || key == 'best' || key == 'ranked',
+        )) {
           return null;
         }
-        final read = <String, LevelAttempt>{};
-        for (final MapEntry(:key, :value) in levels.entries) {
-          final attempt = _attempt(value);
-          if (key is! String || !_levelId.hasMatch(key) || attempt == null) {
-            return null;
-          }
-          read[key] = attempt;
+        final best = _record(json['best']);
+        if (best == null) return null;
+        if (ranked is! Map<Object?, Object?>) {
+          return HighScoreProgress(best.score, best.achievedAt);
         }
-        return LevelsProgress(read);
+        if (ranked.isEmpty) {
+          return HighScoreProgress.withRanked(
+            best.score,
+            best.achievedAt,
+            ranked: null,
+          );
+        }
+        if (ranked.length != 1) return null;
+        final rankedBest = _record(ranked['best']);
+        if (rankedBest == null) return null;
+        return HighScoreProgress.withRanked(
+          best.score,
+          best.achievedAt,
+          ranked: rankedBest,
+        );
+      case 'levels':
+        if (!json.keys.every(
+          (key) => key == 'kind' || key == 'levels' || key == 'ranked',
+        )) {
+          return null;
+        }
+        final levels = _levels(json['levels']);
+        if (levels == null) return null;
+        if (ranked is! Map<Object?, Object?>) return LevelsProgress(levels);
+        if (ranked.length != 1) return null;
+        final rankedLevels = _levels(ranked['levels']);
+        if (rankedLevels == null ||
+            !rankedLevels.entries.every((entry) {
+              final overall = levels[entry.key];
+              return overall != null && _sameFields(entry.value, overall);
+            })) {
+          return null;
+        }
+        return LevelsProgress(levels, ranked: rankedLevels);
       default:
         return null;
     }
   }
 
-  static HighScoreProgress? _record(Object? json) {
+  static ScoreRecord? _record(Object? json) {
     if (json is! Map<Object?, Object?> || json.length != 2) return null;
     final score = _count(json['score']);
     final achievedAt = readContractInstant(json['achievedAt']);
     if (score == null || achievedAt == null) return null;
-    return HighScoreProgress(score, achievedAt);
+    return (score: score, achievedAt: achievedAt);
+  }
+
+  static Map<String, LevelAttempt>? _levels(Object? json) {
+    if (json is! Map<Object?, Object?> || json.length > maxLevels) return null;
+    final read = <String, LevelAttempt>{};
+    for (final MapEntry(:key, :value) in json.entries) {
+      final attempt = _attempt(value);
+      if (key is! String || !_levelId.hasMatch(key) || attempt == null) {
+        return null;
+      }
+      read[key] = attempt;
+    }
+    return read;
   }
 
   /// [json] as an attempt: its moves and date, and the stars, time and
@@ -168,15 +214,21 @@ final class ProgressMapper {
   }
 
   /// Whether [answer] answers [sent]: the same kind and, for levels, the
-  /// same levels, each with the same fields.
+  /// same levels with the same fields. Consolidation keeps a ranked result
+  /// wherever the device sent one.
   static bool _answers(VariantProgress answer, VariantProgress sent) =>
       switch ((answer, sent)) {
-        (HighScoreProgress(), HighScoreProgress()) => true,
         (
-          LevelsProgress(levels: final read),
-          LevelsProgress(levels: final levels),
+          HighScoreProgress(ranked: final readRanked),
+          HighScoreProgress(:final ranked),
+        ) =>
+          ranked == null || readRanked != null,
+        (
+          LevelsProgress(levels: final read, ranked: final readRanked),
+          LevelsProgress(:final levels, :final ranked),
         ) =>
           read.length == levels.length &&
+              ranked.keys.every(readRanked.containsKey) &&
               levels.entries.every(
                 (entry) => switch (read[entry.key]) {
                   final LevelAttempt attempt => _sameFields(
@@ -196,18 +248,28 @@ final class ProgressMapper {
 
   static Map<String, Object?> _sectionOf(VariantProgress progress) =>
       switch (progress) {
-        HighScoreProgress(:final score, :final achievedAt) => {
+        HighScoreProgress(:final best, :final ranked) => {
           'kind': 'highScore',
-          'best': {'score': score, 'achievedAt': contractInstantOf(achievedAt)},
+          'best': _recordOf(best),
+          if (ranked != best)
+            'ranked': {if (ranked != null) 'best': _recordOf(ranked)},
         },
-        LevelsProgress(:final levels) => {
+        LevelsProgress(:final levels, :final ranked) => {
           'kind': 'levels',
-          'levels': {
-            for (final MapEntry(:key, :value) in levels.entries)
-              key: _attemptOf(value),
-          },
+          'levels': _levelsOf(levels),
+          if (!LevelsProgress.sameAttempts(levels, ranked))
+            'ranked': {'levels': _levelsOf(ranked)},
         },
       };
+
+  static Map<String, Object?> _recordOf(ScoreRecord record) => {
+    'score': record.score,
+    'achievedAt': contractInstantOf(record.achievedAt),
+  };
+
+  static Map<String, Object?> _levelsOf(Map<String, LevelAttempt> levels) => {
+    for (final MapEntry(:key, :value) in levels.entries) key: _attemptOf(value),
+  };
 
   static Map<String, Object?> _attemptOf(LevelAttempt attempt) => {
     if (attempt.stars case final stars?) 'stars': stars,

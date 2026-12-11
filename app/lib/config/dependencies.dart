@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -22,6 +21,7 @@ import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
+import '../adapters/presentation/wallet/wallet_cubit.dart';
 import '../frameworks/audio/app_sounds.dart';
 import '../frameworks/audio/audio_device.dart';
 import '../frameworks/audio/audio_facade.dart';
@@ -31,12 +31,17 @@ import '../frameworks/audio/sound_id.dart';
 import '../frameworks/network/dio_api_client.dart';
 import '../frameworks/network/offline_api_client.dart';
 import '../frameworks/persistence/app_database.dart';
+import '../frameworks/persistence/asset_economy_config.dart';
 import '../frameworks/persistence/asset_level_reader.dart';
+import '../frameworks/persistence/asset_shop_catalog.dart';
 import '../frameworks/persistence/drift_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
+import '../frameworks/persistence/drift_spend_ledger_repository.dart';
 import '../frameworks/persistence/drift_sync_outbox.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
+import '../frameworks/persistence/drift_wallet_snapshot_repository.dart';
+import '../frameworks/persistence/json_asset.dart';
 import '../frameworks/persistence/memory_leaderboard_cache.dart';
 import '../frameworks/persistence/saved_game_store.dart';
 import '../frameworks/platform/connectivity_adapter.dart';
@@ -125,9 +130,9 @@ Future<void> registerDependencies(
   AudioDevice? audioDevice,
   IConnectivity? connectivity,
 }) async {
-  final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
-  final sortConfig = await _json(bundle, HexaSortModule.configAsset);
-  final mergeConfig = await _json(bundle, HexaMergeModule.configAsset);
+  final linesConfig = await readJsonAsset(bundle, HexaLinesModule.configAsset);
+  final sortConfig = await readJsonAsset(bundle, HexaSortModule.configAsset);
+  final mergeConfig = await readJsonAsset(bundle, HexaMergeModule.configAsset);
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
@@ -154,6 +159,14 @@ Future<void> registerDependencies(
   final ILevelRepository appLevels =
       levels ??
       DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
+  // The honey of each profile (ECO-01): the economy and the shop are files
+  // of the app, and the spend history and the last wallet of the server
+  // live in the database (D-263).
+  final IEconomyConfig economy = AssetEconomyConfig(bundle);
+  final IShopCatalog shop = AssetShopCatalog(bundle);
+  final ISpendLedgerRepository spends = DriftSpendLedgerRepository(database);
+  final IWalletSnapshotRepository walletSnapshots =
+      DriftWalletSnapshotRepository(database);
   final seeds = newSeed ?? _secureSeed;
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
@@ -340,6 +353,30 @@ Future<void> registerDependencies(
       dispose: (audio) => audio.dispose(),
     )
     ..registerSingleton<ILevelRepository>(appLevels)
+    ..registerSingleton<IEconomyConfig>(economy)
+    ..registerSingleton<IShopCatalog>(shop)
+    ..registerSingleton<ISpendLedgerRepository>(spends)
+    ..registerSingleton<IWalletSnapshotRepository>(walletSnapshots)
+    // One jar counter for the whole app (RN-ECO-40): the home reads it
+    // again when the player comes back, and the shop and the games will
+    // when they spend (TND-01, POD-02).
+    ..registerSingleton(
+      WalletCubit(
+        chain.wrap(
+          GetWalletUseCase(
+            profiles,
+            progress,
+            appLevels,
+            spends,
+            walletSnapshots,
+            economy,
+            shop,
+          ),
+          name: 'GetWallet',
+        ),
+      ),
+      dispose: (cubit) => cubit.close(),
+    )
     ..registerSingleton<ApiClient>(api, dispose: (client) => client.close())
     ..registerSingleton<ICommandService<GameKey, LevelDownload>>(
       chain.wrap(
@@ -403,12 +440,6 @@ Set<SoundId> effectsOf(GetIt getIt) => {
   for (final module in getIt<VariantRegistry>().modules)
     ...module.sounds.sounds,
 };
-
-Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>
-    switch (jsonDecode(await bundle.loadString(asset))) {
-      final Map<String, Object?> json => json,
-      _ => throw FormatException('expected a JSON object', asset),
-    };
 
 /// Reads a cell of a configuration or level file on hexagons: `[q, r]`
 /// only (D-47). The error names no value, since a level may come from

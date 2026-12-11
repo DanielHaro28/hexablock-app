@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
+import '../components/grouped_number.dart';
 import '../components/hexa_abi.dart';
 import '../components/hexa_pill_button.dart';
 import '../components/hexa_sheet_dialog.dart';
@@ -16,8 +17,9 @@ import 'game_page_keys.dart';
 import 'pause_help_button.dart';
 import 'pause_sound_switches.dart';
 
-/// What the confirmation to leave says about the record.
-typedef LeaveScores = ({int score, int record});
+/// What the confirmation to leave says about the record: the [record] is
+/// `null` if it could not be read, and then nothing is compared (D-258).
+typedef LeaveScores = ({int score, int? record});
 
 /// The sheets of a paused game (D-215, D-216): the pause itself, with
 /// continue, restart and back to the menu, and, in a game that keeps a
@@ -48,8 +50,9 @@ final class PauseOverlay extends StatefulWidget {
   /// Goes on with the game.
   final VoidCallback onResume;
 
-  /// Starts the game, or its level, again.
-  final Future<void> Function() onRestart;
+  /// Starts the game, or its level, again; `false` if it could not, and the
+  /// game is still on screen (D-259).
+  final Future<bool> Function() onRestart;
 
   /// Ends the game and goes to the menu; `false` if the game is still on
   /// screen because its record could not be saved.
@@ -65,6 +68,7 @@ final class PauseOverlay extends StatefulWidget {
 class _PauseOverlayState extends State<PauseOverlay> {
   bool _confirming = false;
   bool _notSaved = false;
+  bool _restartFailed = false;
   // Leaving or restarting: the other of the two waits.
   bool _busy = false;
 
@@ -79,8 +83,9 @@ class _PauseOverlayState extends State<PauseOverlay> {
   Future<void> _restart() async {
     if (_busy) return;
     _busy = true;
-    await widget.onRestart();
+    final restarted = await widget.onRestart();
     _busy = false;
+    if (mounted) setState(() => _restartFailed = !restarted);
   }
 
   @override
@@ -92,11 +97,16 @@ class _PauseOverlayState extends State<PauseOverlay> {
         key: GamePageKeys.leaveSheet,
         title: texts.leaveGameTitle,
         sections: [
-          SheetBody(
-            scores.score > scores.record
-                ? texts.leaveGameNewRecord(scores.score)
-                : texts.leaveGameKeepsRecord(scores.score, scores.record),
-          ),
+          SheetBody(switch (scores.record) {
+            null => texts.leaveGameScoreOnly(scoreText(texts, scores.score)),
+            final record when scores.score > record => texts.leaveGameNewRecord(
+              scoreText(texts, scores.score),
+            ),
+            final record => texts.leaveGameKeepsRecord(
+              scoreText(texts, scores.score),
+              scoreText(texts, record),
+            ),
+          }),
         ],
         mascot: AbiPose.cup,
         mascotLabel: texts.pauseAbiLabel,
@@ -123,10 +133,12 @@ class _PauseOverlayState extends State<PauseOverlay> {
     final settings = context.watch<SettingsCubit?>();
     return HexaSheetDialog(
       key: GamePageKeys.pauseSheet,
-      notice: switch (settings?.state.failedChange) {
-        SoundEffectsChange() || MusicChange() => texts.settingsSaveFailed,
-        LanguageChange() || CellShapeChange() || null => null,
-      },
+      notice: _restartFailed
+          ? texts.restartFailed
+          : switch (settings?.state.failedChange) {
+              SoundEffectsChange() || MusicChange() => texts.settingsSaveFailed,
+              LanguageChange() || CellShapeChange() || null => null,
+            },
       title: texts.pausedTitle,
       sections: [
         SheetBody(texts.pausedBody),

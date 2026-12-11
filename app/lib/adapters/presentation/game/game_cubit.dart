@@ -224,6 +224,10 @@ final class GameCubit<
   /// The saved record, as the screen shows it (RN-HL-70).
   int? _record;
 
+  /// Whether [_record] is the saved one: `false` while the record could not
+  /// be read, so the screen promises no new record (D-258).
+  bool _recordKnown = true;
+
   /// Whether the game that just ended beat the record it had (D-239).
   bool _newRecord = false;
 
@@ -313,19 +317,23 @@ final class GameCubit<
 
   /// Restarts from the pause (NAV-04): a new game, or the same level again
   /// in a game played by levels. This game ends as in [newGame].
-  Future<void> restart() async {
+  ///
+  /// Returns `false` if the new game could not start: the player stays in
+  /// this one, and the pause says so (D-259).
+  Future<bool> restart() async {
     final session = _session;
-    if (session == null) return;
+    if (session == null) return true;
     final levelId = switch (session.engine.state) {
       ILevelBased(:final levelId) => levelId,
       _ => null,
     };
-    await _startAnother(() => _restartOptions(levelId));
+    return _startAnother(() => _restartOptions(levelId));
   }
 
   /// Ends this game and starts the one of [options], as [newGame] says.
-  Future<void> _startAnother(StartOptions Function() options) async {
-    if (_startingANewGame || _leaving) return;
+  /// Returns `false` only if the new game could not start.
+  Future<bool> _startAnother(StartOptions Function() options) async {
+    if (_startingANewGame || _leaving) return true;
     _startingANewGame = true;
     _replacing = true;
     try {
@@ -333,7 +341,7 @@ final class GameCubit<
       _replacing = false;
       if (isClosed) {
         if (result case Right(:final value)) await value.engine.close();
-        return;
+        return true;
       }
       switch (result) {
         case Right(value: final session):
@@ -349,9 +357,10 @@ final class GameCubit<
           }
           if (isClosed) {
             await session.engine.close();
-            return;
+            return true;
           }
           await _show(session, failure: failure);
+          return true;
         case Left(value: final error):
           _showFailure(error);
           // The game stays, so a pause asked meanwhile is for it.
@@ -359,6 +368,7 @@ final class GameCubit<
             _pauseAsked = false;
             await pause();
           }
+          return false;
       }
     } finally {
       _replacing = false;
@@ -387,6 +397,7 @@ final class GameCubit<
         engine.state,
         phase,
         record: _record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -396,6 +407,7 @@ final class GameCubit<
         engine.phase,
         failure: error,
         record: _record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -416,7 +428,7 @@ final class GameCubit<
       return;
     }
     final phase = session.engine.phase;
-    if (phase is! PlayingPhase && phase is! PausedPhase) return;
+    if (phase.onPause() is! PausedPhase) return;
     _previewVersion++;
     await _changePhase(session, pauseGame);
   }
@@ -447,7 +459,7 @@ final class GameCubit<
     if (_leaving || _startingANewGame) return false;
     _leaving = true;
     try {
-      if (session.engine.phase is PlayingPhase) await pause();
+      if (session.engine.phase.acceptsMoves) await pause();
       if (!_ended(session.engine.phase)) {
         final failure = await _saveRecord(session.engine.state);
         if (isClosed || !identical(_session, session)) return false;
@@ -499,6 +511,7 @@ final class GameCubit<
       session.engine.phase,
       failure: failure,
       record: _record,
+      recordKnown: _recordKnown,
       canUndo: _canUndo,
       canRedo: _canRedo,
       undoSteps: _undoSteps,
@@ -534,6 +547,7 @@ final class GameCubit<
         session.engine.phase,
         failure: failure ?? readFailure,
         record: _record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -571,6 +585,7 @@ final class GameCubit<
         screen.phase,
         failure: failure,
         record: screen.record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -609,16 +624,17 @@ final class GameCubit<
       Right(
         value: AcceptedMove(
           :final state,
-          outcome: Defeat() || Victory(canContinue: false),
+          outcome: Defeat(canRescue: false) || Victory(canContinue: false),
         ),
       ) =>
         state,
       _ => null,
     };
     // Read before the record is saved, so the end of the game says at once
-    // whether it set a new one (D-239).
+    // whether it set a new one (D-239); never over a record it could not
+    // read (D-258).
     if (ending != null && keepsRecord) {
-      _newRecord = ending.score > (_record ?? 0);
+      _newRecord = _recordKnown && ending.score > (_record ?? 0);
     }
     emit(switch (result) {
       Right(value: AcceptedMove(:final state, :final events)) => GameReady(
@@ -626,6 +642,7 @@ final class GameCubit<
         engine.phase,
         events: events,
         record: _record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -637,6 +654,7 @@ final class GameCubit<
         events: events,
         rejection: reason,
         record: _record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -647,6 +665,7 @@ final class GameCubit<
         engine.phase,
         failure: error,
         record: _record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -696,6 +715,7 @@ final class GameCubit<
         state,
         engine.phase,
         record: _record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -705,6 +725,7 @@ final class GameCubit<
         engine.phase,
         failure: error,
         record: _record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -741,6 +762,7 @@ final class GameCubit<
         screen.phase,
         preview: MovePreview(move, rejection: rejection),
         record: screen.record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -752,6 +774,7 @@ final class GameCubit<
         screen.phase,
         failure: error,
         record: screen.record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -774,6 +797,7 @@ final class GameCubit<
         screen.state,
         screen.phase,
         record: screen.record,
+        recordKnown: _recordKnown,
         canUndo: _canUndo,
         canRedo: _canRedo,
         undoSteps: _undoSteps,
@@ -791,8 +815,11 @@ final class GameCubit<
     switch (await useCases.getProgress.execute(useCases.game)) {
       case Right(value: final progress):
         _record = _scoreOf(progress);
+        _recordKnown = true;
         return null;
       case Left(value: final error):
+        _record = null;
+        _recordKnown = false;
         return error;
     }
   }
@@ -867,6 +894,7 @@ final class GameCubit<
       failure: failure,
       preview: screen.preview,
       record: _record,
+      recordKnown: _recordKnown,
       canUndo: _canUndo,
       canRedo: _canRedo,
       undoSteps: _undoSteps,
@@ -886,7 +914,9 @@ final class GameCubit<
     );
     switch (result) {
       case Right(value: final progress):
+        // The record that is saved now is the one the device keeps.
         _record = _scoreOf(progress);
+        _recordKnown = true;
         return null;
       case Left(value: final error):
         return error;

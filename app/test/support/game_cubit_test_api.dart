@@ -56,6 +56,7 @@ final class GameCubitTestApi {
   // What the `given…` set before the presenter is built.
   int _pointsPerTurn = 0;
   int _cells = 3;
+  FakePowers? _powers;
   bool _everyMoveWins = false;
   bool _canKeepPlaying = false;
   bool _keepsARecord = false;
@@ -80,6 +81,7 @@ final class GameCubitTestApi {
   bool _writingFails = false;
   String? _level;
   bool? _left;
+  bool? _restarted;
   FakeSavedGameRepository<FakeState>? _savedGames;
 
   // What the `given…` do on the presenter once it is built, in order.
@@ -100,6 +102,13 @@ final class GameCubitTestApi {
   GameCubitTestApi givenAGameOf(int cells) {
     _beforeTheWhen('givenAGameOf');
     _cells = cells;
+    return this;
+  }
+
+  /// A full board can still be rescued (RN-POD-20).
+  GameCubitTestApi givenRescuePowers() {
+    _beforeTheWhen('givenRescuePowers');
+    _powers = const FakePowers();
     return this;
   }
 
@@ -452,8 +461,10 @@ final class GameCubitTestApi {
       _when('whenThePlayerResumes', (cubit) => cubit.resume());
 
   /// The player restarts the game from the pause (NAV-04).
-  Future<void> whenThePlayerRestarts() =>
-      _when('whenThePlayerRestarts', (cubit) => cubit.restart());
+  Future<void> whenThePlayerRestarts() => _when(
+    'whenThePlayerRestarts',
+    (cubit) async => _restarted = await cubit.restart(),
+  );
 
   /// The player confirms leaving the game (D-216).
   Future<void> whenThePlayerLeaves() => _when(
@@ -504,6 +515,16 @@ final class GameCubitTestApi {
         _left = await cubit.leave();
         await restarting;
       });
+
+  /// The player can choose a rescue power (RN-POD-20).
+  void thenTheGameOffersRescue() {
+    expect(_ready.phase, const RescuePhase());
+  }
+
+  /// The game paused in rescue, preserving the offer (RN-POD-22).
+  void thenRescueIsPaused() {
+    expect(_ready.phase, const PausedPhase(inRescue: true));
+  }
 
   /// The game is paused (RN-COM-31).
   void thenTheGameIsPaused() {
@@ -729,6 +750,22 @@ final class GameCubitTestApi {
     expect(_ready.record, isNull);
   }
 
+  /// The screen says that the record could not be read, so it shows none
+  /// and promises no new one (D-258).
+  void thenTheRecordIsUnknown() {
+    expect(_ready.recordKnown, isFalse);
+  }
+
+  /// The screen knows the saved record again.
+  void thenTheRecordIsKnown() {
+    expect(_ready.recordKnown, isTrue);
+  }
+
+  /// The restart answered that the new game could not start (D-259).
+  void thenTheRestartFailed() {
+    expect(_restarted, isFalse);
+  }
+
   /// The device keeps a record of [score], achieved now (RN-HL-71).
   void thenTheSavedRecordIs(int score) {
     expect(
@@ -865,6 +902,7 @@ final class GameCubitTestApi {
       undoLimit: _undoLimit,
       allowsRedo: _allowsRedo,
       rules: () => FakeRules(
+        powers: _powers,
         pointsPerTurn: _pointsPerTurn,
         victoryWhen: _everyMoveWins ? (_) => true : null,
         canContinue: _canKeepPlaying,

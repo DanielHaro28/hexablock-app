@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import '../board/coord.dart';
+import '../session/capabilities.dart';
 import '../time/timed_engine.dart';
 import '../undo/move_command.dart';
 import '../undo/restorable.dart';
 import 'game_event.dart';
+import 'game_outcome.dart';
 import 'game_phase.dart';
 import 'game_rules.dart';
 import 'game_state.dart';
@@ -52,20 +54,27 @@ final class GameEngine<
     implements UndoableEngine<TMove, TState>, TimedEngine {
   /// An engine that starts playing [initialState] with [rules]. The variant's
   /// factory builds the state, or the saved-game codec reads it (D-93).
-  GameEngine(this._rules, TState initialState)
+  GameEngine(this._rules, TState initialState, {this.powers})
     : _state = initialState,
       _phase = const PlayingPhase();
 
   /// An engine that continues [savedState] in the paused phase (RN-COM-34,
   /// D-111): a saved game always comes back paused, and only `resume` takes
-  /// it back to playing. Nothing is published, because nothing happened yet;
+  /// it back to playing or rescue (RN-POD-22). Nothing is published, because nothing happened yet;
   /// an `ActiveTimer` built on it stays stopped until `resume`.
   ///
   /// The saved game is always one that was going on (D-110): a finished game
   /// is never saved, so the engine does not evaluate [savedState].
-  GameEngine.paused(this._rules, TState savedState)
-    : _state = savedState,
-      _phase = const PausedPhase();
+  GameEngine.paused(
+    this._rules,
+    TState savedState, {
+    this.powers,
+    bool inRescue = false,
+  }) : _state = savedState,
+       _phase = PausedPhase(inRescue: inRescue);
+
+  /// Optional power rules supplied by the variant factory.
+  final IPowerCapable<TState, TMove>? powers;
 
   final IGameRules<C, TCell, TMove, TState> _rules;
   final _sync = StreamController<GameEvent<C>>.broadcast(sync: true);
@@ -119,36 +128,55 @@ final class GameEngine<
     _checkUsable('submit');
     final before = _phase;
     if (!before.acceptsMoves) return _reject(const NotAcceptingMoves._());
+    final power = powers?.powerOf(move);
+    if (before.acceptsOnlyRescuePowers && power?.isRescue != true) {
+      return _reject(const NotAcceptingMoves._());
+    }
 
     final resolving = before.onTurnStarted();
     _phase = resolving; // a move submitted now is rejected (RN-COM-24)
-    final TurnResult<C, TState> turn;
+    final PlayedTurn<C, TState> turn;
+    final GameOutcome outcome;
     try {
-      turn = _rules.playTurn(_state, move);
+      switch (_rules.playTurn(_state, move)) {
+        case RejectedTurn(:final reason):
+          _phase = before;
+          return _reject(reason);
+        case final PlayedTurn<C, TState> played:
+          turn = played;
+      }
+      outcome = switch (turn.outcome) {
+        Defeat() => Defeat(
+          canRescue: powers?.rescuePowers(turn.state).isNotEmpty ?? false,
+        ),
+        final evaluated => evaluated,
+      };
     } catch (_) {
       _phase = before;
       rethrow;
     }
 
-    switch (turn) {
-      case RejectedTurn(:final reason):
-        _phase = before; // the turn did not happen (RN-COM-21)
-        return _reject(reason);
-      case PlayedTurn(:final state, events: final ruleEvents, :final outcome):
-        final stateBefore = _state;
-        final scoreBefore = stateBefore.score;
-        _state = state;
-        _phase = resolving.onTurnFinished(outcome);
-        final events = List<GameEvent<C>>.unmodifiable([
-          PhaseChanged<C>(before, resolving),
-          ...ruleEvents,
-          if (state.score != scoreBefore)
-            ScoreChanged<C>(scoreBefore, state.score),
-          PhaseChanged<C>(resolving, _phase),
-        ]);
-        _publish(events, committed: MoveCommand(move, stateBefore, state));
-        return AcceptedMove(state, events, outcome);
-    }
+    final state = turn.state;
+    final stateBefore = _state;
+    final scoreBefore = stateBefore.score;
+    _state = state;
+    _phase = resolving.onTurnFinished(outcome);
+    final events = List<GameEvent<C>>.unmodifiable([
+      PhaseChanged<C>(before, resolving),
+      ...turn.events,
+      if (state.score != scoreBefore) ScoreChanged<C>(scoreBefore, state.score),
+      PhaseChanged<C>(resolving, _phase),
+    ]);
+    _publish(
+      events,
+      committed: MoveCommand(
+        move,
+        stateBefore,
+        state,
+        changesBoard: power?.changesBoard ?? true,
+      ),
+    );
+    return AcceptedMove(state, events, outcome);
   }
 
   /// Why [move] would be rejected now, or `null` if it would be played: the
@@ -163,10 +191,20 @@ final class GameEngine<
   RejectionReason? check(TMove move) {
     if (isClosed) throw StateError('check: the engine is closed');
     if (!_phase.acceptsMoves) return const NotAcceptingMoves._();
+    if (_phase.acceptsOnlyRescuePowers &&
+        powers?.powerOf(move)?.isRescue != true) {
+      return const NotAcceptingMoves._();
+    }
     return _rules.rejectionOf(_state, move);
   }
 
-  /// Pauses a game that is being played (RN-COM-31, RN-COM-32). In any other
+  /// Ends a rescue with the current state and score (RN-POD-22).
+  void endRescue() {
+    _checkUsable('endRescue');
+    _moveTo(_phase.onEndRescue());
+  }
+
+  /// Pauses a game in play or in rescue (RN-COM-31, RN-COM-32). In any other
   /// phase it does nothing.
   void pause() {
     _checkUsable('pause');

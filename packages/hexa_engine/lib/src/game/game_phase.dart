@@ -8,13 +8,19 @@ import 'game_outcome.dart';
 /// itself, so invalid transitions simply do not happen (RN-COM-31). The
 /// engine only delegates to the current phase: it has no `if` per phase.
 ///
-/// The hierarchy is sealed, so a screen can `switch` over the five phases
+/// The hierarchy is sealed, so a screen can `switch` over the phases
 /// exhaustively.
 sealed class GamePhase {
   const GamePhase();
 
   /// Whether a move can be submitted now (RN-COM-24).
   bool get acceptsMoves => false;
+
+  /// Whether only a rescue power may start a turn (RN-POD-21).
+  bool get acceptsOnlyRescuePowers => false;
+
+  /// The phase after the player chooses to end rescue with the current score.
+  GamePhase onEndRescue() => this;
 
   /// Whether a turn can be undone or redone now (D-31). Only while playing:
   /// never after a defeat or a victory (RN-COM-63), nor while paused or
@@ -50,7 +56,7 @@ sealed class GamePhase {
   int get hashCode => runtimeType.hashCode;
 }
 
-/// Playing: the only phase that accepts moves.
+/// Playing: ordinary moves and powers are accepted.
 final class PlayingPhase extends GamePhase {
   const PlayingPhase();
 
@@ -86,6 +92,7 @@ final class ResolvingPhase extends GamePhase {
   GamePhase onTurnFinished(GameOutcome outcome) => switch (outcome) {
     Ongoing() => const PlayingPhase(),
     Victory(:final canContinue) => VictoryPhase(canContinue: canContinue),
+    Defeat(canRescue: true) => const RescuePhase(),
     Defeat() => const GameOverPhase(),
   };
 
@@ -93,15 +100,48 @@ final class ResolvingPhase extends GamePhase {
   String toString() => 'ResolvingPhase()';
 }
 
+/// Waiting for a rescue power or the player's decision to end the game.
+final class RescuePhase extends GamePhase {
+  const RescuePhase();
+
+  @override
+  bool get acceptsMoves => true;
+
+  @override
+  bool get acceptsOnlyRescuePowers => true;
+
+  @override
+  GamePhase onTurnStarted() => const ResolvingPhase();
+
+  @override
+  GamePhase onEndRescue() => const GameOverPhase();
+
+  @override
+  GamePhase onPause() => const PausedPhase(inRescue: true);
+
+  @override
+  String toString() => 'RescuePhase()';
+}
+
 /// Paused: no moves until the player resumes (RN-COM-24, RN-COM-31).
 final class PausedPhase extends GamePhase {
-  const PausedPhase();
+  const PausedPhase({this.inRescue = false});
+
+  final bool inRescue;
 
   @override
-  GamePhase onResume() => const PlayingPhase();
+  GamePhase onResume() => inRescue ? const RescuePhase() : const PlayingPhase();
 
   @override
-  String toString() => 'PausedPhase()';
+  bool operator ==(Object other) =>
+      other is PausedPhase && other.inRescue == inRescue;
+
+  @override
+  int get hashCode => Object.hash(PausedPhase, inRescue);
+
+  @override
+  String toString() =>
+      inRescue ? 'PausedPhase(inRescue: true)' : 'PausedPhase()';
 }
 
 /// Victory. From here the player can only retry, go to the next level, start

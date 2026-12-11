@@ -23,6 +23,21 @@ void main() {
     );
   });
 
+  group('RN-POD-22', () {
+    test('should_save_the_rescue_offer_when_the_last_cell_is_filled', () async {
+      // Arrange
+      final game = GameUseCasesTestApi().givenAGameOf(1).givenRescuePowers();
+
+      // Act
+      await game.whenThePlayerPlays(0);
+
+      // Assert
+      game
+        ..thenTheSavedGameIsTheCurrentOne()
+        ..thenTheSavedGameOffersRescue();
+    });
+  });
+
   group('RN-COM-35', () {
     test('should_delete_the_saved_game_when_the_turn_ends_the_game', () async {
       // Arrange: one cell, so the first move fills the board (defeat)

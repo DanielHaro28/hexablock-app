@@ -22,6 +22,7 @@ import '../board/board_view.dart';
 import '../board/cell_painter.dart';
 import '../board/topology_layout.dart';
 import '../components/failure_text.dart';
+import '../components/grouped_number.dart';
 import '../components/hexa_abi.dart';
 import '../components/hexa_icon.dart';
 import '../components/hexa_pill_button.dart';
@@ -278,8 +279,8 @@ final class GamePage<
       _ => null,
     };
     return PopScope(
-      // Back pauses a game in progress, or continues a paused one (D-217).
-      canPop: phase is! PlayingPhase && phase is! PausedPhase,
+      // Back pauses a game in progress or rescue, or continues a paused one (D-217).
+      canPop: phase?.onPause() is! PausedPhase,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (phase is PausedPhase) {
@@ -295,6 +296,7 @@ final class GamePage<
           if (screen case GameReady(
             :final state,
             :final record,
+            :final recordKnown,
             phase: PausedPhase(),
           ))
             PauseOverlay(
@@ -302,7 +304,10 @@ final class GamePage<
                   ? AppLocalizations.of(context).restartLevelAction
                   : AppLocalizations.of(context).newGameAction,
               leaveScores: cubit.keepsRecord
-                  ? (score: state.score, record: record ?? 0)
+                  ? (
+                      score: state.score,
+                      record: recordKnown ? record ?? 0 : null,
+                    )
                   : null,
               onResume: cubit.resume,
               onRestart: cubit.restart,
@@ -375,6 +380,7 @@ final class GamePage<
             :final phase,
             :final preview,
             :final record,
+            :final recordKnown,
             :final canUndo,
             :final events,
             :final failure,
@@ -409,8 +415,7 @@ final class GamePage<
                               accent: accent,
                               // Only a game in progress can be paused; once
                               // paused, the button stays, behind the sheet.
-                              onPause:
-                                  phase is PlayingPhase || phase is PausedPhase
+                              onPause: phase.onPause() is PausedPhase
                                   ? context
                                         .read<
                                           GameCubit<C, TCell, TMove, TState>
@@ -437,7 +442,11 @@ final class GamePage<
                               _Markers(
                                 moves: movesOf?.call(state),
                                 score: showsScore ? state.score : null,
-                                record: showsRecord ? record ?? 0 : null,
+                                // A record that could not be read is
+                                // hidden, not shown as 0 (D-258).
+                                record: showsRecord && recordKnown
+                                    ? record ?? 0
+                                    : null,
                               ),
                             ],
                             SessionExpiredNotice(
@@ -567,7 +576,7 @@ final class GamePage<
                             context,
                             state,
                             phase,
-                            record: record,
+                            record: recordKnown ? record ?? 0 : null,
                             newRecord: newRecord,
                             bestAttempt: bestAttempt,
                             failure: failure,
@@ -609,7 +618,7 @@ final class GamePage<
   }) {
     if (!_ended(phase, playing: playing)) return null;
     final texts = AppLocalizations.of(context);
-    final shownRecord = showsRecord ? record ?? 0 : null;
+    final shownRecord = showsRecord ? record : null;
     SheetData<TState> data({required bool newRecord}) => SheetData(
       context: context,
       texts: texts,
@@ -870,7 +879,7 @@ final class _MarkerState extends State<_Marker>
             scale: _bumpScale,
             alignment: Alignment.centerLeft,
             child: Text(
-              '$_displayedValue',
+              scoreText(AppLocalizations.of(context), _displayedValue),
               key: widget.valueKey,
               style: HexaTypography.title,
             ),

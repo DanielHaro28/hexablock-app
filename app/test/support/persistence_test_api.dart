@@ -177,9 +177,16 @@ final class PersistenceTestApi {
       );
 
   /// The guest saved [state] as the game of [game] (RN-COM-33).
-  PersistenceTestApi givenTheGameWasSaved(GameKey game, String state) => _step(
+  PersistenceTestApi givenTheGameWasSaved(
+    GameKey game,
+    String state, {
+    bool inRescue = false,
+  }) => _step(
     'givenTheGameWasSaved',
-    () async => _savedGames.scheduleSave(_guestGame(game), SavedGame(state)),
+    () async => _savedGames.scheduleSave(
+      _guestGame(game),
+      SavedGame(state, inRescue: inRescue),
+    ),
   );
 
   /// The account [profile] saved [state] as its game of [game].
@@ -561,6 +568,12 @@ final class PersistenceTestApi {
     _expectNoError();
     if (!_gameRead) fail('No when… loaded a saved game');
     expect(_gameLoaded?.state, state);
+  }
+
+  /// Whether continuing the loaded game should offer rescue again.
+  void thenTheLoadedRescueFlagIs(bool expected) {
+    _expectNoError();
+    expect(_gameLoaded?.inRescue, expected);
   }
 
   /// The loaded game keeps the undo history and the active time (D-37).

@@ -1,5 +1,6 @@
 import '../board/coord.dart';
 import '../game/game_engine.dart';
+import '../game/game_phase.dart';
 import '../game/game_state.dart';
 import '../time/active_timer.dart';
 import '../undo/undo_history.dart';
@@ -35,6 +36,9 @@ final class GameSession<
   final UndoHistory<TMove, TState>? _undo;
   final ActiveTimer? _timer;
 
+  /// Powers supported by the rules of this session (D-266).
+  IPowerCapable<TState, TMove>? get powers => engine.powers;
+
   /// Undo and redo, if the game allows it (RN-COM-60).
   IUndoable? get undo => _undo;
 
@@ -50,6 +54,10 @@ final class GameSession<
   /// listener would miss the last turn.
   SavedGame<TState> snapshot() => SavedGame(
     engine.state,
+    inRescue: switch (engine.phase) {
+      RescuePhase() || PausedPhase(inRescue: true) => true,
+      _ => false,
+    },
     undo: _undo?.snapshot(),
     activeTime: _timer?.activeTime,
   );

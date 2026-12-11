@@ -64,6 +64,7 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
 
   /// How many of the first shipped levels the player completed before.
   int _completedBefore = 0;
+  final _bestBefore = <String, LevelAttempt>{};
 
   /// The boards drawn while the player watched (RN-HS-45).
   final List<Board<HexCoord, ColorStack>> _drawn = [];
@@ -105,6 +106,17 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// in order (RN-COM-73).
   HexaSortScreenDriver givenTheFirstLevelsAreCompleted(int count) {
     _completedBefore = count;
+    return this;
+  }
+
+  /// The player already completed the level [levelId] in [moves] moves
+  /// with [score] points: its best attempt (RN-HS-71).
+  HexaSortScreenDriver givenTheLevelWasCompletedIn(
+    String levelId, {
+    required int moves,
+    required int score,
+  }) {
+    _bestBefore[levelId] = ProgressMother.attempt(moves: moves, score: score);
     return this;
   }
 
@@ -558,7 +570,7 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       levels.download([
         for (final json in _downloadedLater) const LevelMapper().fromJson(json),
       ]);
-      if (_completedBefore > 0) {
+      if (_completedBefore > 0 || _bestBefore.isNotEmpty) {
         final inOrder = [...shipped]
           ..sort((a, b) => a.order.compareTo(b.order));
         await getIt<IProgressRepository>().save(
@@ -567,6 +579,7 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
           ProgressMother.levels({
             for (final level in inOrder.take(_completedBefore))
               level.id: ProgressMother.attempt(),
+            ..._bestBefore,
           }),
         );
       }

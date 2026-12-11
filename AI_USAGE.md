@@ -2530,6 +2530,39 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA propuso una hoja inferior (recomendada) o una pantalla completa, y dicpc eligió la pantalla completa. La IA recomendó además no abrirla desde la tarjeta del inicio, que el diseño no incluye; dicpc no lo objetó y quedó fuera (D-257). ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono |
 | Lecciones | El contexto daba por puesto el «?» en la barra, pero las partidas usan su propia barra y no lo tenían: la IA lo comprobó en el código antes de proponer. Una prueba buscaba «star» y también encontraba «Restart»: falló al correrla. El `architecture-reviewer` no encontró bloqueantes; señaló que el «?» de la barra, estando en pausa, habría reanudado la partida al volver, y que las cantidades de las reglas estaban escritas a mano en los textos. Se corrigieron las dos cosas |
 
+### IA-250 · Huecos de la pantalla de juego: reinicio que no empieza, récord ilegible y miles (#263) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Toma los issues sin asignar» (#263 entre ellos), con las dos decisiones elegidas por @DavidCR20: texto propio para el reinicio fallido (D-259) y récord neutro con el marcador oculto (D-258) |
+| Resultado | `GameCubit.restart` responde si la partida nueva empezó y la hoja de pausa muestra «No pudimos empezar de nuevo. Sigues en esta partida.» (D-259). `GameReady.recordKnown`: con el récord ilegible el marcador se oculta, salir dice solo el puntaje, no sale «¡Nuevo récord!» y la derrota de Lines y Merge no nombra el récord (D-258). Puntajes y récords con separador de miles (`scoreText`) en marcadores, hojas y textos. 4 textos nuevos en es y en, `FakeProgressRepository.failLoads()`, 6 pruebas nuevas y 14 actualizadas al formato con miles (1287/1287 pasando). D-259 y D-258 en `DECISIONES.md`, RN-HL-71, RN-HM-70 y la trazabilidad |
+| Modificaciones del equipo | ⚠️ Pendiente: revisión humana de las pruebas (D-59) |
+| Lecciones | Un récord que no se pudo leer no es un récord de 0: tratarlo así hacía prometer récords falsos. Los IDs `IA-*` son comunes a los dos repos: hay que buscar el siguiente libre en los dos `main` y en los PR abiertos |
+
+### IA-251 · El récord del nivel en la victoria de Hexa Sort (#261, DIS-09) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Toma los issues sin asignar» (#261 entre ellos) |
+| Resultado | La hoja de victoria de Hexa Sort agrega la nota «Récord del nivel: N mov. · puntaje» / «Level best: N moves · score» con el `bestAttempt` que `GameCubit` ya lee al guardar el nivel (HF-06), sin tocar el presentador ni `GamePage` (D-227). La primera vez muestra el intento recién guardado; si no se pudo guardar, no hay nota. Texto nuevo en es y en, `SortKeys.victoryBest`, paso `givenTheLevelWasCompletedIn` del driver y 2 pruebas (group RN-HS-71) |
+| Modificaciones del equipo | ⚠️ Pendiente: revisión humana de las pruebas (D-59) |
+| Lecciones | Lo que el Issue esperaba del presentador ya había llegado con HF-06: leer el código antes de planear evitó cambiar `GameCubit` |
+
+### IA-252 · Login, registro y ranking con un token vencido (api #88, H-09) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Toma los issues sin asignar» (api #88 entre ellos) |
+| Resultado | 4 pruebas e2e: con un token vencido o con la firma alterada, `POST /v1/auth/login` responde 200 y `POST /v1/auth/register` 201, como sin cabecera (las versiones de la app anteriores a hexablock-app#287 lo mandan, D-237). `AccountHttpTestApi` manda en sus `POST` la cabecera `Authorization` de la prueba. El contrato dice en `getLeaderboard` que un token inválido o vencido se ignora, sin `me` y sin 401 (SEC-MOB-04), copiado a la app (`/paired-change`). La API no cambia |
+| Modificaciones del equipo | ⚠️ Pendiente: revisión humana de las pruebas (D-59) |
+| Lecciones | Lo que un cliente viejo manda también es parte del contrato: una ruta pública debe ignorar un token que ya no sirve |
+
 ### IA-259 · Módulos de poderes, miel, tienda y modificadores — compartido
 
 | Campo | Contenido |
@@ -2662,7 +2695,29 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) |
 | Lecciones | La app actual rechaza una sección con una clave de más (`ProgressMapper` exige dos claves), así que agregar `ranked` siempre en la respuesta la habría roto: por eso el servidor lo deja fuera cuando es igual a los resultados, y una sección sin `ranked` quiere decir «todo sin poderes», que es justo lo que pasaba antes de los poderes. Con esa misma lectura la migración no necesita tocar el JSON de `progress` |
 
-### IA-273 · HF-08: modificadores de Hexa Fit y niveles 16 a 18 — solo app
+### IA-272 · Contrato de poderes (POD-01, PR 1) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Codex, GPT-6, con revisión de arquitectura por subagente |
+| Prompt | «Hola, /implement-story POD-01». El usuario aprobó dos PR apilados y se reservó las decisiones de diseño. |
+| Resultado | Issue #313. Contrato genérico de poderes y acceso opcional desde el motor y la sesión. |
+| Modificaciones del equipo | El usuario aprobó el plan en dos partes. La revisión humana del contrato está pendiente. |
+| Lecciones | La sesión puede exponer la capacidad del motor directamente, manteniendo una única referencia a las reglas. |
+
+### IA-273 · Rescate, historial y guardado (POD-01, PR 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Codex, GPT-6, con subagentes de pruebas, persistencia y revisión |
+| Prompt | Continuar con la implementación de POD-01 en dos PR. El usuario autorizó subagentes y comunicó 2 h reales para la historia completa. |
+| Resultado | Issue #313. Fase de rescate, clasificación de poderes en el turno, historial, guardado y restauración. Pruebas con reglas falsas, incluidas las del límite de tres usos, y regresiones de persistencia y pausa. |
+| Modificaciones del equipo | El usuario confirmó el alcance. ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | La prueba inicial mostró que la derrota terminaba la partida aun con un rescate disponible. La prueba de segundo plano detectó que el filtro de pausa del cubit impedía guardar el rescate pausado. |
+
+### IA-279 · HF-08: modificadores de Hexa Fit y niveles 16 a 18 — solo app
 
 | Campo | Contenido |
 |---|---|
@@ -2865,8 +2920,9 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La figura activa solo se volvía a leer en Inicio: al iniciar sesión desde una partida, «Siguiente nivel» usaba la figura de la cuenta anterior (IA-261) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Se vuelve a leer cada vez que cambia la cuenta con la sesión iniciada |
 | La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
 | E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
-| Los avisos de los modificadores hablaban de una sola pieza («La pieza con candado no gira»), aunque las reglas permiten varias: un nivel descargado con dos mostraría un texto falso (IA-273) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Textos en plural en es y en, con las pruebas de pantalla actualizadas |
-| Un archivo de apoyo de las pruebas quedó sin formatear después de editarlo con un script, y el CI lo habría rechazado (IA-273) | `dart format --set-exit-if-changed` sobre los archivos cambiados, después de traer `main` | Se formateó en un commit aparte |
+| El filtro de pausa del cubit ignoraba el rescate | Prueba de segundo plano en POD-01 (IA-273) | Se consulta la transición de pausa de la fase y se comprueba la reanudación |
+| Los avisos de los modificadores hablaban de una sola pieza («La pieza con candado no gira»), aunque las reglas permiten varias: un nivel descargado con dos mostraría un texto falso (IA-279) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Textos en plural en es y en, con las pruebas de pantalla actualizadas |
+| Un archivo de apoyo de las pruebas quedó sin formatear después de editarlo con un script, y el CI lo habría rechazado (IA-279) | `dart format --set-exit-if-changed` sobre los archivos cambiados, después de traer `main` | Se formateó en un commit aparte |
 
 ### 4.3 Reflexión del equipo
 

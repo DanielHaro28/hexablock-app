@@ -70,6 +70,43 @@ void main() {
     );
   });
 
+  group('RN-POD-22', () {
+    test('should_pause_rescue_when_the_app_goes_to_the_background', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenEveryTurnScores(1)
+          .givenTheGameKeepsARecord()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerPauses();
+
+      // Assert
+      screen
+        ..thenRescueIsPaused()
+        ..thenNoRecordIsSaved();
+    });
+
+    test('should_offer_rescue_again_when_the_player_resumes', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerResumes();
+
+      // Assert
+      screen.thenTheGameOffersRescue();
+    });
+  });
+
   group('RN-COM-31', () {
     test(
       'should_show_the_game_over_phase_when_the_move_ends_the_game',
@@ -1180,6 +1217,64 @@ void main() {
       // Assert
       screen.thenTheGameIsPaused();
     });
+  });
+
+  group('D-259', () {
+    test(
+      'should_say_it_did_not_restart_when_the_new_game_cannot_start',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenNewGamesCannotStart()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerPaused();
+
+        // Act
+        await screen.whenThePlayerRestarts();
+
+        // Assert: the game it had stays, paused.
+        screen
+          ..thenTheRestartFailed()
+          ..thenTheGameIsPaused()
+          ..thenTheCellIsTaken(0);
+      },
+    );
+  });
+
+  group('D-258', () {
+    test('should_say_the_record_is_unknown_when_it_cannot_be_read', () async {
+      // Arrange
+      final screen = GameCubitTestApi().givenTheRecordCannotBeRead();
+
+      // Act
+      await screen.whenTheGameStarts();
+
+      // Assert
+      screen
+        ..thenTheRecordIsUnknown()
+        ..thenNoRecordIsShown();
+    });
+
+    test(
+      'should_promise_no_new_record_when_the_game_ends_over_an_unread_record',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheRecordCannotBeRead()
+            .givenAGameOf(1)
+            .givenEveryTurnScores(40)
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert: the save tells the record the device keeps.
+        screen
+          ..thenItIsNoNewRecord()
+          ..thenTheRecordIsKnown();
+      },
+    );
   });
 
   group('D-125', () {

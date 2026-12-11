@@ -83,7 +83,7 @@ Partida **sin fin**, estilo 2048. El jugador desliza el tablero en una de las di
 
 | ID | Regla | Fuente | Estado |
 |---|---|---|---|
-| RN-HM-70 | Se muestran el **puntaje actual** y el **récord**. Al terminar la partida (derrota, nueva partida o salir), si el puntaje supera el récord, el récord se actualiza y se guarda | Enunciado §5.1, HU HM-05 | ✅ |
+| RN-HM-70 | Se muestran el **puntaje actual** y el **récord**. Al terminar la partida (derrota, nueva partida o salir), si el puntaje supera el récord, el récord se actualiza y se guarda | Enunciado §5.1, HU HM-05; si el récord no se pudo leer, no se muestra ni se anuncia uno nuevo (D-258) | ✅ |
 
 ## 10. Deshacer
 

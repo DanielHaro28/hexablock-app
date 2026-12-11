@@ -32,9 +32,9 @@ void main() {
         ..thenAbiHoldsACup()
         ..thenTheDefeatSays('Sin movimientos')
         ..thenTheDefeatSays(
-          'Llegaste hasta la ficha 1024. Tu récord sigue en 4096.',
+          'Llegaste hasta la ficha 1024. Tu récord sigue en 4\u00A0096.',
         )
-        ..thenTheDefeatCardsRead(score: '1024', record: '4096')
+        ..thenTheDefeatCardsRead(score: '1\u00A0024', record: '4\u00A0096')
         ..thenTheDefeatHasNoNewRecordChip()
         ..thenThereIsNoUndoButton();
     });
@@ -51,10 +51,30 @@ void main() {
       // Assert
       screen
         ..thenTheDefeatSays('New best!')
-        ..thenTheDefeatSays('You got to the 1024 tile. Your new best is 1024.')
-        ..thenTheDefeatCardsRead(score: '1024', record: '1024')
+        ..thenTheDefeatSays('You got to the 1024 tile. Your new best is 1,024.')
+        ..thenTheDefeatCardsRead(score: '1,024', record: '1,024')
         ..thenTheDefeatHasTheNewRecordChip();
     });
+
+    testWidgets(
+      'should_not_name_the_record_when_it_can_be_neither_read_nor_saved',
+      (tester) async {
+        // Arrange (D-258)
+        final screen = aboutToLose(
+          tester,
+          language: 'es',
+          record: 100,
+        ).givenTheRecordCannotBeRead().givenTheRecordCannotBeSaved();
+
+        // Act
+        await screen.whenThePlayerSwipes(degrees: 0);
+
+        // Assert
+        screen
+          ..thenTheDefeatSays('Llegaste hasta la ficha 1024.')
+          ..thenTheDefeatHasNoNewRecordChip();
+      },
+    );
 
     testWidgets('should_say_so_when_the_new_record_cannot_be_saved', (
       tester,
@@ -75,7 +95,7 @@ void main() {
         ..thenTheDefeatSays(
           'No pudimos guardar en tu dispositivo. Prueba de nuevo.',
         )
-        ..thenTheDefeatCardsRead(score: '1024', record: '100')
+        ..thenTheDefeatCardsRead(score: '1\u00A0024', record: '100')
         ..thenTheDefeatHasNoNewRecordChip();
     });
 

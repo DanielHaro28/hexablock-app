@@ -45,9 +45,9 @@ void main() {
         ..thenTheDefeatSays('Sin movimientos')
         ..thenTheDefeatSays(
           'Ninguna pieza cabe ya. Tómate un respiro y vuelve a intentarlo. '
-          'Tu récord sigue en 99999.',
+          'Tu récord sigue en 99\u00A0999.',
         )
-        ..thenTheDefeatCardsRead(score: '1', record: '99999')
+        ..thenTheDefeatCardsRead(score: '1', record: '99\u00A0999')
         ..thenTheDefeatHasNoNewRecordChip()
         ..thenTheDefeatSays('Nueva partida');
     });
@@ -66,7 +66,7 @@ void main() {
         ..thenTheDefeatSays('No moves left')
         ..thenTheDefeatSays(
           'No piece fits any more. Take a breather and try again. '
-          'Your best is still 99999.',
+          'Your best is still 99,999.',
         )
         ..thenTheDefeatSays('New game');
     });

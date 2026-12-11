@@ -103,43 +103,61 @@
   },
   "linesDefeatBody": "Ninguna pieza cabe ya. Tómate un respiro y vuelve a intentarlo. Tu récord sigue en {record}.",
   "@linesDefeatBody": {
-    "description": "Body of the defeat sheet of Hexa Lines (PRG-02).",
+    "description": "Body of the defeat sheet of Hexa Lines (PRG-02). The record is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "record": {
-        "type": "int"
+        "type": "String",
+        "example": "12 850"
       }
     }
   },
   "linesDefeatNewRecordBody": "Ninguna pieza cabe ya. Tu nuevo récord es {score}.",
   "@linesDefeatNewRecordBody": {
-    "description": "Body of the defeat sheet of Hexa Lines after a new record (PRG-02).",
+    "description": "Body of the defeat sheet of Hexa Lines after a new record (PRG-02). The score is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "score": {
-        "type": "int"
+        "type": "String",
+        "example": "3 420"
       }
     }
   },
+  "linesDefeatUnknownRecordBody": "Ninguna pieza cabe ya. Tómate un respiro y vuelve a intentarlo.",
+  "@linesDefeatUnknownRecordBody": {
+    "description": "Body of the defeat sheet of Hexa Lines when the record could not be read, so it is not named (D-258)."
+  },
   "mergeDefeatBody": "Llegaste hasta la ficha {tile}. Tu récord sigue en {record}.",
   "@mergeDefeatBody": {
-    "description": "Body of the defeat sheet of Hexa Merge, with its highest tile (PRG-02).",
+    "description": "Body of the defeat sheet of Hexa Merge, with its highest tile (PRG-02). The record is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "tile": {
         "type": "int"
       },
       "record": {
-        "type": "int"
+        "type": "String",
+        "example": "12 850"
       }
     }
   },
   "mergeDefeatNewRecordBody": "Llegaste hasta la ficha {tile}. Tu nuevo récord es {score}.",
   "@mergeDefeatNewRecordBody": {
-    "description": "Body of the defeat sheet of Hexa Merge after a new record (PRG-02).",
+    "description": "Body of the defeat sheet of Hexa Merge after a new record (PRG-02). The score is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "tile": {
         "type": "int"
       },
       "score": {
-        "type": "int"
+        "type": "String",
+        "example": "3 420"
+      }
+    }
+  },
+  "mergeDefeatUnknownRecordBody": "Llegaste hasta la ficha {tile}.",
+  "@mergeDefeatUnknownRecordBody": {
+    "description": "Body of the defeat sheet of Hexa Merge when the record could not be read, so it is not named (D-258).",
+    "placeholders": {
+      "tile": {
+        "type": "int",
+        "example": "1024"
       }
     }
   },
@@ -567,28 +585,45 @@
   "@restartLevelAction": {
     "description": "Button of the pause sheet of a game played by levels (D-215)."
   },
+  "restartFailed": "No pudimos empezar de nuevo. Sigues en esta partida.",
+  "@restartFailed": {
+    "description": "Notice of the pause sheet when the new game or the level again could not start: the player is still in this game (D-259)."
+  },
   "leaveGameTitle": "¿Salir de la partida?",
   "@leaveGameTitle": {
     "description": "Title of the confirmation to leave a game that keeps a record."
   },
   "leaveGameKeepsRecord": "La partida termina aquí. Tu puntaje ({score}) no supera tu récord ({record}).",
   "@leaveGameKeepsRecord": {
-    "description": "Confirmation to leave when the score does not beat the record.",
+    "description": "Confirmation to leave when the score does not beat the record. The score and record are already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "score": {
-        "type": "int"
+        "type": "String",
+        "example": "3 420"
       },
       "record": {
-        "type": "int"
+        "type": "String",
+        "example": "12 850"
       }
     }
   },
   "leaveGameNewRecord": "La partida termina aquí. ¡{score} será tu nuevo récord!",
   "@leaveGameNewRecord": {
-    "description": "Confirmation to leave when the score beats the record.",
+    "description": "Confirmation to leave when the score beats the record. The score is already formatted with homeNumberGroupSeparator.",
     "placeholders": {
       "score": {
-        "type": "int"
+        "type": "String",
+        "example": "3 420"
+      }
+    }
+  },
+  "leaveGameScoreOnly": "La partida termina aquí. Tu puntaje: {score}.",
+  "@leaveGameScoreOnly": {
+    "description": "Confirmation to leave when the record could not be read, so nothing is compared (D-258). The score is already formatted with homeNumberGroupSeparator.",
+    "placeholders": {
+      "score": {
+        "type": "String",
+        "example": "3 420"
       }
     }
   },

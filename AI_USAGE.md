@@ -2530,6 +2530,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | La IA propuso una hoja inferior (recomendada) o una pantalla completa, y dicpc eligió la pantalla completa. La IA recomendó además no abrirla desde la tarjeta del inicio, que el diseño no incluye; dicpc no lo objetó y quedó fuera (D-257). ⚠️ completar: revisión de las pruebas por una persona (D-59) y probar la pantalla en un teléfono |
 | Lecciones | El contexto daba por puesto el «?» en la barra, pero las partidas usan su propia barra y no lo tenían: la IA lo comprobó en el código antes de proponer. Una prueba buscaba «star» y también encontraba «Restart»: falló al correrla. El `architecture-reviewer` no encontró bloqueantes; señaló que el «?» de la barra, estando en pausa, habría reanudado la partida al volver, y que las cantidades de las reglas estaban escritas a mano en los textos. Se corrigieron las dos cosas |
 
+### IA-250 · Huecos de la pantalla de juego: reinicio que no empieza, récord ilegible y miles (#263) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Toma los issues sin asignar» (#263 entre ellos), con las dos decisiones elegidas por @DavidCR20: texto propio para el reinicio fallido (D-259) y récord neutro con el marcador oculto (D-258) |
+| Resultado | `GameCubit.restart` responde si la partida nueva empezó y la hoja de pausa muestra «No pudimos empezar de nuevo. Sigues en esta partida.» (D-259). `GameReady.recordKnown`: con el récord ilegible el marcador se oculta, salir dice solo el puntaje, no sale «¡Nuevo récord!» y la derrota de Lines y Merge no nombra el récord (D-258). Puntajes y récords con separador de miles (`scoreText`) en marcadores, hojas y textos. 4 textos nuevos en es y en, `FakeProgressRepository.failLoads()`, 6 pruebas nuevas y 14 actualizadas al formato con miles (1287/1287 pasando). D-259 y D-258 en `DECISIONES.md`, RN-HL-71, RN-HM-70 y la trazabilidad |
+| Modificaciones del equipo | ⚠️ Pendiente: revisión humana de las pruebas (D-59) |
+| Lecciones | Un récord que no se pudo leer no es un récord de 0: tratarlo así hacía prometer récords falsos. Los IDs `IA-*` son comunes a los dos repos: hay que buscar el siguiente libre en los dos `main` y en los PR abiertos |
+
 ### IA-252 · Login, registro y ranking con un token vencido (api #88, H-09) — compartido
 
 | Campo | Contenido |

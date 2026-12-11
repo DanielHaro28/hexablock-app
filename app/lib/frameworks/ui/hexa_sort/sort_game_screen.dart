@@ -12,6 +12,7 @@ import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
 import '../board/topology_layout.dart';
+import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
@@ -129,10 +130,10 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
 SheetStats _movesAndScore<C extends Coord>(SheetData<SortState<C>> data) {
   final SheetData(:texts, :state) = data;
   return SheetStats([
-    SheetStat(label: texts.movesLabel, value: '${state.moves}'),
+    SheetStat(label: texts.movesLabel, value: scoreText(texts, state.moves)),
     SheetStat(
       label: texts.scoreLabel,
-      value: '${state.score}',
+      value: scoreText(texts, state.score),
       valueKey: GamePageKeys.sheetScore,
     ),
   ]);

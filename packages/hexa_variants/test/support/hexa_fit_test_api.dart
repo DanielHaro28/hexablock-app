@@ -55,6 +55,7 @@ final class HexaFitTestApi<C extends Coord> {
   List<C> _figure;
   final List<(String, List<C>)> _pieces;
   final Map<String, List<C>> _solution;
+  final Map<String, Set<FitModifier>> _modifiers = {};
   StarThresholds? _thresholds = FitLevelMother.thresholds;
   final String _id = FitLevelMother.id;
   final int _order = 1;
@@ -175,6 +176,15 @@ final class HexaFitTestApi<C extends Coord> {
     return this;
   }
 
+  /// The piece [name] carries [modifiers] (RN-HF-14).
+  HexaFitTestApi<C> givenTheModifiersOf(
+    String name,
+    Set<FitModifier> modifiers,
+  ) {
+    _modifiers[name] = modifiers;
+    return this;
+  }
+
   /// The reference solution puts [name] on [cells].
   HexaFitTestApi<C> givenTheSolutionOf(String name, List<C> cells) {
     _solution[name] = cells;
@@ -212,7 +222,12 @@ final class HexaFitTestApi<C extends Coord> {
       builder.withStarThresholds(thresholds);
     }
     for (final (name, shape) in _pieces) {
-      builder.withPiece(name, shape, FitLevelMother.teal);
+      builder.withPiece(
+        name,
+        shape,
+        FitLevelMother.teal,
+        modifiers: _modifiers[name] ?? const {},
+      );
     }
     _solution.forEach(builder.withSolution);
     try {

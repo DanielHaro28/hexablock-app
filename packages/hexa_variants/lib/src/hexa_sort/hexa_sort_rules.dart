@@ -54,7 +54,10 @@ final class HexaSortRules<C extends Coord>
 
   @override
   List<PowerSpec> rescuePowers(SortState<C> state) =>
-      state.powersUsed < _maxPowers && state.board.contents.isNotEmpty
+      state.powersUsed < _maxPowers &&
+          state.board.contents.keys.any(
+            (cell) => !state.wasps.containsKey(cell),
+          )
       ? const [SortHammer.spec]
       : const [];
 
@@ -69,8 +72,11 @@ final class HexaSortRules<C extends Coord>
   /// A stack on every empty cell, in reading order (RN-HS-30). Lazy, so
   /// asking whether there is one stops at the first.
   @override
-  Iterable<PlaceStack<C>> validMoves(SortState<C> state) =>
-      state.board.emptyCells.map(PlaceStack.new);
+  Iterable<PlaceStack<C>> validMoves(SortState<C> state) => state
+      .board
+      .emptyCells
+      .where((cell) => !state.covered.containsKey(cell))
+      .map(PlaceStack.new);
 
   /// A placement needs a free cell. A power needs remaining uses and
   /// an applicable target (RN-HS-31, RN-HS-91, RN-HS-92, RN-POD-10).
@@ -82,11 +88,13 @@ final class HexaSortRules<C extends Coord>
     final board = state.board;
     final valid = switch (move) {
       PlaceStack(:final cell) =>
-        board.contains(cell) && board.cell(cell) == null,
-      SortHammer(:final cell) => _stackAt(board, cell) != null,
+        board.contains(cell) &&
+            board.cell(cell) == null &&
+            !state.covered.containsKey(cell),
+      SortHammer(:final cell) => _targetableStackAt(state, cell) != null,
       SortSwap(:final first, :final second) => switch ((
-        _stackAt(board, first),
-        _stackAt(board, second),
+        _targetableStackAt(state, first),
+        _targetableStackAt(state, second),
       )) {
         (final firstStack?, final secondStack?) => firstStack != secondStack,
         _ => false,
@@ -96,8 +104,10 @@ final class HexaSortRules<C extends Coord>
     return valid ? null : const InvalidMove();
   }
 
-  ColorStack? _stackAt(Board<C, ColorStack> board, C cell) =>
-      board.contains(cell) ? board.cell(cell) : null;
+  ColorStack? _targetableStackAt(SortState<C> state, C cell) =>
+      state.board.contains(cell) && !state.wasps.containsKey(cell)
+      ? state.board.cell(cell)
+      : null;
 
   @override
   Step<C, SortState<C>> apply(SortState<C> state, SortMove<C> move) {
@@ -175,18 +185,20 @@ final class HexaSortRules<C extends Coord>
     });
     if (queue.isEmpty) return Step(state);
     var board = state.board;
+    final wasps = Map<C, int>.of(state.wasps);
+    final covered = Map<C, int>.of(state.covered);
     final events = <SortEvent<C>>[];
     var goals = 0;
     while (queue.isNotEmpty) {
       final cell = queue.removeFirst();
       final stack = board.cell(cell);
-      if (stack == null) continue;
+      if (stack == null || wasps.containsKey(cell)) continue;
       final color = stack.topColor;
       final group = [
         (cell, stack),
         for (final neighbor in board.neighbors(cell))
           if (board.cell(neighbor) case final other?
-              when other.topColor == color)
+              when other.topColor == color && !wasps.containsKey(neighbor))
             (neighbor, other),
       ];
       if (group.length == 1) continue;
@@ -209,6 +221,22 @@ final class HexaSortRules<C extends Coord>
           events.add(GoalCompleted(destination, color, block));
           goals++;
           queue.addAll(origins.skip(index + 1).map((member) => member.$1));
+          for (final neighbor in board.neighbors(destination)) {
+            final kind = wasps.containsKey(neighbor)
+                ? SortCountdownKind.wasp
+                : SortCountdownKind.coveredComb;
+            final countdowns = kind == SortCountdownKind.wasp ? wasps : covered;
+            final previous = countdowns[neighbor];
+            if (previous == null) continue;
+            final remaining = previous - 1;
+            if (remaining == 0) {
+              countdowns.remove(neighbor);
+              if (kind == SortCountdownKind.wasp) queue.add(neighbor);
+            } else {
+              countdowns[neighbor] = remaining;
+            }
+            events.add(SortCountdownChanged(neighbor, kind, remaining));
+          }
           break;
         }
       }
@@ -218,6 +246,8 @@ final class HexaSortRules<C extends Coord>
       state.copyWith(
         board: board,
         goalsMet: state.goalsMet + goals,
+        wasps: wasps,
+        covered: covered,
         turnMove: move is PlaceStack<C> ? move : null,
       ),
       events,

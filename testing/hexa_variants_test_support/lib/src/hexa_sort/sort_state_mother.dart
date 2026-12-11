@@ -24,6 +24,8 @@ abstract final class SortStateMother {
     int score = 0,
     int moves = 0,
     int powersUsed = 0,
+    Map<HexCoord, int>? wasps,
+    Map<HexCoord, int>? covered,
     HexCoord? lastPlaced,
   }) {
     final played = level ?? SortLevelMother.level();
@@ -36,6 +38,8 @@ abstract final class SortStateMother {
       score: score,
       moves: moves,
       powersUsed: powersUsed,
+      wasps: wasps,
+      covered: covered,
       lastPlaced: lastPlaced,
     );
   }

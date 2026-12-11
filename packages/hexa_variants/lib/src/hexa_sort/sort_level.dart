@@ -54,7 +54,13 @@ final class SortLevel<C extends Coord> {
     required this.seed,
     required this.generation,
     required this.board,
-  }) : palette = List.unmodifiable(palette);
+    required Map<C, int> wasps,
+    required Set<C> honeyCells,
+    required Map<C, int> covered,
+  }) : palette = List.unmodifiable(palette),
+       wasps = Map.unmodifiable(wasps),
+       honeyCells = Set.unmodifiable(honeyCells),
+       covered = Map.unmodifiable(covered);
 
   /// The `id` of the level contract (D-47), such as `sort-any-001`.
   final String id;
@@ -74,6 +80,15 @@ final class SortLevel<C extends Coord> {
   /// The board of the level with its initial stacks (RN-HS-10, 11).
   final Board<C, ColorStack> board;
 
+  /// Initial goals left for each wasp (RN-HS-102).
+  final Map<C, int> wasps;
+
+  /// Cells where a goal earns the honey-cell bonus (RN-HS-103).
+  final Set<C> honeyCells;
+
+  /// Initial goals left for each covered comb (RN-HS-104).
+  final Map<C, int> covered;
+
   @override
   bool operator ==(Object other) =>
       other is SortLevel<C> &&
@@ -82,7 +97,11 @@ final class SortLevel<C extends Coord> {
       other.seed == seed &&
       other.generation == generation &&
       other.board == board &&
-      _samePalette(other.palette);
+      _samePalette(other.palette) &&
+      sameSortCountdowns(wasps, other.wasps) &&
+      sameSortCountdowns(covered, other.covered) &&
+      honeyCells.length == other.honeyCells.length &&
+      honeyCells.containsAll(other.honeyCells);
 
   bool _samePalette(List<TileColor> others) {
     if (others.length != palette.length) return false;
@@ -93,8 +112,17 @@ final class SortLevel<C extends Coord> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, goals, Object.hashAll(palette), seed, generation, board);
+  int get hashCode => Object.hash(
+    id,
+    goals,
+    Object.hashAll(palette),
+    seed,
+    generation,
+    board,
+    sortCountdownHash(wasps),
+    sortCountdownHash(covered),
+    Object.hashAllUnordered(honeyCells),
+  );
 
   @override
   String toString() => 'SortLevel($id, goals: $goals, palette: $palette)';
@@ -135,7 +163,10 @@ enum SortLevelProblem {
   /// An initial stack has a top block of 10 or more tiles.
   stackTopBlock,
 
-  /// The initial stacks leave no empty cell.
+  /// An RN-HS-13 modifier is repeated, out of bounds or on the wrong cell.
+  modifier,
+
+  /// The initial stacks and covered combs leave no empty cell.
   noEmptyCell,
 }
 
@@ -170,6 +201,9 @@ final class SortLevelBuilder<C extends Coord> {
   /// The fewest and the most colors of a palette (RN-HS-12).
   static const minPalette = 3, maxPalette = 6;
 
+  /// Bounds of the countdown declared by a level (RN-HS-13).
+  static const minModifierGoals = 1, maxModifierGoals = 3;
+
   final GridTopology<C> _topology;
   String? _id;
   int? _goals;
@@ -178,6 +212,9 @@ final class SortLevelBuilder<C extends Coord> {
   SortGeneration? _generation;
   List<C>? _boardCells;
   final List<(C, ColorStack)> _stacks = [];
+  final List<(C, int)> _wasps = [];
+  final List<C> _honeyCells = [];
+  final List<(C, int)> _covered = [];
 
   /// The level is [id].
   SortLevelBuilder<C> withId(String id) {
@@ -232,7 +269,16 @@ final class SortLevelBuilder<C extends Coord> {
     return this;
   }
 
-  /// The level, once every step was given and RN-HS-12 holds.
+  /// A wasp on an initial stack leaves after [goals] neighboring goals.
+  void withWasp(C cell, int goals) => _wasps.add((cell, goals));
+
+  /// A cell where goals earn the honey-cell bonus.
+  void withHoneyCell(C cell) => _honeyCells.add(cell);
+
+  /// A covered comb opens after [goals] neighboring goals.
+  void withCoveredComb(C cell, int goals) => _covered.add((cell, goals));
+
+  /// The level, once every step was given and RN-HS-12 and RN-HS-13 hold.
   ///
   /// Throws an [InvalidSortLevel] with the first problem found.
   SortLevel<C> build() {
@@ -263,14 +309,54 @@ final class SortLevelBuilder<C extends Coord> {
     _check(id, seed >= 0 && seed <= Xorshift32.maxSeed, SortLevelProblem.seed);
     _check(id, _coherent(generation), SortLevelProblem.generation);
     _check(id, cells.isNotEmpty, SortLevelProblem.board);
-    final board = Board<C, ColorStack>(_topology, cells);
+    final empty = Board<C, ColorStack>(_topology, cells);
+    final stacks = _initialStacks(id, empty, palette);
+    final board = empty.withCells(stacks);
+    final modifiedCells = <C>{};
+    void checkCell(C cell, {required bool needsStack}) {
+      _check(
+        id,
+        board.contains(cell) &&
+            stacks.containsKey(cell) == needsStack &&
+            modifiedCells.add(cell),
+        SortLevelProblem.modifier,
+      );
+    }
+
+    Map<C, int> countdowns(List<(C, int)> entries, {required bool needsStack}) {
+      final result = <C, int>{};
+      for (final (cell, goals) in entries) {
+        checkCell(cell, needsStack: needsStack);
+        _check(
+          id,
+          goals >= minModifierGoals && goals <= maxModifierGoals,
+          SortLevelProblem.modifier,
+        );
+        result[cell] = goals;
+      }
+      return result;
+    }
+
+    final wasps = countdowns(_wasps, needsStack: true);
+    final covered = countdowns(_covered, needsStack: false);
+    for (final cell in _honeyCells) {
+      checkCell(cell, needsStack: false);
+    }
+    _check(
+      id,
+      stacks.length + covered.length < board.cells.length,
+      SortLevelProblem.noEmptyCell,
+    );
     return SortLevel._(
       id: id,
       goals: goals,
       palette: palette,
       seed: seed,
       generation: generation,
-      board: board.withCells(_initialStacks(id, board, palette)),
+      board: board,
+      wasps: wasps,
+      covered: covered,
+      honeyCells: _honeyCells.toSet(),
     );
   }
 
@@ -301,11 +387,6 @@ final class SortLevelBuilder<C extends Coord> {
       );
       stacks[cell] = stack;
     }
-    _check(
-      id,
-      stacks.length < board.cells.length,
-      SortLevelProblem.noEmptyCell,
-    );
     return stacks;
   }
 
@@ -313,3 +394,13 @@ final class SortLevelBuilder<C extends Coord> {
     if (!holds) throw InvalidSortLevel(id, problem);
   }
 }
+
+// Countdown maps are compared by value, independently of insertion order.
+bool sameSortCountdowns<C extends Coord>(Map<C, int> a, Map<C, int> b) =>
+    a.length == b.length &&
+    a.entries.every((entry) => b[entry.key] == entry.value);
+
+int sortCountdownHash<C extends Coord>(Map<C, int> map) =>
+    Object.hashAllUnordered(
+      map.entries.map((entry) => Object.hash(entry.key, entry.value)),
+    );

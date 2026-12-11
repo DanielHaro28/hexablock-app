@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../adapters/presentation/home/home_cubit.dart';
 import '../../../../adapters/presentation/home/home_state.dart';
+import '../../../../adapters/presentation/wallet/wallet_cubit.dart';
+import '../../../../adapters/presentation/wallet/wallet_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
@@ -10,6 +12,7 @@ import '../../../theme/hexa_typography.dart';
 import '../../components/grouped_number.dart';
 import '../../components/hexa_abi.dart';
 import '../../components/hexa_icon.dart';
+import '../../components/hexa_jar_counter.dart';
 import '../../components/hexa_menu.dart';
 import '../../components/hexa_pill_button.dart';
 import '../../components/hexa_stat_chip.dart';
@@ -26,10 +29,12 @@ import 'home_keys.dart';
 /// new one in its menu (DIS-11). Otherwise a game without levels opens a
 /// new game and one with levels opens its level selection (RN-COM-02). Under
 /// the cards, a button opens the leaderboard (NAV-07); the account is reached
-/// from the settings (D-154).
+/// from the settings (D-154). Under the top bar, the jar counter shows the
+/// honey of the active profile (RN-ECO-40).
 ///
-/// It reads the footers from the [HomeCubit] in its context and reads them
-/// again when the player comes back, since a game may leave a new record or
+/// It reads the footers from the [HomeCubit] and the counter from the
+/// [WalletCubit] in its context, and reads both again when the player comes
+/// back, since a game may leave a new record or
 /// be left unfinished. If the saved game it offered could not be opened, it
 /// says so until the player opens another screen (D-222).
 class HomeScreen extends StatefulWidget {
@@ -49,14 +54,24 @@ class HomeScreen extends StatefulWidget {
 final class _HomeScreenState extends State<HomeScreen> {
   bool _unreadableSave = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // The counter is one for the whole app: this home reads it again.
+    context.read<WalletCubit>().load();
+  }
+
   Future<void> _open(BuildContext context, AppRoute route) async {
     // A second tap before the transition ends would open a second screen,
     // and Back would return to the first one instead of the home.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     final cubit = context.read<HomeCubit>();
+    final wallet = context.read<WalletCubit>();
     setState(() => _unreadableSave = false);
     final result = await widget.navigator.push(context, route);
     if (!cubit.isClosed) await cubit.load();
+    // A game, the shop or a sign-in may have changed the honey.
+    if (!wallet.isClosed) await wallet.load();
     // The notice comes with the cards read again, so it never shows beside a
     // card that still offers to continue that game (D-222).
     if (result == RouteResult.savedGameUnreadable &&
@@ -68,22 +83,30 @@ final class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) => BlocBuilder<HomeCubit, HomeState>(
-    builder: (context, state) => HomeView(
-      games: widget.games,
-      state: state,
-      showsUnreadableSave: _unreadableSave,
-      onSettings: () => _open(context, const SettingsRoute()),
-      onLeaderboard: () => _open(context, const LeaderboardRoute()),
-      onSignIn: () => _open(context, const AccountRoute()),
-      onPlay: (game) => _open(
-        context,
-        game.byLevels ? LevelSelectRoute(game.gameId) : GameRoute(game.gameId),
-      ),
-      // The saved game comes back paused (RN-COM-34).
-      onContinue: (game) =>
-          _open(context, GameRoute(game.gameId, resume: true)),
+    builder: (context, state) => BlocBuilder<WalletCubit, WalletState>(
+      builder: (context, wallet) => _view(context, state, wallet),
     ),
   );
+
+  Widget _view(BuildContext context, HomeState state, WalletState wallet) =>
+      HomeView(
+        games: widget.games,
+        state: state,
+        wallet: wallet,
+        showsUnreadableSave: _unreadableSave,
+        onSettings: () => _open(context, const SettingsRoute()),
+        onLeaderboard: () => _open(context, const LeaderboardRoute()),
+        onSignIn: () => _open(context, const AccountRoute()),
+        onPlay: (game) => _open(
+          context,
+          game.byLevels
+              ? LevelSelectRoute(game.gameId)
+              : GameRoute(game.gameId),
+        ),
+        // The saved game comes back paused (RN-COM-34).
+        onContinue: (game) =>
+            _open(context, GameRoute(game.gameId, resume: true)),
+      );
 }
 
 /// What the home screen draws for a [state]: separate from [HomeScreen] so
@@ -97,6 +120,7 @@ class HomeView extends StatelessWidget {
     required this.onLeaderboard,
     required this.onPlay,
     required this.onContinue,
+    this.wallet = const WalletLoading(),
     this.onSignIn,
     this.showsUnreadableSave = false,
     super.key,
@@ -107,6 +131,9 @@ class HomeView extends StatelessWidget {
 
   /// What the footers say.
   final HomeState state;
+
+  /// What the jar counter shows: nothing until the wallet is read.
+  final WalletState wallet;
 
   /// Opens the settings.
   final VoidCallback onSettings;
@@ -143,6 +170,39 @@ class HomeView extends StatelessWidget {
                 onPressed: onSettings,
               ),
             ),
+            if (wallet case WalletReady(:final balance, :final isNegative)) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: HexaSpacing.s16,
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: HexaJarCounter(
+                    key: HomeKeys.jarCounter,
+                    balance: balance,
+                    negative: isNegative,
+                  ),
+                ),
+              ),
+              if (isNegative)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: HexaSpacing.s16,
+                    vertical: HexaSpacing.s8,
+                  ),
+                  child: Center(
+                    // The counter already says it to a screen reader
+                    // (RN-ECO-41): it is not heard twice.
+                    child: ExcludeSemantics(
+                      child: HexaStatChip(
+                        key: HomeKeys.negativeBalance,
+                        text: texts.walletNegative,
+                        color: colors.coral,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
             SessionExpiredNotice(
               onSignIn: onSignIn,
               padding: const EdgeInsets.symmetric(

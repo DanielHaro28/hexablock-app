@@ -4,12 +4,16 @@ import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
 import '../game_keys.dart';
+import '../ports/clock.dart';
 import '../ports/profile_repository.dart';
 import '../ports/progress_gateway.dart';
 import '../ports/progress_models.dart';
 import '../ports/progress_repository.dart';
+import '../ports/spend_ledger_repository.dart';
 import '../ports/sync_outbox.dart';
 import '../ports/unit_of_work.dart';
+import '../ports/wallet_gateway.dart';
+import '../ports/wallet_snapshot_repository.dart';
 import '../progress.dart';
 import '../progress_consolidation.dart';
 
@@ -32,10 +36,20 @@ import '../progress_consolidation.dart';
 /// session (`SessionAspect`, D-174), and a guest downloads nothing
 /// (RN-COM-81). If the active profile changed while the download
 /// travelled, it keeps nothing.
+///
+/// After the progress it downloads the wallet of the account (RN-ECO-34):
+/// in the same unit of work, the history the server keeps is joined by id
+/// with the device's, without marking it pending (RN-ECO-32), and the
+/// server's wallet is kept as the account's (RN-ECO-31). The entries the
+/// device has and the server lacks stay pending for the next sync. The
+/// balance may then be negative: `Wallet` pays nothing until it is ≥ 0
+/// again (RN-ECO-22, 32).
 final class PullProgressUseCase implements ICommandService<(), int> {
   /// Downloads through [_gateway] the progress of the active profile of
   /// [_profiles], compares it with [_progress] by the rules of [_models]
-  /// and keeps it through [_outbox], inside a unit of [_unitOfWork].
+  /// and keeps it through [_outbox]; then downloads its wallet through
+  /// [_wallets] and keeps it in [_spends] and [_snapshots], received at
+  /// [_clock]'s time; all inside a unit of [_unitOfWork].
   PullProgressUseCase(
     this._gateway,
     this._progress,
@@ -43,6 +57,10 @@ final class PullProgressUseCase implements ICommandService<(), int> {
     this._models,
     this._profiles,
     this._unitOfWork,
+    this._wallets,
+    this._spends,
+    this._snapshots,
+    this._clock,
   );
 
   final IProgressGateway _gateway;
@@ -51,12 +69,17 @@ final class PullProgressUseCase implements ICommandService<(), int> {
   final IProgressModels _models;
   final IProfileRepository _profiles;
   final IUnitOfWork _unitOfWork;
+  final IWalletGateway _wallets;
+  final ISpendLedgerRepository _spends;
+  final IWalletSnapshotRepository _snapshots;
+  final IClock _clock;
 
   @override
   Future<Either<AppFailure, int>> execute(() command) async {
     final profile = (await _profiles.active()).id;
     if (profile == ProfileId.guest) return const Right(0);
     final all = await _gateway.pullAll();
+    final wallet = await _wallets.fetch();
     return Right(
       await _unitOfWork.run(() async {
         // Another account may have signed in while the download travelled:
@@ -74,6 +97,8 @@ final class PullProgressUseCase implements ICommandService<(), int> {
             }
           }
         }
+        await _spends.merge(profile, wallet.history);
+        await _snapshots.write(profile, wallet.snapshotAt(_clock.now()));
         return taken;
       }),
     );

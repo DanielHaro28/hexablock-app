@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexablock_app/adapters/presentation/home/home_state.dart';
+import 'package:hexablock_app/adapters/presentation/wallet/wallet_state.dart';
 import 'package:hexablock_app/config/game_catalog.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
@@ -28,6 +29,7 @@ final class HomeViewDriver {
 
   Locale _locale = const Locale('es');
   HomeState _state = const HomeLoading();
+  WalletState _wallet = const WalletLoading();
   final _actions = <String>[];
   bool _shown = false;
 
@@ -46,6 +48,18 @@ final class HomeViewDriver {
   /// Hexa Lines has a saved game.
   HomeViewDriver givenASavedGame() {
     _state = const HomeReady({_lines: HomeSavedGame()});
+    return this;
+  }
+
+  /// The active profile has [balance] jars (RN-ECO-40).
+  HomeViewDriver givenTheBalanceIs(int balance) {
+    _wallet = WalletReady(balance);
+    return this;
+  }
+
+  /// The wallet could not be read (RNF-35).
+  HomeViewDriver givenTheWalletCannotBeRead() {
+    _wallet = const WalletUnknown();
     return this;
   }
 
@@ -102,6 +116,58 @@ final class HomeViewDriver {
     );
   }
 
+  /// The jar counter shows [number] and a screen reader says [spoken].
+  void thenTheJarCounterShows(String number, {required String spoken}) {
+    final counter = find.byKey(HomeKeys.jarCounter);
+    expect(
+      find.descendant(of: counter, matching: find.text(number)),
+      findsOneWidget,
+    );
+    expect(_tester.getSemantics(counter), matchesSemantics(label: spoken));
+  }
+
+  /// The jar counter shows [number] and a screen reader says [spoken] as
+  /// soon as it changes, since it explains why honey cannot be spent
+  /// (RN-ECO-41).
+  void thenTheJarCounterExplains(String number, {required String spoken}) {
+    final counter = find.byKey(HomeKeys.jarCounter);
+    expect(
+      find.descendant(of: counter, matching: find.text(number)),
+      findsOneWidget,
+    );
+    expect(
+      _tester.getSemantics(counter),
+      matchesSemantics(label: spoken, isLiveRegion: true),
+    );
+  }
+
+  /// A screen reader does not hear the notice of the negative balance on
+  /// its own: the counter already says it (RN-ECO-41).
+  void thenTheNegativeBalanceNoticeIsNotHeardTwice() {
+    final notice = find.byKey(HomeKeys.negativeBalance);
+    expect(notice, findsOneWidget);
+    final text = find.descendant(of: notice, matching: find.byType(Text));
+    final written = _tester.widget<Text>(text.first).data!;
+    expect(find.bySemanticsLabel(written), findsNothing);
+  }
+
+  /// There is no jar counter.
+  void thenThereIsNoJarCounter() {
+    expect(find.byKey(HomeKeys.jarCounter), findsNothing);
+  }
+
+  /// The screen says [text] about the negative balance (RN-ECO-41), or
+  /// says nothing about it if [text] is `null`.
+  void thenTheNegativeBalanceNoticeSays(String? text) {
+    final notice = find.byKey(HomeKeys.negativeBalance);
+    expect(
+      text == null
+          ? notice
+          : find.descendant(of: notice, matching: find.text(text)),
+      text == null ? findsNothing : findsOneWidget,
+    );
+  }
+
   /// The view asked to do exactly [actions], in order.
   void thenItAsked(List<String> actions) {
     expect(_actions, actions);
@@ -123,6 +189,7 @@ final class HomeViewDriver {
         home: HomeView(
           games: gameCatalog,
           state: _state,
+          wallet: _wallet,
           onSettings: () {},
           onLeaderboard: () {},
           onPlay: (HomeGame game) => _actions.add('new ${game.gameId}'),

@@ -71,6 +71,7 @@ final class HexaMergeModule implements VariantModule {
         layout: entry.layout,
         sounds: sounds,
         howToPlay: howToPlay,
+        modifiers: config.modifiers,
       ),
     );
   }

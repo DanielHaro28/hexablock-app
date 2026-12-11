@@ -11,6 +11,8 @@ import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_level_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_progress_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_wallet_snapshot_repository.dart';
 
 import '../generated_migrations/schema.dart';
 import '../generated_migrations/schema_v1.dart' as v1;
@@ -30,6 +32,9 @@ final class DatabaseMigrationTestApi {
 
   // What the `given…` write in the version 1 database, in order.
   final _steps = <Future<void> Function(v1.DatabaseAtV1)>[];
+
+  // The schema version of the old database: 1 unless a `given…` says.
+  int _from = 1;
 
   bool _acted = false;
   AppDatabase? _db;
@@ -96,17 +101,27 @@ final class DatabaseMigrationTestApi {
         );
   });
 
+  /// The old database is of schema version 2, empty, as the app left it
+  /// before the honey (D-263).
+  DatabaseMigrationTestApi givenADatabaseOfVersion2() {
+    if (_steps.isNotEmpty) throw StateError('the given… write version 1');
+    _from = 2;
+    return this;
+  }
+
   /// The app, updated, opens the database and migrates it to the current
   /// version.
   Future<void> whenTheAppIsUpdated() async {
     if (_acted) throw StateError('a test has a single when…');
     _acted = true;
-    final schema = await _verifier.schemaAt(1);
-    final old = v1.DatabaseAtV1(schema.newConnection());
-    for (final step in _steps) {
-      await step(old);
+    final schema = await _verifier.schemaAt(_from);
+    if (_from == 1) {
+      final old = v1.DatabaseAtV1(schema.newConnection());
+      for (final step in _steps) {
+        await step(old);
+      }
+      await old.close();
     }
-    await old.close();
     final db = _db = AppDatabase(schema.newConnection(), clock: _clock);
     addTearDown(db.close);
     try {
@@ -153,6 +168,19 @@ final class DatabaseMigrationTestApi {
     final game = GameKey(gameId, topologyId);
     expect([for (final level in await levels.downloaded(game)) level.id], ids);
     expect(await levels.cursor(game), cursor);
+  }
+
+  /// The guest has no spend history and no wallet of the server: the
+  /// honey starts from its progress (D-263, RN-ECO-35).
+  Future<void> thenTheGuestHasNoSpendsYet() async {
+    expect(
+      await DriftSpendLedgerRepository(_theDb).all(ProfileId.guest),
+      isEmpty,
+    );
+    expect(
+      await DriftWalletSnapshotRepository(_theDb).read(ProfileId.guest),
+      isNull,
+    );
   }
 
   DatabaseMigrationTestApi _step(Future<void> Function(v1.DatabaseAtV1) step) {

@@ -30,6 +30,25 @@ abstract final class MergeConfigJsonMother {
   };
 
   /// The shipped configuration without any topology.
+  /// The shipped file with the modifiers of RN-HM-100 to 103.
+  static Map<String, Object?> withModifiers() => {
+    ...shipped(),
+    'modifiers': modifiers(),
+  };
+
+  /// The modifiers of RN-HM-100 to 103, with [stoneChance].
+  static Map<String, Object?> modifiers({Object? stoneChance = 10}) => {
+    'stone': {'fromTile': 256, 'max': 2, 'chance': stoneChance},
+    'asleep': {'fromTile': 128, 'chance': 10, 'slides': 3},
+    'flower': {'fromScore': 2000, 'multiplier': 2},
+  };
+
+  /// The shipped file with the [modifiers] given.
+  static Map<String, Object?> withTheModifiers(Object? modifiers) => {
+    ...shipped(),
+    'modifiers': modifiers,
+  };
+
   static Map<String, Object?> withoutTopologies() =>
       shipped()..remove('topologies');
 

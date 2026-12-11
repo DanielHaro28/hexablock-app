@@ -1,9 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter/services.dart';
 import 'package:hexa_application/hexa_application.dart';
 
 import '../../adapters/mappers/level_mapper.dart';
+import 'json_asset.dart';
 
 /// Reads the levels bundled in the app from `assets/levels/<gameId>/`
 /// (ARQ-03 §4, D-53, D-156), for `DriftLevelRepository` (D-202).
@@ -31,7 +30,7 @@ final class AssetLevelReader {
     final levels = <LevelDefinition>[];
     for (final path in manifest.listAssets()) {
       if (!path.startsWith(prefix) || !path.endsWith('.json')) continue;
-      final level = _mapper.fromJson(await _json(path));
+      final level = _mapper.fromJson(await readJsonAsset(_bundle, path));
       if (level.gameId != game.gameId) {
         throw const FormatException('a level in the folder of another game');
       }
@@ -39,10 +38,4 @@ final class AssetLevelReader {
     }
     return List.unmodifiable(levels);
   }
-
-  Future<Map<String, Object?>> _json(String path) async =>
-      switch (jsonDecode(await _bundle.loadString(path))) {
-        final Map<String, Object?> json => json,
-        _ => throw FormatException('expected a JSON object', path),
-      };
 }

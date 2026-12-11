@@ -1,5 +1,6 @@
-"""The shared documents and the contract must be identical in both repos (D-23, D-72), and the API's copy of
-the levels bundled in the app must be identical to the app's (D-61).
+"""The shared documents and the contract must be identical in both repos (D-23, D-72), and the API's copies of
+the levels (D-61), the economy configuration and the shop catalog (RN-TND-02) bundled in the app must be identical
+to the app's.
 
 Usage: python3 -I check_shared.py <hexablock-app root> <hexablock-api root>
 
@@ -21,7 +22,11 @@ SHARED = [
 ]
 CONTRACT_DIR = "docs/contracts"
 # (folder in hexablock-app, folder in hexablock-api): the API publishes this copy when it is deployed (D-61).
-COPIED_DIRS = [("app/assets/levels", "prisma/seed/levels")]
+COPIED_DIRS = [
+    ("app/assets/levels", "prisma/seed/levels"),
+    ("app/assets/economy", "prisma/seed/economy"),
+    ("app/assets/shop", "prisma/seed/shop"),
+]
 
 
 def main(app, api):

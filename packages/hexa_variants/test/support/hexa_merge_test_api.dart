@@ -36,6 +36,7 @@ final class HexaMergeTestApi<C extends Coord> {
   ShapeSpec _board;
   int _percentOfFours = 10;
   int _target = 2048;
+  MergeModifiers? _modifiers;
 
   MergeState<C>? _given;
   GameSession<C, Tile, Slide, MergeState<C>>? _session;
@@ -57,6 +58,7 @@ final class HexaMergeTestApi<C extends Coord> {
       board: _board,
       percentOfFours: _percentOfFours,
       target: _target,
+      modifiers: _modifiers,
     ),
   );
 
@@ -76,6 +78,13 @@ final class HexaMergeTestApi<C extends Coord> {
 
   /// The configuration gives the target tile [value] instead of 2048
   /// (RN-HM-50, RNF-11).
+  /// The game plays with [modifiers] (RN-HM-100), those of
+  /// [MergeStateMother.modifiers] by default.
+  HexaMergeTestApi<C> givenTheModifiers([MergeModifiers? modifiers]) {
+    _modifiers = modifiers ?? MergeStateMother.modifiers();
+    return this;
+  }
+
   HexaMergeTestApi<C> givenTheTarget(int value) {
     _target = value;
     return this;
@@ -194,6 +203,29 @@ final class HexaMergeTestApi<C extends Coord> {
 
   /// The screen asks whether sliding towards [direction] is a move, without
   /// playing it.
+  /// The player slides towards [directions] in a game with the modifiers
+  /// and in the same game without them (RN-MOD-03).
+  void whenTheSlidesArePlayedWithAndWithoutModifiers(
+    List<Direction> directions,
+  ) {
+    MergeState<C> playOut(HexaMergeRules<C> rules) {
+      var state = _game;
+      for (final direction in directions) {
+        state = switch (rules.playTurn(state, Slide(direction))) {
+          PlayedTurn(:final state) => state,
+          RejectedTurn(:final reason) => fail('$direction: $reason'),
+        };
+      }
+      return state;
+    }
+
+    final modifiers = _modifiers;
+    _started = playOut(_rules);
+    _modifiers = null;
+    _other = playOut(_rules);
+    _modifiers = modifiers;
+  }
+
   void whenThePlayerChecks(Direction direction) {
     _reason = _rules.rejectionOf(_game, Slide(direction));
   }
@@ -244,6 +276,60 @@ final class HexaMergeTestApi<C extends Coord> {
   }
 
   /// The slide is a move (RN-HM-31).
+  /// The stones on the board are exactly [cells] (RN-HM-101).
+  void thenTheStonesAre(Set<C> cells) {
+    expect(_after.stones, cells);
+  }
+
+  /// The tiles asleep are exactly [slides], with the slides each still
+  /// sleeps (RN-HM-102).
+  void thenTheTilesAsleepAre(Map<C, int> slides) {
+    expect(_after.asleep, slides);
+  }
+
+  /// The flower is on [cell], or there is none if [cell] is `null`
+  /// (RN-HM-103).
+  void thenTheFlowerIs(C? cell) {
+    expect(_after.flower, cell);
+  }
+
+  /// The turn announced exactly [events] about the modifiers, in order
+  /// (RN-MOD-04).
+  void thenTheModifierEventsAre(List<MergeEvent<C>> events) {
+    expect(
+      _events.where(
+        (event) =>
+            event is! TilesSlid<C> &&
+            event is! TilesMerged<C> &&
+            event is! TileSpawned<C>,
+      ),
+      events,
+    );
+  }
+
+  /// One stone appeared, on a cell with no tile, and the state has it
+  /// (RN-HM-101).
+  void thenAStoneAppearedOnAFreeCell() {
+    final placed = _events.whereType<StonePlaced<C>>().single;
+    expect(_after.board.cell(placed.cell), isNull);
+    expect(_after.stones, contains(placed.cell));
+  }
+
+  /// The flower appeared, on a cell with no tile, and the state has it
+  /// (RN-HM-103).
+  void thenTheFlowerAppearedOnAFreeCell() {
+    final placed = _events.whereType<FlowerPlaced<C>>().single;
+    expect(_after.board.cell(placed.cell), isNull);
+    expect(_after.flower, placed.cell);
+  }
+
+  /// The new tile of the turn was born asleep for [slides] slides
+  /// (RN-HM-102).
+  void thenTheNewTileSleeps(int slides) {
+    final spawned = _events.whereType<TileSpawned<C>>().single;
+    expect(_after.asleep[spawned.cell], slides);
+  }
+
   void thenTheSlideIsAMove() {
     expect(_reason, isNull);
   }

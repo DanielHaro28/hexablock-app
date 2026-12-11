@@ -38,13 +38,17 @@ final class RandomTileSource implements IPieceSource<Tile> {
 ///
 /// One sequence of the game's generator (RN-COM-42): first the cell,
 /// `next() mod (empty cells)` counting them in reading order, then the
-/// value from [source]. The state keeps the generator after both draws, so
+/// value from [source]. A stone is not an empty cell; the flower is, and
+/// the new tile sits on it without using it (RN-HM-101, 103). The state keeps the generator after both draws, so
 /// undoing the turn brings it back (RN-HM-80, 82).
 (MergeState<C>, TileSpawned<C>)? spawnTile<C extends Coord>(
   IPieceSource<Tile> source,
   MergeState<C> state,
 ) {
-  final empty = state.board.emptyCells.toList();
+  final empty = [
+    for (final cell in state.board.emptyCells)
+      if (!state.stones.contains(cell)) cell,
+  ];
   if (empty.isEmpty) return null;
   final (index, afterCell) = state.random.nextInt(empty.length);
   final (tile, after) = source.next(afterCell);

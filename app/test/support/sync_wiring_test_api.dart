@@ -111,14 +111,30 @@ final class SyncWiringTestApi {
     return this;
   }
 
-  /// The server keeps [json], a `gameProgress` of the contract: it answers
-  /// the sign-in and then the download with it.
-  SyncWiringTestApi givenTheServerKeepsAtSignIn(Map<String, Object?> json) {
+  /// The server keeps [json], a `gameProgress` of the contract, and
+  /// [wallet], a `wallet` of the contract (by default one where the
+  /// account never spent): it answers the sign-in, then the download of
+  /// the progress and the download of the wallet (RN-ECO-34).
+  SyncWiringTestApi givenTheServerKeepsAtSignIn(
+    Map<String, Object?> json, {
+    Map<String, Object?>? wallet,
+  }) {
     _server
       ..firstAnswersJson(200, AuthResponseMother.of())
       ..firstAnswersJson(200, {
         'games': [json],
-      });
+      })
+      ..firstAnswersJson(
+        200,
+        wallet ??
+            {
+              'earned': 0,
+              'spent': 0,
+              'balance': 0,
+              'inventory': <String, Object?>{},
+              'history': <Object?>[],
+            },
+      );
     return this;
   }
 
@@ -353,6 +369,15 @@ final class SyncWiringTestApi {
     expect(
       await _theGetIt<IProgressRepository>().all(ProfileId.guest),
       isEmpty,
+    );
+  }
+
+  /// The spend history of the account on the device is [entries], in any
+  /// order (RN-ECO-34).
+  Future<void> thenTheAccountSpendHistoryIs(List<SpendEntry> entries) async {
+    expect(
+      await _theGetIt<ISpendLedgerRepository>().all(_account.id),
+      unorderedEquals(entries),
     );
   }
 

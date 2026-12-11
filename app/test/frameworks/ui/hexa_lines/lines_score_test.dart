@@ -35,7 +35,7 @@ void main() {
           ..thenItShows('PUNTAJE')
           ..thenTheScoreReads('0')
           ..thenItShows('RÉCORD')
-          ..thenTheRecordReads('1240');
+          ..thenTheRecordReads('1\u00A0240');
       },
     );
 
@@ -53,7 +53,7 @@ void main() {
           ..thenItShows('SCORE')
           ..thenTheScoreReads('0')
           ..thenItShows('BEST')
-          ..thenTheRecordReads('1240');
+          ..thenTheRecordReads('1,240');
       },
     );
 
@@ -84,7 +84,7 @@ void main() {
       // Assert
       screen
         ..thenTheScoreReads('2')
-        ..thenTheRecordReads('1240');
+        ..thenTheRecordReads('1,240');
     });
   });
 
@@ -127,7 +127,7 @@ void main() {
       );
 
       // Assert
-      screen.thenTheRecordReads('99999');
+      screen.thenTheRecordReads('99,999');
     });
   });
 }

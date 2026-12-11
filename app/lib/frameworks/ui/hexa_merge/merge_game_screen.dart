@@ -12,6 +12,7 @@ import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/topology_layout.dart';
+import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
@@ -147,14 +148,20 @@ final class _MergeGameScreenState<C extends Coord>
         defeatSectionsOf: (data) {
           final SheetData(:texts, :state, :record, :newRecord) = data;
           return [
-            SheetBody(
-              newRecord
-                  ? texts.mergeDefeatNewRecordBody(
-                      state.highestTile,
-                      state.score,
-                    )
-                  : texts.mergeDefeatBody(state.highestTile, record ?? 0),
-            ),
+            SheetBody(switch ((newRecord, record)) {
+              (true, _) => texts.mergeDefeatNewRecordBody(
+                state.highestTile,
+                scoreText(texts, state.score),
+              ),
+              (false, final record?) => texts.mergeDefeatBody(
+                state.highestTile,
+                scoreText(texts, record),
+              ),
+              // A record that could not be read is not named (D-258).
+              (false, null) => texts.mergeDefeatUnknownRecordBody(
+                state.highestTile,
+              ),
+            }),
             scoreStatsOf(data),
           ];
         },

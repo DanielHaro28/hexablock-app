@@ -17,11 +17,17 @@ final class FakeProgressRepository implements IProgressRepository {
 
   bool _savesFail = false;
 
+  bool _loadsFail = false;
+
   /// From now on every save throws a [PersistenceException].
   void failSaves() => _savesFail = true;
 
   /// From now on saves succeed again.
   void succeedSaves() => _savesFail = false;
+
+  /// From now on every load throws a [PersistenceException]: the device
+  /// cannot read the progress (RNF-35).
+  void failLoads() => _loadsFail = true;
 
   /// The progress saved for [profile] in [game], if any.
   VariantProgress? savedAt(ProfileId profile, GameKey game) =>
@@ -33,8 +39,10 @@ final class FakeProgressRepository implements IProgressRepository {
       _queued.contains((profile, game));
 
   @override
-  Future<VariantProgress?> load(ProfileId profile, GameKey game) async =>
-      _saved[(profile, game)];
+  Future<VariantProgress?> load(ProfileId profile, GameKey game) async {
+    if (_loadsFail) throw const PersistenceException();
+    return _saved[(profile, game)];
+  }
 
   @override
   Future<Map<GameKey, VariantProgress>> all(ProfileId profile) async => {

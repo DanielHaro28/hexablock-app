@@ -18,12 +18,16 @@ void main() {
     int record = 12850,
     String language = 'es',
     bool recordFails = false,
+    bool recordUnreadable = false,
+    bool newGamesFail = false,
   }) async {
     final game = HexaMergeScreenDriver(tester)
         .givenTheGame(MergeStateMother.row([null, null, 2, 2, 4], score: score))
         .givenTheRecord(record)
         .givenTheLanguage(language);
     if (recordFails) game.givenTheRecordCannotBeSaved();
+    if (recordUnreadable) game.givenTheRecordCannotBeRead();
+    if (newGamesFail) game.givenNewGamesCannotStart();
     await game.givenTheScreenIsOpen();
     return (game, GamePauseDriver(tester));
   }
@@ -377,8 +381,8 @@ void main() {
         ..thenItAsksToLeave()
         ..thenItShows([
           '¿Salir de la partida?',
-          'La partida termina aquí. Tu puntaje (3420) no supera tu récord '
-              '(12850).',
+          'La partida termina aquí. Tu puntaje (3\u00A0420) no supera tu '
+              'récord (12\u00A0850).',
           'Seguir jugando',
           'Salir',
         ]);
@@ -396,7 +400,7 @@ void main() {
 
       // Assert
       pause.thenItShows([
-        'La partida termina aquí. ¡5210 será tu nuevo récord!',
+        'La partida termina aquí. ¡5\u00A0210 será tu nuevo récord!',
       ]);
     });
 
@@ -429,6 +433,56 @@ void main() {
       pause
         ..thenNoSheetIsShown()
         ..thenThePlayerIsStillInTheGame();
+    });
+  });
+
+  group('D-259', () {
+    testWidgets('should_say_so_and_stay_when_the_game_cannot_restart', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester, newGamesFail: true);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await pause.whenThePlayerRestarts();
+
+      // Assert
+      pause
+        ..thenThePauseSheetIsShown()
+        ..thenItShows(['No pudimos empezar de nuevo. Sigues en esta partida.']);
+    });
+  });
+
+  group('D-258', () {
+    testWidgets('should_compare_nothing_when_the_record_cannot_be_read', (
+      tester,
+    ) async {
+      // Arrange
+      final (_, pause) = await merge(tester, recordUnreadable: true);
+      await pause.givenTheGameIsPaused();
+
+      // Act
+      await pause.whenThePlayerGoesToTheMenu();
+
+      // Assert
+      pause.thenItShows(['La partida termina aquí. Tu puntaje: 3\u00A0420.']);
+    });
+
+    testWidgets('should_hide_the_record_when_it_cannot_be_read', (
+      tester,
+    ) async {
+      // Arrange
+      final game = HexaMergeScreenDriver(tester)
+          .givenTheGame(MergeStateMother.row([null, null, 2, 2, 4], score: 8))
+          .givenTheRecord(4096)
+          .givenTheRecordCannotBeRead();
+
+      // Act
+      await game.whenTheScreenOpens();
+
+      // Assert
+      game.thenThereIsNoRecordMarker();
     });
   });
 

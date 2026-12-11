@@ -180,8 +180,8 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HS-6 | RN-HEXA-SORT | Celda ocupada | Dominio y widget | `hexa_variants/test/hexa_sort/hexa_sort_place_test.dart`; al tocar la celda: `app/test/frameworks/ui/hexa_sort_game_test.dart` |
 | E-HS-8 | RN-HEXA-SORT | Empate entre vecinas → orden horario | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-7 | RN-HEXA-SORT | Victoria y derrota | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_end_test.dart` |
-| E-HS-10 | RN-HEXA-SORT | Martillo de rescate: en rescate y vuelve a en juego | Dominio | ⏳ Pendiente (HS-06) |
-| E-HS-11 | RN-HEXA-SORT | Intercambio con cascada desde la primera celda elegida | Dominio | ⏳ Pendiente (HS-06) |
+| E-HS-10 | RN-HEXA-SORT | Martillo de rescate: en rescate y vuelve a en juego | Dominio | `hexa_sort_end_test.dart` |
+| E-HS-11 | RN-HEXA-SORT | Intercambio con cascada desde la primera celda elegida | Dominio | `hexa_sort_powers_test.dart` |
 | E-HS-12 | RN-HEXA-SORT | La avispa no da ni recibe | Dominio | ⏳ Pendiente (HS-07) |
 | E-HS-13 | RN-HEXA-SORT | Panal tapado que se abre | Dominio | ⏳ Pendiente (HS-07) |
 | E-HS-14 | RN-HEXA-SORT | Celda de miel, 204 puntos | Dominio | ⏳ Pendiente (HS-07) |

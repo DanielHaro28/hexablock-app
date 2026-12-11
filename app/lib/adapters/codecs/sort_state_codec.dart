@@ -10,15 +10,16 @@ import 'saved_json.dart';
 /// The game carries the whole level it plays, since a downloaded level may
 /// change or go away while the game is saved (RN-COM-115, D-165). The level
 /// is rebuilt with its builder, so one that could not be played is refused.
+/// Version 2 adds the power count. Version 1 did not have powers.
 final class SortStateCodec<C extends Coord>
-    implements IGameStateCodec<SortState<C>> {
+    implements LegacyGameStateCodec<SortState<C>> {
   /// The codec over the cells of [_cells].
   const SortStateCodec(this._cells);
 
   final CellJson<C> _cells;
 
   @override
-  int get version => 1;
+  int get version => 2;
 
   @override
   Map<String, Object?> encode(SortState<C> state) => {
@@ -29,6 +30,7 @@ final class SortStateCodec<C extends Coord>
     'goalsMet': state.goalsMet,
     'score': state.score,
     'moves': state.moves,
+    'powersUsed': state.powersUsed,
     'lastPlaced': switch (state.lastPlaced) {
       null => null,
       final cell => _cells.write(cell),
@@ -36,7 +38,14 @@ final class SortStateCodec<C extends Coord>
   };
 
   @override
-  SortState<C> decode(Map<String, Object?> json) => readSaved(
+  SortState<C> decode(Map<String, Object?> json) =>
+      _decode(json, readInt(json['powersUsed']));
+
+  @override
+  SortState<C> decodeLegacy(int version, Map<String, Object?> json) =>
+      version == 1 ? _decode(json, 0) : invalidSavedGame();
+
+  SortState<C> _decode(Map<String, Object?> json, int powersUsed) => readSaved(
     () => SortState<C>(
       level: _readLevel(json['level']),
       board: _cells.readBoard(json['board'], _readStack),
@@ -45,6 +54,7 @@ final class SortStateCodec<C extends Coord>
       goalsMet: readInt(json['goalsMet']),
       score: readInt(json['score']),
       moves: readInt(json['moves']),
+      powersUsed: powersUsed,
       lastPlaced: switch (json['lastPlaced']) {
         null => null,
         final cell => _cells.read(cell),

@@ -145,6 +145,11 @@ final class SortMoveTimeline<C extends Coord>
         StackTransferred<C>() => _beforeTransfer(board, step),
         GoalCompleted<C>() => _beforeGoal(board, step),
         StackPlaced<C>() => _beforePlace(board, step),
+        StackRemoved<C>() => null,
+        StacksSwapped<C>(:final first, :final second) => board.withCells({
+          first: board.cell(second),
+          second: board.cell(first),
+        }),
         StackOffered<C>() => board,
       };
       if (before == null) return null;
@@ -194,7 +199,7 @@ final class SortMoveTimeline<C extends Coord>
               duration: AppMotion.clear,
             ),
           );
-        case StackOffered<C>():
+        case StackOffered<C>() || StackRemoved<C>() || StacksSwapped<C>():
           break;
       }
     }

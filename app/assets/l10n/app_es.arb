@@ -161,6 +161,15 @@
       }
     }
   },
+  "sortHammerName": "Martillo",
+  "sortHammerInstruction": "Toca una pila para aplastarla.",
+  "sortHammerEffect": "Quita la pila completa y deja la celda vacía.",
+  "sortSwapName": "Intercambio",
+  "sortSwapInstruction": "Toca dos pilas distintas para intercambiarlas.",
+  "sortSwapEffect": "Intercambia las pilas y empieza la cascada desde la primera que elegiste.",
+  "sortRerollName": "Otra pila",
+  "sortRerollInstruction": "Toca el poder para cambiar la pila de la bandeja.",
+  "sortRerollEffect": "Descarta la pila de la bandeja y ofrece la siguiente.",
   "sortDefeatTitle": "Tablero lleno",
   "@sortDefeatTitle": {
     "description": "Title of the defeat sheet of Hexa Sort (PRG-02, RN-HS-53)."

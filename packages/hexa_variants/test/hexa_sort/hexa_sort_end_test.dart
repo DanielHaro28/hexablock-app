@@ -24,23 +24,27 @@ void main() {
   /// the tray. With the default palette, the next stack is the second of
   /// the level's seed, GGGGG; a test with yellow stacks adds yellow to it.
   HexaSortTestApi<HexCoord> openLevel(
-    ColorStack tray,
+    ColorStack? tray,
     Map<HexCoord, ColorStack> stacks, {
     int goals = 1,
     bool withYellow = false,
-  }) => HexaSortTestApi.onHexagons()
-      .givenTheCatalog([
-        SortLevelMother.level(
-          goals: goals,
-          palette: [
-            ...SortLevelMother.palette,
-            if (withYellow) ColorStackMother.yellow,
-          ],
-          initialStacks: stacks,
-        ),
-      ])
-      .givenTheTrayOffers(tray)
-      .givenTheLevelIsOpen(SortLevelMother.id);
+    int maxPowers = 3,
+  }) {
+    final game = HexaSortTestApi.onHexagons()
+        .givenAPowerLimitOf(maxPowers)
+        .givenTheCatalog([
+          SortLevelMother.level(
+            goals: goals,
+            palette: [
+              ...SortLevelMother.palette,
+              if (withYellow) ColorStackMother.yellow,
+            ],
+            initialStacks: stacks,
+          ),
+        ]);
+    if (tray != null) game.givenTheTrayOffers(tray);
+    return game.givenTheLevelIsOpen(SortLevelMother.id);
+  }
 
   /// [filler] on every cell of the radius-2 board but [empty].
   Map<HexCoord, ColorStack> everywhereBut(
@@ -53,6 +57,48 @@ void main() {
 
   /// The stacks of E-HS-4: placing BRRR on the center meets one goal.
   final goalStacks = {east: stack('GRRRRRR'), southEast: stack('R')};
+
+  group('E-HS-10', () {
+    test('should_enter_rescue_when_the_last_stack_fills_the_board', () {
+      // Arrange
+      final game = openLevel(
+        null,
+        everywhereBut({center}, stack('GRR')),
+        goals: 3,
+      );
+
+      // Act
+      game.whenThePlayerPlacesTheStackOn(center);
+
+      // Assert
+      game
+        ..thenTheNumberOfEmptyCellsIs(0)
+        ..thenTheGameIsInRescue();
+    });
+
+    test('should_resume_play_when_the_hammer_frees_a_cell_in_rescue', () {
+      // Arrange
+      final game = openLevel(
+        null,
+        everywhereBut({center}, stack('GRR')),
+        goals: 3,
+      ).givenAStackPlacedOn(center);
+
+      // Act
+      game.whenThePlayerHammers(east);
+
+      // Assert
+      game
+        ..thenTheGameIsPlaying()
+        ..thenTheNumberOfEmptyCellsIs(1)
+        ..thenTheCellIsEmpty(east)
+        ..thenTheTurnTold([const StackRemoved(east)])
+        ..thenTheTrayAndGeneratorAreUnchanged()
+        ..thenTheScoreIs(0)
+        ..thenTheMovesAre(1)
+        ..thenThePowerUsesAre(1);
+    });
+  });
 
   group('E-HS-7', () {
     test('should_win_the_level_when_the_turn_meets_its_only_goal', () {
@@ -75,6 +121,7 @@ void main() {
         stack('B'),
         everywhereBut({center}, stack('GRR')),
         goals: 3,
+        maxPowers: 0,
       );
 
       // Act
@@ -163,6 +210,7 @@ void main() {
         stack('B'),
         everywhereBut({center}, stack('GRR')),
         goals: 3,
+        maxPowers: 0,
       ).givenAStackPlacedOn(center);
 
       // Act
@@ -248,6 +296,7 @@ void main() {
       // Arrange: a level of topology `any` on another cell shape (D-25).
       const last = FakeCoord(1, 0);
       final game = HexaSortTestApi.onTwoCellTypes()
+          .givenAPowerLimitOf(0)
           .givenTheCatalog([
             SortLevelMother.onTwoCellTypes(
               goals: 3,

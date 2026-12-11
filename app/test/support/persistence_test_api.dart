@@ -62,6 +62,7 @@ final class PersistenceTestApi {
   DriftProgressRepository? _progress;
   DriftUnitOfWork? _unitOfWork;
   DriftSavedGameRepository<String>? _savedGameRepository;
+  _TextCodec _savedGameCodec = const _TextCodec();
 
   Profile? _profileRead;
   VariantProgress? _progressLoaded;
@@ -78,6 +79,11 @@ final class PersistenceTestApi {
   /// [profile] signed in and is the active profile.
   PersistenceTestApi givenTheActiveProfileIs(Profile profile) =>
       _step('givenTheActiveProfileIs', () => _theProfiles.activate(profile));
+
+  PersistenceTestApi givenTheCodecCanReadVersionOne() {
+    _savedGameCodec = const _TextCodec(version: 2);
+    return this;
+  }
 
   /// The player went back to the guest profile.
   PersistenceTestApi givenTheGuestIsActiveAgain() => _step(
@@ -694,7 +700,7 @@ final class PersistenceTestApi {
     _db = db;
     _savedGameRepository = DriftSavedGameRepository(
       SavedGameStore(db, _clock, _logger),
-      const _TextCodec(),
+      _savedGameCodec,
     );
     _profiles = DriftProfileRepository(db);
     _progress = DriftProgressRepository(db);
@@ -758,8 +764,14 @@ final class PersistenceTestApi {
 const _secret = 'secret-state';
 
 /// The codec of a saved game whose state is a text.
-final class _TextCodec implements IGameStateCodec<String> {
-  const _TextCodec();
+final class _TextCodec implements LegacyGameStateCodec<String> {
+  const _TextCodec({this.version = 1});
+
+  @override
+  String decodeLegacy(int version, Map<String, Object?> json) =>
+      version == 1 && this.version == 2
+      ? decode(json)
+      : throw const FormatException('another codec version');
 
   static String textOf(String stateJson) =>
       ((jsonDecode(stateJson) as Map<String, Object?>)['state']!
@@ -767,7 +779,7 @@ final class _TextCodec implements IGameStateCodec<String> {
           as String;
 
   @override
-  int get version => 1;
+  final int version;
 
   @override
   Map<String, Object?> encode(String state) => {'text': state};

@@ -386,6 +386,7 @@ final class AccountCubitTestApi {
                 const _TestProgressModels(),
                 _profiles,
                 _unitOfWork,
+                FakeSpendLedgerRepository(),
               ),
               logger,
               name: 'import-guest-progress-test',

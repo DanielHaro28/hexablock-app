@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -19,9 +18,11 @@ import '../adapters/gateways/http_auth_gateway.dart';
 import '../adapters/gateways/http_leaderboard_gateway.dart';
 import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/gateways/http_progress_gateway.dart';
+import '../adapters/gateways/http_wallet_gateway.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
+import '../adapters/presentation/wallet/wallet_cubit.dart';
 import '../frameworks/audio/app_sounds.dart';
 import '../frameworks/audio/audio_device.dart';
 import '../frameworks/audio/audio_facade.dart';
@@ -31,12 +32,17 @@ import '../frameworks/audio/sound_id.dart';
 import '../frameworks/network/dio_api_client.dart';
 import '../frameworks/network/offline_api_client.dart';
 import '../frameworks/persistence/app_database.dart';
+import '../frameworks/persistence/asset_economy_config.dart';
 import '../frameworks/persistence/asset_level_reader.dart';
+import '../frameworks/persistence/asset_shop_catalog.dart';
 import '../frameworks/persistence/drift_level_repository.dart';
 import '../frameworks/persistence/drift_profile_repository.dart';
 import '../frameworks/persistence/drift_progress_repository.dart';
+import '../frameworks/persistence/drift_spend_ledger_repository.dart';
 import '../frameworks/persistence/drift_sync_outbox.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
+import '../frameworks/persistence/drift_wallet_snapshot_repository.dart';
+import '../frameworks/persistence/json_asset.dart';
 import '../frameworks/persistence/memory_leaderboard_cache.dart';
 import '../frameworks/persistence/saved_game_store.dart';
 import '../frameworks/platform/connectivity_adapter.dart';
@@ -60,6 +66,7 @@ import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
 import 'pull_after_login.dart';
 import 'registries.dart';
+import 'reload_wallet_after_change.dart';
 import 'remember_signed_in_account.dart';
 import 'signed_in_account.dart';
 import 'sync_after_import.dart';
@@ -105,7 +112,11 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// its progress (`SyncAfterSave` in [GameWiring], RF-72, D-223). An
 /// account that signs in downloads its progress (`PullAfterLogin`, the
 /// rule of the best attempt of each variant in a `ProgressModelRegistry`,
-/// RN-COM-90, D-213, D-224).
+/// RN-COM-90, D-213, D-224). The honey of the account goes with the
+/// progress through the `HttpWalletGateway` (ECO-02, RN-ECO-30 to 35), and
+/// the jar counter ([WalletCubit]) is read again each time a sign-up, a
+/// sign-in, a sign-out, an import, a download or a sync ends
+/// (`ReloadWalletAfterChange`, RN-ECO-34 to 36, 40).
 ///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
@@ -125,9 +136,9 @@ Future<void> registerDependencies(
   AudioDevice? audioDevice,
   IConnectivity? connectivity,
 }) async {
-  final linesConfig = await _json(bundle, HexaLinesModule.configAsset);
-  final sortConfig = await _json(bundle, HexaSortModule.configAsset);
-  final mergeConfig = await _json(bundle, HexaMergeModule.configAsset);
+  final linesConfig = await readJsonAsset(bundle, HexaLinesModule.configAsset);
+  final sortConfig = await readJsonAsset(bundle, HexaSortModule.configAsset);
+  final mergeConfig = await readJsonAsset(bundle, HexaMergeModule.configAsset);
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
@@ -154,6 +165,33 @@ Future<void> registerDependencies(
   final ILevelRepository appLevels =
       levels ??
       DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
+  // The honey of each profile (ECO-01): the economy and the shop are files
+  // of the app, and the spend history and the last wallet of the server
+  // live in the database (D-263).
+  final IEconomyConfig economy = AssetEconomyConfig(bundle);
+  final IShopCatalog shop = AssetShopCatalog(bundle);
+  final ISpendLedgerRepository spends = DriftSpendLedgerRepository(database);
+  final IWalletSnapshotRepository walletSnapshots =
+      DriftWalletSnapshotRepository(database);
+  // One jar counter for the whole app (RN-ECO-40): the home reads it again
+  // when the player comes back, and whatever changes the active profile or
+  // its wallet reads it again when it ends (RN-ECO-34 to 36); the shop and
+  // the games will when they spend (TND-01, POD-02).
+  final wallet = WalletCubit(
+    chain.wrap(
+      GetWalletUseCase(
+        profiles,
+        progress,
+        appLevels,
+        spends,
+        walletSnapshots,
+        economy,
+        shop,
+      ),
+      name: 'GetWallet',
+    ),
+  );
+  void reloadWallet() => unawaited(wallet.load());
   final seeds = newSeed ?? _secureSeed;
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
@@ -201,27 +239,50 @@ Future<void> registerDependencies(
       connectivity ?? ConnectivityAdapter(Connectivity());
   final IProgressGateway progressGateway = HttpProgressGateway(api);
   final ISyncOutbox outbox = DriftSyncOutbox(database);
-  // Only with a valid session (D-174), and safe to retry (RN-COM-84).
-  final syncProgress = chain.wrap(
-    SyncProgressUseCase(progressGateway, outbox, profiles),
-    name: 'SyncProgress',
-    retry: const NetworkRetryPolicy(),
-    requiresSession: true,
-  );
-  // The download at sign-in (RN-COM-90, D-224): only with a valid session,
-  // and safe to retry, as it only reads.
-  final pullProgress = chain.wrap(
-    PullProgressUseCase(
-      progressGateway,
-      progress,
-      outbox,
-      bestAttempts,
-      profiles,
-      unitOfWork,
+  // The honey of the account goes with the progress (ECO-02).
+  final IWalletGateway walletGateway = HttpWalletGateway(api);
+  // Only with a valid session (D-174), and safe to retry (RN-COM-84,
+  // RN-ECO-30). The wallet the server sends may change the counter
+  // (RN-ECO-40).
+  final syncProgress = ReloadWalletAfterChange(
+    chain.wrap(
+      SyncProgressUseCase(
+        progressGateway,
+        outbox,
+        profiles,
+        walletGateway,
+        spends,
+        walletSnapshots,
+        appClock,
+        unitOfWork,
+      ),
+      name: 'SyncProgress',
+      retry: const NetworkRetryPolicy(),
+      requiresSession: true,
     ),
-    name: 'PullProgress',
-    retry: const NetworkRetryPolicy(),
-    requiresSession: true,
+    reloadWallet,
+  );
+  // The download at sign-in (RN-COM-90, RN-ECO-34, D-224): only with a
+  // valid session, and safe to retry, as it only reads.
+  final pullProgress = ReloadWalletAfterChange(
+    chain.wrap(
+      PullProgressUseCase(
+        progressGateway,
+        progress,
+        outbox,
+        bestAttempts,
+        profiles,
+        unitOfWork,
+        walletGateway,
+        spends,
+        walletSnapshots,
+        appClock,
+      ),
+      name: 'PullProgress',
+      retry: const NetworkRetryPolicy(),
+      requiresSession: true,
+    ),
+    reloadWallet,
   );
   sync = SyncCubit(
     sync: syncProgress,
@@ -278,13 +339,16 @@ Future<void> registerDependencies(
     ..registerSingleton<ICommandService<NewAccount, Profile>>(
       RememberSignedInAccount(
         PullAfterLogin(
-          ForgetRankingAfterProfileChange(
-            chain.wrap(
-              RegisterUseCase(auth, sessionStore, profiles, appClock),
-              name: 'Register',
-              retry: NetworkRetryPolicy.connectionOnly,
+          ReloadWalletAfterChange(
+            ForgetRankingAfterProfileChange(
+              chain.wrap(
+                RegisterUseCase(auth, sessionStore, profiles, appClock),
+                name: 'Register',
+                retry: NetworkRetryPolicy.connectionOnly,
+              ),
+              rankingCache.clear,
             ),
-            rankingCache.clear,
+            reloadWallet,
           ),
           () => unawaited(sync.sync()),
         ),
@@ -297,13 +361,16 @@ Future<void> registerDependencies(
     ..registerSingleton<ICommandService<Credentials, Profile>>(
       RememberSignedInAccount(
         PullAfterLogin(
-          ForgetRankingAfterProfileChange(
-            chain.wrap(
-              LoginUseCase(auth, sessionStore, profiles, appClock),
-              name: 'Login',
-              retry: NetworkRetryPolicy.connectionOnly,
+          ReloadWalletAfterChange(
+            ForgetRankingAfterProfileChange(
+              chain.wrap(
+                LoginUseCase(auth, sessionStore, profiles, appClock),
+                name: 'Login',
+                retry: NetworkRetryPolicy.connectionOnly,
+              ),
+              rankingCache.clear,
             ),
-            rankingCache.clear,
+            reloadWallet,
           ),
           () => unawaited(sync.pullAfterSignIn()),
         ),
@@ -321,9 +388,13 @@ Future<void> registerDependencies(
     // settings stop showing the account, even if the player left them.
     ..registerSingleton<ICommandService<(), Profile>>(
       ForgetAccountAfterLogout(
-        ForgetRankingAfterProfileChange(
-          chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
-          rankingCache.clear,
+        // The counter goes back to the guest's balance (RN-ECO-36).
+        ReloadWalletAfterChange(
+          ForgetRankingAfterProfileChange(
+            chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
+            rankingCache.clear,
+          ),
+          reloadWallet,
         ),
         () {
           signedInAccount.value = null;
@@ -340,6 +411,11 @@ Future<void> registerDependencies(
       dispose: (audio) => audio.dispose(),
     )
     ..registerSingleton<ILevelRepository>(appLevels)
+    ..registerSingleton<IEconomyConfig>(economy)
+    ..registerSingleton<IShopCatalog>(shop)
+    ..registerSingleton<ISpendLedgerRepository>(spends)
+    ..registerSingleton<IWalletSnapshotRepository>(walletSnapshots)
+    ..registerSingleton(wallet, dispose: (cubit) => cubit.close())
     ..registerSingleton<ApiClient>(api, dispose: (client) => client.close())
     ..registerSingleton<ICommandService<GameKey, LevelDownload>>(
       chain.wrap(
@@ -374,15 +450,20 @@ Future<void> registerDependencies(
     )
     ..registerSingleton<ICommandService<ImportGuestProgress, GuestImport>>(
       SyncAfterImport(
-        chain.wrap(
-          ImportGuestProgressUseCase(
-            progress,
-            bestAttempts,
-            profiles,
-            unitOfWork,
+        // The guest's spends go to the account (RN-ECO-35).
+        ReloadWalletAfterChange(
+          chain.wrap(
+            ImportGuestProgressUseCase(
+              progress,
+              bestAttempts,
+              profiles,
+              unitOfWork,
+              spends,
+            ),
+            name: 'ImportGuestProgress',
+            requiresSession: true,
           ),
-          name: 'ImportGuestProgress',
-          requiresSession: true,
+          reloadWallet,
         ),
         () => unawaited(sync.sync()),
       ),
@@ -403,12 +484,6 @@ Set<SoundId> effectsOf(GetIt getIt) => {
   for (final module in getIt<VariantRegistry>().modules)
     ...module.sounds.sounds,
 };
-
-Future<Map<String, Object?>> _json(AssetBundle bundle, String asset) async =>
-    switch (jsonDecode(await bundle.loadString(asset))) {
-      final Map<String, Object?> json => json,
-      _ => throw FormatException('expected a JSON object', asset),
-    };
 
 /// Reads a cell of a configuration or level file on hexagons: `[q, r]`
 /// only (D-47). The error names no value, since a level may come from

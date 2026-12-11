@@ -13,6 +13,12 @@ abstract final class HomeKeys {
   /// The notice of a saved game that could not be opened (D-222).
   static const unreadableSave = ValueKey<String>('home-unreadable-save');
 
+  /// The jar counter (RN-ECO-40).
+  static const jarCounter = ValueKey<String>('home-jar-counter');
+
+  /// The notice of a negative balance (RN-ECO-41).
+  static const negativeBalance = ValueKey<String>('home-negative-balance');
+
   /// The button that opens the leaderboard.
   static const leaderboard = ValueKey<String>('home-leaderboard');
 

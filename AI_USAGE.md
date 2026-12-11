@@ -2717,6 +2717,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario confirmó el alcance. ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
 | Lecciones | La prueba inicial mostró que la derrota terminaba la partida aun con un rescate disponible. La prueba de segundo plano detectó que el filtro de pausa del cubit impedía guardar el rescate pausado. |
 
+### IA-279 · HF-08: modificadores de Hexa Fit y niveles 16 a 18 — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+| Prompt | Paráfrasis fiel de @dicpc: «/implement-story HF-08», con este contexto: leer el plan de poderes y miel y las reglas de los modificadores; en el dominio, pieza anclada, piezas de sobra y pieza sin giro, sin sobrescribir `playTurn` y guardadas en el códec; el nivel las declara y uno sin solución se rechaza; niveles 16 a 18, uno por modificador, verificados con `levelcheck.py` y agregados al catálogo, sin fusionarlos antes de T-29; en pantalla, los íconos de la maqueta y textos en es y en; pruebas de E-HF-7 y una por regla. Después aprobó el plan y la instalación de `jsonschema` |
+| Resultado | HF-08 (#328). Dominio: `FitModifier` en `FitPiece`, validaciones de RN-HF-14 en `FitLevelBuilder`, las ancladas puestas al empezar y las reglas que rechazan lo que cada modificador prohíbe. Mapper y códec con `anchored`, `spare` y `noRotate` opcionales; las partidas guardadas de antes se leen igual. `levelkit.py` y `levelcheck.py` entienden los modificadores y `levelgen.py --modifiers` genera `fit-hex-016` a `018`; catálogo y `tools/variants.json` a 18. Pantalla: íconos de ancla, candado y pieza de sobra en `app/assets/modifiers/`, un aviso por modificador y textos en es y en. Pruebas de E-HF-7, que sale de `tool/examples_pending.txt`, y de RN-HF-100 a 102, RN-HF-14 y RN-MOD-04. Revisión con los subagentes `architecture-reviewer` y `security-reviewer`: sin bloqueantes en el código; el único era el esquema del contrato, resuelto al fusionarse T-29. Se abrió un pendiente sobre el umbral de movimientos en niveles con pieza anclada o de sobra. En `hexablock-api` (PR pareado): copia de los niveles 16 a 18 en `prisma/seed/levels/hexa-fit/` y pruebas que ahora cuentan 28 niveles en vez de 25, más los dos documentos que citaban el número; el CI de la app lo exigía porque compara las dos copias |
+| Modificaciones del equipo | @dicpc aprobó el plan antes de escribir código. ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y que el equipo confirme el umbral de movimientos y que la curva de dificultad vuelva a empezar en el nivel 16 |
+| Lecciones | La IA decidió sola que, en `levelcheck.py`, el esfuerzo de búsqueda deje de tener que crecer en el nivel 16: son niveles que enseñan algo nuevo, pero la curva la tiene que confirmar el equipo. Hasta que se fusionó T-29, los niveles solo se pudieron verificar con una copia temporal del esquema con los campos nuevos, que se restauró sin commit. El CI también falló dos veces por una carrera de ramas: el ID IA-273 lo tomó otra persona en `main` mientras tanto y hubo que renumerar, y la rama de la API quedó atrás de su `main`; se resolvió trayendo `main` a las dos ramas |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2910,6 +2921,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
 | E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
 | El filtro de pausa del cubit ignoraba el rescate | Prueba de segundo plano en POD-01 (IA-273) | Se consulta la transición de pausa de la fase y se comprueba la reanudación |
+| Los avisos de los modificadores hablaban de una sola pieza («La pieza con candado no gira»), aunque las reglas permiten varias: un nivel descargado con dos mostraría un texto falso (IA-279) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Textos en plural en es y en, con las pruebas de pantalla actualizadas |
+| Un archivo de apoyo de las pruebas quedó sin formatear después de editarlo con un script, y el CI lo habría rechazado (IA-279) | `dart format --set-exit-if-changed` sobre los archivos cambiados, después de traer `main` | Se formateó en un commit aparte |
 
 ### 4.3 Reflexión del equipo
 

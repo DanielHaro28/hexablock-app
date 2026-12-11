@@ -394,6 +394,19 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerPlays(int cell) =>
       _when('whenThePlayerPlays', (cubit) => cubit.submit(_on(cell)));
 
+  Future<void> whenThePlayerUsesTheRescuePower(int cell) => _when(
+    'whenThePlayerUsesTheRescuePower',
+    (cubit) => cubit.usePower(FakePower.clear.spec.id, _on(cell).cell),
+  );
+
+  Future<void> whenThePlayerEndsRescue() =>
+      _when('whenThePlayerEndsRescue', (cubit) => cubit.endRescue());
+
+  void thenTheRescuePowerWasAppliedTo(int cell) {
+    expect(_ready.state.board.cell(_on(cell).cell), isNull);
+    expect(_ready.state.powersUsed, 1);
+  }
+
   /// The player drags a piece over [cell], without letting it go (D-138).
   Future<void> whenThePlayerPreviews(int cell) =>
       _when('whenThePlayerPreviews', (cubit) => cubit.preview(_on(cell)));
@@ -914,6 +927,20 @@ final class GameCubitTestApi {
     final profiles = FakeProfileRepository(
       guestCreatedAt: ProfileMother.createdAt,
     );
+    final rescuePower = FakePower.clear.spec.id;
+    final spends = FakeSpendLedgerRepository({
+      if (_powers != null)
+        _key.profile: [SpendEntryMother.purchase(rescuePower, jars: 0)],
+    });
+    final wallet = GetWalletUseCase(
+      profiles,
+      progress,
+      FakeLevelRepository(),
+      spends,
+      FakeWalletSnapshotRepository(),
+      FakeEconomyConfig(EconomyMother.config()),
+      FakeShopCatalog(ShopCatalog([])),
+    );
     final owner = GameOwner(profiles, _key.game);
     ICommandService<GameResult, VariantProgress> saveProgress = _recordIsUnsaved
         ? _Throwing(const PersistenceException())
@@ -936,7 +963,7 @@ final class GameCubitTestApi {
       applyMoveFor: (session) {
         ICommandService<FakeMove, _MoveResult> move = _movesFail
             ? _Throwing(const PersistenceException())
-            : ApplyMoveUseCase(session, savedGames, owner);
+            : ApplyMoveUseCase(session, savedGames, owner, wallet: wallet);
         // Only the move of the first game waits.
         if (_movesAnswerLate && _heldMove == null) {
           move = _heldMove = _HeldMove(move);
@@ -948,6 +975,21 @@ final class GameCubitTestApi {
             ? _Throwing(StateError('broken'))
             : CheckMoveUseCase(session),
       ),
+      usePowerFor: (session) => _guarded(
+        UsePowerUseCase(
+          session,
+          savedGames,
+          owner,
+          wallet,
+          spends,
+          FakeUnitOfWork(),
+          _clock,
+          () => 'rescue-spend',
+        ),
+      ),
+      powerMoveOf: (id, target) => id == rescuePower && target is FakeCoord
+          ? FakeMove.usePower(FakePower.clear, target)
+          : null,
       undoMoveFor: (session) =>
           _guarded(UndoMoveUseCase(session, savedGames, owner)),
       redoMoveFor: (session) =>
@@ -957,7 +999,13 @@ final class GameCubitTestApi {
       pauseGameFor: (session) =>
           _guarded(PauseGameUseCase(session, savedGames, owner)),
       resumeGameFor: (session) => _guarded(ResumeGameUseCase(session)),
-      leaveGame: _guarded(LeaveGameUseCase(savedGames, owner)),
+      leaveGameFor: (session) => _guarded(
+        LeaveGameUseCase(
+          savedGames,
+          owner,
+          endRescue: session.engine.endRescue,
+        ),
+      ),
       restartOptions: (levelId) =>
           StartNew(NewGameOptions(seed: 2, levelId: levelId)),
       newGameOptions: _offersNewGame

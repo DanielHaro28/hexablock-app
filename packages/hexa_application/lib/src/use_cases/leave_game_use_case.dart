@@ -10,13 +10,15 @@ import '../ports/saved_game_repository.dart';
 /// The record of the game is kept by `SaveProgressUseCase` (RN-HL-71).
 final class LeaveGameUseCase<TState> implements ICommandService<(), ()> {
   /// Removes the saved game of [_owner] from [_savedGames] (D-243).
-  LeaveGameUseCase(this._savedGames, this._owner);
+  LeaveGameUseCase(this._savedGames, this._owner, {this._endRescue});
 
   final ISavedGameRepository<TState> _savedGames;
   final GameOwner _owner;
+  final void Function()? _endRescue;
 
   @override
   Future<Either<AppFailure, ()>> execute(() command) async {
+    _endRescue?.call();
     _savedGames.delete(_owner.key);
     return const Right(());
   }

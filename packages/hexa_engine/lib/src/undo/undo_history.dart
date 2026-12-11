@@ -110,6 +110,19 @@ final class UndoHistory<TMove, TState> implements IUndoable {
     ),
   );
 
+  /// The undo states a prepared turn will leave when it commits.
+  /// Every new turn clears redo, and only a board change appends a state.
+  UndoSnapshot<TState> snapshotAfterTurn({required bool changesBoard}) {
+    final undoStates = [
+      for (final command in _done) command.before,
+      if (changesBoard) _engine.state,
+    ];
+    if (limit case final limit? when undoStates.length > limit) {
+      undoStates.removeAt(0);
+    }
+    return UndoSnapshot(undoStates: List.unmodifiable(undoStates));
+  }
+
   /// Rebuilds the commands between consecutive states of [saved], with the
   /// engine's current state in the middle. The moves are not saved (D-107).
   void _load(UndoSnapshot<TState> saved) {

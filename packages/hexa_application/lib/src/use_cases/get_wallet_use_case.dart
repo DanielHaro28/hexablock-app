@@ -1,6 +1,7 @@
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
+import '../game_keys.dart';
 import '../level.dart';
 import '../ports/economy_config.dart';
 import '../ports/level_repository.dart';
@@ -53,8 +54,11 @@ final class GetWalletUseCase implements ICommandService<(), Wallet> {
   final IShopCatalog _catalog;
 
   @override
-  Future<Either<AppFailure, Wallet>> execute(() command) async {
-    final profile = (await _profiles.active()).id;
+  Future<Either<AppFailure, Wallet>> execute(() command) async =>
+      Right(await forProfile((await _profiles.active()).id));
+
+  /// Reads the wallet of a specific profile, such as the owner of a game.
+  Future<Wallet> forProfile(ProfileId profile) async {
     final progress = await _progress.all(profile);
     final levels = [
       for (final MapEntry(key: game, value: played) in progress.entries)
@@ -76,12 +80,10 @@ final class GetWalletUseCase implements ICommandService<(), Wallet> {
       ),
       _ => local,
     };
-    return Right(
-      Wallet.of(
-        earnings: earnings,
-        entries: await _ledger.all(profile),
-        catalog: await _catalog.read(),
-      ),
+    return Wallet.of(
+      earnings: earnings,
+      entries: await _ledger.all(profile),
+      catalog: await _catalog.read(),
     );
   }
 }

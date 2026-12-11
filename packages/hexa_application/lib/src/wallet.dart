@@ -75,7 +75,7 @@ final class SpendEntry {
 
 /// The honey and the inventory of a profile (RN-ECO-21).
 final class Wallet {
-  Wallet._(this.earned, this.spent, Map<String, int> inventory)
+  Wallet._(this.earned, this.spent, Map<String, int> inventory, this._catalog)
     : inventory = Map.unmodifiable(inventory);
 
   /// The wallet of a profile with [earnings] that spent [entries].
@@ -99,7 +99,7 @@ final class Wallet {
         ifAbsent: () => entry.units,
       );
     }
-    return Wallet._(earnings.earned, spent, inventory);
+    return Wallet._(earnings.earned, spent, inventory, catalog);
   }
 
   /// The honey earned (RN-ECO-10).
@@ -125,6 +125,20 @@ final class Wallet {
   /// Whether one unit of [key] can be used: at least one is left
   /// (RN-POD-11, RN-ECO-32).
   bool canUse(String key) => units(key) >= 1;
+
+  final ShopCatalog _catalog;
+
+  /// The jars needed for one use, or `null` when this power is unaffordable.
+  /// Zero means using one inventory unit. [after] is a power spend that has
+  /// been approved in this turn and is still pending (RN-POD-11, 21).
+  int? powerCost(String power, {SpendEntry? after}) {
+    final alreadyUsed = after?.item == power ? after!.units : 0;
+    if (units(power) + alreadyUsed >= 1) return 0;
+    final price = _catalog.priceOfPower(power);
+    return price != null && balance - (after?.jars ?? 0) >= price
+        ? price
+        : null;
+  }
 
   @override
   String toString() =>

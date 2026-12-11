@@ -29,7 +29,15 @@ final class DriftSavedGameRepository<TState>
   void delete(SavedGameKey key) => _store.delete(key);
 
   @override
-  Future<void> flush() => _store.flush();
+  Future<void> flush({SavedGameKey? key}) => _store.flush(key: key);
+
+  @override
+  Future<void> writeImmediately(SavedGameKey key, SavedGame<TState>? game) =>
+      _store.writeImmediately(
+        key,
+        game == null ? null : () => _encode(game),
+        _codec.version,
+      );
 
   @override
   Future<SavedGame<TState>?> load(SavedGameKey key) async {

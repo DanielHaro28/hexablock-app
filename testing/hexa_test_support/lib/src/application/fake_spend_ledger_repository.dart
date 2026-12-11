@@ -19,6 +19,9 @@ final class FakeSpendLedgerRepository implements ISpendLedgerRepository {
   /// Whether the calls fail.
   bool fails = false;
 
+  /// Whether only a write of a new entry fails.
+  bool failAppends = false;
+
   /// What [append] does, at once, for the `given…` of a test: [profile]
   /// spent [entries], pending to send unless [pending] says they were
   /// already sent.
@@ -31,6 +34,7 @@ final class FakeSpendLedgerRepository implements ISpendLedgerRepository {
   @override
   Future<void> append(ProfileId profile, SpendEntry entry) async {
     _check();
+    if (failAppends) throw const PersistenceException();
     _of(profile).add((entry, true));
   }
 

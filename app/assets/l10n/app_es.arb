@@ -1316,6 +1316,42 @@
   "@powerFitMeltEffect": {
     "description": "Effect description of the Melt power in Hexa Fit (HF-07, RN-HF-93)."
   },
+  "powerMergeHammerName": "Martillo",
+  "@powerMergeHammerName": {
+    "description": "Name of the Hammer power in Hexa Merge (HM-06, RN-HM-91)."
+  },
+  "powerMergeHammerInstruction": "Elige una ficha o una piedra para romper.",
+  "@powerMergeHammerInstruction": {
+    "description": "Short instruction for the Hammer power in Hexa Merge (HM-06, RN-POD-41)."
+  },
+  "powerMergeHammerEffect": "Rompe la ficha o la piedra elegida.",
+  "@powerMergeHammerEffect": {
+    "description": "Effect description of the Hammer power in Hexa Merge (HM-06, RN-HM-91)."
+  },
+  "powerMergeSwapName": "Intercambio",
+  "@powerMergeSwapName": {
+    "description": "Name of the Swap power in Hexa Merge (HM-06, RN-HM-92)."
+  },
+  "powerMergeSwapInstruction": "Elige dos fichas de distinto valor.",
+  "@powerMergeSwapInstruction": {
+    "description": "Short instruction for the Swap power in Hexa Merge (HM-06, RN-POD-41)."
+  },
+  "powerMergeSwapEffect": "Las dos fichas cambian de lugar. Las fichas dormidas no se pueden elegir.",
+  "@powerMergeSwapEffect": {
+    "description": "Effect description of the Swap power in Hexa Merge (HM-06, RN-HM-92)."
+  },
+  "powerMergeBroomName": "Escoba",
+  "@powerMergeBroomName": {
+    "description": "Name of the Broom power in Hexa Merge (HM-06, RN-HM-93)."
+  },
+  "powerMergeBroomInstruction": "Toca el poder para barrer las fichas de 2.",
+  "@powerMergeBroomInstruction": {
+    "description": "Short instruction for the Broom power in Hexa Merge (HM-06, RN-POD-41)."
+  },
+  "powerMergeBroomEffect": "Quita del tablero todas las fichas de 2, también las dormidas.",
+  "@powerMergeBroomEffect": {
+    "description": "Effect description of the Broom power in Hexa Merge (HM-06, RN-HM-93)."
+  },
   "fitEyeOnTrack": "Vas bien",
   "@fitEyeOnTrack": {
     "description": "What the Bee eye says when a solution has every piece placed (HF-07, RN-HF-91)."

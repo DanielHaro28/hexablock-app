@@ -173,7 +173,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `ImportGuestProgressUseCase` | Consolida el progreso de invitado en la cuenta | `IProgressRepository`, `IProfileRepository` |
 | `GetLeaderboardUseCase` | Consulta el ranking | `ILeaderboardGateway` |
 | `SyncLeaderboardUseCase` | (nombre del enunciado) Envía resultados que cuentan para el ranking; puede unificarse con `SyncProgressUseCase` | `IProgressGateway` |
-| `UsePowerUseCase` | Cobra el poder (inventario o miel) y juega su movimiento en una sola unidad de trabajo, para todas las variantes (RN-POD-13) | `IWalletReader` (el saldo, #370), `ISpendLedgerRepository`, `IUnitOfWork`, `ISavedGameRepository` |
+| `UsePowerUseCase` | Cobra el poder (inventario o miel) y juega su movimiento en una sola unidad de trabajo, para todas las variantes (RN-POD-13) | `IWalletReader` (el saldo, #370), `ISpendLedgerRepository`, `IUnitOfWork`, `ISavedGameRepository`, `IClock` |
 | `PurchaseItemUseCase` / `GetWalletUseCase` | Compra en la tienda; saldo, miel ganada e inventario (con `RewardPolicy` y `Wallet`, servicios puros) | `ISpendLedgerRepository`, `IWalletSnapshotRepository`, `IShopCatalog`, `IEconomyConfig` |
 | `SelectThemeUseCase` / `SelectAvatarUseCase` | Eligen un tema o un avatar del inventario (RN-TND-20, 21) | `ISettingsRepository`, `IProfileRepository` |
 

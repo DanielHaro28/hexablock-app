@@ -39,23 +39,6 @@ void main() {
         ..thenTheSavedGameIsTheCurrentOne()
         ..thenTheSavedGameOffersRescue();
     });
-
-    test('should_offer_rescue_with_the_wallet_of_the_profile_that_started_the_game', () async {
-      // Arrange
-      final game =
-          (await GameUseCasesTestApi()
-                  .givenAGameOf(1)
-                  .givenRescuePowers()
-                  .givenPowerFunds(units: 1)
-                  .givenTheGameStarted())
-              .givenAnAccountSignsIn();
-
-      // Act
-      await game.whenThePlayerPlays(0);
-
-      // Assert
-      game.thenTheGuestIsOfferedRescue();
-    });
   });
 
   group('RN-COM-35', () {
@@ -148,5 +131,25 @@ void main() {
       // Assert
       game.thenTheGuestStillHasItsSavedGame();
     });
+
+    test(
+      'should_offer_rescue_when_the_profile_that_started_the_game_can_pay',
+      () async {
+        // Arrange
+        final game =
+            (await GameUseCasesTestApi()
+                    .givenAGameOf(1)
+                    .givenRescuePowers()
+                    .givenPowerFunds(units: 1)
+                    .givenTheGameStarted())
+                .givenAnAccountSignsIn();
+
+        // Act
+        await game.whenThePlayerPlays(0);
+
+        // Assert
+        game.thenTheGuestIsOfferedRescue();
+      },
+    );
   });
 }

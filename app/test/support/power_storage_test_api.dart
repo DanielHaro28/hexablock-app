@@ -69,15 +69,8 @@ final class PowerStorageTestApi {
   Future<void> whenThePlayerUsesTheNonBoardPower() => _usePower(FakePower.wait);
 
   Future<void> _usePower(FakePower power) async {
-    final wallet = GetWalletUseCase(
-      _profiles,
-      FakeProgressRepository(),
-      FakeLevelRepository(),
-      _ledger,
-      FakeWalletSnapshotRepository(),
-      FakeEconomyConfig(EconomyMother.config()),
-      FakeShopCatalog(ShopCatalog([])),
-    );
+    // The spends Drift keeps are the whole balance of a power (#370).
+    final wallet = FakeWalletReader(_ledger, ShopCatalog([]));
     _result =
         await ExceptionAspect(
           UsePowerUseCase(

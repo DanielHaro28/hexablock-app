@@ -984,15 +984,8 @@ final class GameCubitTestApi {
       if (_powers != null)
         _key.profile: [SpendEntryMother.purchase(rescuePower, jars: 0)],
     });
-    final wallet = GetWalletUseCase(
-      profiles,
-      progress,
-      FakeLevelRepository(),
-      spends,
-      FakeWalletSnapshotRepository(),
-      FakeEconomyConfig(EconomyMother.config()),
-      FakeShopCatalog(ShopCatalog([])),
-    );
+    // Only the balance of the owner matters to a game (#370).
+    final wallet = FakeWalletReader(spends, ShopCatalog([]));
     final owner = GameOwner(profiles, _key.game);
     ICommandService<GameResult, VariantProgress> saveProgress = _recordIsUnsaved
         ? _Throwing(const PersistenceException())

@@ -69,7 +69,11 @@ final class ShopCubit extends Cubit<ShopState> {
       ShopReady(
         [
           for (final item in catalog.items)
-            ShopEntry(item, wallet.units(item.inventoryKey)),
+            ShopEntry(
+              item,
+              wallet.units(item.inventoryKey),
+              affordable: wallet.canPay(item.price),
+            ),
         ],
         wallet.balance,
         rejected: rejected,

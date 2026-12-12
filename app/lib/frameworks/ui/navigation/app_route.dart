@@ -94,6 +94,23 @@ final class LeaderboardRoute extends AppRoute {
   int get hashCode => (LeaderboardRoute).hashCode;
 }
 
+/// The shop (TND-01). With [canSpend] false, nothing can be bought, as when
+/// playing without saving (RN-ECO-37).
+final class ShopRoute extends AppRoute {
+  /// The shop.
+  const ShopRoute({this.canSpend = true});
+
+  /// Whether the spend can be written.
+  final bool canSpend;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ShopRoute && other.canSpend == canSpend;
+
+  @override
+  int get hashCode => Object.hash(ShopRoute, canSpend);
+}
+
 /// The account screen: sign in (API-02) or create an account (API-01).
 final class AccountRoute extends AppRoute {
   /// The account screen.

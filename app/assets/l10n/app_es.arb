@@ -1351,5 +1351,59 @@
       }
     }
   },
-  "sortCombOpened": "Panal abierto"
+  "sortCombOpened": "Panal abierto",
+  "homeShop": "Tienda",
+  "@homeShop": {
+    "description": "Button of the home top bar that opens the shop (TND-01)."
+  },
+  "shopTitle": "Tienda",
+  "@shopTitle": {
+    "description": "Title of the shop screen (TND-01)."
+  },
+  "shopBuy": "Comprar",
+  "@shopBuy": {
+    "description": "Button of a shop item that can be bought (RN-TND-10)."
+  },
+  "shopUse": "Usar",
+  "@shopUse": {
+    "description": "Button of a theme or avatar already bought (RN-TND-12)."
+  },
+  "shopUnitsOwned": "Tienes {units}",
+  "@shopUnitsOwned": {
+    "description": "Units of a power in the inventory, under its name in the shop (RN-ECO-21).",
+    "placeholders": {
+      "units": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "shopRejectedRetired": "Este artículo ya no se vende",
+  "@shopRejectedRetired": {
+    "description": "Notice when buying an item that is no longer sold (RN-TND-03)."
+  },
+  "shopRejectedUnknown": "Este artículo no existe en la tienda.",
+  "@shopRejectedUnknown": {
+    "description": "Notice when buying an item the catalog does not have (RN-TND-03)."
+  },
+  "shopRejectedAlreadyOwned": "Ya tienes este artículo.",
+  "@shopRejectedAlreadyOwned": {
+    "description": "Notice when buying a theme or an avatar the player already has (RN-TND-12)."
+  },
+  "shopRejectedCannotPay": "No te alcanza la miel para esto.",
+  "@shopRejectedCannotPay": {
+    "description": "Notice when the balance does not reach the price (RN-ECO-22)."
+  },
+  "shopRejectedFailed": "No pudimos guardar la compra. No se gastó nada.",
+  "@shopRejectedFailed": {
+    "description": "Notice when the device could not write the purchase (RN-TND-10)."
+  },
+  "shopUnavailable": "No pudimos abrir la tienda.",
+  "@shopUnavailable": {
+    "description": "Message when the catalog or the wallet could not be read (RNF-35)."
+  },
+  "shopWithoutSaving": "Jugando sin guardar no puedes comprar: no se puede escribir el gasto.",
+  "@shopWithoutSaving": {
+    "description": "Notice of the shop when playing without saving (RN-ECO-37)."
+  }
 }

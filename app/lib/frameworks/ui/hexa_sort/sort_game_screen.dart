@@ -61,10 +61,10 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context
-        .read<GameCubit<C, ColorStack, PlaceStack<C>, SortState<C>>>();
+        .read<GameCubit<C, ColorStack, SortMove<C>, SortState<C>>>();
     final colors = HexaColors.of(context);
     final cellPainter = SortCellPainter(colors);
-    return GamePage<C, ColorStack, PlaceStack<C>, SortState<C>>(
+    return GamePage<C, ColorStack, SortMove<C>, SortState<C>>(
       titleOf: (texts) => texts.gameTitleHexaSort,
       accent: colors.gameSort,
       layout: layout,

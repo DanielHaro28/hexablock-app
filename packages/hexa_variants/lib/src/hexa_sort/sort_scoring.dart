@@ -60,7 +60,10 @@ final class SortScoring<C extends Coord>
             switch (event) {
               StackTransferred(:final count) => count * _values.pointsPerTile,
               GoalCompleted() => _values.pointsPerGoal,
-              StackPlaced() || StackOffered() => 0,
+              StackPlaced() ||
+              StackOffered() ||
+              StackRemoved() ||
+              StacksSwapped() => 0,
             },
       );
 }

@@ -296,6 +296,27 @@ void main() {
   });
 
   group('ARQ-04 §8', () {
+    test(
+      'should_restore_the_game_when_the_codec_supports_its_version',
+      () async {
+        // Arrange
+        final persistence = PersistenceTestApi()
+            .givenTheCodecCanReadVersionOne()
+            .givenTheDeviceStoresARow(
+              lines,
+              stateJson:
+                  '{"state":{"text":"saved"},"undo":null,"activeTimeMs":null}',
+              codecVersion: 1,
+            );
+
+        // Act
+        await persistence.whenTheGameIsLoaded(lines);
+
+        // Assert
+        persistence.thenTheLoadedGameIs('saved');
+      },
+    );
+
     test('should_keep_the_newer_game_when_saved_while_discarding', () async {
       // Arrange
       final persistence = PersistenceTestApi().givenTheDeviceStoresARow(

@@ -2718,17 +2718,6 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario confirmó el alcance. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | La prueba inicial mostró que la derrota terminaba la partida aun con un rescate disponible. La prueba de segundo plano detectó que el filtro de pausa del cubit impedía guardar el rescate pausado. |
 
-### IA-275 · ECO-05: progreso sin poderes — solo app
-
-| Campo | Contenido |
-|---|---|
-| Fecha | 11-12-2026 |
-| Herramienta | Codex, GPT-6, con subagentes de revisión de arquitectura y seguridad |
-| Prompt | «/implement-story ECO-05». |
-| Resultado | Issue #318. Guardado y consolidación del progreso general y del resultado sin poderes, migración de Drift de la versión 3 a la 4, sincronización con `ranked` y pruebas de E-POD-4, persistencia y contrato. |
-| Modificaciones del equipo | El usuario aprobó el plan e indicó 1 h para el PR. @DanielHaro28 revisó las pruebas escritas por la IA (D-59) y en la revisión se añadieron validación de `ranked.best.score <= best.score`, `powersUsed` en `HighScoreResult.toString()` y pruebas de descarga mixta de récords, rechazo de récord `ranked` mayor al general y victoria de nivel con poderes en `GameCubit`. |
-| Lecciones | La prueba inicial reprodujo el récord con poderes sobrescribiendo el de ranking. En la descarga, una fila que reúne un resultado mejor de cada lado debe mantenerse pendiente hasta sincronizar ambos. |
-
 ### IA-274 · Cobro y rescate de poderes (POD-02) — solo app
 
 | Campo | Contenido |
@@ -2739,6 +2728,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #314. Caso de uso genérico, inventario antes que miel, fin directo sin rescate pagable, integración con el cubit y guardado transaccional del turno. Pruebas de E-POD-1 y E-POD-3 con una variante de prueba, y de reversión de la transacción con Drift en memoria. |
 | Modificaciones del equipo | El usuario aprobó el plan, avisó que estaba integrando POD-01 e indicó 1 h real. @DanielHaro28 revisó las pruebas escritas por la IA (D-59) y en la revisión se añadieron `shouldCommit` en `GameEngine.submitWith`, retorno explícito `(jars, units)` en `Wallet.powerCost` y pruebas de descarte por `shouldCommit`, poder sin cambio de tablero en Drift y fallo `cannot-pay` en `GameCubit`. |
 | Lecciones | Las revisiones detectaron que escribir el gasto antes del guardado podía restaurar un tablero anterior al cobro. Se guardó el turno preparado junto con el gasto y se verificó la reversión mediante un fallo de guardado en SQLite. |
+
+### IA-277 · Poderes de Hexa Sort (HS-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6, con GPT-6.1 Terra para ejecutar las pruebas y subagentes de revisión de arquitectura y seguridad |
+| Prompt | «/Implement-story HS-06, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens». Luego aprobó el plan con «Ok». |
+| Resultado | Issue #321. Martillo, Intercambio y Otra pila como movimientos de Sort, con el límite de la configuración de economía, textos en español e inglés y guardado del contador. Pruebas de E-HS-10, E-HS-11, avance del generador, límite compartido y lectura de guardados anteriores. |
+| Modificaciones del equipo | El usuario confirmó que revisó las pruebas e indicó 1 h real. En la revisión de PR #349 (D-59) se añadieron `==`/`hashCode`/`toString` en `SortHammer`/`SortSwap`/`SortReroll`, descripciones `@clave` en `app_es.arb`, rutas completas en `05-TRAZABILIDAD.md` y pruebas de rechazo en rescate, casos borde de `SortSwap`, `sortPowerMoveOf`, `maxPowers < 0`, versiones no soportadas del códec y `SortMoveTimeline` con poderes. |
+| Lecciones | Las pruebas iniciales detectaron que Sort no entraba en rescate y que el códec aceptaba usos negativos. Las pruebas de pantalla del primer pase detectaron que faltaba el diálogo para salir del rescate: la app seguirá mostrando la derrota de Sort hasta que POD-03 aporte el diálogo. El códec escribe la versión 2 y conserva la lectura de la versión 1. |
+
+### IA-275 · ECO-05: progreso sin poderes — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6, con subagentes de revisión de arquitectura y seguridad |
+| Prompt | «/implement-story ECO-05». |
+| Resultado | Issue #318. Guardado y consolidación del progreso general y del resultado sin poderes, migración de Drift de la versión 3 a la 4, sincronización con `ranked` y pruebas de E-POD-4, persistencia y contrato. |
+| Modificaciones del equipo | El usuario aprobó el plan e indicó 1 h para el PR. @DanielHaro28 revisó las pruebas escritas por la IA (D-59) y en la revisión se añadieron validación de `ranked.best.score <= best.score`, `powersUsed` en `HighScoreResult.toString()` y pruebas de descarga mixta de récords, rechazo de récord `ranked` mayor al general y victoria de nivel con poderes en `GameCubit`. |
+| Lecciones | La prueba inicial reprodujo el récord con poderes sobrescribiendo el de ranking. En la descarga, una fila que reúne un resultado mejor de cada lado debe mantenerse pendiente hasta sincronizar ambos. |
 
 ### IA-279 · HF-08: modificadores de Hexa Fit y niveles 16 a 18 — compartido
 

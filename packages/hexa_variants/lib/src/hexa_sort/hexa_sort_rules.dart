@@ -4,6 +4,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 
 import 'color_stack.dart';
 import 'sort_level.dart';
+import 'sort_move.dart';
 import 'sort_state.dart';
 
 /// The source of the stacks of a level: the strategy that draws the stack
@@ -25,15 +26,45 @@ typedef StackSourceOf<C extends Coord> = IPieceSource<ColorStack> Function(
 /// otherwise the default `evaluate` loses it when no cell is empty
 /// (`evaluate`, RN-HS-52 to 54).
 final class HexaSortRules<C extends Coord>
-    extends GameRules<C, ColorStack, PlaceStack<C>, SortState<C>> {
+    extends GameRules<C, ColorStack, SortMove<C>, SortState<C>>
+    implements IPowerCapable<SortState<C>, SortMove<C>> {
   /// The rules of Hexa Sort, drawing the stacks of a level from the source
   /// that [stacksOf] gives for it and scored by [scoring] (D-100, D-186:
   /// the factory chooses both).
-  const HexaSortRules(this._stacksOf, this._scoring);
+  const HexaSortRules(this._stacksOf, this._scoring, this._maxPowers);
 
   final StackSourceOf<C> _stacksOf;
 
   final IScoringPolicy<SortState<C>, SortEvent<C>> _scoring;
+
+  final int _maxPowers;
+
+  @override
+  List<PowerSpec> availablePowers(SortState<C> state) => const [
+    SortHammer.spec,
+    SortSwap.spec,
+    SortReroll.spec,
+  ];
+
+  @override
+  int maxPowers(SortState<C> state) => _maxPowers;
+
+  @override
+  int powersUsed(SortState<C> state) => state.powersUsed;
+
+  @override
+  List<PowerSpec> rescuePowers(SortState<C> state) =>
+      state.powersUsed < _maxPowers && state.board.contents.isNotEmpty
+      ? const [SortHammer.spec]
+      : const [];
+
+  @override
+  PowerSpec? powerOf(SortMove<C> move) => switch (move) {
+    PlaceStack<C>() => null,
+    SortHammer<C>() => SortHammer.spec,
+    SortSwap<C>() => SortSwap.spec,
+    SortReroll<C>() => SortReroll.spec,
+  };
 
   /// A stack on every empty cell, in reading order (RN-HS-30). Lazy, so
   /// asking whether there is one stops at the first.
@@ -41,33 +72,82 @@ final class HexaSortRules<C extends Coord>
   Iterable<PlaceStack<C>> validMoves(SortState<C> state) =>
       state.board.emptyCells.map(PlaceStack.new);
 
-  /// [InvalidMove] if the cell is off the board or holds a stack
-  /// (RN-HS-31); nothing changes then (RN-COM-21).
+  /// A placement needs a free cell. A power needs remaining uses and
+  /// an applicable target (RN-HS-31, RN-HS-91, RN-HS-92, RN-POD-10).
   @override
-  RejectionReason? rejectionOf(SortState<C> state, PlaceStack<C> move) {
+  RejectionReason? rejectionOf(SortState<C> state, SortMove<C> move) {
+    if (powerOf(move) != null && state.powersUsed >= _maxPowers) {
+      return const InvalidMove();
+    }
     final board = state.board;
-    return board.contains(move.cell) && board.cell(move.cell) == null
-        ? null
-        : const InvalidMove();
+    final valid = switch (move) {
+      PlaceStack(:final cell) =>
+        board.contains(cell) && board.cell(cell) == null,
+      SortHammer(:final cell) => _stackAt(board, cell) != null,
+      SortSwap(:final first, :final second) => switch ((
+        _stackAt(board, first),
+        _stackAt(board, second),
+      )) {
+        (final firstStack?, final secondStack?) => firstStack != secondStack,
+        _ => false,
+      },
+      SortReroll() => true,
+    };
+    return valid ? null : const InvalidMove();
+  }
+
+  ColorStack? _stackAt(Board<C, ColorStack> board, C cell) =>
+      board.contains(cell) ? board.cell(cell) : null;
+
+  @override
+  Step<C, SortState<C>> apply(SortState<C> state, SortMove<C> move) {
+    final used = powerOf(move) == null
+        ? state
+        : state.copyWith(powersUsed: state.powersUsed + 1);
+    return switch (move) {
+      SortHammer(:final cell) => Step(
+        used.copyWith(board: used.board.withCells({cell: null})),
+        [StackRemoved(cell)],
+      ),
+      final SortSwap<C> swap => _swap(used, swap),
+      SortReroll() => _offerStack(used),
+      final PlaceStack<C> placement => _place(state, placement),
+    };
   }
 
   /// Puts the stack of the tray on the cell (RN-HS-30), records it as the
   /// cell where the cascade starts (D-189) and counts one move (RN-HS-61).
   /// It is scored like every step, though placing scores nothing with the
   /// formula of RN-HS-60.
-  @override
-  Step<C, SortState<C>> apply(SortState<C> state, PlaceStack<C> move) =>
+  Step<C, SortState<C>> _place(SortState<C> state, PlaceStack<C> move) =>
       _scored(
         state.copyWith(
           board: state.board.withCells({move.cell: state.tray}),
           lastPlaced: move.cell,
           moves: state.moves + 1,
+          turnMove: move,
         ),
         [StackPlaced(move.cell, state.tray)],
       );
 
-  /// The cascade of RN-HS-42, from the cell of the placed stack: a queue
-  /// of cells to evaluate. Each cell `c` with neighbors of its top color
+  Step<C, SortState<C>> _swap(SortState<C> state, SortSwap<C> move) {
+    final SortSwap(:first, :second) = move;
+    final board = state.board;
+    return Step(
+      state.copyWith(
+        board: board.withCells({
+          first: board.cell(second),
+          second: board.cell(first),
+        }),
+        turnMove: move,
+      ),
+      [StacksSwapped(first, second)],
+    );
+  }
+
+  /// The cascade of RN-HS-42, from the placed cell or both swapped cells
+  /// in selection order (RN-HS-92). The swap itself awards no points.
+  /// Each cell `c` with neighbors of its top color
   /// forms a group with them; the stack of the group with the biggest top
   /// block (RN-HS-41, ties as RN-HS-43) receives the top block of every
   /// other one, first `c` and then the neighbors in the canonical order of
@@ -87,12 +167,16 @@ final class HexaSortRules<C extends Coord>
   /// cascade (RN-HS-60).
   @override
   Step<C, SortState<C>> resolve(SortState<C> state) {
-    final start = state.lastPlaced;
-    if (start == null) return Step(state);
+    final move = state.turnMove;
+    final queue = Queue<C>.of(switch (move) {
+      PlaceStack(:final cell) => [cell],
+      SortSwap(:final first, :final second) => [first, second],
+      _ => const [],
+    });
+    if (queue.isEmpty) return Step(state);
     var board = state.board;
     final events = <SortEvent<C>>[];
     var goals = 0;
-    final queue = Queue<C>()..add(start);
     while (queue.isNotEmpty) {
       final cell = queue.removeFirst();
       final stack = board.cell(cell);
@@ -131,7 +215,11 @@ final class HexaSortRules<C extends Coord>
       queue.add(destination);
     }
     return _scored(
-      state.copyWith(board: board, goalsMet: state.goalsMet + goals),
+      state.copyWith(
+        board: board,
+        goalsMet: state.goalsMet + goals,
+        turnMove: move is PlaceStack<C> ? move : null,
+      ),
       events,
     );
   }
@@ -154,7 +242,10 @@ final class HexaSortRules<C extends Coord>
   /// source of the level, and keeps the generator after the draw
   /// (RN-HS-20, 21, RN-COM-42).
   @override
-  Step<C, SortState<C>> afterResolve(SortState<C> state) {
+  Step<C, SortState<C>> afterResolve(SortState<C> state) =>
+      state.turnMove is PlaceStack<C> ? _offerStack(state) : Step(state);
+
+  Step<C, SortState<C>> _offerStack(SortState<C> state) {
     final (stack, random) = _stacksOf(state.level).next(state.random);
     return _scored(state.copyWith(tray: stack, random: random), [
       StackOffered(stack),
@@ -174,7 +265,10 @@ final class HexaSortRules<C extends Coord>
     SortState<C> state,
     List<SortEvent<C>> events,
   ) => Step(
-    state.copyWith(score: state.score + _scoring.pointsFor(state, events)),
+    state.copyWith(
+      score: state.score + _scoring.pointsFor(state, events),
+      turnMove: state.turnMove,
+    ),
     events,
   );
 }

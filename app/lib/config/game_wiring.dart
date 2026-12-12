@@ -88,6 +88,7 @@ final class GameWiring {
   /// when [keepsRecord].
   ///
   /// [codec] writes the states of the variant on the device (D-156).
+  /// [offersPowerRescue] requires a screen that can show rescue actions.
   ///
   /// A variant without levels starts with its family
   /// (`(savedGames, owner) => StartGameUseCase(family, savedGames, owner)`); one
@@ -119,6 +120,7 @@ final class GameWiring {
     levelResultOf,
     bool offersNewGame = false,
     PowerMoveOf<TMove>? powerMoveOf,
+    bool offersPowerRescue = true,
     bool saves = true,
   }) {
     // The profile active when a game starts owns it (D-243).
@@ -146,7 +148,7 @@ final class GameWiring {
           session,
           savedGames,
           owner,
-          wallet: wallet,
+          wallet: offersPowerRescue ? wallet : null,
           saves: saves,
         ),
         name: 'ApplyMove',

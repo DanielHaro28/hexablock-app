@@ -2818,6 +2818,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El autor pidió sustituir el diagrama único por vistas separadas y enlazar los archivos desde el README. La revisión final del equipo queda pendiente. |
 | Lecciones | Las líneas compartidas del diagrama global dificultaban el seguimiento. Las vistas por responsabilidad acortan los recorridos. El enunciado pide imágenes embebidas y el README usa enlaces por decisión del autor. |
 
+### IA-286 · Propietario de la partida al cambiar de cuenta — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6), GPT-6.1 Terra para pruebas y GPT-6.2 Sol para arquitectura y seguridad |
+| Prompt | Empezar por la incidencia más crítica de la auditoría con implement-story, usar Terra para las pruebas y elegir revisores de arquitectura y seguridad con consumo moderado. |
+| Resultado | #357. Se fijó el perfil en GameOwner, se vinculó el progreso al propietario y se protegieron el gasto, el reemplazo y el regreso desde Cuenta. Pruebas con dobles, Drift en memoria, presentador y widgets. Actualización de D-243, arquitectura y trazabilidad. |
+| Modificaciones del equipo | El autor aprobó conservar la partida de A y bloquear el acceso de B. Confirmó la revisión de las pruebas iniciales. Queda por revisar la cobertura añadida después para gasto y navegación. |
+| Lecciones | Los dos revisores detectaron que comprobar el perfil tras cerrar Cuenta dejaba el tablero visible durante la lectura. Se cubrió la partida desde antes de abrir Cuenta hasta confirmar el propietario, también frente al botón Atrás. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2832,6 +2843,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 
 | Problema | Cómo se detectó | Corrección |
 |---|---|---|
+| Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
 | Una respuesta de sincronización podía omitir un récord sin poderes ya enviado (IA-275) | Revisión de seguridad del mapper | El gateway rechaza la confirmación incompleta y el resultado sigue en la cola. |
 | Una interrupción entre el final de la migración y la escritura de la versión podía provocar que SQLite intentara agregar las columnas de nuevo (IA-275) | Revisión de arquitectura del ciclo de apertura de Drift | La transacción que agrega y rellena las columnas también escribe la versión. |
 | Mermaid para todos los diagramas, aunque no dibuja la notación de plantilla de §4.1 | Contraste con el enunciado | Diagrama de clases en PlantUML (ADR rev. 1.4) |

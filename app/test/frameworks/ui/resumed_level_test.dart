@@ -51,7 +51,7 @@ void main() {
       await fit.whenThePlayerTapsAllTheLevels();
 
       // Assert
-      fit.thenTheSelectionChipsSay(['Nivel 18 de 18', 'Estrellas 54/54']);
+      fit.thenTheSelectionChipsSay(['¡Todo completado!', 'Estrellas 54/54']);
     });
 
     testWidgets('should_replay_the_saved_level_when_repeating_continued_sort', (

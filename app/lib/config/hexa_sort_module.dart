@@ -72,10 +72,10 @@ final class HexaSortModule implements LevelVariantModule {
 
   /// The levels of Hexa Sort: `sort-<topology>-<nnn>`, also for `any`
   /// cell shape when they have no stacks to start with (RN-COM-75).
-  static const levels = LevelFamily('sort');
+  static const family = LevelFamily('sort', anyTopology: true);
 
   @override
-  LevelFamily get levelFamily => levels;
+  LevelFamily get levelFamily => family;
 
   @override
   IProgressModel<LevelAttempt> get bestAttempt => _bestAttempt;

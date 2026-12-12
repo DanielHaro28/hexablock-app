@@ -80,10 +80,10 @@ final class HexaFitModule implements LevelVariantModule {
 
   /// The levels of Hexa Fit: `fit-<topology>-<nnn>`, each for one cell
   /// shape, because its figure is drawn in cells (RN-COM-75).
-  static const levels = LevelFamily('fit', anyTopology: false);
+  static const family = LevelFamily('fit', anyTopology: false);
 
   @override
-  LevelFamily get levelFamily => levels;
+  LevelFamily get levelFamily => family;
 
   @override
   IProgressModel<LevelAttempt> get bestAttempt => _bestAttempt;

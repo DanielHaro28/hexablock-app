@@ -94,6 +94,7 @@ final class GameCatalogTestApi {
 
   /// The cards and the variants are checked, as at startup.
   void whenTheCatalogIsChecked() {
+    _families.seal();
     try {
       checkGameCatalog(
         _cards,

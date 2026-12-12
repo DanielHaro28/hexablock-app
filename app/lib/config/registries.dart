@@ -96,25 +96,30 @@ final class LevelValidatorRegistry implements ILevelValidator {
 }
 
 /// What the contract says about the levels of each variant played by
-/// levels, by `gameId` (#372): [of] is the [LevelFamilyOf] the one
+/// levels, by `gameId` (D-282): [of] is the [LevelFamilyOf] the one
 /// `LevelMapper` of the app reads every level with, bundled, kept or
 /// downloaded.
 ///
-/// `registerDependencies` builds it before the levels and fills it from the
+/// `registerDependencies` builds it before the levels, fills it from the
 /// registered `LevelVariantModule`s, as the validators (D-205), so a
-/// variant played by levels is registered in one place (D-232). The levels
-/// are only read once the app runs, after every module registered.
+/// variant played by levels is registered in one place (D-232), and then
+/// [seal]s it. Reading it before, or adding to it after, is a mistake of
+/// the wiring and throws a [StateError], so no level is ever read with the
+/// families of only some games.
 final class LevelFamilyRegistry {
   final Map<String, LevelFamily> _families = {};
+  bool _sealed = false;
 
   static final _prefix = RegExp(r'^[a-z]+$');
 
   /// Registers [family] for the levels of [gameId].
   ///
   /// Throws an [ArgumentError] if its prefix is not lowercase letters, as
-  /// `levelId` writes it, and a [StateError] if [gameId] already has one or
-  /// another game has its prefix: two games would read each other's ids.
+  /// `levelId` writes it, and a [StateError] if [gameId] already has one,
+  /// another game has its prefix (two games would read each other's ids)
+  /// or the registry is sealed.
   void add(String gameId, LevelFamily family) {
+    if (_sealed) throw StateError('the level families are sealed');
     if (!_prefix.hasMatch(family.idPrefix)) {
       throw ArgumentError.value(family.idPrefix, 'idPrefix');
     }
@@ -127,9 +132,17 @@ final class LevelFamilyRegistry {
     _families[gameId] = family;
   }
 
+  /// Every game played by levels registered its family: from now on it
+  /// can be read and nothing more can be added.
+  void seal() => _sealed = true;
+
   /// The family of the levels of [gameId], or `null` if it is not a game
   /// played by levels.
-  LevelFamily? of(String gameId) => _families[gameId];
+  ///
+  /// Throws a [StateError] if the registry is not sealed yet.
+  LevelFamily? of(String gameId) => _sealed
+      ? _families[gameId]
+      : throw StateError('level families read before every module registered');
 }
 
 /// The rule of the best attempt of each variant played by levels, by

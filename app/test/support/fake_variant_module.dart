@@ -42,7 +42,7 @@ final class FakeLevelVariantModule extends FakeVariantModule
   final String idPrefix;
 
   @override
-  LevelFamily get levelFamily => LevelFamily(idPrefix);
+  LevelFamily get levelFamily => LevelFamily(idPrefix, anyTopology: true);
 
   @override
   ILevelValidator get levelValidator => const FakeLevelValidator();

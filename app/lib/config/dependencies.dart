@@ -168,8 +168,9 @@ Future<void> registerDependencies(
     preferences ?? SharedPreferencesAsync(),
   );
   // What the contract says about the levels of each game played by levels:
-  // filled below from the registered modules, before any level is read, so
-  // the bundled, kept and downloaded levels are read the same way (#372).
+  // filled below from the registered modules and sealed before any level is
+  // read, so the bundled, kept and downloaded levels are read the same way
+  // (D-282).
   final levelFamilies = LevelFamilyRegistry();
   final levelMapper = LevelMapper(levelFamilies.of);
   final ILevelRepository appLevels =
@@ -236,7 +237,7 @@ Future<void> registerDependencies(
   );
   // The modules come first: each needs only its configuration, its levels
   // and the wiring. Those played by levels give what the contract says
-  // about their levels (#372), the validator of their levels (D-205) and
+  // about their levels (D-282), the validator of their levels (D-205) and
   // the rule of their best attempt (D-213), so a variant is registered in
   // one place (D-232).
   final variants = VariantRegistry();
@@ -271,6 +272,7 @@ Future<void> registerDependencies(
       bestAttempts.add(levelModule.gameId, levelModule.bestAttempt);
     }
   }
+  levelFamilies.seal();
   // The home cards open the registered modules (#373).
   checkGameCatalog(
     gameCatalog,

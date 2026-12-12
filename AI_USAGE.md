@@ -2840,6 +2840,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Ninguna por ahora. |
 | Lecciones | `tool/check_examples_covered.dart` comprueba que cada ejemplo tenga prueba, pero no que la tabla de estado de la trazabilidad esté al día: los PR de HM-07 y ECO-02 la dejaron atrás. |
 
+### IA-290 · Lector de billetera por perfil para los casos de uso de partida (#370) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Daniel montó unos issues nuevos a arreglar. Vamos a agarrar algunos», y el equipo eligió #370, #372 y #373. Con la indicación permanente de respetar las capas, seguir las reglas del repo y no dejar deuda técnica. |
+| Resultado | Issue #370. Capa 2: la interfaz `IWalletReader` (`forProfile`), que implementa `GetWalletUseCase`; `ApplyMoveUseCase` y `UsePowerUseCase` dependen solo de ella (DIP, ISP). `GameWiring` la recibe; `dependencies.dart` sigue pasando el mismo `GetWalletUseCase` del contador, así que el saldo de la consulta, del rescate y del cobro es uno solo, y esa lectura interna no pasa otra vez por los aspectos. Pruebas: `FakeWalletReader` (la miel ganada por perfil más el historial de gastos, con `Wallet.of`) reemplaza en `GameUseCasesTestApi` al `GetWalletUseCase` y sus siete puertos; una prueba nueva comprueba que el rescate se ofrece con la billetera del perfil que empezó la partida. ARQ-01, ARQ-03 (§3.1 y §8) y la regla de agentes de poderes al día. |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | El PR #377 (#357) hace que un poder se rechace si otro perfil tomó la partida, así que la prueba del cobro con otro perfil activo se quitó: ese caso es de #357. Las tareas de la auditoría del 12-12 solo existen como Issues, sin ID en los documentos, así que estos citan el número del Issue. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -39,6 +39,23 @@ void main() {
         ..thenTheSavedGameIsTheCurrentOne()
         ..thenTheSavedGameOffersRescue();
     });
+
+    test('should_offer_rescue_with_the_wallet_of_the_profile_that_started_the_game', () async {
+      // Arrange
+      final game =
+          (await GameUseCasesTestApi()
+                  .givenAGameOf(1)
+                  .givenRescuePowers()
+                  .givenPowerFunds(units: 1)
+                  .givenTheGameStarted())
+              .givenAnAccountSignsIn();
+
+      // Act
+      await game.whenThePlayerPlays(0);
+
+      // Assert
+      game.thenTheGuestIsOfferedRescue();
+    });
   });
 
   group('RN-COM-35', () {

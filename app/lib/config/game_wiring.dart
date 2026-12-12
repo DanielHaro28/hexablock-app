@@ -70,7 +70,10 @@ final class GameWiring {
   /// The queue of the saved games, shared by every game (D-172).
   final SavedGameStore savedGames;
 
-  final GetWalletUseCase wallet;
+  /// Reads the wallet of the owner of a game, to offer a rescue and to
+  /// charge a power (RN-POD-11, 20): the app passes the `GetWalletUseCase`
+  /// of the jar counter, so both read the same balance.
+  final IWalletReader wallet;
   final ISpendLedgerRepository spends;
   final String Function() newSpendId;
   final void Function() afterSpending;

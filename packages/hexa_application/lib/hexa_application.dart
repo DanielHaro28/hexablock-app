@@ -90,4 +90,5 @@ export 'src/use_cases/undo_move_use_case.dart';
 export 'src/use_cases/update_settings_use_case.dart';
 export 'src/use_cases/use_power_use_case.dart';
 export 'src/wallet.dart';
+export 'src/wallet_reader.dart';
 export 'src/wallet_sync.dart';

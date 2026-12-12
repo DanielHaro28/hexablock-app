@@ -1,5 +1,6 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'command_service.dart';
 import 'either.dart';
 import 'errors.dart';
 import 'game_keys.dart';
@@ -19,6 +20,7 @@ final class GameCompletion<TState> {
     this._resultOf,
     this._afterSave,
     this._afterSpending,
+    this._finish,
   );
 
   final ISavedGameRepository<TState> _games;
@@ -28,6 +30,9 @@ final class GameCompletion<TState> {
   final GameResult? Function(TState, GameOutcome) _resultOf;
   final void Function() _afterSave;
   final void Function() _afterSpending;
+  final ICommandService<GameResult?, VariantProgress?> _finish;
+  AppFailure? _failure;
+  AppFailure? get failure => _failure;
 
   // D-112: the previous board stays durable until the player chooses.
   // Losing the choice must also lose the uncommitted debit.
@@ -78,18 +83,16 @@ final class GameCompletion<TState> {
   VariantProgress? _progress;
   VariantProgress? get progress => _progress;
 
-  /// A regular terminal move or a declined rescue.
+  /// An unpaid victory remains visible even without storage (RNF-35).
+  /// In that case the previous attempt remains available after reopening.
   Future<void> finish(TState state, GameOutcome outcome) async {
-    final prepared = prepare(state, outcome);
-    final kept = await _games.ordered(
-      _key,
-      () => _unit.run(() async {
-        final progress = await consolidate(prepared);
-        await _games.writeImmediately(_key, null);
-        return progress;
-      }),
-    );
-    publish(kept);
+    final result = await _finish.execute(prepare(state, outcome));
+    switch (result) {
+      case Right(:final value):
+        publish(value);
+      case Left(:final value):
+        _failure = value;
+    }
   }
 
   /// A paid move also needs the spend inside this same unit of work.

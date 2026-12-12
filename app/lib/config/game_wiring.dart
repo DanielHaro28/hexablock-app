@@ -154,6 +154,10 @@ final class GameWiring {
       },
       afterSavingProgress,
       afterSpending,
+      chain.wrap(
+        FinishGameUseCase(savedGames, owner.key, unitOfWork, writer),
+        name: 'FinishGame',
+      ),
     );
     return GameCubit<C, TCell, TMove, TState>(
       completionFor: saves ? completionFor : null,

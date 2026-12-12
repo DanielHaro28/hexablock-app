@@ -778,17 +778,20 @@ final class GameCubit<
         state,
       _ => null,
     };
-    // Read before the record is saved, so the end of the game says at once
-    // whether it set a new one (D-239); never over a record it could not
-    // read (D-258).
+    final failure = ending == null
+        ? null
+        : _completionFor?.call(session).failure;
+    // Compare against the score read at the start (D-239, D-258).
     if (ending != null && keepsRecord) {
-      _newRecord = _recordKnown && ending.score > (_record ?? 0);
+      _newRecord =
+          failure == null && _recordKnown && ending.score > (_record ?? 0);
     }
     emit(switch (result) {
       Right(value: AcceptedMove(:final state, :final events)) => GameReady(
         state,
         engine.phase,
         events: events,
+        failure: failure,
         record: _record,
         recordKnown: _recordKnown,
         canUndo: _canUndo,

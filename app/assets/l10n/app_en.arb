@@ -491,5 +491,16 @@
   "themeDefaultName": "Cream",
   "shopInUse": "In use",
   "settingsAvatarSection": "Avatar",
-  "avatarNone": "No avatar"
+  "avatarNone": "No avatar",
+  "powerBarLabel": "Powers",
+  "powerUsesLeft": "{count, plural, =1{1 use left} other{{count} uses left}}",
+  "powerLimitReached": "You already used the {max} powers of this game.",
+  "powerShopLink": "Get more in the shop",
+  "powerUnitsSpoken": "{name}, you have {units}",
+  "powerPriceSpoken": "{name}, costs {price} jars of honey",
+  "powerUnavailableSpoken": "{name}, not enough honey: it costs {price} jars",
+  "rescueTitle": "You can still make it!",
+  "rescueBody": "Use a rescue power to keep playing, or end the game.",
+  "rescueFinishAction": "End game",
+  "powersRankingNotice": "You used powers: this game doesn't count for the ranking"
 }

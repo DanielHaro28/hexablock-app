@@ -7,6 +7,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_typography.dart';
+import '../../theme/ink_mapper.dart';
 import '../board/board_geometry.dart';
 
 /// Topology-aware board marks and screen-reader labels for RN-MOD-04.
@@ -78,10 +79,13 @@ final class LinesModifiersLayer<C extends Coord> extends StatelessWidget {
       top: center.dy - size / 2,
       width: size,
       height: size,
-      child: SvgPicture.asset(
-        'assets/modifiers/${modifier.name}.svg',
-        key: ValueKey((modifier, cell)),
-        semanticsLabel: label,
+      child: Builder(
+        builder: (context) => SvgPicture.asset(
+          'assets/modifiers/${modifier.name}.svg',
+          key: ValueKey((modifier, cell)),
+          semanticsLabel: label,
+          colorMapper: inkMapperOf(context),
+        ),
       ),
     );
   }

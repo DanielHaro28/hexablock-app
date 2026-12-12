@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../theme/ink_mapper.dart';
+
 /// The icon of a modifier of a Hexa Fit piece, drawn as in the prototype of
 /// «Poderes y miel» (RN-HF-100 to 102).
 ///
@@ -27,5 +29,6 @@ final class FitModifierIcon extends StatelessWidget {
     width: size,
     height: size,
     excludeFromSemantics: true,
+    colorMapper: inkMapperOf(context),
   );
 }

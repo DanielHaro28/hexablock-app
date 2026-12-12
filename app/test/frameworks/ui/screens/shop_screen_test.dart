@@ -134,6 +134,21 @@ void main() {
     });
   });
 
+  group('RN-TND-20', () {
+    testWidgets('should_say_so_when_the_theme_cannot_be_kept', (tester) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1})
+          .givenTheThemeCouldNotBeKept();
+
+      // Act
+      await shop.whenItIsShown();
+
+      // Assert
+      shop.thenTheNoticeSays('No pudimos guardar el cambio. Prueba de nuevo.');
+    });
+  });
+
   group('RN-ECO-22', () {
     testWidgets(
       'should_disable_buy_when_the_balance_does_not_reach_the_price',

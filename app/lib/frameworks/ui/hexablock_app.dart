@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,8 +121,13 @@ class HexaBlockApp extends StatelessWidget {
     // The Material of every screen, above the Navigator: without it Flutter
     // draws texts in its red, yellow underlined warning style. It gives the
     // theme's text style (`ink`) to the routes and what floats over them.
-    builder: (context, navigator) =>
-        Material(color: HexaColors.of(context).bg, child: navigator),
+    builder: (context, navigator) => AnnotatedRegion<SystemUiOverlayStyle>(
+      // The icons of the status bar stay readable on a dark theme.
+      value: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: Material(color: HexaColors.of(context).bg, child: navigator),
+    ),
     // A route as home: the Navigator brings the Overlay that a
     // dragged piece floats on (HL-02).
     home: home,

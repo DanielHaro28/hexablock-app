@@ -48,21 +48,26 @@ class ShopScreen extends StatelessWidget {
     final cubit = context.read<ShopCubit>();
     return BlocBuilder<ShopCubit, ShopState>(
       builder: (context, state) {
-        ShopView view(String? inUse, void Function(String id)? onUse) =>
-            ShopView(
-              state: state,
-              canSpend: canSpend,
-              onBuy: cubit.buy,
-              onBack: onBack,
-              onRetry: cubit.load,
-              themeInUse: inUse,
-              onUseTheme: onUse,
-            );
+        ShopView view(
+          String? inUse,
+          void Function(String id)? onUse, {
+          bool failed = false,
+        }) => ShopView(
+          state: state,
+          canSpend: canSpend,
+          onBuy: cubit.buy,
+          onBack: onBack,
+          onRetry: cubit.load,
+          themeInUse: inUse,
+          onUseTheme: onUse,
+          themeFailed: failed,
+        );
         if (!themesOn) return view(null, null);
         return BlocBuilder<ThemeCubit, ThemeState>(
           builder: (context, theme) => view(
             theme.choice.selected?.id,
             context.read<ThemeCubit>().choose,
+            failed: theme.failed,
           ),
         );
       },
@@ -82,6 +87,7 @@ class ShopView extends StatelessWidget {
     required this.onRetry,
     this.themeInUse,
     this.onUseTheme,
+    this.themeFailed = false,
     super.key,
   });
 
@@ -90,6 +96,9 @@ class ShopView extends StatelessWidget {
 
   /// Plays with the theme of this `id`; `null` disables «Use».
   final void Function(String id)? onUseTheme;
+
+  /// Whether the last «Use» could not be kept.
+  final bool themeFailed;
 
   /// What the shop shows.
   final ShopState state;
@@ -134,6 +143,7 @@ class ShopView extends StatelessWidget {
                   onBuy: onBuy,
                   themeInUse: themeInUse,
                   onUseTheme: onUseTheme,
+                  themeFailed: themeFailed,
                 ),
               },
             ),
@@ -176,6 +186,7 @@ final class _Items extends StatelessWidget {
     required this.onBuy,
     required this.themeInUse,
     required this.onUseTheme,
+    required this.themeFailed,
   });
 
   final ShopReady ready;
@@ -183,12 +194,15 @@ final class _Items extends StatelessWidget {
   final void Function(String id) onBuy;
   final String? themeInUse;
   final void Function(String id)? onUseTheme;
+  final bool themeFailed;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final colors = HexaColors.of(context);
-    final notice = !canSpend
+    final notice = themeFailed
+        ? texts.settingsSaveFailed
+        : !canSpend
         ? texts.shopWithoutSaving
         : switch (ready.rejected) {
             null => null,

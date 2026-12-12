@@ -61,5 +61,23 @@ void main() {
           ..thenItNeverShowedAgain(ShopMother.theme);
       },
     );
+
+    test(
+      'should_not_keep_the_choice_for_the_profile_that_plays_next',
+      () async {
+        // Arrange
+        final api = ThemeCubitTestApi()
+            .givenTheAccountBought(ShopMother.theme)
+            .givenTheGuestBought(ShopMother.theme);
+
+        // Act
+        await api.whenTheGuestPlaysBeforeTheChoiceRuns(ShopMother.theme);
+
+        // Assert
+        api
+          ..thenTheGuestKeepsNoTheme()
+          ..thenTheThemeShownIs(null);
+      },
+    );
   });
 }

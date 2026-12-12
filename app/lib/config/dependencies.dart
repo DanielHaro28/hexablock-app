@@ -212,13 +212,6 @@ Future<void> registerDependencies(
     unawaited(themes.load());
   }
 
-  // Signing in, up or out changes who plays: the theme of the one before
-  // does not stay while the new one is read.
-  void profileChanged() {
-    unawaited(wallet.load());
-    unawaited(themes.profileChanged());
-  }
-
   final seeds = newSeed ?? _secureSeed;
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
@@ -418,9 +411,13 @@ Future<void> registerDependencies(
               ),
               rankingCache.clear,
             ),
-            profileChanged,
+            reloadWallet,
           ),
-          () => unawaited(sync.sync()),
+          () {
+            // Another profile plays now (RN-ECO-36).
+            unawaited(themes.profileChanged());
+            unawaited(sync.sync());
+          },
         ),
         signedInAccount,
       ),
@@ -440,9 +437,13 @@ Future<void> registerDependencies(
               ),
               rankingCache.clear,
             ),
-            profileChanged,
+            reloadWallet,
           ),
-          () => unawaited(sync.pullAfterSignIn()),
+          () {
+            // Another profile plays now (RN-ECO-36).
+            unawaited(themes.profileChanged());
+            unawaited(sync.pullAfterSignIn());
+          },
         ),
         signedInAccount,
       ),
@@ -464,10 +465,11 @@ Future<void> registerDependencies(
             chain.wrap(LogoutUseCase(sessionStore, profiles), name: 'Logout'),
             rankingCache.clear,
           ),
-          profileChanged,
+          reloadWallet,
         ),
         () {
           signedInAccount.value = null;
+          unawaited(themes.profileChanged());
           // The guest has its own games (RN-TOP-31).
           unawaited(settingsCubit.loadCellShape());
         },

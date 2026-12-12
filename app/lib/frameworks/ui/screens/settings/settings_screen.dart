@@ -279,7 +279,7 @@ class _ThemeChips extends StatelessWidget {
               for (final item in state.choice.owned)
                 HexaChoice(
                   value: item.id,
-                  label: item.name[language] ?? item.id,
+                  label: item.name[language] ?? item.name['en'] ?? item.id,
                 ),
             ],
             value: state.choice.selected?.id ?? '',

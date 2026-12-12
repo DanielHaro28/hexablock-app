@@ -36,6 +36,12 @@ final class ThemeCubitTestApi {
     return this;
   }
 
+  /// The guest of the device bought the item [id] too.
+  ThemeCubitTestApi givenTheGuestBought(String id) {
+    _ledger.keep(ProfileId.guest, [SpendEntryMother.purchase(id, jars: 100)]);
+    return this;
+  }
+
   /// The device cannot keep the choice (D-39).
   ThemeCubitTestApi givenTheDeviceCannotKeepTheTheme() {
     _themes.failing = true;
@@ -65,6 +71,26 @@ final class ThemeCubitTestApi {
     final reset = cubit.profileChanged();
     gate.complete();
     await Future.wait([late, reset]);
+  }
+
+  /// The account chooses [id] while a read is still out, and the guest
+  /// plays before the choice runs.
+  Future<void> whenTheGuestPlaysBeforeTheChoiceRuns(String id) async {
+    final cubit = _create();
+    await cubit.load();
+    final gate = _slowRead = Completer<void>();
+    final late = cubit.load();
+    await Future<void>.delayed(Duration.zero);
+    final choice = cubit.choose(id);
+    _profiles.keep(ProfileMother.guest());
+    final reset = cubit.profileChanged();
+    gate.complete();
+    await Future.wait([late, choice, reset]);
+  }
+
+  /// The guest keeps no theme.
+  void thenTheGuestKeepsNoTheme() {
+    expect(_themes.kept(ProfileId.guest), isNull);
   }
 
   /// The app shows the theme [id], or the default one with `null`.

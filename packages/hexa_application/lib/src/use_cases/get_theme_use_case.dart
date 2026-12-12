@@ -4,7 +4,6 @@ import '../errors.dart';
 import '../ports/profile_repository.dart';
 import '../ports/shop_catalog.dart';
 import '../ports/theme_repository.dart';
-import '../shop.dart';
 import '../theme_choice.dart';
 import 'get_wallet_use_case.dart';
 
@@ -29,10 +28,7 @@ final class GetThemeUseCase implements ICommandService<(), ThemeChoice> {
   Future<Either<AppFailure, ThemeChoice>> execute(() command) async {
     final profile = (await _profiles.active()).id;
     final wallet = await _wallet.forProfile(profile);
-    final owned = [
-      for (final item in (await _catalog.read()).ofKind(ShopItemKind.theme))
-        if (wallet.canUse(item.inventoryKey)) item,
-    ];
+    final owned = ThemeChoice.ownedIn(await _catalog.read(), wallet);
     final chosen = await _themes.themeOf(profile);
     return Right(
       ThemeChoice(

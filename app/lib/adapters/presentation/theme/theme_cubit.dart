@@ -45,6 +45,8 @@ final class ThemeCubit extends Cubit<ThemeState> {
   Future<void> choose(String? itemId) {
     final profile = _profile;
     return _inOrder(() async {
+      // The choice was of the profile before: the use case must not run.
+      if (profile != _profile) return;
       final result = await _selectTheme.execute(SelectTheme(itemId));
       if (isClosed || profile != _profile) return;
       emit(switch (result) {

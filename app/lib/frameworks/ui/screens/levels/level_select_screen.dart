@@ -50,7 +50,7 @@ class LevelSelectScreen extends StatelessWidget {
     final cubit = context.read<LevelSelectCubit>();
     await navigator.push(
       context,
-      GameRoute(game.gameId, levelId: level.level.id),
+      GameRoute(game.gameId, levelId: level.level.id, hasLevelSelection: true),
     );
     if (!cubit.isClosed) await cubit.load();
   }

@@ -33,13 +33,22 @@ final class HomeRoute extends AppRoute {
 final class GameRoute extends AppRoute {
   /// A new game of [gameId], on [levelId] if it is played by levels, or the
   /// saved one with [resume].
-  const GameRoute(this.gameId, {this.levelId, this.resume = false});
+  const GameRoute(
+    this.gameId, {
+    this.levelId,
+    this.resume = false,
+    this.hasLevelSelection = false,
+  });
 
   /// The `gameId` of the contract.
   final String gameId;
 
-  /// The chosen level, or `null` for a game without levels.
+  /// The chosen level, absent for saved games and games without levels.
   final String? levelId;
+
+  /// Whether the level selection is under this game, including after
+  /// replacing it to replay or advance (D-228).
+  final bool hasLevelSelection;
 
   /// Whether the saved game is continued.
   final bool resume;
@@ -49,10 +58,11 @@ final class GameRoute extends AppRoute {
       other is GameRoute &&
       other.gameId == gameId &&
       other.levelId == levelId &&
-      other.resume == resume;
+      other.resume == resume &&
+      other.hasLevelSelection == hasLevelSelection;
 
   @override
-  int get hashCode => Object.hash(gameId, levelId, resume);
+  int get hashCode => Object.hash(gameId, levelId, resume, hasLevelSelection);
 }
 
 /// The level selection of [gameId], for a game with levels (RN-COM-02).

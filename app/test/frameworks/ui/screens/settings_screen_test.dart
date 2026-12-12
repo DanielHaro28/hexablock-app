@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_colors.dart';
 
 import '../../../support/settings_screen_driver.dart';
 
@@ -711,6 +713,82 @@ void main() {
         'Hexágonos',
         'Triángulos',
       ]);
+    });
+  });
+
+  group('RN-TND-20', () {
+    testWidgets('should_offer_the_default_and_the_bought_themes', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheGuestBoughtTheTheme();
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheThemesOfferedAre(['Crema', ShopMother.theme]);
+    });
+
+    testWidgets('should_offer_only_the_default_theme_when_none_was_bought', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheThemesOfferedAre(['Crema']);
+    });
+
+    testWidgets('should_paint_the_app_with_the_theme_when_it_is_chosen', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheGuestBoughtTheTheme();
+      await settings.givenTheAppIsOpen();
+
+      // Act
+      await settings.whenThePlayerTapsTheTheme(ShopMother.theme);
+
+      // Assert
+      settings.thenTheAppPaintsWith(HexaColors.lavanda);
+    });
+  });
+
+  group('RN-TND-21', () {
+    testWidgets('should_offer_the_bought_avatars_and_none', (tester) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheGuestBoughtTheAvatar();
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings
+        ..thenTheAvatarsOfferedAre(['Sin avatar', ShopMother.avatar])
+        ..thenTheAvatarDrawnIs(null);
+    });
+
+    testWidgets('should_draw_the_avatar_when_it_is_chosen', (tester) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheGuestBoughtTheAvatar();
+      await settings.givenTheAppIsOpen();
+
+      // Act
+      await settings.whenThePlayerTapsTheAvatar(ShopMother.avatar);
+
+      // Assert
+      settings.thenTheAvatarDrawnIs('abi-taza');
     });
   });
 }

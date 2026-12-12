@@ -1445,5 +1445,10 @@
   "shopWithoutSaving": "Jugando sin guardar no puedes comprar: no se puede escribir el gasto.",
   "@shopWithoutSaving": {
     "description": "Notice of the shop when playing without saving (RN-ECO-37)."
-  }
+  },
+  "settingsThemeSection": "TEMA",
+  "themeDefaultName": "Crema",
+  "shopInUse": "En uso",
+  "settingsAvatarSection": "Avatar",
+  "avatarNone": "Sin avatar"
 }

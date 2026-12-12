@@ -12,6 +12,7 @@ final class Profile {
     required this.kind,
     required this.createdAt,
     this.displayName,
+    this.avatarId,
   });
 
   /// The profile identifier: `guest` or the account subject.
@@ -22,6 +23,10 @@ final class Profile {
 
   /// The public display name, or `null` for the guest profile.
   final String? displayName;
+
+  /// The `id` of the avatar of the shop the profile chose, or `null` for
+  /// none (RN-TND-21).
+  final String? avatarId;
 
   /// When this profile was created locally, in UTC.
   final DateTime createdAt;
@@ -35,12 +40,14 @@ final class Profile {
       other.id == id &&
       other.kind == kind &&
       other.displayName == displayName &&
+      other.avatarId == avatarId &&
       other.createdAt == createdAt;
 
   @override
-  int get hashCode => Object.hash(id, kind, displayName, createdAt);
+  int get hashCode => Object.hash(id, kind, displayName, avatarId, createdAt);
 
   @override
   String toString() =>
-      'Profile($id, $kind, displayName: $displayName, createdAt: $createdAt)';
+      'Profile($id, $kind, displayName: $displayName, '
+      'avatarId: $avatarId, createdAt: $createdAt)';
 }

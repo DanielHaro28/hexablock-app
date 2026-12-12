@@ -686,7 +686,7 @@ Como jugador, quiero comprar poderes, paquetes, temas y avatares con mi miel, pa
 Como jugador, quiero elegir un tema y un avatar entre los que compré, para personalizar la app.
 - Dado que estoy en Ajustes, entonces elijo el tema solo entre los del inventario; el tema por defecto siempre está, y la elección se guarda en las preferencias del perfil (RN-TND-20).
 - El tema es otro juego de tokens de la `ThemeExtension` (D-152).
-- Dado que estoy en mi perfil, entonces elijo el avatar entre los del inventario y se guarda en la cuenta; dónde más se ve depende de D-273 (RN-TND-21).
+- Dado que estoy en mi perfil, entonces elijo el avatar entre los del inventario; se elige en Ajustes, sección «Cuenta», y queda en el perfil de este teléfono (D-273, RN-TND-21).
 - Lo comprado no se pierde (RN-TND-13).
 
 **Should** · RF-99 · RN-TND-13, 20, 21

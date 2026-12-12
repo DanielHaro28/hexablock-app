@@ -5,6 +5,7 @@ import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
+import '../../theme/ink_mapper.dart';
 import 'component_keys.dart';
 import 'hexa_icon.dart';
 import 'hexa_menu.dart';
@@ -99,6 +100,7 @@ class HexaVariantCard extends StatelessWidget {
           width: artworkSize,
           height: artworkSize,
           excludeFromSemantics: true,
+          colorMapper: inkMapperOf(context),
         ),
         const SizedBox(height: HexaSpacing.s8),
         Text(

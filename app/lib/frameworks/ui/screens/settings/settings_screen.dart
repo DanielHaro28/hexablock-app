@@ -1,17 +1,23 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../adapters/presentation/account/sign_out_cubit.dart';
 import '../../../../adapters/presentation/account/sign_out_state.dart';
+import '../../../../adapters/presentation/avatar/avatar_cubit.dart';
+import '../../../../adapters/presentation/cosmetic/cosmetic_state.dart';
 import '../../../../adapters/presentation/settings/settings_cubit.dart';
 import '../../../../adapters/presentation/settings/settings_state.dart';
+import '../../../../adapters/presentation/theme/theme_cubit.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../theme/avatar_drawings.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_radii.dart';
 import '../../../theme/hexa_shadows.dart';
 import '../../../theme/hexa_typography.dart';
+import '../../../theme/ink_mapper.dart';
 import '../../components/cell_shape_name.dart';
 import '../../components/failure_text.dart';
 import '../../components/hexa_choice_chips.dart';
@@ -50,6 +56,8 @@ class SettingsScreen extends StatelessWidget {
     this.onCreateAccount,
     this.signedInAs,
     this.shapes = const [],
+    this.themesOn = false,
+    this.avatarsOn = false,
     super.key,
   });
 
@@ -73,6 +81,14 @@ class SettingsScreen extends StatelessWidget {
   /// The topology ids of the cell shapes the app offers, the default one
   /// first.
   final List<String> shapes;
+
+  /// Whether the player can choose the theme (RN-TND-20); with it, a
+  /// [ThemeCubit] must be above the screen.
+  final bool themesOn;
+
+  /// Whether the player can choose the avatar (RN-TND-21); with it, an
+  /// [AvatarCubit] must be above the screen.
+  final bool avatarsOn;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +129,14 @@ class SettingsScreen extends StatelessWidget {
                       title: texts.settingsLanguageSection,
                       children: const [_LanguageChips()],
                     ),
+                    if (themesOn) ...[
+                      const SizedBox(height: HexaSpacing.s16),
+                      _Section(
+                        key: SettingsKeys.theme,
+                        title: texts.settingsThemeSection,
+                        children: const [_ThemeChips()],
+                      ),
+                    ],
                     if (shapes.length > 1) ...[
                       const SizedBox(height: HexaSpacing.s16),
                       _Section(
@@ -148,6 +172,10 @@ class SettingsScreen extends StatelessWidget {
                               onTap: onCreateAccount,
                             ),
                           ),
+                        ],
+                        if (avatarsOn) ...const [
+                          SizedBox(height: HexaSpacing.s16),
+                          _AvatarChips(),
                         ],
                       ],
                     ),
@@ -239,6 +267,98 @@ class _LanguageChips extends StatelessWidget {
           if (state.failedChange is LanguageChange) const _SaveFailure(),
         ],
       ),
+    );
+  }
+}
+
+/// The theme chips: the default theme, which is always there, and the ones
+/// in the inventory (RN-TND-20).
+class _ThemeChips extends StatelessWidget {
+  const _ThemeChips();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    return BlocBuilder<ThemeCubit, CosmeticState>(
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          HexaChoiceChips<String>(
+            key: SettingsKeys.themeChips,
+            label: texts.settingsThemeSection,
+            options: [
+              HexaChoice(value: '', label: texts.themeDefaultName),
+              for (final item in state.choice.owned)
+                HexaChoice(
+                  value: item.id,
+                  label: item.name[language] ?? item.name['en'] ?? item.id,
+                ),
+            ],
+            value: state.choice.selected?.id ?? '',
+            onChange: (id) =>
+                context.read<ThemeCubit>().choose(id.isEmpty ? null : id),
+          ),
+          if (state.failed) const _SaveFailure(),
+        ],
+      ),
+    );
+  }
+}
+
+/// The avatar of the profile (RN-TND-21): its drawing, and the chips with
+/// the ones in the inventory and no avatar.
+class _AvatarChips extends StatelessWidget {
+  const _AvatarChips();
+
+  static const _drawing = 72.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    return BlocBuilder<AvatarCubit, CosmeticState>(
+      builder: (context, state) {
+        final selected = state.choice.selected;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(texts.settingsAvatarSection, style: HexaTypography.bodyStrong),
+            const SizedBox(height: HexaSpacing.s8),
+            if (selected != null &&
+                avatarAssets.containsKey(selected.look)) ...[
+              Center(
+                child: SvgPicture.asset(
+                  avatarAssets[selected.look]!,
+                  key: SettingsKeys.avatar,
+                  width: _drawing,
+                  height: _drawing,
+                  colorMapper: inkMapperOf(context),
+                  semanticsLabel:
+                      selected.name[language] ?? selected.name['en'],
+                ),
+              ),
+              const SizedBox(height: HexaSpacing.s8),
+            ],
+            HexaChoiceChips<String>(
+              key: SettingsKeys.avatarChips,
+              label: texts.settingsAvatarSection,
+              options: [
+                HexaChoice(value: '', label: texts.avatarNone),
+                for (final item in state.choice.owned)
+                  HexaChoice(
+                    value: item.id,
+                    label: item.name[language] ?? item.name['en'] ?? item.id,
+                  ),
+              ],
+              value: selected?.id ?? '',
+              onChange: (id) =>
+                  context.read<AvatarCubit>().choose(id.isEmpty ? null : id),
+            ),
+            if (state.failed) const _SaveFailure(),
+          ],
+        );
+      },
     );
   }
 }

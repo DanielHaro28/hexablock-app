@@ -1,11 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/account/sign_out_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/avatar/avatar_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/theme/theme_cubit.dart';
 import 'package:hexablock_app/config/forget_account_after_logout.dart';
+import 'package:hexablock_app/frameworks/theme/avatar_drawings.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_colors.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_tappable.dart';
@@ -46,6 +51,8 @@ final class SettingsScreenDriver {
   final _signedInAs = ValueNotifier<String?>(null);
   final _savedGames = FakeSavedGameRepository<Object>();
   List<String> _shapes = const ['hex'];
+  final _themes = InMemoryThemeRepository();
+  final _ledger = FakeSpendLedgerRepository();
 
   int _backs = 0;
 
@@ -92,6 +99,22 @@ final class SettingsScreenDriver {
   /// The app offers the cell shapes [ids] (RN-TOP-30).
   SettingsScreenDriver givenTheShapes(List<String> ids) {
     _shapes = ids;
+    return this;
+  }
+
+  /// The guest bought the theme [ShopMother.theme] (RN-TND-20).
+  SettingsScreenDriver givenTheGuestBoughtTheTheme() {
+    _ledger.keep(ProfileId.guest, [
+      SpendEntryMother.purchase(ShopMother.theme, jars: 120),
+    ]);
+    return this;
+  }
+
+  /// The guest bought the avatar [ShopMother.avatar] (RN-TND-21).
+  SettingsScreenDriver givenTheGuestBoughtTheAvatar() {
+    _ledger.keep(ProfileId.guest, [
+      SpendEntryMother.purchase(ShopMother.avatar, jars: 40),
+    ]);
     return this;
   }
 
@@ -166,9 +189,17 @@ final class SettingsScreenDriver {
       ),
     );
     addTearDown(signOut.close);
+    final themes = _themeCubit();
+    addTearDown(themes.close);
+    await _tester.runAsync(themes.load);
+    final avatars = _avatarCubit();
+    addTearDown(avatars.close);
+    await _tester.runAsync(avatars.load);
     await _tester.pumpWidget(
       HexaBlockApp(
         settings: cubit,
+        themes: themes,
+        avatars: avatars,
         home: BlocProvider.value(
           value: signOut,
           child: ValueListenableBuilder(
@@ -177,6 +208,8 @@ final class SettingsScreenDriver {
               onBack: () => _backs++,
               version: '1.0',
               shapes: _shapes,
+              themesOn: true,
+              avatarsOn: true,
               signedInAs: account,
             ),
           ),
@@ -184,6 +217,120 @@ final class SettingsScreenDriver {
       ),
     );
     await _tester.pumpAndSettle();
+  }
+
+  /// The player taps the chip of the theme [id], or of the default one.
+  Future<void> whenThePlayerTapsTheTheme(String id) async {
+    await _tester.ensureVisible(find.byKey(ComponentKeys.chip(id)));
+    await _tester.tap(find.byKey(ComponentKeys.chip(id)));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player taps the chip of the avatar [id], or of none.
+  Future<void> whenThePlayerTapsTheAvatar(String id) =>
+      whenThePlayerTapsTheTheme(id);
+
+  /// The account section offers the avatars [labels].
+  void thenTheAvatarsOfferedAre(List<String> labels) {
+    final chips = find.byKey(SettingsKeys.avatarChips);
+    expect(
+      find.descendant(of: chips, matching: find.byType(HexaTappable)),
+      findsNWidgets(labels.length),
+    );
+    for (final label in labels) {
+      expect(
+        find.descendant(of: chips, matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
+  }
+
+  /// The account section draws the avatar with [look], or none with `null`.
+  void thenTheAvatarDrawnIs(String? look) {
+    expect(
+      find.byKey(SettingsKeys.avatar),
+      look == null ? findsNothing : findsOneWidget,
+    );
+    if (look != null) {
+      final drawing = _tester.widget<SvgPicture>(
+        find.byKey(SettingsKeys.avatar),
+      );
+      expect(
+        (drawing.bytesLoader as SvgAssetLoader).assetName,
+        avatarAssets[look],
+      );
+    }
+  }
+
+  /// The theme section offers exactly [labels].
+  void thenTheThemesOfferedAre(List<String> labels) {
+    final section = find.byKey(SettingsKeys.themeChips);
+    for (final label in labels) {
+      expect(
+        find.descendant(of: section, matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(of: section, matching: find.byType(HexaTappable)),
+      findsNWidgets(labels.length),
+    );
+  }
+
+  /// The app paints with the colors [colors].
+  void thenTheAppPaintsWith(HexaColors colors) {
+    final screen = _tester.element(find.byType(SettingsScreen));
+    expect(HexaColors.of(screen), colors);
+  }
+
+  AvatarCubit _avatarCubit() {
+    final catalog = FakeShopCatalog(ShopMother.catalog());
+    final wallet = GetWalletUseCase(
+      _profiles,
+      FakeProgressRepository(),
+      FakeLevelRepository(),
+      _ledger,
+      FakeWalletSnapshotRepository(),
+      FakeEconomyConfig(EconomyMother.config()),
+      catalog,
+    );
+    return AvatarCubit(
+      getAvatar: ExceptionAspect(
+        GetAvatarUseCase(_profiles, wallet, catalog),
+        _logger,
+        name: 'GetAvatar',
+      ),
+      selectAvatar: ExceptionAspect(
+        SelectAvatarUseCase(_profiles, wallet, catalog),
+        _logger,
+        name: 'SelectAvatar',
+      ),
+    );
+  }
+
+  ThemeCubit _themeCubit() {
+    final catalog = FakeShopCatalog(ShopMother.catalog());
+    final wallet = GetWalletUseCase(
+      _profiles,
+      FakeProgressRepository(),
+      FakeLevelRepository(),
+      _ledger,
+      FakeWalletSnapshotRepository(),
+      FakeEconomyConfig(EconomyMother.config()),
+      catalog,
+    );
+    return ThemeCubit(
+      getTheme: ExceptionAspect(
+        GetThemeUseCase(_profiles, wallet, catalog, _themes),
+        _logger,
+        name: 'GetTheme',
+      ),
+      selectTheme: ExceptionAspect(
+        SelectThemeUseCase(_profiles, wallet, catalog, _themes),
+        _logger,
+        name: 'SelectTheme',
+      ),
+    );
   }
 
   /// The player taps «Cerrar sesión» (API-07).

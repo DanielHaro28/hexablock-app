@@ -38,6 +38,17 @@ class $ProfilesTable extends Profiles
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _avatarIdMeta = const VerificationMeta(
+    'avatarId',
+  );
+  @override
+  late final GeneratedColumn<String> avatarId = GeneratedColumn<String>(
+    'avatar_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isActiveMeta = const VerificationMeta(
     'isActive',
   );
@@ -69,6 +80,7 @@ class $ProfilesTable extends Profiles
     id,
     kind,
     displayName,
+    avatarId,
     isActive,
     createdAt,
   ];
@@ -106,6 +118,12 @@ class $ProfilesTable extends Profiles
         ),
       );
     }
+    if (data.containsKey('avatar_id')) {
+      context.handle(
+        _avatarIdMeta,
+        avatarId.isAcceptableOrUnknown(data['avatar_id']!, _avatarIdMeta),
+      );
+    }
     if (data.containsKey('is_active')) {
       context.handle(
         _isActiveMeta,
@@ -141,6 +159,10 @@ class $ProfilesTable extends Profiles
         DriftSqlType.string,
         data['${effectivePrefix}display_name'],
       ),
+      avatarId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}avatar_id'],
+      ),
       isActive: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
@@ -168,6 +190,10 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
   /// Public display name, `null` for the guest profile.
   final String? displayName;
 
+  /// The `id` of the avatar of the shop chosen, `null` for none
+  /// (RN-TND-21).
+  final String? avatarId;
+
   /// Whether this profile is currently active on the device.
   final bool isActive;
 
@@ -177,6 +203,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     required this.id,
     required this.kind,
     this.displayName,
+    this.avatarId,
     required this.isActive,
     required this.createdAt,
   });
@@ -187,6 +214,9 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     map['kind'] = Variable<String>(kind);
     if (!nullToAbsent || displayName != null) {
       map['display_name'] = Variable<String>(displayName);
+    }
+    if (!nullToAbsent || avatarId != null) {
+      map['avatar_id'] = Variable<String>(avatarId);
     }
     map['is_active'] = Variable<bool>(isActive);
     map['created_at'] = Variable<int>(createdAt);
@@ -200,6 +230,9 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       displayName: displayName == null && nullToAbsent
           ? const Value.absent()
           : Value(displayName),
+      avatarId: avatarId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(avatarId),
       isActive: Value(isActive),
       createdAt: Value(createdAt),
     );
@@ -214,6 +247,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       id: serializer.fromJson<String>(json['id']),
       kind: serializer.fromJson<String>(json['kind']),
       displayName: serializer.fromJson<String?>(json['displayName']),
+      avatarId: serializer.fromJson<String?>(json['avatarId']),
       isActive: serializer.fromJson<bool>(json['isActive']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
     );
@@ -225,6 +259,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       'id': serializer.toJson<String>(id),
       'kind': serializer.toJson<String>(kind),
       'displayName': serializer.toJson<String?>(displayName),
+      'avatarId': serializer.toJson<String?>(avatarId),
       'isActive': serializer.toJson<bool>(isActive),
       'createdAt': serializer.toJson<int>(createdAt),
     };
@@ -234,12 +269,14 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     String? id,
     String? kind,
     Value<String?> displayName = const Value.absent(),
+    Value<String?> avatarId = const Value.absent(),
     bool? isActive,
     int? createdAt,
   }) => ProfileRow(
     id: id ?? this.id,
     kind: kind ?? this.kind,
     displayName: displayName.present ? displayName.value : this.displayName,
+    avatarId: avatarId.present ? avatarId.value : this.avatarId,
     isActive: isActive ?? this.isActive,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -250,6 +287,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       displayName: data.displayName.present
           ? data.displayName.value
           : this.displayName,
+      avatarId: data.avatarId.present ? data.avatarId.value : this.avatarId,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -261,6 +299,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           ..write('id: $id, ')
           ..write('kind: $kind, ')
           ..write('displayName: $displayName, ')
+          ..write('avatarId: $avatarId, ')
           ..write('isActive: $isActive, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -268,7 +307,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
   }
 
   @override
-  int get hashCode => Object.hash(id, kind, displayName, isActive, createdAt);
+  int get hashCode =>
+      Object.hash(id, kind, displayName, avatarId, isActive, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -276,6 +316,7 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           other.id == this.id &&
           other.kind == this.kind &&
           other.displayName == this.displayName &&
+          other.avatarId == this.avatarId &&
           other.isActive == this.isActive &&
           other.createdAt == this.createdAt);
 }
@@ -284,6 +325,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
   final Value<String> id;
   final Value<String> kind;
   final Value<String?> displayName;
+  final Value<String?> avatarId;
   final Value<bool> isActive;
   final Value<int> createdAt;
   final Value<int> rowid;
@@ -291,6 +333,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     this.id = const Value.absent(),
     this.kind = const Value.absent(),
     this.displayName = const Value.absent(),
+    this.avatarId = const Value.absent(),
     this.isActive = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -299,6 +342,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     required String id,
     required String kind,
     this.displayName = const Value.absent(),
+    this.avatarId = const Value.absent(),
     this.isActive = const Value.absent(),
     required int createdAt,
     this.rowid = const Value.absent(),
@@ -309,6 +353,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     Expression<String>? id,
     Expression<String>? kind,
     Expression<String>? displayName,
+    Expression<String>? avatarId,
     Expression<bool>? isActive,
     Expression<int>? createdAt,
     Expression<int>? rowid,
@@ -317,6 +362,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
       if (id != null) 'id': id,
       if (kind != null) 'kind': kind,
       if (displayName != null) 'display_name': displayName,
+      if (avatarId != null) 'avatar_id': avatarId,
       if (isActive != null) 'is_active': isActive,
       if (createdAt != null) 'created_at': createdAt,
       if (rowid != null) 'rowid': rowid,
@@ -327,6 +373,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     Value<String>? id,
     Value<String>? kind,
     Value<String?>? displayName,
+    Value<String?>? avatarId,
     Value<bool>? isActive,
     Value<int>? createdAt,
     Value<int>? rowid,
@@ -335,6 +382,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
       id: id ?? this.id,
       kind: kind ?? this.kind,
       displayName: displayName ?? this.displayName,
+      avatarId: avatarId ?? this.avatarId,
       isActive: isActive ?? this.isActive,
       createdAt: createdAt ?? this.createdAt,
       rowid: rowid ?? this.rowid,
@@ -352,6 +400,9 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     }
     if (displayName.present) {
       map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (avatarId.present) {
+      map['avatar_id'] = Variable<String>(avatarId.value);
     }
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
@@ -371,6 +422,7 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
           ..write('id: $id, ')
           ..write('kind: $kind, ')
           ..write('displayName: $displayName, ')
+          ..write('avatarId: $avatarId, ')
           ..write('isActive: $isActive, ')
           ..write('createdAt: $createdAt, ')
           ..write('rowid: $rowid')
@@ -4092,6 +4144,7 @@ typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
   required String id,
   required String kind,
   Value<String?> displayName,
+  Value<String?> avatarId,
   Value<bool> isActive,
   required int createdAt,
   Value<int> rowid,
@@ -4100,6 +4153,7 @@ typedef $$ProfilesTableUpdateCompanionBuilder = ProfilesCompanion Function({
   Value<String> id,
   Value<String> kind,
   Value<String?> displayName,
+  Value<String?> avatarId,
   Value<bool> isActive,
   Value<int> createdAt,
   Value<int> rowid,
@@ -4224,6 +4278,11 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<String> get displayName => $composableBuilder(
     column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get avatarId => $composableBuilder(
+    column: $table.avatarId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4387,6 +4446,11 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get avatarId => $composableBuilder(
+    column: $table.avatarId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isActive => $composableBuilder(
     column: $table.isActive,
     builder: (column) => ColumnOrderings(column),
@@ -4417,6 +4481,9 @@ class $$ProfilesTableAnnotationComposer
     column: $table.displayName,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get avatarId =>
+      $composableBuilder(column: $table.avatarId, builder: (column) => column);
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
@@ -4587,6 +4654,7 @@ class $$ProfilesTableTableManager
                 Value<String> id = const Value.absent(),
                 Value<String> kind = const Value.absent(),
                 Value<String?> displayName = const Value.absent(),
+                Value<String?> avatarId = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -4594,6 +4662,7 @@ class $$ProfilesTableTableManager
                 id: id,
                 kind: kind,
                 displayName: displayName,
+                avatarId: avatarId,
                 isActive: isActive,
                 createdAt: createdAt,
                 rowid: rowid,
@@ -4603,6 +4672,7 @@ class $$ProfilesTableTableManager
                 required String id,
                 required String kind,
                 Value<String?> displayName = const Value.absent(),
+                Value<String?> avatarId = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
                 required int createdAt,
                 Value<int> rowid = const Value.absent(),
@@ -4610,6 +4680,7 @@ class $$ProfilesTableTableManager
                 id: id,
                 kind: kind,
                 displayName: displayName,
+                avatarId: avatarId,
                 isActive: isActive,
                 createdAt: createdAt,
                 rowid: rowid,

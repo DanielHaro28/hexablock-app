@@ -83,6 +83,37 @@ void main() {
       // Assert: it is not sold again.
       shop
         ..thenTheButtonOfSays(ShopMother.theme, 'Usar')
+        ..thenTheButtonOfIsEnabled(ShopMother.theme);
+    });
+
+    testWidgets('should_ask_to_use_the_theme_when_use_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1});
+
+      // Act
+      await shop.whenThePlayerTapsTheButtonOf(ShopMother.theme);
+
+      // Assert
+      shop.thenItAsked(['use ${ShopMother.theme}']);
+    });
+
+    testWidgets('should_say_in_use_when_the_theme_is_the_one_in_use', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1})
+          .givenTheItemInUseIs(ShopMother.theme);
+
+      // Act
+      await shop.whenItIsShown();
+
+      // Assert
+      shop
+        ..thenTheButtonOfSays(ShopMother.theme, 'En uso')
         ..thenTheButtonOfIsDisabled(ShopMother.theme);
     });
 
@@ -100,6 +131,37 @@ void main() {
       shop
         ..thenTheButtonOfSays(ShopMother.hammerPack, 'Comprar')
         ..thenTheButtonOfIsEnabled(ShopMother.hammerPack);
+    });
+  });
+
+  group('RN-TND-20', () {
+    testWidgets('should_say_so_when_the_theme_cannot_be_kept', (tester) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1})
+          .givenTheChoiceCouldNotBeKept();
+
+      // Act
+      await shop.whenItIsShown();
+
+      // Assert
+      shop.thenTheNoticeSays('No pudimos guardar el cambio. Prueba de nuevo.');
+    });
+  });
+
+  group('RN-TND-21', () {
+    testWidgets('should_ask_to_use_the_avatar_when_use_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300, units: {ShopMother.avatar: 1});
+
+      // Act
+      await shop.whenThePlayerTapsTheButtonOf(ShopMother.avatar);
+
+      // Assert
+      shop.thenItAsked(['use ${ShopMother.avatar}']);
     });
   });
 

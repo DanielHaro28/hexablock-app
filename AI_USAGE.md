@@ -2906,6 +2906,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió la opción A (agregar «Crear cuenta») en lugar de dejar el diseño y corregir la historia. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
 | Lecciones | El subagente no encontró bloqueantes; señaló dos comentarios, que la IA corrigió. La IA propuso un «botón secundario» y al implementar usó un enlace discreto, porque el botón secundario del sistema tiene el mismo color que «Iniciar sesión». El caso de entrar con otra cuenta a mitad de partida no se cubre aquí: es el defecto #357, que se arregla en su propio PR. |
 
+### IA-294 · Temas de la tienda (TND-02, parte 1) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «/implement-story TND-02», y «Ok, 1A y 2A» como respuesta al plan: la IA propone las paletas de Lavanda, Menta y Noche (1A) y el avatar se elige en Ajustes y se guarda en el teléfono (2A, parte 2). Después, «/ai-usage». |
+| Resultado | Issue #320, rama `feat/tnd-02-themes`. `GetThemeUseCase`, `SelectThemeUseCase`, el puerto `IThemeRepository` y `ShopCatalog.ofKind`; `ThemeCubit`, `PrefsThemeRepository` (una clave por perfil), las paletas en `hexa_colors.dart`, la sección «Tema» de Ajustes, «Usar» / «En uso» en la tienda y los dibujos y la barra de estado siguiendo el tema. Pruebas de los grupos RN-TND-13 y RN-TND-20, D-285, DIS-32, ARQ-01, ARQ-03 y la trazabilidad de RF-99. |
+| Modificaciones del equipo | @dicpc eligió que la IA propusiera las paletas en lugar de diseñarlas primero, y el avatar local sin cambiar el contrato con la API. ⚠️ completar: la aprobación de las paletas en pantalla y la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | La revisión de arquitectura encontró que una elección de tema en cola podía guardarse en el perfil que entraba después; una prueba lo reprodujo y se corrigió (ver §4.2). La IA había dicho que en Noche las fichas seguirían en pastel: con tinta clara no se leían, así que las dejó en tonos profundos y lo avisó al mostrar las capturas. |
+
 ### IA-295 · Cierre recuperable de partidas (#360) — solo app
 
 | Campo | Contenido |
@@ -2916,6 +2927,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Cierre transaccional del turno, cobro condicionado a la elección de seguir, confirmación de salida y pruebas de reapertura de Drift. Se actualizaron la arquitectura y la trazabilidad. |
 | Modificaciones del equipo | El autor aprobó el plan y eligió los modelos de prueba y revisión para reducir el consumo de tokens. Queda pendiente la revisión humana de las pruebas (D-59). |
 | Lecciones | La prueba en disco reprodujo la pérdida del intento tras fallar la escritura del récord. Las revisiones detectaron que la primera versión cobraba antes de la elección de seguir y que una espera podía alterar el tiempo de un nivel. |
+
+### IA-296 · Avatar de la tienda (TND-02, parte 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | La segunda parte del pedido de IA-294 («/implement-story TND-02» y «Ok, 1A y 2A»: el avatar se elige en Ajustes y se guarda en el teléfono) y «/ai-usage». |
+| Resultado | Issue #320, rama `feat/tnd-02-avatar`. `GetAvatarUseCase` y `SelectAvatarUseCase`; `Profile.avatarId` y la versión 5 de la base con su migración; `CosmeticChoice` y `CosmeticCubit`, comunes al tema y al avatar; la elección en la sección «Cuenta» de Ajustes y «Usar» en la tienda. Pruebas del grupo RN-TND-21 y RN-TND-04, D-273 cerrada con la opción B, ARQ-03, ARQ-04, la historia y la trazabilidad. |
+| Modificaciones del equipo | @dicpc eligió guardar el avatar en el teléfono sin cambiar el contrato con la API, en lugar de mostrarlo en el ranking como recomendaba el pendiente. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | Las revisiones no encontraron bloqueantes. La de arquitectura señaló que el repositorio falso no se comportaba como el de Drift (ver §4.2). Queda marcar D-273 en `02-RN-TIENDA.md`, que es un documento compartido. |
 
 ## 4. Evaluación crítica
 
@@ -3121,7 +3143,9 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Los avisos de Sort se comprimían junto con la animación con movimiento reducido y el códec admitía tableros que omitían una celda de miel | Revisiones de arquitectura y seguridad (IA-278) | Mantener la duración de los avisos con movimiento reducido y descartar guardados cuya forma no coincida con su nivel |
 | HF-07: los 20 s del Reloj de arena eran una constante del módulo; un deshacer conservaba la lectura del Ojo de abeja; sin cronómetro el Reloj acreditaba tiempo que no se detuvo (IA-282) | Subagente `architecture-reviewer` antes del PR | Los 20 s salen de `assets/config/hexa-fit.json`; el deshacer borra la lectura; sin cronómetro no se arma el movimiento del Reloj |
 | HF-07: el dominio quedó en 89,8 % de cobertura (mínimo 90 %) porque no se corrió `tool/coverage_gate.dart` antes del PR (IA-282) | El CI falló en la puerta de cobertura (D-58) | Pruebas de valor de los tipos nuevos y tres del Ojo de abeja; el dominio sube a 92,7 % en la medición local |
+| La elección de tema de una cuenta, en cola tras una lectura, se guardaba en el invitado si cambiaba el perfil antes de ejecutarse (IA-294) | Revisión de arquitectura, reproducida con una prueba de `theme_cubit_test` | `ThemeCubit.choose` comprueba el perfil antes de llamar al caso de uso |
 | Una victoria que permitía seguir podía dejar un cobro sin el turno correspondiente (IA-295) | Revisión de seguridad y prueba de reapertura antes de elegir | Aplazar el cobro hasta confirmar la elección en la misma transacción que el tablero o el resultado. |
+| El repositorio de perfiles falso conservaba el `avatarId` que llegaba en `activate` de un perfil nuevo y el de Drift lo descarta, así que una prueba con el falso podía pasar y fallar en el teléfono (IA-296) | Revisión de arquitectura | El falso descarta el avatar en `activate` y hay una prueba de Drift que comprueba que el avatar de una cuenta no llega al invitado |
 | La prueba de Fit esperaba «Nivel 18 de 18» al completar todos los niveles (IA-287) | La selección ya mostraba las 54 estrellas y el mensaje de finalización | Se verifican «¡Todo completado!» y «Estrellas 54/54». |
 | Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
 

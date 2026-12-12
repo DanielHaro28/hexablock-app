@@ -33,6 +33,7 @@ abstract final class MergeStateMother {
     Set<HexCoord> stones = const {},
     Map<HexCoord, int> asleep = const {},
     HexCoord? flower,
+    int powersUsed = 0,
   }) => _on(
     topology,
     board,
@@ -42,6 +43,7 @@ abstract final class MergeStateMother {
     stones: stones,
     asleep: asleep,
     flower: flower,
+    powersUsed: powersUsed,
   );
 
   /// The modifiers of RN-HM-100 to 103: a stone from a 256 tile with a
@@ -81,6 +83,20 @@ abstract final class MergeStateMother {
   static MergeState<HexCoord> exampleHm10() => state(
     tiles: {const HexCoord(1, 0): 4, const HexCoord(2, 0): 4},
     flower: const HexCoord(2, 0),
+  );
+
+  /// The board of E-HM-8: 2 on `(0, 0)`, `(−1, 0)` and `(1, −1)`, 8 on
+  /// `(1, 0)`, 16 on `(0, −1)` and 4 on `(0, 1)`, with 40 points.
+  static MergeState<HexCoord> exampleHm8() => state(
+    tiles: {
+      const HexCoord(0, 0): 2,
+      const HexCoord(-1, 0): 2,
+      const HexCoord(1, -1): 2,
+      const HexCoord(1, 0): 8,
+      const HexCoord(0, -1): 16,
+      const HexCoord(0, 1): 4,
+    },
+    score: 40,
   );
 
   /// A state on the 4 × 4 board of squares with [tiles].
@@ -224,6 +240,7 @@ abstract final class MergeStateMother {
     Set<C> stones = const {},
     Map<C, int> asleep = const {},
     C? flower,
+    int powersUsed = 0,
   }) => MergeState(
     board: Board<C, Tile>.of(topology, shape).withCells({
       for (final MapEntry(:key, :value) in tiles.entries) key: Tile(value),
@@ -234,5 +251,6 @@ abstract final class MergeStateMother {
     stones: stones,
     asleep: asleep,
     flower: flower,
+    powersUsed: powersUsed,
   );
 }

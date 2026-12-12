@@ -154,4 +154,102 @@ void main() {
       expect(timeline.spawningTilesAt(1), isEmpty);
     });
   });
+
+  group('RN-POD-42 · MergeMoveTimeline of a power', () {
+    test('should_slide_both_tiles_into_each_other_when_the_swap_is_used', () {
+      // Arrange
+      final before = MergeStateMother.exampleHm7();
+      final after = MergeStateMother.state(
+        tiles: {const HexCoord(1, 0): 8, const HexCoord(2, 0): 4},
+        score: 12,
+      );
+      const swapped = TilesSwapped(HexCoord(1, 0), HexCoord(2, 0));
+      final timeline = MergeMoveTimeline.of(before.board, after, [swapped])!;
+
+      // Act
+      final sliding = timeline.slidingTilesAt(0.5);
+
+      // Assert
+      expect(timeline.duration, AppMotion.transfer);
+      expect(timeline.cues.map((cue) => cue.event), [swapped]);
+      expect(timeline.hiddenCellsAt(0.5), {
+        const HexCoord(1, 0),
+        const HexCoord(2, 0),
+      });
+      expect(
+        {for (final tile in sliding) tile.from: tile.to},
+        {
+          const HexCoord(1, 0): const HexCoord(2, 0),
+          const HexCoord(2, 0): const HexCoord(1, 0),
+        },
+      );
+    });
+
+    test('should_shrink_the_tiles_taken_away_when_the_broom_is_used', () {
+      // Arrange
+      final before = MergeStateMother.exampleHm8();
+      final after = MergeStateMother.state(
+        tiles: {
+          const HexCoord(1, 0): 8,
+          const HexCoord(0, -1): 16,
+          const HexCoord(0, 1): 4,
+        },
+        score: 40,
+      );
+      final swept = TilesSwept(const [
+        HexCoord(1, -1),
+        HexCoord(-1, 0),
+        HexCoord(0, 0),
+      ]);
+      final timeline = MergeMoveTimeline.of(before.board, after, [swept])!;
+
+      // Act
+      final vanishing = timeline.vanishingTilesAt(0.5);
+
+      // Assert
+      expect(timeline.duration, AppMotion.clear);
+      expect(timeline.boardAt(0.5), before.board);
+      expect(timeline.hiddenCellsAt(0.5), swept.cells.toSet());
+      expect(vanishing.map((tile) => tile.cell), swept.cells);
+      expect(vanishing.first.tile, Tile(2));
+      expect(vanishing.first.scale, inExclusiveRange(0.0, 1.0));
+      expect(vanishing.first.opacity, inExclusiveRange(0.0, 1.0));
+      expect(timeline.vanishingTilesAt(1), isEmpty);
+    });
+
+    test('should_shrink_the_tile_when_the_hammer_hits_it', () {
+      // Arrange
+      final before = MergeStateMother.exampleHm7();
+      final after = MergeStateMother.state(
+        tiles: {const HexCoord(2, 0): 8},
+        score: 12,
+      );
+      const hammered = CellHammered(HexCoord(1, 0));
+      final timeline = MergeMoveTimeline.of(before.board, after, [hammered])!;
+
+      // Act
+      final vanishing = timeline.vanishingTilesAt(0.5);
+
+      // Assert
+      expect(timeline.cues.map((cue) => cue.event), [hammered]);
+      expect(vanishing.single.cell, const HexCoord(1, 0));
+      expect(vanishing.single.tile, Tile(4));
+    });
+
+    test('should_animate_nothing_when_the_hammer_breaks_a_stone', () {
+      // Arrange
+      final before = MergeStateMother.exampleHm9();
+      final after = MergeStateMother.state(
+        tiles: {const HexCoord(-2, 0): 2, const HexCoord(2, 0): 2},
+      );
+
+      // Act
+      final timeline = MergeMoveTimeline.of(before.board, after, [
+        const CellHammered(HexCoord(0, 0)),
+      ]);
+
+      // Assert
+      expect(timeline, isNull);
+    });
+  });
 }

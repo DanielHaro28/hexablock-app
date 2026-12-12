@@ -75,10 +75,38 @@ final class SpawningTile<C extends Coord> {
   final double opacity;
 }
 
+/// A tile taken away by a power at [cell], shrinking with [scale] and
+/// fading with [opacity] (RN-HM-91, 93).
+final class VanishingTile<C extends Coord> {
+  /// Creates a vanishing tile snapshot.
+  const VanishingTile({
+    required this.cell,
+    required this.tile,
+    required this.scale,
+    required this.opacity,
+  });
+
+  /// Cell the tile leaves.
+  final C cell;
+
+  /// The tile taken away.
+  final Tile tile;
+
+  /// Scale factor (`1.0 -> 0.0`).
+  final double scale;
+
+  /// Fade-out opacity (`1.0 -> 0.0`).
+  final double opacity;
+}
+
 /// Pure temporal timeline for a Hexa Merge turn (SRP: no `Canvas`).
 ///
 /// Runs up to three sequential phases from the domain events:
-/// 1. Slide ([TilesSlid.moves], [AppMotion.transfer], [Curves.easeOutCubic]).
+/// 1. Slide ([TilesSlid.moves], [AppMotion.transfer], [Curves.easeOutCubic]),
+///    or the board effect of a power (RN-POD-42): the Swap slides its two
+///    tiles into each other's cell ([TilesSwapped]) and the Hammer and the
+///    Broom shrink the tiles they take away ([CellHammered], [TilesSwept],
+///    [AppMotion.clear]).
 /// 2. Merge pop ([TilesMerged], [AppMotion.mergePop], [Curves.easeOutBack]).
 /// 3. Spawn ([TileSpawned], [AppMotion.spawn], scale + fade-in).
 final class MergeMoveTimeline<C extends Coord>
@@ -93,27 +121,58 @@ final class MergeMoveTimeline<C extends Coord>
     required Map<C, C> moves,
     required List<TilesMerged<C>> merges,
     required List<TileSpawned<C>> spawns,
+    required Map<C, Tile> vanished,
   }) : _moves = moves,
+       _vanished = vanished,
        _merges = merges,
        _spawns = spawns,
-       _movingOrigins = Set<C>.unmodifiable(moves.keys),
+       _movingOrigins = Set<C>.unmodifiable({...moves.keys, ...vanished.keys}),
        _mergedCells = Set<C>.unmodifiable([for (final m in merges) m.cell]),
        _spawnedCells = Set<C>.unmodifiable([for (final s in spawns) s.cell]);
 
   /// Builds a [MergeMoveTimeline] from [previousBoard], [state] and [events],
-  /// or returns `null` when no tile moved, merged or spawned.
+  /// or returns `null` when no tile moved, merged, spawned or vanished.
   static MergeMoveTimeline<C>? of<C extends Coord>(
     Board<C, Tile> previousBoard,
     MergeState<C> state,
     List<GameEvent<C>> events,
   ) {
     final slid = events.whereType<TilesSlid<C>>().firstOrNull;
+    final swapped = events.whereType<TilesSwapped<C>>().firstOrNull;
     final merges = events.whereType<TilesMerged<C>>().toList();
     final spawns = events.whereType<TileSpawned<C>>().toList();
-    final moves = slid?.moves ?? const <Never, Never>{};
-    if (moves.isEmpty && merges.isEmpty && spawns.isEmpty) return null;
+    final powers = [
+      ...events.whereType<CellHammered<C>>(),
+      ...events.whereType<TilesSwept<C>>(),
+      ?swapped,
+    ];
+    final moves = <C, C>{
+      ...?slid?.moves,
+      if (swapped case TilesSwapped(:final first, :final second)) ...{
+        first: second,
+        second: first,
+      },
+    };
+    // A stone the Hammer breaks has no tile: the modifiers layer stops
+    // drawing it.
+    final vanished = <C, Tile>{
+      for (final event in events)
+        for (final cell in switch (event) {
+          CellHammered(:final cell) => [cell],
+          TilesSwept(:final cells) => cells,
+          _ => const <Never>[],
+        })
+          if (previousBoard.cell(cell) case final tile?) cell: tile,
+    };
+    if (moves.isEmpty && merges.isEmpty && spawns.isEmpty && vanished.isEmpty) {
+      return null;
+    }
 
-    final slideDuration = moves.isNotEmpty ? AppMotion.transfer : Duration.zero;
+    final slideDuration = moves.isNotEmpty
+        ? AppMotion.transfer
+        : vanished.isNotEmpty
+        ? AppMotion.clear
+        : Duration.zero;
     final mergeDuration = merges.isNotEmpty
         ? AppMotion.mergePop
         : Duration.zero;
@@ -127,6 +186,7 @@ final class MergeMoveTimeline<C extends Coord>
 
     final cues = <TimelineCue<C>>[
       if (slid != null) TimelineCue(at: 0, event: slid),
+      for (final power in powers) TimelineCue(at: 0, event: power),
       for (final merge in merges) TimelineCue(at: slideEnd, event: merge),
       for (final spawn in spawns) TimelineCue(at: mergeEnd, event: spawn),
     ];
@@ -141,6 +201,7 @@ final class MergeMoveTimeline<C extends Coord>
       moves: moves,
       merges: merges,
       spawns: spawns,
+      vanished: vanished,
     );
   }
 
@@ -165,6 +226,7 @@ final class MergeMoveTimeline<C extends Coord>
   final Map<C, C> _moves;
   final List<TilesMerged<C>> _merges;
   final List<TileSpawned<C>> _spawns;
+  final Map<C, Tile> _vanished;
   final Set<C> _movingOrigins;
   final Set<C> _mergedCells;
   final Set<C> _spawnedCells;
@@ -190,6 +252,22 @@ final class MergeMoveTimeline<C extends Coord>
       for (final MapEntry(key: from, value: to) in _moves.entries)
         if (previousBoard.cell(from) case final tile?)
           SlidingTile(from: from, to: to, tile: tile, progress: eased),
+    ];
+  }
+
+  /// Tiles taken away by a power, shrinking at progress [t] (empty outside
+  /// Phase 1).
+  List<VanishingTile<C>> vanishingTilesAt(double t) {
+    if (slideEnd <= 0 || t >= slideEnd) return const [];
+    final local = Curves.easeIn.transform((t / slideEnd).clamp(0.0, 1.0));
+    return [
+      for (final MapEntry(key: cell, value: tile) in _vanished.entries)
+        VanishingTile(
+          cell: cell,
+          tile: tile,
+          scale: 1 - local,
+          opacity: 1 - local,
+        ),
     ];
   }
 

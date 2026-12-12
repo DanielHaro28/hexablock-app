@@ -22,6 +22,8 @@ export 'src/hexa_lines/lines_state.dart';
 export 'src/hexa_merge/hexa_merge_factory.dart';
 export 'src/hexa_merge/hexa_merge_rules.dart';
 export 'src/hexa_merge/merge_modifiers.dart';
+export 'src/hexa_merge/merge_moves.dart';
+export 'src/hexa_merge/merge_powers.dart';
 export 'src/hexa_merge/merge_scoring.dart';
 export 'src/hexa_merge/merge_state.dart';
 export 'src/hexa_merge/merge_tile_source.dart';

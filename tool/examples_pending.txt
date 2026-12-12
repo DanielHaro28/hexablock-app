@@ -6,4 +6,3 @@ E-SQR-1
 E-TRI-1
 E-TRI-2
 # Poderes, miel, tienda y modificadores (D-271): each Issue removes its own IDs
-E-HM-8

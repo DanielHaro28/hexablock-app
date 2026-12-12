@@ -2818,6 +2818,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El autor pidió sustituir el diagrama único por vistas separadas y enlazar los archivos desde el README. La revisión final del equipo queda pendiente. |
 | Lecciones | Las líneas compartidas del diagrama global dificultaban el seguimiento. Las vistas por responsabilidad acortan los recorridos. El enunciado pide imágenes embebidas y el README usa enlaces por decisión del autor. |
 
+### IA-284 · Diagramas UML completos por capa y arquitectura concéntrica
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6) |
+| Prompt | Separar el D2 original en cuatro capas y mostrar en arquitectura las clases que cruzan límites y los servicios externos. |
+| Resultado | Cuatro fuentes D2 y sus SVG, extractor Dart de referencias entre capas, generador Python de la arquitectura, índice de dependencias, script de renderizado y enlaces del README. |
+| Modificaciones del equipo | Pendientes de revisión. |
+| Lecciones | Al separar las capas hay que retirar las uniones sin destino. La vista principal agrupa los 28 casos de uso por responsabilidad en ocho sectores. El índice conserva las referencias detalladas. Las referencias directas se verifican con el analizador de Dart para distinguir herencia directa e indirecta. La vista concéntrica sigue la referencia de [Nodus](https://github.com/arjperez-dev/backend-poc-arrow/blob/main/docs/backend_clean_architecture.svg). |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

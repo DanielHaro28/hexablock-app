@@ -1,272 +1,1415 @@
-# Regenerate with: d2 04-frameworks.d2 04-frameworks.svg
-vars: {d2-config: {pad: 20}}
-grid-columns: 2
-grid-gap: 20
-classes: {
-  panel: {style: {fill: "#F4F1FF"; stroke: "#58419A"; stroke-width: 1; border-radius: 14; font-size: 22; bold: true; font-color: "#58419A"}}
-  entity: {shape: class; style: {fill: "#58419A"; stroke: "#FFFFFF"; font-size: 21}}
-  port: {shape: class; style: {fill: "#166353"; stroke: "#FFFFFF"; font-size: 21}}
-  external: {shape: class; style: {fill: "#48596C"; stroke: "#FFFFFF"; font-size: 21}}
+vars: {
+  d2-config: {
+    layout-engine: elk
+    pad: 16
+  }
 }
 
-"04   /   Variant registration": {
-  class: panel
-  c0: "VariantRegistry" {
-    class: entity
+direction: right
+
+capa4: "Capa 4 · Configuración y Frameworks (app/lib/config + frameworks)" {
+  style: { fill: "#F4F6F9"; stroke: "#4A607A"; stroke-width: 2; font-size: 26; bold: true }
+  direction: down
+  config: "config (módulos, registros, wiring, decoradores)" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    ActiveCellShape: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_getCellShape": "ICommandService<(), CellShapeChoice>"
+      "-_available": "Iterable<String> Function()"
+      "-_fallback": "String"
+      "+id": "String"
+      "-_id": "String"
+      "+refresh()": "Future<String>"
+    }
+    FitLevelValidator: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_topologies": "TopologyRegistry"
+      "+accepts(LevelDefinition level, GameKey game)": "bool"
+    }
+    ForgetAccountAfterLogout: "ForgetAccountAfterLogout<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_logout": "ICommandService<TCommand, TResult>"
+      "-_afterSigningOut": "void Function()"
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+    }
+    ForgetRankingAfterProfileChange: "ForgetRankingAfterProfileChange<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_change": "ICommandService<TCommand, TResult>"
+      "-_forget": "void Function()"
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+    }
+    GameWiring: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+progress": "IProgressRepository"
+      "+profiles": "IProfileRepository"
+      "+clock": "IClock"
+      "+unitOfWork": "IUnitOfWork"
+      "+chain": "AspectChain"
+      "+newSeed": "SeedSource"
+      "+savedGames": "SavedGameStore"
+      "+afterSavingProgress": "void Function()"
+      "-_nothing()$": "void"
+    }
+    HexaFitModule: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id$": "var"
+      "-_noTime$": "var"
+      "-_bestAttempt$": "var"
+      "-_levels": "ILevelRepository"
+      "-_wiring": "GameWiring"
+      "-_topologies": "TopologyRegistry"
+      "+bestAttempt": "IProgressModel<LevelAttempt>"
+      "+levelValidator": "ILevelValidator"
+      "+gameId": "String"
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "+open<C extends Coord>(entry, options)": "Widget"
+    }
+    HexaLinesModule: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id$": "var"
+      "+configAsset$": "var"
+      "-_config": "Map<String, Object?>"
+      "-_wiring": "GameWiring"
+      "+gameId": "String"
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "+open<C extends Coord>(entry, options)": "Widget"
+    }
+    HexaMergeModule: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id$": "var"
+      "+configAsset$": "var"
+      "-_config": "Map<String, Object?>"
+      "-_wiring": "GameWiring"
+      "+gameId": "String"
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "+open<C extends Coord>(entry, options)": "Widget"
+    }
+    HexaSortModule: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id$": "var"
+      "+configAsset$": "var"
+      "-_bestAttempt$": "var"
+      "-_config": "Map<String, Object?>"
+      "-_levels": "ILevelRepository"
+      "-_wiring": "GameWiring"
+      "-_topologies": "TopologyRegistry"
+      "+bestAttempt": "IProgressModel<LevelAttempt>"
+      "+levelValidator": "ILevelValidator"
+      "+gameId": "String"
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "+open<C extends Coord>(entry, options)": "Widget"
+    }
+    LevelCatalogStartGame: "LevelCatalogStartGame<C, TCell, TMove, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_levels": "ILevelRepository"
+      "-_savedGames": "ISavedGameRepository<TState>"
+      "-_owner": "GameOwner"
+      "-_familyOf": "FamilyOfLevels<C, TCell, TMove, TState>"
+      "+execute(StartOptions command,)": "Future<Either<AppFailure, GameSession<C, TCell, TMove, TState>>>"
+    }
+    LevelValidatorRegistry: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_validators": "Map<String, ILevelValidator>"
+      "+add(String gameId, ILevelValidator validator)": "void"
+      "+accepts(LevelDefinition level, GameKey game)": "bool"
+    }
+    LevelVariantModule: "«interface»\nLevelVariantModule" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+bestAttempt": "IProgressModel<LevelAttempt>"
+      "+levelValidator": "ILevelValidator"
+    }
+    OpenGame: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+module": "VariantModule"
+      "+options": "StartOptions"
+      "+visit<C extends Coord>(TopologyEntry<C> entry)": "Widget"
+    }
+    ProgressModelRegistry: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_models": "Map<String, IProgressModel<LevelAttempt>>"
+      "+add(gameId, model)": "void"
+      "+of(String gameId)": "IProgressModel<LevelAttempt>?"
+    }
+    PullAfterLogin: "PullAfterLogin<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_login": "ICommandService<TCommand, TResult>"
+      "-_afterSigningIn": "void Function()"
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+    }
+    ReloadWalletAfterChange: "ReloadWalletAfterChange<TCmd, TRes>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    RememberSignedInAccount: "RememberSignedInAccount<TCmd>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_signIn": "ICommandService<TCommand, Profile>"
+      "-_account": "SignedInAccount"
+      "+execute(TCommand command)": "Future<Either<AppFailure, Profile>>"
+    }
+    SignedInAccount: "«ValueNotifier»\nSignedInAccount" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_read": "ICommandService<(), Profile?>"
+      "-_changes": "int"
+      "+set value(Profile? account)": "void"
+      "+load()": "Future<void>"
+    }
+    SortLevelValidator: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_config": "Map<String, Object?>"
+      "-_topologies": "TopologyRegistry"
+      "+accepts(LevelDefinition level, GameKey game)": "bool"
+    }
+    SyncAfterImport: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_import": "ICommandService<ImportGuestProgress, GuestImport>"
+      "-_afterImporting": "void Function()"
+      "+execute(ImportGuestProgress command,)": "Future<Either<AppFailure, GuestImport>>"
+    }
+    SyncAfterSave: "SyncAfterSave<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_save": "ICommandService<TCommand, TResult>"
+      "-_afterSaving": "void Function()"
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+    }
+    TopologyEntry: "TopologyEntry<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+topology": "GridTopology<C>"
+      "+layout": "TopologyLayout<C>"
+      "+coordOf": "CoordOf<C>"
+      "+cellOf": "CellOf<C>"
+      "+accept<R>(TopologyEntryVisitor<R> visitor)": "R"
+    }
+    TopologyEntryVisitor: "«interface»\nTopologyEntryVisitor<R>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+visit<C extends Coord>(TopologyEntry<C> entry)": "R"
+    }
+    TopologyRegistry: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_entries": "Map<String, TopologyEntry<Coord>>"
+      "+add<C extends Coord>(TopologyEntry<C> entry)": "void"
+      "+operator [](String id)": "TopologyEntry<Coord>"
+      "+ids": "Iterable<String>"
+      "+contains(String id)": "bool"
+    }
+    VariantModule: "«interface»\nVariantModule" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+gameId": "String"
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "+open<C extends Coord>(entry, options)": "Widget"
+    }
+    VariantRegistry: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_modules": "Map<String, VariantModule>"
+      "+add(VariantModule module)": "void"
+      "+operator [](String gameId)": "VariantModule"
+      "+modules": "Iterable<VariantModule>"
+      "+contains(String gameId)": "bool"
+    }
+    in_asocia_capa4_config_GameWiring: "" { width: 1; height: 1; style.opacity: 0 }
+    in_depende_capa4_config_LevelCatalogStartGame: "" { width: 1; height: 1; style.opacity: 0 }
+    in_realiza_capa4_config_LevelVariantModule: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa4_config_TopologyRegistry: "" { width: 1; height: 1; style.opacity: 0 }
+    in_realiza_capa4_config_VariantModule: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_HexaFitModule_to_capa4_config: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_HexaFitModule_to_capa4_config: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_HexaSortModule_to_capa4_config: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_HexaSortModule_to_capa4_config: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c1: "VariantModule" {
-    class: port
-    "+gameId": "String"
-    "+open(entry, options)": "Widget"
+  network: "frameworks/network" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    DioApiClient: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+connectTimeout$": "var"
+      "+receiveTimeout$": "var"
+      "+maxDuration$": "var"
+      "+deadline": "Duration"
+      "+maxBytes$": "var"
+      "+maxRetryAfter$": "var"
+      "-_dio": "Dio"
+      "-_sessions": "ISessionStore?"
+      "+authorization$": "var"
+      "-_code$": "var"
+      "-_pointer$": "var"
+      "-_maxErrors$": "var"
+      "+close()": "void"
+      "-_request(path, authenticated, send)": "Future<Object?>"
+      "-_send(send, session, cancel)": "Future<Object?>"
+      "-_wentOut(DioException error)$": "bool"
+      "-_forgetTheSession()": "Future<void>"
+      "-_read(ResponseBody body)$": "Future<Uint8List>"
+      "-_answer(status, headers, bytes)$": "Object?"
+      "-_problem(Uint8List bytes)$": "Map<Object?, Object?>"
+      "-_fields(Map<Object?, Object?> problem)$": "Map<String, String>"
+      "-_retryAfter(Headers headers)$": "Duration"
+      "-_checkedBaseUrl(String baseUrl)$": "String"
+      "-_checkPath(String path)$": "void"
+    }
+    OfflineApiClient: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+close()": "void"
+    }
   }
-  c2: "HexaLinesModule" {
-    class: entity
+  persistence: "frameworks/persistence" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    AppDatabase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_clock": "IClock"
+      "+schemaVersion": "int"
+      "+migration": "MigrationStrategy"
+    }
+    AssetEconomyConfig: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    AssetLevelReader: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+folder$": "var"
+      "-_bundle": "AssetBundle"
+      "-_mapper": "LevelMapper"
+      "+bundled(GameKey game)": "Future<List<LevelDefinition>>"
+      "-_json(String path)": "Future<Map<String, Object?>>"
+    }
+    AssetShopCatalog: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    DriftLevelRepository: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_db": "AppDatabase"
+      "-_assets": "AssetLevelReader"
+      "-_clock": "IClock"
+      "-_mapper": "LevelMapper"
+      "+bundled(GameKey game)": "Future<List<LevelDefinition>>"
+      "+downloaded(GameKey game)": "Future<List<LevelDefinition>>"
+      "+cursor(GameKey game)": "Future<String?>"
+      "-_toLevel(DownloadedLevelRow row)": "LevelDefinition?"
+    }
+    DriftProfileRepository: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_db": "AppDatabase"
+      "+active()": "Future<Profile>"
+      "+activate(Profile profile)": "Future<void>"
+      "+guest()": "Future<Profile>"
+      "-_toDomain(ProfileRow row)$": "Profile"
+    }
+    DriftProgressRepository: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_db": "AppDatabase"
+      "+load(ProfileId profile, GameKey game)": "Future<VariantProgress?>"
+      "+all(ProfileId profile)": "Future<Map<GameKey, VariantProgress>>"
+      "+remove(ProfileId profile, GameKey game)": "Future<void>"
+      "+save(profile, game, progress)": "Future<void>"
+      "-_matchesRecord(row, profile, game)$": "Expression<bool>"
+      "-_matchesLevelGame(row, profile, game)$": "Expression<bool>"
+      "-_recordOf(RecordRow row)$": "HighScoreProgress"
+      "-_levelsOf(Iterable<LevelResultRow> rows)$": "LevelsProgress"
+      "-_sameAttempt(LevelResultRow row, LevelAttempt attempt)$": "bool"
+    }
+    DriftSavedGameRepository: "DriftSavedGameRepository<TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_store": "SavedGameStore"
+      "-_codec": "IGameStateCodec<TState>"
+      "+scheduleSave(SavedGameKey key, SavedGame<TState> game)": "void"
+      "+delete(SavedGameKey key)": "void"
+      "+flush()": "Future<void>"
+      "+load(SavedGameKey key)": "Future<SavedGame<TState>?>"
+      "+contains(SavedGameKey key)": "Future<bool>"
+      "+exists(ProfileId profile)": "Future<bool>"
+      "+savedShapeOf(ProfileId profile)": "Future<String?>"
+      "-_encode(SavedGame<TState> game)": "String"
+      "-_decode(String stateJson)": "SavedGame<TState>"
+      "-_history(Object? json)": "UndoSnapshot<TState>?"
+      "-_states(List<Object?> states)": "List<TState>"
+    }
+    DriftSpendLedgerRepository: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    DriftSyncOutbox: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_db": "AppDatabase"
+      "+pending(ProfileId profile)": "Future<List<PendingProgress>>"
+      "+markSent(profile, sent, consolidated)": "Future<int>"
+      "+keepConfirmed(profile, game, results)": "Future<int>"
+      "-_keepRecord(profile, game, revision, record)": "Future<int>"
+      "-_keepLevel(profile, game, levelId, revision, attempt)": "Future<int>"
+      "-_attempt(LevelResultRow row)$": "LevelAttempt"
+      "-_instantOf(int millis)$": "DateTime"
+      "-_millisOf(DateTime instant)$": "int"
+    }
+    DriftUnitOfWork: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_db": "AppDatabase"
+      "+run<T>(Future<T> Function() work)": "Future<T>"
+    }
+    DriftWalletSnapshotRepository: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MemoryLeaderboardCache: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+maxPages$": "var"
+      "-_pages": "Map<LeaderboardQuery, LeaderboardPage>"
+      "-_generation": "var"
+      "+generation": "int"
+      "+read(LeaderboardQuery query)": "Future<LeaderboardPage?>"
+      "+write(query, page, generation)": "Future<void>"
+      "+clear()": "void"
+    }
+    SavedGameStore: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_db": "AppDatabase"
+      "-_clock": "IClock"
+      "-_logger": "ILogger"
+      "-_pending": "Map<SavedGameKey, _Write>"
+      "-_revisions": "Map<SavedGameKey, int>"
+      "-_queue": "Future<void>?"
+      "-_previous": "Future<void>"
+      "+save(key, encode, codecVersion)": "void"
+      "+delete(SavedGameKey key)": "void"
+      "+revisionOf(SavedGameKey key)": "int"
+      "+flush()": "Future<void>"
+      "+read(SavedGameKey key)": "Future<SavedGameRecord?>"
+      "+contains(SavedGameKey key)": "Future<bool>"
+      "+exists(ProfileId profile)": "Future<bool>"
+      "+savedShapeOf(ProfileId profile)": "Future<String?>"
+      "-_schedule(SavedGameKey key, _Write write)": "void"
+      "-_apply(SavedGameKey key, _Write write)": "Future<bool>"
+      "-_persist(SavedGameKey key, SavedGameRecord? record)": "Future<void>"
+      "-_warn(String message, Object error)": "void"
+      "-_matches(SavedGames row, SavedGameKey key)$": "Expression<bool>"
+    }
+    TablasDrift: "Tablas Drift (8)\nProfiles, LevelResults, Records,\nSavedGames, DownloadedLevels,\nLevelSyncCursors, SpendEntries,\nWalletSnapshots" { shape: class; style: { fill: "#555555"; stroke: "#F4F4F4"; stroke-dash: 4 } }
+    in_asocia_capa4_persistence_AppDatabase: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_DriftLevelRepository_to_capa4_persistence: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c3: "HexaMergeModule" {
-    class: entity
+  platform_audio: "frameworks/platform, lifecycle y audio" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    AppSounds: "«utility»\nAppSounds" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+music$": "var"
+      "+click$": "var"
+      "+place$": "var"
+      "+pop$": "var"
+      "+victory$": "var"
+      "+defeat$": "var"
+    }
+    AudioDevice: "«interface»\nAudioDevice" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+loadEffect(SoundId sound)": "Future<void>"
+      "+playEffect(SoundId sound)": "Future<void>"
+      "+startMusic(SoundId music)": "Future<void>"
+      "+pauseMusic()": "Future<void>"
+      "+resumeMusic()": "Future<void>"
+      "+dispose()": "Future<void>"
+    }
+    AudioFacade: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_device": "AudioDevice"
+      "-_logger": "ILogger"
+      "-_effectsOn": "bool"
+      "-_musicOn": "bool"
+      "-_inForeground": "bool"
+      "-_musicStarted": "bool"
+      "-_musicPlaying": "bool"
+      "-_musicQueue": "Future<void>?"
+      "+preload(Iterable<SoundId> sounds)": "Future<void>"
+      "+play(SoundId sound)": "void"
+      "+dispose()": "Future<void>"
+      "-_syncMusic()": "Future<void>"
+      "-_safely(Future<void> Function() task)": "Future<void>"
+    }
+    AudioScope: "«StatefulWidget»\nAudioScope" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+audio": "AudioFacade"
+      "+settings": "SettingsCubit?"
+      "+child": "Widget"
+      "+maybeOf(BuildContext context)$": "AudioFacade?"
+      "+createState()": "State<AudioScope>"
+    }
+    AudioplayersDevice: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_voices$": "var"
+      "-_assetPrefix$": "var"
+      "-_pools": "Map<SoundId, Future<AudioPool>>"
+      "-_playing": "Map<SoundId, Queue<StopFunction>>"
+      "-_starting": "Map<SoundId, Future<void>>"
+      "-_music": "AudioPlayer?"
+      "-_context": "Future<void>?"
+      "-_configured()": "Future<void>"
+      "-_poolOf(SoundId sound)": "Future<AudioPool>"
+      "-_newPool(SoundId sound)": "Future<AudioPool>"
+      "+loadEffect(SoundId sound)": "Future<void>"
+      "+playEffect(SoundId sound)": "Future<void>"
+      "+startMusic(SoundId music)": "Future<void>"
+      "+pauseMusic()": "Future<void>"
+      "+resumeMusic()": "Future<void>"
+      "+dispose()": "Future<void>"
+      "-_forgettingFailure<T>(Future<T> work, void Function() forget,)$": "Future<T>"
+      "-_sourceOf(SoundId sound)$": "AssetSource"
+    }
+    CommonEventSounds: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+soundOf(GameEvent<Coord> event)": "SoundId?"
+      "+sounds": "Iterable<SoundId>"
+    }
+    ConnectivityAdapter: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_connectivity": "Connectivity"
+      "+isOnline()": "Future<bool>"
+      "+changes": "Stream<bool>"
+      "-_online(List<ConnectivityResult> connections)$": "bool"
+    }
+    EventSounds: "«interface»\nEventSounds" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+soundOf(GameEvent<Coord> event)": "SoundId?"
+      "+sounds": "Iterable<SoundId>"
+    }
+    FitEventSounds: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+soundOf(GameEvent<Coord> event)": "SoundId?"
+      "+sounds": "Iterable<SoundId>"
+    }
+    LinesEventSounds: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+soundOf(GameEvent<Coord> event)": "SoundId?"
+      "+sounds": "Iterable<SoundId>"
+    }
+    MergeEventSounds: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+soundOf(GameEvent<Coord> event)": "SoundId?"
+      "+sounds": "Iterable<SoundId>"
+    }
+    PauseOnBackground: "«StatefulWidget»\nPauseOnBackground" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+onBackground": "VoidCallback"
+      "+child": "Widget"
+      "+createState()": "State<PauseOnBackground>"
+    }
+    PlatformLogger: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+verbose": "bool"
+      "-_write": "LogWriter"
+      "-_redactor$": "var"
+      "-_debugPrint(String line)$": "void"
+      "+log(LogEntry entry)": "void"
+    }
+    PrefsSettingsRepository: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+languageKey$": "var"
+      "+cellShapeKey$": "var"
+      "+soundEffectsKey$": "var"
+      "+musicKey$": "var"
+      "-_preferences": "SharedPreferencesAsync"
+      "+read()": "Future<Settings>"
+      "+write(Settings settings)": "Future<void>"
+      "-_guard<T>(Future<T> Function() action)": "Future<T>"
+    }
+    SecureSessionStore: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+sessionKey$": "var"
+      "-_storage": "FlutterSecureStorage"
+      "+read()": "Future<Session?>"
+      "+write(Session session)": "Future<void>"
+      "+clear()": "Future<void>"
+      "-_decode(String stored)$": "Session?"
+      "-_clearIfItCan()": "Future<void>"
+      "-_guard(Future<void> Function() action)$": "Future<void>"
+    }
+    SortEventSounds: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+soundOf(GameEvent<Coord> event)": "SoundId?"
+      "+sounds": "Iterable<SoundId>"
+    }
+    SoundId: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+asset": "String"
+    }
+    SystemClock: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_stopwatch": "Stopwatch"
+      "+nowMillis()": "int"
+      "+now()": "DateTime"
+    }
+    SystemDelay: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+wait(Duration duration)": "Future<void>"
+    }
+    in_realiza_capa4_platform_audio_EventSounds: "" { width: 1; height: 1; style.opacity: 0 }
+    in_depende_capa4_platform_audio_SoundId: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c0 <-> c1: { style.stroke: "#58419A"; source-arrowhead: {shape: diamond; style.filled: false} }
-  c2 -> c1: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c3 -> c1: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  ui_base: "frameworks/ui (navegación, pantallas, juego y tablero)" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    AccountRoute: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    AccountScreen: "«StatefulWidget»\nAccountScreen" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+onClose": "VoidCallback"
+      "+createState()": "State<AccountScreen>"
+    }
+    AppNavigator: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_pageFor": "AppPageBuilder"
+      "+home": "Widget"
+      "+push(BuildContext context, AppRoute route)": "Future<RouteResult?>"
+      "+pushIfCurrent(BuildContext context, AppRoute route,)": "Future<RouteResult?>"
+      "+replace(BuildContext context, AppRoute route)": "void"
+      "-_pageOf(AppRoute route)": "MaterialPageRoute<Object?>"
+      "+back(BuildContext context)": "Future<bool>"
+      "+backToHome(BuildContext context)": "void"
+    }
+    AppRoute: "«sealed»\nAppRoute" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    BoardDragContext: "BoardDragContext<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+layout": "TopologyLayout<C>"
+      "+topology": "GridTopology<C>"
+      "+board": "BoardGeometry<C>?"
+      "+dragOf(Shape<C> shape)": "PieceDrag<C>"
+    }
+    BoardFrame: "BoardFrame<C, TCell>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+board": "Board<C, TCell>"
+      "+duration": "Duration"
+      "+event": "GameEvent<C>?"
+    }
+    BoardGeometry: "BoardGeometry<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_layout": "TopologyLayout<C>"
+      "-_cells": "Set<C>"
+      "-_origin": "Offset"
+      "-_sortedCells": "List<C>?"
+      "+scale": "double"
+      "+verticalScale": "double"
+      "+bounds": "Rect"
+      "+centerOf(C cell)": "Offset"
+      "+sortedByDepth(Iterable<C> cells)": "List<C>"
+      "-_sortByDepth(Iterable<C> cells)": "List<C>"
+      "+cellAt(Offset point)": "C?"
+      "-_toScreen(Offset point)": "Offset"
+      "-_extentOf<C extends Coord>(TopologyLayout<C> layout, Set<C> cells,)$": "Rect"
+    }
+    BoardPreview: "BoardPreview<C, TCell>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cells": "Set<C>"
+      "+content": "TCell"
+      "+valid": "bool"
+    }
+    BoardView: "BoardView<C, TCell>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+board": "Board<C, TCell>"
+      "+layout": "TopologyLayout<C>"
+      "+painter": "CellPainter<TCell>"
+      "+onCellTap": "ValueChanged<C>?"
+      "+preview": "BoardPreview<C, TCell>?"
+      "+decorate": "BoardDecorator<C>?"
+      "+hiddenCells": "Set<C>"
+      "+overlayPainter": "BoardOverlayPainterBuilder<C>?"
+      "+verticalScale": "double"
+      "+build(BuildContext context)": "Widget"
+    }
+    CellPainter: "«abstract»\nCellPainter<TCell>" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+paintCell(canvas, outline, content)": "void"
+      "+paintPolygon(canvas, polygon, outline, content)": "void"
+    }
+    CellsPainter: "CellsPainter<C, TCell>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cells": "Iterable<C>"
+      "+geometry": "BoardGeometry<C>"
+      "+contentOf": "TCell? Function(C cell)"
+      "+painter": "CellPainter<TCell>"
+      "+hiddenCells": "Set<C>"
+      "+gap$": "double"
+      "+paint(Canvas canvas, Size size)": "void"
+      "+shouldRepaint(CellsPainter<C, TCell> oldDelegate)": "bool"
+    }
+    GameEndings: "GameEndings<TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+victoryTitleOf": "String Function(SheetData<TState> data)?"
+      "+victorySectionsOf": "List<SheetSection> Function(SheetData<TState> data)?"
+      "+defeatTitleOf": "String Function(SheetData<TState> data)?"
+      "+defeatSectionsOf": "List<SheetSection> Function(SheetData<TState> data)?"
+    }
+    GameExits: "«InheritedWidget»\nGameExits" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+toNextLevel": "VoidCallback?"
+      "+toLevels": "VoidCallback?"
+      "+toRetryLevel": "VoidCallback?"
+      "+toMenu": "VoidCallback?"
+      "+toSignIn": "VoidCallback?"
+      "+maybeOf(BuildContext context)$": "GameExits?"
+      "+updateShouldNotify(GameExits oldWidget)": "bool"
+    }
+    GamePage: "GamePage<C, TCell, TMove, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+titleOf": "String Function(AppLocalizations texts)"
+      "+levelTitleOf": "String Function(AppLocalizations texts, TState state)?"
+      "+showsScore": "bool"
+      "+showsUndoButton": "bool"
+      "+accent": "Color"
+      "+layout": "TopologyLayout<C>"
+      "+cellPainter": "CellPainter<TCell>"
+      "+statusOf": "SlotBuilder<TState>?"
+      "+trayOf": "SlotBuilder<TState>?"
+      "+actionsOf": "SlotBuilder<TState>?"
+      "+previewOf": "PreviewBuilder<C, TCell, TMove, TState>?"
+      "+boardDecoratorOf": "BoardDecoratorBuilder<C, TState>?"
+      "+onCellTap": "ValueChanged<C>?"
+      "+framesOf": "FramesBuilder<C, TCell, TState>?"
+      "+overlayOf": "MoveOverlayBuilder<C, TCell, TState>?"
+      "+verticalScale": "double"
+      "+showsRecord": "bool"
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "-_play(context, events)": "void"
+      "+movesOf": "int Function(TState state)?"
+      "+endings": "GameEndings<TState>?"
+      "+build(BuildContext context)": "Widget"
+      "-_leaveIfNothingToContinue(context, GameScreenState<C, TMove, screen)": "void"
+      "-_screen(context, GameScreenState<C, TMove, screen)": "Widget"
+      "-_openHelp(BuildContext context)": "Future<void>"
+      "-_helpDuringTheGame(context, GameCubit<C, TCell, TMove, cubit)": "Future<void>"
+      "-_leave(context, GameCubit<C, TCell, TMove, cubit)": "Future<bool>"
+      "-_game(context, GameScreenState<C, TMove, screen)": "Widget"
+      "-_pagePadding$": "var"
+    }
+    GameRoute: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+gameId": "String"
+      "+levelId": "String?"
+      "+resume": "bool"
+    }
+    HexLayout: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_sqrt3$": "double"
+      "-_corners$": "List<Offset>"
+      "+centerOf(HexCoord cell)": "Offset"
+      "+cornersOf(HexCoord cell)": "List<Offset>"
+      "+cellAt(Offset point)": "HexCoord"
+      "-_round(double q, double r)$": "HexCoord"
+    }
+    HexaBlockApp: "«StatelessWidget»\nHexaBlockApp" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+home": "Widget"
+      "+settings": "SettingsCubit?"
+      "+audio": "AudioFacade?"
+      "+sync": "SyncCubit?"
+      "+localizationsDelegates$": "var"
+      "+build(BuildContext context)": "Widget"
+      "-_localized(BuildContext context)": "Widget"
+      "-_app(BuildContext context, AppLanguage? chosen)": "Widget"
+    }
+    HomeGame: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+gameId": "String"
+      "+byLevels": "bool"
+      "+artwork": "String"
+      "+titleOf": "GameText"
+      "+descriptionOf": "GameText"
+      "+colorOf": "Color Function(HexaColors colors)"
+      "+shortTitleOf": "GameText?"
+      "+levelChipOf": "LevelChipText?"
+    }
+    HomeRoute: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    HomeScreen: "«StatefulWidget»\nHomeScreen" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+games": "List<HomeGame>"
+      "+navigator": "AppNavigator"
+      "+createState()": "State<HomeScreen>"
+    }
+    HowToPlay: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+rules": "GameText"
+      "+win": "GameText"
+      "+lose": "GameText"
+    }
+    LeaderboardRoute: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LeaderboardScreen: "«StatelessWidget»\nLeaderboardScreen" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+games": "List<HomeGame>"
+      "+shapeName": "GameText"
+      "+signedIn": "bool"
+      "+onBack": "VoidCallback"
+      "+onSignIn": "Future<void> Function()"
+      "-_signIn(LeaderboardCubit cubit)": "Future<void>"
+      "+build(BuildContext context)": "Widget"
+    }
+    LevelSelectRoute: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+gameId": "String"
+    }
+    LevelSelectScreen: "«StatelessWidget»\nLevelSelectScreen" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+game": "HomeGame"
+      "+navigator": "AppNavigator"
+      "-_play(BuildContext context, LevelSummary level)": "Future<void>"
+      "-_signIn(BuildContext context)": "Future<void>"
+      "+build(BuildContext context)": "Widget"
+    }
+    MoveAnimation: "MoveAnimation<C, TCell>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+events": "List<GameEvent<C>>"
+      "+frames": "List<BoardFrame<C, TCell>>"
+      "+overlayOf": "MoveOverlayFactory<C, TCell>?"
+      "+board": "Board<C, TCell>"
+      "+builder": "AnimatedBoardBuilder<C, TCell>"
+      "+onShown": "ValueChanged<List<GameEvent<C>>>?"
+      "+createState()": "State<MoveAnimation<C, TCell>>"
+    }
+    MoveOverlay: "MoveOverlay<C, TCell>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+timeline": "MoveTimeline<C, TCell>"
+      "+buildPainter": "CustomPainter? Function(BoardGeometry<C> geometry, double progress)"
+    }
+    MoveTimeline: "«interface»\nMoveTimeline<C, TCell>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+duration": "Duration"
+      "+cues": "List<TimelineCue<C>>"
+      "+boardAt(double t)": "Board<C, TCell>"
+      "+hiddenCellsAt(double t)": "Set<C>"
+    }
+    PieceDrag: "PieceDrag<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+geometry": "BoardGeometry<C>"
+      "+size": "Size"
+      "+anchorCenter": "Offset"
+      "+grip": "Offset"
+    }
+    PreviewPainter: "PreviewPainter<C, TCell>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+preview": "BoardPreview<C, TCell>"
+      "+geometry": "BoardGeometry<C>"
+      "+painter": "CellPainter<TCell>"
+      "+paint(Canvas canvas, Size size)": "void"
+      "+shouldRepaint(PreviewPainter<C, TCell> oldDelegate)": "bool"
+    }
+    RouteResult: "«enum»\nRouteResult" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "savedGameUnreadable"
+    }
+    SettingsRoute: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    SettingsScreen: "«StatelessWidget»\nSettingsScreen" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+onBack": "VoidCallback"
+      "+version": "String"
+      "+onSignIn": "VoidCallback?"
+      "+signedInAs": "String?"
+      "+shapes": "List<String>"
+      "+build(BuildContext context)": "Widget"
+    }
+    ShapeView: "ShapeView<C, TCell>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+shape": "Shape<C>"
+      "+content": "TCell"
+      "+layout": "TopologyLayout<C>"
+      "+painter": "CellPainter<TCell>"
+      "+verticalScale": "double"
+      "+build(BuildContext context)": "Widget"
+    }
+    SheetData: "SheetData<TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+context": "BuildContext"
+      "+texts": "AppLocalizations"
+      "+state": "TState"
+      "+accent": "Color"
+      "+record": "int?"
+      "+newRecord": "bool"
+      "+time": "Duration?"
+      "+bestAttempt": "LevelAttempt?"
+    }
+    TimelineCue: "TimelineCue<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+at": "double"
+      "+event": "GameEvent<C>"
+    }
+    TopologyLayout: "«interface»\nTopologyLayout<C>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+centerOf(C cell)": "Offset"
+      "+cornersOf(C cell)": "List<Offset>"
+      "+cellAt(Offset point)": "C"
+    }
+    in_asocia_capa4_ui_base_AppNavigator: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa4_ui_base_AppRoute: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa4_ui_base_BoardGeometry: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa4_ui_base_BoardPreview: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa4_ui_base_CellPainter: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa4_ui_base_TopologyLayout: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_AppNavigator_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_BoardDragContext_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_BoardView_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_BoardView_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_CellsPainter_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_GamePage_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_GamePage_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_LevelSelectScreen_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_PreviewPainter_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_ShapeView_to_capa4_ui_base: "" { width: 1; height: 1; style.opacity: 0 }
+  }
+  ui_variantes: "frameworks/ui (4 variantes)" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    ClearingLinesCell: "ClearingLinesCell<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+color": "PieceColor?"
+      "+scale": "double"
+      "+opacity": "double"
+      "+glowOpacity": "double"
+    }
+    ClearingSortGoal: "ClearingSortGoal<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+color": "TileColor"
+      "+count": "int"
+      "+baseLayer": "int"
+      "+liftProgress": "double"
+      "+scale": "double"
+      "+opacity": "double"
+      "+flashOpacity": "double"
+    }
+    FitAnimationPainter: "FitAnimationPainter<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+geometry": "BoardGeometry<C>"
+      "+timeline": "FitMoveTimeline<C>"
+      "+progress": "double"
+      "+cellPainter": "CellPainter<PieceId>"
+      "+themeColors": "HexaColors"
+      "-_waveStart$": "double"
+      "-_waveSpan$": "double"
+      "-_bandWidth$": "double"
+      "-_maxShimmerAlpha$": "double"
+      "-_normCache$": "Expando<Map<Coord, double>>"
+      "+paint(Canvas canvas, Size size)": "void"
+      "-_paintSnap(Canvas canvas)": "void"
+      "-_paintVictoryWave(Canvas canvas)": "void"
+      "-_computeNormalized(Iterable<C> cells)": "Map<Coord, double>"
+      "+shouldRepaint(FitAnimationPainter<C> oldDelegate)": "bool"
+    }
+    FitBoardTarget: "FitBoardTarget<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+boardKey": "GlobalKey"
+      "+dragOf": "BoardDragContext<C>? Function()"
+      "+onPreview": "ValueChanged<FitMove<C>>"
+      "+onClear": "VoidCallback"
+      "+onDrop": "ValueChanged<FitMove<C>>"
+      "+child": "Widget"
+      "+createState()": "State<FitBoardTarget<C>>"
+    }
+    FitCellPainter: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+colors": "List<FitColor>"
+      "+paintCell(canvas, outline, content)": "void"
+    }
+    FitClock: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+read": "Duration Function()"
+      "+builder": "Widget Function(BuildContext context, String time)"
+      "+createState()": "State<FitClock>"
+    }
+    FitDragged: "FitDragged<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+      "+shape": "Shape<C>"
+      "+placed": "bool"
+    }
+    FitGameScreen: "FitGameScreen<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "+layout": "TopologyLayout<C>"
+      "+createState()": "State<FitGameScreen<C>>"
+    }
+    FitMoveTimeline: "FitMoveTimeline<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+of<C extends Coord>(Board<C, previousBoard, state, events)$": "FitMoveTimeline<C>?"
+      "+currentBoard": "Board<C, PieceId>"
+      "+duration": "Duration"
+      "+placeEnd": "double"
+      "+hasVictoryWave": "bool"
+      "+cues": "List<TimelineCue<C>>"
+      "-_placedPiece": "PieceId"
+      "-_placedCells": "Set<C>"
+      "+boardAt(double t)": "Board<C, PieceId>"
+      "+hiddenCellsAt(double t)": "Set<C>"
+      "+snappingCellsAt(double t)": "List<SnappingFitCell<C>>"
+      "+victoryWaveProgressAt(double t)": "double?"
+    }
+    FitPlacedPieces: "FitPlacedPieces<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+state": "FitState<C>"
+      "+geometry": "BoardGeometry<C>"
+      "+drag": "BoardDragContext<C>"
+      "+painter": "FitCellPainter"
+      "+onDragEnd": "VoidCallback"
+      "+board": "Widget"
+      "+build(BuildContext context)": "Widget"
+    }
+    FitTray: "FitTray<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+state": "FitState<C>"
+      "+layout": "TopologyLayout<C>"
+      "+drag": "BoardDragContext<C>"
+      "+onDragEnd": "VoidCallback"
+      "+selected": "PieceId?"
+      "+onSelect": "ValueChanged<PieceId>"
+      "+build(BuildContext context)": "Widget"
+    }
+    FlyingSortTile: "FlyingSortTile<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+from": "C"
+      "+to": "C"
+      "+color": "TileColor"
+      "+fromLayer": "int"
+      "+toLayer": "int"
+      "+progress": "double"
+      "+arcFactor": "double"
+      "+flipAngle": "double"
+    }
+    LinesAnimationPainter: "LinesAnimationPainter<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+geometry": "BoardGeometry<C>"
+      "+timeline": "LinesMoveTimeline<C>"
+      "+progress": "double"
+      "+cellPainter": "CellPainter<PieceColor>"
+      "+colors": "HexaColors"
+      "-_saveLayerPadding$": "double"
+      "+paint(Canvas canvas, Size size)": "void"
+      "-_paintPlacing(Canvas canvas)": "void"
+      "-_paintClearing(Canvas canvas)": "void"
+      "+shouldRepaint(LinesAnimationPainter<C> oldDelegate)": "bool"
+    }
+    LinesBoardTarget: "LinesBoardTarget<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+geometry": "BoardGeometry<C>"
+      "+drag": "BoardDragContext<C>"
+      "+onPreview": "ValueChanged<PlacePiece<C>>"
+      "+onClear": "VoidCallback"
+      "+onDrop": "ValueChanged<PlacePiece<C>>"
+      "+child": "Widget"
+      "+createState()": "State<LinesBoardTarget<C>>"
+    }
+    LinesCellPainter: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+paintCell(canvas, outline, content)": "void"
+    }
+    LinesDragged: "LinesDragged<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+trayIndex": "int"
+      "+piece": "LinesPiece<C>"
+    }
+    LinesGameScreen: "LinesGameScreen<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "+layout": "TopologyLayout<C>"
+      "+createState()": "State<LinesGameScreen<C>>"
+    }
+    LinesModifiersLayer: "LinesModifiersLayer<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LinesMoveTimeline: "LinesMoveTimeline<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+previousBoard": "Board<C, PieceColor>"
+      "+currentBoard": "Board<C, PieceColor>"
+      "+duration": "Duration"
+      "+placeEnd": "double"
+      "+cues": "List<TimelineCue<C>>"
+      "+streak": "int"
+      "+hasStreakHighlight": "bool"
+      "-_placedCells": "Set<C>"
+      "-_placedColor": "PieceColor?"
+      "-_clearOrder": "List<C>"
+      "-_clearColors": "Map<C, PieceColor?>"
+      "+boardAt(double t)": "Board<C, PieceColor>"
+      "+hiddenCellsAt(double t)": "Set<C>"
+      "+placingCellsAt(double t)": "List<PlacingLinesCell<C>>"
+      "+clearingCellsAt(double t)": "List<ClearingLinesCell<C>>"
+      "-_clearingCell(cell, index, count, phaseT, staggerShar...)": "ClearingLinesCell<C>"
+    }
+    LinesTray: "LinesTray<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+tray": "List<LinesPiece<C>?>"
+      "+drag": "BoardDragContext<C>"
+      "+onDragEnd": "VoidCallback"
+      "+createState()": "State<LinesTray<C>>"
+    }
+    MergeAnimationPainter: "MergeAnimationPainter<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+geometry": "BoardGeometry<C>"
+      "+timeline": "MergeMoveTimeline<C>"
+      "+progress": "double"
+      "+cellPainter": "CellPainter<Tile>"
+      "+colors": "HexaColors"
+      "-_saveLayerPadding$": "double"
+      "+paint(Canvas canvas, Size size)": "void"
+      "-_paintSliding(Canvas canvas)": "void"
+      "-_paintPopping(Canvas canvas)": "void"
+      "-_paintSpawning(Canvas canvas)": "void"
+      "+shouldRepaint(MergeAnimationPainter<C> oldDelegate)": "bool"
+    }
+    MergeCellPainter: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_colors": "HexaColors"
+      "+numberScale$": "var"
+      "+longNumberScale$": "var"
+      "+ringScale$": "var"
+      "-_scale$": "List<Color Function(HexaColors colors)>"
+      "+ringFrom$": "int"
+      "+hasRing(int value)$": "bool"
+      "+tileColor(HexaColors colors, int value)$": "Color"
+      "+paintCell(Canvas canvas, Path outline, Tile? content)": "void"
+      "-_paintRing(Canvas canvas, Path outline, double height)": "void"
+      "-_paintNumber(Canvas canvas, Rect cell, int value)": "void"
+    }
+    MergeGameScreen: "MergeGameScreen<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "+layout": "TopologyLayout<C>"
+      "+createState()": "State<MergeGameScreen<C>>"
+    }
+    MergeModifiersLayer: "MergeModifiersLayer<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MergeModifiersStatus: "MergeModifiersStatus<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MergeMoveTimeline: "MergeMoveTimeline<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+of<C extends Coord>(Board<C, previousBoard, state, events)$": "MergeMoveTimeline<C>?"
+      "+previousBoard": "Board<C, Tile>"
+      "+currentBoard": "Board<C, Tile>"
+      "+duration": "Duration"
+      "+slideEnd": "double"
+      "+mergeEnd": "double"
+      "+cues": "List<TimelineCue<C>>"
+      "-_moves": "Map<C, C>"
+      "-_merges": "List<TilesMerged<C>>"
+      "-_spawns": "List<TileSpawned<C>>"
+      "-_movingOrigins": "Set<C>"
+      "-_mergedCells": "Set<C>"
+      "-_spawnedCells": "Set<C>"
+      "+boardAt(double t)": "Board<C, Tile>"
+      "+hiddenCellsAt(double t)": "Set<C>"
+      "+slidingTilesAt(double t)": "List<SlidingTile<C>>"
+      "+poppingTilesAt(double t)": "List<PoppingTile<C>>"
+      "+spawningTilesAt(double t)": "List<SpawningTile<C>>"
+    }
+    PlacingLinesCell: "PlacingLinesCell<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+color": "PieceColor?"
+      "+scale": "double"
+    }
+    PlacingSortStack: "PlacingSortStack<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+stack": "ColorStack"
+      "+dropFactor": "double"
+      "+scaleY": "double"
+    }
+    PoppingTile: "PoppingTile<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+tile": "Tile"
+      "+scale": "double"
+      "+flashOpacity": "double"
+    }
+    SlidingTile: "SlidingTile<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+from": "C"
+      "+to": "C"
+      "+tile": "Tile"
+      "+progress": "double"
+    }
+    SnappingFitCell: "SnappingFitCell<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+piece": "PieceId"
+      "+scale": "double"
+    }
+    SortAnimationPainter: "SortAnimationPainter<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+geometry": "BoardGeometry<C>"
+      "+timeline": "SortMoveTimeline<C>"
+      "+progress": "double"
+      "+cellPainter": "CellPainter<ColorStack>"
+      "+colors": "HexaColors"
+      "-_squashExpandFactor$": "double"
+      "-_shadowArcFade$": "double"
+      "-_shadowArcShrink$": "double"
+      "-_minFlipScale$": "double"
+      "-_backfaceDarkenFactor$": "double"
+      "-_goalLayerPad$": "double"
+      "+paint(Canvas canvas, Size size)": "void"
+      "-_paintPlacing(Canvas canvas)": "void"
+      "-_paintFlying(Canvas canvas)": "void"
+      "-_paintClearingGoal(Canvas canvas)": "void"
+      "+shouldRepaint(SortAnimationPainter<C> oldDelegate)": "bool"
+    }
+    SortCellPainter: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+colors": "HexaColors"
+      "-_emptyStrokeFactor$": "double"
+      "-_emptyStrokeAlpha$": "double"
+      "-_maxLabelCache$": "int"
+      "-_labelCache$": "Map<(int, double, int), TextPainter>"
+      "+paintPolygon(canvas, polygon, outline, content)": "void"
+      "+paintCell(canvas, outline, content)": "void"
+    }
+    SortDiscPainter: "«utility»\nSortDiscPainter" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "-_compressionSlope$": "double"
+      "-_shadowThicknessFactor$": "double"
+      "-_sideEdgeStrokeWidth$": "double"
+      "-_sideEdgeAlpha$": "double"
+      "-_topHighlightAlpha$": "double"
+      "-_maxDarkenCache$": "int"
+      "-_darkenCache$": "Map<(int, double), Color>"
+      "+darken(color, amount)$": "Color"
+      "+layerOffset(int index, double cellHeight)$": "double"
+      "+polygonBounds(List<Offset> polygon)$": "Rect"
+      "+polygonCentroid(List<Offset> polygon)$": "Offset"
+      "+shiftPolygon(List<Offset> polygon, Offset delta)$": "List<Offset>"
+    }
+    SortGameScreen: "SortGameScreen<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+sounds": "EventSounds"
+      "+howToPlay": "HowToPlay"
+      "+layout": "TopologyLayout<C>"
+      "+build(BuildContext context)": "Widget"
+    }
+    SortMoveTimeline: "SortMoveTimeline<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+of<C extends Coord>(Board<C, previousBoard, state, events)$": "SortMoveTimeline<C>?"
+      "+duration": "Duration"
+      "+cues": "List<TimelineCue<C>>"
+      "-_phases": "List<_SortPhase<C>>"
+      "-_phaseAt(double t)": "_SortPhase<C>"
+      "+boardAt(double t)": "Board<C, ColorStack>"
+      "+hiddenCellsAt(double t)": "Set<C>"
+      "+placingStackAt(double t)": "PlacingSortStack<C>?"
+      "+flyingTilesAt(double t)": "List<FlyingSortTile<C>>"
+      "+clearingGoalAt(double t)": "ClearingSortGoal<C>?"
+      "-_beforePlace<C extends Coord>(Board<C, board, placed)$": "Board<C, ColorStack>?"
+      "-_beforeTransfer<C extends Coord>(Board<C, board, transfer)$": "Board<C, ColorStack>?"
+      "-_beforeGoal<C extends Coord>(Board<C, board, goal)$": "Board<C, ColorStack>?"
+      "-_withBlock(stack, color, count)$": "ColorStack"
+      "-_stack(Iterable<TileColor> tiles)$": "ColorStack?"
+    }
+    SortTray: "SortTray<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+stack": "ColorStack"
+      "+cell": "C"
+      "+layout": "TopologyLayout<C>"
+      "-_topHeadroom$": "double"
+      "-_bottomHeadroom$": "double"
+      "+build(BuildContext context)": "Widget"
+    }
+    SpawningTile: "SpawningTile<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+tile": "Tile"
+      "+scale": "double"
+      "+opacity": "double"
+    }
+    SwipeDirection: "SwipeDirection<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_directions": "List<(Direction, double)>"
+      "+of(Offset swipe)": "Direction?"
+      "-_centralCell<C extends Coord>(layout, cells)$": "C"
+      "-_angleOf(Offset vector)$": "double"
+      "-_between(double a, double b)$": "double"
+    }
+    in_hereda_capa4_ui_base_CellPainter: "" { width: 1; height: 1; style.opacity: 0 }
+    in_depende_capa4_ui_base_GamePage: "" { width: 1; height: 1; style.opacity: 0 }
+    in_realiza_capa4_ui_base_MoveTimeline: "" { width: 1; height: 1; style.opacity: 0 }
+    in_depende_capa4_ui_variantes_FitDragged: "" { width: 1; height: 1; style.opacity: 0 }
+    in_depende_capa4_ui_variantes_LinesDragged: "" { width: 1; height: 1; style.opacity: 0 }
+    in_depende_capa4_ui_variantes_SortDiscPainter: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_FitGameScreen_to_capa4_ui_variantes: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_LinesGameScreen_to_capa4_ui_variantes: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_LinesMoveTimeline_to_capa4_ui_variantes: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_MergeGameScreen_to_capa4_ui_variantes: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_MergeMoveTimeline_to_capa4_ui_variantes: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_SortGameScreen_to_capa4_ui_variantes: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_SortMoveTimeline_to_capa4_ui_variantes: "" { width: 1; height: 1; style.opacity: 0 }
+  }
+  externas: "Externas (Flutter / Bloc / Dio)" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    Cubit: "«abstract»\nCubit<TState>" { shape: class; style: { fill: "#555555"; stroke: "#F4F4F4"; stroke-dash: 4 } }
+    Dio: "Dio (paquete dio)" { shape: class; style: { fill: "#555555"; stroke: "#F4F4F4"; stroke-dash: 4 } }
+  }
 }
 
-"04   /   Level games": {
-  class: panel
-  c0: "HexaFitModule" {
-    class: entity
-  }
-  c1: "HexaSortModule" {
-    class: entity
-  }
-  c2: "LevelVariantModule" {
-    class: port
-    "+levelValidator": "ILevelValidator"
-  }
-  c3: "VariantModule" {
-    class: port
-  }
-  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c1 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c2 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"04   /   Game screens": {
-  class: panel
-  c0: "LinesGameScreen<C>" {
-    class: entity
-  }
-  c1: "FitGameScreen<C>" {
-    class: entity
-  }
-  c2: "GamePage<C, TCell, TMove, TState>" {
-    class: entity
-  }
-  c3: "SortGameScreen<C>" {
-    class: entity
-  }
-  c4: "MergeGameScreen<C>" {
-    class: entity
-  }
-  c0 -> c2: { style.stroke: "#58419A"; style.stroke-dash: 4 }
-  c1 -> c2: { style.stroke: "#58419A"; style.stroke-dash: 4 }
-  c3 -> c2: { style.stroke: "#58419A"; style.stroke-dash: 4 }
-  c4 -> c2: { style.stroke: "#58419A"; style.stroke-dash: 4 }
-}
-
-"04   /   Rendering": {
-  class: panel
-  c0: "TopologyRegistry" {
-    class: entity
-  }
-  c1: "TopologyEntry<C>" {
-    class: entity
-  }
-  c2: "TopologyLayout<C>" {
-    class: port
-  }
-  c3: "HexLayout" {
-    class: entity
-  }
-  c4: "GridTopology<C>" {
-    class: external
-  }
-  c0 <-> c1: { style.stroke: "#58419A"; source-arrowhead: {shape: diamond; style.filled: false} }
-  c1 -> c2: { style.stroke: "#58419A" }
-  c3 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c1 -> c4: { style.stroke: "#58419A" }
-}
-
-"04   /   Composition root": {
-  class: panel
-  c0: "GameWiring" {
-    class: entity
-  }
-  c1: "AspectChain" {
-    class: external
-  }
-  c2: "GameCubit" {
-    class: external
-  }
-  c3: "DriftSavedGameRepository<TState>" {
-    class: entity
-  }
-  c4: "ISavedGameRepository<TState>" {
-    class: external
-  }
-  c0 -> c1: { style.stroke: "#58419A" }
-  c0 -> c2: "creates" { style.stroke: "#58419A"; style.stroke-dash: 4 }
-  c0 -> c3: "creates" { style.stroke: "#58419A"; style.stroke-dash: 4 }
-  c3 -> c4: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"04   /   Audio facade": {
-  class: panel
-  c0: "AudioFacade" {
-    class: entity
-    "+play(sound)": "void"
-    "+dispose()": "Future<void>"
-  }
-  c1: "AudioDevice" {
-    class: port
-  }
-  c2: "AudioplayersDevice" {
-    class: entity
-  }
-  c3: "ILogger" {
-    class: external
-  }
-  c0 -> c1: { style.stroke: "#58419A" }
-  c2 -> c1: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c3: { style.stroke: "#58419A" }
-}
-
-"04   /   Local progress": {
-  class: panel
-  c2: "IProgressRepository" {
-    class: external
-  }
-  c0: "DriftProgressRepository" {
-    class: entity
-  }
-  c4: "AppDatabase" {
-    class: entity
-  }
-  c1: "DriftProfileRepository" {
-    class: entity
-  }
-  c3: "IProfileRepository" {
-    class: external
-  }
-  c1 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c4: { style.stroke: "#58419A" }
-  c1 -> c4: { style.stroke: "#58419A" }
-  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"04   /   Levels and pending writes": {
-  class: panel
-  c1: "DriftSyncOutbox" {
-    class: entity
-  }
-  c2: "ILevelRepository" {
-    class: external
-  }
-  c0: "DriftLevelRepository" {
-    class: entity
-  }
-  c3: "ISyncOutbox" {
-    class: external
-  }
-  c4: "AppDatabase" {
-    class: entity
-  }
-  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c4: { style.stroke: "#58419A" }
-  c1 -> c4: { style.stroke: "#58419A" }
-  c1 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"04   /   Wallet": {
-  class: panel
-  c1: "DriftWalletSnapshotRepository" {
-    class: entity
-  }
-  c3: "IWalletSnapshotRepository" {
-    class: external
-  }
-  c4: "AppDatabase" {
-    class: entity
-  }
-  c0: "DriftSpendLedgerRepository" {
-    class: entity
-  }
-  c2: "ISpendLedgerRepository" {
-    class: external
-  }
-  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c1 -> c4: { style.stroke: "#58419A" }
-  c1 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c4: { style.stroke: "#58419A" }
-}
-
-"04   /   Transport": {
-  class: panel
-  c0: "DioApiClient" {
-    class: entity
-  }
-  c1: "OfflineApiClient" {
-    class: entity
-  }
-  c2: "ApiClient" {
-    class: external
-  }
-  c3: "Dio" {
-    class: external
-  }
-  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c1 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c3: { style.stroke: "#58419A" }
-}
-
-"04   /   Device storage": {
-  class: panel
-  c0: "SecureSessionStore" {
-    class: entity
-  }
-  c1: "PrefsSettingsRepository" {
-    class: entity
-  }
-  c2: "ISessionStore" {
-    class: external
-  }
-  c3: "ISettingsRepository" {
-    class: external
-  }
-  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c1 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"04   /   Platform services": {
-  class: panel
-  c0: "SystemClock" {
-    class: entity
-  }
-  c1: "ConnectivityAdapter" {
-    class: entity
-  }
-  c2: "PlatformLogger" {
-    class: entity
-  }
-  c3: "IClock" {
-    class: external
-  }
-  c4: "IConnectivity" {
-    class: external
-  }
-  c5: "ILogger" {
-    class: external
-  }
-  c0 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c1 -> c4: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c2 -> c5: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
+capa4.network.DioApiClient <-> capa4.externas.Dio: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.persistence.AppDatabase <-> capa4.persistence.TablasDrift: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "8" }
+capa4.platform_audio.AudioScope <-> capa4.platform_audio.AudioFacade: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.config.TopologyRegistry <-> capa4.config.TopologyEntry: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa4.config.VariantRegistry <-> capa4.config.VariantModule: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa4.ui_base.HomeScreen <-> capa4.ui_base.HomeGame: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa4.ui_base.MoveAnimation <-> capa4.ui_base.BoardFrame: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa4.ui_base.MoveOverlay <-> capa4.ui_base.MoveTimeline: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.ui_base.PieceDrag <-> capa4.ui_base.BoardGeometry: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.config.in_asocia_capa4_config_GameWiring -> capa4.config.GameWiring: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.config.in_depende_capa4_config_LevelCatalogStartGame -> capa4.config.LevelCatalogStartGame: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.in_realiza_capa4_config_LevelVariantModule -> capa4.config.LevelVariantModule: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.config.in_asocia_capa4_config_TopologyRegistry -> capa4.config.TopologyRegistry: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.config.in_realiza_capa4_config_VariantModule -> capa4.config.VariantModule: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.persistence.in_asocia_capa4_persistence_AppDatabase -> capa4.persistence.AppDatabase: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.platform_audio.in_realiza_capa4_platform_audio_EventSounds -> capa4.platform_audio.EventSounds: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.platform_audio.in_depende_capa4_platform_audio_SoundId -> capa4.platform_audio.SoundId: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.in_asocia_capa4_ui_base_AppNavigator -> capa4.ui_base.AppNavigator: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.ui_base.in_hereda_capa4_ui_base_AppRoute -> capa4.ui_base.AppRoute: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.ui_base.in_asocia_capa4_ui_base_BoardGeometry -> capa4.ui_base.BoardGeometry: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.ui_base.in_asocia_capa4_ui_base_BoardPreview -> capa4.ui_base.BoardPreview: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.ui_base.in_asocia_capa4_ui_base_CellPainter -> capa4.ui_base.CellPainter: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.ui_base.in_asocia_capa4_ui_base_TopologyLayout -> capa4.ui_base.TopologyLayout: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.ui_variantes.in_hereda_capa4_ui_base_CellPainter -> capa4.ui_base.CellPainter: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.ui_variantes.in_depende_capa4_ui_base_GamePage -> capa4.ui_base.GamePage: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.in_realiza_capa4_ui_base_MoveTimeline -> capa4.ui_base.MoveTimeline: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.ui_variantes.in_depende_capa4_ui_variantes_FitDragged -> capa4.ui_variantes.FitDragged: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.in_depende_capa4_ui_variantes_LinesDragged -> capa4.ui_variantes.LinesDragged: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.in_depende_capa4_ui_variantes_SortDiscPainter -> capa4.ui_variantes.SortDiscPainter: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.GameWiring -> capa4.config.SyncAfterSave: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.GameWiring -> capa4.persistence.SavedGameStore: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.config.GameWiring -> capa4.persistence.DriftSavedGameRepository: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.HexaFitModule -- capa4.config.out_asocia_HexaFitModule_to_capa4_config: { style.stroke: "#333333" }
+capa4.config.out_asocia_HexaFitModule_to_capa4_config -- capa4.config.in_asocia_capa4_config_GameWiring: { style.stroke: "#333333" }
+capa4.config.out_asocia_HexaFitModule_to_capa4_config -- capa4.config.in_asocia_capa4_config_TopologyRegistry: { style.stroke: "#333333" }
+capa4.config.HexaFitModule -- capa4.config.out_depende_HexaFitModule_to_capa4_config: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.config.out_depende_HexaFitModule_to_capa4_config -> capa4.config.FitLevelValidator: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.out_depende_HexaFitModule_to_capa4_config -- capa4.config.in_depende_capa4_config_LevelCatalogStartGame: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.config.HexaFitModule -- capa4.config.in_realiza_capa4_config_LevelVariantModule: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.config.HexaFitModule -> capa4.ui_variantes.FitGameScreen: «abre» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.HexaLinesModule -- capa4.config.in_asocia_capa4_config_GameWiring: { style.stroke: "#333333" }
+capa4.config.HexaLinesModule -- capa4.config.in_realiza_capa4_config_VariantModule: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.config.HexaLinesModule -> capa4.ui_variantes.LinesGameScreen: «abre» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.HexaMergeModule -- capa4.config.in_asocia_capa4_config_GameWiring: { style.stroke: "#333333" }
+capa4.config.HexaMergeModule -- capa4.config.in_realiza_capa4_config_VariantModule: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.config.HexaMergeModule -> capa4.ui_variantes.MergeGameScreen: «abre» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.HexaSortModule -- capa4.config.out_asocia_HexaSortModule_to_capa4_config: { style.stroke: "#333333" }
+capa4.config.out_asocia_HexaSortModule_to_capa4_config -- capa4.config.in_asocia_capa4_config_GameWiring: { style.stroke: "#333333" }
+capa4.config.out_asocia_HexaSortModule_to_capa4_config -- capa4.config.in_asocia_capa4_config_TopologyRegistry: { style.stroke: "#333333" }
+capa4.config.HexaSortModule -- capa4.config.out_depende_HexaSortModule_to_capa4_config: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.config.out_depende_HexaSortModule_to_capa4_config -- capa4.config.in_depende_capa4_config_LevelCatalogStartGame: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.config.out_depende_HexaSortModule_to_capa4_config -> capa4.config.SortLevelValidator: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.HexaSortModule -- capa4.config.in_realiza_capa4_config_LevelVariantModule: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.config.HexaSortModule -> capa4.ui_variantes.SortGameScreen: «abre» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.LevelVariantModule -> capa4.config.VariantModule: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.config.OpenGame -> capa4.config.VariantModule: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.config.OpenGame -> capa4.config.TopologyEntryVisitor: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.config.RememberSignedInAccount -> capa4.config.SignedInAccount: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.config.TopologyEntry -> capa4.config.TopologyEntryVisitor: «acepta» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.config.TopologyEntry -> capa4.ui_base.TopologyLayout: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.persistence.DriftLevelRepository -- capa4.persistence.out_asocia_DriftLevelRepository_to_capa4_persistence: { style.stroke: "#333333" }
+capa4.persistence.out_asocia_DriftLevelRepository_to_capa4_persistence -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.out_asocia_DriftLevelRepository_to_capa4_persistence -> capa4.persistence.AssetLevelReader: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.persistence.DriftProfileRepository -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftProgressRepository -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftSavedGameRepository -> capa4.persistence.SavedGameStore: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa4.persistence.DriftSpendLedgerRepository -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftSyncOutbox -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftUnitOfWork -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftWalletSnapshotRepository -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.SavedGameStore -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.platform_audio.AppSounds -- capa4.platform_audio.in_depende_capa4_platform_audio_SoundId: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.platform_audio.AudioFacade -> capa4.platform_audio.AudioDevice: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.platform_audio.AudioFacade -- capa4.platform_audio.in_depende_capa4_platform_audio_SoundId: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.platform_audio.AudioplayersDevice -> capa4.platform_audio.AudioDevice: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.platform_audio.CommonEventSounds -- capa4.platform_audio.in_realiza_capa4_platform_audio_EventSounds: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.platform_audio.EventSounds -- capa4.platform_audio.in_depende_capa4_platform_audio_SoundId: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.platform_audio.FitEventSounds -- capa4.platform_audio.in_realiza_capa4_platform_audio_EventSounds: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.platform_audio.LinesEventSounds -- capa4.platform_audio.in_realiza_capa4_platform_audio_EventSounds: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.platform_audio.MergeEventSounds -- capa4.platform_audio.in_realiza_capa4_platform_audio_EventSounds: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.platform_audio.SortEventSounds -- capa4.platform_audio.in_realiza_capa4_platform_audio_EventSounds: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.ui_base.AccountRoute -- capa4.ui_base.in_hereda_capa4_ui_base_AppRoute: { style.stroke: "#333333" }
+capa4.ui_base.AppNavigator -- capa4.ui_base.out_depende_AppNavigator_to_capa4_ui_base: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_base.out_depende_AppNavigator_to_capa4_ui_base -> capa4.ui_base.AppRoute: «navega» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.out_depende_AppNavigator_to_capa4_ui_base -> capa4.ui_base.RouteResult: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.BoardDragContext -- capa4.ui_base.out_asocia_BoardDragContext_to_capa4_ui_base: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_BoardDragContext_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_BoardGeometry: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_BoardDragContext_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_TopologyLayout: { style.stroke: "#333333" }
+capa4.ui_base.BoardDragContext -> capa4.ui_base.PieceDrag: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.BoardGeometry -- capa4.ui_base.in_asocia_capa4_ui_base_TopologyLayout: { style.stroke: "#333333" }
+capa4.ui_base.BoardView -- capa4.ui_base.out_asocia_BoardView_to_capa4_ui_base: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_BoardView_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_BoardPreview: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_BoardView_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_CellPainter: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_BoardView_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_TopologyLayout: { style.stroke: "#333333" }
+capa4.ui_base.BoardView -- capa4.ui_base.out_depende_BoardView_to_capa4_ui_base: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_base.out_depende_BoardView_to_capa4_ui_base -> capa4.ui_base.CellsPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.out_depende_BoardView_to_capa4_ui_base -> capa4.ui_base.PreviewPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.CellsPainter -- capa4.ui_base.out_asocia_CellsPainter_to_capa4_ui_base: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_CellsPainter_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_BoardGeometry: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_CellsPainter_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_CellPainter: { style.stroke: "#333333" }
+capa4.ui_base.GameEndings -> capa4.ui_base.SheetData: «recibe» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.GamePage -> capa4.platform_audio.EventSounds: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.ui_base.GamePage -- capa4.ui_base.out_asocia_GamePage_to_capa4_ui_base: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_GamePage_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_CellPainter: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_GamePage_to_capa4_ui_base -> capa4.ui_base.GameEndings: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa4.ui_base.out_asocia_GamePage_to_capa4_ui_base -> capa4.ui_base.HowToPlay: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.ui_base.out_asocia_GamePage_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_TopologyLayout: { style.stroke: "#333333" }
+capa4.ui_base.GamePage -- capa4.ui_base.out_depende_GamePage_to_capa4_ui_base: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_base.out_depende_GamePage_to_capa4_ui_base -> capa4.ui_base.BoardView: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.out_depende_GamePage_to_capa4_ui_base -> capa4.ui_base.GameExits: «lee» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.out_depende_GamePage_to_capa4_ui_base -> capa4.ui_base.MoveAnimation: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.GameRoute -- capa4.ui_base.in_hereda_capa4_ui_base_AppRoute: { style.stroke: "#333333" }
+capa4.ui_base.HexLayout -> capa4.ui_base.TopologyLayout: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa4.ui_base.HexaBlockApp -> capa4.platform_audio.AudioFacade: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa4.ui_base.HomeRoute -- capa4.ui_base.in_hereda_capa4_ui_base_AppRoute: { style.stroke: "#333333" }
+capa4.ui_base.HomeScreen -- capa4.ui_base.in_asocia_capa4_ui_base_AppNavigator: { style.stroke: "#333333" }
+capa4.ui_base.LeaderboardRoute -- capa4.ui_base.in_hereda_capa4_ui_base_AppRoute: { style.stroke: "#333333" }
+capa4.ui_base.LevelSelectRoute -- capa4.ui_base.in_hereda_capa4_ui_base_AppRoute: { style.stroke: "#333333" }
+capa4.ui_base.LevelSelectScreen -- capa4.ui_base.out_asocia_LevelSelectScreen_to_capa4_ui_base: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_LevelSelectScreen_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_AppNavigator: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_LevelSelectScreen_to_capa4_ui_base -> capa4.ui_base.HomeGame: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.ui_base.MoveAnimation -> capa4.ui_base.MoveOverlay: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.MoveTimeline -> capa4.ui_base.TimelineCue: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_base.PreviewPainter -- capa4.ui_base.out_asocia_PreviewPainter_to_capa4_ui_base: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_PreviewPainter_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_BoardGeometry: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_PreviewPainter_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_BoardPreview: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_PreviewPainter_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_CellPainter: { style.stroke: "#333333" }
+capa4.ui_base.SettingsRoute -- capa4.ui_base.in_hereda_capa4_ui_base_AppRoute: { style.stroke: "#333333" }
+capa4.ui_base.ShapeView -- capa4.ui_base.out_asocia_ShapeView_to_capa4_ui_base: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_ShapeView_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_CellPainter: { style.stroke: "#333333" }
+capa4.ui_base.out_asocia_ShapeView_to_capa4_ui_base -- capa4.ui_base.in_asocia_capa4_ui_base_TopologyLayout: { style.stroke: "#333333" }
+capa4.ui_variantes.FitAnimationPainter -> capa4.ui_variantes.FitMoveTimeline: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.ui_variantes.FitBoardTarget -- capa4.ui_variantes.in_depende_capa4_ui_variantes_FitDragged: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.FitCellPainter -- capa4.ui_variantes.in_hereda_capa4_ui_base_CellPainter: { style.stroke: "#333333" }
+capa4.ui_variantes.FitGameScreen -- capa4.ui_variantes.out_depende_FitGameScreen_to_capa4_ui_variantes: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_FitGameScreen_to_capa4_ui_variantes -- capa4.ui_variantes.in_depende_capa4_ui_base_GamePage: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_FitGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.FitAnimationPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_FitGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.FitBoardTarget: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_FitGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.FitCellPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_FitGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.FitClock: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_FitGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.FitPlacedPieces: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_FitGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.FitTray: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.FitMoveTimeline -> capa4.ui_variantes.SnappingFitCell: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.FitMoveTimeline -- capa4.ui_variantes.in_realiza_capa4_ui_base_MoveTimeline: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.ui_variantes.FitPlacedPieces -- capa4.ui_variantes.in_depende_capa4_ui_variantes_FitDragged: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.FitTray -- capa4.ui_variantes.in_depende_capa4_ui_variantes_FitDragged: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.LinesAnimationPainter -> capa4.ui_variantes.LinesMoveTimeline: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.ui_variantes.LinesBoardTarget -- capa4.ui_variantes.in_depende_capa4_ui_variantes_LinesDragged: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.LinesCellPainter -- capa4.ui_variantes.in_hereda_capa4_ui_base_CellPainter: { style.stroke: "#333333" }
+capa4.ui_variantes.LinesGameScreen -- capa4.ui_variantes.out_depende_LinesGameScreen_to_capa4_ui_variantes: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_LinesGameScreen_to_capa4_ui_variantes -- capa4.ui_variantes.in_depende_capa4_ui_base_GamePage: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_LinesGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.LinesAnimationPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_LinesGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.LinesBoardTarget: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_LinesGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.LinesCellPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_LinesGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.LinesModifiersLayer: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_LinesGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.LinesTray: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.LinesMoveTimeline -- capa4.ui_variantes.out_depende_LinesMoveTimeline_to_capa4_ui_variantes: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_LinesMoveTimeline_to_capa4_ui_variantes -> capa4.ui_variantes.ClearingLinesCell: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_LinesMoveTimeline_to_capa4_ui_variantes -> capa4.ui_variantes.PlacingLinesCell: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.LinesMoveTimeline -- capa4.ui_variantes.in_realiza_capa4_ui_base_MoveTimeline: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.ui_variantes.LinesTray -- capa4.ui_variantes.in_depende_capa4_ui_variantes_LinesDragged: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.MergeAnimationPainter -> capa4.ui_variantes.MergeMoveTimeline: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.ui_variantes.MergeCellPainter -- capa4.ui_variantes.in_hereda_capa4_ui_base_CellPainter: { style.stroke: "#333333" }
+capa4.ui_variantes.MergeGameScreen -- capa4.ui_variantes.out_depende_MergeGameScreen_to_capa4_ui_variantes: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_MergeGameScreen_to_capa4_ui_variantes -- capa4.ui_variantes.in_depende_capa4_ui_base_GamePage: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_MergeGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.MergeAnimationPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_MergeGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.MergeCellPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_MergeGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.MergeModifiersLayer: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_MergeGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.MergeModifiersStatus: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_MergeGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.SwipeDirection: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.MergeMoveTimeline -- capa4.ui_variantes.out_depende_MergeMoveTimeline_to_capa4_ui_variantes: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_MergeMoveTimeline_to_capa4_ui_variantes -> capa4.ui_variantes.PoppingTile: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_MergeMoveTimeline_to_capa4_ui_variantes -> capa4.ui_variantes.SlidingTile: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_MergeMoveTimeline_to_capa4_ui_variantes -> capa4.ui_variantes.SpawningTile: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.MergeMoveTimeline -- capa4.ui_variantes.in_realiza_capa4_ui_base_MoveTimeline: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa4.ui_variantes.SortAnimationPainter -> capa4.ui_variantes.SortMoveTimeline: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa4.ui_variantes.SortAnimationPainter -- capa4.ui_variantes.in_depende_capa4_ui_variantes_SortDiscPainter: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.SortCellPainter -- capa4.ui_variantes.in_depende_capa4_ui_variantes_SortDiscPainter: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.SortCellPainter -- capa4.ui_variantes.in_hereda_capa4_ui_base_CellPainter: { style.stroke: "#333333" }
+capa4.ui_variantes.SortGameScreen -- capa4.ui_variantes.out_depende_SortGameScreen_to_capa4_ui_variantes: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_SortGameScreen_to_capa4_ui_variantes -- capa4.ui_variantes.in_depende_capa4_ui_base_GamePage: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_SortGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.SortAnimationPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_SortGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.SortCellPainter: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_SortGameScreen_to_capa4_ui_variantes -> capa4.ui_variantes.SortTray: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.SortMoveTimeline -- capa4.ui_variantes.out_depende_SortMoveTimeline_to_capa4_ui_variantes: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa4.ui_variantes.out_depende_SortMoveTimeline_to_capa4_ui_variantes -> capa4.ui_variantes.ClearingSortGoal: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_SortMoveTimeline_to_capa4_ui_variantes -> capa4.ui_variantes.FlyingSortTile: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.out_depende_SortMoveTimeline_to_capa4_ui_variantes -> capa4.ui_variantes.PlacingSortStack: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa4.ui_variantes.SortMoveTimeline -- capa4.ui_variantes.in_realiza_capa4_ui_base_MoveTimeline: { style: { stroke: "#333333"; stroke-dash: 5 } }

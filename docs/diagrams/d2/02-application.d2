@@ -1,281 +1,1045 @@
-# Regenerate with: d2 02-application.d2 02-application.svg
-vars: {d2-config: {pad: 20}}
-grid-columns: 2
-grid-gap: 20
-classes: {
-  panel: {style: {fill: "#EEF5FF"; stroke: "#2159A2"; stroke-width: 1; border-radius: 14; font-size: 22; bold: true; font-color: "#2159A2"}}
-  entity: {shape: class; style: {fill: "#2159A2"; stroke: "#FFFFFF"; font-size: 21}}
-  port: {shape: class; style: {fill: "#166353"; stroke: "#FFFFFF"; font-size: 21}}
-  external: {shape: class; style: {fill: "#48596C"; stroke: "#FFFFFF"; font-size: 21}}
+vars: {
+  d2-config: {
+    layout-engine: elk
+    pad: 16
+  }
 }
 
-"02   /   Start or continue": {
-  class: panel
-  c3: "StartOptions" {
-    class: entity
+direction: right
+
+capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
+  style: { fill: "#F4F6F9"; stroke: "#4A607A"; stroke-width: 2; font-size: 26; bold: true }
+  direction: down
+  puertos: "puertos (interfaces I*)" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    IAuthGateway: "«interface»\nIAuthGateway" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+register(NewAccount account)": "Future<SignedIn>"
+      "+login(Credentials credentials)": "Future<SignedIn>"
+    }
+    IClock: "«interface»\nIClock" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+now()": "DateTime"
+    }
+    ICommandService: "«interface»\nICommandService<TCmd, TRes>" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+    }
+    IConnectivity: "«interface»\nIConnectivity" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+isOnline()": "Future<bool>"
+      "+changes": "Stream<bool>"
+    }
+    IDelay: "«interface»\nIDelay" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+wait(Duration duration)": "Future<void>"
+    }
+    IEconomyConfig: "«interface»\nIEconomyConfig" { shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 } }
+    IGameStateCodec: "«interface»\nIGameStateCodec<TState>" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+version": "int"
+      "+encode(TState state)": "Map<String, Object?>"
+      "+decode(Map<String, Object?> json)": "TState"
+    }
+    ILeaderboardCache: "«interface»\nILeaderboardCache" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+generation": "int"
+      "+read(LeaderboardQuery query)": "Future<LeaderboardPage?>"
+      "+write(query, page, generation)": "Future<void>"
+    }
+    ILeaderboardGateway: "«interface»\nILeaderboardGateway" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+fetch(LeaderboardQuery query)": "Future<LeaderboardPage>"
+    }
+    ILevelGateway: "«interface»\nILevelGateway" { shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 } }
+    ILevelRepository: "«interface»\nILevelRepository" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+bundled(GameKey game)": "Future<List<LevelDefinition>>"
+      "+downloaded(GameKey game)": "Future<List<LevelDefinition>>"
+      "+cursor(GameKey game)": "Future<String?>"
+    }
+    ILevelValidator: "«interface»\nILevelValidator" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+accepts(LevelDefinition level, GameKey game)": "bool"
+    }
+    ILogger: "«interface»\nILogger" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+log(LogEntry entry)": "void"
+    }
+    IMetrics: "«interface»\nIMetrics" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+record(String name, Duration elapsed)": "void"
+    }
+    IProfileRepository: "«interface»\nIProfileRepository" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+active()": "Future<Profile>"
+      "+activate(Profile profile)": "Future<void>"
+      "+guest()": "Future<Profile>"
+    }
+    IProgressGateway: "«interface»\nIProgressGateway" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+push(GameProgress update)": "Future<GameProgress>"
+      "+pullAll()": "Future<List<GameProgress>>"
+    }
+    IProgressModels: "«interface»\nIProgressModels" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+of(String gameId)": "IProgressModel<LevelAttempt>?"
+    }
+    IProgressRepository: "«interface»\nIProgressRepository" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+load(ProfileId profile, GameKey game)": "Future<VariantProgress?>"
+      "+all(ProfileId profile)": "Future<Map<GameKey, VariantProgress>>"
+      "+save(profile, game, progress)": "Future<void>"
+      "+remove(ProfileId profile, GameKey game)": "Future<void>"
+    }
+    ISavedGameIndex: "«interface»\nISavedGameIndex" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+contains(SavedGameKey key)": "Future<bool>"
+      "+savedShapeOf(ProfileId profile)": "Future<String?>"
+    }
+    ISavedGameRepository: "«interface»\nISavedGameRepository<TState>" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+scheduleSave(SavedGameKey key, SavedGame<TState> game)": "void"
+      "+delete(SavedGameKey key)": "void"
+      "+flush()": "Future<void>"
+      "+load(SavedGameKey key)": "Future<SavedGame<TState>?>"
+      "+exists(ProfileId profile)": "Future<bool>"
+    }
+    ISessionStore: "«interface»\nISessionStore" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+read()": "Future<Session?>"
+      "+write(Session session)": "Future<void>"
+      "+clear()": "Future<void>"
+    }
+    ISettingsRepository: "«interface»\nISettingsRepository" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+read()": "Future<Settings>"
+      "+write(Settings settings)": "Future<void>"
+    }
+    IShopCatalog: "«interface»\nIShopCatalog" { shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 } }
+    ISpendLedgerRepository: "«interface»\nISpendLedgerRepository" { shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 } }
+    ISyncOutbox: "«interface»\nISyncOutbox" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+pending(ProfileId profile)": "Future<List<PendingProgress>>"
+      "+markSent(profile, sent, consolidated)": "Future<int>"
+      "+keepConfirmed(profile, game, results)": "Future<int>"
+    }
+    IUnitOfWork: "«interface»\nIUnitOfWork" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+run<T>(Future<T> Function() work)": "Future<T>"
+    }
+    IWalletGateway: "«interface»\nIWalletGateway" { shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 } }
+    IWalletSnapshotRepository: "«interface»\nIWalletSnapshotRepository" { shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 } }
+    LegacyGameStateCodec: "«interface»\nLegacyGameStateCodec<TState>" { shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 } }
+    out_depende_ICommandService_to_capa2_modelo: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c4: "StartNew" {
-    class: entity
+  aspectos: "aspectos y pipeline" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    Aspect: "«abstract»\nAspect<TCmd, TRes>" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+inner": "ICommandService<TCommand, TResult>"
+      "+kind": "Type"
+    }
+    AspectChain: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+frameBudget$": "var"
+      "+verbose": "bool"
+      "-_logger": "ILogger"
+      "-_metrics": "IMetrics"
+      "-_clock": "IClock"
+      "-_delay": "IDelay"
+      "-_sessions": "ISessionStore?"
+    }
+    CommandDescriber: "«interface»\nCommandDescriber<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+command(TCommand command)": "Map<String, Object?>"
+      "+result(TResult result)": "Map<String, Object?>"
+    }
+    ExceptionAspect: "ExceptionAspect<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+name": "String"
+      "-_logger": "ILogger"
+      "+kind": "Type"
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+      "-_failureOf(AppException error)$": "AppFailure"
+    }
+    LeaderboardCacheProxy: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_cache": "ILeaderboardCache"
+      "+kind": "Type"
+      "+execute(LeaderboardQuery command,)": "Future<Either<AppFailure, LeaderboardPage>>"
+    }
+    LevelDownloadDescriber: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+command(GameKey command)": "Map<String, Object?>"
+      "+result(LevelDownload result)": "Map<String, Object?>"
+    }
+    LoggingAspect: "LoggingAspect<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+name": "String"
+      "+verbose": "bool"
+      "-_logger": "ILogger"
+      "-_clock": "IMonotonicClock"
+      "-_describe": "CommandDescriber<TCommand, TResult>"
+      "-_redactor$": "var"
+      "+kind": "Type"
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+      "-_details(Map<String, Object?> Function() describe)": "Map<String, Object?>"
+      "-_failure(AppFailure failure)$": "Map<String, Object?>"
+      "-_failureDetails(AppFailure failure)$": "Map<String, Object?>"
+    }
+    MetricsAspect: "MetricsAspect<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+name": "String"
+      "+budget": "Duration?"
+      "-_metrics": "IMetrics"
+      "-_clock": "IMonotonicClock"
+      "-_logger": "ILogger"
+      "+kind": "Type"
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+    }
+    MoveDescriber: "MoveDescriber<C, TCell, TMove, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_session": "GameSession<C, TCell, TMove, TState>"
+      "+command(TMove command)": "Map<String, Object?>"
+      "+result(MoveResult<C, TState> result)": "Map<String, Object?>"
+    }
+    NetworkRetryPolicy: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+connectionOnly$": "var"
+      "+waits": "List<Duration>"
+      "+maxRetryAfter": "Duration"
+      "+retriesTimeouts": "bool"
+      "+waitAfter(int attempt, AppFailure failure)": "Duration?"
+    }
+    PowerMoveDescriber: "PowerMoveDescriber<C, TCell, TMove, TState>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    RetryAspect: "RetryAspect<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+name": "String"
+      "-_policy": "RetryPolicy"
+      "-_delay": "IDelay"
+      "-_logger": "ILogger"
+      "+kind": "Type"
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+    }
+    RetryPolicy: "«interface»\nRetryPolicy" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+waitAfter(int attempt, AppFailure failure)": "Duration?"
+    }
+    SessionAspect: "SessionAspect<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+name": "String"
+      "-_sessions": "ISessionStore"
+      "-_clock": "IClock"
+      "-_logger": "ILogger"
+      "+kind": "Type"
+      "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
+    }
+    SilentDescriber: "SilentDescriber<TCmd, TRes>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+command(TCommand command)": "Map<String, Object?>"
+      "+result(TResult result)": "Map<String, Object?>"
+    }
+    in_hereda_capa2_aspectos_Aspect: "" { width: 1; height: 1; style.opacity: 0 }
+    in_realiza_capa2_aspectos_CommandDescriber: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_AspectChain_to_capa2_puertos: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_ExceptionAspect_to_capa2_modelo: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c5: "ContinueSaved" {
-    class: entity
+  casos_de_uso: "casos de uso (28)" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    ApplyMoveUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_session": "GameSession<C, TCell, TMove, TState>"
+      "-_savedGames": "ISavedGameRepository<TState>"
+      "-_owner": "GameOwner"
+      "+execute(TMove command,)": "Future<Either<AppFailure, MoveResult<C, TState>>>"
+    }
+    CheckMoveUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_session": "GameSession<C, TCell, TMove, TState>"
+      "+execute(TMove command)": "Future<Either<AppFailure, RejectionReason?>>"
+    }
+    ContinuePlayingUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cannotContinue$": "var"
+      "-_session": "GameSession<C, TCell, TMove, TState>"
+      "-_savedGames": "ISavedGameRepository<TState>"
+      "-_owner": "GameOwner"
+      "+execute(() command)": "Future<Either<AppFailure, GamePhase>>"
+    }
+    DownloadLevelsUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+maxPages$": "var"
+      "-_gateway": "ILevelGateway"
+      "-_levels": "ILevelRepository"
+      "-_validator": "ILevelValidator"
+      "+execute(GameKey command)": "Future<Either<AppFailure, LevelDownload>>"
+    }
+    GetCellShapeUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_settings": "ISettingsRepository"
+      "-_savedGames": "ISavedGameIndex"
+      "-_profiles": "IProfileRepository"
+      "+execute(() command)": "Future<Either<AppFailure, CellShapeChoice>>"
+    }
+    GetLeaderboardUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_rankings": "ILeaderboardGateway"
+      "+execute(LeaderboardQuery command,)": "Future<Either<AppFailure, LeaderboardPage>>"
+    }
+    GetProgressUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_progress": "IProgressRepository"
+      "-_profiles": "IProfileRepository"
+      "+execute(GameKey command)": "Future<Either<AppFailure, VariantProgress?>>"
+    }
+    GetSettingsUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_settings": "ISettingsRepository"
+      "+execute(() command)": "Future<Either<AppFailure, Settings>>"
+    }
+    GetSignedInAccountUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_sessions": "ISessionStore"
+      "-_profiles": "IProfileRepository"
+      "-_clock": "IClock"
+      "+execute(() command)": "Future<Either<AppFailure, Profile?>>"
+    }
+    GetWalletUseCase: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    HasGuestProgressUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_progress": "IProgressRepository"
+      "+execute(CheckGuestProgress command)": "Future<Either<AppFailure, bool>>"
+    }
+    HasSavedGameUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_savedGames": "ISavedGameIndex"
+      "-_profiles": "IProfileRepository"
+      "+execute(GameKey command)": "Future<Either<AppFailure, bool>>"
+    }
+    ImportGuestProgressUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_progress": "IProgressRepository"
+      "-_models": "IProgressModels"
+      "-_profiles": "IProfileRepository"
+      "-_unitOfWork": "IUnitOfWork"
+      "+execute(ImportGuestProgress command,)": "Future<Either<AppFailure, GuestImport>>"
+      "-_consolidated(account, guest, model)$": "VariantProgress?"
+    }
+    LeaveGameUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_savedGames": "ISavedGameRepository<TState>"
+      "-_owner": "GameOwner"
+      "+execute(() command)": "Future<Either<AppFailure, ()>>"
+    }
+    LoadLevelsUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_levels": "ILevelRepository"
+      "-_progress": "IProgressRepository"
+      "-_profiles": "IProfileRepository"
+      "+execute(GameKey command,)": "Future<Either<AppFailure, List<LevelSummary>>>"
+    }
+    LoginUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_auth": "IAuthGateway"
+      "-_sessions": "ISessionStore"
+      "-_profiles": "IProfileRepository"
+      "-_clock": "IClock"
+      "+execute(Credentials command)": "Future<Either<AppFailure, Profile>>"
+    }
+    LogoutUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_sessions": "ISessionStore"
+      "-_profiles": "IProfileRepository"
+      "+execute(() command)": "Future<Either<AppFailure, Profile>>"
+    }
+    PauseGameUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_session": "GameSession<C, TCell, TMove, TState>"
+      "-_savedGames": "ISavedGameRepository<TState>"
+      "-_owner": "GameOwner"
+      "+execute(() command)": "Future<Either<AppFailure, GamePhase>>"
+    }
+    PullProgressUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_gateway": "IProgressGateway"
+      "-_progress": "IProgressRepository"
+      "-_outbox": "ISyncOutbox"
+      "-_models": "IProgressModels"
+      "-_profiles": "IProfileRepository"
+      "-_unitOfWork": "IUnitOfWork"
+      "+execute(() command)": "Future<Either<AppFailure, int>>"
+      "-_fromServer(local, server, model)$": "VariantProgress?"
+    }
+    RedoMoveUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+nothingToRedo$": "var"
+      "-_session": "GameSession<C, TCell, TMove, TState>"
+      "-_savedGames": "ISavedGameRepository<TState>"
+      "-_owner": "GameOwner"
+      "+execute(() command)": "Future<Either<AppFailure, TState>>"
+    }
+    RegisterUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_auth": "IAuthGateway"
+      "-_sessions": "ISessionStore"
+      "-_profiles": "IProfileRepository"
+      "-_clock": "IClock"
+      "+execute(NewAccount command)": "Future<Either<AppFailure, Profile>>"
+    }
+    ResumeGameUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_session": "GameSession<C, TCell, TMove, TState>"
+      "+execute(() command)": "Future<Either<AppFailure, GamePhase>>"
+    }
+    SaveProgressUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_progress": "IProgressRepository"
+      "-_profiles": "IProfileRepository"
+      "-_clock": "IClock"
+      "-_unitOfWork": "IUnitOfWork"
+      "+execute(GameResult command,)": "Future<Either<AppFailure, VariantProgress>>"
+      "-_consolidate(GameResult input)": "Future<VariantProgress>"
+      "-_attemptOf(LevelCompletedResult result)": "LevelAttempt"
+    }
+    StartGameUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+noSavedGame$": "var"
+      "+levelNotFound$": "var"
+      "-_family": "VariantFamily<C, TCell, TMove, TState>"
+      "-_savedGames": "ISavedGameRepository<TState>"
+      "-_owner": "GameOwner"
+      "-_levels": "ILevelRepository?"
+      "+execute(StartOptions command,)": "Future<Either<AppFailure, GameSession<C, TCell, TMove, TState>>>"
+      "-_levelExists(String levelId)": "Future<bool>"
+    }
+    SyncProgressUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_progress": "IProgressGateway"
+      "-_outbox": "ISyncOutbox"
+      "-_profiles": "IProfileRepository"
+      "+execute(() command)": "Future<Either<AppFailure, SyncReport>>"
+      "-_stillActive(ProfileId profile)": "Future<bool>"
+      "-_byGame(List<PendingProgress> pending,)$": "Map<String, List<PendingProgress>>"
+    }
+    UndoMoveUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+nothingToUndo$": "var"
+      "-_session": "GameSession<C, TCell, TMove, TState>"
+      "-_savedGames": "ISavedGameRepository<TState>"
+      "-_owner": "GameOwner"
+      "+execute(() command)": "Future<Either<AppFailure, TState>>"
+    }
+    UpdateSettingsUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cellShapeLocked$": "var"
+      "-_settings": "ISettingsRepository"
+      "-_savedGames": "ISavedGameIndex"
+      "-_profiles": "IProfileRepository"
+      "+execute(SettingsChange command)": "Future<Either<AppFailure, Settings>>"
+    }
+    UsePowerUseCase: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    in_asocia_capa2_modelo_GameOwner: "" { width: 1; height: 1; style.opacity: 0 }
+    in_depende_capa2_modelo_ProgressConsolidation: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa2_puertos_IAuthGateway: "" { width: 1; height: 1; style.opacity: 0 }
+    in_realiza_capa2_puertos_ICommandService: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa2_puertos_IProgressGateway: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa2_puertos_IProgressRepository: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa2_puertos_ISavedGameRepository: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa2_puertos_ISessionStore: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa2_puertos_ISettingsRepository: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa2_puertos_ISpendLedgerRepository: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa2_puertos_IWalletGateway: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_ApplyMoveUseCase_to_capa2_casos_de_uso: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_DownloadLevelsUseCase_to_capa2_puertos: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_GetWalletUseCase_to_capa2_modelo: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_GetWalletUseCase_to_capa2_puertos: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_ImportGuestProgressUseCase_to_capa2_modelo: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_LoginUseCase_to_capa2_casos_de_uso: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_LoginUseCase_to_capa2_modelo: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_PullProgressUseCase_to_capa2_casos_de_uso: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_RegisterUseCase_to_capa2_casos_de_uso: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_RegisterUseCase_to_capa2_modelo: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_StartGameUseCase_to_capa2_casos_de_uso: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_SyncProgressUseCase_to_capa2_casos_de_uso: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_UsePowerUseCase_to_capa2_casos_de_uso: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c2: "ISavedGameRepository<TState>" {
-    class: port
+  modelo: "modelo, errores y políticas" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    Achievement: "«sealed»\nAchievement" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    AppException: "«sealed»\nAppException" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    AppFailure: "«sealed»\nAppFailure" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    AppLanguage: "«enum»\nAppLanguage" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "es, en"
+      "+ofSystem(String? code)$": "AppLanguage"
+      "+fromCode(String? code)$": "AppLanguage?"
+    }
+    CellShapeChange: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+shape": "String"
+      "+applyTo(Settings settings)": "Settings"
+    }
+    CellShapeChoice: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id": "String?"
+      "+locked": "bool"
+    }
+    CheckGuestProgress: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ConflictException: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+code": "String"
+    }
+    ConflictFailure: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+code": "String"
+    }
+    ContinueSaved: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    Credentials: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+email": "String"
+      "+password": "String"
+    }
+    Earnings: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    EconomyConfig: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    Either: "«sealed»\nEither<L, R>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    GameKey: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+gameId": "String"
+      "+topologyId": "String"
+    }
+    GameOwner: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_profiles": "IProfileRepository"
+      "+game": "GameKey"
+      "-_key": "SavedGameKey?"
+      "+resolve()": "Future<SavedGameKey>"
+      "+key": "SavedGameKey"
+    }
+    GameProgress: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+gameId": "String"
+      "+sections": "Map<String, VariantProgress>"
+    }
+    GameResult: "«sealed»\nGameResult" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+game": "GameKey"
+    }
+    GameReward: "«sealed»\nGameReward" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    GuestImport: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+nothing$": "var"
+      "+taken": "int"
+      "+saved": "int"
+    }
+    HighScoreProgress: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+score": "int"
+      "+achievedAt": "DateTime"
+    }
+    HighScoreResult: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+score": "int"
+    }
+    ImportGuestProgress: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LanguageChange: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+language": "AppLanguage"
+      "+applyTo(Settings settings)": "Settings"
+    }
+    LeaderboardEntry: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+rank": "int"
+      "+displayName": "String"
+      "+score": "int?"
+      "+stars": "int?"
+      "+time": "Duration?"
+      "+moves": "int?"
+      "+completedLevels": "int?"
+      "+totalStars": "int?"
+    }
+    LeaderboardKind: "«enum»\nLeaderboardKind" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "highScore, levelByStars, levelByMoves, completedLevels"
+    }
+    LeaderboardPage: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+query": "LeaderboardQuery"
+      "+kind": "LeaderboardKind"
+      "+total": "int"
+      "+entries": "List<LeaderboardEntry>"
+      "+me": "LeaderboardEntry?"
+      "+cached": "bool"
+      "+asCached()": "LeaderboardPage"
+      "-_sameEntries(a, b)$": "bool"
+    }
+    LeaderboardQuery: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+defaultLimit$": "var"
+      "+maxLimit$": "var"
+      "+maxOffset$": "var"
+      "+game": "GameKey"
+      "+levelId": "String?"
+      "+limit": "int"
+      "+offset": "int"
+    }
+    LeftNode: "Left<L, R>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+value": "L"
+    }
+    LevelAchievement: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LevelAttempt: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+moves": "int"
+      "+stars": "int?"
+      "+timeMs": "int?"
+      "+score": "int?"
+      "+achievedAt": "DateTime"
+    }
+    LevelCompletedResult: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+levelId": "String"
+      "+moves": "int"
+      "+stars": "int?"
+      "+timeMs": "int?"
+      "+score": "int?"
+      "+model": "IProgressModel<LevelAttempt>"
+    }
+    LevelDefinition: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+anyTopology$": "var"
+      "+id": "String"
+      "+gameId": "String"
+      "+topology": "String"
+      "+order": "int"
+      "+version": "int"
+      "+name": "Map<String, String>"
+      "+variant": "Map<String, Object?>"
+      "+isFor(GameKey game)": "bool"
+    }
+    LevelDownload: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+added": "int"
+      "+skipped": "int"
+    }
+    LevelPage: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+maxLevels$": "var"
+      "+maxCursorLength$": "var"
+      "+levels": "List<LevelDefinition>"
+      "+rejected": "int"
+      "+nextCursor": "String"
+      "+received": "int"
+      "+isLast": "bool"
+    }
+    LevelReward: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LevelStatus: "«enum»\nLevelStatus" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "locked, available, completed"
+    }
+    LevelSummary: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+level": "LevelDefinition"
+      "+status": "LevelStatus"
+      "+unlockedBy": "LevelDefinition?"
+      "+maxStars$": "var"
+      "+stars": "int?"
+    }
+    LevelsProgress: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+levels": "Map<String, LevelAttempt>"
+    }
+    LogEntry: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+level": "LogLevel"
+      "+message": "String"
+      "+data": "Map<String, Object?>"
+      "+error": "Object?"
+      "+stackTrace": "StackTrace?"
+    }
+    LogLevel: "«enum»\nLogLevel" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "debug, info, warning, error"
+    }
+    MusicChange: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+on": "bool"
+      "+applyTo(Settings settings)": "Settings"
+    }
+    NetworkException: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+timeout": "bool"
+      "+retryAfter": "Duration?"
+    }
+    NetworkFailure: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+timeout": "bool"
+      "+retryAfter": "Duration?"
+      "+tooManyRequests": "bool get"
+    }
+    NewAccount: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+email": "String"
+      "+password": "String"
+      "+displayName": "String"
+    }
+    PasswordRule: "«utility»\nPasswordRule" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+minLength$": "var"
+      "+maxLength$": "var"
+      "+violation(String password)$": "String?"
+    }
+    PendingProgress: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+game": "GameKey"
+      "+progress": "VariantProgress"
+      "+revisions": "Map<ResultKey, int>"
+      "+resultsOf(VariantProgress progress)$": "Set<ResultKey>"
+    }
+    PersistenceException: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    PersistenceFailure: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    Profile: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id": "ProfileId"
+      "+kind": "ProfileKind"
+      "+displayName": "String?"
+      "+createdAt": "DateTime"
+      "+isGuest": "bool get"
+    }
+    ProfileId: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+guest$": "var"
+      "+value": "String"
+    }
+    ProfileKind: "«enum»\nProfileKind" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "guest, account"
+    }
+    ProgressConsolidation: "«utility»\nProgressConsolidation" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+bestLevels(a, b, model)$": "LevelsProgress"
+      "+bestAttempt(a, b, model)$": "LevelAttempt"
+      "+bestRecord(HighScoreProgress a, HighScoreProgress b,)$": "HighScoreProgress"
+    }
+    RecordAchievement: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    RecordReward: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    Redactor: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+mask$": "var"
+      "-_secretKeys$": "var"
+      "-_keySeparators$": "var"
+      "-_jwt$": "var"
+      "-_bearer$": "var"
+    }
+    RemoteWallet: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ResultKey: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+levelId": "String?"
+    }
+    RewardPolicy: "«utility»\nRewardPolicy" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    Right: "Right<L, R>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+value": "R"
+    }
+    RuleFailure: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+code": "String"
+    }
+    SavedGameKey: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+profile": "ProfileId"
+      "+game": "GameKey"
+    }
+    Session: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+accessToken": "String"
+      "+expiresAt": "DateTime"
+      "+isValidAt(DateTime now)": "bool"
+    }
+    SessionExpiredException: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    SessionFailure: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+expired": "bool"
+    }
+    Settings: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+language": "AppLanguage?"
+      "+cellShape": "String?"
+      "+soundEffectsOn": "bool"
+      "+musicOn": "bool"
+      "+languageOn(String? systemLanguageCode)": "AppLanguage"
+    }
+    SettingsChange: "«sealed»\nSettingsChange" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+applyTo(Settings settings)": "Settings"
+    }
+    ShopCatalog: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ShopItem: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ShopItemKind: "«enum»\nShopItemKind" { shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" } }
+    SignInRule: "«utility»\nSignInRule" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+signedIn$": "var"
+      "+blocks(active, session, now)$": "bool"
+    }
+    SignedIn: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+account": "ProfileId"
+      "+displayName": "String"
+      "+session": "Session"
+    }
+    SoundEffectsChange: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+on": "bool"
+      "+applyTo(Settings settings)": "Settings"
+    }
+    SpendEntry: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    SpendKind: "«enum»\nSpendKind" { shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" } }
+    SpendOutcome: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    SpendsResult: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    StartNew: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+newGame": "NewGameOptions"
+    }
+    StartOptions: "«sealed»\nStartOptions" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    SyncReport: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+nothingToSend$": "var"
+      "+sent": "int"
+      "+confirmed": "int"
+      "+stillPending": "int"
+    }
+    UnexpectedFailure: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ValidationException: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+fields": "Map<String, String>"
+    }
+    ValidationFailure: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+fields": "Map<String, String>"
+    }
+    VariantProgress: "«sealed»\nVariantProgress" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    Wallet: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    WalletSnapshot: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    in_hereda_capa2_modelo_Achievement: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa2_modelo_AppException: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa2_modelo_AppFailure: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa2_modelo_Either: "" { width: 1; height: 1; style.opacity: 0 }
+    in_asocia_capa2_modelo_GameKey: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa2_modelo_GameResult: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa2_modelo_GameReward: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa2_modelo_SettingsChange: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa2_modelo_StartOptions: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa2_modelo_VariantProgress: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_LevelSummary_to_capa2_modelo: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_PendingProgress_to_capa2_modelo: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c1: "VariantFamily<C, TCell,\nTMove, TState>" {
-    class: external
-  }
-  c0: "StartGameUseCase<C, TCell, TMove, TState>" {
-    class: entity
-  }
-  c5 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c0 -> c2: { style.stroke: "#2159A2" }
-  c0 -> c1: { style.stroke: "#2159A2" }
-  c4 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c0 -> c3: { style.stroke: "#2159A2"; style.stroke-dash: 4 }
 }
 
-"02   /   Play a turn": {
-  class: panel
-  c0: "ApplyMoveUseCase<C, TCell, TMove, TState>" {
-    class: entity
-  }
-  c2: "GameSession<C, TCell,\nTMove, TState>" {
-    class: external
-  }
-  c3: "CheckMoveUseCase<C, TCell, TMove, TState>" {
-    class: entity
-  }
-  c1: "ICommandService<TMove,\nMoveResult<C, TState>>" {
-    class: port
-  }
-  c0 -> c1: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c2: { style.stroke: "#2159A2" }
-  c3 -> c2: { style.stroke: "#2159A2" }
-}
-
-"02   /   History": {
-  class: panel
-  c0: "UndoMoveUseCase<C, TCell,\nTMove, TState>" {
-    class: entity
-  }
-  c1: "RedoMoveUseCase<C, TCell,\nTMove, TState>" {
-    class: entity
-  }
-  c2: "ISavedGameRepository<TState>" {
-    class: port
-  }
-  c3: "ICommandService<(), TState>" {
-    class: port
-  }
-  c0 -> c2: { style.stroke: "#2159A2" }
-  c1 -> c2: { style.stroke: "#2159A2" }
-  c0 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"02   /   Game lifecycle": {
-  class: panel
-  c0: "PauseGameUseCase" {
-    class: entity
-  }
-  c1: "ResumeGameUseCase" {
-    class: entity
-  }
-  c2: "GameSession<C, TCell, TMove, TState>" {
-    class: external
-  }
-  c3: "LeaveGameUseCase<TState>" {
-    class: entity
-  }
-  c4: "ISavedGameRepository<TState>" {
-    class: port
-  }
-  c0 -> c2: { style.stroke: "#2159A2" }
-  c1 -> c2: { style.stroke: "#2159A2" }
-  c3 -> c4: { style.stroke: "#2159A2" }
-  c0 -> c4: { style.stroke: "#2159A2" }
-}
-
-"02   /   Level catalog": {
-  class: panel
-  c2: "ILevelRepository" {
-    class: port
-  }
-  c3: "ILevelGateway" {
-    class: port
-  }
-  c4: "ILevelValidator" {
-    class: port
-  }
-  c1: "DownloadLevelsUseCase" {
-    class: entity
-  }
-  c0: "LoadLevelsUseCase" {
-    class: entity
-  }
-  c1 -> c4: { style.stroke: "#2159A2" }
-  c1 -> c3: { style.stroke: "#2159A2" }
-  c1 -> c2: { style.stroke: "#2159A2" }
-  c0 -> c2: { style.stroke: "#2159A2" }
-}
-
-"02   /   Progress": {
-  class: panel
-  c0: "SaveProgressUseCase" {
-    class: entity
-  }
-  c1: "IProgressRepository" {
-    class: port
-  }
-  c2: "IProfileRepository" {
-    class: port
-  }
-  c3: "GetProgressUseCase" {
-    class: entity
-  }
-  c4: "IUnitOfWork" {
-    class: port
-  }
-  c0 -> c1: { style.stroke: "#2159A2" }
-  c0 -> c2: { style.stroke: "#2159A2" }
-  c3 -> c1: { style.stroke: "#2159A2" }
-  c0 -> c4: { style.stroke: "#2159A2" }
-}
-
-"02   /   Identity": {
-  class: panel
-  c1: "RegisterUseCase" {
-    class: entity
-  }
-  c4: "LogoutUseCase" {
-    class: entity
-  }
-  c2: "IAuthGateway" {
-    class: port
-  }
-  c0: "LoginUseCase" {
-    class: entity
-  }
-  c3: "ISessionStore" {
-    class: port
-  }
-  c4 -> c3: { style.stroke: "#2159A2" }
-  c0 -> c2: { style.stroke: "#2159A2" }
-  c0 -> c3: { style.stroke: "#2159A2" }
-  c1 -> c2: { style.stroke: "#2159A2" }
-}
-
-"02   /   Synchronization": {
-  class: panel
-  c0: "SyncProgressUseCase" {
-    class: entity
-  }
-  c1: "IProgressGateway" {
-    class: port
-  }
-  c2: "ISyncOutbox" {
-    class: port
-  }
-  c3: "PullProgressUseCase" {
-    class: entity
-  }
-  c4: "IWalletGateway" {
-    class: port
-  }
-  c0 -> c1: { style.stroke: "#2159A2" }
-  c0 -> c2: { style.stroke: "#2159A2" }
-  c3 -> c1: { style.stroke: "#2159A2" }
-  c0 -> c4: { style.stroke: "#2159A2" }
-}
-
-"02   /   Decorator": {
-  class: panel
-  c0: "AspectChain" {
-    class: entity
-    "+wrap(service)": "ICommandService"
-  }
-  c1: "Aspect<TCommand, TResult>" {
-    class: entity
-    "+inner": "ICommandService"
-  }
-  c2: "ICommandService<TCommand, TResult>" {
-    class: port
-    "+execute(command)": "Future<Either>"
-  }
-  c3: "LoggingAspect" {
-    class: entity
-  }
-  c4: "MetricsAspect" {
-    class: entity
-  }
-  c0 -> c1: "builds" { style.stroke: "#2159A2"; style.stroke-dash: 4 }
-  c1 -> c2: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c3 -> c1: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c4 -> c1: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
-}
-
-"02   /   Failure boundaries": {
-  class: panel
-  c2: "ExceptionAspect" {
-    class: entity
-  }
-  c3: "Aspect<TCommand, TResult>" {
-    class: entity
-  }
-  c0: "SessionAspect" {
-    class: entity
-  }
-  c4: "RetryPolicy" {
-    class: port
-  }
-  c1: "RetryAspect" {
-    class: entity
-  }
-  c1 -> c4: { style.stroke: "#2159A2" }
-  c2 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c1 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c0 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
-}
-
-"02   /   Leaderboard proxy": {
-  class: panel
-  c0: "LeaderboardCacheProxy" {
-    class: entity
-  }
-  c1: "Aspect<LeaderboardQuery,\nLeaderboardPage>" {
-    class: entity
-  }
-  c2: "ILeaderboardCache" {
-    class: port
-  }
-  c3: "GetLeaderboardUseCase" {
-    class: entity
-  }
-  c4: "ILeaderboardGateway" {
-    class: port
-  }
-  c0 -> c1: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c0 -> c2: { style.stroke: "#2159A2" }
-  c0 -> c3: "wraps" { style.stroke: "#2159A2"; style.stroke-dash: 4 }
-  c3 -> c4: { style.stroke: "#2159A2" }
-}
-
-"02   /   Spending": {
-  class: panel
-  c1: "GetWalletUseCase" {
-    class: entity
-  }
-  c0: "UsePowerUseCase" {
-    class: entity
-  }
-  c3: "IWalletSnapshotRepository" {
-    class: port
-  }
-  c2: "ISpendLedgerRepository" {
-    class: port
-  }
-  c1 -> c3: { style.stroke: "#2159A2" }
-  c0 -> c2: { style.stroke: "#2159A2" }
-  c1 -> c2: { style.stroke: "#2159A2" }
-}
+capa2.modelo.Profile <-> capa2.modelo.ProfileId: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.SignedIn <-> capa2.modelo.Session: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.LevelsProgress <-> capa2.modelo.LevelAttempt: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa2.modelo.EconomyConfig <-> capa2.modelo.GameReward: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa2.modelo.EconomyConfig <-> capa2.modelo.Achievement: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa2.modelo.ShopCatalog <-> capa2.modelo.ShopItem: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa2.modelo.SpendsResult <-> capa2.modelo.SpendOutcome: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa2.modelo.LeaderboardPage <-> capa2.modelo.LeaderboardEntry: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa2.aspectos.Aspect <-> capa2.puertos.ICommandService: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.GameProgress <-> capa2.modelo.VariantProgress: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.LevelPage <-> capa2.modelo.LevelDefinition: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa2.aspectos.in_hereda_capa2_aspectos_Aspect -> capa2.aspectos.Aspect: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.aspectos.in_realiza_capa2_aspectos_CommandDescriber -> capa2.aspectos.CommandDescriber: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.casos_de_uso.in_asocia_capa2_modelo_GameOwner -> capa2.modelo.GameOwner: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.in_depende_capa2_modelo_ProgressConsolidation -> capa2.modelo.ProgressConsolidation: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.in_asocia_capa2_puertos_IAuthGateway -> capa2.puertos.IAuthGateway: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService -> capa2.puertos.ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.casos_de_uso.in_asocia_capa2_puertos_IProgressGateway -> capa2.puertos.IProgressGateway: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.in_asocia_capa2_puertos_IProgressRepository -> capa2.puertos.IProgressRepository: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.in_asocia_capa2_puertos_ISavedGameRepository -> capa2.puertos.ISavedGameRepository: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.in_asocia_capa2_puertos_ISessionStore -> capa2.puertos.ISessionStore: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.in_asocia_capa2_puertos_ISettingsRepository -> capa2.puertos.ISettingsRepository: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.in_asocia_capa2_puertos_ISpendLedgerRepository -> capa2.puertos.ISpendLedgerRepository: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.in_asocia_capa2_puertos_IWalletGateway -> capa2.puertos.IWalletGateway: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.modelo.in_hereda_capa2_modelo_Achievement -> capa2.modelo.Achievement: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.modelo.in_hereda_capa2_modelo_AppException -> capa2.modelo.AppException: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.modelo.in_hereda_capa2_modelo_AppFailure -> capa2.modelo.AppFailure: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.modelo.in_hereda_capa2_modelo_Either -> capa2.modelo.Either: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.modelo.in_asocia_capa2_modelo_GameKey -> capa2.modelo.GameKey: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.modelo.in_hereda_capa2_modelo_GameResult -> capa2.modelo.GameResult: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.modelo.in_hereda_capa2_modelo_GameReward -> capa2.modelo.GameReward: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.modelo.in_hereda_capa2_modelo_SettingsChange -> capa2.modelo.SettingsChange: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.modelo.in_hereda_capa2_modelo_StartOptions -> capa2.modelo.StartOptions: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.modelo.in_hereda_capa2_modelo_VariantProgress -> capa2.modelo.VariantProgress: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.aspectos.Aspect -> capa2.puertos.ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.aspectos.AspectChain -> capa2.aspectos.Aspect: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.aspectos.AspectChain -- capa2.aspectos.out_asocia_AspectChain_to_capa2_puertos: { style.stroke: "#333333" }
+capa2.aspectos.out_asocia_AspectChain_to_capa2_puertos -> capa2.puertos.IClock: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.aspectos.out_asocia_AspectChain_to_capa2_puertos -> capa2.puertos.IDelay: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.aspectos.out_asocia_AspectChain_to_capa2_puertos -> capa2.puertos.ILogger: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.aspectos.out_asocia_AspectChain_to_capa2_puertos -> capa2.puertos.IMetrics: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.aspectos.out_asocia_AspectChain_to_capa2_puertos -> capa2.puertos.ISessionStore: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.aspectos.ExceptionAspect -- capa2.aspectos.in_hereda_capa2_aspectos_Aspect: { style.stroke: "#333333" }
+capa2.aspectos.ExceptionAspect -- capa2.aspectos.out_depende_ExceptionAspect_to_capa2_modelo: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa2.aspectos.out_depende_ExceptionAspect_to_capa2_modelo -> capa2.modelo.AppException: «captura» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.aspectos.out_depende_ExceptionAspect_to_capa2_modelo -> capa2.modelo.AppFailure: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.aspectos.LeaderboardCacheProxy -- capa2.aspectos.in_hereda_capa2_aspectos_Aspect: { style.stroke: "#333333" }
+capa2.aspectos.LeaderboardCacheProxy -> capa2.puertos.ILeaderboardCache: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.aspectos.LevelDownloadDescriber -- capa2.aspectos.in_realiza_capa2_aspectos_CommandDescriber: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.aspectos.LoggingAspect -- capa2.aspectos.in_hereda_capa2_aspectos_Aspect: { style.stroke: "#333333" }
+capa2.aspectos.LoggingAspect -> capa2.modelo.Redactor: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.aspectos.MetricsAspect -- capa2.aspectos.in_hereda_capa2_aspectos_Aspect: { style.stroke: "#333333" }
+capa2.aspectos.MoveDescriber -- capa2.aspectos.in_realiza_capa2_aspectos_CommandDescriber: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.aspectos.NetworkRetryPolicy -> capa2.aspectos.RetryPolicy: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.aspectos.PowerMoveDescriber -- capa2.aspectos.in_realiza_capa2_aspectos_CommandDescriber: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.aspectos.RetryAspect -> capa2.aspectos.RetryPolicy: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.aspectos.RetryAspect -- capa2.aspectos.in_hereda_capa2_aspectos_Aspect: { style.stroke: "#333333" }
+capa2.aspectos.SessionAspect -- capa2.aspectos.in_hereda_capa2_aspectos_Aspect: { style.stroke: "#333333" }
+capa2.aspectos.SilentDescriber -- capa2.aspectos.in_realiza_capa2_aspectos_CommandDescriber: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.ApplyMoveUseCase -- capa2.casos_de_uso.out_asocia_ApplyMoveUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_ApplyMoveUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_modelo_GameOwner: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_ApplyMoveUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISavedGameRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.ApplyMoveUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.CheckMoveUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.ContinuePlayingUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.DownloadLevelsUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.DownloadLevelsUseCase -> capa2.modelo.LevelDownload: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.DownloadLevelsUseCase -- capa2.casos_de_uso.out_asocia_DownloadLevelsUseCase_to_capa2_puertos: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_DownloadLevelsUseCase_to_capa2_puertos -> capa2.puertos.ILevelGateway: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.out_asocia_DownloadLevelsUseCase_to_capa2_puertos -> capa2.puertos.ILevelValidator: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.GetCellShapeUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISettingsRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.GetCellShapeUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.GetCellShapeUseCase -> capa2.modelo.CellShapeChoice: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.GetLeaderboardUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.GetLeaderboardUseCase -> capa2.puertos.ILeaderboardGateway: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.GetProgressUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_IProgressRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.GetProgressUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.GetSettingsUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISettingsRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.GetSettingsUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.GetSignedInAccountUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISessionStore: { style.stroke: "#333333" }
+capa2.casos_de_uso.GetSignedInAccountUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.GetWalletUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISpendLedgerRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.GetWalletUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.GetWalletUseCase -- capa2.casos_de_uso.out_depende_GetWalletUseCase_to_capa2_modelo: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa2.casos_de_uso.out_depende_GetWalletUseCase_to_capa2_modelo -> capa2.modelo.RewardPolicy: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.out_depende_GetWalletUseCase_to_capa2_modelo -> capa2.modelo.Wallet: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.GetWalletUseCase -- capa2.casos_de_uso.out_asocia_GetWalletUseCase_to_capa2_puertos: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_GetWalletUseCase_to_capa2_puertos -> capa2.puertos.IEconomyConfig: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.out_asocia_GetWalletUseCase_to_capa2_puertos -> capa2.puertos.IShopCatalog: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.out_asocia_GetWalletUseCase_to_capa2_puertos -> capa2.puertos.IWalletSnapshotRepository: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.HasGuestProgressUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_IProgressRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.HasGuestProgressUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.HasGuestProgressUseCase -> capa2.modelo.CheckGuestProgress: «recibe» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.HasSavedGameUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.HasSavedGameUseCase -> capa2.puertos.ISavedGameIndex: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.ImportGuestProgressUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_IProgressRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.ImportGuestProgressUseCase -- capa2.casos_de_uso.in_depende_capa2_modelo_ProgressConsolidation: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa2.casos_de_uso.ImportGuestProgressUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.ImportGuestProgressUseCase -- capa2.casos_de_uso.out_depende_ImportGuestProgressUseCase_to_capa2_modelo: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa2.casos_de_uso.out_depende_ImportGuestProgressUseCase_to_capa2_modelo -> capa2.modelo.GuestImport: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.out_depende_ImportGuestProgressUseCase_to_capa2_modelo -> capa2.modelo.ImportGuestProgress: «recibe» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.ImportGuestProgressUseCase -> capa2.puertos.IProgressModels: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.LeaveGameUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISavedGameRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.LeaveGameUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.LoadLevelsUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.LoadLevelsUseCase -> capa2.puertos.ILevelRepository: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.LoginUseCase -- capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_IAuthGateway: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISessionStore: { style.stroke: "#333333" }
+capa2.casos_de_uso.LoginUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.LoginUseCase -- capa2.casos_de_uso.out_depende_LoginUseCase_to_capa2_modelo: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa2.casos_de_uso.out_depende_LoginUseCase_to_capa2_modelo -> capa2.modelo.Credentials: «recibe» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.out_depende_LoginUseCase_to_capa2_modelo -> capa2.modelo.SignInRule: «valida» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.LogoutUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISessionStore: { style.stroke: "#333333" }
+capa2.casos_de_uso.LogoutUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.PauseGameUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.PullProgressUseCase -- capa2.casos_de_uso.out_asocia_PullProgressUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_PullProgressUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_IProgressGateway: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_PullProgressUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_IWalletGateway: { style.stroke: "#333333" }
+capa2.casos_de_uso.PullProgressUseCase -- capa2.casos_de_uso.in_depende_capa2_modelo_ProgressConsolidation: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa2.casos_de_uso.PullProgressUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.RedoMoveUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.RegisterUseCase -- capa2.casos_de_uso.out_asocia_RegisterUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_RegisterUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_IAuthGateway: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_RegisterUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISessionStore: { style.stroke: "#333333" }
+capa2.casos_de_uso.RegisterUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.RegisterUseCase -- capa2.casos_de_uso.out_depende_RegisterUseCase_to_capa2_modelo: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa2.casos_de_uso.out_depende_RegisterUseCase_to_capa2_modelo -> capa2.modelo.NewAccount: «recibe» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.out_depende_RegisterUseCase_to_capa2_modelo -> capa2.modelo.PasswordRule: «valida» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.ResumeGameUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.SaveProgressUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_IProgressRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.SaveProgressUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.SaveProgressUseCase -> capa2.modelo.GameResult: «recibe» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.SaveProgressUseCase -> capa2.puertos.IUnitOfWork: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.StartGameUseCase -- capa2.casos_de_uso.out_asocia_StartGameUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_StartGameUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_modelo_GameOwner: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_StartGameUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISavedGameRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.StartGameUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.StartGameUseCase -> capa2.modelo.StartOptions: «recibe» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.SyncProgressUseCase -- capa2.casos_de_uso.out_asocia_SyncProgressUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_SyncProgressUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_IProgressGateway: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_SyncProgressUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_IWalletGateway: { style.stroke: "#333333" }
+capa2.casos_de_uso.SyncProgressUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.SyncProgressUseCase -> capa2.modelo.SyncReport: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.SyncProgressUseCase -> capa2.puertos.ISyncOutbox: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.UndoMoveUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.UpdateSettingsUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISettingsRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.UpdateSettingsUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.casos_de_uso.UpdateSettingsUseCase -> capa2.modelo.SettingsChange: «aplica» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.UsePowerUseCase -- capa2.casos_de_uso.out_asocia_UsePowerUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_UsePowerUseCase_to_capa2_casos_de_uso -> capa2.casos_de_uso.GetWalletUseCase: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa2.casos_de_uso.out_asocia_UsePowerUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISpendLedgerRepository: { style.stroke: "#333333" }
+capa2.casos_de_uso.UsePowerUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa2.modelo.CellShapeChange -- capa2.modelo.in_hereda_capa2_modelo_SettingsChange: { style.stroke: "#333333" }
+capa2.modelo.ConflictException -- capa2.modelo.in_hereda_capa2_modelo_AppException: { style.stroke: "#333333" }
+capa2.modelo.ConflictFailure -- capa2.modelo.in_hereda_capa2_modelo_AppFailure: { style.stroke: "#333333" }
+capa2.modelo.ContinueSaved -- capa2.modelo.in_hereda_capa2_modelo_StartOptions: { style.stroke: "#333333" }
+capa2.modelo.GameOwner -- capa2.modelo.in_asocia_capa2_modelo_GameKey: { style.stroke: "#333333" }
+capa2.modelo.GameProgress -- capa2.modelo.in_asocia_capa2_modelo_GameKey: { style.stroke: "#333333" }
+capa2.modelo.HighScoreProgress -- capa2.modelo.in_hereda_capa2_modelo_VariantProgress: { style.stroke: "#333333" }
+capa2.modelo.HighScoreResult -- capa2.modelo.in_hereda_capa2_modelo_GameResult: { style.stroke: "#333333" }
+capa2.modelo.LanguageChange -- capa2.modelo.in_hereda_capa2_modelo_SettingsChange: { style.stroke: "#333333" }
+capa2.modelo.LeaderboardQuery -> capa2.modelo.LeaderboardKind: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.LeftNode -- capa2.modelo.in_hereda_capa2_modelo_Either: { style.stroke: "#333333" }
+capa2.modelo.LevelAchievement -- capa2.modelo.in_hereda_capa2_modelo_Achievement: { style.stroke: "#333333" }
+capa2.modelo.LevelCompletedResult -- capa2.modelo.in_hereda_capa2_modelo_GameResult: { style.stroke: "#333333" }
+capa2.modelo.LevelReward -- capa2.modelo.in_hereda_capa2_modelo_GameReward: { style.stroke: "#333333" }
+capa2.modelo.LevelSummary -- capa2.modelo.out_asocia_LevelSummary_to_capa2_modelo: { style.stroke: "#333333" }
+capa2.modelo.out_asocia_LevelSummary_to_capa2_modelo -> capa2.modelo.LevelDefinition: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.out_asocia_LevelSummary_to_capa2_modelo -> capa2.modelo.LevelStatus: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.LevelsProgress -- capa2.modelo.in_hereda_capa2_modelo_VariantProgress: { style.stroke: "#333333" }
+capa2.modelo.LogEntry -> capa2.modelo.LogLevel: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.MusicChange -- capa2.modelo.in_hereda_capa2_modelo_SettingsChange: { style.stroke: "#333333" }
+capa2.modelo.NetworkException -- capa2.modelo.in_hereda_capa2_modelo_AppException: { style.stroke: "#333333" }
+capa2.modelo.NetworkFailure -- capa2.modelo.in_hereda_capa2_modelo_AppFailure: { style.stroke: "#333333" }
+capa2.modelo.PendingProgress -- capa2.modelo.out_asocia_PendingProgress_to_capa2_modelo: { style.stroke: "#333333" }
+capa2.modelo.out_asocia_PendingProgress_to_capa2_modelo -- capa2.modelo.in_asocia_capa2_modelo_GameKey: { style.stroke: "#333333" }
+capa2.modelo.out_asocia_PendingProgress_to_capa2_modelo -> capa2.modelo.ResultKey: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa2.modelo.PersistenceException -- capa2.modelo.in_hereda_capa2_modelo_AppException: { style.stroke: "#333333" }
+capa2.modelo.PersistenceFailure -- capa2.modelo.in_hereda_capa2_modelo_AppFailure: { style.stroke: "#333333" }
+capa2.modelo.Profile -> capa2.modelo.ProfileKind: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.RecordAchievement -- capa2.modelo.in_hereda_capa2_modelo_Achievement: { style.stroke: "#333333" }
+capa2.modelo.RecordReward -- capa2.modelo.in_hereda_capa2_modelo_GameReward: { style.stroke: "#333333" }
+capa2.modelo.RewardPolicy -> capa2.modelo.Earnings: «calcula» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.modelo.Right -- capa2.modelo.in_hereda_capa2_modelo_Either: { style.stroke: "#333333" }
+capa2.modelo.RuleFailure -- capa2.modelo.in_hereda_capa2_modelo_AppFailure: { style.stroke: "#333333" }
+capa2.modelo.SessionExpiredException -- capa2.modelo.in_hereda_capa2_modelo_AppException: { style.stroke: "#333333" }
+capa2.modelo.SessionFailure -- capa2.modelo.in_hereda_capa2_modelo_AppFailure: { style.stroke: "#333333" }
+capa2.modelo.Settings -> capa2.modelo.AppLanguage: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.ShopItem -> capa2.modelo.ShopItemKind: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.SoundEffectsChange -- capa2.modelo.in_hereda_capa2_modelo_SettingsChange: { style.stroke: "#333333" }
+capa2.modelo.SpendEntry -> capa2.modelo.SpendKind: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.StartNew -- capa2.modelo.in_hereda_capa2_modelo_StartOptions: { style.stroke: "#333333" }
+capa2.modelo.UnexpectedFailure -- capa2.modelo.in_hereda_capa2_modelo_AppFailure: { style.stroke: "#333333" }
+capa2.modelo.ValidationException -- capa2.modelo.in_hereda_capa2_modelo_AppException: { style.stroke: "#333333" }
+capa2.modelo.ValidationFailure -- capa2.modelo.in_hereda_capa2_modelo_AppFailure: { style.stroke: "#333333" }
+capa2.puertos.ICommandService -- capa2.puertos.out_depende_ICommandService_to_capa2_modelo: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa2.puertos.out_depende_ICommandService_to_capa2_modelo -> capa2.modelo.AppFailure: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.out_depende_ICommandService_to_capa2_modelo -> capa2.modelo.Either: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.ILevelGateway -> capa2.modelo.LevelPage: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.ILevelRepository -> capa2.modelo.LevelDefinition: «persiste» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.IProgressGateway -> capa2.modelo.GameProgress: «envía» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.IProgressRepository -> capa2.modelo.VariantProgress: «persiste» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.ISavedGameRepository -> capa2.puertos.ISavedGameIndex: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.puertos.ISyncOutbox -> capa2.modelo.PendingProgress: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.IWalletGateway -> capa2.modelo.RemoteWallet: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.IWalletSnapshotRepository -> capa2.modelo.WalletSnapshot: «persiste» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.LegacyGameStateCodec -> capa2.puertos.IGameStateCodec: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }

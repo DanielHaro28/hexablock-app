@@ -1,231 +1,630 @@
-# Regenerate with: d2 03-adapters.d2 03-adapters.svg
-vars: {d2-config: {pad: 20}}
-grid-columns: 2
-grid-gap: 20
-classes: {
-  panel: {style: {fill: "#EAF8F8"; stroke: "#116267"; stroke-width: 1; border-radius: 14; font-size: 22; bold: true; font-color: "#116267"}}
-  entity: {shape: class; style: {fill: "#116267"; stroke: "#FFFFFF"; font-size: 21}}
-  port: {shape: class; style: {fill: "#166353"; stroke: "#FFFFFF"; font-size: 21}}
-  external: {shape: class; style: {fill: "#48596C"; stroke: "#FFFFFF"; font-size: 21}}
+vars: {
+  d2-config: {
+    layout-engine: elk
+    pad: 16
+  }
 }
 
-"03   /   Gameplay presenter": {
-  class: panel
-  c0: "GameCubit<C, TCell, TMove, TState>" {
-    class: entity
-    "+start()": "Future<void>"
-    "+pause()": "Future<void>"
+direction: right
+
+capa3: "Capa 3 · Adaptadores (app/lib/adapters)" {
+  style: { fill: "#F4F6F9"; stroke: "#4A607A"; stroke-width: 2; font-size: 26; bold: true }
+  direction: down
+  gateways: "gateways y metrics" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    ApiClient: "«interface»\nApiClient" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+close()": "void"
+    }
+    HttpAuthGateway: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_api": "ApiClient"
+      "-_clock": "IClock"
+      "+register(NewAccount account)": "Future<SignedIn>"
+      "+login(Credentials credentials)": "Future<SignedIn>"
+      "-_signedIn(Object? body)": "SignedIn"
+    }
+    HttpLeaderboardGateway: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_api": "ApiClient"
+      "-_pages$": "var"
+      "+pathOf(String gameId)$": "String"
+      "+fetch(LeaderboardQuery query)": "Future<LeaderboardPage>"
+    }
+    HttpLevelGateway: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_api": "ApiClient"
+      "+path$": "var"
+      "+cursorField$": "var"
+      "-_cursor$": "var"
+      "-_levels$": "var"
+      "-_fetch(GameKey game, String? cursor)": "Future<LevelPage>"
+      "-_isCursor(String cursor)$": "bool"
+      "-_page(List<Object?> items, String nextCursor)$": "LevelPage"
+      "-_read(Object? item)$": "LevelDefinition?"
+    }
+    HttpProgressGateway: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_api": "ApiClient"
+      "-_mapper$": "var"
+      "+push(GameProgress update)": "Future<GameProgress>"
+      "+pullAll()": "Future<List<GameProgress>>"
+    }
+    HttpWalletGateway: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LogMetrics: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_logger": "ILogger"
+      "+record(String name, Duration elapsed)": "void"
+    }
+    in_asocia_capa3_gateways_ApiClient: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c1: "GameScreenState<C, TMove, TState>" {
-    class: entity
+  mappers: "mappers" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    BoardConfigMapper: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+boardOf(Map<String, json, topologyId)": "ShapeSpec"
+      "-_ints(List<Object?> json)$": "List<int>"
+    }
+    EconomyConfigMapper: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    FitLevelMapper: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_fields$": "var"
+      "-_maxFigure$": "var"
+      "-_pieceId$": "var"
+      "+fromDefinition<C extends Coord>(level, topology, coordOf)": "FitLevel<C>"
+      "-_thresholds(Object? json)$": "StarThresholds"
+      "-_pieces(Object? json)$": "List<(String, String, Object?)>"
+      "-_piece(Object? json)$": "(String, String, Object?)"
+      "-_id(String id)$": "String"
+    }
+    LeaderboardMapper: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_pageKeys$": "var"
+      "-_ofALevel$": "var"
+      "-_metrics$": "var"
+      "+read(Object? json, LeaderboardQuery query)": "LeaderboardPage?"
+      "-_kind(Object? json)$": "LeaderboardKind?"
+      "-_entries(json, kind, limit)$": "List<LeaderboardEntry>?"
+      "-_entry(Object? json, LeaderboardKind kind)$": "LeaderboardEntry?"
+      "-_count(Object? json)$": "int?"
+    }
+    LevelMapper: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_games$": "var"
+      "-_topologies$": "var"
+      "-_noAnyTopology$": "var"
+      "-_id$": "var"
+      "-_fields$": "var"
+      "-_maxOrder$": "var"
+      "+fromJson(Map<String, Object?> json)": "LevelDefinition"
+      "+toJson(LevelDefinition level)": "Map<String, Object?>"
+      "-_checkedId(String id, String gameId)$": "String"
+      "-_checkedTopology(String topology, String gameId)$": "String"
+      "-_name(Map<String, Object?> json)$": "Map<String, String>"
+      "-_fits(String text)$": "bool"
+    }
+    LinesConfigMapper: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+fromJson<C extends Coord>(Map<String, json, topologyId, coordOf)": "LinesConfig<C>"
+      "-_scoring(Object? json)": "LinesScoringConfig"
+      "-_family<C extends Coord>(Object? json, CoordOf<C> coordOf)": "LinesFamily<C>"
+      "-_ints(Object? json)": "List<int>"
+    }
+    MergeConfigMapper: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+fromJson(Map<String, json, topologyId)": "MergeConfig"
+      "+targetOf(Map<String, Object?> json)": "int"
+      "-_ints(List<Object?> json)": "List<int>"
+    }
+    ProgressMapper: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+maxGames$": "var"
+      "+maxLevels$": "var"
+      "+maxSections$": "var"
+      "-_attemptKeys$": "var"
+      "-_gameId$": "var"
+      "-_topology$": "var"
+      "-_levelId$": "var"
+      "-_utcInstant$": "var"
+      "+updateOf(GameProgress update)": "Map<String, Object?>"
+      "+readAnswer(Object? json, GameProgress sent)": "GameProgress?"
+      "+readAll(Object? json)": "List<GameProgress>?"
+      "-_game(Object? json)$": "GameProgress?"
+      "-_section(Object? json)$": "VariantProgress?"
+      "-_record(Object? json)$": "HighScoreProgress?"
+      "-_attempt(Object? json)$": "LevelAttempt?"
+      "-_answers(answer, sent)$": "bool"
+      "-_sameFields(LevelAttempt a, LevelAttempt b)$": "bool"
+      "-_sectionOf(VariantProgress progress)$": "Map<String, Object?>"
+      "-_attemptOf(LevelAttempt attempt)$": "Map<String, Object?>"
+      "-_count(Object? json)$": "int?"
+      "-_instant(Object? json)$": "DateTime?"
+      "-_instantOf(DateTime instant)$": "String"
+    }
+    ShopCatalogMapper: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    SortLevelMapper: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_fields$": "var"
+      "-_maxGoals$": "var"
+      "-_maxStacks$": "var"
+      "-_minBoard$": "var"
+      "+fromDefinition<C extends Coord>(level, topology, defaultBoard, coordOf)": "SortLevel<C>"
+      "-_hasStacks(Map<String, Object?> json)$": "bool"
+      "-_int(json, min, max, field)$": "int"
+      "-_palette(Object? json)$": "List<TileColor>"
+      "-_color(Object? json)$": "TileColor"
+      "-_generation(Object? json)$": "SortGeneration"
+      "-_stacks(Object? json)$": "List<(List<int>, ColorStack)>"
+      "-_stack(Object? json)$": "(List<int>, ColorStack)"
+    }
+    SortScoringMapper: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+scoringOf(Map<String, Object?> json)": "SortScoringConfig"
+    }
+    WalletMapper: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
   }
-  c2: "GameReady" {
-    class: entity
+  codecs: "codecs" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    CellJson: "CellJson<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+topology": "GridTopology<C>"
+      "-_read": "CoordOf<C>"
+      "-_write": "CellOf<C>"
+      "+write(C cell)": "List<int>"
+      "+read(Object? json)": "C"
+      "+writeCells(Iterable<C> cells)": "List<List<int>>"
+      "+readCells(Object? json)": "List<C>"
+      "+writeBoard<TCell extends Object>(Board<C, board, content)": "Map<String, Object?>"
+      "+readBoard<TCell extends Object>(json, content)": "Board<C, TCell>"
+    }
+    FitStateCodec: "FitStateCodec<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_cells": "CellJson<C>"
+      "+version": "int"
+      "+encode(FitState<C> state)": "Map<String, Object?>"
+      "+decode(Map<String, Object?> json)": "FitState<C>"
+      "-_readPiece<C extends Coord>(Object? json, FitLevel<C> level)$": "PieceId"
+      "-_writeLevel(FitLevel<C> level)": "Map<String, Object?>"
+      "-_readLevel(Object? json)": "FitLevel<C>"
+    }
+    LinesStateCodec: "LinesStateCodec<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_cells": "CellJson<C>"
+      "+version": "int"
+      "+encode(LinesState<C> state)": "Map<String, Object?>"
+      "+decode(Map<String, Object?> json)": "LinesState<C>"
+      "-_piece(Object? json)": "LinesPiece<C>?"
+    }
+    MergeStateCodec: "MergeStateCodec<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_cells": "CellJson<C>"
+      "+version": "int"
+      "+encode(MergeState<C> state)": "Map<String, Object?>"
+      "+decode(Map<String, Object?> json)": "MergeState<C>"
+    }
+    SortStateCodec: "SortStateCodec<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_cells": "CellJson<C>"
+      "+version": "int"
+      "+encode(SortState<C> state)": "Map<String, Object?>"
+      "+decode(Map<String, Object?> json)": "SortState<C>"
+      "-_writeLevel(SortLevel<C> level)": "Map<String, Object?>"
+      "-_readLevel(Object? json)": "SortLevel<C>"
+      "-_writeStack(ColorStack stack)$": "List<String>"
+      "-_readStack(Object? json)$": "ColorStack"
+      "-_readColors(Object? json)$": "List<TileColor>"
+    }
+    in_asocia_capa3_codecs_CellJson: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c3: "GameLoading" {
-    class: entity
+  presentation: "presentation (Cubits y Estados)" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    AccountCubit: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_fields$": "var"
+      "-_taken$": "var"
+      "-_register": "ICommandService<NewAccount, Profile>"
+      "-_login": "ICommandService<Credentials, Profile>"
+      "-_hasGuestProgress": "ICommandService<CheckGuestProgress, bool>"
+      "-_importGuestProgress": "ICommandService<ImportGuestProgress, GuestImport>"
+      "-_connectivity": "IConnectivity"
+      "-_changes": "StreamSubscription<bool>?"
+      "+load()": "Future<void>"
+      "+choose(AccountMode mode)": "void"
+      "+importGuestProgress()": "Future<void>"
+      "+skipGuestImport()": "void"
+      "-_run(Future<Either<AppFailure, execute)": "Future<void>"
+      "-_afterFailure(AppFailure failure)": "AccountState"
+      "+close()": "Future<void>"
+    }
+    AccountField: "«enum»\nAccountField" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "displayName, email, password"
+    }
+    AccountMode: "«enum»\nAccountMode" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "signIn, create"
+    }
+    AccountState: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+mode": "AccountMode"
+      "+online": "bool"
+      "+sending": "bool"
+      "+fieldErrors": "Map<AccountField, String>"
+      "+failure": "AppFailure?"
+      "+account": "Profile?"
+      "+guestImport": "GuestImportStep"
+      "+guestImportFailure": "AppFailure?"
+      "+credentialsRefusedFailure$": "var"
+      "+credentialsRefused": "bool get"
+      "+signedInAlready": "bool"
+      "+canSend": "bool get"
+      "+askingGuestImport": "bool get"
+      "+importingGuestProgress": "bool get"
+      "+done": "bool get"
+    }
+    GameCubit: "GameCubit<C, TCell, TMove, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_startGame": "ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>>"
+      "-_options": "StartOptions"
+      "-_applyMoveFor": "ApplyMoveFor<C, TCell, TMove, TState>"
+      "-_checkMoveFor": "CheckMoveFor<C, TCell, TMove, TState>"
+      "-_pauseGameFor": "PauseGameFor<C, TCell, TMove, TState>"
+      "-_resumeGameFor": "ResumeGameFor<C, TCell, TMove, TState>"
+      "-_leaveGame": "ICommandService<(), ()>"
+      "-_restartOptions": "StartOptions Function(String? levelId)"
+      "-_undoMoveFor": "UndoMoveFor<C, TCell, TMove, TState>?"
+      "-_redoMoveFor": "RedoMoveFor<C, TCell, TMove, TState>?"
+      "-_continuePlayingFor": "ContinuePlayingFor<C, TCell, TMove, TState>?"
+      "-_newGameOptions": "StartOptions Function()?"
+      "-_recordUseCases": "RecordUseCases?"
+      "-_levelUseCases": "LevelProgressUseCases<TState>?"
+      "-_session": "GameSession<C, TCell, TMove, TState>?"
+      "-_applyMove": "ICommandService<TMove, MoveResult<C, TState>>?"
+      "-_checkMove": "ICommandService<TMove, RejectionReason?>?"
+      "-_undoMove": "ICommandService<(), TState>?"
+      "-_redoMove": "ICommandService<(), TState>?"
+      "-_continuePlaying": "ICommandService<(), GamePhase>?"
+      "-_pauseGame": "ICommandService<(), GamePhase>?"
+      "-_resumeGame": "ICommandService<(), GamePhase>?"
+      "-_pauseAsked": "bool"
+      "-_leaving": "bool"
+      "-_replacing": "bool"
+      "-_leaveWarned": "bool"
+      "-_record": "int?"
+      "-_newRecord": "bool"
+      "-_bestAttempt": "LevelAttempt?"
+      "-_undoing": "bool"
+      "-_previewVersion": "int"
+      "-_startingANewGame": "bool"
+      "-_continuing": "bool"
+      "-_keepSavedRecord()": "Future<AppFailure?>"
+      "+start()": "Future<void>"
+      "+activeTime": "Duration?"
+      "+offersNewGame": "bool get"
+      "+keepsRecord": "bool get"
+      "+newGame()": "Future<void>"
+      "+restart()": "Future<void>"
+      "-_startAnother(StartOptions Function() options)": "Future<void>"
+      "+continuePlaying()": "Future<void>"
+      "+pause()": "Future<void>"
+      "+resume()": "Future<void>"
+      "+leave()": "Future<bool>"
+      "-_changePhase(GameSession<C, TCell, TMove, session, I...)": "Future<void>"
+      "-_leave()": "void"
+      "-_showFailure(AppFailure failure)": "void"
+      "+submit(TMove move)": "Future<void>"
+      "+undo()": "Future<void>"
+      "+redo()": "Future<void>"
+      "-_travel(ICommandService<(), TState>? travel)": "Future<void>"
+      "+preview(TMove move)": "Future<void>"
+      "+clearPreview()": "void"
+      "-_readRecord()": "Future<AppFailure?>"
+      "-_keepRecord(GameSession<C, TCell, TMove, session, f...)": "Future<void>"
+      "-_keepLevel(GameSession<C, TCell, TMove, session, won)": "Future<void>"
+      "-_saveRecord(TState finished)": "Future<AppFailure?>"
+      "-_canUndo": "bool?"
+      "-_canRedo": "bool?"
+      "-_history(ask, use)": "bool?"
+      "-_undoSteps": "int"
+      "-_ended(GamePhase phase)$": "bool"
+      "-_scoreOf(VariantProgress? progress)$": "int?"
+      "+close()": "Future<void>"
+    }
+    GameLoading: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    GameNotStarted: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+failure": "AppFailure"
+    }
+    GameReady: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+state": "TState"
+      "+phase": "GamePhase"
+      "+events": "List<GameEvent<C>>"
+      "+rejection": "RejectionReason?"
+      "+failure": "AppFailure?"
+      "+preview": "MovePreview<TMove>?"
+      "+record": "int?"
+      "+canUndo": "bool?"
+      "+canRedo": "bool?"
+      "+undoSteps": "int"
+      "+newRecord": "bool"
+      "+bestAttempt": "LevelAttempt?"
+      "-_sameEvents(List<GameEvent<C>> others)": "bool"
+    }
+    GameScreenState: "«sealed»\nGameScreenState<C, TMove, TState>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    GuestImportStep: "«enum»\nGuestImportStep" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "none, asking, importing"
+    }
+    HomeCardStatus: "«sealed»\nHomeCardStatus" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    HomeCubit: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_gameIds": "List<String>"
+      "-_gamesWithLevels": "Set<String>"
+      "-_loadShape": "Future<String> Function()"
+      "-_loadLevels": "ICommandService<GameKey, List<LevelSummary>>"
+      "-_getProgress": "ICommandService<GameKey, VariantProgress?>"
+      "-_hasSavedGame": "ICommandService<GameKey, bool>"
+      "+load()": "Future<void>"
+      "-_load(GameKey game)": "Future<HomeCardStatus>"
+      "-_statusOf(Either<AppFailure, result)$": "HomeCardStatus"
+    }
+    HomeLoading: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    HomeNewGame: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    HomeReady: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+statuses": "Map<String, HomeCardStatus>"
+      "+statusOf(String gameId)": "HomeCardStatus?"
+    }
+    HomeRecord: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+score": "int"
+    }
+    HomeSavedGame: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    HomeState: "«sealed»\nHomeState" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    HomeUnavailableShape: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    HomeUnknownStatus: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LeaderboardContent: "«sealed»\nLeaderboardContent" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    LeaderboardCubit: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_topologyId": "String"
+      "-_gamesWithLevels": "Set<String>"
+      "-_getLeaderboard": "ICommandService<LeaderboardQuery, LeaderboardPage>"
+      "-_loadLevels": "ICommandService<GameKey, List<LevelSummary>>"
+      "-_request": "var"
+      "+load()": "Future<void>"
+      "+selectGame(String gameId)": "Future<void>"
+      "+selectLevel(String? levelId)": "Future<void>"
+      "-_show(gameId, levelId, known)": "Future<void>"
+    }
+    LeaderboardLoading: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LeaderboardNotShown: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+failure": "AppFailure"
+    }
+    LeaderboardShown: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+page": "LeaderboardPage"
+    }
+    LeaderboardState: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+gameId": "String"
+      "+levelId": "String?"
+      "+levels": "List<LevelDefinition>"
+      "+content": "LeaderboardContent"
+    }
+    LevelProgressUseCases: "LevelProgressUseCases<TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+resultOf": "LevelCompletedResult Function(TState won, Duration? activeTime)"
+      "+saveProgress": "ICommandService<GameResult, VariantProgress>"
+    }
+    LevelSelectCubit: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_game": "GameKey"
+      "-_loadLevels": "ICommandService<GameKey, List<LevelSummary>>"
+      "-_downloadLevels": "ICommandService<GameKey, LevelDownload>?"
+      "-_chosen": "String?"
+      "-_loading": "Future<void>?"
+      "-_joined": "bool"
+      "+load()": "Future<void>"
+      "-_load()": "Future<void>"
+      "+select(String levelId)": "void"
+      "-_playable(List<LevelSummary> levels, String? id)$": "LevelSummary?"
+      "-_firstToPlay(List<LevelSummary> levels)$": "LevelSummary?"
+    }
+    LevelSelectState: "«sealed»\nLevelSelectState" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    LevelsLoading: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LevelsNotShown: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+failure": "AppFailure"
+    }
+    LevelsShown: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+levels": "List<LevelSummary>"
+      "+selected": "LevelSummary?"
+      "+completed": "int"
+      "+allCompleted": "bool get"
+    }
+    MovePreview: "MovePreview<TMove>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+move": "TMove"
+      "+rejection": "RejectionReason?"
+      "+isValid": "bool get"
+    }
+    RecordUseCases: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+game": "GameKey"
+      "+getProgress": "ICommandService<GameKey, VariantProgress?>"
+      "+saveProgress": "ICommandService<GameResult, VariantProgress>"
+    }
+    SettingsCubit: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_getSettings": "ICommandService<(), Settings>"
+      "-_updateSettings": "ICommandService<SettingsChange, Settings>"
+      "-_getCellShape": "ICommandService<(), CellShapeChoice>?"
+      "-_queue": "Future<void>?"
+      "+load()": "Future<void>"
+      "+chooseLanguage(AppLanguage language)": "Future<void>"
+      "+toggleSoundEffects()": "Future<void>"
+      "+toggleMusic()": "Future<void>"
+      "+loadCellShape()": "Future<void>"
+      "+chooseCellShape(String shape)": "Future<void>"
+      "-_inOrder(Future<void> Function() task)": "Future<void>"
+      "-_make(SettingsChange change)": "Future<void>"
+      "-_readCellShape()": "Future<void>"
+      "-_after(Either<AppFailure, result, change)": "SettingsState"
+    }
+    SettingsState: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+settings": "Settings"
+      "+cellShape": "CellShapeChoice?"
+      "+failure": "AppFailure?"
+      "+failedChange": "SettingsChange?"
+    }
+    SignOutCubit: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_logout": "ICommandService<(), Profile>"
+      "+signOut()": "Future<void>"
+    }
+    SignOutState: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+signingOut": "bool"
+      "+failure": "AppFailure?"
+      "+guest": "Profile?"
+    }
+    SyncCubit: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_sync": "ICommandService<(), SyncReport>"
+      "-_pull": "ICommandService<(), int>"
+      "-_connectivity": "IConnectivity"
+      "-_pullsAsked": "int"
+      "-_pullsDone": "int"
+      "-_pulling": "Future<void>"
+      "-_pullLooping": "bool"
+      "-_cameBackWhilePulling": "bool"
+      "-_started": "bool"
+      "-_changes": "StreamSubscription<bool>?"
+      "-_online": "bool"
+      "-_running": "Future<void>"
+      "-_looping": "bool"
+      "-_again": "bool"
+      "+start()": "Future<void>"
+      "+sync()": "Future<void>"
+      "+pullAfterSignIn()": "Future<void>"
+      "+close()": "Future<void>"
+      "-_networkChanged(bool online)": "void"
+      "-_pullIfPending()": "Future<void>"
+      "-_pullLoop()": "Future<void>"
+      "-_loop()": "Future<void>"
+      "-_runOnce()": "Future<void>"
+    }
+    SyncFailed: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+failure": "AppFailure"
+    }
+    SyncFinished: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+report": "SyncReport"
+    }
+    SyncIdle: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    SyncNeedsSignIn: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    SyncRunning: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    SyncState: "«sealed»\nSyncState" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    WalletCubit: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    WalletLoading: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    WalletReady: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    WalletState: "«sealed»\nWalletState" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    WalletUnknown: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    in_hereda_capa3_presentation_GameScreenState: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa3_presentation_HomeCardStatus: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa3_presentation_HomeState: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa3_presentation_LeaderboardContent: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa3_presentation_LevelSelectState: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa3_presentation_SyncState: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa3_presentation_WalletState: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_AccountCubit_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_AccountState_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_GameCubit_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_HomeCubit_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_LeaderboardCubit_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_LevelSelectCubit_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_SettingsCubit_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_SignOutCubit_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_SyncCubit_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_WalletCubit_to_capa3_presentation: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c4: "GameNotStarted" {
-    class: entity
-  }
-  c0 -> c1: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
-  c2 -> c1: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c3 -> c1: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c4 -> c1: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false} }
 }
 
-"03   /   Game progress": {
-  class: panel
-  c0: "GameCubit<C, TCell, TMove, TState>" {
-    class: entity
-  }
-  c1: "RecordUseCases" {
-    class: entity
-  }
-  c2: "LevelProgressUseCases<TState>" {
-    class: entity
-  }
-  c3: "ICommandService<TCommand, TResult>" {
-    class: external
-  }
-  c0 <-> c1: "endless" { style.stroke: "#116267"; source-arrowhead: {shape: diamond; style.filled: false} }
-  c0 <-> c2: "levels" { style.stroke: "#116267"; source-arrowhead: {shape: diamond; style.filled: false} }
-  c0 -> c3: { style.stroke: "#116267" }
-}
-
-"03   /   Navigation": {
-  class: panel
-  c0: "HomeCubit" {
-    class: entity
-  }
-  c1: "HomeState" {
-    class: entity
-  }
-  c2: "LevelSelectCubit" {
-    class: entity
-  }
-  c3: "LevelSelectState" {
-    class: entity
-  }
-  c4: "SettingsCubit" {
-    class: entity
-  }
-  c5: "SettingsState" {
-    class: entity
-  }
-  c0 -> c1: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
-  c2 -> c3: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
-  c4 -> c5: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
-}
-
-"03   /   Account and ranking": {
-  class: panel
-  c0: "AccountCubit" {
-    class: entity
-  }
-  c1: "AccountState" {
-    class: entity
-  }
-  c2: "SignOutCubit" {
-    class: entity
-  }
-  c3: "SignOutState" {
-    class: entity
-  }
-  c4: "LeaderboardCubit" {
-    class: entity
-  }
-  c5: "LeaderboardState" {
-    class: entity
-  }
-  c0 -> c1: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
-  c2 -> c3: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
-  c4 -> c5: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
-}
-
-"03   /   Background updates": {
-  class: panel
-  c0: "SyncCubit" {
-    class: entity
-  }
-  c1: "SyncState" {
-    class: entity
-  }
-  c2: "WalletCubit" {
-    class: entity
-  }
-  c3: "WalletState" {
-    class: entity
-  }
-  c0 -> c1: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
-  c2 -> c3: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
-}
-
-"03   /   Level mapping": {
-  class: panel
-  c0: "FitLevelMapper" {
-    class: entity
-  }
-  c1: "SortLevelMapper" {
-    class: entity
-  }
-  c2: "FitLevelBuilder<C>" {
-    class: external
-  }
-  c3: "SortLevelBuilder<C>" {
-    class: external
-  }
-  c0 -> c2: "constructs" { style.stroke: "#116267"; style.stroke-dash: 4 }
-  c1 -> c3: "constructs" { style.stroke: "#116267"; style.stroke-dash: 4 }
-}
-
-"03   /   Observability": {
-  class: panel
-  c0: "LogMetrics" {
-    class: entity
-  }
-  c1: "IMetrics" {
-    class: external
-  }
-  c0 -> c1: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"03   /   HTTP boundary": {
-  class: panel
-  c0: "HttpAuthGateway" {
-    class: entity
-  }
-  c2: "IAuthGateway" {
-    class: external
-  }
-  c4: "ApiClient" {
-    class: port
-    "+getJson(path)": "Future<Object?>"
-    "+postJson(path, body)": "Future<Object?>"
-    "+putJson(path, body)": "Future<Object?>"
-  }
-  c1: "HttpProgressGateway" {
-    class: entity
-  }
-  c3: "IProgressGateway" {
-    class: external
-  }
-  c1 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c2: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c1 -> c4: { style.stroke: "#116267" }
-  c0 -> c4: { style.stroke: "#116267" }
-}
-
-"03   /   Remote data": {
-  class: panel
-  c0: "HttpLeaderboardGateway" {
-    class: entity
-  }
-  c1: "HttpLevelGateway" {
-    class: entity
-  }
-  c2: "HttpWalletGateway" {
-    class: entity
-  }
-  c3: "ILeaderboardGateway" {
-    class: external
-  }
-  c4: "ILevelGateway" {
-    class: external
-  }
-  c5: "IWalletGateway" {
-    class: external
-  }
-  c0 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c1 -> c4: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c2 -> c5: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"03   /   Saved game codecs": {
-  class: panel
-  c0: "LinesStateCodec<C>" {
-    class: entity
-  }
-  c1: "FitStateCodec<C>" {
-    class: entity
-  }
-  c2: "SortStateCodec<C>" {
-    class: entity
-  }
-  c3: "LegacyGameStateCodec<TState>" {
-    class: external
-  }
-  c4: "IGameStateCodec<TState>" {
-    class: external
-    "+version": "int"
-    "+decode(json)": "TState"
-  }
-  c5: "MergeStateCodec<C>" {
-    class: entity
-  }
-  c0 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c1 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c2 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c3 -> c4: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c5 -> c4: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
+capa3.presentation.GameCubit <-> capa3.presentation.RecordUseCases: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa3.presentation.GameCubit <-> capa3.presentation.LevelProgressUseCases: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa3.presentation.GameReady <-> capa3.presentation.MovePreview: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa3.presentation.HomeReady <-> capa3.presentation.HomeCardStatus: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa3.presentation.LeaderboardState <-> capa3.presentation.LeaderboardContent: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.codecs.in_asocia_capa3_codecs_CellJson -> capa3.codecs.CellJson: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa3.gateways.in_asocia_capa3_gateways_ApiClient -> capa3.gateways.ApiClient: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa3.presentation.in_hereda_capa3_presentation_GameScreenState -> capa3.presentation.GameScreenState: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa3.presentation.in_hereda_capa3_presentation_HomeCardStatus -> capa3.presentation.HomeCardStatus: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa3.presentation.in_hereda_capa3_presentation_HomeState -> capa3.presentation.HomeState: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa3.presentation.in_hereda_capa3_presentation_LeaderboardContent -> capa3.presentation.LeaderboardContent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa3.presentation.in_hereda_capa3_presentation_LevelSelectState -> capa3.presentation.LevelSelectState: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa3.presentation.in_hereda_capa3_presentation_SyncState -> capa3.presentation.SyncState: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa3.presentation.in_hereda_capa3_presentation_WalletState -> capa3.presentation.WalletState: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa3.codecs.FitStateCodec -- capa3.codecs.in_asocia_capa3_codecs_CellJson: { style.stroke: "#333333" }
+capa3.codecs.LinesStateCodec -- capa3.codecs.in_asocia_capa3_codecs_CellJson: { style.stroke: "#333333" }
+capa3.codecs.MergeStateCodec -- capa3.codecs.in_asocia_capa3_codecs_CellJson: { style.stroke: "#333333" }
+capa3.codecs.SortStateCodec -- capa3.codecs.in_asocia_capa3_codecs_CellJson: { style.stroke: "#333333" }
+capa3.gateways.HttpAuthGateway -- capa3.gateways.in_asocia_capa3_gateways_ApiClient: { style.stroke: "#333333" }
+capa3.gateways.HttpLeaderboardGateway -- capa3.gateways.in_asocia_capa3_gateways_ApiClient: { style.stroke: "#333333" }
+capa3.gateways.HttpLeaderboardGateway -> capa3.mappers.LeaderboardMapper: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa3.gateways.HttpLevelGateway -- capa3.gateways.in_asocia_capa3_gateways_ApiClient: { style.stroke: "#333333" }
+capa3.gateways.HttpLevelGateway -> capa3.mappers.LevelMapper: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa3.gateways.HttpProgressGateway -- capa3.gateways.in_asocia_capa3_gateways_ApiClient: { style.stroke: "#333333" }
+capa3.gateways.HttpProgressGateway -> capa3.mappers.ProgressMapper: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa3.gateways.HttpWalletGateway -- capa3.gateways.in_asocia_capa3_gateways_ApiClient: { style.stroke: "#333333" }
+capa3.gateways.HttpWalletGateway -> capa3.mappers.WalletMapper: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa3.presentation.AccountCubit -- capa3.presentation.out_asocia_AccountCubit_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_AccountCubit_to_capa3_presentation -> capa3.presentation.AccountState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.AccountState -- capa3.presentation.out_asocia_AccountState_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_AccountState_to_capa3_presentation -> capa3.presentation.AccountField: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa3.presentation.out_asocia_AccountState_to_capa3_presentation -> capa3.presentation.AccountMode: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.out_asocia_AccountState_to_capa3_presentation -> capa3.presentation.GuestImportStep: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.GameCubit -- capa3.presentation.out_asocia_GameCubit_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_GameCubit_to_capa3_presentation -> capa3.presentation.GameScreenState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.GameLoading -- capa3.presentation.in_hereda_capa3_presentation_GameScreenState: { style.stroke: "#333333" }
+capa3.presentation.GameNotStarted -- capa3.presentation.in_hereda_capa3_presentation_GameScreenState: { style.stroke: "#333333" }
+capa3.presentation.GameReady -- capa3.presentation.in_hereda_capa3_presentation_GameScreenState: { style.stroke: "#333333" }
+capa3.presentation.HomeCubit -- capa3.presentation.out_asocia_HomeCubit_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_HomeCubit_to_capa3_presentation -> capa3.presentation.HomeState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.HomeLoading -- capa3.presentation.in_hereda_capa3_presentation_HomeState: { style.stroke: "#333333" }
+capa3.presentation.HomeNewGame -- capa3.presentation.in_hereda_capa3_presentation_HomeCardStatus: { style.stroke: "#333333" }
+capa3.presentation.HomeReady -- capa3.presentation.in_hereda_capa3_presentation_HomeState: { style.stroke: "#333333" }
+capa3.presentation.HomeRecord -- capa3.presentation.in_hereda_capa3_presentation_HomeCardStatus: { style.stroke: "#333333" }
+capa3.presentation.HomeSavedGame -- capa3.presentation.in_hereda_capa3_presentation_HomeCardStatus: { style.stroke: "#333333" }
+capa3.presentation.HomeUnavailableShape -- capa3.presentation.in_hereda_capa3_presentation_HomeCardStatus: { style.stroke: "#333333" }
+capa3.presentation.HomeUnknownStatus -- capa3.presentation.in_hereda_capa3_presentation_HomeCardStatus: { style.stroke: "#333333" }
+capa3.presentation.LeaderboardCubit -- capa3.presentation.out_asocia_LeaderboardCubit_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_LeaderboardCubit_to_capa3_presentation -> capa3.presentation.LeaderboardState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.LeaderboardLoading -- capa3.presentation.in_hereda_capa3_presentation_LeaderboardContent: { style.stroke: "#333333" }
+capa3.presentation.LeaderboardNotShown -- capa3.presentation.in_hereda_capa3_presentation_LeaderboardContent: { style.stroke: "#333333" }
+capa3.presentation.LeaderboardShown -- capa3.presentation.in_hereda_capa3_presentation_LeaderboardContent: { style.stroke: "#333333" }
+capa3.presentation.LevelSelectCubit -- capa3.presentation.out_asocia_LevelSelectCubit_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_LevelSelectCubit_to_capa3_presentation -> capa3.presentation.LevelSelectState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.LevelsLoading -- capa3.presentation.in_hereda_capa3_presentation_LevelSelectState: { style.stroke: "#333333" }
+capa3.presentation.LevelsNotShown -- capa3.presentation.in_hereda_capa3_presentation_LevelSelectState: { style.stroke: "#333333" }
+capa3.presentation.LevelsShown -- capa3.presentation.in_hereda_capa3_presentation_LevelSelectState: { style.stroke: "#333333" }
+capa3.presentation.SettingsCubit -- capa3.presentation.out_asocia_SettingsCubit_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_SettingsCubit_to_capa3_presentation -> capa3.presentation.SettingsState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.SignOutCubit -- capa3.presentation.out_asocia_SignOutCubit_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_SignOutCubit_to_capa3_presentation -> capa3.presentation.SignOutState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.SyncCubit -- capa3.presentation.out_asocia_SyncCubit_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_SyncCubit_to_capa3_presentation -> capa3.presentation.SyncState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.SyncFailed -- capa3.presentation.in_hereda_capa3_presentation_SyncState: { style.stroke: "#333333" }
+capa3.presentation.SyncFinished -- capa3.presentation.in_hereda_capa3_presentation_SyncState: { style.stroke: "#333333" }
+capa3.presentation.SyncIdle -- capa3.presentation.in_hereda_capa3_presentation_SyncState: { style.stroke: "#333333" }
+capa3.presentation.SyncNeedsSignIn -- capa3.presentation.in_hereda_capa3_presentation_SyncState: { style.stroke: "#333333" }
+capa3.presentation.SyncRunning -- capa3.presentation.in_hereda_capa3_presentation_SyncState: { style.stroke: "#333333" }
+capa3.presentation.WalletCubit -- capa3.presentation.out_asocia_WalletCubit_to_capa3_presentation: { style.stroke: "#333333" }
+capa3.presentation.out_asocia_WalletCubit_to_capa3_presentation -> capa3.presentation.WalletState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa3.presentation.WalletLoading -- capa3.presentation.in_hereda_capa3_presentation_WalletState: { style.stroke: "#333333" }
+capa3.presentation.WalletReady -- capa3.presentation.in_hereda_capa3_presentation_WalletState: { style.stroke: "#333333" }
+capa3.presentation.WalletUnknown -- capa3.presentation.in_hereda_capa3_presentation_WalletState: { style.stroke: "#333333" }

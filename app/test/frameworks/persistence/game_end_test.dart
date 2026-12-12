@@ -52,6 +52,19 @@ void main() {
         await game.thenTheAttemptRemainsUncharged();
       },
     );
+    test('should_charge_once_when_replacing_a_paid_win', () async {
+      // Arrange
+      final game = await GameEndTestApi().givenOneTurnBeforeVictory(
+        canContinue: true,
+      );
+
+      // Act
+      await game.whenReplacingAPaidVictory();
+
+      // Assert
+      await game.thenTheVictoryIsDurableOnce();
+    });
+
     test('should_charge_once_when_continuing_a_paid_win', () async {
       // Arrange
       final game = await GameEndTestApi().givenOneTurnBeforeVictory(
@@ -77,6 +90,23 @@ void main() {
       await game.thenTheVictoryIsDurableOnce();
     });
   });
+  group('D-216', () {
+    test(
+      'should_discard_the_game_when_leaving_again_after_a_record_warning',
+      () async {
+        // Arrange
+        final game = await GameEndTestApi().givenOneTurnBeforeVictory();
+        await game.givenRecordWriteFails();
+
+        // Act
+        await game.whenLeavingTwiceAfterAWarning();
+
+        // Assert
+        await game.thenTheBoardWasDiscarded();
+      },
+    );
+  });
+
   group('RN-POD-22 · RN-COM-35', () {
     test(
       'should_roll_back_the_record_when_leaving_a_paused_rescue_fails',

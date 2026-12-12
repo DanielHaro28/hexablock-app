@@ -210,6 +210,14 @@ final class GameWiring {
       ),
       resumeGameFor: (session) =>
           chain.wrap(ResumeGameUseCase(session), name: 'ResumeGame'),
+      discardGameFor: (session) => chain.wrap(
+        LeaveGameUseCase(
+          savedGames,
+          owner,
+          endRescue: session.engine.endRescue,
+        ),
+        name: 'DiscardGame',
+      ),
       leaveGameFor: (session) => chain.wrap(
         LeaveGameUseCase(
           savedGames,

@@ -90,6 +90,7 @@ final class GameEndTestApi {
           StartNew(NewGameOptions(seed: 1)),
           codec: _Codec(),
           keepsRecord: true,
+          offersNewGame: true,
           offersPowerRescue: !defeat,
           powerMoveOf: (_, _) =>
               const FakeMove.usePower(FakePower.clear, _first),
@@ -118,6 +119,23 @@ final class GameEndTestApi {
   Future<void> givenRemovalFails() => _db.customStatement(
     "CREATE TRIGGER interrupt BEFORE DELETE ON saved_games BEGIN SELECT RAISE(ABORT, 'interrupt'); END",
   );
+
+  Future<void> whenReplacingAPaidVictory() async {
+    await _screen.usePower(FakePower.clear.spec.id);
+    await _screen.newGame();
+    await _reopen();
+  }
+
+  Future<void> whenLeavingTwiceAfterAWarning() async {
+    await _screen.leave();
+    await _screen.leave();
+    await _reopen();
+  }
+
+  Future<void> thenTheBoardWasDiscarded() async {
+    expect(await _db.select(_db.savedGames).get(), isEmpty);
+    expect(await _db.select(_db.records).get(), isEmpty);
+  }
 
   Future<void> whenLeavingRescueAndReopening() async {
     await _screen.pause();

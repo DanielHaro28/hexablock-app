@@ -94,21 +94,22 @@ final class UsePowerUseCase<
                 );
                 final result = await play();
                 if (result is AcceptedMove<C, TState>) {
-                  if (result.outcome != const Victory(canContinue: true)) {
-                    await _ledger.append(profile, spend);
-                  }
                   switch (result.outcome) {
                     case Defeat(canRescue: false) ||
                         Victory(canContinue: false):
-                      kept = await _completion?.consolidate(
+                      final prepared = _completion?.prepare(
                         result.state,
                         result.outcome,
                       );
+                      await _ledger.append(profile, spend);
+                      kept = await _completion?.consolidate(prepared);
                       await _savedGames.writeImmediately(key, null);
                     case Victory(canContinue: true):
-                      // D-112: only ContinuePlayingUseCase may save the won board.
-                      break;
+                      // A continuation requires a place to hold the debit.
+                      if (_completion == null)
+                        return const Left(RuleFailure(savingRequired));
                     case Ongoing() || Defeat(canRescue: true):
+                      await _ledger.append(profile, spend);
                       await _savedGames.writeImmediately(
                         key,
                         _session.snapshotAfter(
@@ -133,11 +134,19 @@ final class UsePowerUseCase<
     )) {
       _completion?.deferPayment(() async {
         final current = await _wallet.forProfile(profile);
-        if (current.powerCost(powerId) !=
-            (jars: spend.jars, units: spend.units)) {
-          return false;
-        }
-        await _ledger.append(profile, spend);
+        final cost = current.powerCost(powerId);
+        if (cost == null) return false;
+        await _ledger.append(
+          profile,
+          SpendEntry(
+            id: spend.id,
+            kind: spend.kind,
+            item: spend.item,
+            jars: cost.jars,
+            units: cost.units,
+            createdAt: spend.createdAt,
+          ),
+        );
         return true;
       });
     }

@@ -50,7 +50,7 @@ final class GameCompletion<TState> {
           return const Left(RuleFailure('cannot-pay'));
         }
         final kept = continuing == null
-            ? await consolidate(state, const Defeat())
+            ? await consolidate(prepare(state, const Defeat()))
             : null;
         await _games.writeImmediately(_key, continuing);
         return Right(kept);
@@ -64,15 +64,27 @@ final class GameCompletion<TState> {
     return result.map((_) => ());
   }
 
+  String? _levelId;
+  String? get levelId => _levelId;
+
+  /// Freeze the attempt before waiting on storage. Timed games must not
+  /// lose a star to the duration of the transaction.
+  GameResult? prepare(TState state, GameOutcome outcome) {
+    final result = _resultOf(state, outcome);
+    _levelId = result is LevelCompletedResult ? result.levelId : null;
+    return result;
+  }
+
   VariantProgress? _progress;
   VariantProgress? get progress => _progress;
 
   /// A regular terminal move or a declined rescue.
   Future<void> finish(TState state, GameOutcome outcome) async {
+    final prepared = prepare(state, outcome);
     final kept = await _games.ordered(
       _key,
       () => _unit.run(() async {
-        final progress = await consolidate(state, outcome);
+        final progress = await consolidate(prepared);
         await _games.writeImmediately(_key, null);
         return progress;
       }),
@@ -81,11 +93,7 @@ final class GameCompletion<TState> {
   }
 
   /// A paid move also needs the spend inside this same unit of work.
-  Future<VariantProgress?> consolidate(
-    TState state,
-    GameOutcome outcome,
-  ) async {
-    final result = _resultOf(state, outcome);
+  Future<VariantProgress?> consolidate(GameResult? result) async {
     return result == null ? null : _save.consolidateFor(_key.profile, result);
   }
 

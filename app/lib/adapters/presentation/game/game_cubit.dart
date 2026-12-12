@@ -173,6 +173,7 @@ final class GameCubit<
     required this._resumeGameFor,
     required this._leaveGameFor,
     required this._restartOptions,
+    this._completionFor,
     this._usePowerFor,
     this._powerMoveOf,
     this._undoMoveFor,
@@ -202,6 +203,8 @@ final class GameCubit<
     GameSession<C, TCell, TMove, TState> session,
   )
   _leaveGameFor;
+  final GameCompletion<TState> Function(GameSession<C, TCell, TMove, TState>)?
+  _completionFor;
   final UsePowerFor<C, TCell, TMove, TState>? _usePowerFor;
   final PowerMoveOf<TMove>? _powerMoveOf;
   ICommandService<UsePower<TMove>, MoveResult<C, TState>>? _usePower;
@@ -355,11 +358,23 @@ final class GameCubit<
   /// Ends this game and starts the one of [options], as [newGame] says.
   /// Returns `false` only if the new game could not start.
   Future<bool> _startAnother(StartOptions Function() options) async {
-    if (_pendingTurn != null) return false;
+    if (_pendingTurn != null || _continuing) return false;
     if (_startingANewGame || _leaving) return true;
     _startingANewGame = true;
     _replacing = true;
     try {
+      final current = _session;
+      final pendingChoice =
+          current != null &&
+          (_completionFor?.call(current).awaitingPayment ?? false);
+      if (pendingChoice) {
+        final settled = await _leaveGameFor(current).execute(());
+        if (isClosed) return false;
+        if (settled case Left(:final value)) {
+          _showFailure(value);
+          return false;
+        }
+      }
       final result = await _startGame.execute(options());
       _replacing = false;
       if (isClosed) {
@@ -373,7 +388,7 @@ final class GameCubit<
           emit(GameLoading<C, TMove, TState>());
           AppFailure? failure;
           if (old != null) {
-            if (!_ended(old.engine.phase)) {
+            if (!pendingChoice && !_ended(old.engine.phase)) {
               failure = await _saveRecord(old, old.engine.state);
             }
             await old.engine.close();
@@ -405,12 +420,21 @@ final class GameCubit<
   Future<void> continuePlaying() async {
     final session = _session;
     final continuePlaying = _continuePlaying;
-    if (session == null || continuePlaying == null || _continuing) return;
+    if (session == null ||
+        continuePlaying == null ||
+        _continuing ||
+        _leaving ||
+        _replacing ||
+        _pendingTurn != null)
+      return;
     _continuing = true;
     final Either<AppFailure, GamePhase> result;
     try {
-      result = await continuePlaying.execute(());
+      final choice = continuePlaying.execute(());
+      if (_completionFor != null) _pendingTurn = choice.then<void>((_) {});
+      result = await choice;
     } finally {
+      if (_completionFor != null) _pendingTurn = null;
       _continuing = false;
     }
     if (isClosed || !identical(_session, session)) return;
@@ -482,11 +506,12 @@ final class GameCubit<
   Future<bool> leave() async {
     final session = _session;
     if (session == null) return true;
-    if (_leaving || _startingANewGame || _pendingTurn != null) return false;
+    if (_leaving || _startingANewGame || _pendingTurn != null || _continuing)
+      return false;
     _leaving = true;
     try {
       if (session.engine.phase.acceptsMoves) await pause();
-      if (!_ended(session.engine.phase)) {
+      if (_completionFor == null && !_ended(session.engine.phase)) {
         final failure = await _saveRecord(session, session.engine.state);
         if (isClosed || !identical(_session, session)) return false;
         if (failure != null && !_leaveWarned) {
@@ -495,8 +520,15 @@ final class GameCubit<
           return false;
         }
       }
-      // It never fails: a removal that cannot be written stays queued (D-172).
-      await _leaveGameFor(session).execute(());
+      // A committed terminal turn already removed its own saved game.
+      if (!_ended(session.engine.phase) || _completionFor == null) {
+        final removal = await _leaveGameFor(session).execute(());
+        if (isClosed || !identical(_session, session)) return false;
+        if (removal case Left(value: final failure)) {
+          _showFailure(failure);
+          return false;
+        }
+      }
       // Let go of the game, so a late pause cannot save it again.
       _leave();
       await session.engine.close();
@@ -647,26 +679,16 @@ final class GameCubit<
 
   /// Plays [move]. Does nothing before the game started.
   ///
-  /// If the move ends the game, the score is then kept as the record when it
-  /// beats it (RN-HL-71), and the new record is shown. If it wins a level,
-  /// the level is kept as completed (RN-COM-73); if it cannot be saved, the
-  /// victory stays and the failure is shown (RNF-35). The move is shown
-  /// first, without waiting for that save, so a [preview] keeps the order
-  /// it relies on.
-  ///
-  /// The player can leave the won level before it is saved, yet the level
-  /// selection still reads it saved: only microtasks run between showing
-  /// the victory and asking for the save's transaction, which the database
-  /// runs before any read asked for after it. A game that also kept a record
-  /// would save it first and open that gap, so none does (see the
-  /// constructor).
+  /// Terminal turns commit their result before publication. The pending
+  /// turn outlives a request to close the screen.
   Future<void> submit(TMove move) async {
     final session = _session;
     final applyMove = _applyMove;
     if (session == null ||
         applyMove == null ||
         _pendingTurn != null ||
-        (session.powers != null && (_leaving || _replacing || _undoing))) {
+        ((session.powers != null || _completionFor != null) &&
+            (_leaving || _replacing || _undoing))) {
       return;
     }
     await _runTurn(session, applyMove.execute(move));
@@ -695,7 +717,7 @@ final class GameCubit<
   ) async {
     _previewVersion++;
     final turn = _showTurn(session, pending);
-    if (session.powers == null) return turn;
+    if (session.powers == null && _completionFor == null) return turn;
     _pendingTurn = turn;
     try {
       await turn;
@@ -768,6 +790,29 @@ final class GameCubit<
         newRecord: _newRecord,
       ),
     });
+    if (ending != null && _completionFor != null) {
+      // The turn has already committed. Display its receipt even if a
+      // profile change would make a fresh progress read point elsewhere.
+      final kept = _completionFor(session).progress;
+      final screen = state;
+      if (screen is! GameReady<C, TMove, TState>) return;
+      switch (kept) {
+        case HighScoreProgress(:final score):
+          _record = score;
+          _recordKnown = true;
+          if (score != ending.score) _newRecord = false;
+        case LevelsProgress(:final levels):
+          final level = _levelUseCases?.resultOf(
+            ending,
+            session.timer?.activeTime,
+          );
+          _bestAttempt = levels[level?.levelId];
+        case null:
+          return;
+      }
+      _showAgain(screen, failure: null, events: screen.events);
+      return;
+    }
     if (ending != null) await _keepRecord(session, ending);
     // Only a victory that ends the game completes the level: one that lets
     // the player go on (RN-COM-31) is not a level's, so a game never saves

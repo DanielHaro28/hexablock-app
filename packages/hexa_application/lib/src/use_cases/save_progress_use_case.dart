@@ -1,6 +1,7 @@
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
+import '../game_keys.dart';
 import '../ports/clock.dart';
 import '../ports/profile_repository.dart';
 import '../ports/progress_repository.dart';
@@ -44,10 +45,17 @@ final class SaveProgressUseCase
   @override
   Future<Either<AppFailure, VariantProgress>> execute(
     GameResult command,
-  ) async => Right(await _unitOfWork.run(() => _consolidate(command)));
+  ) async => Right(
+    await _unitOfWork.run(
+      () async => consolidateFor((await _profiles.active()).id, command),
+    ),
+  );
 
-  Future<VariantProgress> _consolidate(GameResult input) async {
-    final profile = (await _profiles.active()).id;
+  /// Merges a result inside the caller's unit, under the game's owner.
+  Future<VariantProgress> consolidateFor(
+    ProfileId profile,
+    GameResult input,
+  ) async {
     final saved = await _progress.load(profile, input.game);
     // Exhaustive over both the incoming result and the saved progress shape
     // (D-45).

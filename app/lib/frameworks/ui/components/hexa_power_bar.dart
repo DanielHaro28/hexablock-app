@@ -64,8 +64,14 @@ final class HexaPowerBar extends StatelessWidget {
     this.selectedId,
     this.instruction,
     this.onShop,
+    this.compact = false,
     super.key,
   });
+
+  /// Whether the bar takes a single row, without the names on screen, for a
+  /// phone too short for the whole bar (RNF-51). A screen reader still says
+  /// them.
+  final bool compact;
 
   /// The powers, in the order of the variant.
   final List<PowerChoice> powers;
@@ -97,6 +103,48 @@ final class HexaPowerBar extends StatelessWidget {
     final colors = HexaColors.of(context);
     final spent = usesLeft <= 0;
     final missing = !spent && powers.any((power) => !power.available);
+    final buttons = DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(HexaSpacing.s8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final power in powers)
+              Expanded(
+                child: _PowerButton(
+                  power: power,
+                  compact: compact,
+                  selected: power.id == selectedId,
+                  onTap: !spent && power.available
+                      ? () => onPower(power.id)
+                      : null,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    final counter = switch (balance) {
+      final balance? => HexaJarCounter(balance: balance, negative: balance < 0),
+      null => null,
+    };
+    final uses = Text(
+      spent ? texts.powerLimitReached(maxUses) : texts.powerUsesLeft(usesLeft),
+      textAlign: TextAlign.center,
+      style: HexaTypography.label.copyWith(color: colors.inkSoft),
+    );
+    final shop = switch (onShop) {
+      final onShop? when missing => HexaQuietLink(
+        key: ComponentKeys.powerShop,
+        text: texts.powerShopLink,
+        onTap: onShop,
+      ),
+      _ => null,
+    };
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -115,54 +163,32 @@ final class HexaPowerBar extends StatelessWidget {
             ),
             const SizedBox(height: HexaSpacing.s8),
           ],
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(HexaRadii.of(context).card),
+          if (compact)
+            Row(
+              children: [
+                Expanded(flex: 3, child: buttons),
+                const SizedBox(width: HexaSpacing.s8),
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [?counter, uses, ?shop],
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            buttons,
+            const SizedBox(height: HexaSpacing.s8),
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: HexaSpacing.s12,
+              runSpacing: HexaSpacing.s4,
+              children: [?counter, uses],
             ),
-            child: Padding(
-              padding: const EdgeInsets.all(HexaSpacing.s8),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final power in powers)
-                    Expanded(
-                      child: _PowerButton(
-                        power: power,
-                        selected: power.id == selectedId,
-                        onTap: !spent && power.available
-                            ? () => onPower(power.id)
-                            : null,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: HexaSpacing.s8),
-          Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: HexaSpacing.s12,
-            runSpacing: HexaSpacing.s4,
-            children: [
-              if (balance case final balance?)
-                HexaJarCounter(balance: balance, negative: balance < 0),
-              Text(
-                spent
-                    ? texts.powerLimitReached(maxUses)
-                    : texts.powerUsesLeft(usesLeft),
-                textAlign: TextAlign.center,
-                style: HexaTypography.label.copyWith(color: colors.inkSoft),
-              ),
-            ],
-          ),
-          if (onShop case final onShop? when missing)
-            HexaQuietLink(
-              key: ComponentKeys.powerShop,
-              text: texts.powerShopLink,
-              onTap: onShop,
-            ),
+            ?shop,
+          ],
         ],
       ),
     );
@@ -177,9 +203,12 @@ final class _PowerButton extends StatelessWidget {
     required this.power,
     required this.selected,
     required this.onTap,
+    required this.compact,
   });
 
-  static const double _diameter = HexaSpacing.s64;
+  final bool compact;
+
+  double get _diameter => compact ? HexaSizes.touch : HexaSpacing.s64;
 
   final PowerChoice power;
   final bool selected;
@@ -215,11 +244,12 @@ final class _PowerButton extends StatelessWidget {
         ExcludeSemantics(
           child: Column(
             children: [
-              Text(
-                power.name,
-                textAlign: TextAlign.center,
-                style: HexaTypography.label,
-              ),
+              if (!compact)
+                Text(
+                  power.name,
+                  textAlign: TextAlign.center,
+                  style: HexaTypography.label,
+                ),
               if (power.units <= 0)
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -260,8 +290,10 @@ final class _PowerButton extends StatelessWidget {
               'assets/powers/${power.id}.svg',
               colorMapper: inkMapperOf(context),
             ),
-            width: HexaSpacing.s32 + HexaSpacing.s8,
-            height: HexaSpacing.s32 + HexaSpacing.s8,
+            width: compact ? HexaSpacing.s32 : HexaSpacing.s32 + HexaSpacing.s8,
+            height: compact
+                ? HexaSpacing.s32
+                : HexaSpacing.s32 + HexaSpacing.s8,
             excludeFromSemantics: true,
           ),
           if (power.units > 0)

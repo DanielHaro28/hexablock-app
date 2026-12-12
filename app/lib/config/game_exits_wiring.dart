@@ -26,6 +26,7 @@ Widget gameWithExits(GetIt getIt, GameRoute route, Widget game) {
     builder: (context) => GameExits(
       toMenu: () => navigator.backToHome(context),
       toSignIn: () => _openSignIn(context, navigator),
+      toShop: () => _openShop(context, navigator),
       forLevel: (levelId, child) => _LevelGameExits(
         key: ValueKey(levelId),
         navigator: navigator,
@@ -146,9 +147,17 @@ final class _LevelGameExitsState extends State<_LevelGameExits> {
         if (_leaving) return;
         await _openSignIn(context, widget.navigator);
       },
+      toShop: () async {
+        if (_leaving) return;
+        await _openShop(context, widget.navigator);
+      },
       child: widget.child,
     );
   }
+}
+
+Future<void> _openShop(BuildContext context, AppNavigator navigator) async {
+  await navigator.pushIfCurrent(context, const ShopRoute());
 }
 
 Future<void> _openSignIn(BuildContext context, AppNavigator navigator) async {

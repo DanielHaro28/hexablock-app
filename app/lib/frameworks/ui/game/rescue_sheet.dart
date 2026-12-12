@@ -22,6 +22,7 @@ final class RescueSheet extends StatelessWidget {
     required this.onFinish,
     this.balance,
     this.notice,
+    this.onShop,
     super.key,
   });
 
@@ -46,6 +47,9 @@ final class RescueSheet extends StatelessWidget {
   /// Something that went wrong, or `null` (RNF-35).
   final String? notice;
 
+  /// Opens the shop, for a power that cannot be paid (RN-POD-11).
+  final VoidCallback? onShop;
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
@@ -62,6 +66,7 @@ final class RescueSheet extends StatelessWidget {
             maxUses: maxUses,
             balance: balance,
             onPower: onPower,
+            onShop: onShop,
           ),
         ),
       ],

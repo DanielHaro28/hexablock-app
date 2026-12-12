@@ -1528,5 +1528,14 @@
   "powersRankingNotice": "Usaste poderes: esta partida no cuenta para el ranking",
   "@powersRankingNotice": {
     "description": "Notice at the end of a game that used a power (RN-POD-31)."
+  },
+  "powerSecondTarget": "Ahora elige la otra celda.",
+  "@powerSecondTarget": {
+    "description": "Instruction after the first cell of a power that needs two (RN-POD-41)."
+  },
+  "fitEyeMarked": "{count, plural, =1{1 pieza en rojo no está en ninguna solución.} other{{count} piezas en rojo no están en ninguna solución.}}",
+  "@fitEyeMarked": {
+    "description": "The Bee Eye marked pieces (RN-HF-91).",
+    "placeholders": {"count": {"type": "int"}}
   }
 }

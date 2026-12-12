@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:hexa_application/hexa_application.dart';
 
 import '../../adapters/mappers/shop_catalog_mapper.dart';
+import '../theme/avatar_drawings.dart';
 import '../theme/hexa_colors.dart';
 import 'json_asset.dart';
 
@@ -14,7 +15,10 @@ final class AssetShopCatalog implements IShopCatalog {
   /// The catalog in [_bundle], read with [_mapper].
   AssetShopCatalog(
     this._bundle, [
-    this._mapper = const ShopCatalogMapper(themes: HexaColors.looks),
+    this._mapper = const ShopCatalogMapper(
+      themes: HexaColors.looks,
+      avatars: {...avatarLooks},
+    ),
   ]);
 
   /// Where the file is in the bundle.

@@ -24,8 +24,8 @@ final class ShopViewDriver {
   Locale _locale = const Locale('es');
   ShopState _state = const ShopLoading();
   bool _canSpend = true;
-  String? _themeInUse;
-  bool _themeFailed = false;
+  final _inUse = <String>{};
+  bool _useFailed = false;
   final _actions = <String>[];
   bool _shown = false;
 
@@ -70,15 +70,15 @@ final class ShopViewDriver {
     return this;
   }
 
-  /// The player plays with the theme [id] (RN-TND-20).
-  ShopViewDriver givenTheThemeInUseIs(String id) {
-    _themeInUse = id;
+  /// The player uses the theme or the avatar [id] (RN-TND-20, 21).
+  ShopViewDriver givenTheItemInUseIs(String id) {
+    _inUse.add(id);
     return this;
   }
 
   /// The last «Use» could not be kept (D-39).
-  ShopViewDriver givenTheThemeCouldNotBeKept() {
-    _themeFailed = true;
+  ShopViewDriver givenTheChoiceCouldNotBeKept() {
+    _useFailed = true;
     return this;
   }
 
@@ -202,9 +202,9 @@ final class ShopViewDriver {
           state: _state,
           canSpend: _canSpend,
           onBuy: (id) => _actions.add('buy $id'),
-          themeInUse: _themeInUse,
-          themeFailed: _themeFailed,
-          onUseTheme: (id) => _actions.add('use $id'),
+          inUse: _inUse,
+          useFailed: _useFailed,
+          onUse: (item) => _actions.add('use ${item.id}'),
           onBack: () => _actions.add('back'),
           onRetry: () => _actions.add('retry'),
         ),

@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/cosmetic/cosmetic_state.dart';
 import 'package:hexablock_app/adapters/presentation/theme/theme_cubit.dart';
-import 'package:hexablock_app/adapters/presentation/theme/theme_state.dart';
 
 /// The presenter of the theme as a test sees it (D-176,
 /// ESTRATEGIA-PRUEBAS §5.1).
@@ -153,7 +153,7 @@ final class ThemeCubitTestApi {
     return cubit;
   }
 
-  ThemeState get _state =>
+  CosmeticState get _state =>
       (_cubit ?? (throw StateError('the theme was not loaded'))).state;
 }
 

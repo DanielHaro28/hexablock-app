@@ -21,6 +21,7 @@ import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/gateways/http_wallet_gateway.dart';
 import '../adapters/mappers/fit_config_mapper.dart';
 import '../adapters/metrics/log_metrics.dart';
+import '../adapters/presentation/avatar/avatar_cubit.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
@@ -207,9 +208,28 @@ Future<void> registerDependencies(
       name: 'SelectTheme',
     ),
   );
+  // Its avatar, the same way (RN-TND-21).
+  final avatars = AvatarCubit(
+    getAvatar: chain.wrap(
+      GetAvatarUseCase(profiles, getWallet, shop),
+      name: 'GetAvatar',
+    ),
+    selectAvatar: chain.wrap(
+      SelectAvatarUseCase(profiles, getWallet, shop),
+      name: 'SelectAvatar',
+    ),
+  );
   void reloadWallet() {
     unawaited(wallet.load());
     unawaited(themes.load());
+    unawaited(avatars.load());
+  }
+
+  // Another profile plays: what the one before chose does not stay while
+  // its own is read (RN-ECO-36).
+  void forgetCosmetics() {
+    unawaited(themes.profileChanged());
+    unawaited(avatars.profileChanged());
   }
 
   final seeds = newSeed ?? _secureSeed;
@@ -414,8 +434,7 @@ Future<void> registerDependencies(
             reloadWallet,
           ),
           () {
-            // Another profile plays now (RN-ECO-36).
-            unawaited(themes.profileChanged());
+            forgetCosmetics();
             unawaited(sync.sync());
           },
         ),
@@ -440,8 +459,7 @@ Future<void> registerDependencies(
             reloadWallet,
           ),
           () {
-            // Another profile plays now (RN-ECO-36).
-            unawaited(themes.profileChanged());
+            forgetCosmetics();
             unawaited(sync.pullAfterSignIn());
           },
         ),
@@ -469,7 +487,7 @@ Future<void> registerDependencies(
         ),
         () {
           signedInAccount.value = null;
-          unawaited(themes.profileChanged());
+          forgetCosmetics();
           // The guest has its own games (RN-TOP-31).
           unawaited(settingsCubit.loadCellShape());
         },
@@ -478,6 +496,7 @@ Future<void> registerDependencies(
     ..registerSingleton<IConnectivity>(network)
     ..registerSingleton(settingsCubit, dispose: (cubit) => cubit.close())
     ..registerSingleton(themes, dispose: (cubit) => cubit.close())
+    ..registerSingleton(avatars, dispose: (cubit) => cubit.close())
     ..registerSingleton(activeCellShape)
     ..registerSingleton(
       AudioFacade(audioDevice ?? AudioplayersDevice(), appLogger),

@@ -27,7 +27,7 @@ final class ThemeTestApi {
   final _ledger = FakeSpendLedgerRepository();
   final _themes = InMemoryThemeRepository();
 
-  ThemeChoice? _choice;
+  CosmeticChoice? _choice;
   AppFailure? _failure;
   Object? _error;
 
@@ -112,12 +112,12 @@ final class ThemeTestApi {
     _catalog,
   );
 
-  ICommandService<C, ThemeChoice> _wrapped<C>(
-    ICommandService<C, ThemeChoice> service,
+  ICommandService<C, CosmeticChoice> _wrapped<C>(
+    ICommandService<C, CosmeticChoice> service,
   ) => ExceptionAspect(service, FakeLogger(), name: 'Theme');
 
   Future<void> _run(
-    Future<Either<AppFailure, ThemeChoice>> Function() action,
+    Future<Either<AppFailure, CosmeticChoice>> Function() action,
   ) async {
     switch (await action()) {
       case Left(:final value):
@@ -127,6 +127,6 @@ final class ThemeTestApi {
     }
   }
 
-  ThemeChoice get _read =>
+  CosmeticChoice get _read =>
       _choice ?? (throw StateError('no theme was read in this test'));
 }

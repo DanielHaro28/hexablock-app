@@ -285,6 +285,16 @@ final class PersistenceTestApi {
   Future<void> whenTheProfileIsActivated(Profile profile) =>
       _when('whenTheProfileIsActivated', () => _theProfiles.activate(profile));
 
+  /// The active profile wears [avatarId] and then [signsInAgain] signs in
+  /// (RN-TND-21).
+  Future<void> whenTheAvatarIsChosenBeforeSigningInAgain(
+    String avatarId,
+    Profile signsInAgain,
+  ) => _when('whenTheAvatarIsChosenBeforeSigningInAgain', () async {
+    await _theProfiles.chooseAvatar(signsInAgain.id, avatarId);
+    await _theProfiles.activate(signsInAgain);
+  });
+
   /// The player goes back to the guest profile (RN-COM-89).
   Future<void> whenTheGuestIsActivatedAgain() => _when(
     'whenTheGuestIsActivatedAgain',

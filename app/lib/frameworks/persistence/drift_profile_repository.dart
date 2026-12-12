@@ -56,6 +56,13 @@ final class DriftProfileRepository implements IProfileRepository {
   );
 
   @override
+  Future<void> chooseAvatar(ProfileId profile, String? avatarId) => runDrift(
+    () =>
+        (_db.update(_db.profiles)..where((row) => row.id.equals(profile.value)))
+            .write(ProfilesCompanion(avatarId: Value(avatarId))),
+  );
+
+  @override
   Future<Profile> guest() => runDrift(() async {
     final row = await (_db.select(
       _db.profiles,
@@ -71,6 +78,7 @@ final class DriftProfileRepository implements IProfileRepository {
         ProfileKind.values.asNameMap()[row.kind] ??
         (throw const PersistenceException()),
     displayName: row.displayName,
+    avatarId: row.avatarId,
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt, isUtc: true),
   );
 }

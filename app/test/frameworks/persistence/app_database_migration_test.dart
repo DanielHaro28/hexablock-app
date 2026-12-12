@@ -56,6 +56,23 @@ void main() {
     });
   });
 
+  group('RN-TND-21', () {
+    test(
+      'should_keep_the_profiles_when_a_version_4_database_is_updated',
+      () async {
+        // Arrange
+        final database = DatabaseMigrationTestApi().givenVersion4HasTheGuest();
+
+        // Act
+        await database.whenTheAppIsUpdated();
+
+        // Assert
+        database.thenTheSchemaIsTheCurrentOne();
+        await database.thenTheGuestHasNoAvatar();
+      },
+    );
+  });
+
   group('D-202', () {
     test('should_keep_the_downloaded_levels_and_cursor_when_a_version_1_database_is_updated', () async {
       // Arrange

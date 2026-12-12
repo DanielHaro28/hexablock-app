@@ -489,5 +489,7 @@
   "shopWithoutSaving": "You can't buy while playing without saving: the spend can't be written.",
   "settingsThemeSection": "THEME",
   "themeDefaultName": "Cream",
-  "shopInUse": "In use"
+  "shopInUse": "In use",
+  "settingsAvatarSection": "Avatar",
+  "avatarNone": "No avatar"
 }

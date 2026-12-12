@@ -1,5 +1,7 @@
 import 'package:hexa_application/hexa_application.dart';
 
+import 'level_family.dart';
+
 /// Reads the common part of a level of the contract
 /// (`docs/contracts/schemas/level.schema.json`, RN-COM-70, D-47) into a
 /// [LevelDefinition], keeping its `variant` section as data (D-185).
@@ -8,13 +10,16 @@ import 'package:hexa_application/hexa_application.dart';
 /// does not follow the contract never reaches the use cases (RN-COM-71,
 /// SEC-MOB-06): it throws a [FormatException] that names the field, never
 /// its value. The variant section is checked by the variant's own mapper.
+///
+/// It lists no game: which games are played by levels, the prefix of their
+/// ids and whether their levels may be for any cell shape come from the
+/// [LevelFamily] each one registers (D-232, #372). A `gameId` with none is
+/// not a game played by levels.
 final class LevelMapper {
-  /// The mapper.
-  const LevelMapper();
+  /// The mapper of the games whose [LevelFamily] [_familyOf] finds.
+  const LevelMapper(this._familyOf);
 
-  /// The `gameId` of each game played by levels and the prefix of its ids
-  /// (`levelGameId` and `levelId` of `common.schema.json`).
-  static const _games = {'hexa-fit': 'fit', 'hexa-sort': 'sort'};
+  final LevelFamilyOf _familyOf;
 
   /// The topologies a level may declare (`levelTopology`).
   static const _topologies = {
@@ -25,12 +30,10 @@ final class LevelMapper {
     LevelDefinition.anyTopology,
   };
 
-  /// The games whose levels belong to one topology (`allOf` of
-  /// `level.schema.json`): Hexa Fit, whose figure is drawn in cells.
-  static const _noAnyTopology = {'hexa-fit'};
-
-  static final _id = RegExp(
-    '^(${_games.values.join('|')})-(${_topologies.join('|')})-[0-9]{3,4}\$',
+  /// The id of a level after its prefix (`levelId`): its topology and a
+  /// number of 3 or 4 digits.
+  static final _idAfterPrefix = RegExp(
+    '^-(${_topologies.join('|')})-[0-9]{3,4}\$',
   );
   static const _fields = {
     'id',
@@ -49,6 +52,12 @@ final class LevelMapper {
   LevelDefinition fromJson(Map<String, Object?> json) {
     final unknown = json.keys.where((key) => !_fields.contains(key));
     if (unknown.isNotEmpty) throw const FormatException('unknown level field');
+    final family = switch (json['gameId']) {
+      final String gameId =>
+        _familyOf(gameId) ??
+            (throw const FormatException('not a level-based game')),
+      _ => throw const FormatException('malformed level'),
+    };
     return switch (json) {
       {
         'id': final String id,
@@ -60,9 +69,9 @@ final class LevelMapper {
         'variant': final Map<String, Object?> variant,
       } =>
         LevelDefinition(
-          id: _checkedId(id, gameId),
+          id: _checkedId(id, family),
           gameId: gameId,
-          topology: _checkedTopology(topology, gameId),
+          topology: _checkedTopology(topology, family),
           order: order >= 1 && order <= _maxOrder
               ? order
               : throw const FormatException('level order out of range'),
@@ -88,21 +97,20 @@ final class LevelMapper {
     'variant': level.variant,
   };
 
-  static String _checkedId(String id, String gameId) {
-    final prefix = _games[gameId];
-    if (prefix == null) throw const FormatException('not a level-based game');
-    if (!_id.hasMatch(id) || !id.startsWith('$prefix-')) {
+  static String _checkedId(String id, LevelFamily family) {
+    final prefix = family.idPrefix;
+    if (!id.startsWith(prefix) ||
+        !_idAfterPrefix.hasMatch(id.substring(prefix.length))) {
       throw const FormatException('level id does not follow the contract');
     }
     return id;
   }
 
-  static String _checkedTopology(String topology, String gameId) {
+  static String _checkedTopology(String topology, LevelFamily family) {
     if (!_topologies.contains(topology)) {
       throw const FormatException('unknown level topology');
     }
-    if (topology == LevelDefinition.anyTopology &&
-        _noAnyTopology.contains(gameId)) {
+    if (topology == LevelDefinition.anyTopology && !family.anyTopology) {
       throw const FormatException('this game has no levels for any shape');
     }
     return topology;

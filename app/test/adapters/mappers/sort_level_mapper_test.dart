@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
-import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/adapters/mappers/sort_level_mapper.dart';
 
 import '../../support/level_json_mother.dart';
+import '../../support/level_mapper_mother.dart';
 import '../../support/lines_config_json_mother.dart';
 
 const _null = LevelJsonMother.explicitNull;
@@ -16,7 +16,7 @@ const _null = LevelJsonMother.explicitNull;
 /// the hexagons and the radius-2 board of [SortLevelMother] (RN-HS-10). The
 /// cells are read as strictly as the app reads them, `[q, r]` only.
 void main() {
-  const levels = LevelMapper();
+  final levels = LevelMapperMother.ofTheApp();
   const mapper = SortLevelMapper();
 
   SortLevel<HexCoord> read(Map<String, Object?> json) => mapper.fromDefinition(

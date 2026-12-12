@@ -1,6 +1,7 @@
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../adapters/mappers/level_family.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
 
@@ -89,6 +90,43 @@ final class LevelValidatorRegistry implements ILevelValidator {
   @override
   bool accepts(LevelDefinition level, GameKey game) =>
       _validators[game.gameId]?.accepts(level, game) ?? false;
+}
+
+/// What the contract says about the levels of each variant played by
+/// levels, by `gameId` (#372): [of] is the [LevelFamilyOf] the one
+/// `LevelMapper` of the app reads every level with, bundled, kept or
+/// downloaded.
+///
+/// `registerDependencies` builds it before the levels and fills it from the
+/// registered `LevelVariantModule`s, as the validators (D-205), so a
+/// variant played by levels is registered in one place (D-232). The levels
+/// are only read once the app runs, after every module registered.
+final class LevelFamilyRegistry {
+  final Map<String, LevelFamily> _families = {};
+
+  static final _prefix = RegExp(r'^[a-z]+$');
+
+  /// Registers [family] for the levels of [gameId].
+  ///
+  /// Throws an [ArgumentError] if its prefix is not lowercase letters, as
+  /// `levelId` writes it, and a [StateError] if [gameId] already has one or
+  /// another game has its prefix: two games would read each other's ids.
+  void add(String gameId, LevelFamily family) {
+    if (!_prefix.hasMatch(family.idPrefix)) {
+      throw ArgumentError.value(family.idPrefix, 'idPrefix');
+    }
+    if (_families.containsKey(gameId)) {
+      throw StateError('variant $gameId already has a level family');
+    }
+    if (_families.values.any((other) => other.idPrefix == family.idPrefix)) {
+      throw StateError('level prefix ${family.idPrefix} is already taken');
+    }
+    _families[gameId] = family;
+  }
+
+  /// The family of the levels of [gameId], or `null` if it is not a game
+  /// played by levels.
+  LevelFamily? of(String gameId) => _families[gameId];
 }
 
 /// The rule of the best attempt of each variant played by levels, by

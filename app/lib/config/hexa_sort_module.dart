@@ -7,6 +7,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../adapters/codecs/cell_json.dart';
 import '../adapters/codecs/sort_state_codec.dart';
 import '../adapters/mappers/board_config_mapper.dart';
+import '../adapters/mappers/level_family.dart';
 import '../adapters/mappers/sort_level_mapper.dart';
 import '../adapters/mappers/sort_scoring_mapper.dart';
 import '../frameworks/audio/event_sounds.dart';
@@ -68,6 +69,13 @@ final class HexaSortModule implements LevelVariantModule {
   final GameWiring _wiring;
   final TopologyRegistry _topologies;
   final int maxPowers;
+
+  /// The levels of Hexa Sort: `sort-<topology>-<nnn>`, also for `any`
+  /// cell shape when they have no stacks to start with (RN-COM-75).
+  static const levels = LevelFamily('sort');
+
+  @override
+  LevelFamily get levelFamily => levels;
 
   @override
   IProgressModel<LevelAttempt> get bestAttempt => _bestAttempt;

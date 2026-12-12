@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
-import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/config/fit_level_validator.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/config/registries.dart';
@@ -9,6 +8,7 @@ import 'package:hexablock_app/config/sort_level_validator.dart';
 import 'package:hexablock_app/config/topology_entry.dart';
 import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 
+import 'level_mapper_mother.dart';
 import 'lines_config_json_mother.dart';
 import 'sort_config_json_mother.dart';
 
@@ -33,7 +33,7 @@ final class LevelValidatorTestApi {
   /// The server publishes the level [json] (`docs/contracts/examples/`, or
   /// a broken version of one from `LevelJsonMother`).
   LevelValidatorTestApi givenTheLevel(Map<String, Object?> json) {
-    _level = const LevelMapper().fromJson(json);
+    _level = LevelMapperMother.ofTheApp().fromJson(json);
     return this;
   }
 

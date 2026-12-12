@@ -2840,6 +2840,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Ninguna por ahora. |
 | Lecciones | `tool/check_examples_covered.dart` comprueba que cada ejemplo tenga prueba, pero no que la tabla de estado de la trazabilidad esté al día: los PR de HM-07 y ECO-02 la dejaron atrás. |
 
+### IA-291 · Las familias de niveles las declara cada módulo (#372) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Daniel montó unos issues nuevos a arreglar. Vamos a agarrar algunos», y el equipo eligió #370, #372 y #373. Con la indicación permanente de respetar las capas, seguir las reglas del repo y no dejar deuda técnica. |
+| Resultado | Issue #372. `LevelMapper` (capa 3) ya no tiene `_games` ni `_noAnyTopology`: recibe un `LevelFamilyOf` y cada juego por niveles declara su `LevelFamily` (prefijo de los ids y si admite `any`) en su `LevelVariantModule` (`HexaFitModule.levels`, `HexaSortModule.levels`). `LevelFamilyRegistry` (capa 4, junto a los otros registros) se llena en el mismo bucle de los módulos, y un solo `LevelMapper` lee los niveles incluidos, los guardados y los descargados. La capa 3 no importa `config/`. Rechaza un `gameId` sin familia, un prefijo repetido o que no sea de letras. Pruebas: una quinta familia ficticia se lee al registrarla, sin tocar el *mapper*; ids que solo empiezan como su juego, juego ausente o sin registrar; las del registro. `EXTENSIBILITY.md` al día. |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | Los módulos necesitan los niveles para construirse y los niveles necesitan las familias de los módulos: el registro se arma antes y se llena con los módulos, como el de los validadores (D-205), porque los niveles solo se leen cuando la app ya corre. El contrato sigue enumerando los `gameId` por niveles (SEC-API-06): eso no cambia sin `/paired-change`. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

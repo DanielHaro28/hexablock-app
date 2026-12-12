@@ -2948,7 +2948,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Prompt | `/implement-story POD-03` y, tras leer el plan, «Sí, empieza el PR 1» |
 | Resultado | Los íconos de los 12 poderes en `app/assets/powers/`, exportados del prototipo; `HexaPowerBar`, `RescueSheet` y el aviso de ranking, con sus textos en es y en y sus pruebas de widget (Issue #315, PR 1 de 2) |
 | Modificaciones del equipo | ⚠️ completar: falta la revisión de las pruebas (D-59) |
-| Lecciones | La primera versión dibujaba los botones ovalados y las pruebas pasaban igual; se detectó al renderizar la barra a una imagen y se corrigió |
+| Lecciones | La primera versión dibujaba los botones ovalados y las pruebas pasaban igual; se detectó al renderizar la barra a una imagen y se corrigió. La revisión de arquitectura señaló que el lector de pantalla quizá no anunciaba el poder marcado; se corrigió y se agregó la prueba |
 
 ## 4. Evaluación crítica
 

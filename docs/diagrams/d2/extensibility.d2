@@ -1,0 +1,28 @@
+vars: {d2-config: {pad: 20}}
+grid-columns: 1
+grid-gap: 18
+classes: {
+  row: {grid-rows: 1; grid-gap: 14; style: {stroke-width: 0; fill: "#FFFFFF"}}
+  box: {width: 474; style: {border-radius: 14; stroke-width: 2; bold: true; font-size: 20; fill: "#FFF6EA"; font-color: "#68300B"; stroke: "#854414"}}
+}
+first: "" {
+  class: row
+  lines: "Hexa Lines\nHexaLinesFactory<C>\nPieceColor   ·   LinesMove<C>   ·   LinesState<C>\n↓" {class: box}
+  fit: "Hexa Fit\nHexaFitFactory<C>\nPieceId   ·   FitMove<C>   ·   FitState<C>\n↓" {class: box}
+}
+core: "GameEngine<C, TCell, TMove, TState>\n\nVariantFamily creates the session   ·   IGameRules resolves turns\nGameState exposes the board and score   ·   GridTopology defines geometry\nIScoringPolicy   ·   IPieceSource   ·   IProgressModel" {
+  style: {fill: "#163654"; font-color: "#FFFFFF"; stroke-width: 0; border-radius: 16; bold: true; font-size: 22}
+}
+second: "" {
+  class: row
+  sort: "↑\nHexa Sort\nHexaSortFactory<C>\nColorStack   ·   SortMove<C>   ·   SortState<C>" {class: box}
+  merge: "↑\nHexa Merge\nHexaMergeFactory<C>\nTile   ·   Slide   ·   MergeState<C>" {class: box}
+}
+next: "Adding a fifth variant" {
+  grid-rows: 1
+  grid-gap: 16
+  style: {border-radius: 15; stroke: "#A5B4C5"; fill: "#F7F9FC"; font-color: "#163654"; bold: true; font-size: 22}
+  rules: "01   Domain\nFactory, rules, state, moves\nand variant events" {class: box; width: 309}
+  codec: "03   Adapters\nState codec and\nconfiguration mapper" {class: box; width: 309; style: {fill: "#EAF8F8"; stroke: "#116267"; font-color: "#116267"}}
+  module: "04   Frameworks\nVariantModule, screen,\nassets and registration" {class: box; width: 309; style: {fill: "#F4F1FF"; stroke: "#58419A"; font-color: "#58419A"}}
+}

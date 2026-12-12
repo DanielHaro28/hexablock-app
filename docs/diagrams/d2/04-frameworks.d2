@@ -1,0 +1,272 @@
+# Regenerate with: d2 04-frameworks.d2 04-frameworks.svg
+vars: {d2-config: {pad: 20}}
+grid-columns: 2
+grid-gap: 20
+classes: {
+  panel: {style: {fill: "#F4F1FF"; stroke: "#58419A"; stroke-width: 1; border-radius: 14; font-size: 22; bold: true; font-color: "#58419A"}}
+  entity: {shape: class; style: {fill: "#58419A"; stroke: "#FFFFFF"; font-size: 21}}
+  port: {shape: class; style: {fill: "#166353"; stroke: "#FFFFFF"; font-size: 21}}
+  external: {shape: class; style: {fill: "#48596C"; stroke: "#FFFFFF"; font-size: 21}}
+}
+
+"04   /   Variant registration": {
+  class: panel
+  c0: "VariantRegistry" {
+    class: entity
+  }
+  c1: "VariantModule" {
+    class: port
+    "+gameId": "String"
+    "+open(entry, options)": "Widget"
+  }
+  c2: "HexaLinesModule" {
+    class: entity
+  }
+  c3: "HexaMergeModule" {
+    class: entity
+  }
+  c0 <-> c1: { style.stroke: "#58419A"; source-arrowhead: {shape: diamond; style.filled: false} }
+  c2 -> c1: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c3 -> c1: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"04   /   Level games": {
+  class: panel
+  c0: "HexaFitModule" {
+    class: entity
+  }
+  c1: "HexaSortModule" {
+    class: entity
+  }
+  c2: "LevelVariantModule" {
+    class: port
+    "+levelValidator": "ILevelValidator"
+  }
+  c3: "VariantModule" {
+    class: port
+  }
+  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c1 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c2 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"04   /   Game screens": {
+  class: panel
+  c0: "LinesGameScreen<C>" {
+    class: entity
+  }
+  c1: "FitGameScreen<C>" {
+    class: entity
+  }
+  c2: "GamePage<C, TCell, TMove, TState>" {
+    class: entity
+  }
+  c3: "SortGameScreen<C>" {
+    class: entity
+  }
+  c4: "MergeGameScreen<C>" {
+    class: entity
+  }
+  c0 -> c2: { style.stroke: "#58419A"; style.stroke-dash: 4 }
+  c1 -> c2: { style.stroke: "#58419A"; style.stroke-dash: 4 }
+  c3 -> c2: { style.stroke: "#58419A"; style.stroke-dash: 4 }
+  c4 -> c2: { style.stroke: "#58419A"; style.stroke-dash: 4 }
+}
+
+"04   /   Rendering": {
+  class: panel
+  c0: "TopologyRegistry" {
+    class: entity
+  }
+  c1: "TopologyEntry<C>" {
+    class: entity
+  }
+  c2: "TopologyLayout<C>" {
+    class: port
+  }
+  c3: "HexLayout" {
+    class: entity
+  }
+  c4: "GridTopology<C>" {
+    class: external
+  }
+  c0 <-> c1: { style.stroke: "#58419A"; source-arrowhead: {shape: diamond; style.filled: false} }
+  c1 -> c2: { style.stroke: "#58419A" }
+  c3 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c1 -> c4: { style.stroke: "#58419A" }
+}
+
+"04   /   Composition root": {
+  class: panel
+  c0: "GameWiring" {
+    class: entity
+  }
+  c1: "AspectChain" {
+    class: external
+  }
+  c2: "GameCubit" {
+    class: external
+  }
+  c3: "DriftSavedGameRepository<TState>" {
+    class: entity
+  }
+  c4: "ISavedGameRepository<TState>" {
+    class: external
+  }
+  c0 -> c1: { style.stroke: "#58419A" }
+  c0 -> c2: "creates" { style.stroke: "#58419A"; style.stroke-dash: 4 }
+  c0 -> c3: "creates" { style.stroke: "#58419A"; style.stroke-dash: 4 }
+  c3 -> c4: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"04   /   Audio facade": {
+  class: panel
+  c0: "AudioFacade" {
+    class: entity
+    "+play(sound)": "void"
+    "+dispose()": "Future<void>"
+  }
+  c1: "AudioDevice" {
+    class: port
+  }
+  c2: "AudioplayersDevice" {
+    class: entity
+  }
+  c3: "ILogger" {
+    class: external
+  }
+  c0 -> c1: { style.stroke: "#58419A" }
+  c2 -> c1: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c3: { style.stroke: "#58419A" }
+}
+
+"04   /   Local progress": {
+  class: panel
+  c2: "IProgressRepository" {
+    class: external
+  }
+  c0: "DriftProgressRepository" {
+    class: entity
+  }
+  c4: "AppDatabase" {
+    class: entity
+  }
+  c1: "DriftProfileRepository" {
+    class: entity
+  }
+  c3: "IProfileRepository" {
+    class: external
+  }
+  c1 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c4: { style.stroke: "#58419A" }
+  c1 -> c4: { style.stroke: "#58419A" }
+  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"04   /   Levels and pending writes": {
+  class: panel
+  c1: "DriftSyncOutbox" {
+    class: entity
+  }
+  c2: "ILevelRepository" {
+    class: external
+  }
+  c0: "DriftLevelRepository" {
+    class: entity
+  }
+  c3: "ISyncOutbox" {
+    class: external
+  }
+  c4: "AppDatabase" {
+    class: entity
+  }
+  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c4: { style.stroke: "#58419A" }
+  c1 -> c4: { style.stroke: "#58419A" }
+  c1 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"04   /   Wallet": {
+  class: panel
+  c1: "DriftWalletSnapshotRepository" {
+    class: entity
+  }
+  c3: "IWalletSnapshotRepository" {
+    class: external
+  }
+  c4: "AppDatabase" {
+    class: entity
+  }
+  c0: "DriftSpendLedgerRepository" {
+    class: entity
+  }
+  c2: "ISpendLedgerRepository" {
+    class: external
+  }
+  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c1 -> c4: { style.stroke: "#58419A" }
+  c1 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c4: { style.stroke: "#58419A" }
+}
+
+"04   /   Transport": {
+  class: panel
+  c0: "DioApiClient" {
+    class: entity
+  }
+  c1: "OfflineApiClient" {
+    class: entity
+  }
+  c2: "ApiClient" {
+    class: external
+  }
+  c3: "Dio" {
+    class: external
+  }
+  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c1 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c3: { style.stroke: "#58419A" }
+}
+
+"04   /   Device storage": {
+  class: panel
+  c0: "SecureSessionStore" {
+    class: entity
+  }
+  c1: "PrefsSettingsRepository" {
+    class: entity
+  }
+  c2: "ISessionStore" {
+    class: external
+  }
+  c3: "ISettingsRepository" {
+    class: external
+  }
+  c0 -> c2: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c1 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"04   /   Platform services": {
+  class: panel
+  c0: "SystemClock" {
+    class: entity
+  }
+  c1: "ConnectivityAdapter" {
+    class: entity
+  }
+  c2: "PlatformLogger" {
+    class: entity
+  }
+  c3: "IClock" {
+    class: external
+  }
+  c4: "IConnectivity" {
+    class: external
+  }
+  c5: "ILogger" {
+    class: external
+  }
+  c0 -> c3: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c1 -> c4: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c2 -> c5: { style.stroke: "#58419A"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}

@@ -1,73 +1,253 @@
-# hexablock-app
-HexaBlock Suite – Flutter mobile app with a generic hexagonal puzzle engine (Lines, Fit, Sort, Merge)
+# HexaBlock Suite · Flutter app
 
-## Versions
+[![CI](https://github.com/DanielHaro28/hexablock-app/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielHaro28/hexablock-app/actions/workflows/ci.yml)
+[![Release](https://github.com/DanielHaro28/hexablock-app/actions/workflows/release.yml/badge.svg)](https://github.com/DanielHaro28/hexablock-app/actions/workflows/release.yml)
+![Flutter](https://img.shields.io/badge/Flutter-3.50.0-02569B?logo=flutter)
+![Dart](https://img.shields.io/badge/Dart-3.14.0-0175C2?logo=dart)
+[![Tests](https://img.shields.io/badge/tests-unit%20%C2%B7%20contract%20%C2%B7%20widget-116267)](#running-tests)
+[![License](https://img.shields.io/badge/license-MIT-58419A)](LICENSE)
 
-Exact versions used by the team and by CI (R-01). Upgrading any of them is a PR that changes this table, the CI workflows and, for Flutter, `pubspec.lock`.
+Four puzzle games share one Dart engine. Play locally on Android or connect to [hexablock-api](https://github.com/DanielHaro28/hexablock-api) for accounts, level downloads, progress sync and leaderboards.
 
-| Tool | Version | Where it is pinned |
-|---|---|---|
-| Flutter | 3.50.0 (stable) | `FLUTTER_VERSION` in `.github/workflows/ci.yml` and `release.yml`; `environment.flutter` in `app/pubspec.yaml` |
-| Dart | 3.14.0 (bundled with Flutter) | `environment.sdk: ^3.14.0` in every `pubspec.yaml` |
-| Android build | JDK 17, compile and target SDK from Flutter 3.50.0, minimum SDK 26 (Android 8.0) | `app/android/app/build.gradle.kts` |
-| Node.js (commit tooling only) | 22.12 or later; CI uses 26 LTS | `engines` in `package.json`; `node-version` in the `pr-title` job of `ci.yml` |
+[Demo](#demo) · [Getting started](#getting-started) · [Architecture](#architecture) · [Generic engine](#generic-engine) · [Design patterns](#design-patterns) · [Tests](#running-tests)
 
-The backend versions (Node.js, NestJS, Prisma, PostgreSQL) are in the README of [hexablock-api](https://github.com/DanielHaro28/hexablock-api#versions).
+## Description
+
+The app evaluates moves, scores turns and saves games on the device. Each variant supplies its own rules and state. The engine handles the turn sequence, game phases and event delivery, so a change to the way tiles merge stays in Hexa Merge.
+
+## Demo
+
+| Hexa Lines | Hexa Fit | Hexa Sort | Hexa Merge |
+|:---:|:---:|:---:|:---:|
+| ![Lines after placing a piece](docs/screenshots/lines.png) | ![Fit level one and its two pieces](docs/screenshots/fit.png) | ![Sort stacks and level goals](docs/screenshots/sort.png) | ![Merge after a swipe worth 12 points](docs/screenshots/merge.png) |
+| Place pieces to clear lines. | Fill the figure with the given pieces. | Group matching discs to meet the goals. | Slide equal tiles together to double their value. |
+
+These captures use the Flutter game screens with deterministic widget test data.
+
+## Tech stack
+
+| Responsibility | Technology |
+|---|---|
+| Game logic | Dart workspace packages for the engine, topologies, variants and use cases |
+| Presentation | Flutter, flutter_bloc, Material UI, English and Spanish localization |
+| Local data | Drift on SQLite, shared_preferences and flutter_secure_storage |
+| Network | Dio over HTTPS, connectivity_plus and a persistent sync outbox |
+| Composition and audio | get_it and audioplayers |
 
 ## Getting started
 
+### Versions
+
+Use Flutter **3.50.0** with Dart **3.14.0**, JDK **17**, the Android SDK and an Android **8.0** (API 26) or newer device or emulator. Contributors also need Node.js **22.12+** for the commit hooks. The [CI workflow](.github/workflows/ci.yml) pins the build tools.
+
+### Run locally
+
+1. Clone the app and install the workspace dependencies from the repository root.
+
+   ```bash
+   git clone https://github.com/DanielHaro28/hexablock-app.git
+   cd hexablock-app
+   npm ci
+   flutter pub get --enforce-lockfile
+   ```
+
+2. Start the emulator or connect a phone. Check that Flutter detects it.
+
+   ```bash
+   flutter doctor
+   flutter devices
+   ```
+
+3. Launch the app with the bundled levels.
+
+   ```bash
+   cd app
+   flutter run
+   ```
+
+### Connect to the API
+
+With no URL, the app selects `OfflineApiClient` and opens no network connections to the backend. To enable online services, supply the HTTPS origin of your deployed API at build time. Replace the example host and omit the path.
+
 ```bash
-npm ci                   # commit tooling only: installs the commitlint hook (D-123)
-flutter pub get          # resolves the whole workspace (one pubspec.lock)
-dart analyze --fatal-infos
-cd app && flutter test
+# From app/
+flutter run --dart-define=API_BASE_URL=https://api.example.com
 ```
 
-The workspace layout is described in `docs/architecture/ARQ-01-APP-GENERAL.md` §3.
+The [composition root](https://github.com/DanielHaro28/hexablock-app/blob/main/app/lib/config/dependencies.dart) selects the client. The URL is public configuration. Keep credentials out of build arguments.
+
+## Architecture
+
+[Open the Clean Architecture diagram](docs/diagrams/d2/architecture.svg) · [Edit the D2 source](docs/diagrams/d2/architecture.d2)
+
+A move starts in a Flutter screen. `GameCubit` sends the command to `ApplyMoveUseCase`, which works with a typed `GameSession`. The engine asks the current rules to resolve the turn. The presenter receives the result and publishes a screen state. Storage goes through `ISavedGameRepository<TState>`, so the use case can save a turn without importing Drift.
+
+### Class diagrams by layer
+
+| Layer | Responsibility | Class diagram | Source |
+|---|---|---|---|
+| 1 · Domain | Board geometry, turn rules, game phases, history and the four variant families | [Domain SVG](docs/diagrams/d2/01-domain.svg) | [D2](docs/diagrams/d2/01-domain.d2) |
+| 2 · Application | Commands, use cases, ports and aspects in `hexa_application` | [Application SVG](docs/diagrams/d2/02-application.svg) | [D2](docs/diagrams/d2/02-application.d2) |
+| 3 · Interface adapters | Cubit presenters, state codecs, level mappers and HTTP gateways | [Adapters SVG](docs/diagrams/d2/03-adapters.svg) | [D2](docs/diagrams/d2/03-adapters.d2) |
+| 4 · Frameworks and infrastructure | Flutter screens, variant registration, database, platform and network implementations | [Frameworks SVG](docs/diagrams/d2/04-frameworks.svg) | [D2](docs/diagrams/d2/04-frameworks.d2) |
+
+Each panel follows one responsibility. A repeated class denotes the same type. Green headers mark local interfaces and slate headers show types from another layer or library. Hollow triangles indicate inheritance or, with a dashed line, interface implementation. Diamonds mark aggregation (open) or composition (filled).
+
+Source dependencies point inward. For example, `HttpProgressGateway` implements the application port `IProgressGateway` and uses the adapter interface `ApiClient`. The outer layer supplies `DioApiClient` or `OfflineApiClient`. The [architecture check](tool/check_architecture.dart) guards the package boundaries.
 
 ## Generic engine
 
-One engine (`packages/hexa_engine`) plays the four variants on any cell shape. It knows no variant and no cell shape: each cell shape is a `GridTopology<C>` in `packages/hexa_topologies`, and each variant is a set of rules in `packages/hexa_variants`. The full design is in `docs/architecture/ARQ-02-MOTOR.md`; adding a variant or a cell shape is described in `docs/EXTENSIBILITY.md`.
+[`GameEngine<C, TCell, TMove, TState>`](packages/hexa_engine/lib/src/game/game_engine.dart) keeps the types of a turn consistent from the board to the result. Each [variant family](packages/hexa_engine/lib/src/session/variant_family.dart) binds the last three parameters and keeps the coordinate type generic.
+
+| Variant | Cell content | Move | State |
+|---|---|---|---|
+| [Lines](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_lines/hexa_lines_factory.dart) | `PieceColor` | `LinesMove<C>` | `LinesState<C>` |
+| [Fit](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_fit/hexa_fit_factory.dart) | `PieceId` | `FitMove<C>` | `FitState<C>` |
+| [Sort](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_sort/hexa_sort_factory.dart) | `ColorStack` | `SortMove<C>` | `SortState<C>` |
+| [Merge](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_merge/hexa_merge_factory.dart) | `Tile` | `Slide` | `MergeState<C>` |
 
 ### Type constraints
 
-Every constraint on a type parameter is there for a reason (RNF-05, ARQ-02 §4.3). Rows marked *planned* belong to engine parts that are not merged yet; their constraint is already decided.
+| Bound | Why the engine needs it |
+|---|---|
+| `C extends Coord` | A board indexes cells by coordinate. Value equality and stable hashes make lookups reliable. The topology contract tests check that behavior. `HexBoard<TCell>` specializes `Board<HexCoord, TCell>`. |
+| `TCell extends Object` | Contents cannot be null, so `cell(coord) == null` unambiguously means an empty cell. |
+| `TState extends GameState<C, TCell>` | The engine can read a board of the right type and its score. Result containers that only carry the state can leave it unbounded. |
+| `TMove`, `TPiece` | Rules interpret moves and piece sources produce values. Neither operation requires a shared move or piece superclass. |
+| `TEvent`, `TAttempt` | A scoring policy understands its own events. A progress model compares its own attempts, such as a score or a level result. |
+| `T extends Mergeable<T>` | The [slide resolver](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_merge/slide_merge_resolver.dart) combines two values of the same type and gets that type back. `Tile` defines when a pair can merge and how much it scores. |
 
-| Parameter | Constraint | Why | Where |
-|---|---|---|---|
-| `C` (coordinate) | `C extends Coord` | Boards and shapes use coordinates as map keys and set members, so every coordinate must compare by value. `Coord` is a `base` class, so a coordinate is always a real subclass, and, since Dart cannot force a subclass to override `==` and `hashCode`, the shared contract test (`checkTopologyContract` in `hexa_test_support`) checks that each topology's coordinates compare by value | `Board`, `GridTopology`, `Shape`, `TopologyVisitor` |
-| `TCell` (cell content) | `TCell extends Object` | Rules out nullable contents, so `TCell?` always means "empty cell" (D-30) and the board stores only occupied cells. Like a coordinate, a content must compare by value (override `==` and `hashCode`; a Hexa Sort stack is a value class, not a `List`), because two boards are equal when their contents are; Dart cannot enforce it, so each variant's tests check it | `Board`, `HexBoard`, `GameState` |
-| `TState` (game state) | `TState extends GameState<C, TCell>` | The engine reads the board and the score of any state to notify and save it, without knowing the variant. `Step`, `TurnResult` and `MoveResult` only carry the state, and `IScoringPolicy` only reads the variant's own state, so they leave it unconstrained instead of adding an unused `C` and `TCell` | `IGameRules`, `GameRules`, `GameEngine` |
-| `TMove` (move) | None | The engine never inspects a move: it only hands it to the rules. An empty constraint would be decorative | `IGameRules`, `GameRules`, `GameEngine` |
-| `TPiece` (piece) | None | A Hexa Sort stack is not a shape; the piece source only hands out values | `IPieceSource` |
-| `TEvent` (variant event) | None | The scoring policy switches exhaustively over the variant's own sealed event family; bounding it by `GameEvent<C>` would force an unused `C` on the policy (D-98) | `IScoringPolicy` |
-| `TAttempt` (attempt) | None | Each variant decides what an attempt records (stars, time, moves, score); the progress model only compares two of them (D-99) | `IProgressModel` |
-| `T` in `SlideMergeResolver<C, T>` | `T extends Mergeable<T>` (F-bounded) | Sliding and merging only need to know whether two values merge and into what, so the algorithm works for any mergeable content, not only powers of 2 | Hexa Merge (*planned*) |
+### Extensibility
 
-**Why the coordinate is a type parameter.** The course statement names the hexagonal board `HexBoard<TCell>`: a board that is generic in its content only, with hexagons built in. After the professor warned that the cell shape could change (triangles, squares or cubes, `docs/requirements/02-RN-TOPOLOGIAS.md`), the team made the coordinate a type parameter too (D-07). `Board<C, TCell>` works with any cell shape, and `HexBoard<TCell>` stays as a `typedef` of `Board<HexCoord, TCell>` in `hexa_topologies`. Because `C` is checked at compile time, a game created with `HexCoord` cannot receive a coordinate of another shape (RN-TOP-31). The constraint `C extends Coord` is the minimum the board needs from a coordinate: value equality.
+[Open the extension diagram](docs/diagrams/d2/extensibility.svg) · [D2 source](docs/diagrams/d2/extensibility.d2) · [Step-by-step guide](docs/EXTENSIBILITY.md)
+
+To add a fifth game, implement its family, state, moves and rules in `hexa_variants`. Supply a codec, configuration mapper and screen, then register a `VariantModule` or `LevelVariantModule`. Board geometry changes independently through `GridTopology<C>` and its matching layout.
+
+## Design patterns
+
+The examples below are short excerpts from the linked Dart files.
+
+| Creational pattern | Code | Why it fits |
+|---|---|---|
+| [Abstract Factory](packages/hexa_engine/lib/src/session/variant_family.dart) | `GameSession<C, TCell, TMove, TState> createSession(NewGameOptions options);` | A family creates a session whose state, rules and moves agree at compile time. |
+| [Builder](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_fit/fit_level.dart) | `FitLevel<C> build()` | The mapper adds the figure, pieces and solution before the builder validates the whole level. |
+| [Singleton scope](https://github.com/DanielHaro28/hexablock-app/blob/main/app/lib/config/dependencies.dart) | `..registerSingleton<AppDatabase>(database, dispose: (db) => db.close())` | Repositories share a database connection with one owner responsible for closing it. |
+
+| Structural pattern | Code | Why it fits |
+|---|---|---|
+| [Composite](packages/hexa_engine/lib/src/board/shape.dart) | `final List<Shape<C>> parts;` | A cell and a group of cells support the same shape transformations. |
+| [Decorator](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_application/lib/src/aspects/aspect_chain.dart) | `wrapped = RetryAspect(wrapped, retry, _delay, _logger, name: name);` | A network use case gains retries without changing its command or result. |
+| [Adapter](https://github.com/DanielHaro28/hexablock-app/blob/main/app/lib/adapters/gateways/http_auth_gateway.dart) | `final class HttpAuthGateway implements IAuthGateway` | The gateway converts credentials and HTTP responses into application types. |
+| [Facade](https://github.com/DanielHaro28/hexablock-app/blob/main/app/lib/frameworks/audio/audio_facade.dart) | `void play(SoundId sound)` | Screens request an effect while the facade coordinates the audio device and preferences. |
+| [Proxy](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_application/lib/src/aspects/leaderboard_cache_proxy.dart) | `final result = await inner.execute(command);` | A successful request refreshes the cache. Eligible network failures can fall back to a saved ranking. |
+
+| Behavioral pattern | Code | Why it fits |
+|---|---|---|
+| [Strategy](packages/hexa_engine/lib/src/game/game_engine.dart) | `return _rules.playTurn(_state, move);` | The same engine can place a piece, sort a stack or slide tiles by delegating to the injected rules. |
+| [Template Method](packages/hexa_engine/lib/src/game/game_rules.dart) | `final resolved = resolve(applied.state);` | The base class fixes the order of validation, application, resolution and evaluation. Each variant supplies the steps. |
+| [Observer](packages/hexa_engine/lib/src/game/game_engine.dart) | `Stream<GameEvent<C>> get events => _async.stream;` | Multiple listeners can react to a turn without the engine depending on them. |
+| [Command and Memento](packages/hexa_engine/lib/src/undo/move_command.dart) | `void undo(Restorable<TState> engine) => engine.restore(before);` | Each command retains the previous and next state, so undo and redo can restore random outcomes exactly. |
+| [State](packages/hexa_engine/lib/src/game/game_phase.dart) | `bool get acceptsMoves => false;` | The default phase rejects moves. Playing opts in, while a paused game stays protected. |
+| [Iterator](packages/hexa_engine/lib/src/board/board.dart) | `cells.where((coord) => !_contents.containsKey(coord))` | Callers can traverse empty coordinates without reading the backing map. |
+
+## SOLID principles
+
+| Principle | Example from the app | Design decision |
+|---|---|---|
+| Single responsibility | [MoveCommand](packages/hexa_engine/lib/src/undo/move_command.dart) calls `engine.restore(before)`. | A command restores one turn. `UndoHistory` decides which turn to undo and how many to keep. |
+| Open/closed | [HexaFitFactory](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_fit/hexa_fit_factory.dart) implements `VariantFamily<C, PieceId, FitMove<C>, FitState<C>>`. | Another factory can introduce new rules while `StartGameUseCase` continues to call the same interface. |
+| Liskov substitution | [OfflineApiClient](https://github.com/DanielHaro28/hexablock-app/blob/main/app/lib/frameworks/network/offline_api_client.dart) returns `Future.error(const NetworkException())` when a request cannot reach the network. | Both the offline and Dio implementations follow the failure contract expected by the gateways. They can swap without callers checking the client type. |
+| Interface segregation | [IMonotonicClock](packages/hexa_engine/lib/src/time/monotonic_clock.dart) exposes `int nowMillis();`. | A game timer only needs elapsed time. The application adds `DateTime now()` for session expiry and dated records. |
+| Dependency inversion | [SaveProgressUseCase](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_application/lib/src/use_cases/save_progress_use_case.dart) declares `final IProgressRepository _progress;`. | The application owns the storage contract. The composition root injects the Drift implementation. |
+
+## AOP
+
+[AspectChain](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_application/lib/src/aspects/aspect_chain.dart) builds a chain of typed decorators around [ICommandService](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_application/lib/src/command_service.dart). Each decorator accepts the same command and returns the same result type as the service it wraps.
+
+```dart
+abstract interface class ICommandService<TCommand, TResult> {
+  Future<Either<AppFailure, TResult>> execute(TCommand command);
+}
+```
+
+From the caller inward, the chain runs in this order.
+
+1. **Session** checks the account before protected operations such as progress sync.
+2. **Retry** applies the selected network policy. Authentication operations use a connection-only policy.
+3. **Logging** records each attempt and redacts sensitive fields.
+4. **Metrics** measures the attempt and checks its optional time budget.
+5. **Exceptions** translates thrown failures into `Left(AppFailure)` before they reach the outer decorators.
+
+Only exception handling is unconditional. Placing retry outside metrics keeps the wait between attempts out of the measured execution time. The shared interface lets the composition root configure these concerns across all four games.
+
+## Running tests
+
+Run these checks from the repository root with the workspace dependencies installed.
+
+```bash
+dart format --output=none --set-exit-if-changed .
+dart analyze --fatal-infos
+dart run tool/check_architecture.dart
+
+# Unit and contract tests, followed by Flutter widget tests
+for dir in packages/* testing/* app; do
+  if [ -d "$dir/test" ]; then
+    (cd "$dir" && flutter test --coverage) || exit 1
+  fi
+done
+
+dart run tool/coverage_gate.dart
+dart run tool/check_examples_covered.dart
+```
+
+For a quick check of the shared engine, run `(cd packages/hexa_engine && flutter test)`. For screen behavior, run `(cd app && flutter test test/frameworks/ui)`.
+
+## Documentation
+
+- [Application architecture](docs/architecture/ARQ-01-APP-GENERAL.md) and [engine design](docs/architecture/ARQ-02-MOTOR.md)
+- [Extension guide](docs/EXTENSIBILITY.md) and [engineering decisions](docs/DECISIONES.md)
+- [Project documentation index](docs/README.md) and [backend repository](https://github.com/DanielHaro28/hexablock-api)
+
+To regenerate all six linked diagrams, install D2 0.11.0 and run [`docs/diagrams/d2/render.sh`](docs/diagrams/d2/render.sh) from the repository root. Review the SVGs alongside their editable sources.
+
+## AI usage documentation
+
+The team uses Claude and Claude Code for planning, implementation and review. Codex assisted with this README, the diagram split and the screenshot checks. [AI_USAGE.md](AI_USAGE.md) records tasks, prompts, results, review status and limitations. Document significant AI assistance in the same pull request as the work.
+
+## Contributing
+
+1. Create a focused branch from an up-to-date `main`, for example `feat/fit-rotation` or `docs/engine-guide`.
+2. Write tests using Arrange, Act, Assert and names such as `should_reject_move_when_paused`. Keep variant and topology details outside the engine and application packages.
+3. Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) in English for commits and the pull request title, for example `fix(merge): prevent a second merge in one turn`.
+4. Run the checks above. Open a pull request against `main` using the [PR template](.github/pull_request_template.md). Link the issue, identify the affected rules, update documentation and complete the review checklist before merging.
 
 ## Continuous integration and releases
 
-- Commit messages follow Conventional Commits in English: `npm ci` installs a `commit-msg` hook (`lefthook.yml`) that runs `commitlint` (`commitlint.config.mjs`), and CI checks the PR title with the same rules, because squash merges use it as the commit on `main`.
-- Every pull request runs `.github/workflows/ci.yml` (title in Conventional Commits, format, analysis, architecture checks, tests with coverage, debug APK) and `.github/workflows/docs-check.yml`. The `- Real hours: <n>` line of the template is optional and no check reads it (D-169); `dart run tool/hours_report.dart [M1]` adds those hours up per Issue against the plan's estimate.
-- Pushing a tag `vX.Y.Z` on a commit of `main` runs `.github/workflows/release.yml`, which publishes the signed APK in a GitHub Release.
-- To install the game, download `hexablock-vX.Y.Z.apk` from the [latest release](https://github.com/DanielHaro28/hexablock-app/releases/latest) on a phone with Android 8.0 (API 26) or later, open it and allow installing apps from that source. The app runs in portrait on phones; Android 16 or later may ignore that on large screens.
-- The release APK does not send crash reports anywhere. If it fails, please open an issue; to read the obfuscated stack trace of a release build, follow `docs/testing/ESTRATEGIA-PRUEBAS.md` §9.1 (`adb logcat`, then `flutter symbolize` with the symbols kept by the release workflow).
+[CI](.github/workflows/ci.yml) checks the PR title, formatting, generated code, static analysis, architecture, tests, coverage and a debug APK. [Documentation checks](.github/workflows/docs-check.yml) validate shared documents, examples and contracts.
 
-The release needs these secrets in the `release` environment (restricted to tags `v*`, SEC-MOB-07):
+A `vX.Y.Z` tag on a commit of `main` triggers the [release workflow](.github/workflows/release.yml). Download signed APKs from [GitHub Releases](https://github.com/DanielHaro28/hexablock-app/releases). For a crash report, include the release version and reproduction steps. See the [testing guide](docs/testing/ESTRATEGIA-PRUEBAS.md) for symbolication.
+
+<details>
+<summary>Release configuration for maintainers</summary>
+
+Set the public `API_BASE_URL` variable to the deployed HTTPS origin in the `release` environment. Restrict the environment to release tags and configure these secrets.
 
 | Secret | Content |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | The upload keystore (`.jks`) encoded in base64 |
+| `ANDROID_KEYSTORE_BASE64` | Base64-encoded upload keystore |
 | `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
-| `ANDROID_KEY_ALIAS` | Key alias |
-| `ANDROID_KEY_PASSWORD` | Key password |
+| `ANDROID_KEY_ALIAS` | Signing key alias |
+| `ANDROID_KEY_PASSWORD` | Signing key password |
 
-It also needs the **variable** (not a secret: the URL is public, SEC-MOB-02) `API_BASE_URL` in the `release` environment (*Settings → Environments → release → Environment variables*; a repository variable works too, but every workflow would see it): the `https` URL of the deployed API, without path, such as `https://api.example.com`. The release fails without it (D-208); a local `flutter run` without it works offline (D-207), and `--dart-define=API_BASE_URL=<url>` points it to an API.
-
-Create the keystore once, outside the repository, and keep an offline copy: without it no update can be signed.
+Create the signing key once outside the repository. Keep an offline backup for future updates.
 
 ```bash
 keytool -genkeypair -v -keystore hexablock-release.jks -keyalg RSA -keysize 4096 -validity 10000 -alias hexablock
-base64 -w 0 hexablock-release.jks   # value of ANDROID_KEYSTORE_BASE64
+base64 -w 0 hexablock-release.jks
 ```
+
+</details>
+
+## License
+
+Released under the [MIT License](LICENSE). Bundled fonts and audio retain their respective licenses.

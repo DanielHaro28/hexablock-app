@@ -320,22 +320,22 @@ class _AvatarChips extends StatelessWidget {
     return BlocBuilder<AvatarCubit, CosmeticState>(
       builder: (context, state) {
         final selected = state.choice.selected;
-        final asset = avatarAssets[selected?.look];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(texts.settingsAvatarSection, style: HexaTypography.bodyStrong),
             const SizedBox(height: HexaSpacing.s8),
-            if (asset != null) ...[
+            if (selected != null &&
+                avatarAssets.containsKey(selected.look)) ...[
               Center(
                 child: SvgPicture.asset(
-                  asset,
+                  avatarAssets[selected.look]!,
                   key: SettingsKeys.avatar,
                   width: _drawing,
                   height: _drawing,
                   colorMapper: inkMapperOf(context),
                   semanticsLabel:
-                      selected!.name[language] ?? selected.name['en'],
+                      selected.name[language] ?? selected.name['en'],
                 ),
               ),
               const SizedBox(height: HexaSpacing.s8),

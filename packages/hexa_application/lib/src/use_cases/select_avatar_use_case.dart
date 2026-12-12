@@ -50,8 +50,6 @@ final class SelectAvatarUseCase
       return const Left(RuleFailure(avatarNotOwned));
     }
     await _profiles.chooseAvatar(profile, command.itemId);
-    return Right(
-      CosmeticChoice(selected: selected.firstOrNull, owned: owned),
-    );
+    return Right(CosmeticChoice(selected: selected.firstOrNull, owned: owned));
   }
 }

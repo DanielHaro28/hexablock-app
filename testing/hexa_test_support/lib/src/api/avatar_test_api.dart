@@ -48,14 +48,14 @@ final class AvatarTestApi {
   }
 
   /// The avatar of the active profile is read.
-  Future<void> whenTheAvatarIsRead() =>
-      _run(_wrapped(GetAvatarUseCase(_profiles, _wallet, _catalog)).execute(()));
+  Future<void> whenTheAvatarIsRead() => _run(
+    _wrapped(GetAvatarUseCase(_profiles, _wallet, _catalog)).execute(()),
+  );
 
   /// The player selects the avatar [id], or none with `null`.
   Future<void> whenTheAvatarIsSelected(String? id) => _run(
-    _wrapped(
-      SelectAvatarUseCase(_profiles, _wallet, _catalog),
-    ).execute(SelectAvatar(id)),
+    _wrapped(SelectAvatarUseCase(_profiles, _wallet, _catalog))
+        .execute(SelectAvatar(id)),
   );
 
   /// The avatar shown is [id], or none with `null`.

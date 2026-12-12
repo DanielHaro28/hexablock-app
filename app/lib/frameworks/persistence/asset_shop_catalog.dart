@@ -17,7 +17,7 @@ final class AssetShopCatalog implements IShopCatalog {
     this._bundle, [
     this._mapper = const ShopCatalogMapper(
       themes: HexaColors.looks,
-      avatars: {...avatarLooks},
+      avatars: avatarLooks,
     ),
   ]);
 

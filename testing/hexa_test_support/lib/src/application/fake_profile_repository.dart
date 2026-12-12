@@ -57,7 +57,12 @@ final class FakeProfileRepository implements IProfileRepository {
         createdAt: before.createdAt,
         avatarId: before.avatarId,
       ),
-      null => profile,
+      null => Profile(
+        id: profile.id,
+        kind: profile.kind,
+        displayName: profile.displayName,
+        createdAt: profile.createdAt,
+      ),
     };
     _profiles[profile.id] = stored;
     _active = stored;

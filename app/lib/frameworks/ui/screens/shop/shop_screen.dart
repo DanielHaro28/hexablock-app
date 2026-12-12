@@ -69,9 +69,16 @@ class ShopScreen extends StatelessWidget {
           builder: (context, theme) => BlocBuilder<AvatarCubit, CosmeticState>(
             builder: (context, avatar) => view(
               inUse: {?theme.choice.selected?.id, ?avatar.choice.selected?.id},
-              onUse: (item) => item.kind == ShopItemKind.theme
-                  ? context.read<ThemeCubit>().choose(item.id)
-                  : context.read<AvatarCubit>().choose(item.id),
+              onUse: (item) => switch (item.kind) {
+                ShopItemKind.theme => context.read<ThemeCubit>().choose(
+                  item.id,
+                ),
+                ShopItemKind.avatar => context.read<AvatarCubit>().choose(
+                  item.id,
+                ),
+                // Powers are spent in a game, not used from here.
+                ShopItemKind.power || ShopItemKind.pack => null,
+              },
               useFailed: theme.failed || avatar.failed,
             ),
           ),

@@ -44,10 +44,10 @@ final class Profile {
       other.createdAt == createdAt;
 
   @override
-  int get hashCode =>
-      Object.hash(id, kind, displayName, avatarId, createdAt);
+  int get hashCode => Object.hash(id, kind, displayName, avatarId, createdAt);
 
   @override
   String toString() =>
-      'Profile($id, $kind, displayName: $displayName, createdAt: $createdAt)';
+      'Profile($id, $kind, displayName: $displayName, '
+      'avatarId: $avatarId, createdAt: $createdAt)';
 }

@@ -1,6 +1,6 @@
 """Create the SVG and linked dependency index from resolved Dart references."""
-from collections import Counter, defaultdict
-from math import hypot, pi, sin, cos
+from collections import defaultdict
+from math import pi, sin, cos
 from pathlib import Path
 import sys
 from xml.sax.saxutils import escape
@@ -52,104 +52,136 @@ def index(edges):
     return '\n'.join(lines)
 
 
-def slots(inner, outer):
-    """Keep every corner inside the ring, leaving room for the layer heading."""
-    for x in range(-(outer // 320) * 320, outer + 1, 320):
-        for y in range(-outer + 96, outer, 54):
-            if hypot(abs(x) + 150, abs(y) + 20) > outer - 10:
-                continue
-            if inner and hypot(max(0, abs(x)-150), max(0, abs(y)-20)) < inner + 10:
-                continue
-            yield x, y
-
-
-def layout(nodes):
-    points, rings = {}, {}
-    radius = 0
-    for layer in range(1, 5):
-        group = sorted((n for n in nodes if n[0] == layer), key=lambda n: (n[1], n[2]))
-        inner = radius
-        radius += 180
-        while len(places := list(slots(inner, radius))) < len(group):
-            radius += 10
-        rings[layer] = radius
-        # Distribute the few unused positions around the circumference.
-        for i, node in enumerate(group):
-            points[node] = places[i * len(places) // len(group)]
-    services = sorted(n for n in nodes if n[0] == 5)
-    for i, node in enumerate(services):
-        angle = 2 * pi * i / len(services)
-        points[node] = round((radius+225)*cos(angle)), round((radius+225)*sin(angle))
-    return points, rings
+# Clockwise from the top. Each sector groups responsibilities, not call stacks.
+# Lists run from the outside (integration) toward the application.
+SECTORS = [
+    ('Gameplay', 'Flutter · AudioPlayers',
+     'GamePage GameWiring AudioFacade AudioplayersDevice',
+     'GameCubit LinesStateCodec FitStateCodec SortStateCodec MergeStateCodec',
+     'StartGame ApplyMove CheckMove PauseGame ResumeGame LeaveGame ContinuePlaying UndoMove RedoMove UsePower',
+     'ISavedGameRepository'),
+    ('Levels', 'Level assets',
+     'LevelSelectScreen DriftLevelRepository AssetLevelReader LevelValidatorRegistry',
+     'LevelSelectCubit HttpLevelGateway LevelMapper FitLevelMapper SortLevelMapper',
+     'LoadLevels DownloadLevels',
+     'ILevelRepository ILevelGateway ILevelValidator'),
+    ('Sync', 'Connectivity Plus',
+     'ConnectivityAdapter DriftSyncOutbox DioApiClient OfflineApiClient',
+     'SyncCubit HttpProgressGateway ProgressMapper ApiClient',
+     'PullProgress SyncProgress',
+     'IProgressGateway IConnectivity ISyncOutbox'),
+    ('Economy', 'Shop & economy JSON',
+     'AssetShopCatalog AssetEconomyConfig DriftSpendLedgerRepository DriftWalletSnapshotRepository',
+     'WalletCubit HttpWalletGateway WalletMapper EconomyConfigMapper ShopCatalogMapper',
+     'GetWallet',
+     'IWalletGateway ISpendLedgerRepository IWalletSnapshotRepository IEconomyConfig IShopCatalog'),
+    ('Leaderboard', 'HexaBlock API · Dio',
+     'LeaderboardScreen MemoryLeaderboardCache DioApiClient',
+     'LeaderboardCubit HttpLeaderboardGateway LeaderboardMapper ApiClient',
+     'GetLeaderboard',
+     'ILeaderboardGateway ILeaderboardCache'),
+    ('Account', 'Secure storage',
+     'AccountScreen SecureSessionStore DriftProfileRepository',
+     'AccountCubit SignOutCubit HttpAuthGateway',
+     'Login Register Logout GetSignedInAccount HasGuestProgress ImportGuestProgress',
+     'IAuthGateway ISessionStore IProfileRepository'),
+    ('Settings', 'Shared preferences',
+     'SettingsScreen PrefsSettingsRepository SavedGameStore',
+     'SettingsCubit',
+     'GetSettings UpdateSettings GetCellShape',
+     'ISettingsRepository ISavedGameIndex'),
+    ('Progress', 'SQLite · Drift',
+     'HomeScreen DriftProgressRepository DriftSavedGameRepository DriftUnitOfWork AppDatabase',
+     'HomeCubit',
+     'GetProgress SaveProgress HasSavedGame',
+     'IProgressRepository ISavedGameRepository IUnitOfWork'),
+]
 
 
 def svg(graph):
-    # A top-level function has no class box. Attach its connections to
-    # the layer heading and preserve its exact name in the linked index.
-    def endpoint(node):
-        return (node[0], '', '') if node[2].startswith('@') else node
+    names = {n[2] for n in set(graph).union(*graph.values())}
+    out = ['''<svg xmlns="http://www.w3.org/2000/svg" width="3500" height="3410" viewBox="-1750 -1680 3500 3410">
+<title>HexaBlock · Responsibilities by layer</title>
+<rect x="-1750" y="-1680" width="3500" height="3410" fill="white"/>
+<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+<path d="M0 0 L8 4 L0 8 Z" fill="#425672"/></marker></defs>
+<g text-anchor="middle" font-family="DejaVu Sans, sans-serif">''']
 
-    edges = defaultdict(set)
-    for source, targets in graph.items():
-        edges[endpoint(source)].update(map(endpoint, targets))
-    nodes = set(edges).union(*edges.values())
-    points, rings = layout({n for n in nodes if n[2]})
-    for node in nodes:
-        if not node[2]:
-            points[node] = (0, -rings[node[0]] + 46)
-    size = rings[4] + 410
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-size} {-size} {size*2} {size*2}" '
-           f'width="{size*2}" height="{size*2}">',
-           '<title>HexaBlock · Cross-layer dependencies</title>',
-           '''<style>
-text { font-family: DejaVu Sans, sans-serif; text-anchor: middle; }
-.links { fill: none; stroke-width: 1.2; opacity: .12; pointer-events: none; }
-.links.service { opacity: .44; stroke-width: 2; }
-.focus { display: none; pointer-events: none; }
-.type:hover .focus { display: inline; }
-.type:hover rect { stroke-width: 4; }
-</style>''',
-           f'<rect x="{-size}" y="{-size}" width="{size*2}" height="{size*2}" fill="white"/>']
-    for layer, radius in reversed(rings.items()):
+    def text(x, y, value, size=20, color='#172e49', weight=400):
+        out.append(f'<text x="{x}" y="{y+size*.34}" font-size="{size}" '
+                   f'font-weight="{weight}" fill="{color}">{escape(value)}</text>')
+
+    def box(x, y, width, height, fill, ink):
+        out.append(f'<rect x="{x-width/2}" y="{y-height/2}" width="{width}" '
+                   f'height="{height}" rx="16" fill="{fill}" stroke="{ink}" stroke-width="2"/>')
+
+    for layer, radius in [(4, 1425), (3, 1045), (2, 690), (1, 238)]:
         _, fill, ink = LAYERS[layer]
         out.append(f'<circle r="{radius}" fill="{fill}" stroke="{ink}" stroke-width="2"/>')
 
-    def paths(source, targets):
-        x, y = points[source]
-        return ' '.join(f'M{x} {y}L{points[t][0]} {points[t][1]}' for t in targets)
-
-    for src in sorted(edges):
-        for layer in sorted({t[0] for t in edges[src]}):
-            targets = sorted(t for t in edges[src] if t[0] == layer)
-            kind = ' service' if layer == 5 else ''
-            out.append(f'<path class="links{kind}" stroke="{LAYERS[layer][2]}" '
-                       f'd="{paths(src, targets)}"/>')
-
-    for layer, radius in rings.items():
+    text(0, -1610, 'HexaBlock   /   Architecture', 48, weight=700)
+    for layer, x in enumerate((-900, -345, 230, 855), 1):
         name, fill, ink = LAYERS[layer]
-        y = -radius + 46
-        out.append(f'<rect x="-288" y="{y-25}" width="576" height="48" rx="22" fill="{ink}"/>')
-        out.append(f'<text y="{y+9}" font-size="28" font-weight="bold" fill="white">0{layer} · {escape(name)}</text>')
+        box(x, 1590, 535, 70, fill, ink)
+        text(x, 1590, f'0{layer}   {name}', 26, ink, 700)
+    text(0, 1670, 'Arrows show dependencies between groups.  ·  Dark labels show external integrations.  ·  Application actions omit the UseCase suffix.', 24)
 
-    counts = Counter(node[2] for node in points)
-    for node, (x, y) in points.items():
-        layer, file, name = node
-        if not name:
-            continue
+    def card(x, y, layer, title, lines, width=318):
         ink = LAYERS[layer][2]
-        fill, text = (ink, 'white') if layer == 5 else ('white', ink)
-        targets = sorted(edges.get(node, ()))
-        title = file + ' → ' + ', '.join(t[2] or LAYERS[t[0]][0] for t in targets) if targets else name
-        out.append(f'<g class="type"><title>{escape(title)}</title>')
-        if targets:
-            out.append(f'<path class="focus" stroke="{ink}" stroke-width="4" fill="none" d="{paths(node, targets)}"/>')
-        out.append(f'<rect x="{x-150}" y="{y-20}" width="300" height="40" rx="9" '
-                   f'fill="{fill}" stroke="{ink}"/>')
-        if counts[name] > 1:
-            name += ' · ' + Path(file).stem.split('_')[0]
-        font = min(18, 440 // len(name))
-        out.append(f'<text x="{x}" y="{y+6}" font-size="{font}" fill="{text}">{escape(name)}</text></g>')
-    out.append('</svg>')
+        height = 56 + len(lines)*24
+        box(x, y, width, height, 'white', ink)
+        top = y-height/2
+        text(x, top+25, title, 21, ink, 700)
+        for j, item in enumerate(lines):
+            text(x, top+58+j*24, item, min(20, 476//len(item)))
+        return width/2, height/2
+
+    for i, (title, service, frameworks, adapters, actions, ports) in enumerate(SECTORS):
+        dx, dy = sin(i*pi/4), -cos(i*pi/4)
+
+        def point(radius):
+            return round(radius*dx), round(radius*dy)
+
+        def arrow(start, end):
+            x, y = point(start)
+            a, b = point(end)
+            out.append(f'<path d="M{x} {y} L{a} {b}" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>')
+
+        def reach(bounds):
+            return min(size/max(.001, abs(direction)) for size, direction in zip(bounds, (dx, dy)))
+
+        # Verify the application entries against the resolved dependency index.
+        required = [a+'UseCase' for a in actions.split()] + ports.split()
+        missing = set(required)-names
+        if missing:
+            raise ValueError(f'Unresolved application declarations: {missing}')
+        x, y = point(1580 if i in (2, 6) else 1510 if i%2 == 0 else 1640)
+        box(x, y, 325, 58, '#203858', '#203858')
+        text(x, y, service, 22, 'white', 700)
+        outer = reach(card(*point(1235), 4, title.upper(), frameworks.split()))
+        middle = reach(card(*point(870), 3, 'Adapters', adapters.split()))
+        lines = actions.split() + ports.split()
+        if i == 0:
+            lines = ['StartGame · LeaveGame', 'ApplyMove · CheckMove', 'PauseGame · ResumeGame',
+                     'UndoMove · RedoMove', 'ContinuePlaying · UsePower', *ports.split()]
+        inner = reach(card(*point(490), 2, 'Use cases & ports', lines, 300))
+        arrow(1235-outer, 870+middle+4)
+        arrow(870-middle, 490+inner+4)
+        if i in (0, 7):
+            arrow(490-inner, 242)
+        arrow(1235+outer, (1580 if i in (2, 6) else 1510 if i%2 == 0 else 1640)-reach((162.5,29))-4)
+
+    card(-1450, -1350, 4, 'Composition', ['registerDependencies', 'VariantRegistry · VariantModule', 'TopologyRegistry · GameWiring'], 390)
+    card(1450, -1350, 2, 'Command pipeline', ['ICommandService · AspectChain', 'SessionAspect · RetryAspect', 'ExceptionAspect', 'MetricsAspect · LoggingAspect'], 390)
+    card(-1450, 1350, 4, 'Local storage', ['Application ports', '↑ implemented by Drift repositories', 'AppDatabase · SQLite'], 390)
+    card(1450, 1350, 3, 'Remote access', ['HTTP gateways → ApiClient', 'DioApiClient → HexaBlock API', 'OfflineApiClient · local mode'], 390)
+    text(0, -158, '01   DOMAIN', 24, '#88480a', 700)
+    text(0, -88, 'GameSession', 38, weight=700)
+    text(0, -35, 'GameEngine', 38, weight=700)
+    for j, label in enumerate(['VariantFamily · GridTopology', 'IUndoable · IPowerCapable',
+                               'IProgressModel', 'IMonotonicClock']):
+        text(0, 30+j*34, label, 21)
+    out.append('</g></svg>')
     return '\n'.join(out) + '\n'
 
 

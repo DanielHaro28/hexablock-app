@@ -2827,7 +2827,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Prompt | Separar el D2 original en cuatro capas y mostrar en arquitectura las clases que cruzan límites y los servicios externos. |
 | Resultado | Cuatro fuentes D2 y sus SVG, extractor Dart de referencias entre capas, generador Python de la arquitectura, índice de dependencias, script de renderizado y enlaces del README. |
 | Modificaciones del equipo | Pendientes de revisión. |
-| Lecciones | Al separar las capas hay que retirar las uniones sin destino. Las referencias directas se verifican con el analizador de Dart para distinguir herencia directa e indirecta. La vista concéntrica sigue la referencia de [Nodus](https://github.com/arjperez-dev/backend-poc-arrow/blob/main/docs/backend_clean_architecture.svg). |
+| Lecciones | Al separar las capas hay que retirar las uniones sin destino. La vista principal agrupa los 28 casos de uso por responsabilidad en ocho sectores. El índice conserva las referencias detalladas. Las referencias directas se verifican con el analizador de Dart para distinguir herencia directa e indirecta. La vista concéntrica sigue la referencia de [Nodus](https://github.com/arjperez-dev/backend-poc-arrow/blob/main/docs/backend_clean_architecture.svg). |
 
 ## 4. Evaluación crítica
 

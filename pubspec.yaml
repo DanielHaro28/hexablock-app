@@ -16,3 +16,6 @@ workspace:
   - testing/hexa_test_support
   - testing/hexa_variants_test_support
   - app
+
+dev_dependencies:
+  analyzer: ^14.7.0

@@ -2950,6 +2950,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta la revisión de las pruebas (D-59) |
 | Lecciones | La primera versión dibujaba los botones ovalados y las pruebas pasaban igual; se detectó al renderizar la barra a una imagen y se corrigió. La revisión de arquitectura señaló que el lector de pantalla quizá no anunciaba el poder marcado; se corrigió y se agregó la prueba |
 
+### IA-298 · Barra de poderes y rescate dentro de los juegos (POD-03, parte 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (claude-sonnet-5-5) |
+| Prompt | «Sí, empieza el PR 2» |
+| Resultado | La barra, sus objetivos y el rescate en las cuatro variantes; poderes encendidos en Lines, Sort y Merge; enlace a la tienda, aviso de ranking, sonido y animación de cada poder y las marcas del Ojo de abeja, con sus pruebas (Issue #315, PR 2 de 2) |
+| Modificaciones del equipo | ⚠️ completar: falta la revisión de las pruebas (D-59) |
+| Lecciones | La revisión de arquitectura encontró que arrastrar una pieza con Derretir marcado gastaba el poder; las pruebas no lo cubrían. Las pruebas de app se quedaban colgadas sin fallar: la billetera leía la base y los assets fuera del reloj de la prueba. Sort ofrece ahora el rescate antes de la derrota y cuatro pruebas antiguas se actualizaron |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

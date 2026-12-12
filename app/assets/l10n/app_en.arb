@@ -106,6 +106,7 @@
   "settingsAccountSection": "ACCOUNT",
   "settingsAccountGuest": "Play without an account, or create one to save your progress in the cloud",
   "settingsSignIn": "Sign in",
+  "settingsCreateAccount": "Create account",
   "settingsSignedInAs": "Signed in as {name}",
   "settingsSignOut": "Sign out",
   "settingsVersion": "Version {version}",

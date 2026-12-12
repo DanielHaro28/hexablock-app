@@ -27,6 +27,9 @@ abstract final class SettingsKeys {
   /// The button that opens the sign in (NAV-06).
   static const signIn = ValueKey<String>('settings-sign-in');
 
+  /// The link that opens the account screen to create an account (NAV-06).
+  static const createAccount = ValueKey<String>('settings-create-account');
+
   /// «Sesión iniciada como …», once an account signed in (API-02).
   static const signedInAs = ValueKey<String>('settings-signed-in-as');
 

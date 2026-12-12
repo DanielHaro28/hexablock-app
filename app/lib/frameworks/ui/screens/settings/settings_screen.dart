@@ -16,6 +16,7 @@ import '../../components/cell_shape_name.dart';
 import '../../components/failure_text.dart';
 import '../../components/hexa_choice_chips.dart';
 import '../../components/hexa_icon.dart';
+import '../../components/hexa_quiet_link.dart';
 import '../../components/hexa_tappable.dart';
 import '../../components/hexa_top_bar.dart';
 import 'settings_keys.dart';
@@ -26,8 +27,8 @@ import 'settings_keys.dart';
 /// effects and the music on or off separately (RN-COM-111). The chips show
 /// the language the app speaks and choosing one asks the [SettingsCubit],
 /// which the app root listens to, so every text changes at once
-/// (RN-COM-110). The account section invites the guest to sign in; with an
-/// account signed in, it shows «Sesión iniciada como» with its display name
+/// (RN-COM-110). The account section invites the guest to sign in, and under
+/// it to create an account (NAV-06, D-284); with an account signed in, it shows «Sesión iniciada como» with its display name
 /// instead, and no longer offers to sign in, since another account signs in
 /// only after this one signs out (API-02, D-237). Next to it, «Cerrar
 /// sesión» asks the [SignOutCubit] above the screen; once it worked the
@@ -46,6 +47,7 @@ class SettingsScreen extends StatelessWidget {
     required this.onBack,
     required this.version,
     this.onSignIn,
+    this.onCreateAccount,
     this.signedInAs,
     this.shapes = const [],
     super.key,
@@ -57,8 +59,13 @@ class SettingsScreen extends StatelessWidget {
   /// The version of the app, as the footer shows it.
   final String version;
 
-  /// Opens the account screen (API-01); `null` disables the button.
+  /// Opens the account screen to sign in (API-02); `null` disables the
+  /// button.
   final VoidCallback? onSignIn;
+
+  /// Opens the account screen to create an account (API-01); `null` disables
+  /// the link.
+  final VoidCallback? onCreateAccount;
 
   /// The display name of the account signed in, or `null` for the guest.
   final String? signedInAs;
@@ -132,6 +139,14 @@ class SettingsScreen extends StatelessWidget {
                           _SignInButton(
                             label: texts.settingsSignIn,
                             onTap: onSignIn,
+                          ),
+                          const SizedBox(height: HexaSpacing.s8),
+                          Center(
+                            child: HexaQuietLink(
+                              key: SettingsKeys.createAccount,
+                              text: texts.settingsCreateAccount,
+                              onTap: onCreateAccount,
+                            ),
                           ),
                         ],
                       ],

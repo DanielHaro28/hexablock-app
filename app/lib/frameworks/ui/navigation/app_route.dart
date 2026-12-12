@@ -1,3 +1,5 @@
+import '../../../adapters/presentation/account/account_state.dart';
+
 /// The screens of the app and what each one needs to open (D-149).
 ///
 /// A closed set: the composition root builds each one with an exhaustive
@@ -113,12 +115,15 @@ final class ShopRoute extends AppRoute {
 
 /// The account screen: sign in (API-02) or create an account (API-01).
 final class AccountRoute extends AppRoute {
-  /// The account screen.
-  const AccountRoute();
+  /// The account screen, open on the tab [mode].
+  const AccountRoute({this.mode = AccountMode.signIn});
+
+  /// The tab it opens on.
+  final AccountMode mode;
 
   @override
-  bool operator ==(Object other) => other is AccountRoute;
+  bool operator ==(Object other) => other is AccountRoute && other.mode == mode;
 
   @override
-  int get hashCode => (AccountRoute).hashCode;
+  int get hashCode => Object.hash(AccountRoute, mode);
 }

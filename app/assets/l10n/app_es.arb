@@ -622,6 +622,10 @@
   "@settingsSignIn": {
     "description": "Button that opens the sign in (NAV-06)."
   },
+  "settingsCreateAccount": "Crear cuenta",
+  "@settingsCreateAccount": {
+    "description": "Link under the sign-in button that opens the account screen to create an account (NAV-06, D-284)."
+  },
   "settingsSignedInAs": "Sesión iniciada como {name}",
   "@settingsSignedInAs": {
     "description": "The account section once an account signed in; the name is shown in bold (API-02, D-237).",

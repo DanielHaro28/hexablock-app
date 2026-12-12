@@ -278,6 +278,8 @@ final class GamePage<
       GameReady(:final phase) => phase,
       _ => null,
     };
+    final game = _game(context, screen);
+    final forLevel = GameExits.maybeOf(context)?.forLevel;
     return PopScope(
       // Back pauses a game in progress or rescue, or continues a paused one (D-217).
       canPop: phase?.onPause() is! PausedPhase,
@@ -292,7 +294,11 @@ final class GamePage<
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _game(context, screen),
+          if (screen case GameReady(state: ILevelBased(:final levelId))
+              when forLevel != null)
+            forLevel(levelId, game)
+          else
+            game,
           if (screen case GameReady(
             :final state,
             :final record,

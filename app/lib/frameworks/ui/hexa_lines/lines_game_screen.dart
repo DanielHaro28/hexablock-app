@@ -71,7 +71,7 @@ final class _LinesGameScreenState<C extends Coord>
     final cubit = context
         .read<GameCubit<C, PieceColor, LinesMove<C>, LinesState<C>>>();
     final colors = HexaColors.of(context);
-    const cellPainter = LinesCellPainter();
+    final cellPainter = LinesCellPainter(colors);
     final page = GamePage<C, PieceColor, LinesMove<C>, LinesState<C>>(
       titleOf: (texts) => texts.gameTitleHexaLines,
       accent: colors.gameLines,

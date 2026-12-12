@@ -83,6 +83,37 @@ void main() {
       // Assert: it is not sold again.
       shop
         ..thenTheButtonOfSays(ShopMother.theme, 'Usar')
+        ..thenTheButtonOfIsEnabled(ShopMother.theme);
+    });
+
+    testWidgets('should_ask_to_use_the_theme_when_use_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1});
+
+      // Act
+      await shop.whenThePlayerTapsTheButtonOf(ShopMother.theme);
+
+      // Assert
+      shop.thenItAsked(['use ${ShopMother.theme}']);
+    });
+
+    testWidgets('should_say_in_use_when_the_theme_is_the_one_in_use', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1})
+          .givenTheThemeInUseIs(ShopMother.theme);
+
+      // Act
+      await shop.whenItIsShown();
+
+      // Assert
+      shop
+        ..thenTheButtonOfSays(ShopMother.theme, 'En uso')
         ..thenTheButtonOfIsDisabled(ShopMother.theme);
     });
 

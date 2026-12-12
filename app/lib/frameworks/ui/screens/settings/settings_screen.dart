@@ -6,6 +6,8 @@ import '../../../../adapters/presentation/account/sign_out_cubit.dart';
 import '../../../../adapters/presentation/account/sign_out_state.dart';
 import '../../../../adapters/presentation/settings/settings_cubit.dart';
 import '../../../../adapters/presentation/settings/settings_state.dart';
+import '../../../../adapters/presentation/theme/theme_cubit.dart';
+import '../../../../adapters/presentation/theme/theme_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
@@ -50,6 +52,7 @@ class SettingsScreen extends StatelessWidget {
     this.onCreateAccount,
     this.signedInAs,
     this.shapes = const [],
+    this.themesOn = false,
     super.key,
   });
 
@@ -73,6 +76,10 @@ class SettingsScreen extends StatelessWidget {
   /// The topology ids of the cell shapes the app offers, the default one
   /// first.
   final List<String> shapes;
+
+  /// Whether the player can choose the theme (RN-TND-20); with it, a
+  /// [ThemeCubit] must be above the screen.
+  final bool themesOn;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +120,14 @@ class SettingsScreen extends StatelessWidget {
                       title: texts.settingsLanguageSection,
                       children: const [_LanguageChips()],
                     ),
+                    if (themesOn) ...[
+                      const SizedBox(height: HexaSpacing.s16),
+                      _Section(
+                        key: SettingsKeys.theme,
+                        title: texts.settingsThemeSection,
+                        children: const [_ThemeChips()],
+                      ),
+                    ],
                     if (shapes.length > 1) ...[
                       const SizedBox(height: HexaSpacing.s16),
                       _Section(
@@ -237,6 +252,41 @@ class _LanguageChips extends StatelessWidget {
             onChange: context.read<SettingsCubit>().chooseLanguage,
           ),
           if (state.failedChange is LanguageChange) const _SaveFailure(),
+        ],
+      ),
+    );
+  }
+}
+
+/// The theme chips: the default theme, which is always there, and the ones
+/// in the inventory (RN-TND-20).
+class _ThemeChips extends StatelessWidget {
+  const _ThemeChips();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    return BlocBuilder<ThemeCubit, ThemeState>(
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          HexaChoiceChips<String>(
+            key: SettingsKeys.themeChips,
+            label: texts.settingsThemeSection,
+            options: [
+              HexaChoice(value: '', label: texts.themeDefaultName),
+              for (final item in state.choice.owned)
+                HexaChoice(
+                  value: item.id,
+                  label: item.name[language] ?? item.id,
+                ),
+            ],
+            value: state.choice.selected?.id ?? '',
+            onChange: (id) =>
+                context.read<ThemeCubit>().choose(id.isEmpty ? null : id),
+          ),
+          if (state.failed) const _SaveFailure(),
         ],
       ),
     );

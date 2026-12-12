@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../adapters/presentation/settings/settings_cubit.dart';
 import '../../adapters/presentation/settings/settings_state.dart';
 import '../../adapters/presentation/sync/sync_cubit.dart';
+import '../../adapters/presentation/theme/theme_cubit.dart';
+import '../../adapters/presentation/theme/theme_state.dart';
 import '../audio/audio_facade.dart';
 import '../audio/audio_scope.dart';
 import '../l10n/app_localizations.dart';
@@ -30,6 +32,7 @@ class HexaBlockApp extends StatelessWidget {
     this.settings,
     this.audio,
     this.sync,
+    this.themes,
     super.key,
   });
 
@@ -45,6 +48,9 @@ class HexaBlockApp extends StatelessWidget {
 
   /// The sync presenter of the app; without it no sync notice is shown.
   final SyncCubit? sync;
+
+  /// The theme presenter of the app; without it the app is in «Crema».
+  final ThemeCubit? themes;
 
   /// The app's texts and Material's, from `material_ui`: not the legacy
   /// ones that the generated `AppLocalizations.localizationsDelegates`
@@ -64,9 +70,13 @@ class HexaBlockApp extends StatelessWidget {
         child: _localized(context),
       ),
     };
-    return switch (sync) {
+    final synced = switch (sync) {
       null => child,
       final sync => BlocProvider.value(value: sync, child: child),
+    };
+    return switch (themes) {
+      null => synced,
+      final themes => BlocProvider.value(value: themes, child: synced),
     };
   }
 
@@ -83,7 +93,19 @@ class HexaBlockApp extends StatelessWidget {
     );
   }
 
-  Widget _app(BuildContext context, AppLanguage? chosen) => MaterialApp(
+  Widget _app(BuildContext context, AppLanguage? chosen) {
+    final cubit = themes;
+    if (cubit == null) return _material(chosen, null);
+    return BlocBuilder<ThemeCubit, ThemeState>(
+      bloc: cubit,
+      buildWhen: (before, after) =>
+          before.choice.selected?.look != after.choice.selected?.look,
+      builder: (context, state) =>
+          _material(chosen, state.choice.selected?.look),
+    );
+  }
+
+  Widget _material(AppLanguage? chosen, String? look) => MaterialApp(
     onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
     localizationsDelegates: localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -93,7 +115,7 @@ class HexaBlockApp extends StatelessWidget {
     // second still gets English.
     localeListResolutionCallback: (locales, supported) =>
         Locale(AppLanguage.ofSystem(locales?.firstOrNull?.languageCode).name),
-    theme: HexaTheme.crema(),
+    theme: HexaTheme.of(look),
     debugShowCheckedModeBanner: false,
     // The Material of every screen, above the Navigator: without it Flutter
     // draws texts in its red, yellow underlined warning style. It gives the

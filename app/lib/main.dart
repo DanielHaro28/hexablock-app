@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 
 import 'adapters/presentation/settings/settings_cubit.dart';
 import 'adapters/presentation/sync/sync_cubit.dart';
+import 'adapters/presentation/theme/theme_cubit.dart';
 import 'config/dependencies.dart';
 import 'config/signed_in_account.dart';
 import 'frameworks/audio/audio_facade.dart';
@@ -32,6 +33,9 @@ Future<void> main() async {
   // The language the player chose, before the first frame (RN-COM-110).
   final settings = getIt<SettingsCubit>();
   await settings.load();
+  // The theme of the active profile, before the first frame (RN-TND-20).
+  final themes = getIt<ThemeCubit>();
+  await themes.load();
   // The account that signed in before the app closed, so the settings
   // offer to sign it out (API-07, D-238).
   await getIt<SignedInAccount>().load();
@@ -45,6 +49,7 @@ Future<void> main() async {
       settings: settings,
       audio: audio,
       sync: sync,
+      themes: themes,
       home: getIt<AppNavigator>().home,
     ),
   );

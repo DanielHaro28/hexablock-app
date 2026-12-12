@@ -128,7 +128,7 @@ final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
                     shape: piece.shape,
                     content: piece.color,
                     layout: widget.drag.layout,
-                    painter: const LinesCellPainter(),
+                    painter: LinesCellPainter(HexaColors.of(context)),
                   ),
                 ),
               ),
@@ -194,7 +194,7 @@ final class _Dragged<C extends Coord> extends StatelessWidget {
         cells: piece.shape.cells,
         geometry: dragged.geometry,
         contentOf: (_) => piece.color,
-        painter: const LinesCellPainter(),
+        painter: LinesCellPainter(HexaColors.of(context)),
       ),
     );
   }

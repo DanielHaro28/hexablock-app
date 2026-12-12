@@ -15,6 +15,12 @@ abstract final class SettingsKeys {
   /// The chips of the language (NAV-03).
   static const languageChips = ValueKey<String>('settings-language-chips');
 
+  /// The theme section (TND-02).
+  static const theme = ValueKey<String>('settings-theme');
+
+  /// The chips of the themes (RN-TND-20).
+  static const themeChips = ValueKey<String>('settings-theme-chips');
+
   /// The chips of the cell shape (NAV-08).
   static const cellShapeChips = ValueKey<String>('settings-cell-shape-chips');
 

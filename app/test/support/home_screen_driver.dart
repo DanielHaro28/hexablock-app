@@ -14,6 +14,7 @@ import 'package:hexablock_app/adapters/codecs/merge_state_codec.dart';
 import 'package:hexablock_app/adapters/presentation/account/account_state.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/theme/theme_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
@@ -651,6 +652,7 @@ final class HomeScreenDriver {
       HexaBlockApp(
         settings: getIt<SettingsCubit>(),
         sync: getIt<SyncCubit>(),
+        themes: getIt<ThemeCubit>(),
         home: getIt<AppNavigator>().home,
       ),
     );

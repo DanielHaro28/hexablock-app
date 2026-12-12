@@ -91,14 +91,20 @@ class HexaIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tint = color;
-    final picture = SvgPicture.asset(
-      name.asset,
+    final ink = HexaColors.of(context).ink;
+    final picture = SvgPicture(
+      SvgAssetLoader(
+        name.asset,
+        // The drawings use the ink of «Crema»: another theme draws them
+        // with its own ink (RN-TND-20).
+        colorMapper: ink == HexaColors.crema.ink ? null : _InkMapper(ink),
+      ),
       key: ComponentKeys.icon,
       width: size,
       height: size,
       colorFilter: switch (tint) {
         null => null,
-        _ when tint == HexaColors.of(context).ink => null,
+        _ when tint == ink => null,
         _ => ColorFilter.mode(tint, BlendMode.srcIn),
       },
       excludeFromSemantics: true,
@@ -108,4 +114,25 @@ class HexaIcon extends StatelessWidget {
       final label => Semantics(label: label, image: true, child: picture),
     };
   }
+}
+
+/// Paints the ink of the drawings with the ink of the theme.
+final class _InkMapper extends ColorMapper {
+  const _InkMapper(this.ink);
+
+  final Color ink;
+
+  @override
+  Color substitute(
+    String? id,
+    String elementName,
+    String attributeName,
+    Color color,
+  ) => color == HexaColors.crema.ink ? ink : color;
+
+  @override
+  bool operator ==(Object other) => other is _InkMapper && other.ink == ink;
+
+  @override
+  int get hashCode => ink.hashCode;
 }

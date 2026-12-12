@@ -19,7 +19,7 @@ void main() {
       const colors = HexaColors.crema;
 
       // Act
-      final pieces = names.map(AppColors.piece);
+      final pieces = names.map((name) => AppColors.piece(colors, name));
 
       // Assert
       expect(pieces, [

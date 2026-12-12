@@ -5,7 +5,9 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/account/sign_out_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/theme/theme_cubit.dart';
 import 'package:hexablock_app/config/forget_account_after_logout.dart';
+import 'package:hexablock_app/frameworks/theme/hexa_colors.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_tappable.dart';
@@ -46,6 +48,8 @@ final class SettingsScreenDriver {
   final _signedInAs = ValueNotifier<String?>(null);
   final _savedGames = FakeSavedGameRepository<Object>();
   List<String> _shapes = const ['hex'];
+  final _themes = InMemoryThemeRepository();
+  final _ledger = FakeSpendLedgerRepository();
 
   int _backs = 0;
 
@@ -92,6 +96,14 @@ final class SettingsScreenDriver {
   /// The app offers the cell shapes [ids] (RN-TOP-30).
   SettingsScreenDriver givenTheShapes(List<String> ids) {
     _shapes = ids;
+    return this;
+  }
+
+  /// The guest bought the theme [ShopMother.theme] (RN-TND-20).
+  SettingsScreenDriver givenTheGuestBoughtTheTheme() {
+    _ledger.keep(ProfileId.guest, [
+      SpendEntryMother.purchase(ShopMother.theme, jars: 120),
+    ]);
     return this;
   }
 
@@ -166,9 +178,13 @@ final class SettingsScreenDriver {
       ),
     );
     addTearDown(signOut.close);
+    final themes = _themeCubit();
+    addTearDown(themes.close);
+    await _tester.runAsync(themes.load);
     await _tester.pumpWidget(
       HexaBlockApp(
         settings: cubit,
+        themes: themes,
         home: BlocProvider.value(
           value: signOut,
           child: ValueListenableBuilder(
@@ -177,6 +193,7 @@ final class SettingsScreenDriver {
               onBack: () => _backs++,
               version: '1.0',
               shapes: _shapes,
+              themesOn: true,
               signedInAs: account,
             ),
           ),
@@ -184,6 +201,59 @@ final class SettingsScreenDriver {
       ),
     );
     await _tester.pumpAndSettle();
+  }
+
+  /// The player taps the chip of the theme [id], or of the default one.
+  Future<void> whenThePlayerTapsTheTheme(String id) async {
+    await _tester.ensureVisible(find.byKey(ComponentKeys.chip(id)));
+    await _tester.tap(find.byKey(ComponentKeys.chip(id)));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The theme section offers exactly [labels].
+  void thenTheThemesOfferedAre(List<String> labels) {
+    final section = find.byKey(SettingsKeys.themeChips);
+    for (final label in labels) {
+      expect(
+        find.descendant(of: section, matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
+    expect(
+      find.descendant(of: section, matching: find.byType(HexaTappable)),
+      findsNWidgets(labels.length),
+    );
+  }
+
+  /// The app paints with the colors [colors].
+  void thenTheAppPaintsWith(HexaColors colors) {
+    final screen = _tester.element(find.byType(SettingsScreen));
+    expect(HexaColors.of(screen), colors);
+  }
+
+  ThemeCubit _themeCubit() {
+    final catalog = FakeShopCatalog(ShopMother.catalog());
+    final wallet = GetWalletUseCase(
+      _profiles,
+      FakeProgressRepository(),
+      FakeLevelRepository(),
+      _ledger,
+      FakeWalletSnapshotRepository(),
+      FakeEconomyConfig(EconomyMother.config()),
+      catalog,
+    );
+    return ThemeCubit(
+      getTheme: ExceptionAspect(
+        GetThemeUseCase(_profiles, wallet, catalog, _themes),
+        _logger,
+        name: 'GetTheme',
+      ),
+      selectTheme: ExceptionAspect(
+        SelectThemeUseCase(_profiles, wallet, catalog, _themes),
+        _logger,
+        name: 'SelectTheme',
+      ),
+    );
   }
 
   /// The player taps «Cerrar sesión» (API-07).

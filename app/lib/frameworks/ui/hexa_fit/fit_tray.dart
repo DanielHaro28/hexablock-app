@@ -73,7 +73,9 @@ final class FitTray<C extends Coord> extends StatelessWidget {
       for (var index = 0; index < pieces.length; index++)
         if (!state.melted.contains(PieceId(index))) index,
     ];
-    final painter = FitCellPainter([for (final piece in pieces) piece.color]);
+    final painter = FitCellPainter([
+      for (final piece in pieces) piece.color,
+    ], colors);
     final unplaced = state.tray.toSet();
     return SizedBox(
       height: AppSizes.fitSlot.height,

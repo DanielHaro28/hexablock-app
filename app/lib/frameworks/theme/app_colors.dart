@@ -18,9 +18,8 @@ abstract final class AppColors {
   static const unknownPiece = Color(0xFFB8B2AC);
 
   /// The color of a piece named [name] in the configuration: one of the 8
-  /// pastels of the design system.
-  static Color piece(String name) {
-    const colors = HexaColors.crema;
+  /// pastels of the theme [colors].
+  static Color piece(HexaColors colors, String name) {
     return switch (name) {
       'red' => colors.coral,
       'orange' => colors.peach,

@@ -24,6 +24,7 @@ final class ShopViewDriver {
   Locale _locale = const Locale('es');
   ShopState _state = const ShopLoading();
   bool _canSpend = true;
+  String? _themeInUse;
   final _actions = <String>[];
   bool _shown = false;
 
@@ -65,6 +66,12 @@ final class ShopViewDriver {
   /// (RN-ECO-37).
   ShopViewDriver givenThePlayerPlaysWithoutSaving() {
     _canSpend = false;
+    return this;
+  }
+
+  /// The player plays with the theme [id] (RN-TND-20).
+  ShopViewDriver givenTheThemeInUseIs(String id) {
+    _themeInUse = id;
     return this;
   }
 
@@ -188,6 +195,8 @@ final class ShopViewDriver {
           state: _state,
           canSpend: _canSpend,
           onBuy: (id) => _actions.add('buy $id'),
+          themeInUse: _themeInUse,
+          onUseTheme: (id) => _actions.add('use $id'),
           onBack: () => _actions.add('back'),
           onRetry: () => _actions.add('retry'),
         ),

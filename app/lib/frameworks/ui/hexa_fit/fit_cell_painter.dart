@@ -9,8 +9,12 @@ import '../board/cell_painter.dart';
 /// Draws a cell of the figure of Hexa Fit: empty, or in the color of the
 /// piece that covers it (RN-HF-10).
 final class FitCellPainter extends CellPainter<PieceId> {
-  /// The painter of a level whose pieces have [colors], in their order.
-  const FitCellPainter(this.colors);
+  /// The painter of a level whose pieces have [colors], in their order,
+  /// with the [palette] of the theme.
+  const FitCellPainter(this.colors, this.palette);
+
+  /// The colors of the theme.
+  final HexaColors palette;
 
   /// The color of each piece of the level.
   final List<FitColor> colors;
@@ -18,9 +22,8 @@ final class FitCellPainter extends CellPainter<PieceId> {
   @override
   void paintCell(Canvas canvas, Path outline, PieceId? content) {
     final color = switch (content) {
-      // TODO(NAV-01): read it from the theme once there is more than one.
-      null => HexaColors.crema.cellEmpty,
-      PieceId(:final value) => AppColors.piece(colors[value].name),
+      null => palette.cellEmpty,
+      PieceId(:final value) => AppColors.piece(palette, colors[value].name),
     };
     canvas.drawPath(outline, Paint()..color = color);
   }

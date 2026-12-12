@@ -486,5 +486,8 @@
   "shopRejectedCannotPay": "You don't have enough honey for this.",
   "shopRejectedFailed": "We couldn't save the purchase. Nothing was spent.",
   "shopUnavailable": "We couldn't open the shop.",
-  "shopWithoutSaving": "You can't buy while playing without saving: the spend can't be written."
+  "shopWithoutSaving": "You can't buy while playing without saving: the spend can't be written.",
+  "settingsThemeSection": "THEME",
+  "themeDefaultName": "Cream",
+  "shopInUse": "In use"
 }

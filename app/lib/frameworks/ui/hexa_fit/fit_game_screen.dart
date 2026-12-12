@@ -102,7 +102,7 @@ final class _FitGameScreenState<C extends Coord>
         final themeColors = HexaColors.of(context);
         final cellPainter = FitCellPainter([
           for (final piece in level?.pieces ?? <FitPiece<C>>[]) piece.color,
-        ]);
+        ], themeColors);
         return FitBoardTarget<C>(
           boardKey: _boardKey,
           dragOf: () => _drag,

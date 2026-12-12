@@ -27,6 +27,8 @@ final class GameEndTestApi {
 
   Future<GameEndTestApi> givenOneTurnBeforeVictory({
     bool canContinue = false,
+    bool rescue = false,
+    bool defeat = false,
   }) async {
     final folder = await Directory.systemTemp.createTemp('game_end_');
     _file = File('${folder.path}/game.sqlite');
@@ -46,10 +48,11 @@ final class GameEndTestApi {
     final logger = FakeLogger();
     _store = SavedGameStore(_db, _clock, logger);
     final family = FakeVariantFamily(
+      width: rescue ? 1 : (defeat ? 2 : 3),
       rules: () => FakeRules(
         powers: const FakePowers(),
         pointsPerTurn: 10,
-        victoryWhen: (state) => state.score == 20,
+        victoryWhen: (state) => !defeat && state.score == 20,
         canContinue: canContinue,
       ),
     );
@@ -87,6 +90,7 @@ final class GameEndTestApi {
           StartNew(NewGameOptions(seed: 1)),
           codec: _Codec(),
           keepsRecord: true,
+          offersPowerRescue: !defeat,
           powerMoveOf: (_, _) =>
               const FakeMove.usePower(FakePower.clear, _first),
         );
@@ -108,6 +112,41 @@ final class GameEndTestApi {
         ? _screen.usePower(FakePower.clear.spec.id)
         : _screen.submit(const FakeMove(FakeCoord(1, 0)));
     await Future.wait([turn, _screen.close()]);
+    await _reopen();
+  }
+
+  Future<void> givenRemovalFails() => _db.customStatement(
+    "CREATE TRIGGER interrupt BEFORE DELETE ON saved_games BEGIN SELECT RAISE(ABORT, 'interrupt'); END",
+  );
+
+  Future<void> whenLeavingRescueAndReopening() async {
+    await _screen.pause();
+    await _screen.leave();
+    await _reopen();
+  }
+
+  Future<void> whenWinningAndChoosing({required bool keepPlaying}) async {
+    await _screen.usePower(FakePower.clear.spec.id);
+    if (keepPlaying) {
+      await _screen.continuePlaying();
+    } else {
+      await _screen.leave();
+    }
+    await _reopen();
+  }
+
+  Future<void> whenFinishingOverAnEarlierQueuedSave() async {
+    _store.save(
+      const SavedGameKey(ProfileId.guest, _game),
+      () => '{"score":10}',
+      1,
+    );
+    await _screen.submit(const FakeMove(FakeCoord(1, 0)));
+    await _reopen();
+  }
+
+  Future<void> _reopen() async {
+    if (!_screen.isClosed) await _screen.close();
     await _store.flush();
     await _db.close();
     _db = AppDatabase(NativeDatabase(_file), clock: _clock);
@@ -127,6 +166,25 @@ final class GameEndTestApi {
       SpendKind.purchase,
     );
     expect(_saves, 0);
+  }
+
+  Future<void> thenThePaidBoardWasSavedOnce() async {
+    expect(
+      (await _db.select(_db.savedGames).getSingle()).stateJson,
+      contains('"score":20'),
+    );
+    expect(await _db.select(_db.records).get(), isEmpty);
+    expect(
+      (await DriftSpendLedgerRepository(_db).all(ProfileId.guest))
+          .where((e) => e.kind == SpendKind.power),
+      hasLength(1),
+    );
+  }
+
+  Future<void> thenTheResultReplacedTheBoard() async {
+    expect(await _db.select(_db.savedGames).get(), isEmpty);
+    expect((await _db.select(_db.records).getSingle()).score, 20);
+    expect(_saves, 1);
   }
 
   Future<void> thenTheVictoryIsDurableOnce() async {

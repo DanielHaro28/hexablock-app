@@ -38,6 +38,80 @@ void main() {
 
   group('D-112', () {
     test(
+      'should_recover_without_charging_when_a_paid_win_awaits_a_choice',
+      () async {
+        // Arrange
+        final game = await GameEndTestApi().givenOneTurnBeforeVictory(
+          canContinue: true,
+        );
+
+        // Act
+        await game.whenWinningAndReopening(paid: true);
+
+        // Assert
+        await game.thenTheAttemptRemainsUncharged();
+      },
+    );
+    test('should_charge_once_when_continuing_a_paid_win', () async {
+      // Arrange
+      final game = await GameEndTestApi().givenOneTurnBeforeVictory(
+        canContinue: true,
+      );
+
+      // Act
+      await game.whenWinningAndChoosing(keepPlaying: true);
+
+      // Assert
+      await game.thenThePaidBoardWasSavedOnce();
+    });
+    test('should_charge_once_when_leaving_a_paid_win', () async {
+      // Arrange
+      final game = await GameEndTestApi().givenOneTurnBeforeVictory(
+        canContinue: true,
+      );
+
+      // Act
+      await game.whenWinningAndChoosing(keepPlaying: false);
+
+      // Assert
+      await game.thenTheVictoryIsDurableOnce();
+    });
+  });
+  group('RN-POD-22 · RN-COM-35', () {
+    test(
+      'should_roll_back_the_record_when_leaving_a_paused_rescue_fails',
+      () async {
+        // Arrange
+        final game = await GameEndTestApi().givenOneTurnBeforeVictory(
+          rescue: true,
+        );
+        await game.givenRemovalFails();
+
+        // Act
+        await game.whenLeavingRescueAndReopening();
+
+        // Assert
+        await game.thenTheAttemptRemainsUncharged();
+      },
+    );
+    test(
+      'should_keep_only_the_record_when_a_queued_save_precedes_final_defeat',
+      () async {
+        // Arrange
+        final game = await GameEndTestApi().givenOneTurnBeforeVictory(
+          defeat: true,
+        );
+
+        // Act
+        await game.whenFinishingOverAnEarlierQueuedSave();
+
+        // Assert
+        await game.thenTheResultReplacedTheBoard();
+      },
+    );
+  });
+  group('D-112', () {
+    test(
       'should_keep_the_previous_turn_when_victory_offers_to_continue',
       () async {
         // Arrange

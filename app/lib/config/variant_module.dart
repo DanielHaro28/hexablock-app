@@ -35,7 +35,7 @@ abstract interface class VariantModule {
 /// gives what the contract says about its levels, the rule of the best
 /// attempt of a level and the validator of the levels it downloads.
 ///
-/// `registerDependencies` builds the `LevelFamilyRegistry` (#372), the
+/// `registerDependencies` builds the `LevelFamilyRegistry` (D-282), the
 /// `LevelValidatorRegistry` (D-205) and the `ProgressModelRegistry`
 /// (D-213) from the registered modules of this type, so a variant played
 /// by levels is registered in one place. No member has a default: a module
@@ -43,7 +43,7 @@ abstract interface class VariantModule {
 /// download of the progress drop its levels silently.
 abstract interface class LevelVariantModule implements VariantModule {
   /// The prefix of the ids of its levels and whether they may be for any
-  /// cell shape (RN-COM-70, 75): how `LevelMapper` reads them (#372).
+  /// cell shape (RN-COM-70, 75): how `LevelMapper` reads them (D-282).
   LevelFamily get levelFamily;
 
   /// The best attempt of a level over the attempts the app keeps, as the

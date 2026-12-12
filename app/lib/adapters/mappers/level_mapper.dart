@@ -13,7 +13,7 @@ import 'level_family.dart';
 ///
 /// It lists no game: which games are played by levels, the prefix of their
 /// ids and whether their levels may be for any cell shape come from the
-/// [LevelFamily] each one registers (D-232, #372). A `gameId` with none is
+/// [LevelFamily] each one registers (D-282). A `gameId` with none is
 /// not a game played by levels.
 final class LevelMapper {
   /// The mapper of the games whose [LevelFamily] [_familyOf] finds.

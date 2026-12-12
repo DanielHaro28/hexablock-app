@@ -57,10 +57,11 @@ final class HexaMergeModule implements VariantModule {
     final game = GameKey(gameId, entry.topology.id);
     return BlocProvider(
       create: (_) => _wiring.cubitFor<C, Tile, MergeMove<C>, MergeState<C>>(
-        (savedGames, owner) => StartGameUseCase(
+        (savedGames, owner, session) => StartGameUseCase(
           HexaMergeFactory<C>(entry.topology, config, maxPowers: maxPowers),
           savedGames,
           owner,
+          session,
         ),
         game,
         options,

@@ -283,11 +283,15 @@ final class GamePage<
       GameReady(:final phase) => phase,
       _ => null,
     };
+    final canPause = switch (screen) {
+      GameReady(:final canPause) => canPause,
+      _ => false,
+    };
     final game = _game(context, screen);
     final forLevel = GameExits.maybeOf(context)?.forLevel;
     return PopScope(
       // Back pauses a game in progress or rescue, or continues a paused one (D-217).
-      canPop: phase?.onPause() is! PausedPhase,
+      canPop: !canPause,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (phase is PausedPhase) {
@@ -392,6 +396,7 @@ final class GamePage<
             :final preview,
             :final record,
             :final recordKnown,
+            :final canPause,
             :final canUndo,
             :final events,
             :final failure,
@@ -426,7 +431,7 @@ final class GamePage<
                               accent: accent,
                               // Only a game in progress can be paused; once
                               // paused, the button stays, behind the sheet.
-                              onPause: phase.onPause() is PausedPhase
+                              onPause: canPause
                                   ? context
                                         .read<
                                           GameCubit<C, TCell, TMove, TState>

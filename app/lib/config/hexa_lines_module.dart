@@ -59,10 +59,11 @@ final class HexaLinesModule implements VariantModule {
     return BlocProvider(
       create: (_) =>
           _wiring.cubitFor<C, PieceColor, LinesMove<C>, LinesState<C>>(
-            (savedGames, owner) => StartGameUseCase(
+            (savedGames, owner, session) => StartGameUseCase(
               HexaLinesFactory<C>(entry.topology, config, maxPowers: maxPowers),
               savedGames,
               owner,
+              session,
             ),
             game,
             options,

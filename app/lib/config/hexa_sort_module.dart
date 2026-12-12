@@ -92,10 +92,11 @@ final class HexaSortModule implements LevelVariantModule {
     final game = GameKey(gameId, entry.topology.id);
     return BlocProvider(
       create: (_) => _wiring.cubitFor<C, ColorStack, SortMove<C>, SortState<C>>(
-        (savedGames, owner) => LevelCatalogStartGame(
+        (savedGames, owner, session) => LevelCatalogStartGame(
           _levels,
           savedGames,
           owner,
+          session,
           (levels) => HexaSortFactory<C>(
             {
               for (final level in levels)

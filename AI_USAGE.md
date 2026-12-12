@@ -2829,6 +2829,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
 | Lecciones | `afterResolve` no recibe el movimiento, así que la regla «un poder no trae ficha nueva» obligó a una decisión (D-280). Un poder también tiene que marcar la victoria ya anunciada (RN-HM-51): sin eso, usar el Martillo después de ganar habría anunciado la victoria otra vez. Una revisión de arquitectura con un subagente encontró que deshacer después de un rescate deja la partida en juego con el tablero perdido (D-281, abierta) y que activar los poderes antes del diálogo de rescate dejaría una partida perdida sin salida; por eso el módulo no ofrece el rescate hasta POD-03. Al actualizar con `main`, D-279 ya estaba tomada (umbral de Fit): las decisiones de este PR pasaron a D-280 y D-281, y el límite se llamó `maxPowers` y los textos `powerMerge…`, como en los otros juegos. También pidió pasar las pruebas de `moveOf` por la Testing API y nombrar como regla el valor 2 de la Escoba. |
 
+### IA-284 · Diagramas UML completos por capa y arquitectura concéntrica
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6) |
+| Prompt | Separar el D2 original en cuatro capas y mostrar en arquitectura las clases que cruzan límites y los servicios externos. |
+| Resultado | Cuatro fuentes D2 y sus SVG, extractor Dart de referencias entre capas, generador Python de la arquitectura, índice de dependencias, script de renderizado y enlaces del README. |
+| Modificaciones del equipo | Pendientes de revisión. |
+| Lecciones | Al separar las capas hay que retirar las uniones sin destino. La vista principal agrupa los 31 casos de uso por responsabilidad en ocho sectores. Al integrar los cambios de juego y tienda, Codex añadió una comprobación de omisiones y duplicados. El índice conserva las referencias detalladas. Las referencias directas se verifican con el analizador de Dart para distinguir herencia directa e indirecta. La vista concéntrica sigue la referencia de [Nodus](https://github.com/arjperez-dev/backend-poc-arrow/blob/main/docs/backend_clean_architecture.svg). |
+
 ### IA-285 · Trazabilidad de ejemplos ya probados (E-HM-9, E-HM-10, E-ECO-3) — solo app
 
 | Campo | Contenido |

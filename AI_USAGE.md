@@ -2806,6 +2806,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc aprobó el plan y eligió, entre dos opciones, que el movimiento del Reloj de arena lleve el tiempo activo y el estado lo guarde (en lugar de que el cronómetro del motor aprenda a congelarse), y después eligió el archivo de configuración propio de Fit para los 20 s (en lugar de un campo nuevo en `economy.json`, que se comparte con la API). ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62) y los cambios que pida. |
 | Lecciones | El subagente detectó tres fallos antes del PR: los 20 s eran una constante del módulo (RN-COM-04), un deshacer traía una lectura vieja del Ojo y, sin cronómetro, el Reloj usaba el tiempo 0 y acreditaba segundos que no se detuvieron. El CI detectó que la IA no corrió `tool/coverage_gate.dart` antes del PR y el dominio quedó en 89,8 % (mínimo 90 %, D-58). La IA dejó fuera dos sugerencias del revisor (la validación del códec contra guardados manipulados y el `default:` del `switch` de `apply`). |
 
+### IA-288 · Comprar en la tienda: caso de uso, validaciones y presentador (TND-01, PR 1 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` para la revisión de arquitectura |
+| Prompt | `/implement-story TND-01`, y después «Sí, adelante» al plan de 5 a 10 líneas que propuso la IA. |
+| Resultado | Issue #319 (PR 1 de 2; el PR 2 es la pantalla). `PurchaseItemUseCase`, que rechaza artículos desconocidos o retirados, temas y avatares ya comprados y saldo insuficiente, y escribe el gasto en una `IUnitOfWork`. `ShopItem.isUnique`. Las validaciones de RN-TND-04 en `ShopCatalogMapper` (paquete de 2 a 10 unidades de un poder que se vende, nombres en es y en, y temas y avatares que la app tiene, cuando se le dicen). `ShopCubit` y `ShopState`. Cableado en `dependencies.dart` (recarga del contador y sincronización después de comprar). Pruebas con `PurchaseTestApi` y `ShopCubitTestApi`; E-TND-1 y E-TND-2 salieron de `tool/examples_pending.txt` y la trazabilidad de RF-98 quedó al día. |
+| Modificaciones del equipo | @dicpc aprobó el plan tal como se propuso. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62) y los cambios que pida. |
+| Lecciones | El subagente no encontró bloqueantes y sugirió quitar la regla «solo una vez» duplicada entre el caso de uso y el presentador, y mover un campo de la Testing API; la IA lo aplicó. La IA dejó fuera dos sugerencias: el manejo de errores al leer el catálogo en el presentador (es un archivo empaquetado) y la relectura de la cartera tras un rechazo. Límite: los temas y avatares que la app tiene no existen hasta TND-02, así que esa validación queda opcional; y la IA reutilizó `SyncAfterSave` en lugar de crear el `SyncAfterPurchase` que nombra ARQ-03. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

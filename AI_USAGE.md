@@ -2851,6 +2851,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
 | Lecciones | Los módulos necesitan los niveles para construirse y los niveles necesitan las familias de los módulos: el registro se arma antes y se llena con los módulos, como el de los validadores (D-205), porque los niveles solo se leen cuando la app ya corre. El contrato sigue enumerando los `gameId` por niveles (SEC-API-06): eso no cambia sin `/paired-change`. |
 
+### IA-292 · Tarjetas de Inicio y módulos registrados, comprobados al arrancar (#373) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Daniel montó unos issues nuevos a arreglar. Vamos a agarrar algunos», y el equipo eligió #370, #372 y #373. Con la indicación permanente de respetar las capas, seguir las reglas del repo y no dejar deuda técnica. |
+| Resultado | Issue #373, apilado sobre #372. `game_catalog.dart` usa `HexaMergeModule.id` y ya no tiene comentarios provisionales. `checkGameCatalog` (capa 4) compara las tarjetas de Inicio con el `VariantRegistry` y los registros de niveles: tarjeta sin módulo, módulo sin tarjeta, `gameId` repetido, tarjeta por niveles cuyo módulo no es `LevelVariantModule` o le falta su familia, su validador o su mejor intento. `registerDependencies` la llama después del bucle de los módulos, así que un descuido detiene la app al arrancar y cada prueba que registra las dependencias. `LevelValidatorRegistry.contains`. Pruebas con `GameCatalogTestApi` y `FakeVariantModule`/`FakeLevelVariantModule`: cada desacuerdo y una quinta variante, con o sin niveles, que aparece como última tarjeta y se abre por su módulo sin tocar el motor, el Cubit ni la navegación. `EXTENSIBILITY.md` al día. |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | El Issue proponía comprobar la correspondencia, no mover la tarjeta al módulo: se siguió esa propuesta, que no cambia `HomeGame` ni las pantallas. Las pruebas de Inicio que ya existían cubren el orden, los nombres y los recursos de los cuatro juegos. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

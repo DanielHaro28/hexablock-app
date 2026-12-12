@@ -60,6 +60,8 @@ import 'api_config.dart';
 import 'app_pages.dart';
 import 'forget_account_after_logout.dart';
 import 'forget_ranking_after_profile_change.dart';
+import 'game_catalog.dart';
+import 'game_catalog_check.dart';
 import 'game_launcher.dart';
 import 'game_wiring.dart';
 import 'hexa_fit_module.dart';
@@ -269,6 +271,14 @@ Future<void> registerDependencies(
       bestAttempts.add(levelModule.gameId, levelModule.bestAttempt);
     }
   }
+  // The home cards open the registered modules (#373).
+  checkGameCatalog(
+    gameCatalog,
+    variants: variants,
+    families: levelFamilies,
+    validators: levelValidators,
+    bestAttempts: bestAttempts,
+  );
   final IConnectivity network =
       connectivity ?? ConnectivityAdapter(Connectivity());
   final IProgressGateway progressGateway = HttpProgressGateway(api);

@@ -125,4 +125,17 @@ void main() {
       game.thenTheActiveTimeIs(const Duration(seconds: 40));
     });
   });
+
+  group('T-32 · pending turn pause', () {
+    test('should_wait_for_pending_turn_before_pausing', () async {
+      // Arrange
+      final game = GameUseCasesTestApi().givenATurnIsPending();
+
+      // Act
+      await game.whenThePlayerPausesWhileTurnIsPending();
+
+      // Assert
+      game.thenThePauseIsAnswered();
+    });
+  });
 }

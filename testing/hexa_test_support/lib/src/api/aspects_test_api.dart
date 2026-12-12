@@ -18,8 +18,10 @@ import '../engine/fake_variant_family.dart';
 /// fields a log must never show (SEC-WEB-06).
 typedef _SignIn = ({String email, String password});
 
-typedef _Game = GameSession<FakeCoord, FakeCell, FakeMove, FakeState>;
+typedef _ActiveGame =
+    ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>;
 
+typedef _TurnResult = GameTurnOutcome<FakeCoord, FakeState>;
 typedef _MoveResult = MoveResult<FakeCoord, FakeState>;
 
 /// A use case wrapped with its aspects, as a test sees it (D-176,
@@ -366,19 +368,20 @@ final class AspectsTestApi {
   Future<void> whenThePlayerPlays(int cell) =>
       _when('whenThePlayerPlays', () async {
         _onlyTheGame('whenThePlayerPlays');
-        final game = _newGame();
+        final game = await _newGame();
         final owner = GameOwner(
           FakeProfileRepository(),
           const GameKey('fake-game', 'fake-shape'),
         );
         await owner.resolve();
-        final applyMove = _wrap<FakeMove, _MoveResult>(
+        final applyMove = _wrap<FakeMove, _TurnResult>(
           _chain(),
           ApplyMoveUseCase(game, FakeSavedGameRepository<FakeState>(), owner),
           _movesDescribed ? MoveDescriber(game) : null,
         );
         final move = _move = _on(cell);
-        final result = _moveResult = await applyMove.execute(move);
+        final result = await applyMove.execute(move);
+        _moveResult = result.map((turn) => turn.move);
         _result = result;
       });
 
@@ -673,17 +676,19 @@ final class AspectsTestApi {
   /// A new game, closed when the test ends, with the moves of the `given…`
   /// already played. A rejected move fails the test, since the game would
   /// not be the one the test describes.
-  _Game _newGame() {
+  Future<_ActiveGame> _newGame() async {
+    final active = _ActiveGame();
+    addTearDown(active.dispose);
     final game = FakeVariantFamily(
       rules: () => FakeRules(pointsPerTurn: _pointsPerMove),
     ).createSession(NewGameOptions(seed: 1));
-    addTearDown(game.engine.close);
+    await active.install(game);
     for (final cell in _played) {
       if (game.engine.submit(_on(cell)) case RejectedMove(:final reason)) {
         fail('givenThePlayerPlayed: the move on $cell was rejected: $reason');
       }
     }
-    return game;
+    return active;
   }
 
   Future<void> _when(String name, Future<void> Function() action) async {

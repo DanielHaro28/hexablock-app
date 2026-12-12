@@ -12,6 +12,7 @@ import '../application/fake_progress_repository.dart';
 import '../application/fake_saved_game_repository.dart';
 import '../application/fake_unit_of_work.dart';
 import '../application/in_memory_session_store.dart';
+import '../engine/fake_cell.dart';
 import '../engine/fake_clock.dart';
 import '../engine/fake_coord.dart';
 import '../engine/fake_rules.dart';
@@ -73,31 +74,31 @@ final class GuestModeTestApi {
   Future<void> whenTheGuestStartsAndPlaysMove(int cell) async {
     _beginWhen('whenTheGuestStartsAndPlaysMove');
     final owner = GameOwner(_profiles, _game);
+    final activeSession =
+        ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
+    addTearDown(activeSession.dispose);
     final start = _chain.wrap(
-      StartGameUseCase(FakeVariantFamily(), _savedGames, owner),
+      StartGameUseCase(FakeVariantFamily(), _savedGames, owner, activeSession),
       name: 'StartGame',
       measured: true,
     );
-    final session = await start
-        .execute(StartNew(NewGameOptions(seed: 1)))
-        .right;
-    addTearDown(session.engine.close);
+    await start.execute(StartNew(NewGameOptions(seed: 1))).right;
 
     final checkMove = _chain.wrap(
-      CheckMoveUseCase(session),
+      CheckMoveUseCase(activeSession),
       name: 'CheckMove',
       logged: false,
       budget: AspectChain.frameBudget,
     );
     final applyMove = _chain.wrap(
-      ApplyMoveUseCase(session, _savedGames, owner),
+      ApplyMoveUseCase(activeSession, _savedGames, owner),
       name: 'ApplyMove',
       budget: AspectChain.frameBudget,
     );
 
     final move = FakeMove(FakeCoord(cell, 0));
     _preview = await checkMove.execute(move);
-    _moveResult = await applyMove.execute(move);
+    _moveResult = (await applyMove.execute(move)).map((turn) => turn.move);
   }
 
   /// Without a session, the guest saves a record of [score] and reads it back

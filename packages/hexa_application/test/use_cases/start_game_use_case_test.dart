@@ -190,4 +190,50 @@ void main() {
       },
     );
   });
+
+  group('T-32 · session lifecycle', () {
+    test(
+      'should_close_replaced_session_once_when_starting_a_new_game',
+      () async {
+        // Arrange
+        final game = await GameUseCasesTestApi().givenANewGameStarted();
+
+        // Act
+        await game.whenANewGameStarts();
+
+        // Assert
+        game.thenThePreviousSessionWasClosedOnce();
+      },
+    );
+
+    test(
+      'should_close_late_session_once_when_disposed_before_start_finishes',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi().givenTheSessionDisposesMidStart();
+
+        // Act
+        await game.whenANewGameStarts();
+
+        // Assert
+        game.thenTheStartedSessionWasRejectedAndClosedOnce();
+      },
+    );
+
+    test('should_keep_previous_session_and_owner_when_restart_fails', () async {
+      // Arrange
+      final game = await GameUseCasesTestApi()
+          .givenTheLevels({'lvl-001': 3, 'lvl-002': 5})
+          .givenANewGameStarted(level: 'lvl-001');
+      game.givenTheLevelIsNoLongerAvailable('lvl-002');
+
+      // Act
+      await game.whenANewGameStarts(level: 'lvl-002');
+
+      // Assert
+      game
+        ..thenTheLevelIsNotFound()
+        ..thenThePreviousSessionRemainsActive();
+    });
+  });
 }

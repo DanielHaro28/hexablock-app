@@ -85,7 +85,8 @@ final class GameEndTestApi {
           afterSpending: () {},
           afterSavingProgress: () => _saves++,
         ).cubitFor<FakeCoord, FakeCell, FakeMove, FakeState>(
-          (games, owner) => StartGameUseCase(family, games, owner),
+          (games, owner, session) =>
+              StartGameUseCase(family, games, owner, session),
           _game,
           StartNew(NewGameOptions(seed: 1)),
           codec: _Codec(),

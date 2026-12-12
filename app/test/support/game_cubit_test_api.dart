@@ -10,7 +10,6 @@ import 'package:hexablock_app/adapters/presentation/game/game_screen_state.dart'
 typedef _Cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>;
 typedef _Screen = GameScreenState<FakeCoord, FakeMove, FakeState>;
 typedef _Ready = GameReady<FakeCoord, FakeMove, FakeState>;
-typedef _MoveResult = MoveResult<FakeCoord, FakeState>;
 
 /// A step that a `given…` runs on the presenter, before the `when…`.
 typedef _Step = FutureOr<void> Function(_Cubit cubit);
@@ -116,6 +115,8 @@ final class GameCubitTestApi {
 
   final _clock = FakeClock(startDate: ProgressMother.now);
   FakeProgressRepository? _progress;
+  FakeVariantFamily? _family;
+  ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _activeSession;
   _Cubit? _cubit;
   _HeldSave? _heldSave;
   AssertionError? _refusal;
@@ -444,6 +445,40 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerEndsRescue() =>
       _when('whenThePlayerEndsRescue', (cubit) => cubit.endRescue());
 
+  Future<void> whenThePlayerPausesWhileMoveIsOnItsWay() =>
+      _when('whenThePlayerPausesWhileMoveIsOnItsWay', (cubit) async {
+        await cubit.pause();
+        _heldMove?.release();
+      });
+
+  Future<void> whenThePlayerEndsRescueAndLeaves() =>
+      _when('whenThePlayerEndsRescueAndLeaves', (cubit) async {
+        await cubit.endRescue();
+        _left = await cubit.leave();
+      });
+
+  void thenEachReplacedSessionWasClosedOnce() {
+    final sessions = _family?.createdSessions ?? const [];
+    expect(sessions, isNotEmpty);
+    final current = _activeSession?.currentSession;
+    for (final session in sessions) {
+      if (!identical(session, current)) {
+        expect(session.engine.isClosed, isTrue);
+      }
+    }
+  }
+
+  void thenTheScreenCanStillPause(bool expected) {
+    expect(_ready.canPause, expected);
+  }
+
+  void thenEventsWereEmittedAtMostOnce() {
+    final withEvents = _shown.whereType<_Ready>().where(
+      (screen) => screen.events.isNotEmpty,
+    );
+    expect(withEvents.length, lessThanOrEqualTo(1));
+  }
+
   void thenTheRescuePowerWasAppliedTo(int cell) {
     expect(_ready.state.board.cell(_on(cell).cell), isNull);
     expect(_ready.state.powersUsed, 1);
@@ -677,7 +712,10 @@ final class GameCubitTestApi {
   /// The screen shows a new game and nothing else: an empty board being
   /// played, with no events, preview, failure or record.
   void thenTheNewGameIsShown() {
-    expect(_screen, _Ready(FakeState(_emptyBoard), const PlayingPhase()));
+    expect(
+      _screen,
+      _Ready(FakeState(_emptyBoard), const PlayingPhase(), canPause: true),
+    );
   }
 
   /// The game on screen is a fresh one, not the saved one: it is being
@@ -1017,18 +1055,28 @@ final class GameCubitTestApi {
       FakeEconomyConfig(EconomyMother.config()),
       FakeShopCatalog(ShopCatalog([])),
     );
+    final activeSession = _activeSession =
+        ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
+    _family = family;
     final owner = GameOwner(profiles, _key.game);
     ICommandService<GameResult, VariantProgress> saveProgress = _recordIsUnsaved
         ? _Throwing(const PersistenceException())
         : SaveProgressUseCase(progress, owner, _clock, FakeUnitOfWork());
     if (_savingWaits) saveProgress = _heldSave = _HeldSave(saveProgress);
+    ICommandService<FakeMove, GameTurnOutcome<FakeCoord, FakeState>> move =
+        _movesFail
+        ? _Throwing(const PersistenceException())
+        : ApplyMoveUseCase(activeSession, savedGames, owner, wallet: wallet);
+    if (_movesAnswerLate && _heldMove == null) {
+      move = _heldMove = _HeldMove(move);
+    }
     final cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>(
       checkOwner: CheckGameOwnerUseCase(owner),
       startGame: _guarded(
         _Counted(
           _startFails
               ? _Throwing(const PersistenceException())
-              : StartGameUseCase(family, savedGames, owner),
+              : StartGameUseCase(family, savedGames, owner, activeSession),
           // Reading the saved game before a new one (D-221) is not one.
           onCall: (command) {
             if (command is StartNew) _gamesStarted++;
@@ -1039,24 +1087,15 @@ final class GameCubitTestApi {
       options: _continueSaved
           ? const ContinueSaved()
           : StartNew(NewGameOptions(seed: 1, levelId: _level)),
-      applyMoveFor: (session) {
-        ICommandService<FakeMove, _MoveResult> move = _movesFail
-            ? _Throwing(const PersistenceException())
-            : ApplyMoveUseCase(session, savedGames, owner, wallet: wallet);
-        // Only the move of the first game waits.
-        if (_movesAnswerLate && _heldMove == null) {
-          move = _heldMove = _HeldMove(move);
-        }
-        return _guarded(move);
-      },
-      checkMoveFor: (session) => _guarded<FakeMove, RejectionReason?>(
+      applyMove: _guarded(move),
+      checkMove: _guarded<FakeMove, RejectionReason?>(
         _checksFail
             ? _Throwing(StateError('broken'))
-            : CheckMoveUseCase(session),
+            : CheckMoveUseCase(activeSession),
       ),
-      usePowerFor: (session) => _guarded(
+      usePower: _guarded(
         UsePowerUseCase(
-          session,
+          activeSession,
           savedGames,
           owner,
           wallet,
@@ -1069,22 +1108,17 @@ final class GameCubitTestApi {
       powerMoveOf: (id, target) => id == rescuePower && target is FakeCoord
           ? FakeMove.usePower(FakePower.clear, target)
           : null,
-      undoMoveFor: (session) =>
-          _guarded(UndoMoveUseCase(session, savedGames, owner)),
-      redoMoveFor: (session) =>
-          _guarded(RedoMoveUseCase(session, savedGames, owner)),
-      continuePlayingFor: (session) =>
-          _guarded(ContinuePlayingUseCase(session, savedGames, owner)),
-      pauseGameFor: (session) =>
-          _guarded(PauseGameUseCase(session, savedGames, owner)),
-      resumeGameFor: (session) => _guarded(ResumeGameUseCase(session)),
-      leaveGameFor: (session) => _guarded(
-        LeaveGameUseCase(
-          savedGames,
-          owner,
-          endRescue: session.engine.endRescue,
-        ),
+      undoMove: _guarded(UndoMoveUseCase(activeSession, savedGames, owner)),
+      redoMove: _guarded(RedoMoveUseCase(activeSession, savedGames, owner)),
+      continuePlaying: _guarded(
+        ContinuePlayingUseCase(activeSession, savedGames, owner),
       ),
+      pauseGame: _guarded(PauseGameUseCase(activeSession, savedGames, owner)),
+      resumeGame: _guarded(ResumeGameUseCase(activeSession)),
+      leaveGame: _guarded(LeaveGameUseCase(activeSession, savedGames, owner)),
+      endRescue: _guarded(EndRescueUseCase(activeSession, savedGames, owner)),
+      closeGame: CloseGameUseCase(activeSession),
+      readActiveTime: () => activeSession.activeTime,
       restartOptions: (levelId) =>
           StartNew(NewGameOptions(seed: 2, levelId: levelId)),
       newGameOptions: _offersNewGame
@@ -1244,7 +1278,7 @@ final class _Counted<TCommand, TResult>
   @override
   Future<Either<AppFailure, TResult>> execute(TCommand command) async {
     onCall(command);
-    if (failAfterFirst && _calls++ > 0) {
+    if (failAfterFirst && command is StartNew && _calls++ > 0) {
       throw const PersistenceException();
     }
     return _inner.execute(command);
@@ -1252,10 +1286,12 @@ final class _Counted<TCommand, TResult>
 }
 
 /// A move that waits until [release] before it is played.
-final class _HeldMove implements ICommandService<FakeMove, _MoveResult> {
+final class _HeldMove
+    implements
+        ICommandService<FakeMove, GameTurnOutcome<FakeCoord, FakeState>> {
   _HeldMove(this._move);
 
-  final ICommandService<FakeMove, _MoveResult> _move;
+  final ICommandService<FakeMove, GameTurnOutcome<FakeCoord, FakeState>> _move;
   final _released = Completer<void>();
 
   /// Lets the move go on.
@@ -1264,7 +1300,9 @@ final class _HeldMove implements ICommandService<FakeMove, _MoveResult> {
   }
 
   @override
-  Future<Either<AppFailure, _MoveResult>> execute(FakeMove command) async {
+  Future<Either<AppFailure, GameTurnOutcome<FakeCoord, FakeState>>> execute(
+    FakeMove command,
+  ) async {
     await _released.future;
     return _move.execute(command);
   }

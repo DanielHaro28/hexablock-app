@@ -1788,4 +1788,91 @@ void main() {
       game.thenTheSavedGameStillHas(250);
     });
   });
+
+  group('T-32 · encapsulated session lifecycle', () {
+    test('should_close_replaced_session_once_when_restarting', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerRestarts();
+
+      // Assert
+      screen
+        ..thenOnlyOneNewGameWasStarted()
+        ..thenEachReplacedSessionWasClosedOnce();
+    });
+
+    test('should_pause_after_pending_turn_when_paused_mid_turn', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenRescuePowers()
+          .givenMovesAnswerLate()
+          .givenTheGameStarted()
+          .givenAMoveIsOnItsWay(0);
+
+      // Act
+      await screen.whenThePlayerPausesWhileMoveIsOnItsWay();
+
+      // Assert
+      screen.thenTheGameIsPaused();
+    });
+
+    test('should_keep_session_and_owner_when_restart_fails', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecord(100)
+          .givenNewGamesCannotStart()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerRestarts();
+
+      // Assert
+      screen
+        ..thenTheRestartFailed()
+        ..thenTheCellIsTaken(0)
+        ..thenTheGameGoesOn()
+        ..thenTheScreenCanStillPause(true);
+    });
+
+    test('should_end_rescue_via_use_case_and_close_once_when_leaving_during_rescue', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerEndsRescueAndLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenCanBeLeft()
+        ..thenEachReplacedSessionWasClosedOnce();
+    });
+
+    test(
+      'should_not_replay_events_when_progress_receipt_updates_screen',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheRecord(10)
+            .givenSavingTheRecordWaits()
+            .givenEveryTurnScores(50)
+            .givenEveryMoveWins(canKeepPlaying: false)
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert
+        screen.thenEventsWereEmittedAtMostOnce();
+      },
+    );
+  });
 }

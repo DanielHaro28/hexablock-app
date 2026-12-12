@@ -529,47 +529,62 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     final profiles = FakeProfileRepository();
     final owner = GameOwner(profiles, _key.game);
     await owner.resolve();
+    final activeSession =
+        ActiveGameSession<
+          HexCoord,
+          Tile,
+          MergeMove<HexCoord>,
+          MergeState<HexCoord>
+        >();
+    addTearDown(activeSession.dispose);
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
       checkOwner: CheckGameOwnerUseCase(owner),
       startGame: _OnlyTheFirstStart(
-        StubStartGame(_rules, _game, undoLimit: 1),
+        StubStartGame(_rules, _game, activeSession, undoLimit: 1),
         othersFail: _newGamesFail,
       ),
       options: StartNew(NewGameOptions(seed: MergeStateMother.seed)),
-      applyMoveFor: (session) => ExceptionAspect(
-        ApplyMoveUseCase(session, _saved, owner),
+      applyMove: ExceptionAspect(
+        ApplyMoveUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
-      checkMoveFor: (session) => ExceptionAspect(
-        CheckMoveUseCase(session),
+      checkMove: ExceptionAspect(
+        CheckMoveUseCase(activeSession),
         FakeLogger(),
         name: 'test',
       ),
-      pauseGameFor: (session) => ExceptionAspect(
-        PauseGameUseCase(session, _saved, owner),
+      pauseGame: ExceptionAspect(
+        PauseGameUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
-      resumeGameFor: (session) => ExceptionAspect(
-        ResumeGameUseCase(session),
+      resumeGame: ExceptionAspect(
+        ResumeGameUseCase(activeSession),
         FakeLogger(),
         name: 'test',
       ),
-      leaveGameFor: (session) => ExceptionAspect(
-        LeaveGameUseCase(_saved, owner),
+      leaveGame: ExceptionAspect(
+        LeaveGameUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
+      endRescue: ExceptionAspect(
+        EndRescueUseCase(activeSession, _saved, owner),
+        FakeLogger(),
+        name: 'test',
+      ),
+      closeGame: CloseGameUseCase(activeSession),
+      readActiveTime: () => activeSession.activeTime,
       restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
-      undoMoveFor: (session) => ExceptionAspect(
-        UndoMoveUseCase(session, _saved, owner),
+      undoMove: ExceptionAspect(
+        UndoMoveUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
-      continuePlayingFor: (session) => ExceptionAspect(
-        ContinuePlayingUseCase(session, _saved, owner),
+      continuePlaying: ExceptionAspect(
+        ContinuePlayingUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
@@ -646,13 +661,13 @@ final class _OnlyTheFirstStart
     implements
         ICommandService<
           StartOptions,
-          GameSession<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>
+          GameSnapshot<HexCoord, MergeState<HexCoord>>
         > {
   _OnlyTheFirstStart(this._start, {required this.othersFail});
 
   final ICommandService<
     StartOptions,
-    GameSession<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>
+    GameSnapshot<HexCoord, MergeState<HexCoord>>
   >
   _start;
 
@@ -660,12 +675,7 @@ final class _OnlyTheFirstStart
   int _started = 0;
 
   @override
-  Future<
-    Either<
-      AppFailure,
-      GameSession<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>
-    >
-  >
+  Future<Either<AppFailure, GameSnapshot<HexCoord, MergeState<HexCoord>>>>
   execute(StartOptions command) async {
     if (command is StartNew && othersFail && _started++ > 0) {
       return const Left(PersistenceFailure());

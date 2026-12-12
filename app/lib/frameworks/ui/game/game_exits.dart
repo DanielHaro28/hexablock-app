@@ -13,6 +13,7 @@ final class GameExits extends InheritedWidget {
   /// The ways out of the game under [child].
   const GameExits({
     required super.child,
+    this.forLevel,
     this.toNextLevel,
     this.toLevels,
     this.toRetryLevel,
@@ -20,6 +21,10 @@ final class GameExits extends InheritedWidget {
     this.toSignIn,
     super.key,
   });
+
+  /// Supplies the exits for the level of a ready session. A saved game's
+  /// level is known only after it has been restored (RN-COM-34).
+  final Widget Function(String levelId, Widget child)? forLevel;
 
   /// Opens the next level straight away, or `null` on the last level and
   /// on a game without levels.
@@ -44,6 +49,7 @@ final class GameExits extends InheritedWidget {
 
   @override
   bool updateShouldNotify(GameExits oldWidget) =>
+      forLevel != oldWidget.forLevel ||
       toNextLevel != oldWidget.toNextLevel ||
       toLevels != oldWidget.toLevels ||
       toRetryLevel != oldWidget.toRetryLevel ||

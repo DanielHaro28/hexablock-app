@@ -21,6 +21,9 @@ import 'load_levels.dart';
 /// level unlocks exactly that one (RN-COM-73), so it can always be played.
 Widget gameWithExits(GetIt getIt, GameRoute route, Widget game) {
   final navigator = getIt<AppNavigator>();
+  // Build the service once per route, only for a level-based session.
+  late final loadLevels = loadLevelsOf(getIt);
+  late final shape = getIt<ActiveCellShape>().id;
   return Builder(
     builder: (context) => GameExits(
       toMenu: () => navigator.backToHome(context),
@@ -31,8 +34,8 @@ Widget gameWithExits(GetIt getIt, GameRoute route, Widget game) {
         gameId: route.gameId,
         hasLevelSelection: route.hasLevelSelection,
         levelId: levelId,
-        shape: getIt<ActiveCellShape>().id,
-        loadLevels: loadLevelsOf(getIt),
+        shape: shape,
+        loadLevels: loadLevels,
         child: child,
       ),
       child: game,

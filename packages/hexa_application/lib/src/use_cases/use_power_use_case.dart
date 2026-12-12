@@ -106,8 +106,9 @@ final class UsePowerUseCase<
                       await _savedGames.writeImmediately(key, null);
                     case Victory(canContinue: true):
                       // A continuation requires a place to hold the debit.
-                      if (_completion == null)
+                      if (_completion == null) {
                         return const Left(RuleFailure(savingRequired));
+                      }
                     case Ongoing() || Defeat(canRescue: true):
                       await _ledger.append(profile, spend);
                       await _savedGames.writeImmediately(

@@ -494,6 +494,37 @@ void main() {
     });
   });
 
+  group('NAV-06', () {
+    testWidgets('should_offer_to_create_an_account_when_the_guest_plays', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings.thenTheAccountOffersToCreateOne('Crear cuenta');
+    });
+
+    testWidgets(
+      'should_offer_to_create_an_account_in_english_when_in_english',
+      (tester) async {
+        // Arrange
+        final settings = SettingsScreenDriver(tester)
+          ..givenTheDeviceLanguageIs('en');
+
+        // Act
+        await settings.whenTheAppOpens();
+
+        // Assert
+        settings.thenTheAccountOffersToCreateOne('Create account');
+      },
+    );
+  });
+
   group('RN-COM-89', () {
     testWidgets('should_invite_to_sign_in_again_when_the_player_signs_out', (
       tester,

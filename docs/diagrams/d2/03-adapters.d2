@@ -530,6 +530,13 @@ capa3: "Capa 3 · Adaptadores (app/lib/adapters)" {
     SyncNeedsSignIn: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     SyncRunning: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     SyncState: "«sealed»\nSyncState" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    ShopCubit: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ShopEntry: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ShopRejection: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ShopState: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ShopReady: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ShopLoading: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ShopUnavailable: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     WalletCubit: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     WalletLoading: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     WalletReady: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
@@ -628,3 +635,9 @@ capa3.presentation.out_asocia_WalletCubit_to_capa3_presentation -> capa3.present
 capa3.presentation.WalletLoading -- capa3.presentation.in_hereda_capa3_presentation_WalletState: { style.stroke: "#333333" }
 capa3.presentation.WalletReady -- capa3.presentation.in_hereda_capa3_presentation_WalletState: { style.stroke: "#333333" }
 capa3.presentation.WalletUnknown -- capa3.presentation.in_hereda_capa3_presentation_WalletState: { style.stroke: "#333333" }
+capa3.presentation.ShopCubit -> capa3.presentation.ShopState
+capa3.presentation.ShopReady -> capa3.presentation.ShopEntry
+capa3.presentation.ShopReady -> capa3.presentation.ShopRejection
+capa3.presentation.ShopLoading -> capa3.presentation.ShopState: { target-arrowhead: { shape: triangle; style.filled: false } }
+capa3.presentation.ShopReady -> capa3.presentation.ShopState: { target-arrowhead: { shape: triangle; style.filled: false } }
+capa3.presentation.ShopUnavailable -> capa3.presentation.ShopState: { target-arrowhead: { shape: triangle; style.filled: false } }

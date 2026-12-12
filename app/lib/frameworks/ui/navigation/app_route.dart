@@ -1,3 +1,5 @@
+import '../../../adapters/presentation/account/account_state.dart';
+
 /// The screens of the app and what each one needs to open (D-149).
 ///
 /// A closed set: the composition root builds each one with an exhaustive
@@ -69,8 +71,8 @@ final class LevelSelectRoute extends AppRoute {
   int get hashCode => gameId.hashCode;
 }
 
-/// The settings: the language (NAV-03); sound and the account arrive with
-/// NAV-02 and NAV-06.
+/// The settings: sound (NAV-02), language (NAV-03), cell shape (NAV-08) and
+/// account (NAV-06).
 final class SettingsRoute extends AppRoute {
   /// The settings.
   const SettingsRoute();
@@ -94,14 +96,34 @@ final class LeaderboardRoute extends AppRoute {
   int get hashCode => (LeaderboardRoute).hashCode;
 }
 
+/// The shop (TND-01). With [canSpend] false, nothing can be bought, as when
+/// playing without saving (RN-ECO-37).
+final class ShopRoute extends AppRoute {
+  /// The shop.
+  const ShopRoute({this.canSpend = true});
+
+  /// Whether the spend can be written.
+  final bool canSpend;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ShopRoute && other.canSpend == canSpend;
+
+  @override
+  int get hashCode => Object.hash(ShopRoute, canSpend);
+}
+
 /// The account screen: sign in (API-02) or create an account (API-01).
 final class AccountRoute extends AppRoute {
-  /// The account screen.
-  const AccountRoute();
+  /// The account screen, open on the tab [mode].
+  const AccountRoute({this.mode = AccountMode.signIn});
+
+  /// The tab it opens on.
+  final AccountMode mode;
 
   @override
-  bool operator ==(Object other) => other is AccountRoute;
+  bool operator ==(Object other) => other is AccountRoute && other.mode == mode;
 
   @override
-  int get hashCode => (AccountRoute).hashCode;
+  int get hashCode => Object.hash(AccountRoute, mode);
 }

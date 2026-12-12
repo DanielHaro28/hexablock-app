@@ -99,6 +99,8 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
     }
     ISavedGameRepository: "«interface»\nISavedGameRepository<TState>" {
       shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+ordered<R>(SavedGameKey key, Future<R> Function() work)": "Future<R>"
+      "+writeImmediately(SavedGameKey key, SavedGame<TState>? game)": "Future<void>"
       "+scheduleSave(SavedGameKey key, SavedGame<TState> game)": "void"
       "+delete(SavedGameKey key)": "void"
       "+flush()": "Future<void>"
@@ -305,6 +307,9 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
       "-_clock": "IClock"
       "+execute(() command)": "Future<Either<AppFailure, Profile?>>"
     }
+    FinishGameUseCase: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    PurchaseItemUseCase: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    CheckGameOwnerUseCase: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     GetWalletUseCase: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     HasGuestProgressUseCase: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
@@ -395,11 +400,11 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
     SaveProgressUseCase: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_progress": "IProgressRepository"
-      "-_profiles": "IProfileRepository"
+      "-_owner": "GameOwner"
       "-_clock": "IClock"
       "-_unitOfWork": "IUnitOfWork"
       "+execute(GameResult command,)": "Future<Either<AppFailure, VariantProgress>>"
-      "-_consolidate(GameResult input)": "Future<VariantProgress>"
+      "+consolidate(GameResult input)": "Future<VariantProgress>"
       "-_attemptOf(LevelCompletedResult result)": "LevelAttempt"
     }
     StartGameUseCase: {
@@ -508,12 +513,15 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
       "+gameId": "String"
       "+topologyId": "String"
     }
+    GameCompletion: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    PurchaseItem: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     GameOwner: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_profiles": "IProfileRepository"
       "+game": "GameKey"
       "-_key": "SavedGameKey?"
-      "+resolve()": "Future<SavedGameKey>"
+      "+resolve()": "Future<SavedGameKey?>"
+      "+isActive()": "Future<bool>"
       "+key": "SavedGameKey"
     }
     GameProgress: {
@@ -1043,3 +1051,11 @@ capa2.puertos.ISyncOutbox -> capa2.modelo.PendingProgress: «devuelve» { style:
 capa2.puertos.IWalletGateway -> capa2.modelo.RemoteWallet: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa2.puertos.IWalletSnapshotRepository -> capa2.modelo.WalletSnapshot: «persiste» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa2.puertos.LegacyGameStateCodec -> capa2.puertos.IGameStateCodec: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.casos_de_uso.FinishGameUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style.stroke-dash: 5 }
+capa2.casos_de_uso.PurchaseItemUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style.stroke-dash: 5 }
+capa2.casos_de_uso.CheckGameOwnerUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style.stroke-dash: 5 }
+capa2.casos_de_uso.CheckGameOwnerUseCase -- capa2.casos_de_uso.in_asocia_capa2_modelo_GameOwner
+capa2.casos_de_uso.SaveProgressUseCase -- capa2.casos_de_uso.in_asocia_capa2_modelo_GameOwner
+capa2.casos_de_uso.FinishGameUseCase -> capa2.casos_de_uso.SaveProgressUseCase
+capa2.casos_de_uso.PurchaseItemUseCase -> capa2.modelo.PurchaseItem
+capa2.casos_de_uso.UsePowerUseCase -> capa2.modelo.GameCompletion

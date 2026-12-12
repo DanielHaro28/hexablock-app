@@ -58,7 +58,7 @@ SECTORS = [
     ('Gameplay', 'Flutter · AudioPlayers',
      'GamePage GameWiring AudioFacade AudioplayersDevice',
      'GameCubit LinesStateCodec FitStateCodec SortStateCodec MergeStateCodec',
-     'StartGame ApplyMove CheckMove PauseGame ResumeGame LeaveGame ContinuePlaying UndoMove RedoMove UsePower',
+     'StartGame ApplyMove CheckMove PauseGame ResumeGame LeaveGame ContinuePlaying UndoMove RedoMove UsePower FinishGame CheckGameOwner',
      'ISavedGameRepository'),
     ('Levels', 'Level assets',
      'LevelSelectScreen DriftLevelRepository AssetLevelReader LevelValidatorRegistry',
@@ -71,9 +71,9 @@ SECTORS = [
      'PullProgress SyncProgress',
      'IProgressGateway IConnectivity ISyncOutbox'),
     ('Economy', 'Shop & economy JSON',
-     'AssetShopCatalog AssetEconomyConfig DriftSpendLedgerRepository DriftWalletSnapshotRepository',
-     'WalletCubit HttpWalletGateway WalletMapper EconomyConfigMapper ShopCatalogMapper',
-     'GetWallet',
+     'ShopScreen AssetShopCatalog AssetEconomyConfig DriftSpendLedgerRepository DriftWalletSnapshotRepository',
+     'ShopCubit WalletCubit HttpWalletGateway WalletMapper EconomyConfigMapper ShopCatalogMapper',
+     'GetWallet PurchaseItem',
      'IWalletGateway ISpendLedgerRepository IWalletSnapshotRepository IEconomyConfig IShopCatalog'),
     ('Leaderboard', 'HexaBlock API · Dio',
      'LeaderboardScreen MemoryLeaderboardCache DioApiClient',
@@ -100,6 +100,12 @@ SECTORS = [
 
 def svg(graph):
     names = {n[2] for n in set(graph).union(*graph.values())}
+    actions_by_sector = [a+'UseCase' for sector in SECTORS for a in sector[4].split()]
+    resolved = {name for name in names if name.endswith('UseCase')}
+    if len(actions_by_sector) != len(set(actions_by_sector)):
+        raise ValueError('Repeated application action')
+    if resolved != set(actions_by_sector):
+        raise ValueError(f'Application actions out of date: {resolved ^ set(actions_by_sector)}')
     out = ['''<svg xmlns="http://www.w3.org/2000/svg" width="3500" height="3410" viewBox="-1750 -1680 3500 3410">
 <title>HexaBlock · Responsibilities by layer</title>
 <rect x="-1750" y="-1680" width="3500" height="3410" fill="white"/>
@@ -162,8 +168,8 @@ def svg(graph):
         middle = reach(card(*point(870), 3, 'Adapters', adapters.split()))
         lines = actions.split() + ports.split()
         if i == 0:
-            lines = ['StartGame · LeaveGame', 'ApplyMove · CheckMove', 'PauseGame · ResumeGame',
-                     'UndoMove · RedoMove', 'ContinuePlaying · UsePower', *ports.split()]
+            moves = actions.split()
+            lines = [' · '.join(moves[k:k+2]) for k in range(0, len(moves), 2)] + ports.split()
         inner = reach(card(*point(490), 2, 'Use cases & ports', lines, 300))
         arrow(1235-outer, 870+middle+4)
         arrow(870-middle, 490+inner+4)

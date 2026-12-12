@@ -32,6 +32,10 @@ final class DriftSavedGameRepository<TState>
   Future<void> flush({SavedGameKey? key}) => _store.flush(key: key);
 
   @override
+  Future<R> ordered<R>(SavedGameKey key, Future<R> Function() work) =>
+      _store.ordered(key, work);
+
+  @override
   Future<void> writeImmediately(SavedGameKey key, SavedGame<TState>? game) =>
       _store.writeImmediately(
         key,

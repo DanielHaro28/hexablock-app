@@ -708,8 +708,8 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "-_checkedBoard<C extends Coord>(Board<C, Tile> board)$": "Board<C, Tile>"
       "-_createScoring()": "IScoringPolicy<MergeState<C>, MergeEvent<C>>"
       "+createRules()": "HexaMergeRules<C>"
-      "+createSession(NewGameOptions options,)": "GameSession<C, Tile, Slide, MergeState<C>>"
-      "+continueSession(SavedGame<MergeState<C>> saved,)": "GameSession<C, Tile, Slide, MergeState<C>>"
+      "+createSession(NewGameOptions options,)": "GameSession<C, Tile, MergeMove<C>, MergeState<C>>"
+      "+continueSession(SavedGame<MergeState<C>> saved,)": "GameSession<C, Tile, MergeMove<C>, MergeState<C>>"
       "+undoLimit$": "int"
       "+initialTiles$": "int"
     }
@@ -719,8 +719,8 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "-_scoring": "IScoringPolicy<MergeState<C>, MergeEvent<C>>"
       "-_source": "IPieceSource<Tile>"
       "-_resolver": "SlideMergeResolver<C, Tile>"
-      "+rejectionOf(MergeState<C> state, Slide move)": "RejectionReason?"
-      "+apply(MergeState<C> state, Slide move)": "Step<C, MergeState<C>>"
+      "+rejectionOf(MergeState<C> state, MergeMove<C> move)": "RejectionReason?"
+      "+apply(MergeState<C> state, MergeMove<C> move)": "Step<C, MergeState<C>>"
       "+afterResolve(MergeState<C> state)": "Step<C, MergeState<C>>"
       "+evaluate(MergeState<C> state)": "GameOutcome"
       "-_hasTheTarget(Board<C, Tile> board)": "bool"
@@ -751,6 +751,14 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+percentOfFours": "int"
       "+next(Xorshift32 random)": "(Tile piece, Xorshift32 after)"
     }
+    MergeMove: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MergeHammerMove: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MergeSwapMove: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MergeBroomMove: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MergePowers: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    CellHammered: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    TilesSwapped: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    TilesSwept: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     Slide: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+direction": "Direction"
@@ -1143,3 +1151,10 @@ capa1.sort.out_realiza_SortState_to_capa1_hexa_engine -> capa1.hexa_engine.IRand
 capa1.sort.StackOffered -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
 capa1.sort.StackPlaced -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
 capa1.sort.StackTransferred -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
+capa1.merge.CellHammered -- capa1.merge.in_hereda_capa1_merge_MergeEvent
+capa1.merge.TilesSwapped -- capa1.merge.in_hereda_capa1_merge_MergeEvent
+capa1.merge.TilesSwept -- capa1.merge.in_hereda_capa1_merge_MergeEvent
+capa1.merge.Slide -> capa1.merge.MergeMove: { target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.MergeHammerMove -> capa1.merge.MergeMove: { target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.MergeSwapMove -> capa1.merge.MergeMove: { target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.MergeBroomMove -> capa1.merge.MergeMove: { target-arrowhead: { shape: triangle; style.filled: false } }

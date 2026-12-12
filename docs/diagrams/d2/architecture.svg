@@ -33,17 +33,18 @@
 <text x="0" y="-845.2" font-size="20" font-weight="400" fill="#172e49">FitStateCodec</text>
 <text x="0" y="-821.2" font-size="20" font-weight="400" fill="#172e49">SortStateCodec</text>
 <text x="0" y="-797.2" font-size="20" font-weight="400" fill="#172e49">MergeStateCodec</text>
-<rect x="-150.0" y="-590.0" width="300" height="200" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="0" y="-557.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="0" y="-525.2" font-size="20" font-weight="400" fill="#172e49">StartGame · LeaveGame</text>
-<text x="0" y="-501.2" font-size="20" font-weight="400" fill="#172e49">ApplyMove · CheckMove</text>
-<text x="0" y="-477.2" font-size="20" font-weight="400" fill="#172e49">PauseGame · ResumeGame</text>
-<text x="0" y="-453.2" font-size="20" font-weight="400" fill="#172e49">UndoMove · RedoMove</text>
-<text x="0" y="-429.88" font-size="18" font-weight="400" fill="#172e49">ContinuePlaying · UsePower</text>
-<text x="0" y="-405.2" font-size="20" font-weight="400" fill="#172e49">ISavedGameRepository</text>
+<rect x="-150.0" y="-602.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
+<text x="0" y="-569.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
+<text x="0" y="-537.2" font-size="20" font-weight="400" fill="#172e49">StartGame · ApplyMove</text>
+<text x="0" y="-513.2" font-size="20" font-weight="400" fill="#172e49">CheckMove · PauseGame</text>
+<text x="0" y="-489.2" font-size="20" font-weight="400" fill="#172e49">ResumeGame · LeaveGame</text>
+<text x="0" y="-465.88" font-size="18" font-weight="400" fill="#172e49">ContinuePlaying · UndoMove</text>
+<text x="0" y="-441.2" font-size="20" font-weight="400" fill="#172e49">RedoMove · UsePower</text>
+<text x="0" y="-418.22" font-size="17" font-weight="400" fill="#172e49">FinishGame · CheckGameOwner</text>
+<text x="0" y="-393.2" font-size="20" font-weight="400" fill="#172e49">ISavedGameRepository</text>
 <path d="M0 -1159 L0 -962" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M0 -782 L0 -594" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M0 -390 L0 -242" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M0 -782 L0 -606" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M0 -378 L0 -242" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M0 -1311 L0 -1477" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="997.5" y="-1189.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="1160" y="-1152.52" font-size="22" font-weight="700" fill="white">Level assets</text>
@@ -96,30 +97,33 @@
 <path d="M1394 0 L1414 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="997.5" y="1131.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="1160" y="1167.48" font-size="22" font-weight="700" fill="white">Shop &amp; economy JSON</text>
-<rect x="714.0" y="797.0" width="318" height="152" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="873" y="829.14" font-size="21" font-weight="700" fill="#125e59">ECONOMY</text>
-<text x="873" y="861.8" font-size="20" font-weight="400" fill="#172e49">AssetShopCatalog</text>
-<text x="873" y="885.8" font-size="20" font-weight="400" fill="#172e49">AssetEconomyConfig</text>
-<text x="873" y="909.12" font-size="18" font-weight="400" fill="#172e49">DriftSpendLedgerRepository</text>
-<text x="873" y="932.44" font-size="16" font-weight="400" fill="#172e49">DriftWalletSnapshotRepository</text>
-<rect x="456.0" y="527.0" width="318" height="176" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="615" y="559.14" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="615" y="591.8" font-size="20" font-weight="400" fill="#172e49">WalletCubit</text>
-<text x="615" y="615.8" font-size="20" font-weight="400" fill="#172e49">HttpWalletGateway</text>
-<text x="615" y="639.8" font-size="20" font-weight="400" fill="#172e49">WalletMapper</text>
-<text x="615" y="663.8" font-size="20" font-weight="400" fill="#172e49">EconomyConfigMapper</text>
-<text x="615" y="687.8" font-size="20" font-weight="400" fill="#172e49">ShopCatalogMapper</text>
-<rect x="196.0" y="246.0" width="300" height="200" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="346" y="278.14" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="346" y="310.8" font-size="20" font-weight="400" fill="#172e49">GetWallet</text>
-<text x="346" y="334.8" font-size="20" font-weight="400" fill="#172e49">IWalletGateway</text>
-<text x="346" y="358.8" font-size="20" font-weight="400" fill="#172e49">ISpendLedgerRepository</text>
-<text x="346" y="382.46" font-size="19" font-weight="400" fill="#172e49">IWalletSnapshotRepository</text>
-<text x="346" y="406.8" font-size="20" font-weight="400" fill="#172e49">IEconomyConfig</text>
-<text x="346" y="430.8" font-size="20" font-weight="400" fill="#172e49">IShopCatalog</text>
-<path d="M797 797 L706 706" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M527 527 L449 449" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M949 949 L1128 1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<rect x="714.0" y="785.0" width="318" height="176" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
+<text x="873" y="817.14" font-size="21" font-weight="700" fill="#125e59">ECONOMY</text>
+<text x="873" y="849.8" font-size="20" font-weight="400" fill="#172e49">ShopScreen</text>
+<text x="873" y="873.8" font-size="20" font-weight="400" fill="#172e49">AssetShopCatalog</text>
+<text x="873" y="897.8" font-size="20" font-weight="400" fill="#172e49">AssetEconomyConfig</text>
+<text x="873" y="921.12" font-size="18" font-weight="400" fill="#172e49">DriftSpendLedgerRepository</text>
+<text x="873" y="944.44" font-size="16" font-weight="400" fill="#172e49">DriftWalletSnapshotRepository</text>
+<rect x="456.0" y="515.0" width="318" height="200" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
+<text x="615" y="547.14" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
+<text x="615" y="579.8" font-size="20" font-weight="400" fill="#172e49">ShopCubit</text>
+<text x="615" y="603.8" font-size="20" font-weight="400" fill="#172e49">WalletCubit</text>
+<text x="615" y="627.8" font-size="20" font-weight="400" fill="#172e49">HttpWalletGateway</text>
+<text x="615" y="651.8" font-size="20" font-weight="400" fill="#172e49">WalletMapper</text>
+<text x="615" y="675.8" font-size="20" font-weight="400" fill="#172e49">EconomyConfigMapper</text>
+<text x="615" y="699.8" font-size="20" font-weight="400" fill="#172e49">ShopCatalogMapper</text>
+<rect x="196.0" y="234.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
+<text x="346" y="266.14" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
+<text x="346" y="298.8" font-size="20" font-weight="400" fill="#172e49">GetWallet</text>
+<text x="346" y="322.8" font-size="20" font-weight="400" fill="#172e49">PurchaseItem</text>
+<text x="346" y="346.8" font-size="20" font-weight="400" fill="#172e49">IWalletGateway</text>
+<text x="346" y="370.8" font-size="20" font-weight="400" fill="#172e49">ISpendLedgerRepository</text>
+<text x="346" y="394.46" font-size="19" font-weight="400" fill="#172e49">IWalletSnapshotRepository</text>
+<text x="346" y="418.8" font-size="20" font-weight="400" fill="#172e49">IEconomyConfig</text>
+<text x="346" y="442.8" font-size="20" font-weight="400" fill="#172e49">IShopCatalog</text>
+<path d="M785 785 L718 718" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M515 515 L461 461" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M961 961 L1128 1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="-162.5" y="1481.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="0" y="1517.48" font-size="22" font-weight="700" fill="white">HexaBlock API · Dio</text>
 <rect x="-159.0" y="1171.0" width="318" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>

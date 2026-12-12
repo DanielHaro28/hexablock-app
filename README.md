@@ -82,7 +82,7 @@ The [composition root](https://github.com/DanielHaro28/hexablock-app/blob/main/a
 
 [Open the Clean Architecture diagram](docs/diagrams/d2/architecture.svg) · [Browse dependencies by class](docs/diagrams/d2/dependencies.md) · [Dart extractor](docs/diagrams/d2/boundaries.dart) · [SVG generator](docs/diagrams/d2/architecture.py)
 
-Read each sector from the outside in. The arrows connect groups of responsibilities. The four corner panels summarize shared components. Dark labels show example integrations, which several sectors can share. The diagram groups all 28 use cases and omits the `UseCase` suffix. The linked index lists individual static references, including those in top-level functions.
+Read each sector from the outside in. The arrows connect groups of responsibilities. The four corner panels summarize shared components. Dark labels show example integrations, which several sectors can share. The diagram groups all use cases and omits the `UseCase` suffix. The linked index lists individual static references, including those in top-level functions.
 
 A move starts in a Flutter screen. `GameCubit` sends the command to `ApplyMoveUseCase`, which works with a typed `GameSession`. The engine asks the current rules to resolve the turn. The presenter receives the result and publishes a screen state. Storage goes through `ISavedGameRepository<TState>`, so the use case can save a turn without importing Drift.
 
@@ -133,7 +133,7 @@ Source dependencies point inward. For example, `HttpProgressGateway` implements 
 | [Lines](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_lines/hexa_lines_factory.dart) | `PieceColor` | `LinesMove<C>` | `LinesState<C>` |
 | [Fit](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_fit/hexa_fit_factory.dart) | `PieceId` | `FitMove<C>` | `FitState<C>` |
 | [Sort](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_sort/hexa_sort_factory.dart) | `ColorStack` | `SortMove<C>` | `SortState<C>` |
-| [Merge](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_merge/hexa_merge_factory.dart) | `Tile` | `Slide` | `MergeState<C>` |
+| [Merge](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_merge/hexa_merge_factory.dart) | `Tile` | `MergeMove<C>` | `MergeState<C>` |
 
 ### Type constraints
 

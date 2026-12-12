@@ -71,8 +71,8 @@ final class LevelSelectRoute extends AppRoute {
   int get hashCode => gameId.hashCode;
 }
 
-/// The settings: the language (NAV-03); sound and the account arrive with
-/// NAV-02 and NAV-06.
+/// The settings: sound (NAV-02), language (NAV-03), cell shape (NAV-08) and
+/// account (NAV-06).
 final class SettingsRoute extends AppRoute {
   /// The settings.
   const SettingsRoute();

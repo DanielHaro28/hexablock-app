@@ -434,10 +434,7 @@ final class HomeScreenDriver {
   }
 
   Future<void> _enterText(Key field, String text) => _tester.enterText(
-    find.descendant(
-      of: find.byKey(field),
-      matching: find.byType(EditableText),
-    ),
+    find.descendant(of: find.byKey(field), matching: find.byType(EditableText)),
     text,
   );
 

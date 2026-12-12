@@ -2862,6 +2862,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió, entre tres opciones, que la tienda se abra con un botón nuevo «Tienda» en la barra superior de Inicio (en lugar de tocar el contador de tarros o entrar por Ajustes), aunque cambia el diseño de Inicio; y eligió dejar RN-ECO-37 como un parámetro `canSpend` de la ruta, siempre verdadero hasta que exista «Jugar sin guardar» (en lugar de dejar el criterio fuera del PR). ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62), el ajuste del diseño de Inicio con el botón nuevo (D-66) y el registro de estas dos decisiones en `docs/DECISIONES.md`. |
 | Lecciones | El subagente no encontró bloqueantes y señaló que la pantalla decidía si el saldo alcanza (una regla en la capa 4); la IA lo movió al presentador. La IA dejó fuera tres sugerencias menores: un indicador de carga accesible, la constante del idioma de respaldo y el punto final de un aviso. Límite: no hay diseño de la tienda en `docs/design`, así que la maqueta es la de los componentes existentes. «Usar» queda inactivo hasta TND-02. |
 
+### IA-293 · «Crear cuenta» en Ajustes (NAV-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` para la revisión de arquitectura |
+| Prompt | «/implement-story NAV-06», y «Sí, opción A» como respuesta a la contradicción entre la historia y el diseño que planteó la IA. |
+| Resultado | Issue #29. La IA encontró que casi todo NAV-06 ya estaba en `main` (pantalla de cuenta, `AccountCubit`, errores, nombre visible y cierre de sesión). Agregó el enlace «Crear cuenta» bajo «Iniciar sesión» en Ajustes, `AccountRoute(mode:)` para abrir la pestaña que corresponde, el texto `settingsCreateAccount` en es y en, pruebas del grupo `NAV-06` (incluida la vuelta a la partida en pausa al iniciar sesión de nuevo desde el aviso de sesión vencida), D-284, DIS-31 y la trazabilidad de RF-75. |
+| Modificaciones del equipo | @dicpc eligió la opción A (agregar «Crear cuenta») en lugar de dejar el diseño y corregir la historia. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | El subagente no encontró bloqueantes; señaló dos comentarios, que la IA corrigió. La IA propuso un «botón secundario» y al implementar usó un enlace discreto, porque el botón secundario del sistema tiene el mismo color que «Iniciar sesión». El caso de entrar con otra cuenta a mitad de partida no se cubre aquí: es el defecto #357, que se arregla en su propio PR. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

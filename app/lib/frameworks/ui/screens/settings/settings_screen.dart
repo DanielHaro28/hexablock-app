@@ -28,8 +28,8 @@ import 'settings_keys.dart';
 /// the language the app speaks and choosing one asks the [SettingsCubit],
 /// which the app root listens to, so every text changes at once
 /// (RN-COM-110). The account section invites the guest to sign in, and under
-/// it to create an account (NAV-06, D-284); with an account signed in, it shows «Sesión iniciada como» with its display name
-/// instead, and no longer offers to sign in, since another account signs in
+/// it to create an account (NAV-06, D-284); with an account signed in, it
+/// shows «Sesión iniciada como» with its display name instead, and no longer offers to sign in, since another account signs in
 /// only after this one signs out (API-02, D-237). Next to it, «Cerrar
 /// sesión» asks the [SignOutCubit] above the screen; once it worked the
 /// guest plays again and [signedInAs] comes back `null` (API-07,

@@ -773,6 +773,62 @@ void main() {
     );
   });
 
+  group('RN-COM-33 (D-243)', () {
+    test(
+      'should_allow_the_owner_back_when_the_same_account_signs_in',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheOwnerSignsIn()
+            .givenTheGameStarted()
+            .givenThePlayerPaused()
+            .givenTheOwnerSignsIn();
+
+        // Act
+        await game.whenReturningFromAccount();
+
+        // Assert
+        game.thenCanReturn(true);
+      },
+    );
+
+    test('should_deny_return_when_a_different_account_signs_in', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheOwnerSignsIn()
+          .givenTheGameStarted()
+          .givenThePlayerPaused()
+          .givenAnotherPlayerSignsIn();
+
+      // Act
+      await game.whenReturningFromAccount();
+
+      // Assert
+      game.thenCanReturn(false);
+    });
+
+    test(
+      'should_keep_the_paused_game_when_another_player_requests_a_replacement',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1)
+            .givenThePlayerPaused()
+            .givenAnotherPlayerSignsIn();
+
+        // Act
+        await game.whenThePlayerStartsANewGame();
+
+        // Assert
+        game
+          ..thenTheCellIsTaken(1)
+          ..thenTheGameIsPaused()
+          ..thenTheGameIsSaved();
+      },
+    );
+  });
+
   group('RN-HM-51 (new game)', () {
     test('should_start_no_new_game_when_the_screen_offers_none', () async {
       // Arrange

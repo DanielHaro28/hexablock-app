@@ -25,7 +25,7 @@ final class FinishGameUseCase<TState>
         () => _unit.run(() async {
           final kept = command == null
               ? null
-              : await _save.consolidateFor(_key.profile, command);
+              : await _save.consolidate(command);
           await _games.writeImmediately(_key, null);
           return Right(kept);
         }),

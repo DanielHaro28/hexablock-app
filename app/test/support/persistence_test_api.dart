@@ -439,9 +439,11 @@ final class PersistenceTestApi {
   /// `SaveProgress` the app builds, neither waiting for the other (D-158).
   Future<void> whenTwoScoresAreSavedAtOnce(GameKey game, int one, int other) =>
       _when('whenTwoScoresAreSavedAtOnce', () async {
+        final owner = GameOwner(_theProfiles, game);
+        await owner.resolve();
         final saveProgress = SaveProgressUseCase(
           _theProgress,
-          _theProfiles,
+          owner,
           _clock,
           _theUnitOfWork,
         );
@@ -450,6 +452,24 @@ final class PersistenceTestApi {
           saveProgress.execute(HighScoreResult(game, other)),
         ]);
       });
+
+  /// Starts as an account, switches profile, and saves the finished result.
+  Future<void> whenTheGameEndsAfterSwitchingProfile(
+    GameResult result,
+    Profile account,
+  ) => _when('whenTheGameEndsAfterSwitchingProfile', () async {
+    await _theProfiles.activate(ProfileMother.account(id: 'starter'));
+    final owner = GameOwner(_theProfiles, result.game);
+    await owner.resolve();
+    await _theProfiles.activate(account);
+    final save = SaveProgressUseCase(
+      _theProgress,
+      owner,
+      _clock,
+      _theUnitOfWork,
+    );
+    await save.execute(result);
+  });
 
   /// The profile the `when…` read is [profile].
   void thenTheProfileReadIs(Profile profile) {

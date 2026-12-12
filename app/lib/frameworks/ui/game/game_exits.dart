@@ -36,7 +36,7 @@ final class GameExits extends InheritedWidget {
   final VoidCallback? toMenu;
 
   /// Opens the account screen to sign in without leaving the game (RN-COM-87).
-  final VoidCallback? toSignIn;
+  final Future<void> Function()? toSignIn;
 
   /// The ways out above [context], or `null` if there are none.
   static GameExits? maybeOf(BuildContext context) =>

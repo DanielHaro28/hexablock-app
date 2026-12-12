@@ -4,6 +4,24 @@ import '../../support/game_end_test_api.dart';
 
 void main() {
   group('RN-COM-35 · RNF-35', () {
+    for (final keepPlaying in [true, false]) {
+      test(
+        'should_preserve_the_attempt_when_another_profile_chooses_to_${keepPlaying ? 'continue' : 'leave'}',
+        () async {
+          // Arrange
+          final game = await GameEndTestApi().givenOneTurnBeforeVictory(
+            canContinue: true,
+          );
+
+          // Act
+          await game.whenSwitchingBeforePayment(keepPlaying: keepPlaying);
+
+          // Assert
+          await game.thenTheAttemptRemainsUncharged();
+        },
+      );
+    }
+
     for (final paid in [false, true]) {
       test(
         'should_recover_the_attempt_when_${paid ? 'paid' : 'ordinary'}_victory_fails',

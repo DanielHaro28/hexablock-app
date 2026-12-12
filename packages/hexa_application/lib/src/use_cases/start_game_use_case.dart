@@ -54,7 +54,7 @@ final class StartGameUseCase<
     implements
         ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>> {
   /// Starts games of [_family], saved in [_savedGames] under the profile
-  /// that [_owner] reads as active when each one starts (D-243), with the
+  /// that [_owner] pins when the screen opens (D-243), with the
   /// levels of [levels] if the game is played by levels (D-167).
   StartGameUseCase(this._family, this._savedGames, this._owner, {this._levels});
 
@@ -76,6 +76,9 @@ final class StartGameUseCase<
   ) async {
     // The profile active now owns the game that starts (D-243).
     final key = await _owner.resolve();
+    if (key == null) {
+      return const Left(RuleFailure(GameOwner.changed));
+    }
     switch (command) {
       case StartNew(:final newGame):
         if (newGame.levelId case final levelId?

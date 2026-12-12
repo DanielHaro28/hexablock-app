@@ -127,7 +127,7 @@ final class GameWiring {
     final owner = GameOwner(profiles, game);
     // A game that saved its progress asks for a sync (RF-72, D-223). Built
     // only for a game that keeps a record or its levels, never both.
-    final writer = SaveProgressUseCase(progress, profiles, clock, unitOfWork);
+    final writer = SaveProgressUseCase(progress, owner, clock, unitOfWork);
     ICommandService<GameResult, VariantProgress> saveProgress() =>
         SyncAfterSave(
           chain.wrap(writer, name: 'SaveProgress'),
@@ -158,6 +158,10 @@ final class GameWiring {
       ),
     );
     return GameCubit<C, TCell, TMove, TState>(
+      checkOwner: chain.wrap(
+        CheckGameOwnerUseCase(owner),
+        name: 'CheckGameOwner',
+      ),
       completionFor: saves ? completionFor : null,
       startGame: chain.wrap(
         startGameFor(savedGames, owner),
@@ -266,7 +270,7 @@ final class GameWiring {
           ? RecordUseCases(
               game: game,
               getProgress: chain.wrap(
-                GetProgressUseCase(progress, profiles),
+                GetProgressUseCase(progress, profiles, owner: owner),
                 name: 'GetProgress',
               ),
               saveProgress: saveProgress(),

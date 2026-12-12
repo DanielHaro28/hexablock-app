@@ -104,7 +104,7 @@ final class GuestModeTestApi {
   /// (RN-COM-81).
   Future<void> whenTheGuestSavesAndReadsRecord(int score) async {
     _beginWhen('whenTheGuestSavesAndReadsRecord');
-    await _saveProgress().execute(HighScoreResult(_game, score)).right;
+    await (await _saveProgress()).execute(HighScoreResult(_game, score)).right;
     _progressRead = await _getProgress().execute(_game).right;
   }
 
@@ -118,7 +118,7 @@ final class GuestModeTestApi {
     int? score,
   }) async {
     _beginWhen('whenTheGuestCompletesLevelAndLoadsLevels');
-    await _saveProgress()
+    await (await _saveProgress())
         .execute(
           LevelCompletedResult(
             _game,
@@ -153,7 +153,7 @@ final class GuestModeTestApi {
   /// (RN-COM-81, RN-COM-107).
   Future<void> whenTheGuestSavesRecordThenTriesToSync(int score) async {
     _beginWhen('whenTheGuestSavesRecordThenTriesToSync');
-    await _saveProgress().execute(HighScoreResult(_game, score)).right;
+    await (await _saveProgress()).execute(HighScoreResult(_game, score)).right;
     await _trySync();
   }
 
@@ -222,10 +222,14 @@ final class GuestModeTestApi {
     expect(skipped.single.level, LogLevel.warning);
   }
 
-  ICommandService<GameResult, VariantProgress> _saveProgress() => _chain.wrap(
-    SaveProgressUseCase(_progress, _profiles, _clock, _unitOfWork),
-    name: 'SaveProgress',
-  );
+  Future<ICommandService<GameResult, VariantProgress>> _saveProgress() async {
+    final owner = GameOwner(_profiles, _game);
+    await owner.resolve();
+    return _chain.wrap(
+      SaveProgressUseCase(_progress, owner, _clock, _unitOfWork),
+      name: 'SaveProgress',
+    );
+  }
 
   ICommandService<GameKey, VariantProgress?> _getProgress() => _chain.wrap(
     GetProgressUseCase(_progress, _profiles),

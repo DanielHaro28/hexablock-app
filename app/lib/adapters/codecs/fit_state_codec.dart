@@ -15,16 +15,20 @@ import 'saved_json.dart';
 /// broke its modifier (RN-MOD-04, RN-HF-100, 102).
 ///
 /// A piece without modifiers is written as before they existed, so older
-/// saved games read the same.
+/// saved games read the same. Version 2 adds the powers used, the time the
+/// Hourglass stopped, and the single cells and the pieces of a melt
+/// (RN-POD-16, RN-HF-92, RN-HF-93); version 1 reads as a game that used no
+/// power. The answer of the Bee Eye is not saved: it lasts until the next
+/// move (RN-HF-91).
 final class FitStateCodec<C extends Coord>
-    implements IGameStateCodec<FitState<C>> {
+    implements LegacyGameStateCodec<FitState<C>> {
   /// The codec over the cells of [_cells].
   const FitStateCodec(this._cells);
 
   final CellJson<C> _cells;
 
   @override
-  int get version => 1;
+  int get version => 2;
 
   @override
   Map<String, Object?> encode(FitState<C> state) => {
@@ -34,59 +38,165 @@ final class FitStateCodec<C extends Coord>
       for (final shape in state.shapes) _cells.writeCells(shape.cells),
     ],
     'moves': state.moves,
+    'powers_used': state.powersUsed,
+    if (state.freeze.startedAt case final startedAt?)
+      'freeze': {
+        'closedMs': state.freeze.closed.inMilliseconds,
+        'startedAtMs': startedAt.inMilliseconds,
+        'lengthMs': state.freeze.length.inMilliseconds,
+      },
+    if (state.singles.isNotEmpty)
+      'singles': [
+        for (final piece in state.singles)
+          {
+            'name': piece.name,
+            'color': piece.color.name,
+            'shape': _cells.writeCells(piece.shape.cells),
+            if (piece.modifiers.isNotEmpty)
+              'modifiers': [
+                for (final modifier in piece.modifiers) modifier.name,
+              ],
+          },
+      ],
+    if (state.melted.isNotEmpty)
+      'melted': [for (final piece in state.melted) piece.value],
   };
 
   @override
-  FitState<C> decode(Map<String, Object?> json) => readSaved(() {
-    final level = _readLevel(json['level']);
-    final board = _cells.readBoard(
-      json['board'],
-      (value) => _readPiece(value, level),
-    );
-    if (board.cells.length != level.figure.cells.length ||
-        !board.cells.containsAll(level.figure.cells)) {
-      invalidSavedGame();
-    }
-    final shapes = [
-      for (final shape in readList(json['shapes']))
-        Shape.fromCells(_cells.readCells(shape)),
-    ];
-    for (final (index, shape) in shapes.indexed) {
-      if (!_cells.topology
-          .orientations(level.pieces[index].shape)
-          .contains(shape)) {
-        invalidSavedGame();
-      }
-      final placed = [
-        for (final MapEntry(:key, :value) in board.contents.entries)
-          if (value == PieceId(index)) key,
-      ];
-      if (placed.isNotEmpty &&
-          _cells.topology.normalize(Shape.fromCells(placed)) != shape) {
-        invalidSavedGame();
-      }
-      final piece = level.pieces[index];
-      if (piece.isAnchored) {
-        final home = level.solution[piece.name]!;
-        if (placed.length != home.length || !home.containsAll(placed)) {
+  FitState<C> decode(Map<String, Object?> json) =>
+      _decode(json, readInt(json['powers_used']));
+
+  @override
+  FitState<C> decodeLegacy(int version, Map<String, Object?> json) =>
+      version == 1 ? _decode(json, 0) : invalidSavedGame();
+
+  FitState<C> _decode(Map<String, Object?> json, int powersUsed) =>
+      readSaved(() {
+        final level = _readLevel(json['level']);
+        final singles = [
+          for (final single in switch (json['singles']) {
+            null => const <Object?>[],
+            final value => readList(value),
+          })
+            _readSingle(single),
+        ];
+        final pieces = [...level.pieces, ...singles];
+        final board = _cells.readBoard(
+          json['board'],
+          (value) => _readPiece(value, pieces.length),
+        );
+        if (board.cells.length != level.figure.cells.length ||
+            !board.cells.containsAll(level.figure.cells)) {
           invalidSavedGame();
         }
-      } else if (!piece.canRotate && shape != piece.shape) {
+        final shapes = [
+          for (final shape in readList(json['shapes']))
+            Shape.fromCells(_cells.readCells(shape)),
+        ];
+        if (shapes.length != pieces.length) invalidSavedGame();
+        final melted = {
+          for (final index in switch (json['melted']) {
+            null => const <Object?>[],
+            final value => readList(value),
+          })
+            _readMelted(index, level, board),
+        };
+        for (final (index, shape) in shapes.indexed) {
+          if (!_cells.topology
+              .orientations(pieces[index].shape)
+              .contains(shape)) {
+            invalidSavedGame();
+          }
+          final placed = [
+            for (final MapEntry(:key, :value) in board.contents.entries)
+              if (value == PieceId(index)) key,
+          ];
+          if (placed.isNotEmpty &&
+              _cells.topology.normalize(Shape.fromCells(placed)) != shape) {
+            invalidSavedGame();
+          }
+          final piece = pieces[index];
+          if (piece.isAnchored) {
+            final home = level.solution[piece.name]!;
+            if (placed.length != home.length || !home.containsAll(placed)) {
+              invalidSavedGame();
+            }
+          } else if (!piece.canRotate && shape != piece.shape) {
+            invalidSavedGame();
+          }
+        }
+        return FitState<C>(
+          level: level,
+          board: board,
+          shapes: shapes,
+          moves: readInt(json['moves']),
+          powersUsed: powersUsed,
+          freeze: _readFreeze(json['freeze']),
+          singles: singles,
+          melted: melted,
+        );
+      });
+
+  static PieceId _readPiece<C extends Coord>(Object? json, int pieces) {
+    final index = readInt(json);
+    if (index < 0 || index >= pieces) invalidSavedGame();
+    return PieceId(index);
+  }
+
+  /// A piece that was melted: one of the level that has 2 or more cells and
+  /// is not on the figure (RN-HF-93).
+  PieceId _readMelted(
+    Object? json,
+    FitLevel<C> level,
+    Board<C, PieceId> board,
+  ) {
+    final piece = _readPiece(json, level.pieces.length);
+    if (level.pieces[piece.value].shape.cells.length < 2 ||
+        board.contents.containsValue(piece)) {
+      invalidSavedGame();
+    }
+    return piece;
+  }
+
+  /// A single cell of a melted piece (RN-HF-93).
+  FitPiece<C> _readSingle(Object? json) {
+    if (json case {
+      'name': final name,
+      'color': final color,
+      'shape': final shape,
+    }) {
+      final cells = _cells.readCells(shape);
+      if (cells.length != 1) invalidSavedGame();
+      return FitPiece(
+        readText(name),
+        Shape.fromCells(cells),
+        FitColor(readText(color)),
+        modifiers: _readModifiers(json),
+      );
+    }
+    invalidSavedGame();
+  }
+
+  static FitFreeze _readFreeze(Object? json) {
+    if (json == null) return const FitFreeze();
+    if (json case {
+      'closedMs': final closed,
+      'startedAtMs': final startedAt,
+      'lengthMs': final length,
+    }) {
+      final freeze = FitFreeze.of(
+        closed: Duration(milliseconds: readInt(closed)),
+        startedAt: Duration(milliseconds: readInt(startedAt)),
+        length: Duration(milliseconds: readInt(length)),
+      );
+      if (freeze.closed.isNegative ||
+          freeze.startedAt!.isNegative ||
+          freeze.length.isNegative) {
         invalidSavedGame();
       }
+      return freeze;
     }
-    return FitState<C>(
-      level: level,
-      board: board,
-      shapes: shapes,
-      moves: readInt(json['moves']),
-    );
-  });
-
-  static PieceId _readPiece<C extends Coord>(Object? json, FitLevel<C> level) {
-    final index = readInt(json);
-    if (index < 0 || index >= level.pieces.length) invalidSavedGame();
-    return PieceId(index);
+    invalidSavedGame();
   }
 
   static Set<FitModifier> _readModifiers(Object? piece) {

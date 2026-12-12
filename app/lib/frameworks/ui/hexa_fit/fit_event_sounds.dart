@@ -20,6 +20,8 @@ final class FitEventSounds implements EventSounds {
           FitPieceRemoved() => null,
           // Turning a piece in the tray is exploring: it makes no sound.
           FitPieceRotated() => null,
+          // The sound of each power comes with the power bar (POD-03).
+          FitPowerApplied() => null,
         };
 
   @override

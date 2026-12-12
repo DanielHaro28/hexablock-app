@@ -32,7 +32,8 @@ GameEndings<FitState<C>> fitEndings<C extends Coord>() => GameEndings(
 List<SheetSection> _sections<C extends Coord>(SheetData<FitState<C>> data) {
   final SheetData(:texts, :state, :bestAttempt) = data;
   final thresholds = state.level.thresholds;
-  final time = data.time ?? Duration.zero;
+  // The time the Hourglass stopped does not count (RN-HF-92).
+  final time = state.playedTime(data.time ?? Duration.zero);
   final stars = FitStars.of(thresholds, moves: state.moves, time: time);
   final target = timeText(thresholds.time);
   return [

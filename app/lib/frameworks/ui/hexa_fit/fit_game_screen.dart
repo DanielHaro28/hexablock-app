@@ -155,7 +155,7 @@ final class _FitGameScreenState<C extends Coord>
               );
             },
             statusOf: (context, state) => _Figures(
-              time: () => cubit.activeTime ?? Duration.zero,
+              time: () => state.playedTime(cubit.activeTime ?? Duration.zero),
               moves: state.moves,
               thresholds: state.level.thresholds,
               modifiers: {
@@ -178,7 +178,7 @@ final class _FitGameScreenState<C extends Coord>
               onRotate: switch (_selected) {
                 final piece?
                     when state.tray.contains(piece) &&
-                        state.level.pieces[piece.value].canRotate =>
+                        state.pieces[piece.value].canRotate =>
                   () => cubit.submit(
                     RotateFitPiece<C>(
                       piece,

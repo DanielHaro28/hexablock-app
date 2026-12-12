@@ -66,7 +66,13 @@ final class FitTray<C extends Coord> extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final colors = HexaColors.of(context);
-    final pieces = state.level.pieces;
+    // The pieces of the level and the single cells of the melted ones; a
+    // melted piece is not in the tray any more (RN-HF-93).
+    final pieces = state.pieces;
+    final visible = [
+      for (var index = 0; index < pieces.length; index++)
+        if (!state.melted.contains(PieceId(index))) index,
+    ];
     final painter = FitCellPainter([for (final piece in pieces) piece.color]);
     final unplaced = state.tray.toSet();
     return SizedBox(
@@ -78,15 +84,15 @@ final class FitTray<C extends Coord> extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (var index = 0; index < pieces.length; index++) ...[
-              if (index > 0) const SizedBox(width: HexaSpacing.s8),
+            for (final (position, index) in visible.indexed) ...[
+              if (position > 0) const SizedBox(width: HexaSpacing.s8),
               Semantics(
                 label:
                     (!pieces[index].canRotate
                     ? texts.fitPieceNoRotateLabel
                     : texts.fitPieceLabel)(
-                      index + 1,
-                      pieces.length,
+                      position + 1,
+                      visible.length,
                       pieces[index].shape.cells.length,
                     ),
                 child: Container(

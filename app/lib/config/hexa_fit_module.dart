@@ -7,6 +7,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../adapters/codecs/cell_json.dart';
 import '../adapters/codecs/fit_state_codec.dart';
 import '../adapters/mappers/fit_level_mapper.dart';
+import '../adapters/presentation/game/game_cubit.dart';
 import '../frameworks/audio/event_sounds.dart';
 import '../frameworks/ui/game/how_to_play.dart';
 import '../frameworks/ui/hexa_fit/fit_event_sounds.dart';
@@ -34,10 +35,31 @@ final class HexaFitModule implements LevelVariantModule {
   /// The module over the levels of [_levels], whose games are wired by
   /// [_wiring], with the cell shapes of [_topologies], with which its
   /// downloaded levels are checked.
-  const HexaFitModule(this._levels, this._wiring, this._topologies);
+  ///
+  /// [maxPowers] is the limit of powers a game of the economy's
+  /// configuration (RN-POD-10), and [hourglassDuration] the time the
+  /// Hourglass stops (RN-HF-92).
+  const HexaFitModule(
+    this._levels,
+    this._wiring,
+    this._topologies, {
+    this.maxPowers = 0,
+    this.hourglassDuration = defaultHourglassDuration,
+  });
 
   /// The `gameId` of Hexa Fit in the contract.
   static const id = 'hexa-fit';
+
+  /// The 20 s of play the Hourglass stops (RN-HF-92): the one value of this
+  /// module that is configuration, kept here with the other settings of the
+  /// app (RN-COM-04).
+  static const defaultHourglassDuration = Duration(seconds: 20);
+
+  /// The limit of powers in one game (RN-POD-10).
+  final int maxPowers;
+
+  /// The time the Hourglass stops (RN-HF-92).
+  final Duration hourglassDuration;
 
   /// The time of an attempt without one: longer than any game.
   static const _noTime = 1 << 52;
@@ -75,45 +97,65 @@ final class HexaFitModule implements LevelVariantModule {
   Widget open<C extends Coord>(TopologyEntry<C> entry, StartOptions options) {
     final key = GameKey(gameId, entry.topology.id);
     return BlocProvider(
-      create: (_) => _wiring.cubitFor<C, PieceId, FitMove<C>, FitState<C>>(
-        (savedGames, owner) => LevelCatalogStartGame(
-          _levels,
-          savedGames,
-          owner,
-          (levels) => HexaFitFactory<C>({
-            for (final level in levels)
-              level.id: const FitLevelMapper().fromDefinition(
-                level,
-                entry.topology,
-                entry.coordOf,
-              ),
-          }, _wiring.clock),
-        ),
-        key,
-        options,
-        codec: FitStateCodec<C>(
-          CellJson(entry.topology, entry.coordOf, entry.cellOf),
-        ),
-        keepsRecord: false,
-        levelResultOf: (won, activeTime) {
-          // Every game of Hexa Fit measures its time (RN-HF-52): without
-          // it, no star of the time can be given.
-          final time =
-              activeTime ?? (throw StateError('Hexa Fit has no timer'));
-          return LevelCompletedResult(
-            key,
-            levelId: won.levelId,
-            moves: won.moves,
-            stars: FitStars.of(
-              won.level.thresholds,
+      create: (_) {
+        // The Hourglass takes the active time of the game when it is used
+        // (RN-HF-92), which only the cubit can read.
+        late final GameCubit<C, PieceId, FitMove<C>, FitState<C>> cubit;
+        cubit = _wiring.cubitFor<C, PieceId, FitMove<C>, FitState<C>>(
+          (savedGames, owner) => LevelCatalogStartGame(
+            _levels,
+            savedGames,
+            owner,
+            (levels) => HexaFitFactory<C>(
+              {
+                for (final level in levels)
+                  level.id: const FitLevelMapper().fromDefinition(
+                    level,
+                    entry.topology,
+                    entry.coordOf,
+                  ),
+              },
+              _wiring.clock,
+              maxPowers: maxPowers,
+              hourglassDuration: hourglassDuration,
+            ),
+          ),
+          key,
+          options,
+          codec: FitStateCodec<C>(
+            CellJson(entry.topology, entry.coordOf, entry.cellOf),
+          ),
+          keepsRecord: false,
+          powerMoveOf: (power, target) => fitPowerMoveOf<C>(
+            power,
+            target,
+            activeTime: () => cubit.activeTime ?? Duration.zero,
+          ),
+          // POD-03 supplies the bar; Hexa Fit has no rescue (RN-POD-23).
+          offersPowerRescue: false,
+          levelResultOf: (won, activeTime) {
+            // Every game of Hexa Fit measures its time (RN-HF-52):
+            // without it, no star of the time can be given. The time
+            // the Hourglass stopped does not count (RN-HF-92).
+            final time = won.playedTime(
+              activeTime ?? (throw StateError('Hexa Fit has no timer')),
+            );
+            return LevelCompletedResult(
+              key,
+              levelId: won.levelId,
               moves: won.moves,
-              time: time,
-            ).count,
-            timeMs: time.inMilliseconds,
-            model: _bestAttempt,
-          );
-        },
-      )..start(),
+              stars: FitStars.of(
+                won.level.thresholds,
+                moves: won.moves,
+                time: time,
+              ).count,
+              timeMs: time.inMilliseconds,
+              model: _bestAttempt,
+            );
+          },
+        )..start();
+        return cubit;
+      },
       child: FitGameScreen<C>(
         layout: entry.layout,
         sounds: sounds,

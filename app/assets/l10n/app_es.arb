@@ -1274,6 +1274,56 @@
   "@powerLinesDropEffect": {
     "description": "Effect description of the Drop power in Hexa Lines (HL-07, RN-HL-93)."
   },
+  "powerFitEyeName": "Ojo de abeja",
+  "@powerFitEyeName": {
+    "description": "Name of the Bee eye power in Hexa Fit (HF-07, RN-HF-91)."
+  },
+  "powerFitEyeInstruction": "Toca el poder para revisar lo que colocaste.",
+  "@powerFitEyeInstruction": {
+    "description": "Short instruction for the Bee eye power in Hexa Fit (HF-07, RN-POD-41)."
+  },
+  "powerFitEyeEffect": "Marca en rojo las piezas que no están en ninguna solución, o te dice si vas bien. Nunca muestra la solución.",
+  "@powerFitEyeEffect": {
+    "description": "Effect description of the Bee eye power in Hexa Fit (HF-07, RN-HF-91)."
+  },
+  "powerFitHourglassName": "Reloj de arena",
+  "@powerFitHourglassName": {
+    "description": "Name of the Hourglass power in Hexa Fit (HF-07, RN-HF-92)."
+  },
+  "powerFitHourglassInstruction": "Toca el poder para detener el tiempo.",
+  "@powerFitHourglassInstruction": {
+    "description": "Short instruction for the Hourglass power in Hexa Fit (HF-07, RN-POD-41)."
+  },
+  "powerFitHourglassEffect": "Detiene el tiempo durante {seconds} segundos de juego.",
+  "@powerFitHourglassEffect": {
+    "description": "Effect description of the Hourglass power in Hexa Fit (HF-07, RN-HF-92).",
+    "placeholders": {
+      "seconds": {
+        "type": "int",
+        "example": "20"
+      }
+    }
+  },
+  "powerFitMeltName": "Derretir",
+  "@powerFitMeltName": {
+    "description": "Name of the Melt power in Hexa Fit (HF-07, RN-HF-93)."
+  },
+  "powerFitMeltInstruction": "Elige una pieza de la bandeja para derretir.",
+  "@powerFitMeltInstruction": {
+    "description": "Short instruction for the Melt power in Hexa Fit (HF-07, RN-POD-41)."
+  },
+  "powerFitMeltEffect": "Cambia la pieza por piezas de una celda del mismo color. Cada una que coloques cuenta como un movimiento.",
+  "@powerFitMeltEffect": {
+    "description": "Effect description of the Melt power in Hexa Fit (HF-07, RN-HF-93)."
+  },
+  "fitEyeOnTrack": "Vas bien",
+  "@fitEyeOnTrack": {
+    "description": "What the Bee eye says when a solution has every piece placed (HF-07, RN-HF-91)."
+  },
+  "fitEyeStuck": "Así no se puede terminar",
+  "@fitEyeStuck": {
+    "description": "What the Bee eye says when no solution has every piece placed (HF-07, RN-HF-91)."
+  },
   "linesModifierFlower": "Flor de miel",
   "linesModifierWax": "Cera",
   "linesModifierIce": "Hielo",

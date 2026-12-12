@@ -27,9 +27,13 @@ BoardPreview<C, PieceId>? fitPreviewOf<C extends Coord>(
       return state.tray.contains(piece)
           ? null
           : _previewOn(state, piece, anchor, preview.isValid);
-    case RotateFitPiece() || RemoveFitPiece():
-      // A turn happens in the tray and a piece taken back leaves the figure:
-      // there is nothing to show on it.
+    case RotateFitPiece() ||
+        RemoveFitPiece() ||
+        FitEye() ||
+        FitHourglass() ||
+        FitMelt():
+      // A turn happens in the tray, a piece taken back leaves the figure and
+      // a power is not dragged: there is nothing to show on it.
       return null;
   }
 }

@@ -228,7 +228,12 @@ Future<void> registerDependencies(
   final bestAttempts = ProgressModelRegistry();
   for (final module in [
     HexaLinesModule(linesConfig, wiring),
-    HexaFitModule(appLevels, wiring, topologies),
+    HexaFitModule(
+      appLevels,
+      wiring,
+      topologies,
+      maxPowers: (await economy.read()).powersPerGame,
+    ),
     HexaSortModule(
       sortConfig,
       appLevels,

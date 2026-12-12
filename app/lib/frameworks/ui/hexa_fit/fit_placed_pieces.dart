@@ -58,7 +58,7 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
       // A covered figure is a won game: nothing is left to correct.
       if (!state.board.isFull)
         for (final MapEntry(:key, :value) in state.board.contents.entries)
-          if (!state.level.pieces[value.value].isAnchored)
+          if (!state.pieces[value.value].isAnchored)
             Positioned.fill(
               child: ClipPath(
                 clipper: _CellClipper(geometry.outlineOf(key)),

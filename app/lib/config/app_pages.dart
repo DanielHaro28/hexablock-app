@@ -6,11 +6,13 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../adapters/presentation/account/account_cubit.dart';
+import '../adapters/presentation/account/account_state.dart';
 import '../adapters/presentation/account/sign_out_cubit.dart';
 import '../adapters/presentation/home/home_cubit.dart';
 import '../adapters/presentation/leaderboard/leaderboard_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
+import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/wallet/wallet_cubit.dart';
 import '../frameworks/l10n/app_localizations.dart';
 import '../frameworks/ui/components/cell_shape_name.dart';
@@ -23,6 +25,7 @@ import '../frameworks/ui/screens/leaderboard/leaderboard_screen.dart';
 import '../frameworks/ui/screens/levels/level_select_screen.dart';
 import '../frameworks/ui/screens/placeholder/placeholder_screen.dart';
 import '../frameworks/ui/screens/settings/settings_screen.dart';
+import '../frameworks/ui/screens/shop/shop_screen.dart';
 import 'active_cell_shape.dart';
 import 'app_version.dart';
 import 'game_catalog.dart';
@@ -119,15 +122,10 @@ Widget pageFor(GetIt getIt, AppRoute route) {
         builder: (context, account, _) => SettingsScreen(
           onBack: () => navigator.back(context),
           version: appVersion,
-          // A second tap before the account screen covers the settings
-          // does not open another one.
-          onSignIn: () async {
-            if (ModalRoute.isCurrentOf(context) ?? true) {
-              await navigator.push(context, const AccountRoute());
-              // The account that signed in has its own games.
-              await getIt<SettingsCubit>().loadCellShape();
-            }
-          },
+          onSignIn: () =>
+              _openAccount(context, navigator, getIt, AccountMode.signIn),
+          onCreateAccount: () =>
+              _openAccount(context, navigator, getIt, AccountMode.create),
           signedInAs: account?.displayName,
           shapes: getIt<TopologyRegistry>().ids.toList(),
         ),
@@ -168,11 +166,22 @@ Widget pageFor(GetIt getIt, AppRoute route) {
         ),
       ),
     ),
+    // The purchase is already wrapped by its aspects, and the counter and
+    // the sync follow it by themselves (TND-01).
+    ShopRoute(:final canSpend) => BlocProvider(
+      create: (_) => getIt<ShopCubit>()..load(),
+      child: Builder(
+        builder: (context) => ShopScreen(
+          canSpend: canSpend,
+          onBack: () => navigator.back(context),
+        ),
+      ),
+    ),
     // The use cases are already wrapped by their aspects, with the retries
     // of a request that is not safe to repeat (D-184); the sign-in also
     // downloads the progress of the account (`PullAfterLogin`, D-224), and
     // both tell the settings the account (`RememberSignedInAccount`).
-    AccountRoute() => BlocProvider(
+    AccountRoute(:final mode) => BlocProvider(
       create: (_) => AccountCubit(
         register: getIt<ICommandService<NewAccount, Profile>>(),
         login: getIt<ICommandService<Credentials, Profile>>(),
@@ -180,6 +189,7 @@ Widget pageFor(GetIt getIt, AppRoute route) {
         importGuestProgress:
             getIt<ICommandService<ImportGuestProgress, GuestImport>>(),
         connectivity: getIt<IConnectivity>(),
+        mode: mode,
       )..load(),
       child: Builder(
         builder: (context) =>
@@ -187,6 +197,20 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       ),
     ),
   };
+}
+
+/// Opens the account screen on the tab [mode] from the settings. A second tap
+/// before it covers them does not open another one.
+Future<void> _openAccount(
+  BuildContext context,
+  AppNavigator navigator,
+  GetIt getIt,
+  AccountMode mode,
+) async {
+  if (!(ModalRoute.isCurrentOf(context) ?? true)) return;
+  await navigator.push(context, AccountRoute(mode: mode));
+  // The account that signed in has its own games.
+  await getIt<SettingsCubit>().loadCellShape();
 }
 
 HomeGame _catalogEntry(String gameId) =>

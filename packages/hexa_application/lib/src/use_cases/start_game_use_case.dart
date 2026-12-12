@@ -16,7 +16,11 @@ sealed class StartOptions {
 /// A new game with [newGame] (D-124).
 final class StartNew extends StartOptions {
   /// A new game with [newGame].
-  const StartNew(this.newGame);
+  const StartNew(this.newGame, {this.beforeReplace});
+
+  /// Settle an outstanding victory only after the replacement exists.
+  /// A successful settlement performs its own saved-game removal.
+  final Future<Either<AppFailure, ()>> Function()? beforeReplace;
 
   /// The options of the new game.
   final NewGameOptions newGame;
@@ -83,7 +87,16 @@ final class StartGameUseCase<
         }
         final session = _family.createSession(newGame);
         // After creating it, so a failure keeps the saved game (RN-COM-35).
-        _savedGames.delete(key);
+        final settle = command.beforeReplace;
+        if (settle == null) {
+          _savedGames.delete(key);
+        } else {
+          final settled = await settle();
+          if (settled case Left(:final value)) {
+            await session.engine.close();
+            return Left(value);
+          }
+        }
         return Right(session);
       case ContinueSaved():
         final saved = await _savedGames.load(key);

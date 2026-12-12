@@ -24,7 +24,7 @@ import '../progress_consolidation.dart';
 ///
 /// Saving the progress also queues it to sync (ARQ-04 §4), so a result
 /// that equals the saved one is not written again. The saved game is
-/// removed by `ApplyMoveUseCase` when the game ends (D-110).
+/// removed in the same transaction when the game ends (D-110).
 final class SaveProgressUseCase
     implements ICommandService<GameResult, VariantProgress> {
   /// Keeps the results of [_owner] in [_progress],
@@ -44,9 +44,10 @@ final class SaveProgressUseCase
   @override
   Future<Either<AppFailure, VariantProgress>> execute(
     GameResult command,
-  ) async => Right(await _unitOfWork.run(() => _consolidate(command)));
+  ) async => Right(await _unitOfWork.run(() => consolidate(command)));
 
-  Future<VariantProgress> _consolidate(GameResult input) async {
+  /// Merges a result for the pinned owner inside the caller’s transaction.
+  Future<VariantProgress> consolidate(GameResult input) async {
     final profile = _owner.key.profile;
     final saved = await _progress.load(profile, input.game);
     // Exhaustive over both the incoming result and the saved progress shape

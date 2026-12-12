@@ -57,6 +57,12 @@ final class FakeSavedGameRepository<TState>
   }
 
   @override
+  Future<R> ordered<R>(SavedGameKey key, Future<R> Function() work) async {
+    await flush(key: key);
+    return work();
+  }
+
+  @override
   Future<void> writeImmediately(
     SavedGameKey key,
     SavedGame<TState>? game,

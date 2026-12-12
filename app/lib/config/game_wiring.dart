@@ -127,20 +127,42 @@ final class GameWiring {
     final owner = GameOwner(profiles, game);
     // A game that saved its progress asks for a sync (RF-72, D-223). Built
     // only for a game that keeps a record or its levels, never both.
+    final writer = SaveProgressUseCase(progress, owner, clock, unitOfWork);
     ICommandService<GameResult, VariantProgress> saveProgress() =>
         SyncAfterSave(
-          chain.wrap(
-            SaveProgressUseCase(progress, owner, clock, unitOfWork),
-            name: 'SaveProgress',
-          ),
+          chain.wrap(writer, name: 'SaveProgress'),
           afterSavingProgress,
         );
     final savedGames = DriftSavedGameRepository<TState>(this.savedGames, codec);
+    final completions = Expando<GameCompletion<TState>>();
+    GameCompletion<TState> completionFor(
+      GameSession<C, TCell, TMove, TState> session,
+    ) => completions[session] ??= GameCompletion(
+      savedGames,
+      owner.key,
+      unitOfWork,
+      writer,
+      (state, outcome, activeTime) {
+        final used = session.powers?.powersUsed(state) ?? 0;
+        if (keepsRecord) {
+          return HighScoreResult(game, state.score, powersUsed: used);
+        }
+        if (outcome is! Victory) return null;
+        return levelResultOf?.call(state, activeTime).withPowersUsed(used);
+      },
+      afterSavingProgress,
+      afterSpending,
+      chain.wrap(
+        FinishGameUseCase(savedGames, owner.key, unitOfWork, writer),
+        name: 'FinishGame',
+      ),
+    );
     return GameCubit<C, TCell, TMove, TState>(
       checkOwner: chain.wrap(
         CheckGameOwnerUseCase(owner),
         name: 'CheckGameOwner',
       ),
+      completionFor: saves ? completionFor : null,
       startGame: chain.wrap(
         startGameFor(savedGames, owner),
         name: 'StartGame',
@@ -152,6 +174,7 @@ final class GameWiring {
           session,
           savedGames,
           owner,
+          completion: saves ? completionFor(session) : null,
           wallet: offersPowerRescue ? wallet : null,
           saves: saves,
         ),
@@ -179,7 +202,12 @@ final class GameWiring {
         budget: AspectChain.frameBudget,
       ),
       continuePlayingFor: (session) => chain.wrap(
-        ContinuePlayingUseCase(session, savedGames, owner),
+        ContinuePlayingUseCase(
+          session,
+          savedGames,
+          owner,
+          completion: saves ? completionFor(session) : null,
+        ),
         name: 'ContinuePlaying',
       ),
       pauseGameFor: (session) => chain.wrap(
@@ -188,11 +216,22 @@ final class GameWiring {
       ),
       resumeGameFor: (session) =>
           chain.wrap(ResumeGameUseCase(session), name: 'ResumeGame'),
+      discardGameFor: (session) => chain.wrap(
+        LeaveGameUseCase(
+          savedGames,
+          owner,
+          endRescue: session.engine.endRescue,
+        ),
+        name: 'DiscardGame',
+      ),
       leaveGameFor: (session) => chain.wrap(
         LeaveGameUseCase(
           savedGames,
           owner,
           endRescue: session.engine.endRescue,
+          finishGame: saves
+              ? () => completionFor(session).choose(session.engine.state)
+              : null,
         ),
         name: 'LeaveGame',
       ),
@@ -210,6 +249,7 @@ final class GameWiring {
                   unitOfWork,
                   clock,
                   newSpendId,
+                  completion: saves ? completionFor(session) : null,
                   saves: saves,
                 ),
                 name: 'UsePower',
@@ -217,7 +257,9 @@ final class GameWiring {
                 describe: PowerMoveDescriber(session),
               ),
               afterSpending,
-              saved: (result) => result is AcceptedMove<C, TState>,
+              saved: (result) =>
+                  result is AcceptedMove<C, TState> &&
+                  result.outcome != const Victory(canContinue: true),
             ),
       restartOptions: (levelId) =>
           StartNew(NewGameOptions(seed: newSeed(), levelId: levelId)),

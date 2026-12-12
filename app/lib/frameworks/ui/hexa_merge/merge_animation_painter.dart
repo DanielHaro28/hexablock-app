@@ -40,6 +40,7 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _paintSliding(canvas);
+    _paintVanishing(canvas);
     _paintPopping(canvas);
     _paintSpawning(canvas);
   }
@@ -53,6 +54,24 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
           .outlineOf(sliding.from, gap: CellsPainter.gap)
           .shift(delta);
       cellPainter.paintCell(canvas, outline, sliding.tile);
+    }
+  }
+
+  void _paintVanishing(Canvas canvas) {
+    final layerPaint = Paint();
+    for (final vanishing in timeline.vanishingTilesAt(progress)) {
+      if (vanishing.scale <= 0 || vanishing.opacity <= 0) continue;
+      final center = geometry.centerOf(vanishing.cell);
+      final outline = geometry.outlineOf(vanishing.cell, gap: CellsPainter.gap);
+      final bounds = outline.getBounds().inflate(_saveLayerPadding);
+      layerPaint.color = colors.surface.withValues(alpha: vanishing.opacity);
+      canvas
+        ..saveLayer(bounds, layerPaint)
+        ..translate(center.dx, center.dy)
+        ..scale(vanishing.scale)
+        ..translate(-center.dx, -center.dy);
+      cellPainter.paintCell(canvas, outline, vanishing.tile);
+      canvas.restore();
     }
   }
 

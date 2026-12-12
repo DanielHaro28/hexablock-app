@@ -622,6 +622,10 @@
   "@settingsSignIn": {
     "description": "Button that opens the sign in (NAV-06)."
   },
+  "settingsCreateAccount": "Crear cuenta",
+  "@settingsCreateAccount": {
+    "description": "Link under the sign-in button that opens the account screen to create an account (NAV-06, D-284)."
+  },
   "settingsSignedInAs": "Sesión iniciada como {name}",
   "@settingsSignedInAs": {
     "description": "The account section once an account signed in; the name is shown in bold (API-02, D-237).",
@@ -1316,6 +1320,42 @@
   "@powerFitMeltEffect": {
     "description": "Effect description of the Melt power in Hexa Fit (HF-07, RN-HF-93)."
   },
+  "powerMergeHammerName": "Martillo",
+  "@powerMergeHammerName": {
+    "description": "Name of the Hammer power in Hexa Merge (HM-06, RN-HM-91)."
+  },
+  "powerMergeHammerInstruction": "Elige una ficha o una piedra para romper.",
+  "@powerMergeHammerInstruction": {
+    "description": "Short instruction for the Hammer power in Hexa Merge (HM-06, RN-POD-41)."
+  },
+  "powerMergeHammerEffect": "Rompe la ficha o la piedra elegida.",
+  "@powerMergeHammerEffect": {
+    "description": "Effect description of the Hammer power in Hexa Merge (HM-06, RN-HM-91)."
+  },
+  "powerMergeSwapName": "Intercambio",
+  "@powerMergeSwapName": {
+    "description": "Name of the Swap power in Hexa Merge (HM-06, RN-HM-92)."
+  },
+  "powerMergeSwapInstruction": "Elige dos fichas de distinto valor.",
+  "@powerMergeSwapInstruction": {
+    "description": "Short instruction for the Swap power in Hexa Merge (HM-06, RN-POD-41)."
+  },
+  "powerMergeSwapEffect": "Las dos fichas cambian de lugar. Las fichas dormidas no se pueden elegir.",
+  "@powerMergeSwapEffect": {
+    "description": "Effect description of the Swap power in Hexa Merge (HM-06, RN-HM-92)."
+  },
+  "powerMergeBroomName": "Escoba",
+  "@powerMergeBroomName": {
+    "description": "Name of the Broom power in Hexa Merge (HM-06, RN-HM-93)."
+  },
+  "powerMergeBroomInstruction": "Toca el poder para barrer las fichas de 2.",
+  "@powerMergeBroomInstruction": {
+    "description": "Short instruction for the Broom power in Hexa Merge (HM-06, RN-POD-41)."
+  },
+  "powerMergeBroomEffect": "Quita del tablero todas las fichas de 2, también las dormidas.",
+  "@powerMergeBroomEffect": {
+    "description": "Effect description of the Broom power in Hexa Merge (HM-06, RN-HM-93)."
+  },
   "fitEyeOnTrack": "Vas bien",
   "@fitEyeOnTrack": {
     "description": "What the Bee eye says when a solution has every piece placed (HF-07, RN-HF-91)."
@@ -1351,5 +1391,59 @@
       }
     }
   },
-  "sortCombOpened": "Panal abierto"
+  "sortCombOpened": "Panal abierto",
+  "homeShop": "Tienda",
+  "@homeShop": {
+    "description": "Button of the home top bar that opens the shop (TND-01)."
+  },
+  "shopTitle": "Tienda",
+  "@shopTitle": {
+    "description": "Title of the shop screen (TND-01)."
+  },
+  "shopBuy": "Comprar",
+  "@shopBuy": {
+    "description": "Button of a shop item that can be bought (RN-TND-10)."
+  },
+  "shopUse": "Usar",
+  "@shopUse": {
+    "description": "Button of a theme or avatar already bought (RN-TND-12)."
+  },
+  "shopUnitsOwned": "Tienes {units}",
+  "@shopUnitsOwned": {
+    "description": "Units of a power in the inventory, under its name in the shop (RN-ECO-21).",
+    "placeholders": {
+      "units": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "shopRejectedRetired": "Este artículo ya no se vende",
+  "@shopRejectedRetired": {
+    "description": "Notice when buying an item that is no longer sold (RN-TND-03)."
+  },
+  "shopRejectedUnknown": "Este artículo no existe en la tienda.",
+  "@shopRejectedUnknown": {
+    "description": "Notice when buying an item the catalog does not have (RN-TND-03)."
+  },
+  "shopRejectedAlreadyOwned": "Ya tienes este artículo.",
+  "@shopRejectedAlreadyOwned": {
+    "description": "Notice when buying a theme or an avatar the player already has (RN-TND-12)."
+  },
+  "shopRejectedCannotPay": "No te alcanza la miel para esto.",
+  "@shopRejectedCannotPay": {
+    "description": "Notice when the balance does not reach the price (RN-ECO-22)."
+  },
+  "shopRejectedFailed": "No pudimos guardar la compra. No se gastó nada.",
+  "@shopRejectedFailed": {
+    "description": "Notice when the device could not write the purchase (RN-TND-10)."
+  },
+  "shopUnavailable": "No pudimos abrir la tienda.",
+  "@shopUnavailable": {
+    "description": "Message when the catalog or the wallet could not be read (RNF-35)."
+  },
+  "shopWithoutSaving": "Jugando sin guardar no puedes comprar: no se puede escribir el gasto.",
+  "@shopWithoutSaving": {
+    "description": "Notice of the shop when playing without saving (RN-ECO-37)."
+  }
 }

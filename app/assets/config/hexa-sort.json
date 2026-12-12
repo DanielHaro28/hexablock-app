@@ -1,6 +1,6 @@
 {
   "gameId": "hexa-sort",
-  "scoring": { "pointsPerTile": 1, "pointsPerGoal": 100 },
+  "scoring": { "pointsPerTile": 1, "pointsPerGoal": 100, "pointsPerHoneyGoal": 200 },
   "topologies": {
     "hex": {
       "board": { "kind": "hexagon", "size": [2] }

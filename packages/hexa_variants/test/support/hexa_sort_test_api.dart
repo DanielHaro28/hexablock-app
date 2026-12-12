@@ -60,6 +60,7 @@ final class HexaSortTestApi<C extends Coord> {
   SortState<C>? _stateBeforeTheMove;
   Object? _startError;
   ColorStack? _tray;
+  Map<C, ColorStack> _boardStacks = const {};
   int _maxPowers = 3;
 
   /// The family with the catalog as it is now: what a module registers
@@ -130,6 +131,41 @@ final class HexaSortTestApi<C extends Coord> {
   HexaSortTestApi<C> givenTheTrayOffers(ColorStack stack) {
     _tray = stack;
     return this;
+  }
+
+  HexaSortTestApi<C> givenStacksAlreadyOnTheBoard(Map<C, ColorStack> stacks) {
+    _boardStacks = stacks;
+    return this;
+  }
+
+  void thenTheCellAllowsPlacement(C cell, {required bool allowed}) {
+    expect(
+      variant().createRules().rejectionOf(_state, PlaceStack(cell)) == null,
+      allowed,
+    );
+  }
+
+  void thenTheCellDoesNotExist(C cell) {
+    expect(_state.board.contains(cell), isFalse);
+    expect(
+      _state.board.cells.expand(_state.board.neighbors),
+      isNot(contains(cell)),
+    );
+  }
+
+  void thenTheCountdownChangedAfterTheGoal(
+    C cell,
+    SortCountdownKind kind,
+    int remaining,
+  ) {
+    final move = _move;
+    expect(move, isA<AcceptedMove<C, SortState<C>>>());
+    if (move is AcceptedMove<C, SortState<C>>) {
+      final events = move.events.whereType<SortEvent<C>>().toList();
+      final index = events.indexOf(SortCountdownChanged(cell, kind, remaining));
+      expect(index, greaterThan(0));
+      expect(events[index - 1], isA<GoalCompleted<C>>());
+    }
   }
 
   /// A game of the level [levelId] of the current catalog was saved
@@ -295,17 +331,20 @@ final class HexaSortTestApi<C extends Coord> {
       final tray = _tray;
       final rules = variant().createRules();
       _session = _track(
-        tray == null
+        tray == null && _boardStacks.isEmpty
             ? session
             : GameSession(
                 GameEngine(
                   rules,
-                  session.engine.state.copyWith(tray: tray),
+                  session.engine.state.copyWith(
+                    tray: tray,
+                    board: session.engine.state.board.withCells(_boardStacks),
+                  ),
                   powers: rules,
                 ),
               ),
       );
-      if (tray != null) session.engine.close();
+      if (tray != null || _boardStacks.isNotEmpty) session.engine.close();
     } on ArgumentError catch (error) {
       _startError = error;
     }

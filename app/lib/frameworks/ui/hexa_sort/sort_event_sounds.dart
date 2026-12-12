@@ -19,7 +19,7 @@ final class SortEventSounds implements EventSounds {
           StackTransferred() ||
           GoalCompleted() ||
           StackRemoved() => AppSounds.pop,
-          StackOffered() || StacksSwapped() => null,
+          StackOffered() || StacksSwapped() || SortCountdownChanged() => null,
         };
 
   @override

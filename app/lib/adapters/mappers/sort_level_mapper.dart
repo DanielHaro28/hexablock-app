@@ -24,6 +24,9 @@ final class SortLevelMapper {
     'generation',
     'board',
     'initialStacks',
+    'wasps',
+    'honeyCells',
+    'covered',
   };
   // The bounds of `sortVariant` in `level.schema.json` and of `cell` in
   // `common.schema.json`. The palette uses the domain's bounds, which are
@@ -49,7 +52,20 @@ final class SortLevelMapper {
       throw const FormatException('unknown Hexa Sort field');
     }
     final anyShape = level.topology == LevelDefinition.anyTopology;
-    if (anyShape && (json.containsKey('board') || _hasStacks(json))) {
+    final stacks = json.containsKey('initialStacks')
+        ? _stacks(json['initialStacks'])
+        : const <(List<int>, ColorStack)>[];
+    final wasps = _readCountdowns(json, 'wasps');
+    final covered = _readCountdowns(json, 'covered');
+    final honeyCells = json.containsKey('honeyCells')
+        ? readContractCells(json['honeyCells'], 0, _maxStacks)
+        : const <List<int>>[];
+    if (anyShape &&
+        (json.containsKey('board') ||
+            stacks.isNotEmpty ||
+            wasps.isNotEmpty ||
+            covered.isNotEmpty ||
+            honeyCells.isNotEmpty)) {
       throw const FormatException('a level for any shape has its own cells');
     }
     final builder = SortLevelBuilder(topology)
@@ -70,20 +86,46 @@ final class SortLevelMapper {
           coordOf(cell),
       ]);
     }
-    final stacks = json.containsKey('initialStacks')
-        ? _stacks(json['initialStacks'])
-        : const <(List<int>, ColorStack)>[];
     for (final (cell, stack) in stacks) {
       builder.withInitialStack(coordOf(cell), stack);
+    }
+    for (final (cell, goals) in wasps) {
+      builder.withWasp(coordOf(cell), goals);
+    }
+    for (final cell in honeyCells) {
+      builder.withHoneyCell(coordOf(cell));
+    }
+    for (final (cell, goals) in covered) {
+      builder.withCoveredComb(coordOf(cell), goals);
     }
     return builder.build();
   }
 
-  static bool _hasStacks(Map<String, Object?> json) =>
-      switch (json['initialStacks']) {
-        final List<Object?> stacks => stacks.isNotEmpty,
-        _ => false,
-      };
+  static List<(List<int>, int)> _readCountdowns(
+    Map<String, Object?> json,
+    String field,
+  ) {
+    if (!json.containsKey(field)) return const [];
+    return switch (json[field]) {
+      final List<Object?> entries when entries.length <= _maxStacks => [
+        for (final entry in entries)
+          if (entry case {'cell': final cell, 'goals': final goals}
+              when entry.length == 2)
+            (
+              readContractCell(cell),
+              _int(
+                goals,
+                SortLevelBuilder.minModifierGoals,
+                SortLevelBuilder.maxModifierGoals,
+                field,
+              ),
+            )
+          else
+            throw FormatException('malformed Hexa Sort $field entry'),
+      ],
+      _ => throw FormatException('malformed Hexa Sort $field'),
+    };
+  }
 
   static int _int(Object? json, int min, int max, String field) =>
       switch (json) {

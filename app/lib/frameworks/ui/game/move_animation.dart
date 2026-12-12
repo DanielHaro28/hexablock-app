@@ -35,7 +35,24 @@ typedef FramesBuilder<C extends Coord, TCell extends Object, TState> =
 /// concrete timeline subtype captured in [buildPainter] without runtime casts.
 final class MoveOverlay<C extends Coord, TCell extends Object> {
   /// Pairs [timeline] with [buildPainter].
-  const MoveOverlay({required this.timeline, required this.buildPainter});
+  const MoveOverlay({
+    required this.timeline,
+    required this.buildPainter,
+    this.decorateBoard,
+    this.hasReducedMotionTiming = false,
+  });
+
+  /// Whether the timeline already uses reduced-motion timing.
+  final bool hasReducedMotionTiming;
+
+  /// Optional widget decoration synchronized with the timeline.
+  final Widget Function(
+    BuildContext context,
+    BoardGeometry<C> geometry,
+    Widget board,
+    double progress,
+  )?
+  decorateBoard;
 
   /// Pure temporal timeline of the move.
   final MoveTimeline<C, TCell> timeline;
@@ -130,9 +147,13 @@ final class MoveAnimation<C extends Coord, TCell extends Object>
 final class _MoveAnimationState<C extends Coord, TCell extends Object>
     extends State<MoveAnimation<C, TCell>>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _clock = AnimationController(vsync: this)
-    ..addListener(_onTick)
-    ..addStatusListener(_endWhenCompleted);
+  late final AnimationController _clock =
+      AnimationController(
+          vsync: this,
+          animationBehavior: AnimationBehavior.preserve,
+        )
+        ..addListener(_onTick)
+        ..addStatusListener(_endWhenCompleted);
 
   List<BoardFrame<C, TCell>> _frames = const [];
   MoveOverlay<C, TCell>? _overlay;
@@ -212,7 +233,10 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
       ..sort((a, b) => a.at.compareTo(b.at));
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final rawDuration = overlay.timeline.duration;
-    _length = reduced && rawDuration > AppMotion.reducedFade
+    _length =
+        reduced &&
+            !overlay.hasReducedMotionTiming &&
+            rawDuration > AppMotion.reducedFade
         ? AppMotion.reducedFade
         : rawDuration;
     _pending.addAll(events);

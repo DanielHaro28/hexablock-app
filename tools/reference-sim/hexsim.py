@@ -151,18 +151,22 @@ def top_run(stack):
     return col, n
 
 
-def sort_resolve(board, stacks, placed, clear_at=10, log=True):
+def sort_resolve(board, stacks, placed, clear_at=10, log=True, *,
+                 wasps=None, covered=None, goal_cells=None):
     """stacks: dict celda -> lista (abajo -> arriba). Devuelve (stacks, metas, pasos)."""
     st = {c: list(v) for c, v in stacks.items() if v}
     goals = 0
     steps = []
+    wasps = {} if wasps is None else wasps
+    covered = {} if covered is None else covered
     queue = deque([placed])
     while queue:
         c = queue.popleft()
-        if c not in st:
+        if c not in st or c in wasps:
             continue
         color, _ = top_run(st[c])
-        ns = [n for n in neighbors(c, board) if n in st and top_run(st[n])[0] == color]
+        ns = [n for n in neighbors(c, board)
+              if n in st and n not in wasps and top_run(st[n])[0] == color]
         if not ns:
             continue
         group = [c] + ns
@@ -188,12 +192,23 @@ def sort_resolve(board, stacks, placed, clear_at=10, log=True):
             if n_d >= clear_at:
                 st[dest] = st[dest][:-n_d]
                 goals += 1
+                if goal_cells is not None:
+                    goal_cells.append(dest)
                 steps.append(f"meta: se eliminan {n_d}x{col_d} en {dest}")
                 if not st[dest]:
                     del st[dest]
                 # el destino cambió de cima: las fuentes aún no procesadas se reevalúan desde la cola
                 for rest in order[order.index(src) + 1:]:
                     queue.append(rest)
+                for neighbor in clockwise(dest, neighbors(dest, board)):
+                    for countdowns in (wasps, covered):
+                        if neighbor not in countdowns:
+                            continue
+                        countdowns[neighbor] -= 1
+                        if countdowns[neighbor] == 0:
+                            del countdowns[neighbor]
+                            if countdowns is wasps:
+                                queue.append(neighbor)
                 break
         if dest in st:
             queue.append(dest)

@@ -448,5 +448,10 @@
   "linesModifierIceAppeared": "Ice formed.",
   "linesModifierFlowerRemoved": "A honey flower was removed.",
   "linesModifierWaxRemoved": "Wax was removed.",
-  "linesModifierIceRemoved": "The ice broke."
+  "linesModifierIceRemoved": "The ice broke.",
+  "sortHoneyCell": "Honey cell",
+  "sortWaspRemaining": "Wasp: {remaining} to go",
+  "sortWaspLeft": "The wasp flew away",
+  "sortCoveredRemaining": "Covered comb: {remaining} to go",
+  "sortCombOpened": "Comb opened"
 }

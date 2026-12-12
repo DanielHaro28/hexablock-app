@@ -35,7 +35,12 @@ final class SortState<C extends Coord>
     this.lastPlaced,
     this.powersUsed = 0,
     this.turnMove,
-  }) {
+    Map<C, int>? wasps,
+    Map<C, int>? covered,
+  }) : wasps = wasps == null ? level.wasps : Map.unmodifiable(wasps),
+       covered = covered == null ? level.covered : Map.unmodifiable(covered) {
+    _checkCountdowns(this.wasps, level.wasps, occupied: true);
+    _checkCountdowns(this.covered, level.covered, occupied: false);
     if (goalsMet < 0) {
       throw ArgumentError.value(goalsMet, 'goalsMet', 'must not be negative');
     }
@@ -51,6 +56,23 @@ final class SortState<C extends Coord>
         'powersUsed',
         'must not be negative',
       );
+    }
+  }
+
+  void _checkCountdowns(
+    Map<C, int> countdowns,
+    Map<C, int> initial, {
+    required bool occupied,
+  }) {
+    for (final MapEntry(key: cell, :value) in countdowns.entries) {
+      final max = initial[cell];
+      if (max == null ||
+          value < 1 ||
+          value > max ||
+          !board.contains(cell) ||
+          (board.cell(cell) != null) != occupied) {
+        throw ArgumentError('Invalid Sort modifier in the current state');
+      }
     }
   }
 
@@ -86,6 +108,12 @@ final class SortState<C extends Coord>
   /// this before returning a settled state, so saved games only keep history.
   final SortMove<C>? turnMove;
 
+  /// Remaining neighboring goals per active wasp.
+  final Map<C, int> wasps;
+
+  /// Remaining neighboring goals per covered comb.
+  final Map<C, int> covered;
+
   /// How many goals win the level (RN-HS-52).
   int get goals => level.goals;
 
@@ -109,6 +137,8 @@ final class SortState<C extends Coord>
     C? lastPlaced,
     int? powersUsed,
     SortMove<C>? turnMove,
+    Map<C, int>? wasps,
+    Map<C, int>? covered,
   }) => SortState(
     level: level,
     board: board ?? this.board,
@@ -120,6 +150,8 @@ final class SortState<C extends Coord>
     lastPlaced: lastPlaced ?? this.lastPlaced,
     powersUsed: powersUsed ?? this.powersUsed,
     turnMove: turnMove,
+    wasps: wasps ?? this.wasps,
+    covered: covered ?? this.covered,
   );
 
   @override
@@ -134,7 +166,9 @@ final class SortState<C extends Coord>
       other.moves == moves &&
       other.lastPlaced == lastPlaced &&
       other.powersUsed == powersUsed &&
-      other.turnMove == turnMove;
+      other.turnMove == turnMove &&
+      sameSortCountdowns(wasps, other.wasps) &&
+      sameSortCountdowns(covered, other.covered);
 
   @override
   int get hashCode => Object.hash(
@@ -148,6 +182,8 @@ final class SortState<C extends Coord>
     lastPlaced,
     powersUsed,
     turnMove,
+    sortCountdownHash(wasps),
+    sortCountdownHash(covered),
   );
 
   @override
@@ -299,4 +335,28 @@ final class StacksSwapped<C extends Coord> extends SortEvent<C> {
 
   @override
   int get hashCode => Object.hash(StacksSwapped, first, second);
+}
+
+/// Sort's two modifiers that count down when a neighboring goal is met.
+enum SortCountdownKind { wasp, coveredComb }
+
+/// A goal changed the number of goals remaining on a neighboring cell.
+final class SortCountdownChanged<C extends Coord> extends SortEvent<C> {
+  const SortCountdownChanged(this.cell, this.kind, this.remaining);
+
+  final C cell;
+  final SortCountdownKind kind;
+
+  /// Zero means the wasp left or the comb opened.
+  final int remaining;
+
+  @override
+  bool operator ==(Object other) =>
+      other is SortCountdownChanged<C> &&
+      other.cell == cell &&
+      other.kind == kind &&
+      other.remaining == remaining;
+
+  @override
+  int get hashCode => Object.hash(SortCountdownChanged, cell, kind, remaining);
 }

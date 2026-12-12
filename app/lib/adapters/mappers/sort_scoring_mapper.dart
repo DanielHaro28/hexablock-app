@@ -23,6 +23,13 @@ final class SortScoringMapper {
           SortScoringConfig(
             pointsPerTile: pointsPerTile,
             pointsPerGoal: pointsPerGoal,
+            pointsPerHoneyGoal: switch (json['scoring']) {
+              {'pointsPerHoneyGoal': final int points} => points,
+              {'pointsPerHoneyGoal': _} => throw const FormatException(
+                'malformed scoring',
+              ),
+              _ => SortScoringConfig.defaultPointsPerHoneyGoal,
+            },
           ),
         _ => throw const FormatException('malformed scoring'),
       };

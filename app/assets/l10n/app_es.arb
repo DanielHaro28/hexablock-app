@@ -1282,5 +1282,24 @@
   "linesModifierIceAppeared": "Se formó hielo.",
   "linesModifierFlowerRemoved": "Se eliminó una flor de miel.",
   "linesModifierWaxRemoved": "Se eliminó cera.",
-  "linesModifierIceRemoved": "Se rompió el hielo."
+  "linesModifierIceRemoved": "Se rompió el hielo.",
+  "sortHoneyCell": "Celda de miel",
+  "sortWaspRemaining": "Avispa: quedan {remaining}",
+  "@sortWaspRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "sortWaspLeft": "La avispa se fue",
+  "sortCoveredRemaining": "Panal tapado: quedan {remaining}",
+  "@sortCoveredRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "sortCombOpened": "Panal abierto"
 }

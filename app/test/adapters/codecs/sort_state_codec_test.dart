@@ -81,6 +81,195 @@ void main() {
     });
   });
 
+  group('RN-MOD-04', () {
+    const guarded = HexCoord(0, 0);
+    const opened = HexCoord(1, 0);
+    final modifiedLevel = SortLevelMother.level(
+      initialStacks: {guarded: ColorStackMother.of('RRG')},
+      wasps: {guarded: 3},
+      covered: {opened: 1},
+      honeyCells: {const HexCoord(-1, 0)},
+    );
+
+    test(
+      'should_preserve_remaining_goals_when_a_modified_game_is_restored',
+      () {
+        // Arrange
+        final codec = StateCodecTestApi.sort().givenTheState(
+          SortStateMother.state(
+            level: modifiedLevel,
+            wasps: {guarded: 2},
+            covered: {},
+          ),
+        );
+
+        // Act
+        codec.whenItIsSavedAndReadBack();
+
+        // Assert
+        codec.thenTheStateReadIsTheSame();
+      },
+    );
+
+    test('should_read_an_older_save_when_it_has_powers_but_no_modifiers', () {
+      // Arrange
+      final codec = StateCodecTestApi.sort()
+          .givenTheState(SortStateMother.state(level: level, powersUsed: 2))
+          .givenTheSavedStateHasNoField('wasps')
+          .givenTheSavedStateHasNoField('covered');
+
+      // Act
+      codec.whenItIsSavedAndReadBack(legacyVersion: 2);
+
+      // Assert
+      codec.thenTheStateReadIsTheSame();
+    });
+
+    test('should_refuse_a_save_when_the_live_board_omits_the_honey_cell', () {
+      // Arrange
+      final codec = StateCodecTestApi.sort()
+          .givenTheState(SortStateMother.state(level: modifiedLevel))
+          .givenTheSavedFieldIs(
+            ['board', 'cells'],
+            [
+              for (final cell in modifiedLevel.board.cells)
+                if (!modifiedLevel.honeyCells.contains(cell)) [cell.q, cell.r],
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test(
+      'should_refuse_a_saved_countdown_when_it_exceeds_its_initial_count',
+      () {
+        // Arrange
+        final codec = StateCodecTestApi.sort()
+            .givenTheState(SortStateMother.state(level: modifiedLevel))
+            .givenTheSavedFieldIs(
+              ['covered'],
+              [
+                {
+                  'cell': [1, 0],
+                  'remaining': 2,
+                },
+              ],
+            );
+
+        // Act
+        codec.whenItIsSavedAndReadBack();
+
+        // Assert
+        codec.thenItIsRefused();
+      },
+    );
+
+    test('should_refuse_a_saved_countdown_when_remaining_is_zero', () {
+      // Arrange
+      final codec = StateCodecTestApi.sort()
+          .givenTheState(SortStateMother.state(level: modifiedLevel))
+          .givenTheSavedFieldIs(
+            ['wasps'],
+            [
+              {
+                'cell': [0, 0],
+                'remaining': 0,
+              },
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_a_saved_wasp_when_its_cell_is_empty', () {
+      // Arrange
+      final codec = StateCodecTestApi.sort()
+          .givenTheState(
+            SortStateMother.state(
+              level: modifiedLevel,
+              wasps: const {},
+            ).copyWith(
+              board: Board(SortLevelMother.topology, modifiedLevel.board.cells),
+            ),
+          )
+          .givenTheSavedFieldIs(
+            ['wasps'],
+            [
+              {
+                'cell': [0, 0],
+                'remaining': 1,
+              },
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test('should_refuse_a_saved_covered_comb_when_its_cell_is_occupied', () {
+      // Arrange
+      final codec = StateCodecTestApi.sort()
+          .givenTheState(
+            SortStateMother.state(
+              level: modifiedLevel,
+              stacks: {opened: ColorStackMother.of('R')},
+              wasps: const {},
+              covered: const {},
+            ),
+          )
+          .givenTheSavedFieldIs(
+            ['covered'],
+            [
+              {
+                'cell': [1, 0],
+                'remaining': 1,
+              },
+            ],
+          );
+
+      // Act
+      codec.whenItIsSavedAndReadBack();
+
+      // Assert
+      codec.thenItIsRefused();
+    });
+
+    test(
+      'should_refuse_a_saved_countdown_when_the_level_has_no_modifier_there',
+      () {
+        // Arrange
+        final codec = StateCodecTestApi.sort()
+            .givenTheState(SortStateMother.state(level: modifiedLevel))
+            .givenTheSavedFieldIs(
+              ['covered'],
+              [
+                {
+                  'cell': [-1, 0],
+                  'remaining': 1,
+                },
+              ],
+            );
+
+        // Act
+        codec.whenItIsSavedAndReadBack();
+
+        // Assert
+        codec.thenItIsRefused();
+      },
+    );
+  });
+
   group('RN-COM-115', () {
     test('should_read_the_same_state_when_it_was_written', () {
       // Arrange: the board already differs from the one of the level.

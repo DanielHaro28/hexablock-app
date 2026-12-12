@@ -42,6 +42,21 @@ abstract final class LevelJsonMother {
         },
       ])..['id'] = 'sort-hex-901';
 
+  /// A goal on (2,-2) opens the covered comb next to it on (2,-1).
+  static Map<String, Object?> sortHex901WithCoveredComb() {
+    final json = sortHex901SevenYellows();
+    json['variant'] = {
+      ..._map(json['variant']),
+      'covered': [
+        {
+          'cell': [2, -1],
+          'goals': 1,
+        },
+      ],
+    };
+    return json;
+  }
+
   /// [sortHex007] as `sort-hex-008`, with a stack on (3, 0): outside the
   /// radius-2 board of the hexagons, which only the app checks with the
   /// geometry of its cell shape (RN-COM-76).
@@ -53,16 +68,16 @@ abstract final class LevelJsonMother {
         },
       ])..['id'] = 'sort-hex-008';
 
-  /// [sortHex007] as `sort-hex-011`, the 11th level: one the app does not
-  /// ship, after its ten levels of Hexa Sort (LVL-01).
-  static Map<String, Object?> sortHex011() =>
-      sortHex007()..addAll({'id': 'sort-hex-011', 'order': 11});
+  /// [sortHex007] as `sort-hex-016`, the 16th level: one the app does not
+  /// ship, after its fifteen levels of Hexa Sort (LVL-01).
+  static Map<String, Object?> sortHex016() =>
+      sortHex007()..addAll({'id': 'sort-hex-016', 'order': 16});
 
-  /// [sortHex008WithAStackOutsideTheBoard] as `sort-hex-011`, the 11th
+  /// [sortHex008WithAStackOutsideTheBoard] as `sort-hex-016`, the 16th
   /// level: one the app does not ship, broken (RN-COM-76).
-  static Map<String, Object?> sortHex011WithAStackOutsideTheBoard() =>
+  static Map<String, Object?> sortHex016WithAStackOutsideTheBoard() =>
       sortHex008WithAStackOutsideTheBoard()
-        ..addAll({'id': 'sort-hex-011', 'order': 11});
+        ..addAll({'id': 'sort-hex-016', 'order': 16});
 
   /// [sortHex007] on a board of two cells with an initial stack on each:
   /// it leaves no empty cell (RN-HS-12).

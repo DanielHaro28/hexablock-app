@@ -2784,6 +2784,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 confirmó que revisó las pruebas escritas por IA (D-59) y registró 1 h real. En la revisión de PR #352 (D-59) se excluyeron celdas con flor del spawn de cera y se validó `!wax.any(flowers.contains)` en `LinesState`, se comprobó `candidates.isEmpty` antes de consumir RNG en `afterResolve`, se condicionó el bono de flor a `LinesCleared` en `LinesScoring`, y se añadieron pruebas de cruce de líneas con hielo, segundo vaciado, poderes sin spawn, exclusión cera/flor, topología alternativa y validaciones del códec v3. |
 | Lecciones | La reseña detectó que animar todas las celdas de una línea habría hecho desaparecer también la ficha que conserva el hielo. Se limitó la animación a las celdas vaciadas y se agregó una regresión. El bono de flor quedó en la política de puntaje, fuera del multiplicador de racha. |
 
+### IA-278 · Modificadores de Hexa Sort y niveles 11 a 15 (HS-07) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6.2, con GPT-6.1 Terra para ejecutar las pruebas y subagentes para la revisión de arquitectura y seguridad |
+| Prompt | «/Implement-story HS-07, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens». Después aprobó el plan con «Ok». |
+| Resultado | Issue #322. Huecos, avispas, celdas de miel y panales tapados en Hexa Sort, validados al cargar el nivel. El códec guarda los contadores y lee las versiones 1 y 2. La pantalla muestra los avisos en es y en, incluidos con movimiento reducido. El simulador comprobó los niveles 11 a 15. Se añadieron pruebas del dominio, de la pantalla, del validador y del códec. Se copiaron los niveles al seed de la API y se actualizaron las pruebas de publicación del catálogo. |
+| Modificaciones del equipo | El usuario aprobó el plan sobre la rama de los poderes de Sort, confirmó que revisó las pruebas e indicó 1 hora real. En la revisión de PR #350 (D-59) se hizo fluida la API de `SortLevelBuilder` (`withWasp`, `withHoneyCell`, `withCoveredComb`) y se añadieron pruebas de segunda meta en celda de miel, decremento `2 -> 1` de avispa, validaciones de `RN-HS-13`, contadores corruptos en el códec y avisos de avispa/panal en widget tests. |
+| Lecciones | Las revisiones detectaron que el modo de movimiento reducido podía comprimir avisos hasta volverlos ilegibles y que un guardado dañado podía omitir del tablero una celda de miel. Se mantuvo el tiempo de lectura por aviso y se verificó la forma del tablero al decodificar. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2984,6 +2995,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Los avisos de los modificadores hablaban de una sola pieza («La pieza con candado no gira»), aunque las reglas permiten varias: un nivel descargado con dos mostraría un texto falso (IA-279) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Textos en plural en es y en, con las pruebas de pantalla actualizadas |
 | Un archivo de apoyo de las pruebas quedó sin formatear después de editarlo con un script, y el CI lo habría rechazado (IA-279) | `dart format --set-exit-if-changed` sobre los archivos cambiados, después de traer `main` | Se formateó en un commit aparte |
 | HL-08: la animación inicial incluía la ficha cuyo hielo se rompió y el bono de flor se calculaba fuera de la política de puntaje | Revisión de arquitectura de IA-281 | La animación usa las celdas realmente vaciadas y la política agrega el bono a partir del evento de la flor |
+| Los avisos de Sort se comprimían junto con la animación con movimiento reducido y el códec admitía tableros que omitían una celda de miel | Revisiones de arquitectura y seguridad (IA-278) | Mantener la duración de los avisos con movimiento reducido y descartar guardados cuya forma no coincida con su nivel |
 
 ### 4.3 Reflexión del equipo
 

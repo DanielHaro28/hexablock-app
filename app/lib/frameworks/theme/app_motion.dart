@@ -22,6 +22,9 @@ abstract final class AppMotion {
   /// How long a cleared line or stack takes to leave the board: 240 ms.
   static const clear = Duration(milliseconds: 240);
 
+  /// Hold a Sort modifier notice briefly before continuing the cascade.
+  static const sortModifierNotice = Duration(milliseconds: 900);
+
   /// How long a merged tile pops and flashes after sliding: 160 ms.
   static const mergePop = Duration(milliseconds: 160);
 

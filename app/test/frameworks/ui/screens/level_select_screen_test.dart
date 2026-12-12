@@ -47,7 +47,7 @@ void main() {
 
   group('HS-01', () {
     testWidgets(
-      'should_show_ten_levels_with_only_the_first_open_when_nothing_was_played',
+      'should_show_fifteen_levels_with_only_the_first_open_when_nothing_was_played',
       (tester) async {
         // Arrange
         final levels = LevelSelectScreenDriver(tester);
@@ -57,9 +57,9 @@ void main() {
 
         // Assert
         levels
-          ..thenTheLevelsAre([_available, for (var i = 0; i < 9; i++) _locked])
+          ..thenTheLevelsAre([_available, for (var i = 0; i < 14; i++) _locked])
           ..thenTheLevelToPlayIs(1)
-          ..thenTheChipsSay(['Nivel 0 de 10', 'Metas 1'])
+          ..thenTheChipsSay(['Nivel 0 de 15', 'Metas 1'])
           ..thenThePlayButtonSays('Jugar nivel 1')
           ..thenAbiDoesNotCelebrate();
       },
@@ -78,7 +78,7 @@ void main() {
         // Assert
         levels
           ..thenTheLevelToPlayIs(2)
-          ..thenTheChipsSay(['Nivel 4 de 10', 'Metas 2'])
+          ..thenTheChipsSay(['Nivel 4 de 15', 'Metas 2'])
           ..thenThePlayButtonSays('Jugar nivel 2');
       },
     );
@@ -173,9 +173,9 @@ void main() {
             _done,
             _done,
             _available,
-            for (var i = 0; i < 7; i++) _locked,
+            for (var i = 0; i < 12; i++) _locked,
           ])
-          ..thenTheChipsSay(['Nivel 2 de 10', 'Metas 3'])
+          ..thenTheChipsSay(['Nivel 2 de 15', 'Metas 3'])
           ..thenThePlayButtonSays('Jugar nivel 3');
       },
     );
@@ -203,15 +203,15 @@ void main() {
     ) async {
       // Arrange
       final levels = LevelSelectScreenDriver(tester)
-        ..givenTheFirstLevelsAreCompleted(10);
+        ..givenTheFirstLevelsAreCompleted(15);
 
       // Act
       await levels.whenThePlayerOpensHexaSort();
 
       // Assert
       levels
-        ..thenTheLevelsAre([for (var i = 0; i < 10; i++) _done])
-        ..thenTheChipsSay(['¡Todo completado!', 'Metas 12'])
+        ..thenTheLevelsAre([for (var i = 0; i < 15; i++) _done])
+        ..thenTheChipsSay(['¡Todo completado!', 'Metas 16'])
         ..thenAbiCelebrates();
     });
 
@@ -220,7 +220,7 @@ void main() {
     ) async {
       // Arrange
       final levels = LevelSelectScreenDriver(tester)
-        ..givenTheFirstLevelsAreCompleted(10);
+        ..givenTheFirstLevelsAreCompleted(15);
 
       // Act
       await levels.whenThePlayerOpensHexaSort();
@@ -262,7 +262,7 @@ void main() {
         // Assert
         levels
           ..thenTheLevelToPlayIs(2)
-          ..thenTheChipsSay(['Nivel 1 de 10', 'Metas 2']);
+          ..thenTheChipsSay(['Nivel 1 de 15', 'Metas 2']);
       },
     );
   });
@@ -356,16 +356,16 @@ void main() {
       (tester) async {
         // Arrange
         final levels = LevelSelectScreenDriver(tester)
-          ..givenTheServerPublishes([LevelJsonMother.sortHex011()]);
+          ..givenTheServerPublishes([LevelJsonMother.sortHex016()]);
 
         // Act
         await levels.whenThePlayerOpensHexaSort();
 
         // Assert
         levels
-          ..thenTheLevelsAre([_available, for (var i = 0; i < 9; i++) _locked])
-          ..thenTheLevelIsListedAs('sort-hex-011', number: 11, state: _locked)
-          ..thenTheChipsSay(['Nivel 0 de 11', 'Metas 1']);
+          ..thenTheLevelsAre([_available, for (var i = 0; i < 14; i++) _locked])
+          ..thenTheLevelIsListedAs('sort-hex-016', number: 16, state: _locked)
+          ..thenTheChipsSay(['Nivel 0 de 16', 'Metas 1']);
       },
     );
 
@@ -385,9 +385,9 @@ void main() {
           _done,
           _done,
           _available,
-          for (var i = 0; i < 7; i++) _locked,
+          for (var i = 0; i < 12; i++) _locked,
         ])
-        ..thenTheChipsSay(['Nivel 2 de 10', 'Metas 3']);
+        ..thenTheChipsSay(['Nivel 2 de 15', 'Metas 3']);
     });
 
     testWidgets(
@@ -396,7 +396,7 @@ void main() {
         // Arrange
         final levels = LevelSelectScreenDriver(tester)
           ..givenTheServerPublishes([
-            LevelJsonMother.sortHex011WithAStackOutsideTheBoard(),
+            LevelJsonMother.sortHex016WithAStackOutsideTheBoard(),
           ]);
 
         // Act
@@ -404,8 +404,8 @@ void main() {
 
         // Assert
         levels
-          ..thenTheLevelIsNotThere('sort-hex-011')
-          ..thenTheChipsSay(['Nivel 0 de 10', 'Metas 1']);
+          ..thenTheLevelIsNotThere('sort-hex-016')
+          ..thenTheChipsSay(['Nivel 0 de 15', 'Metas 1']);
       },
     );
   });
@@ -455,7 +455,7 @@ void main() {
 
         // Assert
         levels
-          ..thenTheChipsSay(['Level 0 of 10', 'Goals 1'])
+          ..thenTheChipsSay(['Level 0 of 15', 'Goals 1'])
           ..thenThePlayButtonSays('Play level 1')
           ..thenTheNoticeSays('Clear level 1 to open this one')
           ..thenTheLevelIsReadAs(2, 'Level 2, locked');
@@ -472,7 +472,7 @@ void main() {
           final levels = LevelSelectScreenDriver(tester)
             ..givenTheDeviceLanguageIs(code)
             ..givenAScreenOf(const Size(360, 640))
-            ..givenTheFirstLevelsAreCompleted(10);
+            ..givenTheFirstLevelsAreCompleted(15);
 
           // Act
           await levels.whenThePlayerOpensHexaSort();

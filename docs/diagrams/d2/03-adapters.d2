@@ -1,0 +1,231 @@
+# Regenerate with: d2 03-adapters.d2 03-adapters.svg
+vars: {d2-config: {pad: 20}}
+grid-columns: 2
+grid-gap: 20
+classes: {
+  panel: {style: {fill: "#EAF8F8"; stroke: "#116267"; stroke-width: 1; border-radius: 14; font-size: 22; bold: true; font-color: "#116267"}}
+  entity: {shape: class; style: {fill: "#116267"; stroke: "#FFFFFF"; font-size: 21}}
+  port: {shape: class; style: {fill: "#166353"; stroke: "#FFFFFF"; font-size: 21}}
+  external: {shape: class; style: {fill: "#48596C"; stroke: "#FFFFFF"; font-size: 21}}
+}
+
+"03   /   Gameplay presenter": {
+  class: panel
+  c0: "GameCubit<C, TCell, TMove, TState>" {
+    class: entity
+    "+start()": "Future<void>"
+    "+pause()": "Future<void>"
+  }
+  c1: "GameScreenState<C, TMove, TState>" {
+    class: entity
+  }
+  c2: "GameReady" {
+    class: entity
+  }
+  c3: "GameLoading" {
+    class: entity
+  }
+  c4: "GameNotStarted" {
+    class: entity
+  }
+  c0 -> c1: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
+  c2 -> c1: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c3 -> c1: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c4 -> c1: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false} }
+}
+
+"03   /   Game progress": {
+  class: panel
+  c0: "GameCubit<C, TCell, TMove, TState>" {
+    class: entity
+  }
+  c1: "RecordUseCases" {
+    class: entity
+  }
+  c2: "LevelProgressUseCases<TState>" {
+    class: entity
+  }
+  c3: "ICommandService<TCommand, TResult>" {
+    class: external
+  }
+  c0 <-> c1: "endless" { style.stroke: "#116267"; source-arrowhead: {shape: diamond; style.filled: false} }
+  c0 <-> c2: "levels" { style.stroke: "#116267"; source-arrowhead: {shape: diamond; style.filled: false} }
+  c0 -> c3: { style.stroke: "#116267" }
+}
+
+"03   /   Navigation": {
+  class: panel
+  c0: "HomeCubit" {
+    class: entity
+  }
+  c1: "HomeState" {
+    class: entity
+  }
+  c2: "LevelSelectCubit" {
+    class: entity
+  }
+  c3: "LevelSelectState" {
+    class: entity
+  }
+  c4: "SettingsCubit" {
+    class: entity
+  }
+  c5: "SettingsState" {
+    class: entity
+  }
+  c0 -> c1: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
+  c2 -> c3: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
+  c4 -> c5: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
+}
+
+"03   /   Account and ranking": {
+  class: panel
+  c0: "AccountCubit" {
+    class: entity
+  }
+  c1: "AccountState" {
+    class: entity
+  }
+  c2: "SignOutCubit" {
+    class: entity
+  }
+  c3: "SignOutState" {
+    class: entity
+  }
+  c4: "LeaderboardCubit" {
+    class: entity
+  }
+  c5: "LeaderboardState" {
+    class: entity
+  }
+  c0 -> c1: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
+  c2 -> c3: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
+  c4 -> c5: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
+}
+
+"03   /   Background updates": {
+  class: panel
+  c0: "SyncCubit" {
+    class: entity
+  }
+  c1: "SyncState" {
+    class: entity
+  }
+  c2: "WalletCubit" {
+    class: entity
+  }
+  c3: "WalletState" {
+    class: entity
+  }
+  c0 -> c1: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
+  c2 -> c3: "emits" { style.stroke: "#116267"; style.stroke-dash: 4 }
+}
+
+"03   /   Level mapping": {
+  class: panel
+  c0: "FitLevelMapper" {
+    class: entity
+  }
+  c1: "SortLevelMapper" {
+    class: entity
+  }
+  c2: "FitLevelBuilder<C>" {
+    class: external
+  }
+  c3: "SortLevelBuilder<C>" {
+    class: external
+  }
+  c0 -> c2: "constructs" { style.stroke: "#116267"; style.stroke-dash: 4 }
+  c1 -> c3: "constructs" { style.stroke: "#116267"; style.stroke-dash: 4 }
+}
+
+"03   /   Observability": {
+  class: panel
+  c0: "LogMetrics" {
+    class: entity
+  }
+  c1: "IMetrics" {
+    class: external
+  }
+  c0 -> c1: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"03   /   HTTP boundary": {
+  class: panel
+  c0: "HttpAuthGateway" {
+    class: entity
+  }
+  c2: "IAuthGateway" {
+    class: external
+  }
+  c4: "ApiClient" {
+    class: port
+    "+getJson(path)": "Future<Object?>"
+    "+postJson(path, body)": "Future<Object?>"
+    "+putJson(path, body)": "Future<Object?>"
+  }
+  c1: "HttpProgressGateway" {
+    class: entity
+  }
+  c3: "IProgressGateway" {
+    class: external
+  }
+  c1 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c2: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c1 -> c4: { style.stroke: "#116267" }
+  c0 -> c4: { style.stroke: "#116267" }
+}
+
+"03   /   Remote data": {
+  class: panel
+  c0: "HttpLeaderboardGateway" {
+    class: entity
+  }
+  c1: "HttpLevelGateway" {
+    class: entity
+  }
+  c2: "HttpWalletGateway" {
+    class: entity
+  }
+  c3: "ILeaderboardGateway" {
+    class: external
+  }
+  c4: "ILevelGateway" {
+    class: external
+  }
+  c5: "IWalletGateway" {
+    class: external
+  }
+  c0 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c1 -> c4: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c2 -> c5: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"03   /   Saved game codecs": {
+  class: panel
+  c0: "LinesStateCodec<C>" {
+    class: entity
+  }
+  c1: "FitStateCodec<C>" {
+    class: entity
+  }
+  c2: "SortStateCodec<C>" {
+    class: entity
+  }
+  c3: "LegacyGameStateCodec<TState>" {
+    class: external
+  }
+  c4: "IGameStateCodec<TState>" {
+    class: external
+    "+version": "int"
+    "+decode(json)": "TState"
+  }
+  c5: "MergeStateCodec<C>" {
+    class: entity
+  }
+  c0 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c1 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c2 -> c3: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c3 -> c4: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c5 -> c4: { style.stroke: "#116267"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}

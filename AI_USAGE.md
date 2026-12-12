@@ -17,6 +17,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | **Claude** (claude.ai, conversación con herramientas de agente: archivos, terminal, git) | **Claude Opus 5.5** (`claude-opus-5-5`) desde el 12-11-2026. Conversaciones anteriores: Claude Opus, en el chat de claude.ai (no en Claude Code) | Planificación: propone opciones con ventajas y desventajas, redacta los documentos de `docs/`, verifica los ejemplos de reglas con código, revisa la coherencia entre documentos y sube los cambios por rama y PR | DanielHaro28 |
 | **Claude Code** | Extensión de VS Code con **Claude Opus 5.5** (`claude-opus-5-5`) desde el 21-11-2026 (IA-43). Versión de la extensión al 04-12: 2.1.336 | Herramienta principal de implementación (ADR-001 §2.6), con los permisos de `.claude/settings.json` | Todo el equipo |
 | **Antigravity** (Google) | Gemini 4 Neon (High), usada en app #142 y #147 y en el informe de revisión de #210 a #216 (IA-161). La versión de la aplicación no se registró; el modelo fue Gemini 4 Neon | Segunda herramienta de agente, con las condiciones de `docs/ai/APPROVED-TOOLS.md` (D-159) | DanielHaro28 |
+| **OpenAI Codex** | GPT-6 | Revisión de la documentación, diagramas D2 y capturas con pruebas de widgets | DanielHaro28 |
 
 ## 2. Cómo aplicamos las buenas prácticas (§7.3)
 
@@ -2805,6 +2806,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #327. Los tres poderes de Hexa Fit como movimientos (`FitEye`, `FitHourglass`, `FitMelt`), con las reglas como `IPowerCapable` y sin rescate. Un solucionador de cobertura exacta para el Ojo de abeja, que mide 3 ms en los 18 niveles incluidos y 172 ms en el peor caso probado (RNF-37). El Reloj de arena guarda en el estado el tiempo activo en que se usó y `FitState.playedTime` lo descuenta; Derretir agrega piezas de una celda sin tocar el nivel. Códec de la partida guardada en versión 2 (lee la 1), bandeja que muestra las piezas derretidas, tiempo y estrellas con el Reloj descontado, textos en es y en, y los 20 s en `assets/config/hexa-fit.json` con su mapper. Pruebas de dominio (E-HF-5, E-HF-6 y las reglas de poderes), de valores, del códec y del mapper; E-HF-5 y E-HF-6 salieron de `tool/examples_pending.txt`. PR #353. |
 | Modificaciones del equipo | @dicpc aprobó el plan y eligió, entre dos opciones, que el movimiento del Reloj de arena lleve el tiempo activo y el estado lo guarde (en lugar de que el cronómetro del motor aprenda a congelarse), y después eligió el archivo de configuración propio de Fit para los 20 s (en lugar de un campo nuevo en `economy.json`, que se comparte con la API). ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62) y los cambios que pida. |
 | Lecciones | El subagente detectó tres fallos antes del PR: los 20 s eran una constante del módulo (RN-COM-04), un deshacer traía una lectura vieja del Ojo y, sin cronómetro, el Reloj usaba el tiempo 0 y acreditaba segundos que no se detuvieron. El CI detectó que la IA no corrió `tool/coverage_gate.dart` antes del PR y el dominio quedó en 89,8 % (mínimo 90 %, D-58). La IA dejó fuera dos sugerencias del revisor (la validación del códec contra guardados manipulados y el `default:` del `switch` de `apply`). |
+
+### IA-283 · README, diagramas por capa y capturas de las cuatro variantes — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6) |
+| Prompt | Separar el diagrama de clases en cuatro capas, crear una vista de arquitectura y redactar el README siguiendo el enunciado y la estructura de referencia de [Nodus Backend](https://github.com/arjperez-dev/backend-poc-arrow). Enlazar los SVG y sus fuentes D2. |
+| Resultado | README en inglés, seis vistas D2/SVG, script de renderizado y cuatro capturas de widgets. Se contrastaron los tipos y ejemplos con el código de hexablock-app en c780cf5d. Las capturas proceden de cuatro pruebas temporales de Flutter con los controladores de prueba del proyecto. |
+| Modificaciones del equipo | El autor pidió sustituir el diagrama único por vistas separadas y enlazar los archivos desde el README. La revisión final del equipo queda pendiente. |
+| Lecciones | Las líneas compartidas del diagrama global dificultaban el seguimiento. Las vistas por responsabilidad acortan los recorridos. El enunciado pide imágenes embebidas y el README usa enlaces por decisión del autor. |
 
 ## 4. Evaluación crítica
 

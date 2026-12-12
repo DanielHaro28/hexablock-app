@@ -1,0 +1,281 @@
+# Regenerate with: d2 02-application.d2 02-application.svg
+vars: {d2-config: {pad: 20}}
+grid-columns: 2
+grid-gap: 20
+classes: {
+  panel: {style: {fill: "#EEF5FF"; stroke: "#2159A2"; stroke-width: 1; border-radius: 14; font-size: 22; bold: true; font-color: "#2159A2"}}
+  entity: {shape: class; style: {fill: "#2159A2"; stroke: "#FFFFFF"; font-size: 21}}
+  port: {shape: class; style: {fill: "#166353"; stroke: "#FFFFFF"; font-size: 21}}
+  external: {shape: class; style: {fill: "#48596C"; stroke: "#FFFFFF"; font-size: 21}}
+}
+
+"02   /   Start or continue": {
+  class: panel
+  c3: "StartOptions" {
+    class: entity
+  }
+  c4: "StartNew" {
+    class: entity
+  }
+  c5: "ContinueSaved" {
+    class: entity
+  }
+  c2: "ISavedGameRepository<TState>" {
+    class: port
+  }
+  c1: "VariantFamily<C, TCell,\nTMove, TState>" {
+    class: external
+  }
+  c0: "StartGameUseCase<C, TCell, TMove, TState>" {
+    class: entity
+  }
+  c5 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c0 -> c2: { style.stroke: "#2159A2" }
+  c0 -> c1: { style.stroke: "#2159A2" }
+  c4 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c0 -> c3: { style.stroke: "#2159A2"; style.stroke-dash: 4 }
+}
+
+"02   /   Play a turn": {
+  class: panel
+  c0: "ApplyMoveUseCase<C, TCell, TMove, TState>" {
+    class: entity
+  }
+  c2: "GameSession<C, TCell,\nTMove, TState>" {
+    class: external
+  }
+  c3: "CheckMoveUseCase<C, TCell, TMove, TState>" {
+    class: entity
+  }
+  c1: "ICommandService<TMove,\nMoveResult<C, TState>>" {
+    class: port
+  }
+  c0 -> c1: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c2: { style.stroke: "#2159A2" }
+  c3 -> c2: { style.stroke: "#2159A2" }
+}
+
+"02   /   History": {
+  class: panel
+  c0: "UndoMoveUseCase<C, TCell,\nTMove, TState>" {
+    class: entity
+  }
+  c1: "RedoMoveUseCase<C, TCell,\nTMove, TState>" {
+    class: entity
+  }
+  c2: "ISavedGameRepository<TState>" {
+    class: port
+  }
+  c3: "ICommandService<(), TState>" {
+    class: port
+  }
+  c0 -> c2: { style.stroke: "#2159A2" }
+  c1 -> c2: { style.stroke: "#2159A2" }
+  c0 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"02   /   Game lifecycle": {
+  class: panel
+  c0: "PauseGameUseCase" {
+    class: entity
+  }
+  c1: "ResumeGameUseCase" {
+    class: entity
+  }
+  c2: "GameSession<C, TCell, TMove, TState>" {
+    class: external
+  }
+  c3: "LeaveGameUseCase<TState>" {
+    class: entity
+  }
+  c4: "ISavedGameRepository<TState>" {
+    class: port
+  }
+  c0 -> c2: { style.stroke: "#2159A2" }
+  c1 -> c2: { style.stroke: "#2159A2" }
+  c3 -> c4: { style.stroke: "#2159A2" }
+  c0 -> c4: { style.stroke: "#2159A2" }
+}
+
+"02   /   Level catalog": {
+  class: panel
+  c2: "ILevelRepository" {
+    class: port
+  }
+  c3: "ILevelGateway" {
+    class: port
+  }
+  c4: "ILevelValidator" {
+    class: port
+  }
+  c1: "DownloadLevelsUseCase" {
+    class: entity
+  }
+  c0: "LoadLevelsUseCase" {
+    class: entity
+  }
+  c1 -> c4: { style.stroke: "#2159A2" }
+  c1 -> c3: { style.stroke: "#2159A2" }
+  c1 -> c2: { style.stroke: "#2159A2" }
+  c0 -> c2: { style.stroke: "#2159A2" }
+}
+
+"02   /   Progress": {
+  class: panel
+  c0: "SaveProgressUseCase" {
+    class: entity
+  }
+  c1: "IProgressRepository" {
+    class: port
+  }
+  c2: "IProfileRepository" {
+    class: port
+  }
+  c3: "GetProgressUseCase" {
+    class: entity
+  }
+  c4: "IUnitOfWork" {
+    class: port
+  }
+  c0 -> c1: { style.stroke: "#2159A2" }
+  c0 -> c2: { style.stroke: "#2159A2" }
+  c3 -> c1: { style.stroke: "#2159A2" }
+  c0 -> c4: { style.stroke: "#2159A2" }
+}
+
+"02   /   Identity": {
+  class: panel
+  c1: "RegisterUseCase" {
+    class: entity
+  }
+  c4: "LogoutUseCase" {
+    class: entity
+  }
+  c2: "IAuthGateway" {
+    class: port
+  }
+  c0: "LoginUseCase" {
+    class: entity
+  }
+  c3: "ISessionStore" {
+    class: port
+  }
+  c4 -> c3: { style.stroke: "#2159A2" }
+  c0 -> c2: { style.stroke: "#2159A2" }
+  c0 -> c3: { style.stroke: "#2159A2" }
+  c1 -> c2: { style.stroke: "#2159A2" }
+}
+
+"02   /   Synchronization": {
+  class: panel
+  c0: "SyncProgressUseCase" {
+    class: entity
+  }
+  c1: "IProgressGateway" {
+    class: port
+  }
+  c2: "ISyncOutbox" {
+    class: port
+  }
+  c3: "PullProgressUseCase" {
+    class: entity
+  }
+  c4: "IWalletGateway" {
+    class: port
+  }
+  c0 -> c1: { style.stroke: "#2159A2" }
+  c0 -> c2: { style.stroke: "#2159A2" }
+  c3 -> c1: { style.stroke: "#2159A2" }
+  c0 -> c4: { style.stroke: "#2159A2" }
+}
+
+"02   /   Decorator": {
+  class: panel
+  c0: "AspectChain" {
+    class: entity
+    "+wrap(service)": "ICommandService"
+  }
+  c1: "Aspect<TCommand, TResult>" {
+    class: entity
+    "+inner": "ICommandService"
+  }
+  c2: "ICommandService<TCommand, TResult>" {
+    class: port
+    "+execute(command)": "Future<Either>"
+  }
+  c3: "LoggingAspect" {
+    class: entity
+  }
+  c4: "MetricsAspect" {
+    class: entity
+  }
+  c0 -> c1: "builds" { style.stroke: "#2159A2"; style.stroke-dash: 4 }
+  c1 -> c2: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c3 -> c1: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c4 -> c1: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
+}
+
+"02   /   Failure boundaries": {
+  class: panel
+  c2: "ExceptionAspect" {
+    class: entity
+  }
+  c3: "Aspect<TCommand, TResult>" {
+    class: entity
+  }
+  c0: "SessionAspect" {
+    class: entity
+  }
+  c4: "RetryPolicy" {
+    class: port
+  }
+  c1: "RetryAspect" {
+    class: entity
+  }
+  c1 -> c4: { style.stroke: "#2159A2" }
+  c2 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c1 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c0 -> c3: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
+}
+
+"02   /   Leaderboard proxy": {
+  class: panel
+  c0: "LeaderboardCacheProxy" {
+    class: entity
+  }
+  c1: "Aspect<LeaderboardQuery,\nLeaderboardPage>" {
+    class: entity
+  }
+  c2: "ILeaderboardCache" {
+    class: port
+  }
+  c3: "GetLeaderboardUseCase" {
+    class: entity
+  }
+  c4: "ILeaderboardGateway" {
+    class: port
+  }
+  c0 -> c1: { style.stroke: "#2159A2"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c0 -> c2: { style.stroke: "#2159A2" }
+  c0 -> c3: "wraps" { style.stroke: "#2159A2"; style.stroke-dash: 4 }
+  c3 -> c4: { style.stroke: "#2159A2" }
+}
+
+"02   /   Spending": {
+  class: panel
+  c1: "GetWalletUseCase" {
+    class: entity
+  }
+  c0: "UsePowerUseCase" {
+    class: entity
+  }
+  c3: "IWalletSnapshotRepository" {
+    class: port
+  }
+  c2: "ISpendLedgerRepository" {
+    class: port
+  }
+  c1 -> c3: { style.stroke: "#2159A2" }
+  c0 -> c2: { style.stroke: "#2159A2" }
+  c1 -> c2: { style.stroke: "#2159A2" }
+}

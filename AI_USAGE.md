@@ -2895,6 +2895,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El autor aprobó el plan y eligió los modelos de prueba y revisión para reducir el consumo de tokens. Queda pendiente la revisión humana de las pruebas (D-59). |
 | Lecciones | La prueba en disco reprodujo la pérdida del intento tras fallar la escritura del récord. Las revisiones detectaron que la primera versión cobraba antes de la elección de seguir y que una espera podía alterar el tiempo de un nivel. |
 
+### IA-296 · Avatar de la tienda (TND-02, parte 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | La segunda parte del pedido de IA-294 («/implement-story TND-02» y «Ok, 1A y 2A»: el avatar se elige en Ajustes y se guarda en el teléfono) y «/ai-usage». |
+| Resultado | Issue #320, rama `feat/tnd-02-avatar`. `GetAvatarUseCase` y `SelectAvatarUseCase`; `Profile.avatarId` y la versión 5 de la base con su migración; `CosmeticChoice` y `CosmeticCubit`, comunes al tema y al avatar; la elección en la sección «Cuenta» de Ajustes y «Usar» en la tienda. Pruebas del grupo RN-TND-21 y RN-TND-04, D-273 cerrada con la opción B, ARQ-03, ARQ-04, la historia y la trazabilidad. |
+| Modificaciones del equipo | @dicpc eligió guardar el avatar en el teléfono sin cambiar el contrato con la API, en lugar de mostrarlo en el ranking como recomendaba el pendiente. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | Las revisiones no encontraron bloqueantes. La de arquitectura señaló que el repositorio falso no se comportaba como el de Drift (ver §4.2). Queda marcar D-273 en `02-RN-TIENDA.md`, que es un documento compartido. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -3101,6 +3112,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | HF-07: el dominio quedó en 89,8 % de cobertura (mínimo 90 %) porque no se corrió `tool/coverage_gate.dart` antes del PR (IA-282) | El CI falló en la puerta de cobertura (D-58) | Pruebas de valor de los tipos nuevos y tres del Ojo de abeja; el dominio sube a 92,7 % en la medición local |
 | La elección de tema de una cuenta, en cola tras una lectura, se guardaba en el invitado si cambiaba el perfil antes de ejecutarse (IA-294) | Revisión de arquitectura, reproducida con una prueba de `theme_cubit_test` | `ThemeCubit.choose` comprueba el perfil antes de llamar al caso de uso |
 | Una victoria que permitía seguir podía dejar un cobro sin el turno correspondiente (IA-295) | Revisión de seguridad y prueba de reapertura antes de elegir | Aplazar el cobro hasta confirmar la elección en la misma transacción que el tablero o el resultado. |
+| El repositorio de perfiles falso conservaba el `avatarId` que llegaba en `activate` de un perfil nuevo y el de Drift lo descarta, así que una prueba con el falso podía pasar y fallar en el teléfono (IA-296) | Revisión de arquitectura | El falso descarta el avatar en `activate` y hay una prueba de Drift que comprueba que el avatar de una cuenta no llega al invitado |
 
 ### 4.3 Reflexión del equipo
 

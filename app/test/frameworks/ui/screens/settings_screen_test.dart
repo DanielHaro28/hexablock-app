@@ -761,4 +761,34 @@ void main() {
       settings.thenTheAppPaintsWith(HexaColors.lavanda);
     });
   });
+
+  group('RN-TND-21', () {
+    testWidgets('should_offer_the_bought_avatars_and_none', (tester) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es')
+        ..givenTheGuestBoughtTheAvatar();
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings
+        ..thenTheAvatarsOfferedAre(['Sin avatar', ShopMother.avatar])
+        ..thenTheAvatarDrawnIs(null);
+    });
+
+    testWidgets('should_draw_the_avatar_when_it_is_chosen', (tester) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheGuestBoughtTheAvatar();
+      await settings.givenTheAppIsOpen();
+
+      // Act
+      await settings.whenThePlayerTapsTheAvatar(ShopMother.avatar);
+
+      // Assert
+      settings.thenTheAvatarDrawnIs('abi-taza');
+    });
+  });
 }

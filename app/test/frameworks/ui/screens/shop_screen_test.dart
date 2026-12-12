@@ -106,7 +106,7 @@ void main() {
       // Arrange
       final shop = ShopViewDriver(tester)
           .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1})
-          .givenTheThemeInUseIs(ShopMother.theme);
+          .givenTheItemInUseIs(ShopMother.theme);
 
       // Act
       await shop.whenItIsShown();
@@ -139,13 +139,29 @@ void main() {
       // Arrange
       final shop = ShopViewDriver(tester)
           .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1})
-          .givenTheThemeCouldNotBeKept();
+          .givenTheChoiceCouldNotBeKept();
 
       // Act
       await shop.whenItIsShown();
 
       // Assert
       shop.thenTheNoticeSays('No pudimos guardar el cambio. Prueba de nuevo.');
+    });
+  });
+
+  group('RN-TND-21', () {
+    testWidgets('should_ask_to_use_the_avatar_when_use_is_tapped', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300, units: {ShopMother.avatar: 1});
+
+      // Act
+      await shop.whenThePlayerTapsTheButtonOf(ShopMother.avatar);
+
+      // Assert
+      shop.thenItAsked(['use ${ShopMother.avatar}']);
     });
   });
 

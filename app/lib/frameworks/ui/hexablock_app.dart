@@ -3,11 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../adapters/presentation/avatar/avatar_cubit.dart';
+import '../../adapters/presentation/cosmetic/cosmetic_state.dart';
 import '../../adapters/presentation/settings/settings_cubit.dart';
 import '../../adapters/presentation/settings/settings_state.dart';
 import '../../adapters/presentation/sync/sync_cubit.dart';
 import '../../adapters/presentation/theme/theme_cubit.dart';
-import '../../adapters/presentation/theme/theme_state.dart';
 import '../audio/audio_facade.dart';
 import '../audio/audio_scope.dart';
 import '../l10n/app_localizations.dart';
@@ -34,6 +35,7 @@ class HexaBlockApp extends StatelessWidget {
     this.audio,
     this.sync,
     this.themes,
+    this.avatars,
     super.key,
   });
 
@@ -52,6 +54,10 @@ class HexaBlockApp extends StatelessWidget {
 
   /// The theme presenter of the app; without it the app is in «Crema».
   final ThemeCubit? themes;
+
+  /// The avatar presenter of the app; the screens that offer avatars need
+  /// it.
+  final AvatarCubit? avatars;
 
   /// The app's texts and Material's, from `material_ui`: not the legacy
   /// ones that the generated `AppLocalizations.localizationsDelegates`
@@ -75,9 +81,13 @@ class HexaBlockApp extends StatelessWidget {
       null => child,
       final sync => BlocProvider.value(value: sync, child: child),
     };
-    return switch (themes) {
+    final themed = switch (themes) {
       null => synced,
       final themes => BlocProvider.value(value: themes, child: synced),
+    };
+    return switch (avatars) {
+      null => themed,
+      final avatars => BlocProvider.value(value: avatars, child: themed),
     };
   }
 
@@ -97,7 +107,7 @@ class HexaBlockApp extends StatelessWidget {
   Widget _app(BuildContext context, AppLanguage? chosen) {
     final cubit = themes;
     if (cubit == null) return _material(chosen, null);
-    return BlocBuilder<ThemeCubit, ThemeState>(
+    return BlocBuilder<ThemeCubit, CosmeticState>(
       bloc: cubit,
       buildWhen: (before, after) =>
           before.choice.selected?.look != after.choice.selected?.look,

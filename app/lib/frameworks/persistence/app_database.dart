@@ -19,6 +19,10 @@ class Profiles extends Table {
   /// Public display name, `null` for the guest profile.
   TextColumn get displayName => text().nullable()();
 
+  /// The `id` of the avatar of the shop chosen, `null` for none
+  /// (RN-TND-21).
+  TextColumn get avatarId => text().nullable()();
+
   /// Whether this profile is currently active on the device.
   BoolColumn get isActive => boolean().withDefault(const Constant(false))();
 
@@ -280,7 +284,7 @@ class AppDatabase extends _$AppDatabase {
   final IClock _clock;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -334,6 +338,11 @@ class AppDatabase extends _$AppDatabase {
         // Commit the version with the new columns so an interrupted open
         // cannot try to add them again.
         await customStatement('PRAGMA user_version = 4');
+      }),
+      // The avatar of each profile (RN-TND-21): a new column, empty.
+      from4To5: (m, schema) => transaction(() async {
+        await m.addColumn(schema.profiles, schema.profiles.avatarId);
+        await customStatement('PRAGMA user_version = 5');
       }),
     ),
     beforeOpen: (details) async {

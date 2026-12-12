@@ -1448,5 +1448,7 @@
   },
   "settingsThemeSection": "TEMA",
   "themeDefaultName": "Crema",
-  "shopInUse": "En uso"
+  "shopInUse": "En uso",
+  "settingsAvatarSection": "Avatar",
+  "avatarNone": "Sin avatar"
 }

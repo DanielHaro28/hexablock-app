@@ -285,6 +285,23 @@ final class PersistenceTestApi {
   Future<void> whenTheProfileIsActivated(Profile profile) =>
       _when('whenTheProfileIsActivated', () => _theProfiles.activate(profile));
 
+  /// The active profile wears [avatarId] and then [signsInAgain] signs in
+  /// (RN-TND-21).
+  Future<void> whenTheAvatarIsChosenBeforeSigningInAgain(
+    String avatarId,
+    Profile signsInAgain,
+  ) => _when('whenTheAvatarIsChosenBeforeSigningInAgain', () async {
+    await _theProfiles.chooseAvatar(signsInAgain.id, avatarId);
+    await _theProfiles.activate(signsInAgain);
+  });
+
+  /// [profile] wears the avatar [avatarId] (RN-TND-21).
+  Future<void> whenTheAvatarIsChosen(ProfileId profile, String avatarId) =>
+      _when(
+        'whenTheAvatarIsChosen',
+        () => _theProfiles.chooseAvatar(profile, avatarId),
+      );
+
   /// The player goes back to the guest profile (RN-COM-89).
   Future<void> whenTheGuestIsActivatedAgain() => _when(
     'whenTheGuestIsActivatedAgain',
@@ -460,6 +477,11 @@ final class PersistenceTestApi {
   /// The active profile is [profile] (RN-COM-89).
   Future<void> thenTheActiveProfileIs(Profile profile) async {
     expect(await _theProfiles.active(), profile);
+  }
+
+  /// The guest wears no avatar (RN-TND-21).
+  Future<void> thenTheGuestWearsNoAvatar() async {
+    expect((await _theProfiles.guest()).avatarId, isNull);
   }
 
   /// The guest profile is [profile]: switching profiles keeps it

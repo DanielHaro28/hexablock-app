@@ -328,6 +328,92 @@ void main() {
     });
   });
 
+  group('Power values', () {
+    test('should_retain_the_power_and_target_when_compared_as_moves', () {
+      // Arrange
+      const otherCell = HexCoord(1, 0);
+      const bomb = LinesBomb(center);
+      const newTray = LinesNewTray<HexCoord>();
+      const drop = LinesDrop<HexCoord>();
+
+      // Act
+      final matchingBomb = linesPowerMoveOf<HexCoord>('lines-bomb', center)!;
+      final matchingTray = linesPowerMoveOf<HexCoord>('lines-tray', null)!;
+      final matchingDrop = linesPowerMoveOf<HexCoord>('lines-drop', null)!;
+
+      // Assert
+      expect(bomb, matchingBomb);
+      expect(bomb, isNot(const LinesBomb(otherCell)));
+      expect(bomb.hashCode, matchingBomb.hashCode);
+      expect(newTray.hashCode, matchingTray.hashCode);
+      expect(drop.hashCode, matchingDrop.hashCode);
+      expect(newTray, isNot(drop));
+      expect(bomb.toString(), 'LinesBomb($center)');
+      expect(newTray.toString(), 'LinesNewTray()');
+      expect(drop.toString(), 'LinesDrop()');
+    });
+
+    test('should_compare_bomb_events_even_when_cell_order_differs', () {
+      // Arrange
+      const neighbor = HexCoord(1, 0);
+      const otherCell = HexCoord(0, 1);
+      final event = LinesPowerApplied<HexCoord>(
+        LinesBomb.spec,
+        clearedCells: [center, neighbor],
+      );
+
+      // Act
+      final matching = LinesPowerApplied<HexCoord>(
+        LinesBomb.spec,
+        clearedCells: [neighbor, center],
+      );
+
+      // Assert
+      expect(event, matching);
+      expect(event.hashCode, matching.hashCode);
+      expect(
+        event,
+        isNot(
+          LinesPowerApplied(LinesBomb.spec, clearedCells: [center, otherCell]),
+        ),
+      );
+      expect(event.toString(), contains('clearedCells:'));
+      expect(event.toString(), contains(neighbor.toString()));
+    });
+
+    test('should_list_the_powers_but_offer_no_rescue_at_the_limit', () {
+      // Arrange
+      final rules = HexaLinesTestApi.onHexagons()
+          .givenThePowerLimit(1)
+          .variant()
+          .createRules();
+      final state = LinesStateMother.state(occupied: const [HexCoord(0, 0)])
+          .copyWith(powersUsed: 1);
+
+      // Act
+      final powers = rules.availablePowers(state);
+      final rescue = rules.rescuePowers(state);
+
+      // Assert
+      expect(powers, [LinesBomb.spec, LinesNewTray.spec, LinesDrop.spec]);
+      expect(rules.maxPowers(state), 1);
+      expect(rules.powersUsed(state), 1);
+      expect(rescue, isEmpty);
+    });
+
+    test('should_reject_a_saved_tray_with_two_extra_drop_pieces', () {
+      // Arrange
+      final state = LinesStateMother.withDrop();
+      final tray = [...state.tray, state.tray.last];
+
+      // Act and assert
+      expect(
+        () => state.copyWith(tray: tray, powersUsed: 2),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('RN-HL-92', () {
     test(
       'should_keep_the_piece_count_and_make_a_move_possible_when_rerolling',

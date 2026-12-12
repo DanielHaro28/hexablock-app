@@ -76,7 +76,7 @@ void main() {
       // Arrange
       final codec = StateCodecTestApi.lines()
           .givenTheState(LinesStateMother.state())
-          .givenTheSavedFieldIsAbsent('modifiers');
+          .givenTheSavedStateHasNoField('modifiers');
 
       // Act
       codec.whenItIsSavedAndReadBack();
@@ -111,11 +111,10 @@ void main() {
         // Arrange
         final codec = StateCodecTestApi.lines()
             .givenTheState(LinesStateMother.withDrop())
-            .givenTheSavedVersion(2)
-            .givenTheSavedFieldIsAbsent('modifiers');
+            .givenTheSavedStateHasNoField('modifiers');
 
         // Act
-        codec.whenItIsSavedAndReadBack();
+        codec.whenItIsSavedAndReadBack(legacyVersion: 2);
 
         // Assert
         codec.thenTheStateReadIsTheSame();
@@ -141,11 +140,10 @@ void main() {
       // Arrange
       final codec = StateCodecTestApi.lines()
           .givenTheState(LinesStateMother.state())
-          .givenTheSavedVersion(1)
-          .givenTheSavedFieldIsAbsent('powers_used');
+          .givenTheSavedStateHasNoField('powers_used');
 
       // Act
-      codec.whenItIsSavedAndReadBack();
+      codec.whenItIsSavedAndReadBack(legacyVersion: 1);
 
       // Assert
       codec.thenTheStateReadIsTheSame();
@@ -168,7 +166,7 @@ void main() {
       // Arrange
       final codec = StateCodecTestApi.lines()
           .givenTheState(LinesStateMother.state())
-          .givenTheSavedFieldIsAbsent('powers_used');
+          .givenTheSavedStateHasNoField('powers_used');
 
       // Act
       codec.whenItIsSavedAndReadBack();
@@ -233,12 +231,12 @@ void main() {
 
     test('should_refuse_to_read_when_the_legacy_version_is_unsupported', () {
       // Arrange
-      final codec = StateCodecTestApi.lines()
-          .givenTheState(LinesStateMother.state())
-          .givenTheSavedVersion(0);
+      final codec = StateCodecTestApi.lines().givenTheState(
+        LinesStateMother.state(),
+      );
 
       // Act
-      codec.whenItIsSavedAndReadBack();
+      codec.whenItIsSavedAndReadBack(legacyVersion: 0);
 
       // Assert
       codec.thenItIsRefused();

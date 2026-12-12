@@ -127,7 +127,7 @@
 | RF-100 | ECO-05, POD-03 | RN-COM-116, RN-POD-30, 31 | E-POD-4 | |
 | RF-101 | POD-01, POD-02, POD-03 | RN-POD-01 a 04, 10 a 16, 40 a 42 | E-POD-1, E-POD-2 | |
 | RF-102 | POD-01, POD-02, POD-03 | RN-POD-20 a 23 | E-POD-3, E-HS-10, E-HL-5, E-HL-6 | |
-| RF-103 | HS-06 | RN-HS-90 a 93 | E-HS-10, E-HS-11 | |
+| RF-103 | HS-06 | RN-HS-90 a 93 | E-HS-10, E-HS-11 | Dominio: `hexa_variants/test/hexa_sort/hexa_sort_powers_test.dart` y `hexa_sort_end_test.dart` (groups E-HS-10, E-HS-11, RN-HS-91 a 93, RN-POD-10, RN-POD-21). Códec y persistencia: `app/test/adapters/codecs/sort_state_codec_test.dart` (group RN-POD-16) y `app/test/frameworks/persistence/saved_game_repository_test.dart`. Animación: `app/test/frameworks/ui/hexa_sort/sort_move_timeline_test.dart` |
 | RF-104 | HL-07 | RN-HL-90 a 93 | E-HL-5, E-HL-6 | Dominio: `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` (groups E-HL-5, E-HL-6, RN-HL-91 a 93, RN-POD-04, RN-POD-10). Códec: `app/test/adapters/codecs/lines_state_codec_test.dart` (group RN-POD-16) |
 | RF-105 | HM-06 | RN-HM-90 a 94 | E-HM-8 | |
 | RF-106 | HF-07 | RN-HF-90 a 93 | E-HF-5, E-HF-6 | |
@@ -171,7 +171,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HF-4 | RN-HEXA-FIT | Mejor intento | Dominio | |
 | E-HF-5 | RN-HEXA-FIT | Ojo de abeja marca la pieza que no va en ninguna solución | Dominio | ⏳ Pendiente (HF-07) |
 | E-HF-6 | RN-HEXA-FIT | Derretir: victoria con 4 movimientos y 2★ | Dominio | ⏳ Pendiente (HF-07) |
-| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | ⏳ Pendiente (HF-08) |
+| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | |
 | E-HS-1 | RN-HEXA-SORT | Transferencia simple | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-2 | RN-HEXA-SORT | Empate → pila colocada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-3 | RN-HEXA-SORT | Cascada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
@@ -180,8 +180,8 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HS-6 | RN-HEXA-SORT | Celda ocupada | Dominio y widget | `hexa_variants/test/hexa_sort/hexa_sort_place_test.dart`; al tocar la celda: `app/test/frameworks/ui/hexa_sort_game_test.dart` |
 | E-HS-8 | RN-HEXA-SORT | Empate entre vecinas → orden horario | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-7 | RN-HEXA-SORT | Victoria y derrota | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_end_test.dart` |
-| E-HS-10 | RN-HEXA-SORT | Martillo de rescate: en rescate y vuelve a en juego | Dominio | ⏳ Pendiente (HS-06) |
-| E-HS-11 | RN-HEXA-SORT | Intercambio con cascada desde la primera celda elegida | Dominio | ⏳ Pendiente (HS-06) |
+| E-HS-10 | RN-HEXA-SORT | Martillo de rescate: en rescate y vuelve a en juego | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_end_test.dart` |
+| E-HS-11 | RN-HEXA-SORT | Intercambio con cascada desde la primera celda elegida | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_powers_test.dart` |
 | E-HS-12 | RN-HEXA-SORT | La avispa no da ni recibe | Dominio | ⏳ Pendiente (HS-07) |
 | E-HS-13 | RN-HEXA-SORT | Panal tapado que se abre | Dominio | ⏳ Pendiente (HS-07) |
 | E-HS-14 | RN-HEXA-SORT | Celda de miel, 204 puntos | Dominio | ⏳ Pendiente (HS-07) |
@@ -206,7 +206,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-POD-1 | RN-PODERES | Inventario antes que miel | Aplicación | ✅ `use_power_use_case_test.dart` |
 | E-POD-2 | RN-PODERES | Límite de 3 poderes por partida | Dominio | `packages/hexa_engine/test/game/game_powers_test.dart` |
 | E-POD-3 | RN-PODERES | Rescate con la Gota, o fin directo sin poderes | Dominio y aplicación | ✅ `use_power_use_case_test.dart` (movimiento de rescate genérico) |
-| E-POD-4 | RN-PODERES | Récord con poderes y récord sin poderes para el ranking | Aplicación | ⏳ Pendiente (ECO-05) |
+| E-POD-4 | RN-PODERES | Récord con poderes y récord sin poderes para el ranking | Aplicación | `hexa_application/test/use_cases/save_progress_use_case_test` |
 
 ---
 

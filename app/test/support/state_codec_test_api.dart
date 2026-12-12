@@ -39,8 +39,7 @@ final class StateCodecTestApi<TState> {
 
   final IGameStateCodec<TState> _codec;
   final List<(List<String>, Object?)> _changes = [];
-  final Set<String> _removedFields = {};
-  int? _savedVersion;
+  final Set<String> _omittedFields = {};
   TState? _state;
   TState? _read;
   Object? _error;
@@ -60,22 +59,16 @@ final class StateCodecTestApi<TState> {
     return this;
   }
 
-  /// The saved state predates the top-level [field].
-  StateCodecTestApi<TState> givenTheSavedFieldIsAbsent(String field) {
-    _removedFields.add(field);
-    return this;
-  }
-
-  /// What version of the codec wrote the saved state.
-  StateCodecTestApi<TState> givenTheSavedVersion(int version) {
-    _savedVersion = version;
+  StateCodecTestApi<TState> givenTheSavedStateHasNoField(String field) {
+    _omittedFields.add(field);
     return this;
   }
 
   /// Writes the state and reads it back from its JSON text.
-  void whenItIsSavedAndReadBack() {
+  void whenItIsSavedAndReadBack({int? legacyVersion}) {
     final state = _state ?? fail('no givenTheState');
     final json = _asMap(jsonDecode(jsonEncode(_codec.encode(state))));
+    _omittedFields.forEach(json.remove);
     for (final (path, value) in _changes) {
       var field = json;
       for (final name in path.take(path.length - 1)) {
@@ -83,15 +76,12 @@ final class StateCodecTestApi<TState> {
       }
       field[path.last] = value;
     }
-    for (final field in _removedFields) {
-      json.remove(field);
-    }
     try {
-      final codec = _codec;
-      _read = switch (_savedVersion) {
-        final version? when codec is LegacyGameStateCodec<TState> =>
+      _read = switch ((_codec, legacyVersion)) {
+        (final LegacyGameStateCodec<TState> codec, final int version) =>
           codec.decodeLegacy(version, json),
-        _ => codec.decode(json),
+        (_, null) => _codec.decode(json),
+        _ => fail('codec does not support legacy versions'),
       };
     } on FormatException catch (error) {
       _error = error;

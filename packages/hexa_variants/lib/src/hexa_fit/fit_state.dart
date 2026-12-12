@@ -33,13 +33,26 @@ final class FitState<C extends Coord>
     }
   }
 
-  /// The start of [level]: the empty figure and every piece in the tray in
-  /// its initial orientation (RN-HF-20).
+  /// The start of [level]: every piece in the tray in its initial
+  /// orientation (RN-HF-20), except the anchored ones, already on the cells
+  /// and with the orientation of the reference solution (RN-HF-100).
   FitState.start(FitLevel<C> level)
     : this(
         level: level,
-        board: level.figure,
-        shapes: [for (final piece in level.pieces) piece.shape],
+        board: level.figure.withCells({
+          for (final (index, piece) in level.pieces.indexed)
+            if (piece.isAnchored)
+              for (final cell in level.solution[piece.name]!)
+                cell: PieceId(index),
+        }),
+        shapes: [
+          for (final piece in level.pieces)
+            piece.isAnchored
+                ? level.figure.topology.normalize(
+                    Shape.fromCells(level.solution[piece.name]!),
+                  )
+                : piece.shape,
+        ],
       );
 
   /// The level being played, as it was when the game started (D-165).

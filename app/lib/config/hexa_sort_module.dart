@@ -42,8 +42,9 @@ final class HexaSortModule implements LevelVariantModule {
     this._config,
     this._levels,
     this._wiring,
-    this._topologies,
-  );
+    this._topologies, {
+    required this.maxPowers,
+  });
 
   /// The `gameId` of Hexa Sort in the contract.
   static const id = 'hexa-sort';
@@ -66,6 +67,7 @@ final class HexaSortModule implements LevelVariantModule {
   final ILevelRepository _levels;
   final GameWiring _wiring;
   final TopologyRegistry _topologies;
+  final int maxPowers;
 
   @override
   IProgressModel<LevelAttempt> get bestAttempt => _bestAttempt;
@@ -89,36 +91,42 @@ final class HexaSortModule implements LevelVariantModule {
     final scoring = const SortScoringMapper().scoringOf(_config);
     final game = GameKey(gameId, entry.topology.id);
     return BlocProvider(
-      create: (_) =>
-          _wiring.cubitFor<C, ColorStack, PlaceStack<C>, SortState<C>>(
-            (savedGames, owner) => LevelCatalogStartGame(
-              _levels,
-              savedGames,
-              owner,
-              (levels) => HexaSortFactory<C>({
-                for (final level in levels)
-                  level.id: const SortLevelMapper().fromDefinition(
-                    level,
-                    entry.topology,
-                    board,
-                    entry.coordOf,
-                  ),
-              }, scoring),
-            ),
-            game,
-            options,
-            codec: SortStateCodec<C>(
-              CellJson(entry.topology, entry.coordOf, entry.cellOf),
-            ),
-            keepsRecord: false,
-            levelResultOf: (won, _) => LevelCompletedResult(
-              game,
-              levelId: won.levelId,
-              moves: won.moves,
-              score: won.score,
-              model: _bestAttempt,
-            ),
-          )..start(),
+      create: (_) => _wiring.cubitFor<C, ColorStack, SortMove<C>, SortState<C>>(
+        (savedGames, owner) => LevelCatalogStartGame(
+          _levels,
+          savedGames,
+          owner,
+          (levels) => HexaSortFactory<C>(
+            {
+              for (final level in levels)
+                level.id: const SortLevelMapper().fromDefinition(
+                  level,
+                  entry.topology,
+                  board,
+                  entry.coordOf,
+                ),
+            },
+            scoring,
+            maxPowers: maxPowers,
+          ),
+        ),
+        game,
+        options,
+        codec: SortStateCodec<C>(
+          CellJson(entry.topology, entry.coordOf, entry.cellOf),
+        ),
+        keepsRecord: false,
+        powerMoveOf: sortPowerMoveOf<C>,
+        // POD-03 supplies the dialog that can use or decline a rescue.
+        offersPowerRescue: false,
+        levelResultOf: (won, _) => LevelCompletedResult(
+          game,
+          levelId: won.levelId,
+          moves: won.moves,
+          score: won.score,
+          model: _bestAttempt,
+        ),
+      )..start(),
       child: SortGameScreen<C>(
         layout: entry.layout,
         sounds: sounds,

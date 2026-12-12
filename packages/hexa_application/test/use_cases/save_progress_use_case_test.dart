@@ -5,6 +5,60 @@ void main() {
   final earlier = ProgressMother.earlier;
   final now = ProgressMother.now;
 
+  group('E-POD-4', () {
+    test(
+      'should_keep_the_ranked_record_when_a_power_improves_progress',
+      () async {
+        // Arrange
+        final progress = ProgressTestApi().givenTheGuestHas(
+          ProgressMother.record(score: 7500),
+        );
+
+        // Act
+        await progress.whenAScoreIsSaved(9000, powersUsed: 1);
+
+        // Assert
+        progress.thenTheRecordsAre(overall: 9000, ranked: 7500);
+      },
+    );
+  });
+
+  group('RN-COM-116', () {
+    test(
+      'should_improve_only_the_ranked_record_when_the_overall_record_is_higher',
+      () async {
+        // Arrange
+        final progress = ProgressTestApi().givenTheGuestHas(
+          ProgressMother.record(
+            score: 9000,
+            ranked: (score: 7500, achievedAt: earlier),
+          ),
+        );
+
+        // Act
+        await progress.whenAScoreIsSaved(8000);
+
+        // Assert
+        progress.thenTheRecordsAre(overall: 9000, ranked: 8000);
+      },
+    );
+
+    test('should_keep_a_completed_level_without_a_ranked_attempt_when_a_power_was_used', () async {
+      // Arrange
+      final progress = ProgressTestApi();
+
+      // Act
+      await progress.whenALevelIsCompleted('lvl-001', moves: 3, powersUsed: 1);
+
+      // Assert
+      progress.thenTheActiveProfileHas(
+        ProgressMother.levels({
+          'lvl-001': ProgressMother.attempt(at: now),
+        }, ranked: {}),
+      );
+    });
+  });
+
   group('D-158', () {
     test(
       'should_not_lose_a_better_record_saved_meanwhile_when_a_result_arrives',

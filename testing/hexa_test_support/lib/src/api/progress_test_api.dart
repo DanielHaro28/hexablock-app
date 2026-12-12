@@ -87,8 +87,8 @@ final class ProgressTestApi {
   }
 
   /// A game ends with [score] points.
-  Future<void> whenAScoreIsSaved(int score) =>
-      _save(HighScoreResult(_game, score));
+  Future<void> whenAScoreIsSaved(int score, {int powersUsed = 0}) =>
+      _save(HighScoreResult(_game, score, powersUsed: powersUsed));
 
   /// Two games end at the same time, with [first] and [second] points,
   /// and neither save waits for the other.
@@ -110,6 +110,7 @@ final class ProgressTestApi {
     int? stars,
     int? timeMs,
     int? score,
+    int powersUsed = 0,
   }) => _save(
     LevelCompletedResult(
       _game,
@@ -119,6 +120,7 @@ final class ProgressTestApi {
       timeMs: timeMs,
       score: score,
       model: ProgressMother.byStarsTimeMoves,
+      powersUsed: powersUsed,
     ),
   );
 
@@ -157,6 +159,19 @@ final class ProgressTestApi {
     final record = ProgressMother.record(score: score, at: _clock.now());
     thenTheKeptProgressIs(record);
     thenTheActiveProfileHas(record);
+  }
+
+  /// Both the kept and saved records carry the expected scores.
+  void thenTheRecordsAre({required int overall, required int ranked}) {
+    _expectNoError();
+    for (final record in [_kept, _progress.savedAt(_active, _game)]) {
+      expect(
+        record,
+        isA<HighScoreProgress>()
+            .having((value) => value.score, 'overall score', overall)
+            .having((value) => value.ranked?.score, 'ranked score', ranked),
+      );
+    }
   }
 
   /// The guest still has [progress] in the game.

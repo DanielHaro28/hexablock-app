@@ -42,6 +42,28 @@ void main() {
     ),
   };
 
+  group('RN-ECO-13', () {
+    test('should_award_honey_for_the_overall_record_when_the_ranked_record_is_lower', () {
+      // Arrange
+      final progress = {
+        EconomyMother.game(record): ProgressMother.record(
+          score: 9000,
+          ranked: (score: 7500, achievedAt: ProgressMother.earlier),
+        ),
+      };
+
+      // Act
+      final earnings = RewardPolicy.of(
+        progress,
+        levels: [],
+        config: EconomyMother.config(),
+      );
+
+      // Assert
+      expect(earnings.earned, 59); // 50 starting jars plus 9 for the record.
+    });
+  });
+
   group('E-ECO-1', () {
     test(
       'should_earn_134_jars_when_the_profile_of_the_example_is_added_up',

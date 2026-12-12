@@ -65,6 +65,8 @@ final class GameCubitTestApi {
   bool _levelIsUnsaved = false;
   bool _levelSavingWaits = false;
   int? _savedScore;
+  int _savedPowersUsed = 0;
+  bool _continueSaved = false;
   bool _startFails = false;
   bool _movesFail = false;
   bool _checksFail = false;
@@ -188,9 +190,20 @@ final class GameCubitTestApi {
   }
 
   /// The player left a game unfinished with [score] points (RN-COM-33).
-  GameCubitTestApi givenAGameWasSavedWith({required int score}) {
+  GameCubitTestApi givenAGameWasSavedWith({
+    required int score,
+    int powersUsed = 0,
+  }) {
     _beforeTheWhen('givenAGameWasSavedWith');
     _savedScore = score;
+    _savedPowersUsed = powersUsed;
+    return this;
+  }
+
+  /// The screen continues the saved game instead of starting a new one.
+  GameCubitTestApi givenTheSavedGameContinues() {
+    _beforeTheWhen('givenTheSavedGameContinues');
+    _continueSaved = true;
     return this;
   }
 
@@ -796,6 +809,34 @@ final class GameCubitTestApi {
     );
   }
 
+  /// The device keeps the new record alongside a distinct ranked record.
+  void thenTheSavedRecordsAre({required int overall, required int ranked}) {
+    expect(
+      _savedProgress,
+      isA<HighScoreProgress>()
+          .having((record) => record.score, 'overall score', overall)
+          .having((record) => record.ranked?.score, 'ranked score', ranked),
+    );
+  }
+
+  /// The device keeps [level] completed without a ranked attempt.
+  void thenTheCompletedLevelIsUnranked() {
+    expect(
+      _savedProgress,
+      isA<LevelsProgress>()
+          .having(
+            (progress) => progress.levels.containsKey(level),
+            'completed',
+            isTrue,
+          )
+          .having(
+            (progress) => progress.ranked.containsKey(level),
+            'ranked',
+            isFalse,
+          ),
+    );
+  }
+
   /// The device keeps the record of [score] that it had before.
   void thenTheSavedRecordIsStill(int score) {
     expect(_savedProgress, ProgressMother.record(score: score));
@@ -911,7 +952,9 @@ final class GameCubitTestApi {
     if (_savedScore case final score?) {
       savedGames.scheduleSave(
         _key,
-        SavedGame(FakeState(_emptyBoard, score: score)),
+        SavedGame(
+          FakeState(_emptyBoard, score: score, powersUsed: _savedPowersUsed),
+        ),
       );
     }
     if (_writingFails) savedGames.failFlushes();
@@ -968,7 +1011,9 @@ final class GameCubitTestApi {
           failAfterFirst: _newGamesFail,
         ),
       ),
-      options: StartNew(NewGameOptions(seed: 1, levelId: _level)),
+      options: _continueSaved
+          ? const ContinueSaved()
+          : StartNew(NewGameOptions(seed: 1, levelId: _level)),
       applyMoveFor: (session) {
         ICommandService<FakeMove, _MoveResult> move = _movesFail
             ? _Throwing(const PersistenceException())

@@ -4,6 +4,7 @@ import 'color_stack.dart';
 import 'hexa_sort_rules.dart';
 import 'random_stack_source.dart';
 import 'sort_level.dart';
+import 'sort_move.dart';
 import 'sort_scoring.dart';
 import 'sort_state.dart';
 
@@ -14,16 +15,20 @@ import 'sort_state.dart';
 /// validated (D-125). A game has no undo (RN-HS-80) and no timer, so its
 /// session is the engine alone (D-33).
 final class HexaSortFactory<C extends Coord>
-    implements VariantFamily<C, ColorStack, PlaceStack<C>, SortState<C>> {
+    implements VariantFamily<C, ColorStack, SortMove<C>, SortState<C>> {
   /// The factory of the levels of [catalog], by id, scored with the
   /// configured [scoring] values (RNF-11, D-193).
   ///
   /// Throws an [ArgumentError] if a key is not the id of its level, so the
   /// progress is never kept under another id (RN-COM-74): a bad catalog
   /// fails where the factory is registered.
-  HexaSortFactory(Map<String, SortLevel<C>> catalog, SortScoringConfig scoring)
-    : _catalog = Map.unmodifiable(catalog),
-      _scoring = _createScoring(scoring) {
+  HexaSortFactory(
+    Map<String, SortLevel<C>> catalog,
+    SortScoringConfig scoring, {
+    required int maxPowers,
+  }) : _catalog = Map.unmodifiable(catalog),
+       _scoring = _createScoring(scoring),
+       _maxPowers = RangeError.checkNotNegative(maxPowers, 'maxPowers') {
     for (final MapEntry(:key, :value) in catalog.entries) {
       if (key != value.id) {
         throw ArgumentError.value(key, 'catalog', 'is not the id of its level');
@@ -34,6 +39,7 @@ final class HexaSortFactory<C extends Coord>
   final Map<String, SortLevel<C>> _catalog;
 
   final IScoringPolicy<SortState<C>, SortEvent<C>> _scoring;
+  final int _maxPowers;
 
   /// The scoring of RN-HS-60 with the configured [values] (RNF-11, D-193).
   /// Another policy is one line here (ARQ-02 §10).
@@ -44,7 +50,8 @@ final class HexaSortFactory<C extends Coord>
   /// The rules, drawing the stacks with [_stacksOf] (D-186) and scored by
   /// [_scoring].
   @override
-  HexaSortRules<C> createRules() => HexaSortRules<C>(_stacksOf, _scoring);
+  HexaSortRules<C> createRules() =>
+      HexaSortRules<C>(_stacksOf, _scoring, _maxPowers);
 
   /// The strategy that draws the stacks of [level]: random, with its
   /// palette and its heights (RN-HS-21). The rules draw every next stack
@@ -66,7 +73,7 @@ final class HexaSortFactory<C extends Coord>
   /// catalog (D-125): `StartGameUseCase` checks first that the level still
   /// exists (D-167).
   @override
-  GameSession<C, ColorStack, PlaceStack<C>, SortState<C>> createSession(
+  GameSession<C, ColorStack, SortMove<C>, SortState<C>> createSession(
     NewGameOptions options,
   ) {
     final id = options.levelId;
@@ -81,16 +88,25 @@ final class HexaSortFactory<C extends Coord>
       tray: tray,
       random: random,
     );
-    return GameSession(GameEngine(createRules(), state));
+    final rules = createRules();
+    return GameSession(GameEngine(rules, state, powers: rules));
   }
 
   /// The saved game, paused until the player resumes it (D-111,
   /// RN-COM-34), with the level it keeps, not the one of the catalog
   /// (D-165).
   @override
-  GameSession<C, ColorStack, PlaceStack<C>, SortState<C>> continueSession(
+  GameSession<C, ColorStack, SortMove<C>, SortState<C>> continueSession(
     SavedGame<SortState<C>> saved,
-  ) => GameSession(
-    GameEngine.paused(createRules(), saved.state, inRescue: saved.inRescue),
-  );
+  ) {
+    final rules = createRules();
+    return GameSession(
+      GameEngine.paused(
+        rules,
+        saved.state,
+        powers: rules,
+        inRescue: saved.inRescue,
+      ),
+    );
+  }
 }

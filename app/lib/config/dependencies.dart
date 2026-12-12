@@ -229,7 +229,13 @@ Future<void> registerDependencies(
   for (final module in [
     HexaLinesModule(linesConfig, wiring),
     HexaFitModule(appLevels, wiring, topologies),
-    HexaSortModule(sortConfig, appLevels, wiring, topologies),
+    HexaSortModule(
+      sortConfig,
+      appLevels,
+      wiring,
+      topologies,
+      maxPowers: (await economy.read()).powersPerGame,
+    ),
     HexaMergeModule(mergeConfig, wiring),
   ]) {
     variants.add(module);

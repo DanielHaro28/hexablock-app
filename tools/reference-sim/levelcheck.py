@@ -4,8 +4,10 @@ Usage:  python3 -I tools/reference-sim/levelcheck.py            (from the repo r
 Needs:  jsonschema >= 4.18 (same as docs/contracts/check_contracts.py)
 
 1. Every level validates against docs/contracts/schemas/level.schema.json.
-2. Hexa Fit: RN-HF-12 a-g, the reference solution is valid, the number of solutions fits the
-   tier (D-54) and the search effort grows from one level to the next.
+2. Hexa Fit: RN-HF-12 a-g and RN-HF-14, the reference solution is valid with the modifiers of
+   the level (RN-MOD-05), the number of solutions fits the tier (D-54) and the search effort grows
+   from one level to the next. Level 16 starts the curve again, since 16-18 each teach a new
+   modifier (RN-MOD-10, 11).
 3. Hexa Sort: RN-HS-12, the greedy bot wins (D-55) and its moves grow from one level to the next;
    levels 1-6 use topology 'any' without stacks and 7-10 use hex with stacks (D-28).
 4. Ids, order and file names match (D-47); each variant has the number of levels that
@@ -20,7 +22,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from hexsim import hexagon, render  # noqa: E402
+from hexsim import hexagon, normalize, render  # noqa: E402
 from levelkit import fit_solve, sort_play  # noqa: E402
 from jsonschema import Draft202012Validator  # noqa: E402
 from referencing import Registry, Resource  # noqa: E402
@@ -28,7 +30,9 @@ from referencing import Registry, Resource  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LEVELS = ROOT / "app/assets/levels"
 CONTRACTS = ROOT / "docs/contracts"
-FIT_MAX_SOLUTIONS = [99, 99, 99, 40, 30, 20, 12, 10, 8, 6, 6, 4, 4, 4, 4]
+FIT_MAX_SOLUTIONS = [99, 99, 99, 40, 30, 20, 12, 10, 8, 6, 6, 4, 4, 4, 4, 4, 4, 4]
+FIT_FIRST_MODIFIED = 15  # index of level 16 (RN-MOD-11)
+FIT_MODIFIERS = {"anchored": "anclada", "spare": "de sobra", "noRotate": "sin giro"}
 errors = []
 
 
@@ -80,8 +84,19 @@ for i, lvl in enumerate(sorted(fit, key=lambda l: l["order"])):
         fail(f"{lvl['id']}: order/id out of sequence")
     figure = {tuple(c) for c in v["figure"]}
     sizes = [len(p["shape"]) for p in v["pieces"]]
+    in_figure = [p for p in v["pieces"] if not p.get("spare")]
     used = [tuple(c) for cells in v["solution"].values() for c in cells]
-    if sum(sizes) != len(figure): fail(f"{lvl['id']}: RN-HF-12 a (areas)")
+    if sum(len(p["shape"]) for p in in_figure) != len(figure): fail(f"{lvl['id']}: RN-HF-12 a (areas)")
+    if set(v["solution"]) != {p["id"] for p in in_figure}:
+        fail(f"{lvl['id']}: RN-HF-14 d (the solution has exactly the pieces that are not spare)")
+        continue
+    if any(p.get("anchored") and p.get("spare") for p in v["pieces"]): fail(f"{lvl['id']}: RN-HF-14 (anchored and spare)")
+    for p in in_figure:
+        if p.get("noRotate") and normalize([tuple(c) for c in p["shape"]]) != normalize([tuple(c) for c in v["solution"][p["id"]]]):
+            fail(f"{lvl['id']}: RN-HF-14 h ({p['id']} is turned in the solution)")
+    if all(p.get("anchored") for p in in_figure): fail(f"{lvl['id']}: RN-HF-14 i (nothing to place)")
+    if i < FIT_FIRST_MODIFIED and any(p.get(m) for p in v["pieces"] for m in FIT_MODIFIERS):
+        fail(f"{lvl['id']}: modifiers start at level 16 (RN-MOD-11)")
     if set(used) != figure or len(used) != len(set(used)): fail(f"{lvl['id']}: RN-HF-12 d (solution covers the figure)")
     if v["starThresholds"]["moves"] < len(sizes): fail(f"{lvl['id']}: RN-HF-63 (m >= pieces)")
     if v["starThresholds"] != {"moves": len(sizes) + 1, "timeMs": 20000 * len(sizes)}:
@@ -89,6 +104,7 @@ for i, lvl in enumerate(sorted(fit, key=lambda l: l["order"])):
     st = fit_solve(lvl, cap=1000)
     if not st["reference_ok"]: fail(f"{lvl['id']}: RN-HF-12 f (reference solution is not a rotation of the pieces)")
     if st["solutions"] > FIT_MAX_SOLUTIONS[i]: fail(f"{lvl['id']}: {st['solutions']} solutions, tier allows {FIT_MAX_SOLUTIONS[i]}")
+    if i == FIT_FIRST_MODIFIED: prev = 0
     if st["nodes"] <= prev: fail(f"{lvl['id']}: search effort {st['nodes']} does not grow (previous {prev})")
     prev = st["nodes"]
     fit_rows.append((lvl, st))
@@ -149,11 +165,17 @@ for e in lb["entries"]:
 # ---------- catalog ----------
 out = ["# Catálogo de niveles", "",
        "Generado por `tools/reference-sim/levelcheck.py`; no se edita a mano. **Estado: candidatos** propuestos por el generador (D-53) que el equipo debe jugar, ajustar y aprobar, y que esperan la respuesta del profesor (P-14).", "",
-       "## Hexa Fit (15, hexágonos)", "",
-       "| # | Id | Nombre | Piezas | Celdas | Soluciones | Esfuerzo (nodos) | `m` | `t` |", "|---|---|---|---|---|---|---|---|---|"]
+       f"## Hexa Fit ({len(fit_rows)}, hexágonos)", "",
+       "| # | Id | Nombre | Piezas | Celdas | Soluciones | Esfuerzo (nodos) | `m` | `t` | Modificador |", "|---|---|---|---|---|---|---|---|---|---|"]
+
+
+def modifiers_of(v):
+    return ", ".join(f"{name} ({p['id']})" for p in v["pieces"] for key, name in FIT_MODIFIERS.items() if p.get(key)) or "-"
+
+
 for lvl, st in fit_rows:
     v = lvl["variant"]
-    out.append(f"| {lvl['order']} | `{lvl['id']}` | {lvl['name']['es']} / {lvl['name']['en']} | {st['pieces']} | {st['cells']} | {st['solutions']} | {st['nodes']} | {v['starThresholds']['moves']} | {v['starThresholds']['timeMs'] // 1000} s |")
+    out.append(f"| {lvl['order']} | `{lvl['id']}` | {lvl['name']['es']} / {lvl['name']['en']} | {st['pieces']} | {st['cells']} | {st['solutions']} | {st['nodes']} | {v['starThresholds']['moves']} | {v['starThresholds']['timeMs'] // 1000} s | {modifiers_of(v)} |")
 out += ["", "## Hexa Sort (10)", "",
         "| # | Id | Nombre | Figura | Metas | Colores | Pilas iniciales | Voraz | Haz de 30 |", "|---|---|---|---|---|---|---|---|---|"]
 for lvl, g, b in sort_rows:
@@ -161,7 +183,7 @@ for lvl, g, b in sort_rows:
     out.append(f"| {lvl['order']} | `{lvl['id']}` | {lvl['name']['es']} / {lvl['name']['en']} | {lvl['topology']} | {v['goals']} | {len(v['palette'])} | {len(v.get('initialStacks', []))} | {g['moves']} mov., {g.get('score', '-')} pts | {b['moves']} mov. |")
 out += ["", "La columna **Voraz** es lo que logra un jugador que elige siempre la mejor jugada inmediata; **Haz de 30** mira varias jugadas adelante. Las dos ganan todos los niveles. Verificado solo en hexágonos; los niveles `any` se prueban en las otras figuras cuando cada una esté implementada.", "",
         "## Figuras de Hexa Fit", "",
-        "Cada letra es la pieza que cubre esa celda en la solución de referencia. El jugador ve la figura vacía y las piezas en la bandeja, cada una en otra orientación.", ""]
+        "Cada letra es la pieza que cubre esa celda en la solución de referencia. El jugador ve las piezas en la bandeja, cada una en otra orientación (salvo las que no giran), y la figura vacía (salvo las piezas ancladas). Una pieza de sobra no aparece en el dibujo.", ""]
 for lvl, st in fit_rows:
     content = {tuple(c): pid for pid, cells in lvl["variant"]["solution"].items() for c in cells}
     out += [f"### {lvl['order']}. {lvl['name']['es']} (`{lvl['id']}`)", "", "```", render(set(content), content), "```", ""]

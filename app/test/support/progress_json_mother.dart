@@ -17,6 +17,41 @@ abstract final class ProgressJsonMother {
   static Map<String, Object?> linesProgress() =>
       _read('$_examples/lines.progress.json');
 
+  /// The contract example with separate records without powers.
+  static Map<String, Object?> linesRankedProgress() =>
+      _read('$_examples/lines-ranked.progress.json');
+
+  /// An answer that removes the record without powers on `hex`.
+  static Map<String, Object?> linesWithoutHexRankedRecord() {
+    final json = linesRankedProgress();
+    _section(json, 'hex')['ranked'] = <String, Object?>{};
+    return json;
+  }
+
+  /// A server response whose ranked record exceeds the overall record.
+  static Map<String, Object?> linesWithRankedHigherThanOverall() {
+    final json = linesRankedProgress();
+    final hex = _section(json, 'hex');
+    final ranked = hex['ranked'] = _map(hex['ranked']);
+    final best = ranked['best'] = _map(ranked['best']);
+    best['score'] = 9500;
+    return json;
+  }
+
+  /// The update with one level that was only completed with powers.
+  static Map<String, Object?> fitRankedUpdate() =>
+      _read('$_examples/ranked.progress-update.json');
+
+  /// A server response with a ranked attempt for an unknown level.
+  static Map<String, Object?> fitWithUnknownRankedLevel() {
+    final json = {'gameId': 'hexa-fit', ...fitRankedUpdate()};
+    final hex = _section(json, 'hex');
+    final ranked = hex['ranked'] = _map(hex['ranked']);
+    final levels = _map(ranked['levels']);
+    ranked['levels'] = {'fit-hex-999': levels.values.single};
+    return json;
+  }
+
   /// `E-COM-2.server.progress.json`: what the server keeps of Hexa Fit in
   /// E-COM-2.
   static Map<String, Object?> fitOnTheServer() =>

@@ -28,10 +28,10 @@ final class StarThresholds {
 }
 
 /// A valid Hexa Fit level (RN-HF-11): the figure to cover, its pieces in
-/// their initial orientation and its star thresholds.
+/// their initial orientation, with their modifiers, and its star thresholds.
 ///
 /// Only [FitLevelBuilder] makes one, so a level that exists passed
-/// RN-HF-12. Immutable and compared by value, so the state that keeps it
+/// RN-HF-12 and RN-HF-14. Immutable and compared by value, so the state that keeps it
 /// still compares by value (D-165).
 final class FitLevel<C extends Coord> {
   FitLevel._({
@@ -64,7 +64,8 @@ final class FitLevel<C extends Coord> {
   /// What earns the stars of the moves and the time.
   final StarThresholds thresholds;
 
-  /// The reference solution: the cells each piece covers, by its name. It
+  /// The reference solution: the cells each piece covers, by its name. A
+  /// spare piece has none (RN-HF-14). It
   /// proves that the level can be solved, and a saved game keeps it so that
   /// the level can be checked again when it is read (D-165). It is never
   /// shown to the player (RN-HF-13).
@@ -113,7 +114,8 @@ enum FitLevelProblem {
   /// The figure has no cell.
   figure,
 
-  /// (a) The cells of the pieces do not add up to those of the figure.
+  /// (a) The cells of the pieces that are not spare do not add up to those
+  /// of the figure (RN-HF-14).
   area,
 
   /// (b) A piece does not have 1 to 6 cells.
@@ -125,7 +127,8 @@ enum FitLevelProblem {
   /// (c) Two pieces have the same name.
   repeatedPiece,
 
-  /// (d) The solution misses a piece or names one the level does not have.
+  /// (d) The solution misses a piece or names one the level does not have,
+  /// or one that is spare (RN-HF-14).
   solutionPieces,
 
   /// (d) A cell of the solution is not in the figure.
@@ -142,6 +145,16 @@ enum FitLevelProblem {
 
   /// (g) Fewer moves than pieces, or no time (RN-HF-63).
   starThresholds,
+
+  /// A piece is anchored and spare at once (RN-HF-14).
+  anchoredSpare,
+
+  /// (h) A piece that cannot turn is turned in the solution (RN-HF-14).
+  solutionRotated,
+
+  /// (i) Every piece is anchored or spare, so there is nothing to place
+  /// (RN-HF-14).
+  nothingToPlace,
 }
 
 /// A Hexa Fit level that breaks RN-HF-12, and the [problem] it has.
@@ -181,7 +194,7 @@ final class FitLevelBuilder<C extends Coord> {
   int? _order;
   Set<C>? _figure;
   StarThresholds? _thresholds;
-  final List<(String, Set<C>, FitColor)> _pieces = [];
+  final List<(String, Set<C>, FitColor, Set<FitModifier>)> _pieces = [];
   final Map<String, Set<C>> _solution = {};
 
   /// The level is [id].
@@ -203,9 +216,14 @@ final class FitLevelBuilder<C extends Coord> {
   }
 
   /// The next piece is [name], with [cells] in its initial orientation,
-  /// drawn in [color].
-  FitLevelBuilder<C> withPiece(String name, Iterable<C> cells, FitColor color) {
-    _pieces.add((name, Set.of(cells), color));
+  /// drawn in [color] and with [modifiers] (RN-HF-14).
+  FitLevelBuilder<C> withPiece(
+    String name,
+    Iterable<C> cells,
+    FitColor color, {
+    Set<FitModifier> modifiers = const {},
+  }) {
+    _pieces.add((name, Set.of(cells), color, Set.of(modifiers)));
     return this;
   }
 
@@ -221,11 +239,12 @@ final class FitLevelBuilder<C extends Coord> {
     return this;
   }
 
-  /// The level, once every step was given and RN-HF-12 holds.
+  /// The level, once every step was given and RN-HF-12 and RN-HF-14 hold.
   ///
-  /// Throws an [InvalidFitLevel] with the first problem found, in the
-  /// order of RN-HF-12 (a) to (g). That every cell of the figure is covered
-  /// (d) follows from (a), (e) and no cell outside or repeated.
+  /// Throws an [InvalidFitLevel] with the first problem found: modifiers
+  /// that do not go together, then (a) to (g) of RN-HF-12, then (h) and (i)
+  /// of RN-HF-14. That every cell of the figure is covered (d) follows from
+  /// (a), (e) and no cell outside or repeated.
   FitLevel<C> build() {
     final (id, order, figure, thresholds) = (_id, _order, _figure, _thresholds);
     if (id == null || order == null || figure == null || thresholds == null) {
@@ -233,11 +252,16 @@ final class FitLevelBuilder<C extends Coord> {
     }
     _check(id, figure.isNotEmpty, FitLevelProblem.figure);
     var area = 0;
-    for (final (_, cells, _) in _pieces) {
-      area += cells.length;
+    for (final (_, cells, _, modifiers) in _pieces) {
+      _check(
+        id,
+        !modifiers.containsAll(const [FitModifier.anchored, FitModifier.spare]),
+        FitLevelProblem.anchoredSpare,
+      );
+      if (!modifiers.contains(FitModifier.spare)) area += cells.length;
     }
     _check(id, area == figure.length, FitLevelProblem.area);
-    for (final (_, cells, _) in _pieces) {
+    for (final (_, cells, _, _) in _pieces) {
       _check(
         id,
         cells.isNotEmpty && cells.length <= maxPieceCells,
@@ -245,29 +269,50 @@ final class FitLevelBuilder<C extends Coord> {
       );
       _check(id, _connected(cells), FitLevelProblem.pieceNotConnected);
     }
-    final names = {for (final (name, _, _) in _pieces) name};
+    final names = {for (final (name, _, _, _) in _pieces) name};
     _check(id, names.length == _pieces.length, FitLevelProblem.repeatedPiece);
-    _checkSolution(id, figure, names);
+    _checkSolution(id, figure);
     _check(
       id,
       thresholds.moves >= _pieces.length && thresholds.time > Duration.zero,
       FitLevelProblem.starThresholds,
+    );
+    for (final (name, cells, _, modifiers) in _inTheFigure) {
+      if (!modifiers.contains(FitModifier.noRotate)) continue;
+      _check(
+        id,
+        _normalized(_solution[name]!) == _normalized(cells),
+        FitLevelProblem.solutionRotated,
+      );
+    }
+    _check(
+      id,
+      _inTheFigure.any((piece) => !piece.$4.contains(FitModifier.anchored)),
+      FitLevelProblem.nothingToPlace,
     );
     return FitLevel._(
       id: id,
       order: order,
       figure: Board<C, PieceId>(_topology, figure),
       pieces: [
-        for (final (name, cells, color) in _pieces)
-          FitPiece(name, _topology.normalize(Shape.fromCells(cells)), color),
+        for (final (name, cells, color, modifiers) in _pieces)
+          FitPiece(name, _normalized(cells), color, modifiers: modifiers),
       ],
       thresholds: thresholds,
       solution: _solution,
     );
   }
 
+  /// The pieces that go in the figure: all but the spare ones (RN-HF-14).
+  Iterable<(String, Set<C>, FitColor, Set<FitModifier>)> get _inTheFigure =>
+      _pieces.where((piece) => !piece.$4.contains(FitModifier.spare));
+
+  Shape<C> _normalized(Set<C> cells) =>
+      _topology.normalize(Shape.fromCells(cells));
+
   /// (d), (e) and (f), in that order for the whole solution.
-  void _checkSolution(String id, Set<C> figure, Set<String> names) {
+  void _checkSolution(String id, Set<C> figure) {
+    final names = {for (final (name, _, _, _) in _inTheFigure) name};
     _check(
       id,
       _solution.length == names.length && names.every(_solution.containsKey),
@@ -284,15 +329,15 @@ final class FitLevelBuilder<C extends Coord> {
         _check(id, covered.add(cell), FitLevelProblem.solutionOverlap);
       }
     }
-    for (final (name, cells, _) in _pieces) {
+    for (final (name, cells, _, _) in _inTheFigure) {
       _check(
         id,
         _solution[name]!.length == cells.length,
         FitLevelProblem.solutionSize,
       );
     }
-    for (final (name, cells, _) in _pieces) {
-      final placed = _topology.normalize(Shape.fromCells(_solution[name]!));
+    for (final (name, cells, _, _) in _inTheFigure) {
+      final placed = _normalized(_solution[name]!);
       _check(
         id,
         _topology.orientations(Shape.fromCells(cells)).contains(placed),

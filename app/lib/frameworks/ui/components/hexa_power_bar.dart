@@ -192,26 +192,24 @@ final class _PowerButton extends StatelessWidget {
     final price = groupedNumber(power.price, texts.homeNumberGroupSeparator);
     return Column(
       children: [
-        Semantics(
+        HexaTappable(
           selected: selected,
-          child: HexaTappable(
-            key: ComponentKeys.powerButton(power.id),
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(_diameter / 2),
-            color: colors.bg,
-            label: switch (power) {
-              PowerChoice(units: > 0) => texts.powerUnitsSpoken(
-                power.name,
-                power.units,
-              ),
-              PowerChoice(available: true) => texts.powerPriceSpoken(
-                power.name,
-                price,
-              ),
-              _ => texts.powerUnavailableSpoken(power.name, price),
-            },
-            child: ExcludeSemantics(child: _face(context, colors)),
-          ),
+          key: ComponentKeys.powerButton(power.id),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(_diameter / 2),
+          color: colors.bg,
+          label: switch (power) {
+            PowerChoice(units: > 0) => texts.powerUnitsSpoken(
+              power.name,
+              power.units,
+            ),
+            PowerChoice(available: true) => texts.powerPriceSpoken(
+              power.name,
+              price,
+            ),
+            _ => texts.powerUnavailableSpoken(power.name, price),
+          },
+          child: ExcludeSemantics(child: _face(context, colors)),
         ),
         const SizedBox(height: HexaSpacing.s4),
         ExcludeSemantics(

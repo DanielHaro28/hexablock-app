@@ -62,6 +62,21 @@ void main() {
       bar.thenItShows('Elige una celda para la bomba.');
     });
 
+    testWidgets('should_say_that_the_power_is_marked_when_a_reader_is_on', (
+      tester,
+    ) async {
+      // Arrange
+      final bar = PowerBarDriver(tester)
+        ..givenThePower('a', units: 1)
+        ..givenTheMarkedPower('a', 'Elige una celda para la bomba.');
+
+      // Act
+      await bar.whenItIsShown();
+
+      // Assert
+      await bar.thenAScreenReaderHearsAsMarked('a');
+    });
+
     testWidgets(
       'should_ask_for_the_power_again_when_the_marked_one_is_tapped',
       (tester) async {

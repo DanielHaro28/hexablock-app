@@ -157,6 +157,15 @@ final class PowerBarDriver extends ComponentDriver {
     expect(find.bySemanticsLabel(label), findsWidgets);
   });
 
+  /// A screen reader hears the button of [id] as selected.
+  Future<void> thenAScreenReaderHearsAsMarked(String id) =>
+      withScreenReader(() {
+        expect(
+          tester.getSemantics(find.byKey(ComponentKeys.powerButton(id))),
+          isSemantics(isButton: true, isSelected: true),
+        );
+      });
+
   /// Nothing overflows.
   void thenEverythingFits() => expect(tester.takeException(), isNull);
 }

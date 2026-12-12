@@ -11,7 +11,7 @@ import 'load_levels.dart';
 /// The game of [route] with the ways out its route allows (PRG-01, D-228).
 ///
 /// Every game can go back to the menu. A game on a level can also play it
-/// again, go back to the level selection under it, and open the next level
+/// again, open the level selection, and open the next level
 /// in its place, straight away. The next level is the one after it in the
 /// order the level selection shows ([LoadLevelsUseCase], RN-COM-72), read
 /// when the game opens; on the last level, or if the levels cannot be read,
@@ -19,29 +19,33 @@ import 'load_levels.dart';
 /// level unlocks exactly that one (RN-COM-73), so it can always be played.
 Widget gameWithExits(GetIt getIt, GameRoute route, Widget game) {
   final navigator = getIt<AppNavigator>();
-  final levelId = route.levelId;
-  if (levelId == null) {
-    return Builder(
-      builder: (context) => GameExits(
-        toMenu: () => navigator.backToHome(context),
-        toSignIn: () => _openSignIn(context, navigator),
-        child: game,
+  // Build the service once per route, only for a level-based session.
+  late final loadLevels = loadLevelsOf(getIt);
+  late final shape = getIt<ActiveCellShape>().id;
+  return Builder(
+    builder: (context) => GameExits(
+      toMenu: () => navigator.backToHome(context),
+      toSignIn: () => _openSignIn(context, navigator),
+      forLevel: (levelId, child) => _LevelGameExits(
+        key: ValueKey(levelId),
+        navigator: navigator,
+        gameId: route.gameId,
+        hasLevelSelection: route.hasLevelSelection,
+        levelId: levelId,
+        shape: shape,
+        loadLevels: loadLevels,
+        child: child,
       ),
-    );
-  }
-  return _LevelGameExits(
-    navigator: navigator,
-    gameId: route.gameId,
-    levelId: levelId,
-    shape: getIt<ActiveCellShape>().id,
-    loadLevels: loadLevelsOf(getIt),
-    child: game,
+      child: game,
+    ),
   );
 }
 
 final class _LevelGameExits extends StatefulWidget {
   const _LevelGameExits({
     required this.navigator,
+    required this.hasLevelSelection,
+    super.key,
     required this.gameId,
     required this.levelId,
     required this.shape,
@@ -50,6 +54,7 @@ final class _LevelGameExits extends StatefulWidget {
   });
 
   final AppNavigator navigator;
+  final bool hasLevelSelection;
   final String gameId;
   final String levelId;
   final String shape;
@@ -109,13 +114,23 @@ final class _LevelGameExitsState extends State<_LevelGameExits> {
   Future<void> _back() async {
     if (_leaving) return;
     _leaving = true;
+    // Continuing from Home skipped the selection. Replace the finished
+    // game so the new selection loads progress and Back goes home.
+    if (!widget.hasLevelSelection) {
+      widget.navigator.replace(context, LevelSelectRoute(widget.gameId));
+      return;
+    }
     if (!await widget.navigator.back(context)) _leaving = false;
   }
 
   void _open(String levelId) => _leave(
     (context) => widget.navigator.replace(
       context,
-      GameRoute(widget.gameId, levelId: levelId),
+      GameRoute(
+        widget.gameId,
+        levelId: levelId,
+        hasLevelSelection: widget.hasLevelSelection,
+      ),
     ),
   );
 

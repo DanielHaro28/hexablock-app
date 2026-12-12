@@ -103,6 +103,32 @@ final class HexaFitScreenDriver {
     await _settle();
   }
 
+  /// Closes the app with a paused level and continues it from Home.
+  Future<HexaFitScreenDriver> givenTheOfferedLevelWasContinued() async {
+    await whenThePlayerPlaysTheLevelOffered();
+    await _tap(GamePageKeys.pause);
+    await _tester.pumpWidget(const SizedBox.shrink());
+    await _tester.pumpWidget(HexaBlockApp(home: _getIt<AppNavigator>().home));
+    await _settle();
+    await _tap(HomeKeys.card(HexaFitModule.id));
+    await whenThePlayerResumes();
+    return this;
+  }
+
+  /// Replays the level from the victory sheet.
+  Future<void> whenThePlayerRepeatsTheLevel() => _tap(GamePageKeys.repeatLevel);
+
+  /// Opens the level selection from the victory sheet.
+  Future<void> whenThePlayerTapsAllTheLevels() => _tap(GamePageKeys.allLevels);
+
+  /// The first level was cleared with its reference moves.
+  Future<void> givenTheFirstLevelWasCleared() =>
+      whenThePlayerSolvesTheFirstLevel(taking: Duration.zero);
+
+  /// The final level was cleared with its reference solution.
+  Future<void> givenTheLastLevelWasCleared() =>
+      whenThePlayerSolvesTheLastLevel();
+
   /// The player pauses the game (RN-COM-32).
   Future<void> whenThePlayerPauses() async {
     await _openTheFirstLevel();
@@ -128,8 +154,9 @@ final class HexaFitScreenDriver {
   /// The player opens the last level, the one the selection offers once the
   /// others are won, and covers it with its reference solution.
   Future<void> whenThePlayerSolvesTheLastLevel() async {
-    await _open();
-    await _tap(LevelSelectKeys.play);
+    if (find.byKey(GamePageKeys.board).evaluate().isEmpty) {
+      await whenThePlayerPlaysTheLevelOffered();
+    }
     final definitions = (await _tester.runAsync(
       () => _getIt<ILevelRepository>().bundled(_game),
     ))!;

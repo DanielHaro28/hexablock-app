@@ -117,7 +117,9 @@ final class LinesMoveTimeline<C extends Coord>
     if (cleared != null) {
       for (final line in cleared.lines) {
         for (final cell in line) {
-          if (seen.add(cell)) clearOrder.add(cell);
+          if (cleared.clearedCells.contains(cell) && seen.add(cell)) {
+            clearOrder.add(cell);
+          }
         }
       }
       for (final cell in cleared.clearedCells) {
@@ -126,7 +128,9 @@ final class LinesMoveTimeline<C extends Coord>
     }
     final clearColors = <C, PieceColor?>{
       for (final cell in clearOrder)
-        cell: previousBoard.cell(cell) ?? placedColor,
+        cell: placed?.cells.contains(cell) == true
+            ? placedColor
+            : previousBoard.cell(cell),
     };
 
     return LinesMoveTimeline._(

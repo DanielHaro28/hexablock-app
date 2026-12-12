@@ -132,7 +132,7 @@
 | RF-105 | HM-06 | RN-HM-90 a 94 | E-HM-8 | |
 | RF-106 | HF-07 | RN-HF-90 a 93 | E-HF-5, E-HF-6 | |
 | RF-107 | HS-07 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HS-13, 100 a 105 | E-HS-12, E-HS-13, E-HS-14 | |
-| RF-108 | HL-08 | RN-MOD-03, 04, 06, RN-HL-100 a 103 | E-HL-7, E-HL-8 | |
+| RF-108 | HL-08 | RN-MOD-03, 04, 06, RN-HL-100 a 103 | E-HL-7, E-HL-8 | Dominio: `hexa_variants/test/hexa_lines/hexa_lines_modifiers_test`. Configuración: `app/test/adapters/mappers/lines_config_mapper_test` (RN-HL-100). Guardado: `app/test/adapters/codecs/lines_state_codec_test` (RN-MOD-04). Pantalla: `app/test/frameworks/ui/hexa_lines/lines_modifiers_screen_test` |
 | RF-109 | HM-07 | RN-MOD-03, 04, 06, RN-HM-100 a 103 | E-HM-9, E-HM-10 | Capa 1: `hexa_variants/test/hexa_merge/hexa_merge_modifiers_test` (groups E-HM-9, E-HM-10, RN-HM-101 a 103, RN-MOD-03, 04). Configuración y partida guardada: `app/test/adapters/mappers/merge_config_mapper_test` (group RN-HM-100) y `app/test/adapters/codecs/merge_state_codec_test` (group RN-MOD-04). Pantalla: `app/test/frameworks/ui/hexa_merge/merge_modifiers_screen_test` (groups E-HM-9, E-HM-10, RN-HM-100, RN-HM-102, RN-MOD-04) |
 | RF-110 | HF-08 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HF-14, 100 a 102 | E-HF-7 | |
 
@@ -162,8 +162,8 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HL-4 | RN-HEXA-LINES | Fin de partida y continuación con un mono | Dominio | |
 | E-HL-5 | RN-HEXA-LINES | Bomba de rescate, 45 celdas ocupadas | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` |
 | E-HL-6 | RN-HEXA-LINES | Gota de rescate y bandeja de cuatro piezas | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` |
-| E-HL-7 | RN-HEXA-LINES | Hielo: la celda queda ocupada, 27 puntos | Dominio | ⏳ Pendiente (HL-08) |
-| E-HL-8 | RN-HEXA-LINES | Sin umbral no se gasta el generador | Dominio | ⏳ Pendiente (HL-08) |
+| E-HL-7 | RN-HEXA-LINES | Hielo: la celda queda ocupada, 27 puntos | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_modifiers_test.dart` |
+| E-HL-8 | RN-HEXA-LINES | Sin umbral no se gasta el generador | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_modifiers_test.dart` |
 | E-HF-NIVEL | RN-NIVELES (compartido) | Nivel válido y sus 3 variaciones inválidas, incluida la geométrica (f) | Dominio | |
 | E-HF-1 | RN-HEXA-FIT | Partida completa, conteo de movimientos, 2★ por estrellas independientes | Dominio | |
 | E-HF-2 | RN-HEXA-FIT | Colocaciones inválidas | Dominio | |

@@ -1,5 +1,7 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'lines_modifiers.dart';
+
 /// The color of a Hexa Lines cell: only visual, no rule reads it (RN-HL-01).
 ///
 /// [name] is the palette name the configuration gives (for example `teal`);
@@ -111,6 +113,7 @@ final class LinesConfig<C extends Coord> {
     required this.board,
     required List<LinesFamily<C>> catalog,
     required this.scoring,
+    this.modifiers,
   }) : catalog = List.unmodifiable(catalog);
 
   /// The shape of the board.
@@ -121,6 +124,9 @@ final class LinesConfig<C extends Coord> {
 
   /// The values of the scoring formula.
   final LinesScoringConfig scoring;
+
+  /// The optional tray-refill modifiers.
+  final LinesModifiers? modifiers;
 }
 
 /// The values of the Hexa Lines scoring formula that the configuration

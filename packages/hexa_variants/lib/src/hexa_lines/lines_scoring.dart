@@ -1,5 +1,6 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'lines_modifiers.dart';
 import 'lines_state.dart';
 
 /// The scoring of Hexa Lines (RN-HL-60): one point per placed cell plus the
@@ -13,23 +14,36 @@ import 'lines_state.dart';
 final class LinesScoring<C extends Coord>
     implements IScoringPolicy<LinesState<C>, LinesEvent<C>> {
   /// The scoring with [lineBonus] for the cleared lines.
-  const LinesScoring(this._lineBonus);
+  const LinesScoring(this._lineBonus, {this.flowerPoints = 0});
+
+  /// Points for a flower cleared by a line, unaffected by the streak.
+  final int flowerPoints;
 
   final IScoringPolicy<LinesState<C>, LinesEvent<C>> _lineBonus;
 
   @override
-  int pointsFor(LinesState<C> state, Iterable<LinesEvent<C>> events) =>
-      events.fold(
-        0,
-        (sum, event) =>
-            sum +
-            switch (event) {
-              PiecePlaced(:final cells) => cells.length,
-              LinesCleared() => 0, // scored by the line bonus
-              TrayRefilled() || LinesPowerApplied() => 0,
-            },
-      ) +
-      _lineBonus.pointsFor(state, events);
+  int pointsFor(LinesState<C> state, Iterable<LinesEvent<C>> events) {
+    final clearedLines = events.any((event) => event is LinesCleared<C>);
+    return events.fold(
+          0,
+          (sum, event) =>
+              sum +
+              switch (event) {
+                PiecePlaced(:final cells) => cells.length,
+                LinesCleared() => 0, // scored by the line bonus
+                LinesModifierChanged(
+                  modifier: LinesModifier.flower,
+                  appeared: false,
+                )
+                    when clearedLines =>
+                  flowerPoints,
+                TrayRefilled() ||
+                LinesPowerApplied() ||
+                LinesModifierChanged() => 0,
+              },
+        ) +
+        _lineBonus.pointsFor(state, events);
+  }
 }
 
 /// The line bonus times the combo (RN-HL-61, 62): Σ [pointsPerCell] ×
@@ -53,7 +67,10 @@ final class LineBonus<C extends Coord>
         (sum, event) =>
             sum +
             switch (event) {
-              PiecePlaced() || TrayRefilled() || LinesPowerApplied() => 0,
+              PiecePlaced() ||
+              TrayRefilled() ||
+              LinesPowerApplied() ||
+              LinesModifierChanged() => 0,
               LinesCleared(:final lines) =>
                 lines.fold(
                       0,

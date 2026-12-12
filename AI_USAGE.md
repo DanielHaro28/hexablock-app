@@ -2773,6 +2773,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc aprobó el plan antes de escribir código. ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y que el equipo confirme el umbral de movimientos y que la curva de dificultad vuelva a empezar en el nivel 16 |
 | Lecciones | La IA decidió sola que, en `levelcheck.py`, el esfuerzo de búsqueda deje de tener que crecer en el nivel 16: son niveles que enseñan algo nuevo, pero la curva la tiene que confirmar el equipo. Hasta que se fusionó T-29, los niveles solo se pudieron verificar con una copia temporal del esquema con los campos nuevos, que se restauró sin commit. El CI también falló dos veces por una carrera de ramas: el ID IA-273 lo tomó otra persona en `main` mientras tanto y hubo que renumerar, y la rama de la API quedó atrás de su `main`; se resolvió trayendo `main` a las dos ramas |
 
+### IA-281 · Modificadores de Hexa Lines (HL-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6), con GPT-6.1 Terra para ejecutar las pruebas. |
+| Prompt | `/Implement-story HL-08, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens` |
+| Resultado | Implementó flores, cera e hielo al reponer la bandeja, sus efectos al eliminar líneas, los avisos en es y en, y el guardado compatible con las dos versiones anteriores. Agregó pruebas de dominio, códec y pantalla para el Issue #324. |
+| Modificaciones del equipo | @DanielHaro28 confirmó que revisó las pruebas escritas por IA (D-59) y registró 1 h real. En la revisión de PR #352 (D-59) se excluyeron celdas con flor del spawn de cera y se validó `!wax.any(flowers.contains)` en `LinesState`, se comprobó `candidates.isEmpty` antes de consumir RNG en `afterResolve`, se condicionó el bono de flor a `LinesCleared` en `LinesScoring`, y se añadieron pruebas de cruce de líneas con hielo, segundo vaciado, poderes sin spawn, exclusión cera/flor, topología alternativa y validaciones del códec v3. |
+| Lecciones | La reseña detectó que animar todas las celdas de una línea habría hecho desaparecer también la ficha que conserva el hielo. Se limitó la animación a las celdas vaciadas y se agregó una regresión. El bono de flor quedó en la política de puntaje, fuera del multiplicador de racha. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2972,6 +2983,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | HL-07: la primera implementación activaba el rescate antes del diálogo y mantenía v1 al cambiar los datos guardados | Revisiones de arquitectura y seguridad | Se difirió la activación a POD-03 y se agregó lectura de v1 al publicar el códec v2 |
 | Los avisos de los modificadores hablaban de una sola pieza («La pieza con candado no gira»), aunque las reglas permiten varias: un nivel descargado con dos mostraría un texto falso (IA-279) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Textos en plural en es y en, con las pruebas de pantalla actualizadas |
 | Un archivo de apoyo de las pruebas quedó sin formatear después de editarlo con un script, y el CI lo habría rechazado (IA-279) | `dart format --set-exit-if-changed` sobre los archivos cambiados, después de traer `main` | Se formateó en un commit aparte |
+| HL-08: la animación inicial incluía la ficha cuyo hielo se rompió y el bono de flor se calculaba fuera de la política de puntaje | Revisión de arquitectura de IA-281 | La animación usa las celdas realmente vaciadas y la política agrega el bono a partir del evento de la flor |
 
 ### 4.3 Reflexión del equipo
 

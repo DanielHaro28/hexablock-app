@@ -1,6 +1,11 @@
 {
   "gameId": "hexa-lines",
   "scoring": { "pointsPerLineCell": 5, "maxStreakMultiplier": 3 },
+  "modifiers": {
+    "flower": { "fromScore": 300, "max": 2, "chance": 25, "points": 20 },
+    "wax": { "fromScore": 1000, "max": 3, "chance": 20 },
+    "ice": { "fromScore": 2000, "max": 2, "chance": 15 }
+  },
   "topologies": {
     "hex": {
       "board": { "kind": "hexagon", "size": [4] },

@@ -193,11 +193,11 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HM-6 | RN-HEXA-MERGE | Inicio determinista con semilla | Dominio | |
 | E-HM-7 | RN-HEXA-MERGE | Deshacer restaura el generador | Dominio | |
 | E-HM-8 | RN-HEXA-MERGE | Escoba: sin fichas de 2 y sin ficha nueva | Dominio | ⏳ Pendiente (HM-06) |
-| E-HM-9 | RN-HEXA-MERGE | La piedra parte la línea | Dominio | ⏳ Pendiente (HM-07) |
-| E-HM-10 | RN-HEXA-MERGE | Flor ×2, 16 puntos | Dominio | ⏳ Pendiente (HM-07) |
+| E-HM-9 | RN-HEXA-MERGE | La piedra parte la línea | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_modifiers_test.dart`; en pantalla: `app/test/frameworks/ui/hexa_merge/merge_modifiers_screen_test.dart` |
+| E-HM-10 | RN-HEXA-MERGE | Flor ×2, 16 puntos | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_modifiers_test.dart`; en pantalla: `app/test/frameworks/ui/hexa_merge/merge_modifiers_screen_test.dart` |
 | E-ECO-1 | RN-ECONOMIA (compartido) | Miel ganada, 134 tarros. **Mismos datos que en el backend** | Aplicación | `hexa_application/test/reward_policy_test` (con los juegos de `EconomyMother`) y `app/test/frameworks/persistence/economy_files_test` (con el `economy.json` real) |
 | E-ECO-2 | RN-ECONOMIA (compartido) | Saldo, inventario y rechazo por saldo | Aplicación | `hexa_application/test/wallet_test` |
-| E-ECO-3 | RN-ECONOMIA (compartido) | Dos teléfonos sin conexión, saldo −15 | Aplicación | ⏳ Pendiente (ECO-02) |
+| E-ECO-3 | RN-ECONOMIA (compartido) | Dos teléfonos sin conexión, saldo −15 | Aplicación | `hexa_application/test/use_cases/wallet_sync_test.dart` |
 | E-ECO-4 | RN-ECONOMIA (compartido) | Repetir no paga, mejorar sí | Aplicación | `hexa_application/test/reward_policy_test` |
 | E-ECO-5 | RN-ECONOMIA (compartido) | Logro: un uso gratis una sola vez | Aplicación | `hexa_application/test/reward_policy_test` |
 | E-TND-1 | RN-TIENDA (compartido) | Un tema se compra una sola vez | Aplicación | ⏳ Pendiente (TND-01) |

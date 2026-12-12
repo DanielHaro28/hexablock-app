@@ -2795,6 +2795,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aprobó el plan sobre la rama de los poderes de Sort, confirmó que revisó las pruebas e indicó 1 hora real. En la revisión de PR #350 (D-59) se hizo fluida la API de `SortLevelBuilder` (`withWasp`, `withHoneyCell`, `withCoveredComb`) y se añadieron pruebas de segunda meta en celda de miel, decremento `2 -> 1` de avispa, validaciones de `RN-HS-13`, contadores corruptos en el códec y avisos de avispa/panal en widget tests. |
 | Lecciones | Las revisiones detectaron que el modo de movimiento reducido podía comprimir avisos hasta volverlos ilegibles y que un guardado dañado podía omitir del tablero una celda de miel. Se mantuvo el tiempo de lectura por aviso y se verificó la forma del tablero al decodificar. |
 
+### IA-282 · Poderes de Hexa Fit: Ojo de abeja, Reloj de arena y Derretir (HF-07) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` para la revisión de arquitectura |
+| Prompt | «Cuales son los siguientes issues a trabajar»; después «Sí, empieza HF-07» (que lanzó `/implement-story HF-07`), «Sí, opción A» (Reloj de arena), «Sí, opción B» (los 20 s en un archivo de configuración de Fit) y «Sí, abre el PR». Cuando el CI falló, «ci fallo». |
+| Resultado | Issue #327. Los tres poderes de Hexa Fit como movimientos (`FitEye`, `FitHourglass`, `FitMelt`), con las reglas como `IPowerCapable` y sin rescate. Un solucionador de cobertura exacta para el Ojo de abeja, que mide 3 ms en los 18 niveles incluidos y 172 ms en el peor caso probado (RNF-37). El Reloj de arena guarda en el estado el tiempo activo en que se usó y `FitState.playedTime` lo descuenta; Derretir agrega piezas de una celda sin tocar el nivel. Códec de la partida guardada en versión 2 (lee la 1), bandeja que muestra las piezas derretidas, tiempo y estrellas con el Reloj descontado, textos en es y en, y los 20 s en `assets/config/hexa-fit.json` con su mapper. Pruebas de dominio (E-HF-5, E-HF-6 y las reglas de poderes), de valores, del códec y del mapper; E-HF-5 y E-HF-6 salieron de `tool/examples_pending.txt`. PR #353. |
+| Modificaciones del equipo | @dicpc aprobó el plan y eligió, entre dos opciones, que el movimiento del Reloj de arena lleve el tiempo activo y el estado lo guarde (en lugar de que el cronómetro del motor aprenda a congelarse), y después eligió el archivo de configuración propio de Fit para los 20 s (en lugar de un campo nuevo en `economy.json`, que se comparte con la API). ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62) y los cambios que pida. |
+| Lecciones | El subagente detectó tres fallos antes del PR: los 20 s eran una constante del módulo (RN-COM-04), un deshacer traía una lectura vieja del Ojo y, sin cronómetro, el Reloj usaba el tiempo 0 y acreditaba segundos que no se detuvieron. El CI detectó que la IA no corrió `tool/coverage_gate.dart` antes del PR y el dominio quedó en 89,8 % (mínimo 90 %, D-58). La IA dejó fuera dos sugerencias del revisor (la validación del códec contra guardados manipulados y el `default:` del `switch` de `apply`). |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2996,6 +3007,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Un archivo de apoyo de las pruebas quedó sin formatear después de editarlo con un script, y el CI lo habría rechazado (IA-279) | `dart format --set-exit-if-changed` sobre los archivos cambiados, después de traer `main` | Se formateó en un commit aparte |
 | HL-08: la animación inicial incluía la ficha cuyo hielo se rompió y el bono de flor se calculaba fuera de la política de puntaje | Revisión de arquitectura de IA-281 | La animación usa las celdas realmente vaciadas y la política agrega el bono a partir del evento de la flor |
 | Los avisos de Sort se comprimían junto con la animación con movimiento reducido y el códec admitía tableros que omitían una celda de miel | Revisiones de arquitectura y seguridad (IA-278) | Mantener la duración de los avisos con movimiento reducido y descartar guardados cuya forma no coincida con su nivel |
+| HF-07: los 20 s del Reloj de arena eran una constante del módulo; un deshacer conservaba la lectura del Ojo de abeja; sin cronómetro el Reloj acreditaba tiempo que no se detuvo (IA-282) | Subagente `architecture-reviewer` antes del PR | Los 20 s salen de `assets/config/hexa-fit.json`; el deshacer borra la lectura; sin cronómetro no se arma el movimiento del Reloj |
+| HF-07: el dominio quedó en 89,8 % de cobertura (mínimo 90 %) porque no se corrió `tool/coverage_gate.dart` antes del PR (IA-282) | El CI falló en la puerta de cobertura (D-58) | Pruebas de valor de los tipos nuevos y tres del Ojo de abeja; el dominio sube a 92,7 % en la medición local |
 
 ### 4.3 Reflexión del equipo
 

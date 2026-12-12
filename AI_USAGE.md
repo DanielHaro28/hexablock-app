@@ -2873,6 +2873,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió la opción A (agregar «Crear cuenta») en lugar de dejar el diseño y corregir la historia. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
 | Lecciones | El subagente no encontró bloqueantes; señaló dos comentarios, que la IA corrigió. La IA propuso un «botón secundario» y al implementar usó un enlace discreto, porque el botón secundario del sistema tiene el mismo color que «Iniciar sesión». El caso de entrar con otra cuenta a mitad de partida no se cubre aquí: es el defecto #357, que se arregla en su propio PR. |
 
+### IA-295 · Cierre recuperable de partidas (#360) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6), GPT-6.1 Terra para las pruebas y GPT-6.2 Sol para las revisiones de arquitectura y seguridad |
+| Prompt | Implementar el issue #360, asignarlo al autor, enlazarlo al PR y delegar las pruebas en Terra y las revisiones en Sol. |
+| Resultado | Cierre transaccional del turno, cobro condicionado a la elección de seguir, confirmación de salida y pruebas de reapertura de Drift. Se actualizaron la arquitectura y la trazabilidad. |
+| Modificaciones del equipo | El autor aprobó el plan y eligió los modelos de prueba y revisión para reducir el consumo de tokens. Queda pendiente la revisión humana de las pruebas (D-59). |
+| Lecciones | La prueba en disco reprodujo la pérdida del intento tras fallar la escritura del récord. Las revisiones detectaron que la primera versión cobraba antes de la elección de seguir y que una espera podía alterar el tiempo de un nivel. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -3077,6 +3088,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Los avisos de Sort se comprimían junto con la animación con movimiento reducido y el códec admitía tableros que omitían una celda de miel | Revisiones de arquitectura y seguridad (IA-278) | Mantener la duración de los avisos con movimiento reducido y descartar guardados cuya forma no coincida con su nivel |
 | HF-07: los 20 s del Reloj de arena eran una constante del módulo; un deshacer conservaba la lectura del Ojo de abeja; sin cronómetro el Reloj acreditaba tiempo que no se detuvo (IA-282) | Subagente `architecture-reviewer` antes del PR | Los 20 s salen de `assets/config/hexa-fit.json`; el deshacer borra la lectura; sin cronómetro no se arma el movimiento del Reloj |
 | HF-07: el dominio quedó en 89,8 % de cobertura (mínimo 90 %) porque no se corrió `tool/coverage_gate.dart` antes del PR (IA-282) | El CI falló en la puerta de cobertura (D-58) | Pruebas de valor de los tipos nuevos y tres del Ojo de abeja; el dominio sube a 92,7 % en la medición local |
+| Una victoria que permitía seguir podía dejar un cobro sin el turno correspondiente (IA-295) | Revisión de seguridad y prueba de reapertura antes de elegir | Aplazar el cobro hasta confirmar la elección en la misma transacción que el tablero o el resultado. |
 
 ### 4.3 Reflexión del equipo
 

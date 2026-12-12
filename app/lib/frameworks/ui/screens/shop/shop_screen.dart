@@ -2,10 +2,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../adapters/presentation/avatar/avatar_cubit.dart';
+import '../../../../adapters/presentation/cosmetic/cosmetic_state.dart';
 import '../../../../adapters/presentation/shop/shop_cubit.dart';
 import '../../../../adapters/presentation/shop/shop_state.dart';
 import '../../../../adapters/presentation/theme/theme_cubit.dart';
-import '../../../../adapters/presentation/theme/theme_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
@@ -24,17 +25,15 @@ import 'shop_keys.dart';
 /// which holds the rules.
 class ShopScreen extends StatelessWidget {
   /// The shop. With [canSpend] false, nothing can be bought (RN-ECO-37).
-  /// With [themesOn], a bought theme can be used from here and a
-  /// [ThemeCubit] must be above the screen (RN-TND-12, 20).
+  /// With [cosmeticsOn], a bought theme or avatar can be used from here, and
+  /// a [ThemeCubit] and an [AvatarCubit] must be above the screen
+  /// (RN-TND-12, 20, 21).
   const ShopScreen({
     required this.onBack,
     this.canSpend = true,
-    this.themesOn = false,
+    this.cosmeticsOn = false,
     super.key,
   });
-
-  /// Whether a bought theme can be chosen here.
-  final bool themesOn;
 
   /// Leaves the screen.
   final VoidCallback onBack;
@@ -43,31 +42,45 @@ class ShopScreen extends StatelessWidget {
   /// saving (RN-ECO-37).
   final bool canSpend;
 
+  /// Whether a bought theme or avatar can be chosen here.
+  final bool cosmeticsOn;
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ShopCubit>();
     return BlocBuilder<ShopCubit, ShopState>(
       builder: (context, state) {
-        ShopView view(
-          String? inUse,
-          void Function(String id)? onUse, {
-          bool failed = false,
+        ShopView view({
+          Set<String> inUse = const {},
+          void Function(ShopItem item)? onUse,
+          bool useFailed = false,
         }) => ShopView(
           state: state,
           canSpend: canSpend,
           onBuy: cubit.buy,
           onBack: onBack,
           onRetry: cubit.load,
-          themeInUse: inUse,
-          onUseTheme: onUse,
-          themeFailed: failed,
+          inUse: inUse,
+          onUse: onUse,
+          useFailed: useFailed,
         );
-        if (!themesOn) return view(null, null);
-        return BlocBuilder<ThemeCubit, ThemeState>(
-          builder: (context, theme) => view(
-            theme.choice.selected?.id,
-            context.read<ThemeCubit>().choose,
-            failed: theme.failed,
+        if (!cosmeticsOn) return view();
+        return BlocBuilder<ThemeCubit, CosmeticState>(
+          builder: (context, theme) => BlocBuilder<AvatarCubit, CosmeticState>(
+            builder: (context, avatar) => view(
+              inUse: {?theme.choice.selected?.id, ?avatar.choice.selected?.id},
+              onUse: (item) => switch (item.kind) {
+                ShopItemKind.theme => context.read<ThemeCubit>().choose(
+                  item.id,
+                ),
+                ShopItemKind.avatar => context.read<AvatarCubit>().choose(
+                  item.id,
+                ),
+                // Powers are spent in a game, not used from here.
+                ShopItemKind.power || ShopItemKind.pack => null,
+              },
+              useFailed: theme.failed || avatar.failed,
+            ),
           ),
         );
       },
@@ -85,20 +98,20 @@ class ShopView extends StatelessWidget {
     required this.onBuy,
     required this.onBack,
     required this.onRetry,
-    this.themeInUse,
-    this.onUseTheme,
-    this.themeFailed = false,
+    this.inUse = const {},
+    this.onUse,
+    this.useFailed = false,
     super.key,
   });
 
-  /// The `id` of the theme in use, or `null` for the default one.
-  final String? themeInUse;
+  /// The `id` of the theme and of the avatar in use.
+  final Set<String> inUse;
 
-  /// Plays with the theme of this `id`; `null` disables «Use».
-  final void Function(String id)? onUseTheme;
+  /// Uses the theme or the avatar; `null` disables «Use».
+  final void Function(ShopItem item)? onUse;
 
   /// Whether the last «Use» could not be kept.
-  final bool themeFailed;
+  final bool useFailed;
 
   /// What the shop shows.
   final ShopState state;
@@ -141,9 +154,9 @@ class ShopView extends StatelessWidget {
                   ready: ready,
                   canSpend: canSpend,
                   onBuy: onBuy,
-                  themeInUse: themeInUse,
-                  onUseTheme: onUseTheme,
-                  themeFailed: themeFailed,
+                  inUse: inUse,
+                  onUse: onUse,
+                  useFailed: useFailed,
                 ),
               },
             ),
@@ -184,23 +197,23 @@ final class _Items extends StatelessWidget {
     required this.ready,
     required this.canSpend,
     required this.onBuy,
-    required this.themeInUse,
-    required this.onUseTheme,
-    required this.themeFailed,
+    required this.inUse,
+    required this.onUse,
+    required this.useFailed,
   });
 
   final ShopReady ready;
   final bool canSpend;
   final void Function(String id) onBuy;
-  final String? themeInUse;
-  final void Function(String id)? onUseTheme;
-  final bool themeFailed;
+  final Set<String> inUse;
+  final void Function(ShopItem item)? onUse;
+  final bool useFailed;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final colors = HexaColors.of(context);
-    final notice = themeFailed
+    final notice = useFailed
         ? texts.settingsSaveFailed
         : !canSpend
         ? texts.shopWithoutSaving
@@ -245,8 +258,8 @@ final class _Items extends StatelessWidget {
             entry: entry,
             enabled: canSpend && entry.affordable,
             onBuy: onBuy,
-            inUse: entry.item.id == themeInUse,
-            onUse: entry.item.kind == ShopItemKind.theme ? onUseTheme : null,
+            inUse: inUse.contains(entry.item.id),
+            onUse: onUse,
           ),
           const SizedBox(height: HexaSpacing.s8),
         ],
@@ -268,7 +281,7 @@ final class _Row extends StatelessWidget {
   final bool enabled;
   final void Function(String id) onBuy;
   final bool inUse;
-  final void Function(String id)? onUse;
+  final void Function(ShopItem item)? onUse;
 
   @override
   Widget build(BuildContext context) {
@@ -337,7 +350,7 @@ final class _Row extends StatelessWidget {
                 : HexaPillVariant.primary,
             onPressed: switch ((entry.owned, onUse)) {
               (false, _) => enabled ? () => onBuy(item.id) : null,
-              (true, final use?) when !inUse => () => use(item.id),
+              (true, final use?) when !inUse => () => use(item),
               _ => null,
             },
           ),

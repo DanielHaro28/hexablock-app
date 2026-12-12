@@ -21,6 +21,12 @@ abstract final class SettingsKeys {
   /// The chips of the themes (RN-TND-20).
   static const themeChips = ValueKey<String>('settings-theme-chips');
 
+  /// The chips of the avatars (RN-TND-21).
+  static const avatarChips = ValueKey<String>('settings-avatar-chips');
+
+  /// The drawing of the avatar in use.
+  static const avatar = ValueKey<String>('settings-avatar');
+
   /// The chips of the cell shape (NAV-08).
   static const cellShapeChips = ValueKey<String>('settings-cell-shape-chips');
 

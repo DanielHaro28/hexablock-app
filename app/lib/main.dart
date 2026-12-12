@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
 
+import 'adapters/presentation/avatar/avatar_cubit.dart';
 import 'adapters/presentation/settings/settings_cubit.dart';
 import 'adapters/presentation/sync/sync_cubit.dart';
 import 'adapters/presentation/theme/theme_cubit.dart';
@@ -36,6 +37,8 @@ Future<void> main() async {
   // The theme of the active profile, before the first frame (RN-TND-20).
   final themes = getIt<ThemeCubit>();
   await themes.load();
+  final avatars = getIt<AvatarCubit>();
+  await avatars.load();
   // The account that signed in before the app closed, so the settings
   // offer to sign it out (API-07, D-238).
   await getIt<SignedInAccount>().load();
@@ -50,6 +53,7 @@ Future<void> main() async {
       audio: audio,
       sync: sync,
       themes: themes,
+      avatars: avatars,
       home: getIt<AppNavigator>().home,
     ),
   );

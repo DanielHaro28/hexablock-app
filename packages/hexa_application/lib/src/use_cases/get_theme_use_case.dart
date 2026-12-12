@@ -1,10 +1,11 @@
 import '../command_service.dart';
+import '../cosmetic_choice.dart';
 import '../either.dart';
 import '../errors.dart';
 import '../ports/profile_repository.dart';
 import '../ports/shop_catalog.dart';
 import '../ports/theme_repository.dart';
-import '../theme_choice.dart';
+import '../shop.dart';
 import 'get_wallet_use_case.dart';
 
 /// The theme of the active profile and the ones it can choose (RN-TND-13,
@@ -13,7 +14,7 @@ import 'get_wallet_use_case.dart';
 /// A theme counts only while it is in the inventory: a choice the profile
 /// no longer has, such as a purchase the server rejected (RN-ECO-33), reads
 /// as the default theme. A retired theme that was bought stays (RN-TND-03).
-final class GetThemeUseCase implements ICommandService<(), ThemeChoice> {
+final class GetThemeUseCase implements ICommandService<(), CosmeticChoice> {
   /// Reads the choice the active profile of [_profiles] kept in [_themes],
   /// among the themes of [_catalog] that its wallet, read with [_wallet],
   /// has.
@@ -25,13 +26,17 @@ final class GetThemeUseCase implements ICommandService<(), ThemeChoice> {
   final IThemeRepository _themes;
 
   @override
-  Future<Either<AppFailure, ThemeChoice>> execute(() command) async {
+  Future<Either<AppFailure, CosmeticChoice>> execute(() command) async {
     final profile = (await _profiles.active()).id;
     final wallet = await _wallet.forProfile(profile);
-    final owned = ThemeChoice.ownedIn(await _catalog.read(), wallet);
+    final owned = CosmeticChoice.ownedIn(
+      await _catalog.read(),
+      wallet,
+      ShopItemKind.theme,
+    );
     final chosen = await _themes.themeOf(profile);
     return Right(
-      ThemeChoice(
+      CosmeticChoice(
         selected: owned.where((item) => item.id == chosen).firstOrNull,
         owned: owned,
       ),

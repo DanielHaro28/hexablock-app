@@ -129,6 +129,7 @@ Widget pageFor(GetIt getIt, AppRoute route) {
           signedInAs: account?.displayName,
           shapes: getIt<TopologyRegistry>().ids.toList(),
           themesOn: true,
+          avatarsOn: true,
         ),
       ),
     ),
@@ -174,7 +175,7 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       child: Builder(
         builder: (context) => ShopScreen(
           canSpend: canSpend,
-          themesOn: true,
+          cosmeticsOn: true,
           onBack: () => navigator.back(context),
         ),
       ),

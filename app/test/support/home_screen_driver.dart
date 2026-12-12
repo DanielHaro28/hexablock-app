@@ -12,6 +12,7 @@ import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/codecs/cell_json.dart';
 import 'package:hexablock_app/adapters/codecs/merge_state_codec.dart';
 import 'package:hexablock_app/adapters/presentation/account/account_state.dart';
+import 'package:hexablock_app/adapters/presentation/avatar/avatar_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/theme/theme_cubit.dart';
@@ -653,6 +654,7 @@ final class HomeScreenDriver {
         settings: getIt<SettingsCubit>(),
         sync: getIt<SyncCubit>(),
         themes: getIt<ThemeCubit>(),
+        avatars: getIt<AvatarCubit>(),
         home: getIt<AppNavigator>().home,
       ),
     );

@@ -180,5 +180,43 @@ void main() {
         await persistence.thenTheActiveProfileIs(account);
       },
     );
+
+    test('should_keep_the_avatar_when_the_account_signs_in_again', () async {
+      // Arrange
+      final persistence = PersistenceTestApi().givenTheActiveProfileIs(account);
+
+      // Act
+      await persistence.whenTheAvatarIsChosenBeforeSigningInAgain(
+        'avatar-abi-taza',
+        account,
+      );
+
+      // Assert
+      await persistence.thenTheActiveProfileIs(
+        Profile(
+          id: account.id,
+          kind: account.kind,
+          displayName: account.displayName,
+          createdAt: account.createdAt,
+          avatarId: 'avatar-abi-taza',
+        ),
+      );
+    });
+
+    test(
+      'should_leave_the_guest_without_avatar_when_the_account_wears_one',
+      () async {
+        // Arrange
+        final persistence = PersistenceTestApi().givenTheActiveProfileIs(
+          account,
+        );
+
+        // Act
+        await persistence.whenTheAvatarIsChosen(account.id, 'avatar-abi-taza');
+
+        // Assert
+        await persistence.thenTheGuestWearsNoAvatar();
+      },
+    );
   });
 }

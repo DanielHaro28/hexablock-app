@@ -78,20 +78,47 @@ The [composition root](https://github.com/DanielHaro28/hexablock-app/blob/main/a
 
 ## Architecture
 
+[![HexaBlock layers and external services](docs/diagrams/d2/architecture.svg)](docs/diagrams/d2/architecture.svg)
+
 [Open the Clean Architecture diagram](docs/diagrams/d2/architecture.svg) · [Edit the SVG generator](docs/diagrams/d2/architecture.py)
 
 A move starts in a Flutter screen. `GameCubit` sends the command to `ApplyMoveUseCase`, which works with a typed `GameSession`. The engine asks the current rules to resolve the turn. The presenter receives the result and publishes a screen state. Storage goes through `ISavedGameRepository<TState>`, so the use case can save a turn without importing Drift.
 
 ### Class diagrams by layer
 
-| Layer | Responsibility | Class diagram | Source |
-|---|---|---|---|
-| 1 · Domain | Board geometry, turn rules, game phases, history and the four variant families | [Domain SVG](docs/diagrams/d2/01-domain.svg) | [D2](docs/diagrams/d2/01-domain.d2) |
-| 2 · Application | Commands, use cases, ports and aspects in `hexa_application` | [Application SVG](docs/diagrams/d2/02-application.svg) | [D2](docs/diagrams/d2/02-application.d2) |
-| 3 · Interface adapters | Cubit presenters, state codecs, level mappers and HTTP gateways | [Adapters SVG](docs/diagrams/d2/03-adapters.svg) | [D2](docs/diagrams/d2/03-adapters.d2) |
-| 4 · Frameworks and infrastructure | Flutter screens, variant registration, database, platform and network implementations | [Frameworks SVG](docs/diagrams/d2/04-frameworks.svg) | [D2](docs/diagrams/d2/04-frameworks.d2) |
-
 Each diagram groups classes by module and shows relationships within its layer. Open the SVG in a separate tab and zoom in to read members. The architecture overview shows selected dependencies across layers and external services. Hollow triangles indicate inheritance or, with a dashed line, interface implementation. Diamonds mark aggregation (open) or composition (filled).
+
+#### 1 · Domain
+
+Board geometry, turn rules, game phases, history and the four variant families.
+
+[![1 · Domain class diagram](docs/diagrams/d2/01-domain.svg)](docs/diagrams/d2/01-domain.svg)
+
+[Domain SVG](docs/diagrams/d2/01-domain.svg) · [D2](docs/diagrams/d2/01-domain.d2)
+
+#### 2 · Application
+
+Commands, use cases, ports and aspects in `hexa_application`.
+
+[![2 · Application class diagram](docs/diagrams/d2/02-application.svg)](docs/diagrams/d2/02-application.svg)
+
+[Application SVG](docs/diagrams/d2/02-application.svg) · [D2](docs/diagrams/d2/02-application.d2)
+
+#### 3 · Interface adapters
+
+Cubit presenters, state codecs, level mappers and HTTP gateways.
+
+[![3 · Interface adapters class diagram](docs/diagrams/d2/03-adapters.svg)](docs/diagrams/d2/03-adapters.svg)
+
+[Adapters SVG](docs/diagrams/d2/03-adapters.svg) · [D2](docs/diagrams/d2/03-adapters.d2)
+
+#### 4 · Frameworks and infrastructure
+
+Flutter screens, variant registration, database, platform and network implementations.
+
+[![4 · Frameworks and infrastructure class diagram](docs/diagrams/d2/04-frameworks.svg)](docs/diagrams/d2/04-frameworks.svg)
+
+[Frameworks SVG](docs/diagrams/d2/04-frameworks.svg) · [D2](docs/diagrams/d2/04-frameworks.d2)
 
 Source dependencies point inward. For example, `HttpProgressGateway` implements the application port `IProgressGateway` and uses the adapter interface `ApiClient`. The outer layer supplies `DioApiClient` or `OfflineApiClient`. The [architecture check](tool/check_architecture.dart) guards the package boundaries.
 
@@ -118,6 +145,8 @@ Source dependencies point inward. For example, `HttpProgressGateway` implements 
 | `T extends Mergeable<T>` | The [slide resolver](https://github.com/DanielHaro28/hexablock-app/blob/main/packages/hexa_variants/lib/src/hexa_merge/slide_merge_resolver.dart) combines two values of the same type and gets that type back. `Tile` defines when a pair can merge and how much it scores. |
 
 ### Extensibility
+
+[![Extension points for game variants and board geometries](docs/diagrams/d2/extensibility.svg)](docs/diagrams/d2/extensibility.svg)
 
 [Open the extension diagram](docs/diagrams/d2/extensibility.svg) · [D2 source](docs/diagrams/d2/extensibility.d2) · [Step-by-step guide](docs/EXTENSIBILITY.md)
 

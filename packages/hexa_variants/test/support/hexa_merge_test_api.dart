@@ -37,7 +37,7 @@ final class HexaMergeTestApi<C extends Coord> {
   int _percentOfFours = 10;
   int _target = 2048;
   MergeModifiers? _modifiers;
-  int _powerLimit = 0;
+  int _maxPowers = 0;
 
   MergeState<C>? _given;
   GameSession<C, Tile, MergeMove<C>, MergeState<C>>? _session;
@@ -64,7 +64,7 @@ final class HexaMergeTestApi<C extends Coord> {
       target: _target,
       modifiers: _modifiers,
     ),
-    powerLimit: _powerLimit,
+    maxPowers: _maxPowers,
   );
 
   /// The configuration gives the board [shape] instead of that of
@@ -93,7 +93,7 @@ final class HexaMergeTestApi<C extends Coord> {
   /// The games may use up to [limit] powers (RN-POD-10, 3 by default);
   /// without this call a game has none.
   HexaMergeTestApi<C> givenThePowers([int limit = 3]) {
-    _powerLimit = limit;
+    _maxPowers = limit;
     return this;
   }
 

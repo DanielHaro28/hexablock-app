@@ -21,12 +21,9 @@ import 'variant_module.dart';
 /// record (RN-HM-70), come from the app's [GameWiring].
 final class HexaMergeModule implements VariantModule {
   /// The module, with the decoded `assets/config/hexa-merge.json`, whose
-  /// games are wired by [_wiring].
-  ///
-  /// Its games have no powers yet: the limit of uses (RN-POD-10) comes in
-  /// with the move of each power and the rescue dialog (HM-06, POD-02,
-  /// POD-03), so a lost game never waits for a rescue it cannot show.
-  const HexaMergeModule(this._config, this._wiring);
+  /// games are wired by [_wiring] and use up to [maxPowers] powers: the
+  /// `powersPerGame` of the economy (RN-POD-10, RN-COM-04).
+  const HexaMergeModule(this._config, this._wiring, {required this.maxPowers});
 
   /// The `gameId` of Hexa Merge in the contract.
   static const id = 'hexa-merge';
@@ -37,6 +34,9 @@ final class HexaMergeModule implements VariantModule {
 
   final Map<String, Object?> _config;
   final GameWiring _wiring;
+
+  /// The most powers a game of Hexa Merge uses (RN-POD-10).
+  final int maxPowers;
 
   @override
   String get gameId => id;
@@ -58,7 +58,7 @@ final class HexaMergeModule implements VariantModule {
     return BlocProvider(
       create: (_) => _wiring.cubitFor<C, Tile, MergeMove<C>, MergeState<C>>(
         (savedGames, owner) => StartGameUseCase(
-          HexaMergeFactory<C>(entry.topology, config),
+          HexaMergeFactory<C>(entry.topology, config, maxPowers: maxPowers),
           savedGames,
           owner,
         ),
@@ -70,6 +70,10 @@ final class HexaMergeModule implements VariantModule {
         keepsRecord: true,
         // Keep playing or a new game after the victory (RN-HM-51).
         offersNewGame: true,
+        powerMoveOf: MergePowers.moveOf<C>,
+        // POD-03 supplies the dialog that can use or decline a rescue: until
+        // then a lost game ends as before (RN-POD-22).
+        offersPowerRescue: false,
       )..start(),
       child: MergeGameScreen<C>(
         layout: entry.layout,

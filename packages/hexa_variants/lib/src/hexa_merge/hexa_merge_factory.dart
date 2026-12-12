@@ -48,24 +48,24 @@ final class MergeConfig {
 final class HexaMergeFactory<C extends Coord>
     implements VariantFamily<C, Tile, MergeMove<C>, MergeState<C>> {
   /// The factory for [topology] with its [config], whose games use up to
-  /// [powerLimit] powers (RN-POD-10): the limit comes from the economy
+  /// [maxPowers] powers (RN-POD-10): the limit comes from the economy
   /// configuration, not from that of Hexa Merge (RN-COM-04); 0 is a game
   /// without powers.
   ///
   /// Throws an [ArgumentError] if [topology] does not know the board shape,
   /// the board has no room for the two first tiles, the chance of a 4 is
   /// not a percentage, or the target is not a power of two above the tiles
-  /// a game starts with, so a bad configuration fails where the factory is
-  /// registered.
+  /// a game starts with, and a [RangeError] if [maxPowers] is negative, so
+  /// a bad configuration fails where the factory is registered.
   HexaMergeFactory(
     GridTopology<C> topology,
     MergeConfig config, {
-    int powerLimit = 0,
+    int maxPowers = 0,
   }) : _emptyBoard = _checkedBoard(Board.of(topology, config.board)),
        _source = RandomTileSource(percentOfFours: config.percentOfFours),
        _target = _checkedTarget(config.target),
        _modifiers = config.modifiers,
-       _powerLimit = _checkedPowerLimit(powerLimit);
+       _maxPowers = RangeError.checkNotNegative(maxPowers, 'maxPowers');
 
   final Board<C, Tile> _emptyBoard;
   final IPieceSource<Tile> _source;
@@ -73,15 +73,7 @@ final class HexaMergeFactory<C extends Coord>
 
   final MergeModifiers? _modifiers;
 
-  final int _powerLimit;
-
-  /// [limit] if it is not negative (RN-POD-10).
-  static int _checkedPowerLimit(int limit) {
-    if (limit < 0) {
-      throw ArgumentError.value(limit, 'powerLimit', 'must not be negative');
-    }
-    return limit;
-  }
+  final int _maxPowers;
 
   /// [target] if it is a tile value (RN-HM-01) above 4, the largest tile a
   /// game can start with (RN-HM-11, 21): otherwise a game could start won
@@ -116,7 +108,7 @@ final class HexaMergeFactory<C extends Coord>
     _source,
     target: _target,
     modifiers: _modifiers,
-    powerLimit: _powerLimit,
+    maxPowers: _maxPowers,
   );
 
   /// An empty board with the two tiles of RN-HM-11, drawn from

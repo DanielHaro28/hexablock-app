@@ -244,7 +244,11 @@ Future<void> registerDependencies(
       topologies,
       maxPowers: (await economy.read()).powersPerGame,
     ),
-    HexaMergeModule(mergeConfig, wiring),
+    HexaMergeModule(
+      mergeConfig,
+      wiring,
+      maxPowers: (await economy.read()).powersPerGame,
+    ),
   ]) {
     variants.add(module);
     if (module case final LevelVariantModule levelModule) {

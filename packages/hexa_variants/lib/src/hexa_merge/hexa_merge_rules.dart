@@ -35,8 +35,8 @@ import 'tile.dart';
 /// The three powers are moves too (RN-HM-90 to 94, D-266): the Hammer,
 /// the Swap and the Broom only empty cells or swap two tiles, so none
 /// slides, merges, scores or brings a new tile, and none brings the end
-/// nearer (RN-POD-02). A power with no effect, or one past the [powerLimit]
-/// of the game, is not a move (RN-POD-04, 10). All three are rescue
+/// nearer (RN-POD-02). A power with no effect, or one past the limit of
+/// the game, is not a move (RN-POD-04, 10). All three are rescue
 /// powers, so a game lost with one of them still possible goes to rescue
 /// instead (RN-POD-20).
 final class HexaMergeRules<C extends Coord>
@@ -44,8 +44,9 @@ final class HexaMergeRules<C extends Coord>
     implements IPowerCapable<MergeState<C>, MergeMove<C>> {
   /// The rules of Hexa Merge, scored by [scoring], drawing the value of
   /// each new tile from [source] and won with a tile of at least [target]
-  /// (D-100: the factory chooses them; RN-HM-50), with up to [powerLimit]
-  /// powers a game (RN-POD-10; 0 for a game without them).
+  /// (D-100: the factory chooses them; RN-HM-50), with up to [maxPowers]
+  /// powers a game (RN-POD-10; 0 for a game without them), which come
+  /// from the configuration of the economy (RN-COM-04).
   ///
   /// Not `const`: the resolver is generic in `C`, which a constant cannot
   /// use.
@@ -54,7 +55,7 @@ final class HexaMergeRules<C extends Coord>
     this._source, {
     required this.target,
     this.modifiers,
-    this.powerLimit = 0,
+    this._maxPowers = 0,
   }) : _resolver = SlideMergeResolver<C, Tile>();
 
   /// The value of the target tile (2048 by default, RN-HM-50).
@@ -64,9 +65,8 @@ final class HexaMergeRules<C extends Coord>
   /// without them (RN-MOD-03).
   final MergeModifiers? modifiers;
 
-  /// The most powers a game uses, adding up the three (RN-POD-10). It comes
-  /// from the configuration of the economy (RN-COM-04).
-  final int powerLimit;
+  /// The most powers a game uses, adding up the three (RN-POD-10).
+  final int _maxPowers;
 
   final IScoringPolicy<MergeState<C>, MergeEvent<C>> _scoring;
 
@@ -214,7 +214,7 @@ final class HexaMergeRules<C extends Coord>
   }
 
   /// Whether [state] may still use a power (RN-POD-10).
-  bool _hasPowersLeft(MergeState<C> state) => state.powersUsed < powerLimit;
+  bool _hasPowersLeft(MergeState<C> state) => state.powersUsed < _maxPowers;
 
   /// Whether the Hammer on [cell] would empty it: it holds a tile or a
   /// stone (RN-HM-91).
@@ -247,7 +247,7 @@ final class HexaMergeRules<C extends Coord>
   List<PowerSpec> availablePowers(MergeState<C> state) => MergePowers.all;
 
   @override
-  int maxPowers(MergeState<C> state) => powerLimit;
+  int maxPowers(MergeState<C> state) => _maxPowers;
 
   @override
   int powersUsed(MergeState<C> state) => state.powersUsed;

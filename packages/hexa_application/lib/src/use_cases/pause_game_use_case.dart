@@ -40,6 +40,10 @@ final class PauseGameUseCase<
       _savedGames.scheduleSave(_owner.key, session.snapshot());
       await _savedGames.flush();
     }
-    return Right(_activeSession.snapshot!);
+    final snapshot = _activeSession.snapshot;
+    if (snapshot == null) {
+      return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+    }
+    return Right(snapshot);
   }
 }

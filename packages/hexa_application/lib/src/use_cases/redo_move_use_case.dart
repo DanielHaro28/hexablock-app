@@ -40,6 +40,10 @@ final class RedoMoveUseCase<
     }
     undo.redo();
     _savedGames.scheduleSave(_owner.key, session.snapshot());
-    return Right(_activeSession.snapshot!);
+    final snapshot = _activeSession.snapshot;
+    if (snapshot == null) {
+      return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+    }
+    return Right(snapshot);
   }
 }

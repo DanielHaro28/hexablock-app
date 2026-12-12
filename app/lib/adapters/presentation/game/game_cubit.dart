@@ -318,7 +318,7 @@ final class GameCubit<
     if (isClosed || _snapshot?.token != current.token) {
       return const Left(RuleFailure('game-closed'));
     }
-    final command = discard ? _discardGame! : _leaveGame;
+    final command = discard ? (_discardGame ?? _leaveGame) : _leaveGame;
     final removal = command.execute(());
     _pendingTurn = removal.then<void>((_) {});
     try {

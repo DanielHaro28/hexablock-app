@@ -47,12 +47,20 @@ final class ContinuePlayingUseCase<
           );
           if (choice case Left(:final value)) return Left(value);
           engine.continuePlaying();
-          return Right(_activeSession.snapshot!);
+          final snapshot = _activeSession.snapshot;
+          if (snapshot == null) {
+            return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+          }
+          return Right(snapshot);
         });
       }
       engine.continuePlaying();
       _savedGames.scheduleSave(_owner.key, session.snapshot());
-      return Right(_activeSession.snapshot!);
+      final snapshot = _activeSession.snapshot;
+      if (snapshot == null) {
+        return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+      }
+      return Right(snapshot);
     }
     return const Left(RuleFailure(cannotContinue));
   }

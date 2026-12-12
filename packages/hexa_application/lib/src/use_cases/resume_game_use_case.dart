@@ -27,6 +27,10 @@ final class ResumeGameUseCase<
       return const Left(RuleFailure(ActiveGameSession.noActiveSession));
     }
     session.engine.resume();
-    return Right(_activeSession.snapshot!);
+    final snapshot = _activeSession.snapshot;
+    if (snapshot == null) {
+      return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+    }
+    return Right(snapshot);
   }
 }

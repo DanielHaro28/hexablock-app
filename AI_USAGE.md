@@ -2818,6 +2818,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El autor pidió sustituir el diagrama único por vistas separadas y enlazar los archivos desde el README. La revisión final del equipo queda pendiente. |
 | Lecciones | Las líneas compartidas del diagrama global dificultaban el seguimiento. Las vistas por responsabilidad acortan los recorridos. El enunciado pide imágenes embebidas y el README usa enlaces por decisión del autor. |
 
+### IA-285 · Trazabilidad de ejemplos ya probados (E-HM-9, E-HM-10, E-ECO-3) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Continua con las issues pendientes, actualiza a la ultima version de main». |
+| Resultado | En `05-TRAZABILIDAD.md`, E-HM-9 y E-HM-10 (HM-07) y E-ECO-3 (ECO-02) seguían como «⏳ Pendiente» aunque sus pruebas ya están en `main`; ahora citan el archivo de cada prueba. Solo documentación. |
+| Modificaciones del equipo | Ninguna por ahora. |
+| Lecciones | `tool/check_examples_covered.dart` comprueba que cada ejemplo tenga prueba, pero no que la tabla de estado de la trazabilidad esté al día: los PR de HM-07 y ECO-02 la dejaron atrás. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

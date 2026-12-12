@@ -22,6 +22,7 @@ import '../adapters/gateways/http_wallet_gateway.dart';
 import '../adapters/mappers/fit_config_mapper.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
+import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
 import '../adapters/presentation/wallet/wallet_cubit.dart';
 import '../frameworks/audio/app_sounds.dart';
@@ -71,6 +72,7 @@ import 'reload_wallet_after_change.dart';
 import 'remember_signed_in_account.dart';
 import 'signed_in_account.dart';
 import 'sync_after_import.dart';
+import 'sync_after_save.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
 
@@ -306,6 +308,26 @@ Future<void> registerDependencies(
     pull: pullProgress,
     connectivity: network,
   );
+  // Buying in the shop (TND-01): the counter reads again and the spend goes
+  // out with the next sync (RN-TND-11), without the screen knowing.
+  final purchaseItem = SyncAfterSave(
+    ReloadWalletAfterChange(
+      chain.wrap(
+        PurchaseItemUseCase(
+          profiles,
+          getWallet,
+          shop,
+          spends,
+          unitOfWork,
+          appClock,
+          _newSpendId,
+        ),
+        name: 'PurchaseItem',
+      ),
+      reloadWallet,
+    ),
+    () => unawaited(sync.sync()),
+  );
   // The last ranking pages, for offline use (D-212). Register, Login and
   // Logout forget them: a page keeps the `me` of the profile that
   // downloaded it (H-04, RN-COM-106).
@@ -433,6 +455,13 @@ Future<void> registerDependencies(
     ..registerSingleton<ISpendLedgerRepository>(spends)
     ..registerSingleton<IWalletSnapshotRepository>(walletSnapshots)
     ..registerSingleton(wallet, dispose: (cubit) => cubit.close())
+    ..registerFactory<ShopCubit>(
+      () => ShopCubit(
+        shop,
+        chain.wrap(getWallet, name: 'GetWallet'),
+        purchaseItem,
+      ),
+    )
     ..registerSingleton<ApiClient>(api, dispose: (client) => client.close())
     ..registerSingleton<ICommandService<GameKey, LevelDownload>>(
       chain.wrap(

@@ -34,7 +34,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'defeat_sheet_steps.dart';
 
 typedef _Cubit =
-    GameCubit<HexCoord, PieceColor, PlacePiece<HexCoord>, LinesState<HexCoord>>;
+    GameCubit<HexCoord, PieceColor, LinesMove<HexCoord>, LinesState<HexCoord>>;
 typedef _Board = BoardView<HexCoord, PieceColor>;
 
 /// What the screen shows: a given game, or the app as `main` opens it.
@@ -230,6 +230,14 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
     await _tester.pump();
   }
 
+  void thenTheModifierIsVisible(LinesModifier modifier, HexCoord cell) {
+    expect(find.byKey(ValueKey((modifier, cell))), findsOneWidget);
+  }
+
+  void thenTheModifierIsGone(LinesModifier modifier, HexCoord cell) {
+    expect(find.byKey(ValueKey((modifier, cell))), findsNothing);
+  }
+
   /// The board has [count] cells in all.
   void thenTheBoardHasCells(int count) {
     expect(_boardView.board.cells, hasLength(count));
@@ -397,7 +405,7 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
         FakeLogger(),
         name: 'test',
       ),
-      leaveGame: ExceptionAspect(
+      leaveGameFor: (session) => ExceptionAspect(
         LeaveGameUseCase(saved, owner),
         FakeLogger(),
         name: 'test',

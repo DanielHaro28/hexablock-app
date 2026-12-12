@@ -41,6 +41,10 @@ final class GameWiring {
     required this.chain,
     required this.newSeed,
     required this.savedGames,
+    required this.wallet,
+    required this.spends,
+    required this.newSpendId,
+    required this.afterSpending,
     this.afterSavingProgress = _nothing,
   });
 
@@ -66,6 +70,11 @@ final class GameWiring {
   /// The queue of the saved games, shared by every game (D-172).
   final SavedGameStore savedGames;
 
+  final GetWalletUseCase wallet;
+  final ISpendLedgerRepository spends;
+  final String Function() newSpendId;
+  final void Function() afterSpending;
+
   /// Runs, without being waited for, each time a game saved its progress:
   /// the app asks for a sync there (RF-72, D-223).
   final void Function() afterSavingProgress;
@@ -79,6 +88,7 @@ final class GameWiring {
   /// when [keepsRecord].
   ///
   /// [codec] writes the states of the variant on the device (D-156).
+  /// [offersPowerRescue] requires a screen that can show rescue actions.
   ///
   /// A variant without levels starts with its family
   /// (`(savedGames, owner) => StartGameUseCase(family, savedGames, owner)`); one
@@ -109,6 +119,9 @@ final class GameWiring {
     LevelCompletedResult Function(TState won, Duration? activeTime)?
     levelResultOf,
     bool offersNewGame = false,
+    PowerMoveOf<TMove>? powerMoveOf,
+    bool offersPowerRescue = true,
+    bool saves = true,
   }) {
     // The profile active when a game starts owns it (D-243).
     final owner = GameOwner(profiles, game);
@@ -131,7 +144,13 @@ final class GameWiring {
       ),
       options: options,
       applyMoveFor: (session) => chain.wrap(
-        ApplyMoveUseCase(session, savedGames, owner),
+        ApplyMoveUseCase(
+          session,
+          savedGames,
+          owner,
+          wallet: offersPowerRescue ? wallet : null,
+          saves: saves,
+        ),
         name: 'ApplyMove',
         budget: AspectChain.frameBudget,
         describe: MoveDescriber(session),
@@ -165,10 +184,37 @@ final class GameWiring {
       ),
       resumeGameFor: (session) =>
           chain.wrap(ResumeGameUseCase(session), name: 'ResumeGame'),
-      leaveGame: chain.wrap(
-        LeaveGameUseCase(savedGames, owner),
+      leaveGameFor: (session) => chain.wrap(
+        LeaveGameUseCase(
+          savedGames,
+          owner,
+          endRescue: session.engine.endRescue,
+        ),
         name: 'LeaveGame',
       ),
+      powerMoveOf: powerMoveOf,
+      usePowerFor: powerMoveOf == null
+          ? null
+          : (session) => SyncAfterSave(
+              chain.wrap(
+                UsePowerUseCase(
+                  session,
+                  savedGames,
+                  owner,
+                  wallet,
+                  spends,
+                  unitOfWork,
+                  clock,
+                  newSpendId,
+                  saves: saves,
+                ),
+                name: 'UsePower',
+                measured: true,
+                describe: PowerMoveDescriber(session),
+              ),
+              afterSpending,
+              saved: (result) => result is AcceptedMove<C, TState>,
+            ),
       restartOptions: (levelId) =>
           StartNew(NewGameOptions(seed: newSeed(), levelId: levelId)),
       newGameOptions: offersNewGame

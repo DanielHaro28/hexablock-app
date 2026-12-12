@@ -54,16 +54,30 @@ final class HexaSortTestApi<C extends Coord> {
   ArgumentError? _configurationError;
 
   Map<String, SortLevel<C>> _catalog = const {};
-  GameSession<C, ColorStack, PlaceStack<C>, SortState<C>>? _session;
+  GameSession<C, ColorStack, SortMove<C>, SortState<C>>? _session;
   SavedGame<SortState<C>>? _saved;
   MoveResult<C, SortState<C>>? _move;
   SortState<C>? _stateBeforeTheMove;
   Object? _startError;
   ColorStack? _tray;
+  Map<C, ColorStack> _boardStacks = const {};
+  int _maxPowers = 3;
 
   /// The family with the catalog as it is now: what a module registers
   /// (D-125).
-  HexaSortFactory<C> variant() => HexaSortFactory(_catalog, _scoring);
+  HexaSortFactory<C> variant() =>
+      HexaSortFactory(_catalog, _scoring, maxPowers: _maxPowers);
+
+  HexaSortTestApi<C> givenAPowerLimitOf(int limit) {
+    _maxPowers = limit;
+    return this;
+  }
+
+  HexaSortTestApi<C> givenTheTrayWasRerolled() {
+    whenThePlayerRerolls();
+    thenTheMoveIsAccepted();
+    return this;
+  }
 
   /// The configuration scores [pointsPerTile] per transferred tile and
   /// [pointsPerGoal] per goal (RNF-11, D-193).
@@ -117,6 +131,41 @@ final class HexaSortTestApi<C extends Coord> {
   HexaSortTestApi<C> givenTheTrayOffers(ColorStack stack) {
     _tray = stack;
     return this;
+  }
+
+  HexaSortTestApi<C> givenStacksAlreadyOnTheBoard(Map<C, ColorStack> stacks) {
+    _boardStacks = stacks;
+    return this;
+  }
+
+  void thenTheCellAllowsPlacement(C cell, {required bool allowed}) {
+    expect(
+      variant().createRules().rejectionOf(_state, PlaceStack(cell)) == null,
+      allowed,
+    );
+  }
+
+  void thenTheCellDoesNotExist(C cell) {
+    expect(_state.board.contains(cell), isFalse);
+    expect(
+      _state.board.cells.expand(_state.board.neighbors),
+      isNot(contains(cell)),
+    );
+  }
+
+  void thenTheCountdownChangedAfterTheGoal(
+    C cell,
+    SortCountdownKind kind,
+    int remaining,
+  ) {
+    final move = _move;
+    expect(move, isA<AcceptedMove<C, SortState<C>>>());
+    if (move is AcceptedMove<C, SortState<C>>) {
+      final events = move.events.whereType<SortEvent<C>>().toList();
+      final index = events.indexOf(SortCountdownChanged(cell, kind, remaining));
+      expect(index, greaterThan(0));
+      expect(events[index - 1], isA<GoalCompleted<C>>());
+    }
   }
 
   /// A game of the level [levelId] of the current catalog was saved
@@ -250,9 +299,21 @@ final class HexaSortTestApi<C extends Coord> {
   }
 
   /// The player puts the stack of the tray on [cell] (RN-HS-30).
-  void whenThePlayerPlacesTheStackOn(C cell) {
+  void whenThePlayerPlacesTheStackOn(C cell) => _submit(PlaceStack(cell));
+
+  void whenThePlayerHammers(C cell) => _submitPower(SortHammer.id, cell);
+
+  void whenThePlayerSwaps(C first, C second) =>
+      _submitPower(SortSwap.id, (first, second));
+
+  void whenThePlayerRerolls() => _submitPower(SortReroll.id, null);
+
+  void _submitPower(String id, Object? target) =>
+      _submit(sortPowerMoveOf<C>(id, target) ?? fail('no move for $id'));
+
+  void _submit(SortMove<C> move) {
     _stateBeforeTheMove = _state;
-    _move = _game.engine.submit(PlaceStack(cell));
+    _move = _game.engine.submit(move);
   }
 
   /// The factory is registered with the catalog as it is now (D-125).
@@ -268,24 +329,29 @@ final class HexaSortTestApi<C extends Coord> {
     try {
       final session = variant().createSession(options);
       final tray = _tray;
+      final rules = variant().createRules();
       _session = _track(
-        tray == null
+        tray == null && _boardStacks.isEmpty
             ? session
             : GameSession(
                 GameEngine(
-                  variant().createRules(),
-                  session.engine.state.copyWith(tray: tray),
+                  rules,
+                  session.engine.state.copyWith(
+                    tray: tray,
+                    board: session.engine.state.board.withCells(_boardStacks),
+                  ),
+                  powers: rules,
                 ),
               ),
       );
-      if (tray != null) session.engine.close();
+      if (tray != null || _boardStacks.isNotEmpty) session.engine.close();
     } on ArgumentError catch (error) {
       _startError = error;
     }
   }
 
-  GameSession<C, ColorStack, PlaceStack<C>, SortState<C>> _track(
-    GameSession<C, ColorStack, PlaceStack<C>, SortState<C>> session,
+  GameSession<C, ColorStack, SortMove<C>, SortState<C>> _track(
+    GameSession<C, ColorStack, SortMove<C>, SortState<C>> session,
   ) {
     addTearDown(session.engine.close);
     return session;
@@ -406,6 +472,31 @@ final class HexaSortTestApi<C extends Coord> {
     expect(_game.engine.phase, isA<PausedPhase>());
   }
 
+  void thenTheGameIsInRescue() =>
+      expect(_game.engine.phase, isA<RescuePhase>());
+
+  void thenTheGameIsPlaying() =>
+      expect(_game.engine.phase, isA<PlayingPhase>());
+
+  void thenThePowerUsesAre(int count) => expect(_state.powersUsed, count);
+
+  void thenTheTrayAndGeneratorAreUnchanged() {
+    expect(_state.tray, _stateBeforeTheMove?.tray);
+    expect(_state.random, _stateBeforeTheMove?.random);
+  }
+
+  void thenTheTrayWasDrawnFromTheGenerator() {
+    final before = _stateBeforeTheMove ?? fail('no turn played');
+    final level = before.level;
+    final (stack, random) = RandomStackSource(
+      level.palette,
+      level.generation,
+    ).next(before.random);
+    expect(_state.tray, stack);
+    expect(_state.random, random);
+    expect(_state.board, before.board);
+  }
+
   /// The game has no undo (RN-HS-80, D-33).
   void thenTheGameCannotBeUndone() {
     expect(_game.undo, isNull);
@@ -469,7 +560,7 @@ final class HexaSortTestApi<C extends Coord> {
     return _level!;
   }
 
-  GameSession<C, ColorStack, PlaceStack<C>, SortState<C>> get _game =>
+  GameSession<C, ColorStack, SortMove<C>, SortState<C>> get _game =>
       _session ?? (throw StateError('no game was opened'));
 
   SortState<C> get _state => _game.engine.state;

@@ -13,11 +13,19 @@ final class SortScoringConfig {
   SortScoringConfig({
     required this.pointsPerTile,
     required this.pointsPerGoal,
+    this.pointsPerHoneyGoal = defaultPointsPerHoneyGoal,
   }) {
     if (pointsPerTile <= 0) {
       throw ArgumentError.value(
         pointsPerTile,
         'pointsPerTile',
+        'must be positive',
+      );
+    }
+    if (pointsPerHoneyGoal <= 0) {
+      throw ArgumentError.value(
+        pointsPerHoneyGoal,
+        'pointsPerHoneyGoal',
         'must be positive',
       );
     }
@@ -35,6 +43,12 @@ final class SortScoringConfig {
 
   /// The points of each goal met.
   final int pointsPerGoal;
+
+  /// The default honey-cell goal score of RN-HS-103.
+  static const defaultPointsPerHoneyGoal = 200;
+
+  /// The points of a goal met on a honey cell (RN-HS-103).
+  final int pointsPerHoneyGoal;
 }
 
 /// The scoring of Hexa Sort (RN-HS-60): the transferred tiles plus a bonus
@@ -59,8 +73,15 @@ final class SortScoring<C extends Coord>
             sum +
             switch (event) {
               StackTransferred(:final count) => count * _values.pointsPerTile,
-              GoalCompleted() => _values.pointsPerGoal,
-              StackPlaced() || StackOffered() => 0,
+              GoalCompleted(:final cell) =>
+                state.level.honeyCells.contains(cell)
+                    ? _values.pointsPerHoneyGoal
+                    : _values.pointsPerGoal,
+              SortCountdownChanged() => 0,
+              StackPlaced() ||
+              StackOffered() ||
+              StackRemoved() ||
+              StacksSwapped() => 0,
             },
       );
 }

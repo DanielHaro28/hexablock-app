@@ -24,7 +24,7 @@ import 'tile.dart';
 /// [powersUsed] counts the powers of the game (RN-POD-16): it travels in
 /// the saved game and undoing does not give a use back (RN-POD-12).
 /// [newTileDue] is only true inside a turn, between the slide and its new
-/// tile (D-279): a power never brings a new tile (RN-HM-90), and the step
+/// tile (D-280): a power never brings a new tile (RN-HM-90), and the step
 /// that adds it does not get the move. Every state between turns has it
 /// false, so it is not saved.
 final class MergeState<C extends Coord>
@@ -107,7 +107,7 @@ final class MergeState<C extends Coord>
   /// How many powers the game used (RN-POD-10, 16).
   final int powersUsed;
 
-  /// Whether the turn slid and its new tile is still to come (D-279).
+  /// Whether the turn slid and its new tile is still to come (D-280).
   final bool newTileDue;
 
   /// The cells that do not move in a slide: the stones and the tiles

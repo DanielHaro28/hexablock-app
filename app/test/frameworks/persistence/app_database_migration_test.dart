@@ -42,6 +42,20 @@ void main() {
     );
   });
 
+  group('RN-COM-116', () {
+    test('should_copy_existing_progress_into_ranked_results_when_upgrading_from_version_3', () async {
+      // Arrange
+      final database = DatabaseMigrationTestApi().givenVersion3HasProgress();
+
+      // Act
+      await database.whenTheAppIsUpdated();
+
+      // Assert
+      database.thenTheSchemaIsTheCurrentOne();
+      await database.thenTheExistingProgressIsRanked();
+    });
+  });
+
   group('D-202', () {
     test('should_keep_the_downloaded_levels_and_cursor_when_a_version_1_database_is_updated', () async {
       // Arrange

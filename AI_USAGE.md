@@ -17,6 +17,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | **Claude** (claude.ai, conversación con herramientas de agente: archivos, terminal, git) | **Claude Opus 5.5** (`claude-opus-5-5`) desde el 12-11-2026. Conversaciones anteriores: Claude Opus, en el chat de claude.ai (no en Claude Code) | Planificación: propone opciones con ventajas y desventajas, redacta los documentos de `docs/`, verifica los ejemplos de reglas con código, revisa la coherencia entre documentos y sube los cambios por rama y PR | DanielHaro28 |
 | **Claude Code** | Extensión de VS Code con **Claude Opus 5.5** (`claude-opus-5-5`) desde el 21-11-2026 (IA-43). Versión de la extensión al 04-12: 2.1.336 | Herramienta principal de implementación (ADR-001 §2.6), con los permisos de `.claude/settings.json` | Todo el equipo |
 | **Antigravity** (Google) | Gemini 4 Neon (High), usada en app #142 y #147 y en el informe de revisión de #210 a #216 (IA-161). La versión de la aplicación no se registró; el modelo fue Gemini 4 Neon | Segunda herramienta de agente, con las condiciones de `docs/ai/APPROVED-TOOLS.md` (D-159) | DanielHaro28 |
+| **OpenAI Codex** | GPT-6 | Revisión de la documentación, diagramas D2 y capturas con pruebas de widgets | DanielHaro28 |
 
 ## 2. Cómo aplicamos las buenas prácticas (§7.3)
 
@@ -436,7 +437,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Claude Opus 5.5 (`claude-opus-5-5`) en claude.ai, con `gh` |
 | Prompt | Literal: "D03 A / D20 Recomendacion / M0 vamos a eso" |
 | Resultado | Workspace de pub con `hexa_engine`, `hexa_topologies`, `hexa_variants`, `hexa_application`, `hexa_test_support` y `app/`; `analysis_options.yaml` estricto sin paquetes de terceros; proyecto Android generado con `flutter create` en el CI (Flutter 3.50.0) y `pubspec.lock`. Revisión de las 25 skills oficiales: 8 copiadas con su commit y licencia, 17 descartadas con el motivo en APPROVED-TOOLS (D-88). Una prueba de *widget* mínima escrita por Claude |
-| Modificaciones del equipo | Pendiente: revisar la prueba de *widget* (D-59) y confirmar el `applicationId` `io.github.danielharo28.hexablock_app` antes del primer release |
+| Modificaciones del equipo | @DanielHaro28 revisó la prueba de *widget* escrita por Claude (D-59). Pendiente: confirmar el `applicationId` `io.github.danielharo28.hexablock_app` antes del primer release |
 | Lecciones | Desde Flutter 3.47 `package:flutter/material.dart` está obsoleto (Material pasó al paquete `material_ui`); el análisis estricto lo detectó en el CI. El esqueleto usa solo `widgets.dart` |
 
 ### IA-38 · TEC-04 (app): CI y release firmado
@@ -1604,6 +1605,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | Issue #48, subtarea 2/2, PR #216, apilado sobre la 1/2. **Código (capa 4):** `GamePage` muestra «¡Nivel superado!» / «Level cleared!» en lugar de la bandeja cuando la victoria no deja seguir (RN-HS-52), el tablero ignora los toques con la partida terminada y `movesOf` agrega el marcador de movimientos antes del puntaje (DIS-09); textos en es y en. **Pruebas:** grupos DIS-09, RN-HS-52, RN-HS-53 y HS-05 de `hexa_sort_game_test`, con los niveles `sort-hex-902` y `sort-hex-903` en `LevelJsonMother`. **Documentos:** D-194 en DECISIONES, trazabilidad y, el 02-12, la confirmación de D-189, D-190, D-193 y D-194 y la precisión de D-194. Las seis entradas de esta pila se escribieron en este PR, a pedido del usuario, y después cada una pasó al suyo. `architecture-reviewer` y `security-reviewer` revisaron el cambio de código, sin bloqueantes |
 | Modificaciones del equipo | El usuario confirmó D-189, D-190, D-193 y D-194 y corrigió D-194: el aviso de victoria debe ser uno solo y genérico, porque lo usan Sort y Merge. La precisión (el título lo da cada variante con `victoryTitleOf`, sobre el aviso de #209) quedó en DECISIONES; falta aplicarla en el código y el acuerdo de DavidCR20, a quien Claude le escribió en #209 y #207 a pedido del usuario. El usuario decidió dejar las integraciones para después. De la revisión de arquitectura se aplicó: se quitó la prueba de tocar después de perder y se completaron los nombres de las pruebas. El usuario dijo que revisó las pruebas escritas por Claude (D-59) y no pidió cambios |
 | Lecciones | Claude cerró D-194 mirando solo su pila, y otro PR abierto (#209) agrega su propio aviso de victoria a la misma pantalla: antes de decidir algo de una pantalla común hay que mirar los PR abiertos de los demás. Al explicar D-190, Claude leyó en el código que el aviso final, el puntaje y las metas están fuera de `MoveAnimation` y aparecerían antes de que termine la cascada; se corrigió en IA-161: el aviso espera a la cascada y el puntaje, los movimientos y las metas cambian al instante, como eligió el usuario |
+
 ### IA-163 · Llevar a `main` los ajustes de NAV-03, revisar el PR y corregirlo — solo app
 
 | Campo | Contenido |
@@ -2459,7 +2461,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #297) |
 | Resultado | Issue #62 (PR #297): `RegisterUseCase` envuelto con `PullAfterLogin` para limpiar `SyncNeedsSignIn` al crear cuenta, `SyncCubit` preserva `SyncNeedsSignIn` ante `SessionFailure(expired: false)` tras un 401, `GamePage` pausa la partida al tocar el aviso, `_LevelGameExitsState.toSignIn` verifica `_leaving`, `AppNavigator.pushIfCurrent` centraliza la guarda, `LevelSelectScreen` recarga niveles al volver, separado el banner puro `HexaNoticeBanner` (48 dp, superficie única) en `components/` del conector `SessionExpiredNotice` en `ui/sync/` con `buildWhen` y `switch` exhaustivo, más la prueba `SEC-MOB-04` (`should_clear_token_and_navigate_to_login_when_api_returns_401`) y pruebas de `SyncCubit` y `SessionExpiredNotice` |
-| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | Cuando un `401` limpia la sesión en `ISessionStore`, el siguiente `sync()` lee `session == null` (`expired: false`): si `SyncCubit` no preserva `SyncNeedsSignIn`, oculta el aviso prematuramente |
 
 ### IA-244 · Corrección de hallazgos de revisión técnica de animaciones continuas (#295) — solo app
@@ -2470,7 +2472,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #302) |
 | Resultado | Issue #295 (PR #302): eliminada la fuga de `CurvedAnimation` en `_AnimatedSheetEntranceState`, bloqueada la entrada del jugador durante `playing` (`IgnorePointer` en tablero, bandeja y acciones + `!playing && canUndo` en Deshacer), agregado flush de `_pending` al interrumpirse por un nuevo movimiento y cancelación al cambiar `board` con `events` idénticos (`const []`), ordenamiento defensivo de `cues` por `at`, `_TrackedMoveAnimation` en `GamePage` para recuperar el color de la pieza colocada desde `previousState` en `LinesMoveTimeline` cuando se borra entera en el mismo turno, `==`/`hashCode`, validación `isFinite` y caché de `sortedByDepth` en `BoardGeometry`, reemplazo de `Color.fromRGBO` literales por color de tema y caché de proyecciones en `FitAnimationPainter`, guardas `t >= 1`, soporte de `FitPieceMoved` y pruebas nuevas |
-| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | `identical(oldWidget.events, widget.events)` con `const []` canonizado en Dart ocultaba cambios posteriores de `board` (como `undo`/`restart`), y crear `CurvedAnimation` dentro de `build()` acumula listeners en el `AnimationController` |
 
 ### IA-241 · Hexa Sort: pilas 3D en tablero inclinado y transferencia con volteo Flip 3D (#296) — solo app
@@ -2492,7 +2494,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #304) |
 | Resultado | Issue #296 (PR #304): unificado `CellPainter` como clase abstracta con `paintPolygon` por defecto eliminando `PolygonCellPainter` y el downcast en `CellsPainter`, inyectado `CellPainter<ColorStack>` en `SortAnimationPainter`, corregido el eje del Flip 3D proyectando vértices en Dart antes de extruir en pantalla y usando `toPolygon` tras el punto medio, separadas las pasadas de sombras y discos ordenados por profundidad en `_paintFlying`, envuelto `_paintClearingGoal` en un único `saveLayer`, optimizados `SortDiscPainter` (caché de `darken`, culling de aristas traseras en un único `Path`, reutilización de `Paint`) y `SortCellPainter` (`canvas.translate`, caché de `TextPainter`, centrado por centroide), memoizado `_TransferPhase.boardAt`, agregadas guardas `t >= 1.0`, validación de `previousBoard` y `switch` exhaustivo en `SortMoveTimeline`, eliminado token muerto `AppMotion.sortLandingBounce`, añadido margen superior en `SortTray` y verificación real de píxeles en `sort_disc_painter_test.dart` |
-| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | Escalar `Canvas` no uniformemente (`scale(1, flipScaleY)`) alrededor de `SortDiscPainter.paintDisc` cizallaba la extrusión vertical `(0, +thickness)`; proyectar los vértices en Dart mantiene la extrusión ortogonal |
 
 ### IA-246 · La pantalla de la clasificación y cómo se llega a ella (#30, NAV-07, parte 2 de 2) — solo app
@@ -2515,7 +2517,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity (Google) con Gemini 4 Neon (Medium) |
 | Prompt | «Tengo esas observaciones, ve si son reales y corrigue» (sobre la revisión técnica del PR #294) |
 | Resultado | Issue #61 (PR #294): unificado `PopScope` en `AccountScreen` para enrutar Atrás en `asking` por `skipGuestImport()` y evitar el doble `finishAutofillContext()`, bloqueado el foco por teclado detrás de `_GuestImportSheet` con `ExcludeFocus`, desacoplado `_GuestImportSheet` de `AccountCubit`, limpiados 3 helpers sin uso y envuelto `_progress.save` en `unawaited`, agregado `succeedSaves()` en `FakeProgressRepository` y 5 pruebas nuevas en `account_cubit_test.dart` y `account_screen_test.dart` (67/67 pasando) |
-| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir |
+| Modificaciones del equipo | Revisión de las observaciones con verificación previa en código y pruebas antes de corregir. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | `BlockSemantics` y el scrim bloquean lectores de pantalla y toques, pero no la navegación por teclado (`Focus`), por lo que hace falta `ExcludeFocus` detrás de las hojas modales |
 
 ### IA-248 · Consultar cómo se juega: pantalla «Cómo jugar» desde la partida y la pausa (#28, NAV-05) — solo app
@@ -2638,7 +2640,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Prompt | Paráfrasis fiel de @DavidCR20: «Continúa con mis tareas, respetando todo lo que te dije antes (arquitectura, capas, calidad, reglas del repo, sin deuda técnica), sin esperar mi revisión, hasta ir terminando; después dime cómo probarlo en el teléfono» |
 | Resultado | hexablock-api #103, PR 1 de 2: módulo `wallet` (dominio): `rewardOf` (port de `RewardPolicy`), `Wallet.of`, `validateSpends` (RN-ECO-33, RN-TND-03, 04, 12, 13) y los lectores de `economy.json` y `catalog.json`, copiados en `prisma/seed/`. Pruebas de E-ECO-1 a 5 y E-TND-1 a 3 (se borró `pending-examples.spec.ts`). Contrato: `GET /v1/me/wallet` y `POST /v1/me/wallet/spends` con `wallet.schema.json` y sus ejemplos. En la app, la copia del contrato y `check_shared.py` compara también las copias de la economía y del catálogo. D-277 |
 | Modificaciones del equipo | ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59), el contrato y D-277 |
-| Lecciones | El port se comparó línea a línea con el `RewardPolicy` de Dart: los mismos casos, el mismo orden de logros y el mismo error si la configuración no coincide con el progreso. Al validar los gastos se encontró que 02-RN-TIENDA decía que la compra de un artículo desconocido «queda pendiente» y RN-ECO-33 que se rechaza: D-277 deja una sola respuesta. RF-111 decía que el servidor valida con el saldo, y RN-ECO-32 dice que no: se corrigió la frase |
+| Lecciones | El port se comparó línea a línea con el `RewardPolicy` de Dart: los mismos casos, el mismo orden de logros y el mismo error si la configuración no coincide con el progreso. Al validar los gastos se encontró que 02-RN-TIENDA decía que la compra de un artículo desconocido «queda pendiente» y RN-ECO-33 que se rechaza: D-277 deja una sola respuesta. El requisito de validación de gastos decía que el servidor valida con el saldo, y RN-ECO-32 dice que no: se corrigió la frase |
 
 ### IA-267 · HM-07 (2/2): los modificadores de Hexa Merge en la pantalla
 
@@ -2703,7 +2705,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Codex, GPT-6, con revisión de arquitectura por subagente |
 | Prompt | «Hola, /implement-story POD-01». El usuario aprobó dos PR apilados y se reservó las decisiones de diseño. |
 | Resultado | Issue #313. Contrato genérico de poderes y acceso opcional desde el motor y la sesión. |
-| Modificaciones del equipo | El usuario aprobó el plan en dos partes. La revisión humana del contrato está pendiente. |
+| Modificaciones del equipo | El usuario aprobó el plan en dos partes. La revisión humana del contrato está pendiente. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | La sesión puede exponer la capacidad del motor directamente, manteniendo una única referencia a las reglas. |
 
 ### IA-273 · Rescate, historial y guardado (POD-01, PR 2) — solo app
@@ -2714,19 +2716,118 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Codex, GPT-6, con subagentes de pruebas, persistencia y revisión |
 | Prompt | Continuar con la implementación de POD-01 en dos PR. El usuario autorizó subagentes y comunicó 2 h reales para la historia completa. |
 | Resultado | Issue #313. Fase de rescate, clasificación de poderes en el turno, historial, guardado y restauración. Pruebas con reglas falsas, incluidas las del límite de tres usos, y regresiones de persistencia y pausa. |
-| Modificaciones del equipo | El usuario confirmó el alcance. ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Modificaciones del equipo | El usuario confirmó el alcance. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | La prueba inicial mostró que la derrota terminaba la partida aun con un rescate disponible. La prueba de segundo plano detectó que el filtro de pausa del cubit impedía guardar el rescate pausado. |
+
+### IA-274 · Cobro y rescate de poderes (POD-02) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6, con subagentes de revisión de arquitectura y seguridad |
+| Prompt | `/implement-story POD-02` |
+| Resultado | Issue #314. Caso de uso genérico, inventario antes que miel, fin directo sin rescate pagable, integración con el cubit y guardado transaccional del turno. Pruebas de E-POD-1 y E-POD-3 con una variante de prueba, y de reversión de la transacción con Drift en memoria. |
+| Modificaciones del equipo | El usuario aprobó el plan, avisó que estaba integrando POD-01 e indicó 1 h real. @DanielHaro28 revisó las pruebas escritas por la IA (D-59) y en la revisión se añadieron `shouldCommit` en `GameEngine.submitWith`, retorno explícito `(jars, units)` en `Wallet.powerCost` y pruebas de descarte por `shouldCommit`, poder sin cambio de tablero en Drift y fallo `cannot-pay` en `GameCubit`. |
+| Lecciones | Las revisiones detectaron que escribir el gasto antes del guardado podía restaurar un tablero anterior al cobro. Se guardó el turno preparado junto con el gasto y se verificó la reversión mediante un fallo de guardado en SQLite. |
+
+### IA-280 · Poderes de rescate de Hexa Lines (HL-07) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6, con GPT-6.1 Terra para ejecutar las pruebas y subagentes de revisión de arquitectura y seguridad |
+| Prompt | `/Implement-story HL-07, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens` |
+| Resultado | Issue #323. Bomba, Bandeja nueva y Gota en el ciclo de turno, conexión con POD-02, textos en español e inglés y códec v2 con lectura de v1. Pruebas de E-HL-5, E-HL-6, regeneración de bandeja, límite y guardado. |
+| Modificaciones del equipo | El usuario aprobó usar POD-02 como base y pidió delegar la ejecución de las pruebas a GPT-6.1 Terra. @DanielHaro28 confirmó que revisó las pruebas (D-59) y registró 1 h real. En la revisión de PR #351 (D-59) se añadieron `==`/`hashCode`/`toString` en `LinesBomb`/`LinesNewTray`/`LinesDrop`/`LinesPowerApplied`, descripciones `@clave` en `app_es.arb`, rutas completas en `05-TRAZABILIDAD.md` y pruebas de casos borde para Bomba, Bandeja nueva, Gota en triángulos, `linesPowerMoveOf` y validaciones del códec v2. Durante la integración con HS-06, CI detectó 89,7 % de cobertura de dominio y Codex añadió casos de igualdad de poderes, límite de rescate y rechazo de bandejas con dos gotas. |
+| Lecciones | La revisión detectó que activar el límite de poderes antes de POD-03 dejaría al jugador en rescate sin controles. El registro de módulos conserva los poderes desactivados hasta que esté disponible el diálogo. La revisión también detectó que era necesario subir la versión del códec del juego y conservar la lectura de partidas anteriores. |
+
+### IA-277 · Poderes de Hexa Sort (HS-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6, con GPT-6.1 Terra para ejecutar las pruebas y subagentes de revisión de arquitectura y seguridad |
+| Prompt | «/Implement-story HS-06, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens». Luego aprobó el plan con «Ok». |
+| Resultado | Issue #321. Martillo, Intercambio y Otra pila como movimientos de Sort, con el límite de la configuración de economía, textos en español e inglés y guardado del contador. Pruebas de E-HS-10, E-HS-11, avance del generador, límite compartido y lectura de guardados anteriores. |
+| Modificaciones del equipo | El usuario confirmó que revisó las pruebas e indicó 1 h real. En la revisión de PR #349 (D-59) se añadieron `==`/`hashCode`/`toString` en `SortHammer`/`SortSwap`/`SortReroll`, descripciones `@clave` en `app_es.arb`, rutas completas en `05-TRAZABILIDAD.md` y pruebas de rechazo en rescate, casos borde de `SortSwap`, `sortPowerMoveOf`, `maxPowers < 0`, versiones no soportadas del códec y `SortMoveTimeline` con poderes. |
+| Lecciones | Las pruebas iniciales detectaron que Sort no entraba en rescate y que el códec aceptaba usos negativos. Las pruebas de pantalla del primer pase detectaron que faltaba el diálogo para salir del rescate: la app seguirá mostrando la derrota de Sort hasta que POD-03 aporte el diálogo. El códec escribe la versión 2 y conserva la lectura de la versión 1. |
+
+### IA-275 · ECO-05: progreso sin poderes — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6, con subagentes de revisión de arquitectura y seguridad |
+| Prompt | «/implement-story ECO-05». |
+| Resultado | Issue #318. Guardado y consolidación del progreso general y del resultado sin poderes, migración de Drift de la versión 3 a la 4, sincronización con `ranked` y pruebas de E-POD-4, persistencia y contrato. |
+| Modificaciones del equipo | El usuario aprobó el plan e indicó 1 h para el PR. @DanielHaro28 revisó las pruebas escritas por la IA (D-59) y en la revisión se añadieron validación de `ranked.best.score <= best.score`, `powersUsed` en `HighScoreResult.toString()` y pruebas de descarga mixta de récords, rechazo de récord `ranked` mayor al general y victoria de nivel con poderes en `GameCubit`. |
+| Lecciones | La prueba inicial reprodujo el récord con poderes sobrescribiendo el de ranking. En la descarga, una fila que reúne un resultado mejor de cada lado debe mantenerse pendiente hasta sincronizar ambos. |
+
+### IA-279 · HF-08: modificadores de Hexa Fit y niveles 16 a 18 — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 10-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+| Prompt | Paráfrasis fiel de @dicpc: «/implement-story HF-08», con este contexto: leer el plan de poderes y miel y las reglas de los modificadores; en el dominio, pieza anclada, piezas de sobra y pieza sin giro, sin sobrescribir `playTurn` y guardadas en el códec; el nivel las declara y uno sin solución se rechaza; niveles 16 a 18, uno por modificador, verificados con `levelcheck.py` y agregados al catálogo, sin fusionarlos antes de T-29; en pantalla, los íconos de la maqueta y textos en es y en; pruebas de E-HF-7 y una por regla. Después aprobó el plan y la instalación de `jsonschema` |
+| Resultado | HF-08 (#328). Dominio: `FitModifier` en `FitPiece`, validaciones de RN-HF-14 en `FitLevelBuilder`, las ancladas puestas al empezar y las reglas que rechazan lo que cada modificador prohíbe. Mapper y códec con `anchored`, `spare` y `noRotate` opcionales; las partidas guardadas de antes se leen igual. `levelkit.py` y `levelcheck.py` entienden los modificadores y `levelgen.py --modifiers` genera `fit-hex-016` a `018`; catálogo y `tools/variants.json` a 18. Pantalla: íconos de ancla, candado y pieza de sobra en `app/assets/modifiers/`, un aviso por modificador y textos en es y en. Pruebas de E-HF-7, que sale de `tool/examples_pending.txt`, y de RN-HF-100 a 102, RN-HF-14 y RN-MOD-04. Revisión con los subagentes `architecture-reviewer` y `security-reviewer`: sin bloqueantes en el código; el único era el esquema del contrato, resuelto al fusionarse T-29. Se abrió un pendiente sobre el umbral de movimientos en niveles con pieza anclada o de sobra. En `hexablock-api` (PR pareado): copia de los niveles 16 a 18 en `prisma/seed/levels/hexa-fit/` y pruebas que ahora cuentan 28 niveles en vez de 25, más los dos documentos que citaban el número; el CI de la app lo exigía porque compara las dos copias |
+| Modificaciones del equipo | @dicpc aprobó el plan antes de escribir código. ⚠️ completar: falta que una persona revise las pruebas que escribió la IA (D-59) y que el equipo confirme el umbral de movimientos y que la curva de dificultad vuelva a empezar en el nivel 16 |
+| Lecciones | La IA decidió sola que, en `levelcheck.py`, el esfuerzo de búsqueda deje de tener que crecer en el nivel 16: son niveles que enseñan algo nuevo, pero la curva la tiene que confirmar el equipo. Hasta que se fusionó T-29, los niveles solo se pudieron verificar con una copia temporal del esquema con los campos nuevos, que se restauró sin commit. El CI también falló dos veces por una carrera de ramas: el ID IA-273 lo tomó otra persona en `main` mientras tanto y hubo que renumerar, y la rama de la API quedó atrás de su `main`; se resolvió trayendo `main` a las dos ramas |
+
+### IA-281 · Modificadores de Hexa Lines (HL-08) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6), con GPT-6.1 Terra para ejecutar las pruebas. |
+| Prompt | `/Implement-story HL-08, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens` |
+| Resultado | Implementó flores, cera e hielo al reponer la bandeja, sus efectos al eliminar líneas, los avisos en es y en, y el guardado compatible con las dos versiones anteriores. Agregó pruebas de dominio, códec y pantalla para el Issue #324. |
+| Modificaciones del equipo | @DanielHaro28 confirmó que revisó las pruebas escritas por IA (D-59) y registró 1 h real. En la revisión de PR #352 (D-59) se excluyeron celdas con flor del spawn de cera y se validó `!wax.any(flowers.contains)` en `LinesState`, se comprobó `candidates.isEmpty` antes de consumir RNG en `afterResolve`, se condicionó el bono de flor a `LinesCleared` en `LinesScoring`, y se añadieron pruebas de cruce de líneas con hielo, segundo vaciado, poderes sin spawn, exclusión cera/flor, topología alternativa y validaciones del códec v3. |
+| Lecciones | La reseña detectó que animar todas las celdas de una línea habría hecho desaparecer también la ficha que conserva el hielo. Se limitó la animación a las celdas vaciadas y se agregó una regresión. El bono de flor quedó en la política de puntaje, fuera del multiplicador de racha. |
+
+### IA-278 · Modificadores de Hexa Sort y niveles 11 a 15 (HS-07) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Codex, GPT-6.2, con GPT-6.1 Terra para ejecutar las pruebas y subagentes para la revisión de arquitectura y seguridad |
+| Prompt | «/Implement-story HS-07, cuando ejecutes las pruebas hazlo con un sub agente modelo 6.1 terra para gastar menos tokens». Después aprobó el plan con «Ok». |
+| Resultado | Issue #322. Huecos, avispas, celdas de miel y panales tapados en Hexa Sort, validados al cargar el nivel. El códec guarda los contadores y lee las versiones 1 y 2. La pantalla muestra los avisos en es y en, incluidos con movimiento reducido. El simulador comprobó los niveles 11 a 15. Se añadieron pruebas del dominio, de la pantalla, del validador y del códec. Se copiaron los niveles al seed de la API y se actualizaron las pruebas de publicación del catálogo. |
+| Modificaciones del equipo | El usuario aprobó el plan sobre la rama de los poderes de Sort, confirmó que revisó las pruebas e indicó 1 hora real. En la revisión de PR #350 (D-59) se hizo fluida la API de `SortLevelBuilder` (`withWasp`, `withHoneyCell`, `withCoveredComb`) y se añadieron pruebas de segunda meta en celda de miel, decremento `2 -> 1` de avispa, validaciones de `RN-HS-13`, contadores corruptos en el códec y avisos de avispa/panal en widget tests. |
+| Lecciones | Las revisiones detectaron que el modo de movimiento reducido podía comprimir avisos hasta volverlos ilegibles y que un guardado dañado podía omitir del tablero una celda de miel. Se mantuvo el tiempo de lectura por aviso y se verificó la forma del tablero al decodificar. |
+
+### IA-282 · Poderes de Hexa Fit: Ojo de abeja, Reloj de arena y Derretir (HF-07) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` para la revisión de arquitectura |
+| Prompt | «Cuales son los siguientes issues a trabajar»; después «Sí, empieza HF-07» (que lanzó `/implement-story HF-07`), «Sí, opción A» (Reloj de arena), «Sí, opción B» (los 20 s en un archivo de configuración de Fit) y «Sí, abre el PR». Cuando el CI falló, «ci fallo». |
+| Resultado | Issue #327. Los tres poderes de Hexa Fit como movimientos (`FitEye`, `FitHourglass`, `FitMelt`), con las reglas como `IPowerCapable` y sin rescate. Un solucionador de cobertura exacta para el Ojo de abeja, que mide 3 ms en los 18 niveles incluidos y 172 ms en el peor caso probado (RNF-37). El Reloj de arena guarda en el estado el tiempo activo en que se usó y `FitState.playedTime` lo descuenta; Derretir agrega piezas de una celda sin tocar el nivel. Códec de la partida guardada en versión 2 (lee la 1), bandeja que muestra las piezas derretidas, tiempo y estrellas con el Reloj descontado, textos en es y en, y los 20 s en `assets/config/hexa-fit.json` con su mapper. Pruebas de dominio (E-HF-5, E-HF-6 y las reglas de poderes), de valores, del códec y del mapper; E-HF-5 y E-HF-6 salieron de `tool/examples_pending.txt`. PR #353. |
+| Modificaciones del equipo | @dicpc aprobó el plan y eligió, entre dos opciones, que el movimiento del Reloj de arena lleve el tiempo activo y el estado lo guarde (en lugar de que el cronómetro del motor aprenda a congelarse), y después eligió el archivo de configuración propio de Fit para los 20 s (en lugar de un campo nuevo en `economy.json`, que se comparte con la API). ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62) y los cambios que pida. |
+| Lecciones | El subagente detectó tres fallos antes del PR: los 20 s eran una constante del módulo (RN-COM-04), un deshacer traía una lectura vieja del Ojo y, sin cronómetro, el Reloj usaba el tiempo 0 y acreditaba segundos que no se detuvieron. El CI detectó que la IA no corrió `tool/coverage_gate.dart` antes del PR y el dominio quedó en 89,8 % (mínimo 90 %, D-58). La IA dejó fuera dos sugerencias del revisor (la validación del códec contra guardados manipulados y el `default:` del `switch` de `apply`). |
+
+### IA-283 · README, diagramas por capa y capturas de las cuatro variantes — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6) |
+| Prompt | Separar el diagrama de clases en cuatro capas, crear una vista de arquitectura y redactar el README siguiendo el enunciado y la estructura de referencia de [Nodus Backend](https://github.com/arjperez-dev/backend-poc-arrow). Enlazar los SVG y sus fuentes D2. |
+| Resultado | README en inglés, seis vistas D2/SVG, script de renderizado y cuatro capturas de widgets. Se contrastaron los tipos y ejemplos con el código de hexablock-app en c780cf5d. Las capturas proceden de cuatro pruebas temporales de Flutter con los controladores de prueba del proyecto. |
+| Modificaciones del equipo | El autor pidió sustituir el diagrama único por vistas separadas y enlazar los archivos desde el README. La revisión final del equipo queda pendiente. |
+| Lecciones | Las líneas compartidas del diagrama global dificultaban el seguimiento. Las vistas por responsabilidad acortan los recorridos. El enunciado pide imágenes embebidas y el README usa enlaces por decisión del autor. |
 
 ### IA-276 · Los poderes de Hexa Merge (HM-06) — solo app
 
 | Campo | Contenido |
 |---|---|
-| Fecha | 11-12-2026 |
-| Herramienta | Claude Code (Opus 5.5) |
-| Prompt | «Sí, empieza HM-06. Avanza hasta terminar», con la indicación permanente de respetar las capas, construir dominio → aplicación → infraestructura, seguir las reglas del repo y no dejar deuda técnica. |
-| Resultado | Issue #325. Capa 1: la familia *sealed* `MergeMove<C>` (`Slide` y los poderes Martillo, Intercambio y Escoba), su validación en `rejectionOf` (sin efecto o sin usos → inválido) y su efecto en `apply`; `HexaMergeRules` implementa `IPowerCapable` (los tres son de rescate) y el estado guarda los usos, que deshacer no devuelve (`carryOver`). D-279: la ficha nueva solo aparece después de deslizar. `MergePowers.moveOf` arma el movimiento desde el objetivo tocado. Capas 3 y 4: el códec v3 guarda los usos, la animación y el sonido de cada poder y sus textos en es y en. La app todavía no activa los poderes: el límite de `economy.json` y `moveOf` se conectan en el PR 2, con POD-02 y POD-03. Pruebas de E-HM-8, RN-HM-90 a 94, RN-POD-10, 16, 20, 41 y 42 |
+| Fecha | 11-12-2026 y 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5), con un subagente de revisión de arquitectura |
+| Prompt | «Sí, empieza HM-06. Avanza hasta terminar», con la indicación permanente de respetar las capas, construir dominio → aplicación → infraestructura, seguir las reglas del repo y no dejar deuda técnica. Al día siguiente: «Continua con las issues pendientes, actualiza a la ultima version de main». |
+| Resultado | Issue #325. Capa 1: la familia *sealed* `MergeMove<C>` (`Slide` y los poderes Martillo, Intercambio y Escoba), su validación en `rejectionOf` (sin efecto o sin usos → inválido) y su efecto en `apply`; `HexaMergeRules` implementa `IPowerCapable` (los tres son de rescate) y el estado guarda los usos, que deshacer no devuelve (`carryOver`). D-280: la ficha nueva solo aparece después de deslizar. `MergePowers.moveOf` arma el movimiento desde el objetivo tocado. Capas 3 y 4: el códec v3 guarda los usos, la animación y el sonido de cada poder, y su nombre, instrucción y efecto en es y en. El módulo conecta el límite de `economy.json` y `moveOf` con POD-02, sin ofrecer el rescate hasta POD-03 (como Sort). Pruebas de E-HM-8, RN-HM-90 a 94, RN-POD-10, 16, 20, 41 y 42 |
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
-| Lecciones | `afterResolve` no recibe el movimiento, así que la regla «un poder no trae ficha nueva» obligó a una decisión (D-279). Un poder también tiene que marcar la victoria ya anunciada (RN-HM-51): sin eso, usar el Martillo después de ganar habría anunciado la victoria otra vez. Una revisión de arquitectura con un subagente encontró que deshacer después de un rescate deja la partida en juego con el tablero perdido (D-280, abierta) y que activar los poderes antes del diálogo de rescate dejaría una partida perdida sin salida; por eso los poderes no se activan en este PR. También pidió pasar las pruebas de `moveOf` por la Testing API y nombrar como regla el valor 2 de la Escoba. |
+| Lecciones | `afterResolve` no recibe el movimiento, así que la regla «un poder no trae ficha nueva» obligó a una decisión (D-280). Un poder también tiene que marcar la victoria ya anunciada (RN-HM-51): sin eso, usar el Martillo después de ganar habría anunciado la victoria otra vez. Una revisión de arquitectura con un subagente encontró que deshacer después de un rescate deja la partida en juego con el tablero perdido (D-281, abierta) y que activar los poderes antes del diálogo de rescate dejaría una partida perdida sin salida; por eso el módulo no ofrece el rescate hasta POD-03. Al actualizar con `main`, D-279 ya estaba tomada (umbral de Fit): las decisiones de este PR pasaron a D-280 y D-281, y el límite se llamó `maxPowers` y los textos `powerMerge…`, como en los otros juegos. También pidió pasar las pruebas de `moveOf` por la Testing API y nombrar como regla el valor 2 de la Escoba. |
 
 ## 4. Evaluación crítica
 
@@ -2742,6 +2843,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 
 | Problema | Cómo se detectó | Corrección |
 |---|---|---|
+| Una respuesta de sincronización podía omitir un récord sin poderes ya enviado (IA-275) | Revisión de seguridad del mapper | El gateway rechaza la confirmación incompleta y el resultado sigue en la cola. |
+| Una interrupción entre el final de la migración y la escritura de la versión podía provocar que SQLite intentara agregar las columnas de nuevo (IA-275) | Revisión de arquitectura del ciclo de apertura de Drift | La transacción que agrega y rellena las columnas también escribe la versión. |
 | Mermaid para todos los diagramas, aunque no dibuja la notación de plantilla de §4.1 | Contraste con el enunciado | Diagrama de clases en PlantUML (ADR rev. 1.4) |
 | Estrellas válidas "0–3" en SEC-API-06, mientras RN-COM-108 decía 1–3 | Revisión cruzada (IA-07) | 1–3 (D-10: completar da al menos 1★) |
 | E-COM-3 con un puntaje de Hexa Sort imposible (100; el mínimo es 101) | Revisión cruzada contra RN-HS-60 (IA-07) | 112 |
@@ -2921,6 +3024,14 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La IA escribió el código de ECO-01 antes que sus pruebas, al revés de `/implement-story` §3 | La IA lo advirtió al correr las pruebas (IA-260) | Tres mutaciones del código para confirmar que las pruebas fallan por la razón esperada; las siguientes historias empiezan por las pruebas |
 | E-ECO-2 usaba, con el perfil de E-ECO-1, una Bomba pagando su precio, aunque ese perfil tiene la Bomba del logro de Lines y RN-POD-11 gasta primero el inventario | La prueba de E-ECO-1 con el `economy.json` real (IA-262) | E-ECO-2 usa dos Bombas, la del regalo y una pagada: los números no cambian |
 | El filtro de pausa del cubit ignoraba el rescate | Prueba de segundo plano en POD-01 (IA-273) | Se consulta la transición de pausa de la fase y se comprueba la reanudación |
+| El cobro se confirmaba antes de guardar el turno de poder (IA-274) | Revisiones de arquitectura y seguridad | Se guarda el turno junto con el gasto y se comprueba la reversión con un fallo de escritura en SQLite. |
+| HL-07: la primera implementación activaba el rescate antes del diálogo y mantenía v1 al cambiar los datos guardados | Revisiones de arquitectura y seguridad | Se difirió la activación a POD-03 y se agregó lectura de v1 al publicar el códec v2 |
+| Los avisos de los modificadores hablaban de una sola pieza («La pieza con candado no gira»), aunque las reglas permiten varias: un nivel descargado con dos mostraría un texto falso (IA-279) | Subagente `architecture-reviewer` antes del PR (sugerencia) | Textos en plural en es y en, con las pruebas de pantalla actualizadas |
+| Un archivo de apoyo de las pruebas quedó sin formatear después de editarlo con un script, y el CI lo habría rechazado (IA-279) | `dart format --set-exit-if-changed` sobre los archivos cambiados, después de traer `main` | Se formateó en un commit aparte |
+| HL-08: la animación inicial incluía la ficha cuyo hielo se rompió y el bono de flor se calculaba fuera de la política de puntaje | Revisión de arquitectura de IA-281 | La animación usa las celdas realmente vaciadas y la política agrega el bono a partir del evento de la flor |
+| Los avisos de Sort se comprimían junto con la animación con movimiento reducido y el códec admitía tableros que omitían una celda de miel | Revisiones de arquitectura y seguridad (IA-278) | Mantener la duración de los avisos con movimiento reducido y descartar guardados cuya forma no coincida con su nivel |
+| HF-07: los 20 s del Reloj de arena eran una constante del módulo; un deshacer conservaba la lectura del Ojo de abeja; sin cronómetro el Reloj acreditaba tiempo que no se detuvo (IA-282) | Subagente `architecture-reviewer` antes del PR | Los 20 s salen de `assets/config/hexa-fit.json`; el deshacer borra la lectura; sin cronómetro no se arma el movimiento del Reloj |
+| HF-07: el dominio quedó en 89,8 % de cobertura (mínimo 90 %) porque no se corrió `tool/coverage_gate.dart` antes del PR (IA-282) | El CI falló en la puerta de cobertura (D-58) | Pruebas de valor de los tipos nuevos y tres del Ojo de abeja; el dominio sube a 92,7 % en la medición local |
 
 ### 4.3 Reflexión del equipo
 
@@ -2937,6 +3048,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Formato de commits | Conventional Commits 1.0.0 | Enunciado §6.2, ADR-001 §2.4 |
 | Aspectos como decoradores de una abstracción genérica de un método (`ICommandService<TCommand>`) y su composición en el *Composition Root* | M. Seemann y S. van Deursen, *Dependency Injection Principles, Practices, and Patterns*, Manning, 2019, cap. 10 (§10.3) | D-160; `hexa_application/lib/src/command_service.dart`, `aspects/` |
 | Arquitectura de pruebas: unidad de comportamiento, AAA, Object Mother, los cuatro pilares; Testing API y acoplamiento estructural | V. Khorikov, *Unit Testing: Principles, Practices, and Patterns*, Manning, 2020, cap. 2 a 4; R. C. Martin, *Clean Architecture*, Prentice Hall, 2018, cap. 28, "The Test Boundary". Son lecturas del curso, no sugerencias de la IA | D-176; #174; `ESTRATEGIA-PRUEBAS.md` §5.1; `hexa_test_support/lib/src/api/` |
+| UUID aleatorio para el historial de gastos | K. Davis, B. Peabody y P. Leach, RFC 9562 §5.4, IETF, 2024, <https://www.rfc-editor.org/rfc/rfc9562.html#name-uuid-version-4> | `app/lib/config/dependencies.dart` |
 
 Cuando el código implemente uno de estos algoritmos, el comentario de la clase cita la fuente (§7.3).
 

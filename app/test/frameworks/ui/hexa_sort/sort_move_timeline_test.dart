@@ -291,5 +291,67 @@ void main() {
       // Assert
       expect(timeline, isNull);
     });
+
+    test('should_return_null_when_a_stack_is_removed_by_hammer', () {
+      // Arrange
+      const cell = HexCoord(0, 0);
+      final before = SortStateMother.state(
+        stacks: {cell: ColorStackMother.of('BR')},
+      );
+      final after = SortStateMother.state(powersUsed: 1);
+
+      // Act
+      final timeline = SortMoveTimeline.of(before.board, after, const [
+        StackRemoved<HexCoord>(cell),
+      ]);
+
+      // Assert
+      expect(timeline, isNull);
+    });
+
+    test(
+      'should_animate_cascade_from_swapped_board_when_stacks_are_swapped',
+      () {
+        // Arrange
+        const first = HexCoord(0, 0);
+        const second = HexCoord(1, 0);
+        const neighbor = HexCoord(0, 1);
+        final before = SortStateMother.state(
+          stacks: {
+            first: ColorStackMother.of('G'),
+            second: ColorStackMother.of('RRR'),
+            neighbor: ColorStackMother.of('R'),
+          },
+        );
+        final after = SortStateMother.state(
+          stacks: {
+            first: ColorStackMother.of('RRRR'),
+            second: ColorStackMother.of('G'),
+          },
+          score: 1,
+          powersUsed: 1,
+        );
+        const swap = StacksSwapped<HexCoord>(first, second);
+        const transfer = StackTransferred<HexCoord>(
+          neighbor,
+          first,
+          ColorStackMother.red,
+          1,
+        );
+
+        // Act
+        final timeline = SortMoveTimeline.of(before.board, after, const [
+          swap,
+          transfer,
+        ]);
+
+        // Assert
+        expect(timeline, isNotNull);
+        expect(timeline!.cues.map((c) => c.event), [transfer]);
+        expect(timeline.boardAt(0.0).cell(first), ColorStackMother.of('RRR'));
+        expect(timeline.boardAt(0.0).cell(second), ColorStackMother.of('G'));
+        expect(timeline.boardAt(1.0).cell(first), ColorStackMother.of('RRRR'));
+      },
+    );
   });
 }

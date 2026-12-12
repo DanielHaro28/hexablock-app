@@ -63,6 +63,10 @@ abstract final class SortLevelMother {
     int seed = seed,
     SortGeneration generation = generation,
     Map<HexCoord, ColorStack> initialStacks = const {},
+    List<HexCoord>? boardCells,
+    Map<HexCoord, int> wasps = const {},
+    Set<HexCoord> honeyCells = const {},
+    Map<HexCoord, int> covered = const {},
   }) {
     final builder = SortLevelBuilder(topology)
       ..withId(id)
@@ -71,7 +75,11 @@ abstract final class SortLevelMother {
       ..withSeed(seed)
       ..withGeneration(generation)
       ..withBoardShape(board);
+    if (boardCells != null) builder.withBoardCells(boardCells);
     initialStacks.forEach(builder.withInitialStack);
+    wasps.forEach(builder.withWasp);
+    honeyCells.forEach(builder.withHoneyCell);
+    covered.forEach(builder.withCoveredComb);
     return builder.build();
   }
 

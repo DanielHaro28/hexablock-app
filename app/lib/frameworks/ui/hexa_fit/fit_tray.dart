@@ -10,10 +10,12 @@ import '../../theme/hexa_radii.dart';
 import '../board/board_drag_context.dart';
 import '../board/shape_view.dart';
 import '../board/topology_layout.dart';
+import '../components/hexa_stat_chip.dart';
 import 'fit_cell_painter.dart';
 import 'fit_drag.dart';
 import 'fit_dragged_piece.dart';
 import 'fit_keys.dart';
+import 'fit_modifier_icon.dart';
 import 'fit_turn.dart';
 
 /// The tray of Hexa Fit: every piece of the level in its order, in slots
@@ -28,7 +30,8 @@ import 'fit_turn.dart';
 ///
 /// The piece the player touched last, by a tap or by starting to drag it,
 /// is the [selected] one and has a colored border (HF-03): it is the one
-/// «Rotar» turns. A piece that turns spins or fades in its slot.
+/// «Rotar» turns. A piece that turns spins or fades in its slot, and one
+/// that cannot turn has a lock (RN-HF-102).
 final class FitTray<C extends Coord> extends StatelessWidget {
   /// The tray of the game in [state].
   const FitTray({
@@ -63,7 +66,13 @@ final class FitTray<C extends Coord> extends StatelessWidget {
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final colors = HexaColors.of(context);
-    final pieces = state.level.pieces;
+    // The pieces of the level and the single cells of the melted ones; a
+    // melted piece is not in the tray any more (RN-HF-93).
+    final pieces = state.pieces;
+    final visible = [
+      for (var index = 0; index < pieces.length; index++)
+        if (!state.melted.contains(PieceId(index))) index,
+    ];
     final painter = FitCellPainter([for (final piece in pieces) piece.color]);
     final unplaced = state.tray.toSet();
     return SizedBox(
@@ -75,14 +84,17 @@ final class FitTray<C extends Coord> extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            for (var index = 0; index < pieces.length; index++) ...[
-              if (index > 0) const SizedBox(width: HexaSpacing.s8),
+            for (final (position, index) in visible.indexed) ...[
+              if (position > 0) const SizedBox(width: HexaSpacing.s8),
               Semantics(
-                label: texts.fitPieceLabel(
-                  index + 1,
-                  pieces.length,
-                  pieces[index].shape.cells.length,
-                ),
+                label:
+                    (!pieces[index].canRotate
+                    ? texts.fitPieceNoRotateLabel
+                    : texts.fitPieceLabel)(
+                      position + 1,
+                      visible.length,
+                      pieces[index].shape.cells.length,
+                    ),
                 child: Container(
                   key: FitKeys.piece(index),
                   width: AppSizes.fitSlot.width,
@@ -107,6 +119,18 @@ final class FitTray<C extends Coord> extends StatelessWidget {
                                 onSelect: () => onSelect(PieceId(index)),
                               ),
                             ),
+                            if (!pieces[index].canRotate)
+                              Positioned(
+                                top: HexaSpacing.s4,
+                                right: HexaSpacing.s4,
+                                child: IgnorePointer(
+                                  child: FitModifierIcon(
+                                    FitModifier.noRotate,
+                                    key: FitKeys.noRotate(index),
+                                    size: HexaStatChip.iconSize,
+                                  ),
+                                ),
+                              ),
                             if (selected == PieceId(index))
                               Positioned.fill(
                                 child: IgnorePointer(

@@ -55,6 +55,7 @@ final class HexaFitTestApi<C extends Coord> {
   List<C> _figure;
   final List<(String, List<C>)> _pieces;
   final Map<String, List<C>> _solution;
+  final Map<String, Set<FitModifier>> _modifiers = {};
   StarThresholds? _thresholds = FitLevelMother.thresholds;
   final String _id = FitLevelMother.id;
   final int _order = 1;
@@ -69,10 +70,23 @@ final class HexaFitTestApi<C extends Coord> {
   MoveResult<C, FitState<C>>? _move;
   FitState<C>? _stateBeforeTheMove;
   ArgumentError? _configurationError;
+  int _maxPowers = 3;
+  final Duration _hourglass = const Duration(seconds: 20);
 
   /// The family with the catalog as it is now: what a module registers
   /// (D-125).
-  HexaFitFactory<C> variant() => HexaFitFactory(_catalog, _clock);
+  HexaFitFactory<C> variant() => HexaFitFactory(
+    _catalog,
+    _clock,
+    maxPowers: _maxPowers,
+    hourglassDuration: _hourglass,
+  );
+
+  /// The configuration allows [maxPowers] powers a game (RN-POD-10).
+  HexaFitTestApi<C> givenThePowerLimit(int maxPowers) {
+    _maxPowers = maxPowers;
+    return this;
+  }
 
   /// The levels of the cell shape are [levels] (D-125).
   HexaFitTestApi<C> givenTheCatalog(Iterable<FitLevel<C>> levels) {
@@ -126,6 +140,17 @@ final class HexaFitTestApi<C extends Coord> {
   HexaFitTestApi<C> givenThePlayerMoved(PieceId piece, C anchor) =>
       _played(MoveFitPiece(piece, anchor));
 
+  /// The player used the Bee Eye before the test starts (RN-HF-91).
+  HexaFitTestApi<C> givenThePlayerUsedTheEye() => _played(FitEye<C>());
+
+  /// The player used the Hourglass before the test starts (RN-HF-92).
+  HexaFitTestApi<C> givenThePlayerUsedTheHourglass() =>
+      _played(FitHourglass<C>(_playedTimeNow));
+
+  /// The player melted [piece] before the test starts (RN-HF-93).
+  HexaFitTestApi<C> givenThePlayerMelted(PieceId piece) =>
+      _played(FitMelt<C>(piece));
+
   /// The player already undid the last turn.
   HexaFitTestApi<C> givenThePlayerUndid() {
     whenThePlayerUndoes();
@@ -175,6 +200,15 @@ final class HexaFitTestApi<C extends Coord> {
     return this;
   }
 
+  /// The piece [name] carries [modifiers] (RN-HF-14).
+  HexaFitTestApi<C> givenTheModifiersOf(
+    String name,
+    Set<FitModifier> modifiers,
+  ) {
+    _modifiers[name] = modifiers;
+    return this;
+  }
+
   /// The reference solution puts [name] on [cells].
   HexaFitTestApi<C> givenTheSolutionOf(String name, List<C> cells) {
     _solution[name] = cells;
@@ -212,7 +246,12 @@ final class HexaFitTestApi<C extends Coord> {
       builder.withStarThresholds(thresholds);
     }
     for (final (name, shape) in _pieces) {
-      builder.withPiece(name, shape, FitLevelMother.teal);
+      builder.withPiece(
+        name,
+        shape,
+        FitLevelMother.teal,
+        modifiers: _modifiers[name] ?? const {},
+      );
     }
     _solution.forEach(builder.withSolution);
     try {
@@ -270,6 +309,25 @@ final class HexaFitTestApi<C extends Coord> {
     }
   }
 
+  /// The player uses the Bee Eye (RN-HF-91).
+  void whenThePlayerUsesTheEye() {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(FitEye<C>());
+  }
+
+  /// The player uses the Hourglass, which the screen builds with the active
+  /// time it reads from the clock (RN-HF-92).
+  void whenThePlayerUsesTheHourglass() {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(FitHourglass<C>(_playedTimeNow));
+  }
+
+  /// The player melts the [piece] of the tray (RN-HF-93).
+  void whenThePlayerMelts(PieceId piece) {
+    _stateBeforeTheMove = _state;
+    _move = _game.engine.submit(FitMelt<C>(piece));
+  }
+
   /// The player undoes the last turn (RN-HF-80).
   void whenThePlayerUndoes() => _undo.undo();
 
@@ -304,6 +362,10 @@ final class HexaFitTestApi<C extends Coord> {
 
   FitState<C> get _state => _game.engine.state;
 
+  /// What the clock of the game reads now, before the Hourglass takes
+  /// anything off.
+  Duration get _playedTimeNow => _game.timer!.activeTime;
+
   IUndoable get _undo =>
       _game.undo ?? (throw StateError('the game cannot undo'));
 
@@ -324,9 +386,49 @@ final class HexaFitTestApi<C extends Coord> {
     final stars = FitStars.of(
       _state.level.thresholds,
       moves: _state.moves,
-      time: _game.timer!.activeTime,
+      time: _state.playedTime(_playedTimeNow),
     );
     expect(stars.earned, [true, moves, time]);
+  }
+
+  /// The time the player is credited with, with the Hourglass taken off
+  /// (RN-HF-92).
+  void thenThePlayedTimeIs(Duration time) =>
+      expect(_state.playedTime(_playedTimeNow), time);
+
+  /// The game has used [powers] powers (RN-POD-16).
+  void thenThePowersUsedAre(int powers) =>
+      expect(_game.powers!.powersUsed(_state), powers);
+
+  /// The Bee Eye marks exactly [pieces] (RN-HF-91).
+  void thenTheEyeMarks(Set<PieceId> pieces) {
+    expect(_move, isA<AcceptedMove<C, FitState<C>>>());
+    expect(_state.eye?.marked, pieces);
+  }
+
+  /// The Bee Eye answers [verdict] (RN-HF-91).
+  void thenTheEyeSays(FitEyeVerdict verdict) {
+    expect(_move, isA<AcceptedMove<C, FitState<C>>>());
+    expect(_state.eye?.verdict, verdict);
+  }
+
+  /// No answer of the Bee Eye is on the screen.
+  void thenTheEyeSaysNothing() => expect(_state.eye, isNull);
+
+  /// The powers of the game are [ids], and Hexa Fit has no rescue
+  /// (RN-POD-23).
+  void thenThePowersAre(List<String> ids) {
+    final powers = _game.powers!;
+    expect([for (final power in powers.availablePowers(_state)) power.id], ids);
+    expect(powers.rescuePowers(_state), isEmpty);
+  }
+
+  /// The power [id] changes the board, or not (RN-POD-03).
+  void thenThePowerChangesTheBoard(String id, {required bool does}) {
+    final power = _game.powers!
+        .availablePowers(_state)
+        .singleWhere((power) => power.id == id);
+    expect(power.changesBoard, does);
   }
 
   /// The game shows [state].

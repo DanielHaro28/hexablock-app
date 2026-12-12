@@ -88,5 +88,6 @@ export 'src/use_cases/start_game_use_case.dart';
 export 'src/use_cases/sync_progress_use_case.dart';
 export 'src/use_cases/undo_move_use_case.dart';
 export 'src/use_cases/update_settings_use_case.dart';
+export 'src/use_cases/use_power_use_case.dart';
 export 'src/wallet.dart';
 export 'src/wallet_sync.dart';

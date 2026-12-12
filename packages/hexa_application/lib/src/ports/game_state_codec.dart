@@ -7,7 +7,7 @@
 /// pieces (RN-COM-42).
 abstract interface class IGameStateCodec<TState> {
   /// The version of the format [encode] writes. It goes up when the format
-  /// changes; a game written with another one is discarded.
+  /// changes. Only codecs supporting older versions can read those saves.
   int get version;
 
   /// [state] as JSON values: maps, lists, texts, numbers, booleans and
@@ -19,4 +19,11 @@ abstract interface class IGameStateCodec<TState> {
   /// Throws a [FormatException] if [json] does not hold a valid state; the
   /// message repeats nothing of it.
   TState decode(Map<String, Object?> json);
+}
+
+/// A codec that can also decode saved states written in an earlier format.
+abstract interface class LegacyGameStateCodec<TState>
+    implements IGameStateCodec<TState> {
+  /// Reads an earlier version or throws a [FormatException] if unsupported.
+  TState decodeLegacy(int version, Map<String, Object?> json);
 }

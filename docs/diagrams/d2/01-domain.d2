@@ -1,0 +1,261 @@
+# Regenerate with: d2 01-domain.d2 01-domain.svg
+vars: {d2-config: {pad: 20}}
+grid-columns: 2
+grid-gap: 20
+classes: {
+  panel: {style: {fill: "#FFF6EA"; stroke: "#854414"; stroke-width: 1; border-radius: 14; font-size: 22; bold: true; font-color: "#854414"}}
+  entity: {shape: class; style: {fill: "#854414"; stroke: "#FFFFFF"; font-size: 21}}
+  port: {shape: class; style: {fill: "#166353"; stroke: "#FFFFFF"; font-size: 21}}
+  external: {shape: class; style: {fill: "#48596C"; stroke: "#FFFFFF"; font-size: 21}}
+}
+
+"01   /   Session lifecycle": {
+  class: panel
+  c0: "GameSession<C, TCell, TMove, TState>" {
+    class: entity
+    "+snapshot()": "SavedGame<TState>"
+  }
+  c1: "GameEngine<C, TCell, TMove, TState>" {
+    class: entity
+    "+submit(move)": "MoveResult<C, TState>"
+  }
+  c2: "GamePhase" {
+    class: entity
+  }
+  c3: "PlayingPhase" {
+    class: entity
+  }
+  c4: "PausedPhase" {
+    class: entity
+  }
+  c0 <-> c1: "owns" { style.stroke: "#854414"; source-arrowhead: {shape: diamond; style.filled: true} }
+  c1 -> c2: "phase" { style.stroke: "#854414" }
+  c3 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c4 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
+}
+
+"01   /   Board geometry": {
+  class: panel
+  c0: "GameState<C, TCell>" {
+    class: port
+    "+score": "int"
+    "+board": "Board<C, TCell>"
+  }
+  c1: "Board<C, TCell>" {
+    class: entity
+    "+cell(coord)": "TCell?"
+  }
+  c2: "GridTopology<C>" {
+    class: entity
+    "+id": "String"
+  }
+  c3: "HexTopology" {
+    class: entity
+  }
+  c0 -> c1: { style.stroke: "#854414" }
+  c1 <-> c2: "geometry" { style.stroke: "#854414"; source-arrowhead: {shape: diamond; style.filled: false} }
+  c3 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
+}
+
+"01   /   Strategy + Template Method": {
+  class: panel
+  c0: "GameEngine<C, TCell, TMove, TState>" {
+    class: entity
+  }
+  c1: "IGameRules<C, TCell, TMove, TState>" {
+    class: port
+    "+playTurn(state, move)": "TurnResult<C, TState>"
+  }
+  c2: "GameRules<C, TCell, TMove, TState>" {
+    class: entity
+    "+apply(state, move)": "Step<C, TState>"
+    "+resolve(state)": "Step<C, TState>"
+  }
+  c0 -> c1: "delegates" { style.stroke: "#854414" }
+  c2 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"01   /   Abstract Factory": {
+  class: panel
+  c0: "VariantFamily<C, TCell, TMove, TState>" {
+    class: port
+    "+createRules()": "IGameRules"
+    "+createSession(options)": "GameSession"
+  }
+  c1: "NewGameOptions" {
+    class: entity
+  }
+  c2: "GameSession<C, TCell, TMove, TState>" {
+    class: entity
+  }
+  c0 -> c1: "reads" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c0 -> c2: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
+}
+
+"01   /   Hexa Lines": {
+  class: panel
+  c0: "HexaLinesFactory<C>" {
+    class: entity
+  }
+  c1: "VariantFamily<C, PieceColor,\nLinesMove<C>, LinesState<C>>" {
+    class: port
+  }
+  c2: "LinesState<C>" {
+    class: entity
+  }
+  c3: "GameState<C, PieceColor>" {
+    class: port
+  }
+  c4: "HexaLinesRules<C>" {
+    class: entity
+  }
+  c0 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c4: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c4 -> c2: "plays" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c2 -> c3: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"01   /   Hexa Fit": {
+  class: panel
+  c0: "HexaFitFactory<C>" {
+    class: entity
+  }
+  c1: "VariantFamily<C, PieceId,\nFitMove<C>, FitState<C>>" {
+    class: port
+  }
+  c2: "FitState<C>" {
+    class: entity
+  }
+  c3: "GameState<C, PieceId>" {
+    class: port
+  }
+  c4: "HexaFitRules<C>" {
+    class: entity
+  }
+  c0 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c4: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c4 -> c2: "plays" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c2 -> c3: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"01   /   Hexa Sort": {
+  class: panel
+  c0: "HexaSortFactory<C>" {
+    class: entity
+  }
+  c1: "VariantFamily<C, ColorStack,\nSortMove<C>, SortState<C>>" {
+    class: port
+  }
+  c2: "SortState<C>" {
+    class: entity
+  }
+  c3: "GameState<C, ColorStack>" {
+    class: port
+  }
+  c4: "HexaSortRules<C>" {
+    class: entity
+  }
+  c0 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c4: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c4 -> c2: "plays" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c2 -> c3: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"01   /   Hexa Merge": {
+  class: panel
+  c0: "HexaMergeFactory<C>" {
+    class: entity
+  }
+  c1: "VariantFamily<C, Tile,\nSlide, MergeState<C>>" {
+    class: port
+  }
+  c2: "MergeState<C>" {
+    class: entity
+  }
+  c3: "GameState<C, Tile>" {
+    class: port
+  }
+  c4: "HexaMergeRules<C>" {
+    class: entity
+  }
+  c0 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+  c0 -> c4: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c4 -> c2: "plays" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c2 -> c3: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}
+
+"01   /   Composite": {
+  class: panel
+  c0: "CompositeShape<C>" {
+    class: entity
+    "+parts": "List<Shape<C>>"
+  }
+  c1: "CellShape<C>" {
+    class: entity
+    "+cell": "C"
+  }
+  c2: "Shape<C>" {
+    class: entity
+    "+cells": "Set<C>"
+  }
+  c0 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
+  c1 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
+}
+
+"01   /   Level builders": {
+  class: panel
+  c0: "FitLevelBuilder<C>" {
+    class: entity
+    "+build()": "FitLevel<C>"
+  }
+  c1: "SortLevelBuilder<C>" {
+    class: entity
+    "+build()": "SortLevel<C>"
+  }
+  c2: "FitLevel<C>" {
+    class: entity
+  }
+  c3: "SortLevel<C>" {
+    class: entity
+  }
+  c0 -> c2: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c1 -> c3: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
+}
+
+"01   /   Command + Memento": {
+  class: panel
+  c0: "GameSession<C, TCell, TMove, TState>" {
+    class: entity
+  }
+  c1: "UndoHistory<TMove, TState>" {
+    class: entity
+    "+allowsRedo": "bool"
+  }
+  c2: "MoveCommand<TMove, TState>" {
+    class: entity
+    "+before": "TState"
+    "+after": "TState"
+    "+undo(engine)": "void"
+    "+redo(engine)": "void"
+  }
+  c0 <-> c1: "optional" { style.stroke: "#854414"; source-arrowhead: {shape: diamond; style.filled: false} }
+  c1 -> c2: "history" { style.stroke: "#854414" }
+}
+
+"01   /   Merge constraint": {
+  class: panel
+  c0: "SlideMergeResolver<C, T>" {
+    class: entity
+  }
+  c1: "Mergeable<T>" {
+    class: port
+    "+canMergeWith(other)": "bool"
+    "+mergedWith(other)": "T"
+  }
+  c2: "Tile" {
+    class: entity
+    "+mergePoints": "int"
+  }
+  c0 -> c1: "T extends Mergeable<T>" { style.stroke: "#854414"; style.stroke-dash: 4 }
+  c2 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
+}

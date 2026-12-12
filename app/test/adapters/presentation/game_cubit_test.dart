@@ -70,6 +70,62 @@ void main() {
     );
   });
 
+  group('POD-02', () {
+    test('should_play_the_variant_move_when_using_a_rescue_power', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerUsesTheRescuePower(0);
+
+      // Assert
+      screen
+        ..thenTheRescuePowerWasAppliedTo(0)
+        ..thenTheGameGoesOn();
+    });
+
+    test('should_show_the_final_score_when_ending_rescue', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerEndsRescue();
+
+      // Assert
+      screen.thenTheGameIsOver();
+    });
+
+    test(
+      'should_show_cannot_pay_failure_when_the_power_cannot_be_paid_for',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenAGameOf(2)
+            .givenRescuePowers()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0)
+            .givenThePlayerUsedTheRescuePower(0)
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await screen.whenThePlayerUsesTheRescuePower(0);
+
+        // Assert
+        screen
+          ..thenCannotPayFailureIsShown()
+          ..thenTheCellIsTaken(0);
+      },
+    );
+  });
+
   group('RN-POD-22', () {
     test('should_pause_rescue_when_the_app_goes_to_the_background', () async {
       // Arrange
@@ -1449,6 +1505,40 @@ void main() {
       screen
         ..thenTheScreenCanBeLeft()
         ..thenThereIsNoSavedGame();
+    });
+  });
+
+  group('RN-COM-116', () {
+    test('should_keep_the_ranked_record_when_replacing_a_saved_game_that_used_powers', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenRescuePowers()
+          .givenTheRecord(7500)
+          .givenAGameWasSavedWith(score: 9000, powersUsed: 1);
+
+      // Act
+      await game.whenTheGameStarts();
+
+      // Assert
+      game.thenTheSavedRecordsAre(overall: 9000, ranked: 7500);
+    });
+
+    test('should_keep_a_level_without_a_ranked_attempt_when_winning_after_using_a_power', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenEveryMoveWins()
+          .givenRescuePowers()
+          .givenAGameWasSavedWith(score: 0, powersUsed: 1)
+          .givenTheSavedGameContinues()
+          .givenTheGameStarted()
+          .givenThePlayerResumed();
+
+      // Act
+      await game.whenThePlayerPlays(0);
+
+      // Assert
+      game.thenTheCompletedLevelIsUnranked();
     });
   });
 

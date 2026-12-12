@@ -1,5 +1,6 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../use_cases/use_power_use_case.dart';
 import 'command_describer.dart';
 
 /// Describes a move of any variant for the log: the move with the board
@@ -37,4 +38,28 @@ final class MoveDescriber<
     },
     RejectedMove(:final reason) => {'outcome': 'rejected', 'reason': '$reason'},
   };
+}
+
+/// Describes a paid move just like a normal turn, with its power id.
+final class PowerMoveDescriber<
+  C extends Coord,
+  TCell extends Object,
+  TMove,
+  TState extends GameState<C, TCell>
+>
+    implements CommandDescriber<UsePower<TMove>, MoveResult<C, TState>> {
+  PowerMoveDescriber(GameSession<C, TCell, TMove, TState> session)
+    : _move = MoveDescriber(session);
+
+  final MoveDescriber<C, TCell, TMove, TState> _move;
+
+  @override
+  Map<String, Object?> command(UsePower<TMove> command) => {
+    'power': command.powerId,
+    ..._move.command(command.move),
+  };
+
+  @override
+  Map<String, Object?> result(MoveResult<C, TState> result) =>
+      _move.result(result);
 }

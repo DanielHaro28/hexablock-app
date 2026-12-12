@@ -65,6 +65,8 @@ final class GameCubitTestApi {
   bool _levelIsUnsaved = false;
   bool _levelSavingWaits = false;
   int? _savedScore;
+  int _savedPowersUsed = 0;
+  bool _continueSaved = false;
   bool _startFails = false;
   bool _movesFail = false;
   bool _checksFail = false;
@@ -188,9 +190,20 @@ final class GameCubitTestApi {
   }
 
   /// The player left a game unfinished with [score] points (RN-COM-33).
-  GameCubitTestApi givenAGameWasSavedWith({required int score}) {
+  GameCubitTestApi givenAGameWasSavedWith({
+    required int score,
+    int powersUsed = 0,
+  }) {
     _beforeTheWhen('givenAGameWasSavedWith');
     _savedScore = score;
+    _savedPowersUsed = powersUsed;
+    return this;
+  }
+
+  /// The screen continues the saved game instead of starting a new one.
+  GameCubitTestApi givenTheSavedGameContinues() {
+    _beforeTheWhen('givenTheSavedGameContinues');
+    _continueSaved = true;
     return this;
   }
 
@@ -393,6 +406,28 @@ final class GameCubitTestApi {
   /// The player puts a piece on [cell].
   Future<void> whenThePlayerPlays(int cell) =>
       _when('whenThePlayerPlays', (cubit) => cubit.submit(_on(cell)));
+
+  GameCubitTestApi givenThePlayerUsedTheRescuePower(int cell) => _step(
+    'givenThePlayerUsedTheRescuePower',
+    (cubit) => _await(cubit.usePower(FakePower.clear.spec.id, _on(cell).cell)),
+  );
+
+  Future<void> whenThePlayerUsesTheRescuePower(int cell) => _when(
+    'whenThePlayerUsesTheRescuePower',
+    (cubit) => cubit.usePower(FakePower.clear.spec.id, _on(cell).cell),
+  );
+
+  Future<void> whenThePlayerEndsRescue() =>
+      _when('whenThePlayerEndsRescue', (cubit) => cubit.endRescue());
+
+  void thenTheRescuePowerWasAppliedTo(int cell) {
+    expect(_ready.state.board.cell(_on(cell).cell), isNull);
+    expect(_ready.state.powersUsed, 1);
+  }
+
+  void thenCannotPayFailureIsShown() {
+    expect(_ready.failure, const RuleFailure(UsePowerUseCase.cannotPay));
+  }
 
   /// The player drags a piece over [cell], without letting it go (D-138).
   Future<void> whenThePlayerPreviews(int cell) =>
@@ -774,6 +809,34 @@ final class GameCubitTestApi {
     );
   }
 
+  /// The device keeps the new record alongside a distinct ranked record.
+  void thenTheSavedRecordsAre({required int overall, required int ranked}) {
+    expect(
+      _savedProgress,
+      isA<HighScoreProgress>()
+          .having((record) => record.score, 'overall score', overall)
+          .having((record) => record.ranked?.score, 'ranked score', ranked),
+    );
+  }
+
+  /// The device keeps [level] completed without a ranked attempt.
+  void thenTheCompletedLevelIsUnranked() {
+    expect(
+      _savedProgress,
+      isA<LevelsProgress>()
+          .having(
+            (progress) => progress.levels.containsKey(level),
+            'completed',
+            isTrue,
+          )
+          .having(
+            (progress) => progress.ranked.containsKey(level),
+            'ranked',
+            isFalse,
+          ),
+    );
+  }
+
   /// The device keeps the record of [score] that it had before.
   void thenTheSavedRecordIsStill(int score) {
     expect(_savedProgress, ProgressMother.record(score: score));
@@ -889,7 +952,9 @@ final class GameCubitTestApi {
     if (_savedScore case final score?) {
       savedGames.scheduleSave(
         _key,
-        SavedGame(FakeState(_emptyBoard, score: score)),
+        SavedGame(
+          FakeState(_emptyBoard, score: score, powersUsed: _savedPowersUsed),
+        ),
       );
     }
     if (_writingFails) savedGames.failFlushes();
@@ -914,6 +979,20 @@ final class GameCubitTestApi {
     final profiles = FakeProfileRepository(
       guestCreatedAt: ProfileMother.createdAt,
     );
+    final rescuePower = FakePower.clear.spec.id;
+    final spends = FakeSpendLedgerRepository({
+      if (_powers != null)
+        _key.profile: [SpendEntryMother.purchase(rescuePower, jars: 0)],
+    });
+    final wallet = GetWalletUseCase(
+      profiles,
+      progress,
+      FakeLevelRepository(),
+      spends,
+      FakeWalletSnapshotRepository(),
+      FakeEconomyConfig(EconomyMother.config()),
+      FakeShopCatalog(ShopCatalog([])),
+    );
     final owner = GameOwner(profiles, _key.game);
     ICommandService<GameResult, VariantProgress> saveProgress = _recordIsUnsaved
         ? _Throwing(const PersistenceException())
@@ -932,11 +1011,13 @@ final class GameCubitTestApi {
           failAfterFirst: _newGamesFail,
         ),
       ),
-      options: StartNew(NewGameOptions(seed: 1, levelId: _level)),
+      options: _continueSaved
+          ? const ContinueSaved()
+          : StartNew(NewGameOptions(seed: 1, levelId: _level)),
       applyMoveFor: (session) {
         ICommandService<FakeMove, _MoveResult> move = _movesFail
             ? _Throwing(const PersistenceException())
-            : ApplyMoveUseCase(session, savedGames, owner);
+            : ApplyMoveUseCase(session, savedGames, owner, wallet: wallet);
         // Only the move of the first game waits.
         if (_movesAnswerLate && _heldMove == null) {
           move = _heldMove = _HeldMove(move);
@@ -948,6 +1029,21 @@ final class GameCubitTestApi {
             ? _Throwing(StateError('broken'))
             : CheckMoveUseCase(session),
       ),
+      usePowerFor: (session) => _guarded(
+        UsePowerUseCase(
+          session,
+          savedGames,
+          owner,
+          wallet,
+          spends,
+          FakeUnitOfWork(),
+          _clock,
+          () => 'rescue-spend',
+        ),
+      ),
+      powerMoveOf: (id, target) => id == rescuePower && target is FakeCoord
+          ? FakeMove.usePower(FakePower.clear, target)
+          : null,
       undoMoveFor: (session) =>
           _guarded(UndoMoveUseCase(session, savedGames, owner)),
       redoMoveFor: (session) =>
@@ -957,7 +1053,13 @@ final class GameCubitTestApi {
       pauseGameFor: (session) =>
           _guarded(PauseGameUseCase(session, savedGames, owner)),
       resumeGameFor: (session) => _guarded(ResumeGameUseCase(session)),
-      leaveGame: _guarded(LeaveGameUseCase(savedGames, owner)),
+      leaveGameFor: (session) => _guarded(
+        LeaveGameUseCase(
+          savedGames,
+          owner,
+          endRescue: session.engine.endRescue,
+        ),
+      ),
       restartOptions: (levelId) =>
           StartNew(NewGameOptions(seed: 2, levelId: levelId)),
       newGameOptions: _offersNewGame

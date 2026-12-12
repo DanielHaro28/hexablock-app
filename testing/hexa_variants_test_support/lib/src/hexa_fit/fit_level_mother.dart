@@ -62,9 +62,50 @@ abstract final class FitLevelMother {
             ..withStarThresholds(thresholds))
           .build();
 
+  /// E-HF-NIVEL with A anchored (RN-HF-100).
+  static FitLevel<HexCoord> withAnchoredA() =>
+      _example(modifiersOfA: const {FitModifier.anchored});
+
+  /// E-HF-NIVEL with B unable to turn (RN-HF-102, E-HF-7).
+  static FitLevel<HexCoord> withNoRotateB() =>
+      _example(modifiersOfB: const {FitModifier.noRotate});
+
+  /// E-HF-NIVEL with a third piece, a domino, that does not go in the
+  /// figure (RN-HF-101).
+  static FitLevel<HexCoord> withASparePiece() =>
+      _example(spare: const [HexCoord(0, 0), HexCoord(1, 0)]);
+
+  /// [threeSingles] with the first piece anchored, so there are empty cells
+  /// it could move to if it were not (RN-HF-100).
+  static FitLevel<HexCoord> withAnchoredSingle() =>
+      threeSingles(modifiersOfFirst: const {FitModifier.anchored});
+
+  static FitLevel<HexCoord> _example({
+    Set<FitModifier> modifiersOfA = const {},
+    Set<FitModifier> modifiersOfB = const {},
+    List<HexCoord>? spare,
+  }) {
+    final builder = FitLevelBuilder(topology)
+      ..withId(id)
+      ..withOrder(1)
+      ..withFigure(figure)
+      ..withPiece('A', arc, teal, modifiers: modifiersOfA)
+      ..withPiece('B', triangle, orange, modifiers: modifiersOfB)
+      ..withSolution('A', solutionOfA)
+      ..withSolution('B', solutionOfB)
+      ..withStarThresholds(thresholds);
+    if (spare != null) {
+      builder.withPiece('C', spare, teal, modifiers: const {FitModifier.spare});
+    }
+    return builder.build();
+  }
+
   /// A level of three single-cell pieces in a row, for the tests that need
   /// a game still going on after two placements.
-  static FitLevel<HexCoord> threeSingles({String id = 'fit-hex-900'}) {
+  static FitLevel<HexCoord> threeSingles({
+    String id = 'fit-hex-900',
+    Set<FitModifier> modifiersOfFirst = const {},
+  }) {
     const row = [HexCoord(0, 0), HexCoord(1, 0), HexCoord(2, 0)];
     final builder = FitLevelBuilder(topology)
       ..withId(id)
@@ -75,7 +116,12 @@ abstract final class FitLevelMother {
       );
     for (final (index, cell) in row.indexed) {
       builder
-        ..withPiece('$index', const [HexCoord(0, 0)], teal)
+        ..withPiece(
+          '$index',
+          const [HexCoord(0, 0)],
+          teal,
+          modifiers: index == 0 ? modifiersOfFirst : const {},
+        )
         ..withSolution('$index', [cell]);
     }
     return builder.build();
@@ -104,6 +150,34 @@ abstract final class FitLevelMother {
           ..withSolution('0', const [HexCoord(0, 0)])
           ..withSolution('1', const [HexCoord(1, 0)])
           ..withSolution('2', const [HexCoord(2, 0), HexCoord(3, 0)]))
+        .build();
+  }
+
+  /// A row of six cells covered by a triple (piece 0), a domino (piece 1)
+  /// and a single (piece 2), in any of the six orders: two pieces can each
+  /// belong to a solution and still never to the same one (RN-HF-91).
+  static FitLevel<HexCoord> rowOfThreePieces({String id = 'fit-hex-902'}) {
+    const row = [
+      HexCoord(0, 0),
+      HexCoord(1, 0),
+      HexCoord(2, 0),
+      HexCoord(3, 0),
+      HexCoord(4, 0),
+      HexCoord(5, 0),
+    ];
+    return (FitLevelBuilder(topology)
+          ..withId(id)
+          ..withOrder(1)
+          ..withFigure(row)
+          ..withStarThresholds(
+            const StarThresholds(moves: 3, time: Duration(seconds: 60)),
+          )
+          ..withPiece('A', row.sublist(0, 3), teal)
+          ..withPiece('B', const [HexCoord(0, 0), HexCoord(1, 0)], orange)
+          ..withPiece('C', const [HexCoord(0, 0)], teal)
+          ..withSolution('A', row.sublist(0, 3))
+          ..withSolution('B', row.sublist(3, 5))
+          ..withSolution('C', row.sublist(5)))
         .build();
   }
 

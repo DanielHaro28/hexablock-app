@@ -123,6 +123,7 @@ final class SortMoveTimeline<C extends Coord>
     this._phases, {
     required this.duration,
     required this.cues,
+    required this.hasReducedMotionTiming,
   });
 
   /// Builds a [SortMoveTimeline] from [previousBoard], [state] and [events],
@@ -130,8 +131,9 @@ final class SortMoveTimeline<C extends Coord>
   static SortMoveTimeline<C>? of<C extends Coord>(
     Board<C, ColorStack> previousBoard,
     SortState<C> state,
-    List<GameEvent<C>> events,
-  ) {
+    List<GameEvent<C>> events, {
+    bool reduceMotion = false,
+  }) {
     final steps = events.whereType<SortEvent<C>>().toList();
     if (steps.isEmpty) return null;
 
@@ -145,7 +147,12 @@ final class SortMoveTimeline<C extends Coord>
         StackTransferred<C>() => _beforeTransfer(board, step),
         GoalCompleted<C>() => _beforeGoal(board, step),
         StackPlaced<C>() => _beforePlace(board, step),
-        StackOffered<C>() => board,
+        StackRemoved<C>() => null,
+        StacksSwapped<C>(:final first, :final second) => board.withCells({
+          first: board.cell(second),
+          second: board.cell(first),
+        }),
+        StackOffered<C>() || SortCountdownChanged<C>() => board,
       };
       if (before == null) return null;
       board = before;
@@ -194,15 +201,31 @@ final class SortMoveTimeline<C extends Coord>
               duration: AppMotion.clear,
             ),
           );
-        case StackOffered<C>():
+        case SortCountdownChanged<C>():
+          rawPhases.add(
+            _RawNoticePhase(
+              event: step,
+              beforeBoard: before,
+              afterBoard: after,
+              duration: AppMotion.sortModifierNotice,
+            ),
+          );
+        case StackOffered<C>() || StackRemoved<C>() || StacksSwapped<C>():
           break;
       }
     }
 
     if (rawPhases.isEmpty) return null;
+    final hasReducedMotionTiming =
+        reduceMotion && rawPhases.any((phase) => phase is _RawNoticePhase<C>);
+    final durationPerStill = AppMotion.reducedFade ~/ rawPhases.length;
+    Duration durationOf(_RawPhase<C> phase) =>
+        hasReducedMotionTiming && phase is! _RawNoticePhase<C>
+        ? durationPerStill
+        : phase.duration;
     final totalDuration = rawPhases.fold(
       Duration.zero,
-      (sum, phase) => sum + phase.duration,
+      (sum, phase) => sum + durationOf(phase),
     );
     if (totalDuration <= Duration.zero) return null;
 
@@ -212,9 +235,13 @@ final class SortMoveTimeline<C extends Coord>
     final cues = <TimelineCue<C>>[];
     for (final raw in rawPhases) {
       final start = cursorUs / totalUs;
-      cursorUs += raw.duration.inMicroseconds;
+      cursorUs += durationOf(raw).inMicroseconds;
       final end = cursorUs / totalUs;
-      phases.add(raw.bake(start, end));
+      phases.add(
+        hasReducedMotionTiming && raw is! _RawNoticePhase<C>
+            ? _StillPhase(board: raw.afterBoard, start: start, end: end)
+            : raw.bake(start, end),
+      );
       cues.add(TimelineCue(at: start, event: raw.event));
     }
 
@@ -222,6 +249,7 @@ final class SortMoveTimeline<C extends Coord>
       List<_SortPhase<C>>.unmodifiable(phases),
       duration: totalDuration,
       cues: List<TimelineCue<C>>.unmodifiable(cues),
+      hasReducedMotionTiming: hasReducedMotionTiming,
     );
   }
 
@@ -230,6 +258,9 @@ final class SortMoveTimeline<C extends Coord>
 
   @override
   final List<TimelineCue<C>> cues;
+
+  /// The cascade has no moving stacks, while notices retain their duration.
+  final bool hasReducedMotionTiming;
 
   final List<_SortPhase<C>> _phases;
 
@@ -260,7 +291,7 @@ final class SortMoveTimeline<C extends Coord>
     if (t >= 1.0) return null;
     return switch (_phaseAt(t)) {
       final _PlacePhase<C> phase => phase.snapshotAt(t),
-      _TransferPhase<C>() || _GoalPhase<C>() => null,
+      _ => null,
     };
   }
 
@@ -269,7 +300,7 @@ final class SortMoveTimeline<C extends Coord>
     if (t >= 1.0) return const [];
     return switch (_phaseAt(t)) {
       final _TransferPhase<C> phase => phase.flyingAt(t),
-      _PlacePhase<C>() || _GoalPhase<C>() => const [],
+      _ => const [],
     };
   }
 
@@ -278,8 +309,32 @@ final class SortMoveTimeline<C extends Coord>
     if (t >= 1.0) return null;
     return switch (_phaseAt(t)) {
       final _GoalPhase<C> phase => phase.snapshotAt(t),
-      _PlacePhase<C>() || _TransferPhase<C>() => null,
+      _ => null,
     };
+  }
+
+  /// The countdown notice after its goal animation has completed.
+  SortCountdownChanged<C>? noticeAt(double t) => switch (_phaseAt(t)) {
+    _NoticePhase<C>(:final notice) when t < 1 => notice,
+    _ => null,
+  };
+
+  /// Reconstructs the countdowns before the changes still ahead of [t].
+  (Map<C, int>, Map<C, int>) countdownsAt(SortState<C> state, double t) {
+    final wasps = Map<C, int>.of(state.wasps);
+    final covered = Map<C, int>.of(state.covered);
+    for (final cue in cues.reversed) {
+      if (cue.at <= t) break;
+      if (cue.event case SortCountdownChanged<C>(
+        :final cell,
+        :final kind,
+        :final remaining,
+      )) {
+        final countdowns = kind == SortCountdownKind.wasp ? wasps : covered;
+        countdowns[cell] = remaining + 1;
+      }
+    }
+    return (wasps, covered);
   }
 
   static Board<C, ColorStack>? _beforePlace<C extends Coord>(
@@ -414,6 +469,21 @@ final class _RawGoalPhase<C extends Coord> extends _RawPhase<C> {
   );
 }
 
+final class _RawNoticePhase<C extends Coord> extends _RawPhase<C> {
+  _RawNoticePhase({
+    required SortCountdownChanged<C> super.event,
+    required super.beforeBoard,
+    required super.afterBoard,
+    required super.duration,
+  }) : notice = event;
+
+  final SortCountdownChanged<C> notice;
+
+  @override
+  _SortPhase<C> bake(double start, double end) =>
+      _NoticePhase(notice: notice, board: afterBoard, start: start, end: end);
+}
+
 sealed class _SortPhase<C extends Coord> {
   const _SortPhase({required this.start, required this.end});
 
@@ -429,6 +499,30 @@ sealed class _SortPhase<C extends Coord> {
   }
 
   Board<C, ColorStack> boardAt(double t);
+}
+
+class _StillPhase<C extends Coord> extends _SortPhase<C> {
+  const _StillPhase({
+    required this.board,
+    required super.start,
+    required super.end,
+  });
+
+  final Board<C, ColorStack> board;
+
+  @override
+  Board<C, ColorStack> boardAt(double t) => board;
+}
+
+final class _NoticePhase<C extends Coord> extends _StillPhase<C> {
+  const _NoticePhase({
+    required this.notice,
+    required super.board,
+    required super.start,
+    required super.end,
+  });
+
+  final SortCountdownChanged<C> notice;
 }
 
 final class _PlacePhase<C extends Coord> extends _SortPhase<C> {

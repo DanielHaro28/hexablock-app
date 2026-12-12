@@ -14,7 +14,7 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from hexsim import hexagon, neighbors, orientations, sort_resolve, top_run, xorshift32
+from hexsim import hexagon, neighbors, normalize, orientations, sort_resolve, top_run, xorshift32
 
 # ---------------------------------------------------------------- Hexa Fit
 
@@ -22,7 +22,12 @@ from hexsim import hexagon, neighbors, orientations, sort_resolve, top_run, xors
 def fit_solve(level, cap=100000):
     v = level["variant"]
     figure = {tuple(c) for c in v["figure"]}
-    pieces = [(p["id"], orientations([tuple(c) for c in p["shape"]])) for p in v["pieces"]]
+    ref = {pid: frozenset(map(tuple, cells)) for pid, cells in v["solution"].items()}
+    # modifiers (RN-HF-100 to 102): a piece that does not rotate has only its initial orientation,
+    # an anchored one starts placed, and a spare one may stay in the tray
+    pieces = [(p["id"], orientations([tuple(c) for c in p["shape"]])[:] if not p.get("noRotate")
+               else [normalize([tuple(c) for c in p["shape"]])]) for p in v["pieces"]]
+    anchored = {i: p["id"] for i, p in enumerate(v["pieces"]) if p.get("anchored")}
     order = sorted(figure, key=lambda c: (c[1], c[0]))
     solutions = []
     nodes = 0
@@ -58,8 +63,8 @@ def fit_solve(level, cap=100000):
                     for c in cells:
                         del occ[c]
 
-    rec({}, frozenset(), {})
-    ref = {pid: frozenset(map(tuple, cells)) for pid, cells in v["solution"].items()}
+    start = {c: pid for pid in anchored.values() for c in ref[pid]}
+    rec(start, frozenset(anchored), {pid: ref[pid] for pid in anchored.values()})
     # pieces with the same shape are interchangeable: compare as a multiset of cell sets
     ref_found = any(sorted(map(sorted, s.values())) == sorted(map(sorted, ref.values())) for s in solutions)
     return {"solutions": len(solutions), "nodes": nodes, "reference_ok": ref_found,
@@ -112,13 +117,16 @@ def tray_sequence(level, count):
     return [gen_stack(rng, v["palette"], v["generation"]) for _ in range(count)]
 
 
-def sort_step(board, stacks, cell, stack):
+def sort_step(board, stacks, cell, stack, wasps, covered, honey_cells):
     st = dict(stacks)
     st[cell] = list(stack)
-    before = sum(len(s) for s in st.values())
-    st2, goals, steps = sort_resolve(board, st, cell, log=False)
+    goal_cells = []
+    st2, goals, steps = sort_resolve(
+        board, st, cell, log=False, wasps=wasps, covered=covered, goal_cells=goal_cells,
+    )
     moved = sum(int(s.split()[1].split("x")[0]) for s in steps if s.startswith("mover"))
-    return st2, goals, moved, before - sum(len(s) for s in st2.values())
+    points = moved + sum(200 if goal in honey_cells else 100 for goal in goal_cells)
+    return st2, goals, points
 
 
 def heuristic(stacks, goals_done):
@@ -133,20 +141,26 @@ def sort_play(level, beam=1, max_moves=400):
     board = sort_board(level)
     trays = tray_sequence(level, max_moves)
     start = {tuple(s["cell"]): list(s["stack"]) for s in v.get("initialStacks", [])}
-    frontier = [(start, 0, 0, 0)]  # stacks, goals, score, moves
+    wasps = {tuple(item["cell"]): item["goals"] for item in v.get("wasps", [])}
+    covered = {tuple(item["cell"]): item["goals"] for item in v.get("covered", [])}
+    honey_cells = {tuple(cell) for cell in v.get("honeyCells", [])}
+    frontier = [(start, 0, 0, wasps, covered)]
     for move in range(max_moves):
         tray = trays[move]
         children = []
-        for stacks, goals, score, moves in frontier:
+        for stacks, goals, score, wasps, covered in frontier:
             for cell in board:
-                if cell in stacks:
+                if cell in stacks or cell in covered:
                     continue
-                st2, g, moved, _ = sort_step(board, stacks, cell, tray)
-                ng, ns = goals + g, score + moved + 100 * g
+                next_wasps, next_covered = wasps.copy(), covered.copy()
+                st2, g, points = sort_step(
+                    board, stacks, cell, tray, next_wasps, next_covered, honey_cells,
+                )
+                ng, ns = goals + g, score + points
                 if ng >= v["goals"]:
-                    return {"won": True, "moves": moves + 1, "score": ns}
-                if len(st2) < len(board):
-                    children.append((heuristic(st2, ng), (st2, ng, ns, moves + 1)))
+                    return {"won": True, "moves": move + 1, "score": ns}
+                if len(st2) + len(next_covered) < len(board):
+                    children.append((heuristic(st2, ng), (st2, ng, ns, next_wasps, next_covered)))
         if not children:
             return {"won": False, "moves": move + 1}
         children.sort(key=lambda x: -x[0])

@@ -52,12 +52,17 @@ abstract interface class ISavedGameRepository<TState>
   /// throws (D-172).
   void delete(SavedGameKey key);
 
-  /// Writes every pending save and removal, of every key, including the
-  /// ones that failed before, and waits for them.
+  /// Writes the pending saves and removals, including earlier failures.
+  /// With a [key], retries only that game's pending operation.
   ///
   /// Throws a `PersistenceException` if any of them fails, new or retried;
   /// the ones that failed stay pending (D-172).
-  Future<void> flush();
+  Future<void> flush({SavedGameKey? key});
+
+  /// Writes [game], or removes the saved game when it is `null`, in the
+  /// caller's unit of work (RN-POD-13). Flush the earlier queued writes
+  /// before opening that unit. A failed write throws and is not queued.
+  Future<void> writeImmediately(SavedGameKey key, SavedGame<TState>? game);
 
   /// The saved game of [key], or `null` if there is none: a pending save or
   /// removal of [key] counts before what is written (D-172).

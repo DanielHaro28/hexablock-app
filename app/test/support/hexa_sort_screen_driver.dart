@@ -522,6 +522,8 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
     expect(find.text(text), findsOneWidget);
   }
 
+  void thenItDoesNotShow(String text) => expect(find.text(text), findsNothing);
+
   /// The game did not start and the screen says why, with no board.
   void thenTheGameDidNotStart() {
     expect(find.byKey(GamePageKeys.notStarted), findsOneWidget);

@@ -24,6 +24,7 @@ import 'fit_cell_painter.dart';
 import 'fit_clock.dart';
 import 'fit_endings.dart';
 import 'fit_keys.dart';
+import 'fit_modifier_notices.dart';
 import 'fit_move_timeline.dart';
 import 'fit_placed_pieces.dart';
 import 'fit_preview.dart';
@@ -154,9 +155,12 @@ final class _FitGameScreenState<C extends Coord>
               );
             },
             statusOf: (context, state) => _Figures(
-              time: () => cubit.activeTime ?? Duration.zero,
+              time: () => state.playedTime(cubit.activeTime ?? Duration.zero),
               moves: state.moves,
               thresholds: state.level.thresholds,
+              modifiers: {
+                for (final piece in state.level.pieces) ...piece.modifiers,
+              },
             ),
             trayOf: (context, state) => FitTray<C>(
               state: state,
@@ -169,9 +173,12 @@ final class _FitGameScreenState<C extends Coord>
             actionsOf: (context, state) => _Actions<C>(
               onUndo: cubit.undo,
               onRedo: cubit.redo,
-              // A piece that is no longer in the tray cannot be turned.
+              // A piece that is no longer in the tray cannot be turned,
+              // nor one the level does not let turn (RN-HF-102).
               onRotate: switch (_selected) {
-                final piece? when state.tray.contains(piece) =>
+                final piece?
+                    when state.tray.contains(piece) &&
+                        state.pieces[piece.value].canRotate =>
                   () => cubit.submit(
                     RotateFitPiece<C>(
                       piece,
@@ -269,6 +276,7 @@ final class _Figures extends StatelessWidget {
     required this.time,
     required this.moves,
     required this.thresholds,
+    required this.modifiers,
   });
 
   /// The time played now.
@@ -276,6 +284,9 @@ final class _Figures extends StatelessWidget {
 
   final int moves;
   final StarThresholds thresholds;
+
+  /// The modifiers of the level, explained under the figures.
+  final Set<FitModifier> modifiers;
 
   @override
   Widget build(BuildContext context) {
@@ -332,6 +343,7 @@ final class _Figures extends StatelessWidget {
             ),
           ),
         ),
+        if (modifiers.isNotEmpty) FitModifierNotices(modifiers),
       ],
     );
   }

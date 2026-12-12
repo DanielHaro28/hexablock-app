@@ -81,7 +81,7 @@ Partida **sin fin**. El jugador coloca piezas de una bandeja de 3 en un tablero 
 | RN-HL-41 | Todas las líneas completas se eliminan **a la vez**: sus celdas quedan vacías | Enunciado §1.1 | ✅ |
 | RN-HL-42 | Una celda que pertenece a **varias líneas completas** se vacía **una sola vez**, pero cuenta para **cada** línea en la puntuación | HU HL-03 | ✅ |
 | RN-HL-43 | La resolución tiene **un solo paso**: vaciar celdas nunca completa una línea nueva, así que no hay cascada | Consecuencia de RN-HL-41 | ✅ |
-| RN-HL-44 | Solo pueden completarse líneas que pasan por alguna celda de la pieza recién colocada (las demás ya estaban incompletas). Esto permite optimizar la búsqueda sin cambiar el resultado | Consecuencia | ✅ |
+| RN-HL-44 | Sin cera, solo pueden completarse líneas que pasan por alguna celda de la pieza recién colocada. Si la cera de una bandeja nueva completó una línea (RN-HL-102), esa línea se resuelve en el siguiente turno de colocación | Consecuencia | ✅ |
 
 ## 7. Fin de partida
 
@@ -116,7 +116,7 @@ Partida **sin fin**. El jugador coloca piezas de una bandeja de 3 en un tablero 
 
 ## 11. Notificaciones
 
-Para la interfaz, el sonido y la analítica (RN-COM-25), en este orden: **pieza colocada** → **líneas eliminadas** (cuáles, combo y racha) → **bandeja nueva** (si corresponde) → **puntaje actualizado** → **fin de partida** (si corresponde). El puntaje va después de los eventos de las reglas porque el motor lo publica una vez por turno, con el total (D-94, D-140).
+Para la interfaz, el sonido y la analítica (RN-COM-25), en este orden: **pieza colocada** → **líneas eliminadas** (cuáles, combo y racha) → **modificadores eliminados o rotos** (si corresponde) → **bandeja nueva** (si corresponde) → **modificadores aparecidos** (si corresponde) → **puntaje actualizado** → **fin de partida** (si corresponde). El puntaje va después de los eventos de las reglas porque el motor lo publica una vez por turno, con el total (D-94, D-140). La bomba publica sus remociones después del evento del poder.
 
 ## 12. Casos borde
 

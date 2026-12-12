@@ -3,17 +3,24 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../application/either_values.dart';
+import '../application/fake_economy_files.dart';
 import '../application/fake_level_repository.dart';
 import '../application/fake_logger.dart';
 import '../application/fake_profile_repository.dart';
+import '../application/fake_progress_repository.dart';
 import '../application/fake_saved_game_repository.dart';
+import '../application/fake_spend_ledger_repository.dart';
+import '../application/fake_unit_of_work.dart';
+import '../application/fake_wallet_snapshot_repository.dart';
 import '../engine/fake_cell.dart';
 import '../engine/fake_clock.dart';
 import '../engine/fake_coord.dart';
 import '../engine/fake_rules.dart';
 import '../engine/fake_variant_family.dart';
+import '../mothers/economy_mother.dart';
 import '../mothers/level_mother.dart';
 import '../mothers/profile_mother.dart';
+import '../mothers/spend_entry_mother.dart';
 
 /// The game use cases as a test sees them (D-176, ESTRATEGIA-PRUEBAS §5.1).
 ///
@@ -64,6 +71,222 @@ final class GameUseCasesTestApi {
   bool _timed = false;
   bool? _hasSavedGame;
 
+  final _spends = FakeSpendLedgerRepository();
+  final _powerUnit = FakeUnitOfWork();
+  var _spendSequence = 0;
+  var _jars = 0;
+  bool _saves = true;
+  Either<AppFailure, MoveResult<FakeCoord, FakeState>>? _powerResult;
+  final List<int> _balances = [];
+
+  late final _wallet = GetWalletUseCase(
+    _profiles,
+    FakeProgressRepository(),
+    FakeLevelRepository(),
+    _spends,
+    FakeWalletSnapshotRepository(),
+    FakeEconomyConfig(EconomyMother.config(startingGift: _jars)),
+    FakeShopCatalog(
+      ShopCatalog([
+        for (final power in [FakePower.clear, FakePower.wait])
+          ShopItem(
+            id: power.spec.id,
+            power: power.spec.id,
+            kind: ShopItemKind.power,
+            price: 35,
+            order: 1,
+            name: const {'en': 'Power', 'es': 'Poder'},
+          ),
+      ]),
+    ),
+  );
+
+  GameUseCasesTestApi givenPowerFunds({int jars = 0, int units = 0}) {
+    _jars = jars;
+    if (units > 0) {
+      _spends.keep(_active, [
+        SpendEntryMother.purchase(
+          FakePower.clear.spec.id,
+          jars: 0,
+          units: units,
+        ),
+      ]);
+    }
+    return this;
+  }
+
+  GameUseCasesTestApi givenTheLastRescueOnlyWaits() {
+    _spends.keep(_active, [
+      SpendEntryMother.purchase(FakePower.wait.spec.id, jars: 0),
+    ]);
+    return this;
+  }
+
+  GameUseCasesTestApi givenTheGameDoesNotSave() {
+    _saves = false;
+    return this;
+  }
+
+  GameUseCasesTestApi givenTheSpendCannotBeWritten() {
+    _spends.failAppends = true;
+    return this;
+  }
+
+  bool _powerTurnThrows = false;
+
+  GameUseCasesTestApi givenThePowerTurnThrows() {
+    _powerTurnThrows = true;
+    return this;
+  }
+
+  Future<GameUseCasesTestApi> givenThePlayerIsOfferedRescue() async {
+    await whenThePlayerPlays(0);
+    expect(_game.engine.phase, const RescuePhase());
+    return this;
+  }
+
+  Future<GameUseCasesTestApi> givenThePlayerUsedAPaidPower() async {
+    givenTheCellIsTaken(0);
+    await whenThePlayerUsesPower();
+    expect(_game.engine.state.powersUsed, 1);
+    return this;
+  }
+
+  Future<void> whenThePlayerUsesPower({int cell = 0}) =>
+      _usePower(FakePower.clear, cell);
+
+  Future<void> whenThePlayerUsesTheLastRescue() => _usePower(FakePower.wait, 0);
+
+  Future<void> _usePower(FakePower power, int cell) async {
+    final owner = await _ownerOfTheGame();
+    _powerResult =
+        await _guard(
+          UsePowerUseCase(
+            _game,
+            _savedGames,
+            owner,
+            _wallet,
+            _spends,
+            _powerUnit,
+            _clock,
+            () => 'power-${++_spendSequence}',
+            saves: _saves,
+          ),
+        ).execute((
+          powerId: power.spec.id,
+          move: FakeMove.usePower(power, _cellAt(cell)),
+        ));
+  }
+
+  Future<void> whenThePlayerTriesThreePowers() async {
+    for (var i = 0; i < 3; i++) {
+      await whenThePlayerUsesPower(cell: i);
+      _balances.add((await _wallet.forProfile(_active)).balance);
+    }
+  }
+
+  Future<List<SpendEntry>> get _powerSpends async =>
+      (await _spends.all(_active))
+          .where((entry) => entry.kind == SpendKind.power)
+          .toList();
+
+  Future<void> thenInventoryWasSpentBeforeHoney() async {
+    expect(_balances, [40, 5, 5]);
+    expect((await _powerSpends).map((entry) => (entry.jars, entry.units)), [
+      (0, -1),
+      (35, 0),
+    ]);
+    expect(_game.engine.state.powersUsed, 2);
+    expect(_game.engine.state.board.cell(_cellAt(2)), isNotNull);
+    expect(
+      _powerResult,
+      const Left<AppFailure, MoveResult<FakeCoord, FakeState>>(
+        RuleFailure(UsePowerUseCase.cannotPay),
+      ),
+    );
+  }
+
+  void thenThePowerRestoredPlay() {
+    expect(_game.engine.phase, const PlayingPhase());
+    expect(_game.engine.state.board.cell(_cellAt(0)), isNull);
+    thenTheSavedGameIsTheCurrentOne();
+  }
+
+  Future<void> thenTheLastRescueWasSpentAndTheGameEnded() async {
+    expect(
+      _powerResult,
+      isA<Right<AppFailure, MoveResult<FakeCoord, FakeState>>>(),
+    );
+    expect((await _powerSpends).single.units, -1);
+    expect(_game.engine.state.powersUsed, 1);
+    thenTheRescueEnded();
+    thenThereIsNoSavedGame();
+  }
+
+  void thenTheGameEndedDirectly() {
+    expect(
+      _result,
+      isA<AcceptedMove<FakeCoord, FakeState>>().having(
+        (move) => move.outcome,
+        'outcome',
+        const Defeat(),
+      ),
+    );
+    expect(
+      _result!.events.whereType<PhaseChanged<FakeCoord>>().map(
+        (event) => event.to,
+      ),
+      [const ResolvingPhase(), const GameOverPhase()],
+    );
+    thenTheRescueEnded();
+  }
+
+  void thenTheRescueEnded() {
+    expect(_game.engine.phase, const GameOverPhase());
+  }
+
+  Future<void> thenTheInvalidPowerWasFree() async {
+    expect(
+      _powerResult,
+      isA<Right<AppFailure, MoveResult<FakeCoord, FakeState>>>().having(
+        (right) => right.value,
+        'move',
+        isA<RejectedMove<FakeCoord, FakeState>>(),
+      ),
+    );
+    expect(await _powerSpends, isEmpty);
+  }
+
+  Future<void> thenThePowerDidNotCommit() async {
+    expect(
+      _powerResult,
+      isA<Left<AppFailure, MoveResult<FakeCoord, FakeState>>>(),
+    );
+    expect(_game.engine.state.powersUsed, 0);
+    expect(_game.engine.state.board.cell(_cellAt(0)), isNotNull);
+    expect(await _powerSpends, isEmpty);
+  }
+
+  Future<void> thenUndoKeptThePowerSpend({required int jars}) async {
+    expect(_game.engine.state.board.cell(_cellAt(0)), isNotNull);
+    expect(_game.engine.state.powersUsed, 1);
+    expect((await _powerSpends).single.jars, jars);
+    expect(
+      (await _wallet.forProfile(_active)).units(FakePower.clear.spec.id),
+      0,
+    );
+  }
+
+  Future<void> thenThePowerWasBlockedWithoutSaving() async {
+    expect(
+      _powerResult,
+      const Left<AppFailure, MoveResult<FakeCoord, FakeState>>(
+        RuleFailure(UsePowerUseCase.savingRequired),
+      ),
+    );
+    await thenThePowerDidNotCommit();
+  }
+
   /// The game is a row of [cells] empty cells (3 if no test says otherwise).
   GameUseCasesTestApi givenAGameOf(int cells) {
     _beforeTheGameStarts('givenAGameOf');
@@ -72,9 +295,14 @@ final class GameUseCasesTestApi {
   }
 
   /// A defeat can be rescued with a power (RN-POD-20).
-  GameUseCasesTestApi givenRescuePowers() {
+  GameUseCasesTestApi givenRescuePowers({int limit = 2}) {
     _beforeTheGameStarts('givenRescuePowers');
-    _rules = FakeRules(powers: const FakePowers());
+    _rules = FakeRules(
+      powers: FakePowers(limit: limit),
+      onApply: () {
+        if (_powerTurnThrows) throw StateError('power turn failed');
+      },
+    );
     return this;
   }
 
@@ -212,6 +440,8 @@ final class GameUseCasesTestApi {
       _game,
       _savedGames,
       await _ownerOfTheGame(),
+      wallet: _wallet,
+      saves: _saves,
     );
     _result = await applyMove.execute(_moveOn(cell)).right;
   }
@@ -242,6 +472,7 @@ final class GameUseCasesTestApi {
     await LeaveGameUseCase(
       _savedGames,
       await _ownerOfTheGame(),
+      endRescue: _game.engine.endRescue,
     ).execute(()).right;
   }
 

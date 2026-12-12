@@ -260,7 +260,7 @@ Opciones consideradas: Anexo A.3.2.
 | **`TPiece`** (de `IPieceSource`) | `LinesPiece<C>` (forma + color de su familia); el catálogo es `LinesConfig<C>`, con la forma base de cada familia, y las orientaciones las da la topología (D-132) | Sin fuente: las piezas del nivel están en la bandeja desde el inicio (RN-HF-20, 21; D-97) | `ColorStack` | `Tile` (la ficha nueva: 90 % de 2, 10 % de 4; la celda la eligen las reglas con el mismo generador, RN-HM-21) |
 | **Aplicar** | Ocupar las celdas | Colocar, mover, retirar o rotar | Poner la pila | Deslizar y fusionar en un solo paso, con `SlideMergeResolver` (RN-HM-40 a 42); las piedras y las fichas dormidas no se mueven y parten las líneas en tramos (RN-HM-101, 102). Un poder vacía celdas o cambia dos fichas de lugar, sin puntos (RN-HM-91 a 93) |
 | **Resolver** | Vaciar las líneas completas de todos los ejes (un paso, RN-HL-43) | — (RN-HF-40) | Cascada con cola y desempate horario (RN-HS-42, 43) | — (fusionar en otro paso obligaría a guardar en el estado la dirección del deslizamiento, que la partida guardada no necesita; D-179, abierta) |
-| **Después de resolver** | Bandeja nueva si quedó vacía (RN-HL-21) | — | Pila nueva en la bandeja (RN-HS-20) | Ficha nueva (RN-HM-20, 21) y, desde sus umbrales, si nace dormida, una piedra y la flor (RN-HM-100 a 103); solo después de deslizar, nunca después de un poder (RN-HM-90, D-279) |
+| **Después de resolver** | Bandeja nueva si quedó vacía (RN-HL-21) | — | Pila nueva en la bandeja (RN-HS-20) | Ficha nueva (RN-HM-20, 21) y, desde sus umbrales, si nace dormida, una piedra y la flor (RN-HM-100 a 103); solo después de deslizar, nunca después de un poder (RN-HM-90, D-280) |
 | **Evaluar** | Derrota si no hay movimientos válidos (*default*) | Victoria si la figura está cubierta; nunca derrota | Victoria si se cumplen las metas; si no, derrota sin movimientos válidos (*default*) | Victoria con ficha ≥ objetivo (puede seguir); derrota sin movimientos válidos (*default*) |
 
 Tres de las cuatro variantes usan la misma condición de derrota, "no quedan movimientos válidos": Lines (ninguna pieza cabe), Sort (no hay celda vacía) y Merge (ningún deslizamiento cambia el tablero). Por eso esa condición va como comportamiento por defecto en la clase base (Template Method, §9).
@@ -712,7 +712,7 @@ final class PausedPhase extends GamePhase {
 ```
 
 - **Sin deshacer ni cronómetro.** `RescuePhase` no permite deshacer (`allowsUndo` es `false`: solo acepta poderes de rescate, RN-POD-21) y no cuenta tiempo activo. Fit no llega a esta fase (RN-POD-23).
-- **Pagar no es cosa del motor.** `rescuePowers` mira el tablero y los usos. Si el jugador no puede pagar ninguno (sin inventario ni miel), `ApplyMoveUseCase` llama a `endRescue()` en el mismo turno y la pantalla ve el fin de partida directamente (E-POD-3, ARQ-03 §3).
+- **Pagar no es cosa del motor.** `rescuePowers` mira el tablero y los usos. Antes de publicar el resultado de una derrota, la capa de aplicación comprueba si se puede pagar alguno. Si no alcanza el inventario ni la miel, el motor publica el fin de partida directamente (E-POD-3, ARQ-03 §3).
 - **Se guarda.** Una partida en rescate se guarda como una en curso; `GameSession.snapshot()` agrega `inRescue`, y `VariantFamily.continueSession` usa `GameEngine.paused(rules, state, inRescue: saved.inRescue)`: al continuar, `resume` vuelve al rescate (RN-POD-22).
 
 ---

@@ -12,7 +12,7 @@ import 'saved_json.dart';
 /// used (RN-POD-16). The undo history is written state by state with it.
 /// Version 2 added the modifiers and version 3 the powers used; a game of
 /// an older version is discarded (ARQ-04 §8). `newTileDue` is not written:
-/// it is false in every state between turns (D-279).
+/// it is false in every state between turns (D-280).
 final class MergeStateCodec<C extends Coord>
     implements IGameStateCodec<MergeState<C>> {
   /// The codec over the cells of [_cells].

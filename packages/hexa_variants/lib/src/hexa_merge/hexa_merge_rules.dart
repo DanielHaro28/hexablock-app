@@ -137,7 +137,7 @@ final class HexaMergeRules<C extends Coord>
   }
 
   /// The slide towards [direction] of [state]; its new tile comes in
-  /// [afterResolve] (D-279).
+  /// [afterResolve] (D-280).
   Step<C, MergeState<C>> _applySlide(MergeState<C> state, Direction direction) {
     final outcome = _slide(state, direction);
     final slid = state.copyWith(board: outcome.board, newTileDue: true);
@@ -283,7 +283,7 @@ final class HexaMergeRules<C extends Coord>
 
   /// A new tile on an empty cell, drawn from the game's generator: first
   /// the cell, then the value (RN-HM-20, 21), only after a slide: a power
-  /// asks for none (RN-HM-90, D-279). A valid slide always empties a cell,
+  /// asks for none (RN-HM-90, D-280). A valid slide always empties a cell,
   /// so there is always room. Then, in this order and only once their
   /// thresholds are reached (RN-HM-100, §15): whether the new tile is born
   /// asleep (RN-HM-102), a stone (RN-HM-101) and the flower (RN-HM-103).

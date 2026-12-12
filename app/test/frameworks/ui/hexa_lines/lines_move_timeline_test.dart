@@ -77,6 +77,35 @@ void main() {
       expect(clearing.first.opacity, lessThan(clearing.last.opacity));
     });
 
+    test('should_animate_only_cells_that_empty_when_ice_breaks', () {
+      // Arrange
+      const ice = HexCoord(1, -4);
+      const wax = HexCoord(2, -4);
+      const placed = HexCoord(3, -4);
+      final before = LinesStateMother.state(occupied: const [ice])
+          .copyWith(ice: {ice}, wax: {wax});
+      final after = LinesStateMother.state(occupied: const [ice]);
+      final line = LinesCleared<HexCoord>(
+        const [
+          [ice, wax, placed],
+        ],
+        {wax, placed},
+        streak: 1,
+      );
+
+      // Act
+      final timeline = LinesMoveTimeline.of(before.board, after, [
+        PiecePlaced<HexCoord>(0, {placed}),
+        line,
+      ], previousState: before)!;
+
+      // Assert
+      expect(
+        timeline.clearingCellsAt(0.8).map((cell) => (cell.cell, cell.color)),
+        [(wax, null), (placed, before.tray[0]!.color)],
+      );
+    });
+
     test(
       'should_recover_placed_piece_color_from_previousState_when_fully_cleared',
       () {

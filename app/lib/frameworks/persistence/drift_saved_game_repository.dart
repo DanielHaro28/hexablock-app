@@ -29,7 +29,15 @@ final class DriftSavedGameRepository<TState>
   void delete(SavedGameKey key) => _store.delete(key);
 
   @override
-  Future<void> flush() => _store.flush();
+  Future<void> flush({SavedGameKey? key}) => _store.flush(key: key);
+
+  @override
+  Future<void> writeImmediately(SavedGameKey key, SavedGame<TState>? game) =>
+      _store.writeImmediately(
+        key,
+        game == null ? null : () => _encode(game),
+        _codec.version,
+      );
 
   @override
   Future<SavedGame<TState>?> load(SavedGameKey key) async {
@@ -37,10 +45,17 @@ final class DriftSavedGameRepository<TState>
     final record = await _store.read(key);
     if (record == null) return null;
     try {
-      if (record.codecVersion != _codec.version) {
-        throw const FormatException('another codec version');
+      final codec = _codec;
+      if (record.codecVersion == codec.version) {
+        return _decode(record.stateJson, codec.decode);
       }
-      return _decode(record.stateJson);
+      if (codec is LegacyGameStateCodec<TState>) {
+        return _decode(
+          record.stateJson,
+          (json) => codec.decodeLegacy(record.codecVersion, json),
+        );
+      }
+      throw const FormatException('another codec version');
     } on FormatException catch (error) {
       _store.discard(key, error, revision: revision);
       return null;
@@ -70,40 +85,51 @@ final class DriftSavedGameRepository<TState>
     'activeTimeMs': game.activeTime?.inMilliseconds,
   });
 
-  SavedGame<TState> _decode(String stateJson) =>
-      switch (jsonDecode(stateJson)) {
-        final Map<String, Object?> json &&
-            {
-              'state': final Map<String, Object?> state,
-              'undo': final undo,
-              'activeTimeMs': final int? activeTime,
-            } =>
-          SavedGame(
-            _codec.decode(state),
-            inRescue: switch (json) {
-              {'inRescue': final bool flag} => flag,
-              {'inRescue': _} => invalidSavedGame(),
-              _ => false,
-            },
-            undo: _history(undo),
-            activeTime: activeTime == null
-                ? null
-                : Duration(milliseconds: activeTime),
-          ),
-        _ => invalidSavedGame(),
-      };
-
-  UndoSnapshot<TState>? _history(Object? json) => switch (json) {
-    null => null,
-    {'undo': final List<Object?> undo, 'redo': final List<Object?> redo} =>
-      UndoSnapshot(undoStates: _states(undo), redoStates: _states(redo)),
+  SavedGame<TState> _decode(
+    String stateJson,
+    TState Function(Map<String, Object?>) decodeState,
+  ) => switch (jsonDecode(stateJson)) {
+    final Map<String, Object?> json &&
+        {
+          'state': final Map<String, Object?> state,
+          'undo': final undo,
+          'activeTimeMs': final int? activeTime,
+        } =>
+      SavedGame(
+        decodeState(state),
+        inRescue: switch (json) {
+          {'inRescue': final bool flag} => flag,
+          {'inRescue': _} => invalidSavedGame(),
+          _ => false,
+        },
+        undo: _history(undo, decodeState),
+        activeTime: activeTime == null
+            ? null
+            : Duration(milliseconds: activeTime),
+      ),
     _ => invalidSavedGame(),
   };
 
-  List<TState> _states(List<Object?> states) => [
+  UndoSnapshot<TState>? _history(
+    Object? json,
+    TState Function(Map<String, Object?>) decodeState,
+  ) => switch (json) {
+    null => null,
+    {'undo': final List<Object?> undo, 'redo': final List<Object?> redo} =>
+      UndoSnapshot(
+        undoStates: _states(undo, decodeState),
+        redoStates: _states(redo, decodeState),
+      ),
+    _ => invalidSavedGame(),
+  };
+
+  List<TState> _states(
+    List<Object?> states,
+    TState Function(Map<String, Object?>) decodeState,
+  ) => [
     for (final state in states)
       switch (state) {
-        final Map<String, Object?> json => _codec.decode(json),
+        final Map<String, Object?> json => decodeState(json),
         _ => invalidSavedGame(),
       },
   ];

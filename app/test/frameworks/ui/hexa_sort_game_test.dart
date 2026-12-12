@@ -15,6 +15,143 @@ import '../../support/level_json_mother.dart';
 /// The stacks of each level come from its seed; the ones below were
 /// computed with `tools/reference-sim/levelkit.py` (`tray_sequence`).
 void main() {
+  group('RN-HS-105', () {
+    testWidgets('should_hold_the_notice_until_after_the_goal_animation', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901WithCoveredComb(),
+          )
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTapsAndAdvances(
+        const HexCoord(1, -1),
+        const Duration(milliseconds: 500),
+      );
+
+      // Assert: the goal is still clearing.
+      app.thenItDoesNotShow('Panal abierto');
+    });
+
+    testWidgets('should_show_the_notice_when_the_goal_has_finished_clearing', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenTheLanguage('es')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901WithCoveredComb(),
+          )
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTapsAndAdvances(
+        const HexCoord(1, -1),
+        const Duration(milliseconds: 750),
+      );
+
+      // Assert
+      app.thenItShows('Panal abierto');
+    });
+
+    testWidgets('should_keep_the_notice_readable_when_motion_is_reduced', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await HexaSortScreenDriver(tester)
+          .givenReducedAnimations()
+          .givenTheLanguage('en')
+          .givenALevelDownloadedAfterTheAppStarted(
+            LevelJsonMother.sortHex901WithCoveredComb(),
+          )
+          .givenTheLevelIsOpen('sort-hex-901');
+
+      // Act
+      await app.whenThePlayerTapsAndAdvances(
+        const HexCoord(1, -1),
+        const Duration(milliseconds: 500),
+      );
+
+      // Assert
+      app.thenItShows('Comb opened');
+    });
+
+    testWidgets(
+      'should_show_covered_remaining_notice_when_covered_countdown_is_two',
+      (tester) async {
+        // Arrange
+        final level = LevelJsonMother.sortHex901WithCoveredComb();
+        (level['variant']! as Map<String, Object?>)['covered'] = [
+          {
+            'cell': [2, -1],
+            'goals': 2,
+          },
+        ];
+        final app = await HexaSortScreenDriver(tester)
+            .givenReducedAnimations()
+            .givenTheLanguage('en')
+            .givenALevelDownloadedAfterTheAppStarted(level)
+            .givenTheLevelIsOpen('sort-hex-901');
+
+        // Act
+        await app.whenThePlayerTapsAndAdvances(
+          const HexCoord(1, -1),
+          const Duration(milliseconds: 500),
+        );
+
+        // Assert
+        app.thenItShows('Covered comb: 1 to go');
+      },
+    );
+
+    for (final (goals, expected) in [
+      (2, 'Wasp: 1 to go'),
+      (1, 'The wasp flew away'),
+    ]) {
+      testWidgets(
+        'should_show_wasp_notice_when_neighbor_goal_reduces_wasp_from_$goals',
+        (tester) async {
+          // Arrange
+          final level = LevelJsonMother.sortHex901WithCoveredComb();
+          final variant = level['variant']! as Map<String, Object?>;
+          variant.remove('covered');
+          final stacks = List<Object?>.from(
+            variant['initialStacks']! as List<Object?>,
+          );
+          stacks.add({
+            'cell': [2, -1],
+            'stack': ['red'],
+          });
+          variant['initialStacks'] = stacks;
+          variant['wasps'] = [
+            {
+              'cell': [2, -1],
+              'goals': goals,
+            },
+          ];
+          final app = await HexaSortScreenDriver(tester)
+              .givenReducedAnimations()
+              .givenTheLanguage('en')
+              .givenALevelDownloadedAfterTheAppStarted(level)
+              .givenTheLevelIsOpen('sort-hex-901');
+
+          // Act
+          await app.whenThePlayerTapsAndAdvances(
+            const HexCoord(1, -1),
+            const Duration(milliseconds: 500),
+          );
+
+          // Assert
+          app.thenItShows(expected);
+        },
+      );
+    }
+  });
+
   group('PRG-01', () {
     testWidgets(
       'should_show_the_goals_the_moves_and_the_score_when_the_level_is_cleared',

@@ -20,8 +20,9 @@ enum ShopRejection {
 
 /// One item of the shop and what the profile has of it.
 final class ShopEntry {
-  /// The [item] and the [units] of it in the inventory (RN-ECO-21).
-  const ShopEntry(this.item, this.units);
+  /// The [item], the [units] of it in the inventory (RN-ECO-21) and whether
+  /// the balance reaches its price ([affordable], RN-ECO-22).
+  const ShopEntry(this.item, this.units, {required this.affordable});
 
   /// The item of the catalog.
   final ShopItem item;
@@ -29,16 +30,22 @@ final class ShopEntry {
   /// The units of what it adds to in the inventory.
   final int units;
 
+  /// Whether the balance reaches the price (RN-ECO-22).
+  final bool affordable;
+
   /// Whether it is a theme or an avatar the profile has: the shop shows
   /// «Usar» or «En uso» and does not sell it again (RN-TND-12).
   bool get owned => item.isUnique && units >= 1;
 
   @override
   bool operator ==(Object other) =>
-      other is ShopEntry && other.item == item && other.units == units;
+      other is ShopEntry &&
+      other.item == item &&
+      other.units == units &&
+      other.affordable == affordable;
 
   @override
-  int get hashCode => Object.hash(item, units);
+  int get hashCode => Object.hash(item, units, affordable);
 }
 
 /// What the shop shows (RN-TND-01, 02).

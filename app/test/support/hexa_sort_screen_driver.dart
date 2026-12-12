@@ -244,6 +244,16 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   Future<void> whenThePlayerTapsAllTheLevels() =>
       _tapAndSettle(GamePageKeys.allLevels);
 
+  /// The player has opened the selection from the victory sheet.
+  Future<void> givenThePlayerOpenedAllLevels() =>
+      whenThePlayerTapsAllTheLevels();
+
+  /// The player presses system Back on the level selection.
+  Future<void> whenThePlayerGoesBackFromSelection() async {
+    await _tester.binding.handlePopRoute();
+    await _settleWithTheDatabase();
+  }
+
   /// The player taps «Replay level» on the victory.
   Future<void> whenThePlayerRepeatsTheLevel() =>
       _tapAndSettle(GamePageKeys.repeatLevel);

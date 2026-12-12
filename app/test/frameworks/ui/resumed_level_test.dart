@@ -100,10 +100,9 @@ void main() {
       },
     );
 
-    testWidgets('should_show_updated_levels_when_advancing_after_continue', (
-      tester,
+    Future<HexaSortScreenDriver> givenThePlayerAdvancedAndWon(
+      WidgetTester tester,
     ) async {
-      // Arrange
       final app = await HexaSortScreenDriver(tester)
           .givenALevelDownloadedAfterTheAppStarted(
             LevelJsonMother.sortHex905BeforeTheLastOneGoal(),
@@ -118,6 +117,29 @@ void main() {
       await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
       await app.givenThePlayerTappedNextLevel();
       await app.givenThePlayerPlacedOn(const HexCoord(1, -1));
+
+      return app;
+    }
+
+    testWidgets('should_return_home_when_leaving_levels_after_continue', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await givenThePlayerAdvancedAndWon(tester);
+      await app.givenThePlayerOpenedAllLevels();
+
+      // Act
+      await app.whenThePlayerGoesBackFromSelection();
+
+      // Assert
+      app.thenTheHomeIsShown();
+    });
+
+    testWidgets('should_show_updated_levels_when_advancing_after_continue', (
+      tester,
+    ) async {
+      // Arrange
+      final app = await givenThePlayerAdvancedAndWon(tester);
 
       // Act
       await app.whenThePlayerTapsAllTheLevels();

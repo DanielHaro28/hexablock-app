@@ -20,8 +20,16 @@ final class HexaFitFactory<C extends Coord>
   ///
   /// Throws an [ArgumentError] if a key is not the id of its level, so the
   /// progress is never kept under another id (RN-COM-74).
-  HexaFitFactory(Map<String, FitLevel<C>> catalog, this._clock)
-    : _catalog = Map.unmodifiable(catalog) {
+  ///
+  /// [maxPowers] and [hourglassDuration] come from the configuration
+  /// (RN-POD-10, RN-HF-92, RN-COM-04): with the defaults, the game has no
+  /// powers.
+  HexaFitFactory(
+    Map<String, FitLevel<C>> catalog,
+    this._clock, {
+    this.maxPowers = 0,
+    this.hourglassDuration = Duration.zero,
+  }) : _catalog = Map.unmodifiable(catalog) {
     for (final MapEntry(:key, :value) in catalog.entries) {
       if (key != value.id) {
         throw ArgumentError.value(key, 'catalog', 'is not the id of its level');
@@ -32,8 +40,17 @@ final class HexaFitFactory<C extends Coord>
   final Map<String, FitLevel<C>> _catalog;
   final IMonotonicClock _clock;
 
+  /// The number of powers a game permits (RN-POD-10).
+  final int maxPowers;
+
+  /// How long the Hourglass stops the time (RN-HF-92).
+  final Duration hourglassDuration;
+
   @override
-  HexaFitRules<C> createRules() => HexaFitRules<C>();
+  HexaFitRules<C> createRules() => HexaFitRules<C>(
+    maxPowers: maxPowers,
+    hourglassDuration: hourglassDuration,
+  );
 
   /// The level `options.levelId` of the catalog: its empty figure and every
   /// piece in the tray (RN-HF-20). `options.seed` is not used (RN-HF-21).
@@ -50,7 +67,8 @@ final class HexaFitFactory<C extends Coord>
         ? throw ArgumentError.value(id, 'options.levelId', 'needs a level')
         : _catalog[id] ??
               (throw ArgumentError.value(id, 'options.levelId', 'unknown'));
-    return _sessionOf(GameEngine(createRules(), FitState.start(level)));
+    final rules = createRules();
+    return _sessionOf(GameEngine(rules, FitState.start(level), powers: rules));
   }
 
   /// The saved game, paused until the player resumes it (D-111,
@@ -59,19 +77,29 @@ final class HexaFitFactory<C extends Coord>
   @override
   GameSession<C, PieceId, FitMove<C>, FitState<C>> continueSession(
     SavedGame<FitState<C>> saved,
-  ) => _sessionOf(
-    GameEngine.paused(createRules(), saved.state, inRescue: saved.inRescue),
-    from: saved.undo,
-    elapsed: saved.activeTime ?? Duration.zero,
-  );
+  ) {
+    final rules = createRules();
+    return _sessionOf(
+      GameEngine.paused(
+        rules,
+        saved.state,
+        powers: rules,
+        inRescue: saved.inRescue,
+      ),
+      from: saved.undo,
+      elapsed: saved.activeTime ?? Duration.zero,
+    );
+  }
 
   /// A session for [engine] that undoes without limit and redoes (RN-HF-80),
   /// starting with the history in [from], if any (D-107), and with [elapsed]
   /// already played (D-37).
   ///
-  /// An undo or a redo restores the whole state except the moves, which
-  /// stay as they are: they count what the player did, not where the
-  /// pieces are (RN-HF-61, D-109).
+  /// An undo or a redo restores the whole state except the moves, the
+  /// powers used and the time the Hourglass stopped, which stay as they are:
+  /// they count what the player did, not where the pieces are (RN-HF-61,
+  /// D-109, RN-POD-12). The Bee Eye and the Hourglass are not in the history
+  /// (RN-POD-03).
   GameSession<C, PieceId, FitMove<C>, FitState<C>> _sessionOf(
     GameEngine<C, PieceId, FitMove<C>, FitState<C>> engine, {
     UndoSnapshot<FitState<C>>? from,
@@ -81,7 +109,11 @@ final class HexaFitFactory<C extends Coord>
     undo: UndoHistory(
       engine,
       allowsRedo: true,
-      carryOver: (restored, current) => restored.copyWith(moves: current.moves),
+      carryOver: (restored, current) => restored.copyWith(
+        moves: current.moves,
+        powersUsed: current.powersUsed,
+        freeze: current.freeze,
+      ),
       from: from,
     ),
     timer: ActiveTimer(engine, _clock, elapsed: elapsed),

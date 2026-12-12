@@ -153,6 +153,34 @@ abstract final class FitLevelMother {
         .build();
   }
 
+  /// A row of six cells covered by a triple (piece 0), a domino (piece 1)
+  /// and a single (piece 2), in any of the six orders: two pieces can each
+  /// belong to a solution and still never to the same one (RN-HF-91).
+  static FitLevel<HexCoord> rowOfThreePieces({String id = 'fit-hex-902'}) {
+    const row = [
+      HexCoord(0, 0),
+      HexCoord(1, 0),
+      HexCoord(2, 0),
+      HexCoord(3, 0),
+      HexCoord(4, 0),
+      HexCoord(5, 0),
+    ];
+    return (FitLevelBuilder(topology)
+          ..withId(id)
+          ..withOrder(1)
+          ..withFigure(row)
+          ..withStarThresholds(
+            const StarThresholds(moves: 3, time: Duration(seconds: 60)),
+          )
+          ..withPiece('A', row.sublist(0, 3), teal)
+          ..withPiece('B', const [HexCoord(0, 0), HexCoord(1, 0)], orange)
+          ..withPiece('C', const [HexCoord(0, 0)], teal)
+          ..withSolution('A', row.sublist(0, 3))
+          ..withSolution('B', row.sublist(3, 5))
+          ..withSolution('C', row.sublist(5)))
+        .build();
+  }
+
   /// The levels [levels] by id: the catalog a factory receives (D-125).
   static Map<String, FitLevel<C>> catalog<C extends Coord>(
     Iterable<FitLevel<C>> levels,

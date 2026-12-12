@@ -38,22 +38,21 @@ final class HexaFitModule implements LevelVariantModule {
   ///
   /// [maxPowers] is the limit of powers a game of the economy's
   /// configuration (RN-POD-10), and [hourglassDuration] the time the
-  /// Hourglass stops (RN-HF-92).
+  /// Hourglass stops, read from `assets/config/hexa-fit.json` (RN-HF-92,
+  /// RN-COM-04).
   const HexaFitModule(
     this._levels,
     this._wiring,
     this._topologies, {
-    this.maxPowers = 0,
-    this.hourglassDuration = defaultHourglassDuration,
+    required this.maxPowers,
+    required this.hourglassDuration,
   });
 
   /// The `gameId` of Hexa Fit in the contract.
   static const id = 'hexa-fit';
 
-  /// The 20 s of play the Hourglass stops (RN-HF-92): the one value of this
-  /// module that is configuration, kept here with the other settings of the
-  /// app (RN-COM-04).
-  static const defaultHourglassDuration = Duration(seconds: 20);
+  /// Where the values of Hexa Fit are (RN-COM-04).
+  static const configAsset = 'assets/config/hexa-fit.json';
 
   /// The limit of powers in one game (RN-POD-10).
   final int maxPowers;

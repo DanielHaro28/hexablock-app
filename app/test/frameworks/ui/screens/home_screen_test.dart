@@ -610,6 +610,21 @@ void main() {
     });
   });
 
+  group('TND-01', () {
+    testWidgets('should_open_the_shop_when_the_player_taps_the_shop_button', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsTheShopButton();
+
+      // Assert
+      home.thenItAsked(['shop']);
+    });
+  });
+
   group('RN-ECO-40', () {
     testWidgets(
       'should_show_the_starting_gift_when_a_new_guest_opens_the_app',

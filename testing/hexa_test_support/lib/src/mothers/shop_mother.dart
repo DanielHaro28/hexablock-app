@@ -24,6 +24,28 @@ abstract final class ShopMother {
   /// A theme that is no longer sold, for 100.
   static const retiredTheme = 'theme-old';
 
+  /// One use of the bee eye, for 15 (RN-TND-02).
+  static const eye = 'fit-eye';
+
+  /// Three uses of the bee eye, for 40 (RN-TND-02).
+  static const eyePack = 'pack-fit-eye-3';
+
+  /// The catalog with the bee eye and its pack added to [catalog], the
+  /// ones of `E-TND-2`.
+  static ShopCatalog catalogWithEyePack() => ShopCatalog([
+    ...catalog().items,
+    item(retiredTheme, price: 100, look: 'old', retired: true),
+    item(eye, kind: ShopItemKind.power, price: 15, order: 7, power: eye),
+    item(
+      eyePack,
+      kind: ShopItemKind.pack,
+      price: 40,
+      order: 8,
+      power: eye,
+      units: 3,
+    ),
+  ]);
+
   /// The catalog with every item above.
   static ShopCatalog catalog() => ShopCatalog([
     item(

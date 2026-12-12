@@ -11,6 +11,7 @@ import '../adapters/presentation/home/home_cubit.dart';
 import '../adapters/presentation/leaderboard/leaderboard_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
+import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/wallet/wallet_cubit.dart';
 import '../frameworks/ui/components/cell_shape_name.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
@@ -21,6 +22,7 @@ import '../frameworks/ui/screens/home/home_screen.dart';
 import '../frameworks/ui/screens/leaderboard/leaderboard_screen.dart';
 import '../frameworks/ui/screens/levels/level_select_screen.dart';
 import '../frameworks/ui/screens/settings/settings_screen.dart';
+import '../frameworks/ui/screens/shop/shop_screen.dart';
 import 'active_cell_shape.dart';
 import 'app_version.dart';
 import 'game_catalog.dart';
@@ -156,6 +158,17 @@ Widget pageFor(GetIt getIt, AppRoute route) {
               await navigator.push(context, const AccountRoute());
             }
           },
+        ),
+      ),
+    ),
+    // The purchase is already wrapped by its aspects, and the counter and
+    // the sync follow it by themselves (TND-01).
+    ShopRoute(:final canSpend) => BlocProvider(
+      create: (_) => getIt<ShopCubit>()..load(),
+      child: Builder(
+        builder: (context) => ShopScreen(
+          canSpend: canSpend,
+          onBack: () => navigator.back(context),
         ),
       ),
     ),

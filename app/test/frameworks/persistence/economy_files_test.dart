@@ -305,4 +305,78 @@ void main() {
       });
     }
   });
+
+  group('RN-TND-04', () {
+    const power =
+        '{"id": "p", "kind": "power", "power": "pw", "price": 5, "order": 1, "name": {"es": "a", "en": "a"}}';
+    String pack(int units, {String name = '{"es": "a", "en": "a"}'}) =>
+        '{"id": "k", "kind": "pack", "power": "pw", "units": $units, "price": 5, "order": 2, "name": $name}';
+    String theme(String look) =>
+        '{"id": "t", "kind": "theme", "look": "$look", "price": 5, "order": 3, "name": {"es": "a", "en": "a"}}';
+    String avatar(String look) =>
+        '{"id": "v", "kind": "avatar", "look": "$look", "price": 5, "order": 4, "name": {"es": "a", "en": "a"}}';
+
+    for (final (what, items) in [
+      ('a pack brings one unit', [power, pack(1)]),
+      ('a pack brings eleven units', [power, pack(11)]),
+      ('a pack is of a power nobody sells', [pack(3)]),
+      ('an item has no name in english', [power, pack(3, name: '{"es": "a"}')]),
+      (
+        'an item has an empty name',
+        [power, pack(3, name: '{"es": "a", "en": " "}')],
+      ),
+      (
+        'a price is zero',
+        [
+          '{"id": "p", "kind": "power", "power": "pw", "price": 0, "order": 1, "name": {"es": "a", "en": "a"}}',
+        ],
+      ),
+    ]) {
+      test('should_fail_when_$what', () async {
+        // Arrange
+        final files = EconomyFilesTestApi().givenTheCatalogFile(
+          '{"items": [${items.join(',')}]}',
+        );
+
+        // Act
+        await files.whenTheFilesAreRead();
+
+        // Assert
+        files.thenReadingFails();
+      });
+    }
+
+    for (final (what, items) in [
+      ('a theme names a set of tokens the app lacks', [theme('rosa')]),
+      ('an avatar names a drawing the app lacks', [avatar('perro')]),
+    ]) {
+      test('should_fail_when_$what', () async {
+        // Arrange
+        final files = EconomyFilesTestApi()
+            .givenTheCatalogFile('{"items": [${items.join(',')}]}')
+            .givenTheAppHas(themes: {'lavanda'}, avatars: {'abi-taza'});
+
+        // Act
+        await files.whenTheFilesAreRead();
+
+        // Assert
+        files.thenReadingFails();
+      });
+    }
+
+    test('should_read_the_catalog_when_it_passes_every_check', () async {
+      // Arrange
+      final files = EconomyFilesTestApi()
+          .givenTheCatalogFile(
+            '{"items": [$power, ${pack(3)}, ${theme('lavanda')}, ${avatar('abi-taza')}]}',
+          )
+          .givenTheAppHas(themes: {'lavanda'}, avatars: {'abi-taza'});
+
+      // Act
+      await files.whenTheFilesAreRead();
+
+      // Assert
+      files.thenTheItemIs('k', price: 5, key: 'pw', units: 3);
+    });
+  });
 }

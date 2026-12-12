@@ -100,6 +100,13 @@ final class HomeViewDriver {
     await _tester.pumpAndSettle();
   }
 
+  /// The player taps the shop button of the top bar.
+  Future<void> whenThePlayerTapsTheShopButton() async {
+    await _show();
+    await _tester.tap(find.byKey(ComponentKeys.topBarLeading));
+    await _tester.pumpAndSettle();
+  }
+
   /// The player opens the menu of the card and closes it by tapping the
   /// card itself.
   Future<void> whenThePlayerClosesTheMenuByTappingTheCard() async {
@@ -213,6 +220,7 @@ final class HomeViewDriver {
           wallet: _wallet,
           onSettings: () {},
           onLeaderboard: () {},
+          onShop: () => _actions.add('shop'),
           onPlay: (HomeGame game) => _actions.add('new ${game.gameId}'),
           onContinue: (HomeGame game) =>
               _actions.add('continue ${game.gameId}'),

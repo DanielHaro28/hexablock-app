@@ -96,6 +96,7 @@ final class _HomeScreenState extends State<HomeScreen> {
         showsUnreadableSave: _unreadableSave,
         onSettings: () => _open(context, const SettingsRoute()),
         onLeaderboard: () => _open(context, const LeaderboardRoute()),
+        onShop: () => _open(context, const ShopRoute()),
         onSignIn: () => _open(context, const AccountRoute()),
         onPlay: (game) => _open(
           context,
@@ -118,6 +119,7 @@ class HomeView extends StatelessWidget {
     required this.state,
     required this.onSettings,
     required this.onLeaderboard,
+    required this.onShop,
     required this.onPlay,
     required this.onContinue,
     this.wallet = const WalletLoading(),
@@ -140,6 +142,9 @@ class HomeView extends StatelessWidget {
 
   /// Opens the leaderboard.
   final VoidCallback onLeaderboard;
+
+  /// Opens the shop (TND-01).
+  final VoidCallback onShop;
 
   /// Opens the account screen when the expired-session notice is tapped.
   final VoidCallback? onSignIn;
@@ -164,6 +169,11 @@ class HomeView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             HexaTopBar(
+              leading: HexaTopBarAction(
+                icon: HexaIconName.bag,
+                label: texts.homeShop,
+                onPressed: onShop,
+              ),
               trailing: HexaTopBarAction(
                 icon: HexaIconName.settings,
                 label: texts.homeSettings,

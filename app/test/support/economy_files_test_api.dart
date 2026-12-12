@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
+import 'package:hexablock_app/adapters/mappers/shop_catalog_mapper.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_economy_config.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_shop_catalog.dart';
 
@@ -17,6 +18,7 @@ import 'fake_asset_bundle.dart';
 /// files that ship (RN-COM-04): the same files the API reads.
 final class EconomyFilesTestApi {
   AssetBundle? _bundle;
+  ShopCatalogMapper _mapper = const ShopCatalogMapper();
   EconomyConfig? _config;
   ShopCatalog? _catalog;
   Object? _error;
@@ -28,6 +30,16 @@ final class EconomyFilesTestApi {
   /// The shop catalog that ships says [json] instead.
   EconomyFilesTestApi givenTheCatalogFile(String json) =>
       _givenFile(AssetShopCatalog.asset, json);
+
+  /// The app has only the themes [themes] and the avatars [avatars]
+  /// (RN-TND-04).
+  EconomyFilesTestApi givenTheAppHas({
+    Set<String>? themes,
+    Set<String>? avatars,
+  }) {
+    _mapper = ShopCatalogMapper(themes: themes, avatars: avatars);
+    return this;
+  }
 
   EconomyFilesTestApi _givenFile(String asset, String json) {
     _bundle = FakeAssetBundle({
@@ -44,7 +56,7 @@ final class EconomyFilesTestApi {
     final bundle = _bundle ?? rootBundle;
     try {
       _config = await AssetEconomyConfig(bundle).read();
-      _catalog = await AssetShopCatalog(bundle).read();
+      _catalog = await AssetShopCatalog(bundle, _mapper).read();
     } on FormatException catch (error) {
       _error = error;
     }

@@ -472,5 +472,17 @@
   "sortWaspRemaining": "Wasp: {remaining} to go",
   "sortWaspLeft": "The wasp flew away",
   "sortCoveredRemaining": "Covered comb: {remaining} to go",
-  "sortCombOpened": "Comb opened"
+  "sortCombOpened": "Comb opened",
+  "homeShop": "Shop",
+  "shopTitle": "Shop",
+  "shopBuy": "Buy",
+  "shopUse": "Use",
+  "shopUnitsOwned": "You have {units}",
+  "shopRejectedRetired": "This item is no longer sold",
+  "shopRejectedUnknown": "This item is not in the shop.",
+  "shopRejectedAlreadyOwned": "You already have this item.",
+  "shopRejectedCannotPay": "You don't have enough honey for this.",
+  "shopRejectedFailed": "We couldn't save the purchase. Nothing was spent.",
+  "shopUnavailable": "We couldn't open the shop.",
+  "shopWithoutSaving": "You can't buy while playing without saving: the spend can't be written."
 }

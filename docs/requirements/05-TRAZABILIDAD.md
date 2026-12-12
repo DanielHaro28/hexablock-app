@@ -192,7 +192,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HM-5 | RN-HEXA-MERGE | Derrota | Dominio | |
 | E-HM-6 | RN-HEXA-MERGE | Inicio determinista con semilla | Dominio | |
 | E-HM-7 | RN-HEXA-MERGE | Deshacer restaura el generador | Dominio | |
-| E-HM-8 | RN-HEXA-MERGE | Escoba: sin fichas de 2 y sin ficha nueva | Dominio | |
+| E-HM-8 | RN-HEXA-MERGE | Escoba: sin fichas de 2 y sin ficha nueva | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_powers_test.dart` |
 | E-HM-9 | RN-HEXA-MERGE | La piedra parte la línea | Dominio | ⏳ Pendiente (HM-07) |
 | E-HM-10 | RN-HEXA-MERGE | Flor ×2, 16 puntos | Dominio | ⏳ Pendiente (HM-07) |
 | E-ECO-1 | RN-ECONOMIA (compartido) | Miel ganada, 134 tarros. **Mismos datos que en el backend** | Aplicación | `hexa_application/test/reward_policy_test` (con los juegos de `EconomyMother`) y `app/test/frameworks/persistence/economy_files_test` (con el `economy.json` real) |

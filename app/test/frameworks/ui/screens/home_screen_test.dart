@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/account/account_state.dart';
 
 import '../../../support/home_screen_driver.dart';
 import '../../../support/home_view_driver.dart';
@@ -512,6 +513,56 @@ void main() {
     );
   });
 
+  group('NAV-06', () {
+    testWidgets(
+      'should_open_on_the_create_tab_when_the_guest_asks_to_create_an_account',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester);
+
+        // Act
+        await home.whenThePlayerAsksToCreateAnAccountInTheSettings();
+
+        // Assert
+        home.thenTheAccountScreenIsOn(AccountMode.create);
+      },
+    );
+
+    testWidgets(
+      'should_open_on_the_sign_in_tab_when_the_guest_asks_to_sign_in',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester);
+
+        // Act
+        await home.whenThePlayerAsksToSignInInTheSettings();
+
+        // Assert
+        home.thenTheAccountScreenIsOn(AccountMode.signIn);
+      },
+    );
+
+    testWidgets(
+      'should_return_to_the_paused_game_when_the_same_account_signs_in_again',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester)
+          ..givenTheSessionExpired()
+          ..givenTheApiAcceptsTheSignIn();
+        await home.whenThePlayerTapsHexaLines();
+        await home.whenThePlayerTapsTheExpiredSessionNotice();
+
+        // Act
+        await home.whenThePlayerSignsIn();
+
+        // Assert
+        home.thenTheAccountScreenIsClosed();
+        home.thenAPausedGameIsShown();
+        home.thenTheSessionIsRenewed();
+      },
+    );
+  });
+
   group('SEC-MOB-04', () {
     testWidgets(
       'should_clear_token_and_navigate_to_login_when_api_returns_401',
@@ -591,6 +642,21 @@ void main() {
 
       // Assert
       home.thenItAsked(const []);
+    });
+  });
+
+  group('TND-01', () {
+    testWidgets('should_open_the_shop_when_the_player_taps_the_shop_button', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester);
+
+      // Act
+      await home.whenThePlayerTapsTheShopButton();
+
+      // Assert
+      home.thenItAsked(['shop']);
     });
   });
 

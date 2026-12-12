@@ -365,6 +365,22 @@ final class SettingsScreenDriver {
     );
   }
 
+  /// Under it, the account section offers [label] to create an account
+  /// (NAV-06, D-284).
+  void thenTheAccountOffersToCreateOne(String label) {
+    expect(
+      find.descendant(
+        of: find.byKey(SettingsKeys.createAccount),
+        matching: find.text(label),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      _tester.getTopLeft(find.byKey(SettingsKeys.createAccount)).dy,
+      greaterThan(_tester.getTopLeft(find.byKey(SettingsKeys.signIn)).dy),
+    );
+  }
+
   /// The «Iniciar sesión» button can be tapped, or not.
   void thenSignInIsEnabled({required bool enabled}) => expect(
     _tester.widget<HexaTappable>(find.byKey(SettingsKeys.signIn)).onTap != null,
@@ -382,6 +398,7 @@ final class SettingsScreenDriver {
       findsOneWidget,
     );
     expect(find.byKey(SettingsKeys.signIn), findsNothing);
+    expect(find.byKey(SettingsKeys.createAccount), findsNothing);
   }
 
   /// Next to the account, a link that a screen reader calls a button says

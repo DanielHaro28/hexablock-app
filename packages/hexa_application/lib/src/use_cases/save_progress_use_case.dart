@@ -1,14 +1,14 @@
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
+import '../game_owner.dart';
 import '../ports/clock.dart';
-import '../ports/profile_repository.dart';
 import '../ports/progress_repository.dart';
 import '../ports/unit_of_work.dart';
 import '../progress.dart';
 import '../progress_consolidation.dart';
 
-/// Keeps the result of a finished game or level for the active profile if it
+/// Keeps the result of a finished game or level for its owner if it
 /// improves the saved progress (RF-24, RF-60, RN-COM-80, 83).
 ///
 /// For a record (D-143), the score is kept only if it beats the saved one, or
@@ -24,30 +24,31 @@ import '../progress_consolidation.dart';
 ///
 /// Saving the progress also queues it to sync (ARQ-04 §4), so a result
 /// that equals the saved one is not written again. The saved game is
-/// removed by `ApplyMoveUseCase` when the game ends (D-110).
+/// removed in the same transaction when the game ends (D-110).
 final class SaveProgressUseCase
     implements ICommandService<GameResult, VariantProgress> {
-  /// Keeps the results of the active profile from [_profiles] in [_progress],
+  /// Keeps the results of [_owner] in [_progress],
   /// dated by [_clock], each one inside a unit of [_unitOfWork].
   SaveProgressUseCase(
     this._progress,
-    this._profiles,
+    this._owner,
     this._clock,
     this._unitOfWork,
   );
 
   final IProgressRepository _progress;
-  final IProfileRepository _profiles;
+  final GameOwner _owner;
   final IClock _clock;
   final IUnitOfWork _unitOfWork;
 
   @override
   Future<Either<AppFailure, VariantProgress>> execute(
     GameResult command,
-  ) async => Right(await _unitOfWork.run(() => _consolidate(command)));
+  ) async => Right(await _unitOfWork.run(() => consolidate(command)));
 
-  Future<VariantProgress> _consolidate(GameResult input) async {
-    final profile = (await _profiles.active()).id;
+  /// Merges a result for the pinned owner inside the caller’s transaction.
+  Future<VariantProgress> consolidate(GameResult input) async {
+    final profile = _owner.key.profile;
     final saved = await _progress.load(profile, input.game);
     // Exhaustive over both the incoming result and the saved progress shape
     // (D-45).

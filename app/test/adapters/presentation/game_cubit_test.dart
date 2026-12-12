@@ -4,6 +4,24 @@ import 'package:hexa_application/hexa_application.dart';
 import '../../support/game_cubit_test_api.dart';
 
 void main() {
+  group('RN-COM-35', () {
+    test('should_stay_when_removal_is_not_confirmed', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheSavedGameCannotBeWritten()
+          .givenTheGameStarted()
+          .givenThePlayerPaused();
+
+      // Act
+      await screen.whenThePlayerLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenStays()
+        ..thenTheFailureShownIs(const PersistenceFailure());
+    });
+  });
+
   group('ARQ-A-08', () {
     test('should_be_loading_when_created', () async {
       // Arrange
@@ -751,6 +769,62 @@ void main() {
 
         // Assert (D-115)
         game.thenUndoIsAvailable();
+      },
+    );
+  });
+
+  group('RN-COM-33 (D-243)', () {
+    test(
+      'should_allow_the_owner_back_when_the_same_account_signs_in',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheOwnerSignsIn()
+            .givenTheGameStarted()
+            .givenThePlayerPaused()
+            .givenTheOwnerSignsIn();
+
+        // Act
+        await game.whenReturningFromAccount();
+
+        // Assert
+        game.thenCanReturn(true);
+      },
+    );
+
+    test('should_deny_return_when_a_different_account_signs_in', () async {
+      // Arrange
+      final game = GameCubitTestApi()
+          .givenTheOwnerSignsIn()
+          .givenTheGameStarted()
+          .givenThePlayerPaused()
+          .givenAnotherPlayerSignsIn();
+
+      // Act
+      await game.whenReturningFromAccount();
+
+      // Assert
+      game.thenCanReturn(false);
+    });
+
+    test(
+      'should_keep_the_paused_game_when_another_player_requests_a_replacement',
+      () async {
+        // Arrange
+        final game = GameCubitTestApi()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1)
+            .givenThePlayerPaused()
+            .givenAnotherPlayerSignsIn();
+
+        // Act
+        await game.whenThePlayerStartsANewGame();
+
+        // Assert
+        game
+          ..thenTheCellIsTaken(1)
+          ..thenTheGameIsPaused()
+          ..thenTheGameIsSaved();
       },
     );
   });

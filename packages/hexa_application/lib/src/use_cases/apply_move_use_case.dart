@@ -3,6 +3,7 @@ import 'package:hexa_engine/hexa_engine.dart';
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
+import '../game_completion.dart';
 import '../game_owner.dart';
 import '../ports/saved_game_repository.dart';
 import 'get_wallet_use_case.dart';
@@ -34,6 +35,7 @@ final class ApplyMoveUseCase<
     this._savedGames,
     this._owner, {
     this._wallet,
+    this._completion,
     this._saves = true,
   });
 
@@ -41,6 +43,7 @@ final class ApplyMoveUseCase<
   final ISavedGameRepository<TState> _savedGames;
   final GameOwner _owner;
   final GetWalletUseCase? _wallet;
+  final GameCompletion<TState>? _completion;
   final bool _saves;
 
   @override
@@ -52,11 +55,26 @@ final class ApplyMoveUseCase<
       return const Left(RuleFailure(UsePowerUseCase.invalidPower));
     }
     final wallet = _wallet;
-    final result = engine.powers == null
+    final completion = _saves ? _completion : null;
+    final result = engine.powers == null && completion == null
         ? engine.submit(command)
         : await engine.submitWith(
             command,
-            (play) => play(),
+            (play) async {
+              final prepared = await play();
+              if (prepared case AcceptedMove(
+                :final state,
+                outcome: final outcome &&
+                    (Defeat(canRescue: false) || Victory(canContinue: false)),
+              )) {
+                await completion?.finish(
+                  state,
+                  outcome,
+                  _session.timer?.activeTime,
+                );
+              }
+              return prepared;
+            },
             canRescue: (powers) async {
               if (!_saves || wallet == null) return false;
               final funds = await wallet.forProfile(_owner.key.profile);
@@ -70,7 +88,13 @@ final class ApplyMoveUseCase<
         case AcceptedMove(
           outcome: Defeat(canRescue: false) || Victory(canContinue: false),
         ):
-          _savedGames.delete(_owner.key);
+          if (completion == null) {
+            final key = _owner.key;
+            await _savedGames.ordered(
+              key,
+              () => _savedGames.writeImmediately(key, null),
+            );
+          }
         case AcceptedMove(outcome: Victory(canContinue: true)):
         case RejectedMove():
           break;

@@ -53,6 +53,7 @@ export 'src/api/leaderboard_test_api.dart';
 export 'src/api/level_download_test_api.dart';
 export 'src/api/levels_test_api.dart';
 export 'src/api/progress_test_api.dart';
+export 'src/api/purchase_test_api.dart';
 export 'src/api/session_test_api.dart';
 export 'src/api/settings_test_api.dart';
 export 'src/api/sync_test_api.dart';

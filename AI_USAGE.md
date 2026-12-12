@@ -2939,6 +2939,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió guardar el avatar en el teléfono sin cambiar el contrato con la API, en lugar de mostrarlo en el ranking como recomendaba el pendiente. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
 | Lecciones | Las revisiones no encontraron bloqueantes. La de arquitectura señaló que el repositorio falso no se comportaba como el de Drift (ver §4.2). Queda marcar D-273 en `02-RN-TIENDA.md`, que es un documento compartido. |
 
+### IA-299 · Encapsular la sesión y el ciclo de vida del motor en aplicación (#361) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «Implementar story (issue #361), como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen.» y «asigname esa issue, y ok esto cumple que DRY, SOLID y reglas de negocio y el documento?» (con el informe de auditoría adjunto). |
+| Resultado | Issue #361, rama `refactor/t-32-encapsulate-game-session`. En `hexa_application`: `ActiveGameSession`, `GameSnapshot`, `GameTurnOutcome`, `EndRescueOutcome`, `EndRescueUseCase`, `CloseGameUseCase`, y actualización de los casos de uso de partida y `MoveDescriber`. En `app`: `GameScreenState.canPause`, `GameCubit` desacoplado de `GameSession`/`engine.close`/`phase.onPause`/`AcceptedMove`, `GameWiring`, `LevelCatalogStartGame`, módulos de las cuatro variantes y `GamePage`. Pruebas en `packages/hexa_application/test/` y `app/test/` mediante `GameUseCasesTestApi` y `GameCubitTestApi`, más actualización de `ARQ-03-APP-DETALLE.md`. |
+| Modificaciones del equipo | El usuario asignó el Issue #361 y aprobó el diseño tras confirmar su alineación con DRY, SOLID, reglas de negocio y la auditoría (H05 y §8). ⚠️ completar: la revisión humana de las pruebas escritas por la IA (D-59). |
+| Lecciones | Las revisiones detectaron `!` tras `await` en `PauseGameUseCase` y `ContinuePlayingUseCase` (riesgo si `dispose()` ocurre en paralelo), además de una colisión de nombre con `TurnResult` de `hexa_engine` (renombrado a `GameTurnOutcome`); se corrigieron todos los `!` en casos de uso devolviendo `Left(RuleFailure(ActiveGameSession.noActiveSession))`. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

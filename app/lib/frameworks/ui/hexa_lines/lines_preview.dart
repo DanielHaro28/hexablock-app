@@ -11,14 +11,15 @@ import '../board/board_preview.dart';
 /// `null` if the slot has no piece or no cell of the piece is on the board.
 BoardPreview<C, PieceColor>? linesPreviewOf<C extends Coord>(
   LinesState<C> state,
-  MovePreview<PlacePiece<C>> preview,
+  MovePreview<LinesMove<C>> preview,
 ) {
   final move = preview.move;
+  if (move is! PlacePiece<C>) return null;
   if (move.trayIndex < 0 || move.trayIndex >= state.tray.length) return null;
   final piece = state.tray[move.trayIndex];
   if (piece == null) return null;
   final board = state.board;
-  final cells = [...?board.topology.place(piece.shape, move.anchor)]
+  final cells = [...?piece.cellsAt(board.topology, move.anchor)]
       .where(board.contains);
   if (cells.isEmpty) return null;
   return BoardPreview(

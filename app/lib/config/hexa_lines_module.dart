@@ -22,7 +22,10 @@ import 'variant_module.dart';
 final class HexaLinesModule implements VariantModule {
   /// The module, with the decoded `assets/config/hexa-lines.json`, whose
   /// games are wired by [_wiring].
-  const HexaLinesModule(this._config, this._wiring);
+  ///
+  /// POD-03 supplies the economy's limit when the rescue dialog is ready.
+  /// Until then a lost game can still reach its game-over screen.
+  const HexaLinesModule(this._config, this._wiring, {this.maxPowers = 0});
 
   /// The `gameId` of Hexa Lines in the contract.
   static const id = 'hexa-lines';
@@ -32,6 +35,9 @@ final class HexaLinesModule implements VariantModule {
 
   final Map<String, Object?> _config;
   final GameWiring _wiring;
+
+  /// The configured limit for all powers in one game.
+  final int maxPowers;
 
   @override
   String get gameId => id;
@@ -52,9 +58,9 @@ final class HexaLinesModule implements VariantModule {
     final game = GameKey(gameId, entry.topology.id);
     return BlocProvider(
       create: (_) =>
-          _wiring.cubitFor<C, PieceColor, PlacePiece<C>, LinesState<C>>(
+          _wiring.cubitFor<C, PieceColor, LinesMove<C>, LinesState<C>>(
             (savedGames, owner) => StartGameUseCase(
-              HexaLinesFactory<C>(entry.topology, config),
+              HexaLinesFactory<C>(entry.topology, config, maxPowers: maxPowers),
               savedGames,
               owner,
             ),
@@ -64,6 +70,7 @@ final class HexaLinesModule implements VariantModule {
               CellJson(entry.topology, entry.coordOf, entry.cellOf),
             ),
             keepsRecord: true,
+            powerMoveOf: linesPowerMoveOf<C>,
           )..start(),
       child: LinesGameScreen<C>(
         layout: entry.layout,

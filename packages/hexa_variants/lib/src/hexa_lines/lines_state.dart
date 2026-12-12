@@ -1,5 +1,6 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'lines_modifiers.dart';
 import 'lines_piece.dart';
 
 /// The state of a Hexa Lines game (ARQ-02 §4.2): immutable, so a turn
@@ -24,9 +25,36 @@ final class LinesState<C extends Coord>
     required this.seed,
     this.score = 0,
     this.streak = 0,
-  }) : tray = List.unmodifiable(tray) {
-    if (tray.length != traySize) {
-      throw ArgumentError.value(tray, 'tray', 'must have $traySize slots');
+    this.powersUsed = 0,
+    this.isPowerTurn = false,
+    Set<C> flowers = const {},
+    Set<C> wax = const {},
+    Set<C> ice = const {},
+  }) : tray = List.unmodifiable(tray),
+       flowers = Set.unmodifiable(flowers),
+       wax = Set.unmodifiable(wax),
+       ice = Set.unmodifiable(ice) {
+    if (!flowers.every(board.contains) ||
+        !wax.every(
+          (cell) => board.contains(cell) && board.cell(cell) == null,
+        ) ||
+        wax.any(flowers.contains) ||
+        !ice.every(board.contents.containsKey)) {
+      throw ArgumentError('Modifiers do not match the board cells');
+    }
+    if (powersUsed < 0) {
+      throw ArgumentError.value(
+        powersUsed,
+        'powersUsed',
+        'must not be negative',
+      );
+    }
+    if (tray.length < traySize || tray.length > traySize + powersUsed) {
+      throw ArgumentError.value(tray.length, 'tray', 'invalid slot count');
+    }
+    if (tray.nonNulls.where((piece) => piece.isDrop).length > 1 ||
+        tray.take(traySize).nonNulls.any((piece) => piece.isDrop)) {
+      throw ArgumentError.value(tray, 'tray', 'invalid drop slot');
     }
     if (streak < 0) {
       throw ArgumentError.value(streak, 'streak', 'must not be negative');
@@ -55,6 +83,29 @@ final class LinesState<C extends Coord>
   /// at least one line; 0 after a turn that cleared none (RN-HL-63).
   final int streak;
 
+  /// The number of successful powers in the entire game (RN-POD-16).
+  final int powersUsed;
+
+  /// Set only between applying a power and the resolution step.
+  final bool isPowerTurn;
+
+  /// Flowers may be covered by a piece and persist until removed.
+  final Set<C> flowers;
+
+  /// Occupied cells without a piece color.
+  final Set<C> wax;
+
+  /// Frozen cells with a piece color.
+  final Set<C> ice;
+
+  /// Whether a piece or wax occupies [cell] (RN-HL-102).
+  bool isOccupied(C cell) =>
+      board.contents.containsKey(cell) || wax.contains(cell);
+
+  /// Cells where a piece or wax fits, in reading order.
+  Iterable<C> get emptyCells =>
+      board.emptyCells.where((cell) => !wax.contains(cell));
+
   /// This state with the given changes.
   LinesState<C> copyWith({
     Board<C, PieceColor>? board,
@@ -62,6 +113,11 @@ final class LinesState<C extends Coord>
     Xorshift32? random,
     int? score,
     int? streak,
+    int? powersUsed,
+    bool? isPowerTurn,
+    Set<C>? flowers,
+    Set<C>? wax,
+    Set<C>? ice,
   }) => LinesState(
     board: board ?? this.board,
     tray: tray ?? this.tray,
@@ -69,6 +125,11 @@ final class LinesState<C extends Coord>
     seed: seed,
     score: score ?? this.score,
     streak: streak ?? this.streak,
+    powersUsed: powersUsed ?? this.powersUsed,
+    isPowerTurn: isPowerTurn ?? this.isPowerTurn,
+    flowers: flowers ?? this.flowers,
+    wax: wax ?? this.wax,
+    ice: ice ?? this.ice,
   );
 
   @override
@@ -79,28 +140,116 @@ final class LinesState<C extends Coord>
       other.seed == seed &&
       other.score == score &&
       other.streak == streak &&
+      other.powersUsed == powersUsed &&
+      other.isPowerTurn == isPowerTurn &&
+      flowers.length == other.flowers.length &&
+      flowers.containsAll(other.flowers) &&
+      wax.length == other.wax.length &&
+      wax.containsAll(other.wax) &&
+      ice.length == other.ice.length &&
+      ice.containsAll(other.ice) &&
       _sameTray(other.tray);
 
   bool _sameTray(List<LinesPiece<C>?> others) {
-    for (var i = 0; i < traySize; i++) {
+    if (others.length != tray.length) return false;
+    for (var i = 0; i < tray.length; i++) {
       if (others[i] != tray[i]) return false;
     }
     return true;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(board, Object.hashAll(tray), random, seed, score, streak);
+  int get hashCode => Object.hash(
+    board,
+    Object.hashAll(tray),
+    random,
+    seed,
+    score,
+    streak,
+    powersUsed,
+    isPowerTurn,
+    Object.hashAllUnordered(flowers),
+    Object.hashAllUnordered(wax),
+    Object.hashAllUnordered(ice),
+  );
 
   @override
   String toString() =>
-      'LinesState(score: $score, streak: $streak, seed: $seed, tray: $tray, '
+      'LinesState(score: $score, streak: $streak, seed: $seed, powersUsed: $powersUsed, tray: $tray, '
       '$board)';
 }
 
-/// The only Hexa Lines move: put the piece of tray slot [trayIndex] with
+/// A placement or a power in Hexa Lines.
+sealed class LinesMove<C extends Coord> {
+  const LinesMove();
+}
+
+/// Empties the target cell and its neighbors (RN-HL-91).
+final class LinesBomb<C extends Coord> extends LinesMove<C> {
+  const LinesBomb(this.cell);
+
+  static const spec = PowerSpec(
+    'lines-bomb',
+    target: PowerTarget.cell,
+    isRescue: true,
+  );
+
+  final C cell;
+
+  @override
+  bool operator ==(Object other) => other is LinesBomb<C> && other.cell == cell;
+
+  @override
+  int get hashCode => cell.hashCode;
+
+  @override
+  String toString() => 'LinesBomb($cell)';
+}
+
+/// Replaces the pieces left in the tray (RN-HL-92).
+final class LinesNewTray<C extends Coord> extends LinesMove<C> {
+  const LinesNewTray();
+
+  static const spec = PowerSpec('lines-tray', isRescue: true);
+
+  @override
+  bool operator ==(Object other) => other is LinesNewTray<C>;
+
+  @override
+  int get hashCode => (LinesNewTray).hashCode;
+
+  @override
+  String toString() => 'LinesNewTray()';
+}
+
+/// Adds a one-cell piece to the tray (RN-HL-93).
+final class LinesDrop<C extends Coord> extends LinesMove<C> {
+  const LinesDrop();
+
+  static const spec = PowerSpec('lines-drop', isRescue: true);
+
+  @override
+  bool operator ==(Object other) => other is LinesDrop<C>;
+
+  @override
+  int get hashCode => (LinesDrop).hashCode;
+
+  @override
+  String toString() => 'LinesDrop()';
+}
+
+/// Maps the selection from the power UI to a typed turn.
+LinesMove<C>? linesPowerMoveOf<C extends Coord>(String id, Object? target) =>
+    switch ((id, target)) {
+      ('lines-bomb', final C cell) => LinesBomb(cell),
+      ('lines-tray', null) => LinesNewTray<C>(),
+      ('lines-drop', null) => LinesDrop<C>(),
+      _ => null,
+    };
+
+/// The regular Hexa Lines move: put the piece of tray slot [trayIndex] with
 /// its first cell on [anchor] (RN-HL-30, D-92).
-final class PlacePiece<C extends Coord> {
+final class PlacePiece<C extends Coord> extends LinesMove<C> {
   /// A move that places the piece of slot [trayIndex] on [anchor].
   const PlacePiece(this.trayIndex, this.anchor);
 
@@ -127,6 +276,41 @@ final class PlacePiece<C extends Coord> {
 /// in the order of RN-HL §11 (RN-COM-25).
 sealed class LinesEvent<C extends Coord> extends GameEvent<C> {
   const LinesEvent();
+}
+
+/// A modifier appeared or was removed during a turn (RN-MOD-04).
+final class LinesModifierChanged<C extends Coord> extends LinesEvent<C> {
+  const LinesModifierChanged(
+    this.modifier,
+    this.cell, {
+    required this.appeared,
+  });
+
+  final LinesModifier modifier;
+  final C cell;
+  final bool appeared;
+}
+
+/// A successful power turn, with any cells the bomb cleared (RN-COM-25).
+final class LinesPowerApplied<C extends Coord> extends LinesEvent<C> {
+  LinesPowerApplied(this.power, {Iterable<C> clearedCells = const []})
+    : clearedCells = Set.unmodifiable(clearedCells);
+
+  final PowerSpec power;
+  final Set<C> clearedCells;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LinesPowerApplied<C> &&
+      other.power == power &&
+      other.clearedCells.length == clearedCells.length &&
+      other.clearedCells.containsAll(clearedCells);
+
+  @override
+  int get hashCode => Object.hash(power, Object.hashAllUnordered(clearedCells));
+
+  @override
+  String toString() => 'LinesPowerApplied($power, clearedCells: $clearedCells)';
 }
 
 /// The piece of slot [trayIndex] now fills [cells] (RN-HL-32).

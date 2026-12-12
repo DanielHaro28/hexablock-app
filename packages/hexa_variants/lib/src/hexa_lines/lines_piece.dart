@@ -1,5 +1,7 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'lines_modifiers.dart';
+
 /// The color of a Hexa Lines cell: only visual, no rule reads it (RN-HL-01).
 ///
 /// [name] is the palette name the configuration gives (for example `teal`);
@@ -28,7 +30,10 @@ final class PieceColor {
 /// the one that goes on the anchor of a move (D-92).
 final class LinesPiece<C extends Coord> {
   /// A piece with [shape] and [color].
-  const LinesPiece(this.shape, this.color);
+  const LinesPiece(this.shape, this.color) : isDrop = false;
+
+  /// A rescue mono that fits on any cell type (RN-HL-93).
+  const LinesPiece.drop(CellShape<C> this.shape, this.color) : isDrop = true;
 
   /// The cells of the piece, normalized.
   final Shape<C> shape;
@@ -36,12 +41,22 @@ final class LinesPiece<C extends Coord> {
   /// The color the piece leaves on the board.
   final PieceColor color;
 
-  @override
-  bool operator ==(Object other) =>
-      other is LinesPiece<C> && other.shape == shape && other.color == color;
+  /// Whether this is the extra rescue mono.
+  final bool isDrop;
+
+  /// The cells covered on [anchor], when its type permits the placement.
+  Set<C>? cellsAt(GridTopology<C> topology, C anchor) =>
+      isDrop ? {anchor} : topology.place(shape, anchor);
 
   @override
-  int get hashCode => Object.hash(shape, color);
+  bool operator ==(Object other) =>
+      other is LinesPiece<C> &&
+      other.shape == shape &&
+      other.color == color &&
+      other.isDrop == isDrop;
+
+  @override
+  int get hashCode => Object.hash(shape, color, isDrop);
 
   @override
   String toString() => 'LinesPiece($shape, $color)';
@@ -98,6 +113,7 @@ final class LinesConfig<C extends Coord> {
     required this.board,
     required List<LinesFamily<C>> catalog,
     required this.scoring,
+    this.modifiers,
   }) : catalog = List.unmodifiable(catalog);
 
   /// The shape of the board.
@@ -108,6 +124,9 @@ final class LinesConfig<C extends Coord> {
 
   /// The values of the scoring formula.
   final LinesScoringConfig scoring;
+
+  /// The optional tray-refill modifiers.
+  final LinesModifiers? modifiers;
 }
 
 /// The values of the Hexa Lines scoring formula that the configuration

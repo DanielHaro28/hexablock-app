@@ -2,25 +2,28 @@
 
 Generado por `tools/reference-sim/levelcheck.py`; no se edita a mano. **Estado: candidatos** propuestos por el generador (D-53) que el equipo debe jugar, ajustar y aprobar, y que esperan la respuesta del profesor (P-14).
 
-## Hexa Fit (15, hexágonos)
+## Hexa Fit (18, hexágonos)
 
-| # | Id | Nombre | Piezas | Celdas | Soluciones | Esfuerzo (nodos) | `m` | `t` |
-|---|---|---|---|---|---|---|---|---|
-| 1 | `fit-hex-001` | Primer encaje / First fit | 2 | 6 | 2 | 7 | 3 | 40 s |
-| 2 | `fit-hex-002` | Dos mitades / Two halves | 2 | 8 | 2 | 8 | 3 | 40 s |
-| 3 | `fit-hex-003` | Trío / Trio | 3 | 10 | 2 | 18 | 4 | 60 s |
-| 4 | `fit-hex-004` | Panal chico / Small honeycomb | 3 | 11 | 4 | 23 | 4 | 60 s |
-| 5 | `fit-hex-005` | Escalera / Staircase | 3 | 13 | 1 | 28 | 4 | 60 s |
-| 6 | `fit-hex-006` | Cuatro esquinas / Four corners | 4 | 14 | 8 | 98 | 5 | 80 s |
-| 7 | `fit-hex-007` | Mosaico / Mosaic | 4 | 16 | 4 | 127 | 5 | 80 s |
-| 8 | `fit-hex-008` | Colmena / Beehive | 4 | 18 | 1 | 142 | 5 | 80 s |
-| 9 | `fit-hex-009` | Pétalos / Petals | 5 | 20 | 2 | 247 | 6 | 100 s |
-| 10 | `fit-hex-010` | Rompecabezas / Jigsaw | 5 | 22 | 1 | 323 | 6 | 100 s |
-| 11 | `fit-hex-011` | Isla / Island | 5 | 24 | 6 | 396 | 6 | 100 s |
-| 12 | `fit-hex-012` | Constelación / Constellation | 6 | 26 | 3 | 849 | 7 | 120 s |
-| 13 | `fit-hex-013` | Laberinto / Maze | 6 | 29 | 2 | 1156 | 7 | 120 s |
-| 14 | `fit-hex-014` | Gran panal / Great honeycomb | 7 | 32 | 2 | 3460 | 8 | 140 s |
-| 15 | `fit-hex-015` | Obra maestra / Masterpiece | 7 | 35 | 1 | 4983 | 8 | 140 s |
+| # | Id | Nombre | Piezas | Celdas | Soluciones | Esfuerzo (nodos) | `m` | `t` | Modificador |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | `fit-hex-001` | Primer encaje / First fit | 2 | 6 | 2 | 7 | 3 | 40 s | - |
+| 2 | `fit-hex-002` | Dos mitades / Two halves | 2 | 8 | 2 | 8 | 3 | 40 s | - |
+| 3 | `fit-hex-003` | Trío / Trio | 3 | 10 | 2 | 18 | 4 | 60 s | - |
+| 4 | `fit-hex-004` | Panal chico / Small honeycomb | 3 | 11 | 4 | 23 | 4 | 60 s | - |
+| 5 | `fit-hex-005` | Escalera / Staircase | 3 | 13 | 1 | 28 | 4 | 60 s | - |
+| 6 | `fit-hex-006` | Cuatro esquinas / Four corners | 4 | 14 | 8 | 98 | 5 | 80 s | - |
+| 7 | `fit-hex-007` | Mosaico / Mosaic | 4 | 16 | 4 | 127 | 5 | 80 s | - |
+| 8 | `fit-hex-008` | Colmena / Beehive | 4 | 18 | 1 | 142 | 5 | 80 s | - |
+| 9 | `fit-hex-009` | Pétalos / Petals | 5 | 20 | 2 | 247 | 6 | 100 s | - |
+| 10 | `fit-hex-010` | Rompecabezas / Jigsaw | 5 | 22 | 1 | 323 | 6 | 100 s | - |
+| 11 | `fit-hex-011` | Isla / Island | 5 | 24 | 6 | 396 | 6 | 100 s | - |
+| 12 | `fit-hex-012` | Constelación / Constellation | 6 | 26 | 3 | 849 | 7 | 120 s | - |
+| 13 | `fit-hex-013` | Laberinto / Maze | 6 | 29 | 2 | 1156 | 7 | 120 s | - |
+| 14 | `fit-hex-014` | Gran panal / Great honeycomb | 7 | 32 | 2 | 3460 | 8 | 140 s | - |
+| 15 | `fit-hex-015` | Obra maestra / Masterpiece | 7 | 35 | 1 | 4983 | 8 | 140 s | - |
+| 16 | `fit-hex-016` | Echar raíces / Taking root | 5 | 20 | 4 | 38 | 6 | 100 s | anclada (A) |
+| 17 | `fit-hex-017` | La intrusa / The odd one out | 6 | 22 | 1 | 415 | 7 | 120 s | de sobra (E) |
+| 18 | `fit-hex-018` | Sin vuelta / No turning | 6 | 26 | 2 | 702 | 7 | 120 s | sin giro (C) |
 
 ## Hexa Sort (15)
 
@@ -46,7 +49,7 @@ La columna **Voraz** es lo que logra un jugador que elige siempre la mejor jugad
 
 ## Figuras de Hexa Fit
 
-Cada letra es la pieza que cubre esa celda en la solución de referencia. El jugador ve la figura vacía y las piezas en la bandeja, cada una en otra orientación.
+Cada letra es la pieza que cubre esa celda en la solución de referencia. El jugador ve las piezas en la bandeja, cada una en otra orientación (salvo las que no giran), y la figura vacía (salvo las piezas ancladas). Una pieza de sobra no aparece en el dibujo.
 
 ### 1. Primer encaje (`fit-hex-001`)
 
@@ -205,4 +208,37 @@ C A B B    r=+0
    F E E A A A B    r=+1
     F F E E A B    r=+2
      F E    r=+3
+```
+
+### 16. Echar raíces (`fit-hex-016`)
+
+```
+     D D    r=-3
+    D B A    r=-2
+   C B B A    r=-1
+    C C A A    r=+0
+   C C C A    r=+1
+      E E    r=+2
+       E    r=+3
+```
+
+### 17. La intrusa (`fit-hex-017`)
+
+```
+      B D D    r=-2
+     B B B   F    r=-1
+    B A B F F    r=+0
+   A A C C F    r=+1
+  A A C F F    r=+2
+```
+
+### 18. Sin vuelta (`fit-hex-018`)
+
+```
+   C E    r=-3
+  C C E E    r=-2
+ C B B E    r=-1
+B B B D F F    r=+0
+ A A B D F F    r=+1
+  A D D F    r=+2
 ```

@@ -50,14 +50,23 @@ abstract final class ProgressConsolidation {
     LevelsProgress a,
     LevelsProgress b,
     IProgressModel<LevelAttempt> model,
-  ) => LevelsProgress({
-    ...a.levels,
-    for (final MapEntry(key: levelId, value: attempt) in b.levels.entries)
-      levelId: switch (a.levels[levelId]) {
+  ) => LevelsProgress(
+    _mergeAttempts(a.levels, b.levels, model),
+    ranked: _mergeAttempts(a.ranked, b.ranked, model),
+  );
+
+  static Map<String, LevelAttempt> _mergeAttempts(
+    Map<String, LevelAttempt> a,
+    Map<String, LevelAttempt> b,
+    IProgressModel<LevelAttempt> model,
+  ) => {
+    ...a,
+    for (final MapEntry(key: levelId, value: attempt) in b.entries)
+      levelId: switch (a[levelId]) {
         final other? => bestAttempt(other, attempt, model),
         null => attempt,
       },
-  });
+  };
 
   /// The better of [a] and [b] by [model], whole; on a tie, the one
   /// achieved first (RN-COM-105), and [a] if that ties too.
@@ -71,12 +80,25 @@ abstract final class ProgressConsolidation {
     return b.achievedAt.isBefore(a.achievedAt) ? b : a;
   }
 
-  /// The higher of [a] and [b]; on a tie, the one achieved first
-  /// (RN-COM-105), and [a] if that ties too.
+  /// The highest overall and ranked scores from [a] and [b], compared
+  /// separately. For each tie, the score achieved first wins (RN-COM-105).
   static HighScoreProgress bestRecord(
     HighScoreProgress a,
     HighScoreProgress b,
   ) {
+    final best = _bestScore(a.best, b.best);
+    final ranked = switch ((a.ranked, b.ranked)) {
+      (final a?, final b?) => _bestScore(a, b),
+      (final a, final b) => a ?? b,
+    };
+    return HighScoreProgress.withRanked(
+      best.score,
+      best.achievedAt,
+      ranked: ranked,
+    );
+  }
+
+  static ScoreRecord _bestScore(ScoreRecord a, ScoreRecord b) {
     if (a.score != b.score) return a.score > b.score ? a : b;
     return b.achievedAt.isBefore(a.achievedAt) ? b : a;
   }

@@ -528,6 +528,37 @@
   "@fitRotateAction": {
     "description": "Spoken name of the button that turns the selected piece of the tray of Hexa Fit."
   },
+  "fitPieceNoRotateLabel": "Pieza {number} de {total}, {cells} celdas, no gira",
+  "@fitPieceNoRotateLabel": {
+    "description": "Spoken name of a piece of the tray of Hexa Fit that cannot be turned.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "cells": {
+        "type": "int"
+      }
+    }
+  },
+  "fitAnchoredPieceLabel": "Pieza anclada",
+  "@fitAnchoredPieceLabel": {
+    "description": "Spoken name of the anchor on a piece that cannot be moved."
+  },
+  "fitNoticeAnchored": "Las piezas con ancla ya están puestas y no se mueven",
+  "@fitNoticeAnchored": {
+    "description": "Hexa Fit level with an anchored piece."
+  },
+  "fitNoticeSpare": "Sobran piezas: no las necesitas todas",
+  "@fitNoticeSpare": {
+    "description": "Hexa Fit level with a piece that does not go in the figure."
+  },
+  "fitNoticeNoRotate": "Las piezas con candado no giran",
+  "@fitNoticeNoRotate": {
+    "description": "Hexa Fit level with a piece that cannot be turned."
+  },
   "fitPieceLabel": "Pieza {number} de {total}, {cells} celdas",
   "@fitPieceLabel": {
     "description": "Spoken name of a piece of the tray of Hexa Fit.",
@@ -1207,6 +1238,51 @@
       }
     }
   },
+  "powerLinesBombName": "Bomba",
+  "@powerLinesBombName": {
+    "description": "Name of the Bomb power in Hexa Lines (HL-07, RN-HL-91)."
+  },
+  "powerLinesBombInstruction": "Elige una celda para la bomba.",
+  "@powerLinesBombInstruction": {
+    "description": "Short instruction for the Bomb power in Hexa Lines (HL-07, RN-POD-41)."
+  },
+  "powerLinesBombEffect": "Vacía la celda elegida y sus vecinas.",
+  "@powerLinesBombEffect": {
+    "description": "Effect description of the Bomb power in Hexa Lines (HL-07, RN-HL-91)."
+  },
+  "powerLinesTrayName": "Bandeja nueva",
+  "@powerLinesTrayName": {
+    "description": "Name of the New tray power in Hexa Lines (HL-07, RN-HL-92)."
+  },
+  "powerLinesTrayInstruction": "Cambia las piezas que quedan.",
+  "@powerLinesTrayInstruction": {
+    "description": "Short instruction for the New tray power in Hexa Lines (HL-07, RN-POD-41)."
+  },
+  "powerLinesTrayEffect": "Mantiene la misma cantidad de piezas y garantiza que al menos una quepa.",
+  "@powerLinesTrayEffect": {
+    "description": "Effect description of the New tray power in Hexa Lines (HL-07, RN-HL-92)."
+  },
+  "powerLinesDropName": "Gota",
+  "@powerLinesDropName": {
+    "description": "Name of the Drop power in Hexa Lines (HL-07, RN-HL-93)."
+  },
+  "powerLinesDropInstruction": "Agrega una pieza de una celda a la bandeja.",
+  "@powerLinesDropInstruction": {
+    "description": "Short instruction for the Drop power in Hexa Lines (HL-07, RN-POD-41)."
+  },
+  "powerLinesDropEffect": "La pieza extra cabe en cualquier celda vacía.",
+  "@powerLinesDropEffect": {
+    "description": "Effect description of the Drop power in Hexa Lines (HL-07, RN-HL-93)."
+  },
+  "linesModifierFlower": "Flor de miel",
+  "linesModifierWax": "Cera",
+  "linesModifierIce": "Hielo",
+  "linesModifierFlowerAppeared": "Apareció una flor de miel.",
+  "linesModifierWaxAppeared": "Apareció cera.",
+  "linesModifierIceAppeared": "Se formó hielo.",
+  "linesModifierFlowerRemoved": "Se eliminó una flor de miel.",
+  "linesModifierWaxRemoved": "Se eliminó cera.",
+  "linesModifierIceRemoved": "Se rompió el hielo.",
   "sortHoneyCell": "Celda de miel",
   "sortWaspRemaining": "Avispa: quedan {remaining}",
   "@sortWaspRemaining": {

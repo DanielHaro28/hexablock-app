@@ -49,11 +49,13 @@ final class HexaLinesTestApi<C extends Coord> {
   final GridTopology<C> _topology;
   ShapeSpec _board;
   final List<LinesFamily<C>> _catalog;
+  int _maxPowers = 0;
+  LinesModifiers? _modifiers;
   int _pointsPerLineCell = _defaultPointsPerLineCell;
   List<LinesPiece<C>>? _nextTray;
 
   LinesState<C>? _given;
-  GameSession<C, PieceColor, PlacePiece<C>, LinesState<C>>? _session;
+  GameSession<C, PieceColor, LinesMove<C>, LinesState<C>>? _session;
 
   TurnResult<C, LinesState<C>>? _turn;
   MoveResult<C, LinesState<C>>? _move;
@@ -70,12 +72,45 @@ final class HexaLinesTestApi<C extends Coord> {
     LinesConfig(
       board: _board,
       catalog: _catalog,
+      modifiers: _modifiers,
       scoring: LinesScoringConfig(
         pointsPerLineCell: _pointsPerLineCell,
         maxStreakMultiplier: _maxStreakMultiplier,
       ),
     ),
+    maxPowers: _maxPowers,
   );
+
+  HexaLinesTestApi<C> givenTheModifiers(LinesModifiers modifiers) {
+    _beforeTheGameStarts('givenTheModifiers');
+    _modifiers = modifiers;
+    return this;
+  }
+
+  void thenTheModifiersAre({
+    Set<C> flowers = const {},
+    Set<C> wax = const {},
+    Set<C> ice = const {},
+  }) {
+    expect(_after.flowers, flowers);
+    expect(_after.wax, wax);
+    expect(_after.ice, ice);
+  }
+
+  void thenTheModifierChangesAre(List<(LinesModifier, C, bool)> changes) {
+    expect(
+      _events.whereType<LinesModifierChanged<C>>().map(
+        (event) => (event.modifier, event.cell, event.appeared),
+      ),
+      changes,
+    );
+  }
+
+  HexaLinesTestApi<C> givenThePowerLimit(int maxPowers) {
+    _beforeTheGameStarts('givenThePowerLimit');
+    _maxPowers = maxPowers;
+    return this;
+  }
 
   /// The configuration gives the board [shape] instead of that of
   /// RN-HL-10 (RNF-11).
@@ -185,6 +220,59 @@ final class HexaLinesTestApi<C extends Coord> {
   /// The engine plays the turn of the piece of [slot] on [at].
   void whenTheEnginePlays(int slot, {required C at}) {
     _move = _engine.submit(PlacePiece(slot, at));
+  }
+
+  HexaLinesTestApi<C> givenTheGameIsInRescue() {
+    final rules = _rules;
+    final engine =
+        GameEngine<C, PieceColor, LinesMove<C>, LinesState<C>>.paused(
+          rules,
+          _game,
+          inRescue: true,
+          powers: rules,
+        );
+    engine.resume();
+    _session = _track(GameSession(engine));
+    return this;
+  }
+
+  void whenTheEngineUsesBomb(C cell) {
+    _move = _engine.submit(LinesBomb(cell));
+  }
+
+  void whenTheEngineUsesDrop() {
+    _move = _engine.submit(LinesDrop<C>());
+  }
+
+  HexaLinesTestApi<C> givenTheEngineHasUsedDrop() {
+    final result = _engine.submit(LinesDrop<C>());
+    expect(result, isA<AcceptedMove<C, LinesState<C>>>());
+    return this;
+  }
+
+  void whenTheEngineUsesNewTray() {
+    _move = _engine.submit(LinesNewTray<C>());
+  }
+
+  void thenTheEngineRejectedThePower({required int uses}) {
+    expect(_move, isA<RejectedMove<C, LinesState<C>>>());
+    expect(_engine.state.powersUsed, uses);
+  }
+
+  void thenTheGameIsInRescue() {
+    expect(_engine.phase, const RescuePhase());
+  }
+
+  void thenTheGameIsPlaying() {
+    expect(_engine.phase, const PlayingPhase());
+  }
+
+  void thenTheTrayHasPieces(int count) {
+    expect(_after.tray.nonNulls, hasLength(count));
+  }
+
+  void thenTheLastPieceIsAMono() {
+    expect(_after.tray.last?.shape.cells, hasLength(1));
   }
 
   /// Reading the configuration failed.
@@ -430,17 +518,26 @@ final class HexaLinesTestApi<C extends Coord> {
           LineBonus<C>(_pointsPerLineCell),
           maxMultiplier: _maxStreakMultiplier,
         ),
+        flowerPoints: _modifiers?.flowerPoints ?? 0,
       ),
       StubPieceSource(_game.random, nextTray),
+      _catalog.first.color,
+      _maxPowers,
+      modifiers: _modifiers,
     );
   }
 
   /// The engine of the new game, or one built on the given game.
-  GameEngine<C, PieceColor, PlacePiece<C>, LinesState<C>> get _engine =>
-      (_session ??= _track(GameSession(GameEngine(_rules, _game)))).engine;
+  GameEngine<C, PieceColor, LinesMove<C>, LinesState<C>> get _engine {
+    if (_session case final session?) return session.engine;
+    final rules = _rules;
+    final engine = GameEngine(rules, _game, powers: rules);
+    _session = _track(GameSession(engine));
+    return engine;
+  }
 
-  GameSession<C, PieceColor, PlacePiece<C>, LinesState<C>> _track(
-    GameSession<C, PieceColor, PlacePiece<C>, LinesState<C>> session,
+  GameSession<C, PieceColor, LinesMove<C>, LinesState<C>> _track(
+    GameSession<C, PieceColor, LinesMove<C>, LinesState<C>> session,
   ) {
     addTearDown(session.engine.close);
     return session;

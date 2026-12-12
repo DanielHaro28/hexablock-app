@@ -128,11 +128,11 @@
 | RF-101 | POD-01, POD-02, POD-03 | RN-POD-01 a 04, 10 a 16, 40 a 42 | E-POD-1, E-POD-2 | |
 | RF-102 | POD-01, POD-02, POD-03 | RN-POD-20 a 23 | E-POD-3, E-HS-10, E-HL-5, E-HL-6 | |
 | RF-103 | HS-06 | RN-HS-90 a 93 | E-HS-10, E-HS-11 | Dominio: `hexa_variants/test/hexa_sort/hexa_sort_powers_test.dart` y `hexa_sort_end_test.dart` (groups E-HS-10, E-HS-11, RN-HS-91 a 93, RN-POD-10, RN-POD-21). Códec y persistencia: `app/test/adapters/codecs/sort_state_codec_test.dart` (group RN-POD-16) y `app/test/frameworks/persistence/saved_game_repository_test.dart`. Animación: `app/test/frameworks/ui/hexa_sort/sort_move_timeline_test.dart` |
-| RF-104 | HL-07 | RN-HL-90 a 93 | E-HL-5, E-HL-6 | |
+| RF-104 | HL-07 | RN-HL-90 a 93 | E-HL-5, E-HL-6 | Dominio: `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` (groups E-HL-5, E-HL-6, RN-HL-91 a 93, RN-POD-04, RN-POD-10). Códec: `app/test/adapters/codecs/lines_state_codec_test.dart` (group RN-POD-16) |
 | RF-105 | HM-06 | RN-HM-90 a 94 | E-HM-8 | |
 | RF-106 | HF-07 | RN-HF-90 a 93 | E-HF-5, E-HF-6 | |
 | RF-107 | HS-07 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HS-13, 100 a 105 | E-HS-12, E-HS-13, E-HS-14 | Dominio: `hexa_variants/test/hexa_sort/hexa_sort_modifiers_test.dart`. Validación y guardado: `app/test/config/sort_level_validator_test.dart` y `app/test/adapters/codecs/sort_state_codec_test.dart`. Niveles incluidos: `app/test/frameworks/persistence/asset_level_reader_test.dart` y `tools/reference-sim/levelcheck.py` |
-| RF-108 | HL-08 | RN-MOD-03, 04, 06, RN-HL-100 a 103 | E-HL-7, E-HL-8 | |
+| RF-108 | HL-08 | RN-MOD-03, 04, 06, RN-HL-100 a 103 | E-HL-7, E-HL-8 | Dominio: `hexa_variants/test/hexa_lines/hexa_lines_modifiers_test`. Configuración: `app/test/adapters/mappers/lines_config_mapper_test` (RN-HL-100). Guardado: `app/test/adapters/codecs/lines_state_codec_test` (RN-MOD-04). Pantalla: `app/test/frameworks/ui/hexa_lines/lines_modifiers_screen_test` |
 | RF-109 | HM-07 | RN-MOD-03, 04, 06, RN-HM-100 a 103 | E-HM-9, E-HM-10 | Capa 1: `hexa_variants/test/hexa_merge/hexa_merge_modifiers_test` (groups E-HM-9, E-HM-10, RN-HM-101 a 103, RN-MOD-03, 04). Configuración y partida guardada: `app/test/adapters/mappers/merge_config_mapper_test` (group RN-HM-100) y `app/test/adapters/codecs/merge_state_codec_test` (group RN-MOD-04). Pantalla: `app/test/frameworks/ui/hexa_merge/merge_modifiers_screen_test` (groups E-HM-9, E-HM-10, RN-HM-100, RN-HM-102, RN-MOD-04) |
 | RF-110 | HF-08 | RN-MOD-01, 02, 04 a 06, 10, 11, RN-HF-14, 100 a 102 | E-HF-7 | |
 
@@ -160,10 +160,10 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HL-2 | RN-HEXA-LINES | Dos líneas cruzadas, celda compartida, 101 / 151 puntos | Dominio | |
 | E-HL-3 | RN-HEXA-LINES | Colocaciones inválidas | Dominio y widget | `hexa_variants/test/hexa_lines/hexa_lines_rules_test.dart`; al soltar la pieza: `app/test/frameworks/ui/hexa_lines/lines_drag_test.dart` |
 | E-HL-4 | RN-HEXA-LINES | Fin de partida y continuación con un mono | Dominio | |
-| E-HL-5 | RN-HEXA-LINES | Bomba de rescate, 45 celdas ocupadas | Dominio | ⏳ Pendiente (HL-07) |
-| E-HL-6 | RN-HEXA-LINES | Gota de rescate y bandeja de cuatro piezas | Dominio | ⏳ Pendiente (HL-07) |
-| E-HL-7 | RN-HEXA-LINES | Hielo: la celda queda ocupada, 27 puntos | Dominio | ⏳ Pendiente (HL-08) |
-| E-HL-8 | RN-HEXA-LINES | Sin umbral no se gasta el generador | Dominio | ⏳ Pendiente (HL-08) |
+| E-HL-5 | RN-HEXA-LINES | Bomba de rescate, 45 celdas ocupadas | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` |
+| E-HL-6 | RN-HEXA-LINES | Gota de rescate y bandeja de cuatro piezas | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` |
+| E-HL-7 | RN-HEXA-LINES | Hielo: la celda queda ocupada, 27 puntos | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_modifiers_test.dart` |
+| E-HL-8 | RN-HEXA-LINES | Sin umbral no se gasta el generador | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_modifiers_test.dart` |
 | E-HF-NIVEL | RN-NIVELES (compartido) | Nivel válido y sus 3 variaciones inválidas, incluida la geométrica (f) | Dominio | |
 | E-HF-1 | RN-HEXA-FIT | Partida completa, conteo de movimientos, 2★ por estrellas independientes | Dominio | |
 | E-HF-2 | RN-HEXA-FIT | Colocaciones inválidas | Dominio | |
@@ -171,7 +171,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HF-4 | RN-HEXA-FIT | Mejor intento | Dominio | |
 | E-HF-5 | RN-HEXA-FIT | Ojo de abeja marca la pieza que no va en ninguna solución | Dominio | ⏳ Pendiente (HF-07) |
 | E-HF-6 | RN-HEXA-FIT | Derretir: victoria con 4 movimientos y 2★ | Dominio | ⏳ Pendiente (HF-07) |
-| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | ⏳ Pendiente (HF-08) |
+| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | |
 | E-HS-1 | RN-HEXA-SORT | Transferencia simple | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-2 | RN-HEXA-SORT | Empate → pila colocada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-3 | RN-HEXA-SORT | Cascada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
@@ -206,7 +206,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-POD-1 | RN-PODERES | Inventario antes que miel | Aplicación | ✅ `use_power_use_case_test.dart` |
 | E-POD-2 | RN-PODERES | Límite de 3 poderes por partida | Dominio | `packages/hexa_engine/test/game/game_powers_test.dart` |
 | E-POD-3 | RN-PODERES | Rescate con la Gota, o fin directo sin poderes | Dominio y aplicación | ✅ `use_power_use_case_test.dart` (movimiento de rescate genérico) |
-| E-POD-4 | RN-PODERES | Récord con poderes y récord sin poderes para el ranking | Aplicación | ⏳ Pendiente (ECO-05) |
+| E-POD-4 | RN-PODERES | Récord con poderes y récord sin poderes para el ranking | Aplicación | `hexa_application/test/use_cases/save_progress_use_case_test` |
 
 ---
 

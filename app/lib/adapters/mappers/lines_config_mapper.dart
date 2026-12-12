@@ -42,10 +42,37 @@ final class LinesConfigMapper {
           board: ShapeSpec(kind, _ints(size)),
           catalog: [for (final family in catalog) _family(family, coordOf)],
           scoring: scoring,
+          modifiers: _modifiers(json['modifiers']),
         ),
       _ => throw FormatException('malformed entry for $topologyId', entry),
     };
   }
+
+  LinesModifiers? _modifiers(Object? json) => switch (json) {
+    null => null,
+    {
+      'flower': {'points': final int points} && final flower,
+      'wax': final wax,
+      'ice': final ice,
+    } =>
+      LinesModifiers(
+        flower: _spawn(flower),
+        wax: _spawn(wax),
+        ice: _spawn(ice),
+        flowerPoints: points,
+      ),
+    _ => throw FormatException('malformed Lines modifiers', json),
+  };
+
+  LinesModifierSpawn _spawn(Object? json) => switch (json) {
+    {
+      'fromScore': final int fromScore,
+      'max': final int max,
+      'chance': final int chance,
+    } =>
+      LinesModifierSpawn(fromScore: fromScore, max: max, chance: chance),
+    _ => throw FormatException('malformed Lines modifier spawn', json),
+  };
 
   LinesScoringConfig _scoring(Object? json) => switch (json) {
     {

@@ -166,6 +166,46 @@ final class HexaFitScreenDriver {
       )
       .shape;
 
+  /// The player drags a finger from the cell [from] of the figure to the
+  /// cell [to], on the level that is open.
+  Future<void> whenThePlayerSwipesTheFigure({
+    required HexCoord from,
+    required HexCoord to,
+  }) async {
+    final origin = _tester.getTopLeft(find.byKey(GamePageKeys.board));
+    final gesture = await _tester.startGesture(
+      origin + _geometry.centerOf(from),
+    );
+    await gesture.moveBy(_dragStart);
+    await gesture.moveTo(origin + _geometry.centerOf(to));
+    await _settle();
+    await gesture.up();
+    await _settle();
+  }
+
+  /// The player taps the piece of [slot] of the level that is open.
+  Future<void> whenThePlayerPicksThePiece(int slot) =>
+      _tap(FitKeys.piece(slot));
+
+  /// The piece [index] has its anchor on the figure (RN-HF-100).
+  void thenThePieceIsAnchored(int index) =>
+      expect(find.byKey(FitKeys.anchor(index)), findsOneWidget);
+
+  /// The slot of the piece [index] has a lock (RN-HF-102).
+  void thenThePieceIsLocked(int index) => expect(
+    find.byKey(FitKeys.noRotate(index), skipOffstage: false),
+    findsOneWidget,
+  );
+
+  /// The screen explains [modifier] with [text].
+  void thenTheNoticeSays(FitModifier modifier, String text) => expect(
+    find.descendant(
+      of: find.byKey(FitKeys.notice(modifier)),
+      matching: find.text(text),
+    ),
+    findsOneWidget,
+  );
+
   /// The victory sheet is titled [title].
   void thenTheVictorySays(String title) {
     expect(

@@ -1237,5 +1237,41 @@
         "example": "-15"
       }
     }
+  },
+  "powerLinesBombName": "Bomba",
+  "@powerLinesBombName": {
+    "description": "Name of the Bomb power in Hexa Lines (HL-07, RN-HL-91)."
+  },
+  "powerLinesBombInstruction": "Elige una celda para la bomba.",
+  "@powerLinesBombInstruction": {
+    "description": "Short instruction for the Bomb power in Hexa Lines (HL-07, RN-POD-41)."
+  },
+  "powerLinesBombEffect": "Vacía la celda elegida y sus vecinas.",
+  "@powerLinesBombEffect": {
+    "description": "Effect description of the Bomb power in Hexa Lines (HL-07, RN-HL-91)."
+  },
+  "powerLinesTrayName": "Bandeja nueva",
+  "@powerLinesTrayName": {
+    "description": "Name of the New tray power in Hexa Lines (HL-07, RN-HL-92)."
+  },
+  "powerLinesTrayInstruction": "Cambia las piezas que quedan.",
+  "@powerLinesTrayInstruction": {
+    "description": "Short instruction for the New tray power in Hexa Lines (HL-07, RN-POD-41)."
+  },
+  "powerLinesTrayEffect": "Mantiene la misma cantidad de piezas y garantiza que al menos una quepa.",
+  "@powerLinesTrayEffect": {
+    "description": "Effect description of the New tray power in Hexa Lines (HL-07, RN-HL-92)."
+  },
+  "powerLinesDropName": "Gota",
+  "@powerLinesDropName": {
+    "description": "Name of the Drop power in Hexa Lines (HL-07, RN-HL-93)."
+  },
+  "powerLinesDropInstruction": "Agrega una pieza de una celda a la bandeja.",
+  "@powerLinesDropInstruction": {
+    "description": "Short instruction for the Drop power in Hexa Lines (HL-07, RN-POD-41)."
+  },
+  "powerLinesDropEffect": "La pieza extra cabe en cualquier celda vacía.",
+  "@powerLinesDropEffect": {
+    "description": "Effect description of the Drop power in Hexa Lines (HL-07, RN-HL-93)."
   }
 }

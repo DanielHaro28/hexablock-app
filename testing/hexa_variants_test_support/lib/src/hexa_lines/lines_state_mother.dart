@@ -54,6 +54,19 @@ abstract final class LinesStateMother {
     random: random,
   );
 
+  /// A saved tray with a drop still ready to play (RN-POD-16).
+  static LinesState<HexCoord> withDrop() {
+    final base = state();
+    final mono = LinesPieceMother.mono();
+    return base.copyWith(
+      powersUsed: 1,
+      tray: [
+        ...base.tray,
+        LinesPiece.drop(CellShape(mono.shape.cells.single), mono.color),
+      ],
+    );
+  }
+
   /// A state on the radius-4 board with every cell occupied but [empty].
   static LinesState<HexCoord> fullBut(
     Set<HexCoord> empty, {

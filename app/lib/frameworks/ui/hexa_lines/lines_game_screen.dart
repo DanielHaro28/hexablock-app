@@ -66,10 +66,10 @@ final class _LinesGameScreenState<C extends Coord>
   @override
   Widget build(BuildContext context) {
     final cubit = context
-        .read<GameCubit<C, PieceColor, PlacePiece<C>, LinesState<C>>>();
+        .read<GameCubit<C, PieceColor, LinesMove<C>, LinesState<C>>>();
     final colors = HexaColors.of(context);
     const cellPainter = LinesCellPainter();
-    return GamePage<C, PieceColor, PlacePiece<C>, LinesState<C>>(
+    return GamePage<C, PieceColor, LinesMove<C>, LinesState<C>>(
       titleOf: (texts) => texts.gameTitleHexaLines,
       accent: colors.gameLines,
       layout: widget.layout,

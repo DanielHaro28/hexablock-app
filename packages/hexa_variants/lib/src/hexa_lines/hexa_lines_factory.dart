@@ -12,19 +12,32 @@ import 'lines_state.dart';
 /// A game is endless, has no undo (RN-HL-80) and no timer, so its session
 /// is the engine alone (D-33).
 final class HexaLinesFactory<C extends Coord>
-    implements VariantFamily<C, PieceColor, PlacePiece<C>, LinesState<C>> {
+    implements VariantFamily<C, PieceColor, LinesMove<C>, LinesState<C>> {
   /// The factory for [topology] with its [config] (D-132).
   ///
   /// Throws an [ArgumentError] if the catalog weights do not add up to
   /// [LinesPieceSource.totalWeight] or [topology] does not know the board
   /// shape, so a bad configuration fails where the factory is registered.
-  HexaLinesFactory(GridTopology<C> topology, LinesConfig<C> config)
-    : _source = LinesPieceSource(topology, config.catalog),
-      _emptyBoard = Board.of(topology, config.board),
-      _scoring = _createScoring(config.scoring);
+  HexaLinesFactory(
+    GridTopology<C> topology,
+    LinesConfig<C> config, {
+    this.maxPowers = 0,
+  }) : _source = LinesPieceSource(topology, config.catalog),
+       _emptyBoard = Board.of(topology, config.board),
+       _scoring = _createScoring(config.scoring),
+       _monoColor = config.catalog
+           .firstWhere(
+             (family) => family.shape.cells.length == 1,
+             orElse: () => config.catalog.first,
+           )
+           .color;
 
   final IPieceSource<LinesPiece<C>> _source;
   final Board<C, PieceColor> _emptyBoard;
+  final PieceColor _monoColor;
+
+  /// The number of powers a game permits (RN-POD-10).
+  final int maxPowers;
 
   final IScoringPolicy<LinesState<C>, LinesEvent<C>> _scoring;
 
@@ -43,12 +56,13 @@ final class HexaLinesFactory<C extends Coord>
   /// would infer `HexaLinesRules<Never>`, which covariance lets through and
   /// fails only when a state is passed in.
   @override
-  HexaLinesRules<C> createRules() => HexaLinesRules<C>(_scoring, _source);
+  HexaLinesRules<C> createRules() =>
+      HexaLinesRules<C>(_scoring, _source, _monoColor, maxPowers);
 
   /// An empty board (RN-HL-10, 11) and a tray of pieces drawn from
   /// `options.seed` (RN-HL-20, RN-COM-41).
   @override
-  GameSession<C, PieceColor, PlacePiece<C>, LinesState<C>> createSession(
+  GameSession<C, PieceColor, LinesMove<C>, LinesState<C>> createSession(
     NewGameOptions options,
   ) {
     final (tray, random) = drawTray(
@@ -62,14 +76,23 @@ final class HexaLinesFactory<C extends Coord>
       random: random,
       seed: options.seed,
     );
-    return GameSession(GameEngine(createRules(), state));
+    final rules = createRules();
+    return GameSession(GameEngine(rules, state, powers: rules));
   }
 
   /// The saved game, paused until the player resumes it (D-111, RN-COM-34).
   @override
-  GameSession<C, PieceColor, PlacePiece<C>, LinesState<C>> continueSession(
+  GameSession<C, PieceColor, LinesMove<C>, LinesState<C>> continueSession(
     SavedGame<LinesState<C>> saved,
-  ) => GameSession(
-    GameEngine.paused(createRules(), saved.state, inRescue: saved.inRescue),
-  );
+  ) {
+    final rules = createRules();
+    return GameSession(
+      GameEngine.paused(
+        rules,
+        saved.state,
+        powers: rules,
+        inRescue: saved.inRescue,
+      ),
+    );
+  }
 }

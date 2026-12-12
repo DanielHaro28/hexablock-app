@@ -13,14 +13,55 @@ import 'lines_state.dart';
 /// end of the game is the default `evaluate`, on that new tray: a defeat
 /// when no piece of the tray fits (RN-HL-50, 51).
 final class HexaLinesRules<C extends Coord>
-    extends GameRules<C, PieceColor, PlacePiece<C>, LinesState<C>> {
+    extends GameRules<C, PieceColor, LinesMove<C>, LinesState<C>>
+    implements IPowerCapable<LinesState<C>, LinesMove<C>> {
   /// The rules of Hexa Lines, scored by [scoring] and drawing the new trays
   /// from [source] (D-100: the factory chooses both).
-  const HexaLinesRules(this._scoring, this._source);
+  const HexaLinesRules(
+    this._scoring,
+    this._source,
+    this._monoColor,
+    this._maxPowers,
+  );
 
   final IScoringPolicy<LinesState<C>, LinesEvent<C>> _scoring;
 
   final IPieceSource<LinesPiece<C>> _source;
+
+  final PieceColor _monoColor;
+  final int _maxPowers;
+
+  @override
+  List<PowerSpec> availablePowers(LinesState<C> state) => const [
+    LinesBomb.spec,
+    LinesNewTray.spec,
+    LinesDrop.spec,
+  ];
+
+  @override
+  int maxPowers(LinesState<C> state) => _maxPowers;
+
+  @override
+  int powersUsed(LinesState<C> state) => state.powersUsed;
+
+  @override
+  List<PowerSpec> rescuePowers(LinesState<C> state) {
+    if (state.powersUsed >= _maxPowers) return const [];
+    final board = state.board;
+    return [
+      if (board.contents.isNotEmpty) LinesBomb.spec,
+      if (_canReplaceTray(state)) LinesNewTray.spec,
+      if (_canAddDrop(state)) LinesDrop.spec,
+    ];
+  }
+
+  @override
+  PowerSpec? powerOf(LinesMove<C> move) => switch (move) {
+    PlacePiece<C>() => null,
+    LinesBomb<C>() => LinesBomb.spec,
+    LinesNewTray<C>() => LinesNewTray.spec,
+    LinesDrop<C>() => LinesDrop.spec,
+  };
 
   /// Every slot and anchor where a tray piece fits, slot by slot and the
   /// anchors in reading order. Lazy, so asking whether there is one stops at
@@ -35,16 +76,109 @@ final class HexaLinesRules<C extends Coord>
     }
   }
 
-  /// [InvalidMove] if the slot is empty or some cell of the piece is off
-  /// the board or occupied (RN-HL-31); nothing changes then (RN-HL-32).
   @override
-  RejectionReason? rejectionOf(LinesState<C> state, PlacePiece<C> move) =>
-      _placement(state, move) == null ? const InvalidMove() : null;
+  RejectionReason? rejectionOf(LinesState<C> state, LinesMove<C> move) {
+    if (powerOf(move) != null && state.powersUsed >= _maxPowers) {
+      return const InvalidMove();
+    }
+    final board = state.board;
+    final valid = switch (move) {
+      final PlacePiece<C> placement => _placement(state, placement) != null,
+      LinesBomb(:final cell) =>
+        board.contains(cell) &&
+            _blastArea(board, cell).any((target) => board.cell(target) != null),
+      LinesNewTray<C>() => _canReplaceTray(state),
+      LinesDrop<C>() => _canAddDrop(state),
+    };
+    return valid ? null : const InvalidMove();
+  }
 
-  /// Fills the cells with the piece's color and empties its slot (RN-HL-32),
-  /// and scores the placed cells (RN-HL-60).
+  bool _canReplaceTray(LinesState<C> state) =>
+      state.tray.nonNulls.isNotEmpty && state.board.emptyCells.isNotEmpty;
+
+  bool _canAddDrop(LinesState<C> state) =>
+      state.board.emptyCells.isNotEmpty &&
+      !state.tray.nonNulls.any((piece) => piece.isDrop);
+
+  Iterable<C> _blastArea(Board<C, PieceColor> board, C center) sync* {
+    yield center;
+    yield* board.neighbors(center);
+  }
+
   @override
-  Step<C, LinesState<C>> apply(LinesState<C> state, PlacePiece<C> move) {
+  Step<C, LinesState<C>> apply(LinesState<C> state, LinesMove<C> move) {
+    late final used = state.copyWith(
+      powersUsed: state.powersUsed + 1,
+      isPowerTurn: true,
+    );
+    return switch (move) {
+      final PlacePiece<C> placement => _place(state, placement),
+      LinesBomb(:final cell) => _bomb(used, cell),
+      LinesNewTray<C>() => Step(_replaceTray(used), [
+        LinesPowerApplied<C>(LinesNewTray.spec),
+      ]),
+      LinesDrop<C>() => Step(_addDrop(used), [
+        LinesPowerApplied<C>(LinesDrop.spec),
+      ]),
+    };
+  }
+
+  Step<C, LinesState<C>> _bomb(LinesState<C> state, C cell) {
+    final board = state.board;
+    final cleared = _blastArea(
+      board,
+      cell,
+    ).where((target) => board.cell(target) != null);
+    final event = LinesPowerApplied<C>(LinesBomb.spec, clearedCells: cleared);
+    return Step(
+      state.copyWith(
+        board: board.withCells({
+          for (final target in event.clearedCells) target: null,
+        }),
+      ),
+      [event],
+    );
+  }
+
+  LinesState<C> _replaceTray(LinesState<C> state) {
+    final slots = [
+      for (final (index, piece) in state.tray.indexed)
+        if (piece != null) index,
+    ];
+    final tray = [...state.tray];
+    var random = state.random;
+    const maxDraws = 10; // RN-HL-92.
+    for (var draw = 0; draw < maxDraws; draw++) {
+      final (pieces, after) = drawTray(_source, random, slots.length);
+      random = after;
+      for (final (index, slot) in slots.indexed) {
+        tray[slot] = pieces[index];
+      }
+      final candidate = state.copyWith(tray: tray, random: random);
+      if (validMoves(candidate).isNotEmpty) return candidate;
+    }
+    tray[slots.last] = LinesPiece(_monoShape(state), _monoColor);
+    return state.copyWith(tray: tray, random: random);
+  }
+
+  LinesState<C> _addDrop(LinesState<C> state) {
+    final drop = LinesPiece.drop(_monoShape(state), _monoColor);
+    final tray = [...state.tray];
+    final extraSlot = tray.indexOf(null, LinesState.traySize);
+    if (extraSlot == -1) {
+      tray.add(drop);
+    } else {
+      tray[extraSlot] = drop;
+    }
+    return state.copyWith(tray: tray);
+  }
+
+  CellShape<C> _monoShape(LinesState<C> state) => CellShape(
+    state.board.topology.normalizationOrigin(state.board.emptyCells.first),
+  );
+
+  /// Fills the cells and leaves the placed piece's slot empty (RN-HL-32).
+  Step<C, LinesState<C>> _place(LinesState<C> state, PlacePiece<C> move) {
     final (piece, cells) =
         _placement(state, move) ??
         (throw StateError('apply called with a rejected move: $move'));
@@ -68,6 +202,7 @@ final class HexaLinesRules<C extends Coord>
   /// needs nothing from the move.
   @override
   Step<C, LinesState<C>> resolve(LinesState<C> state) {
+    if (state.isPowerTurn) return Step(state.copyWith(isPowerTurn: false));
     final board = state.board;
     final lines = [
       for (final line in board.lines())
@@ -113,7 +248,7 @@ final class HexaLinesRules<C extends Coord>
     final piece = state.tray[index];
     if (piece == null) return null;
     final board = state.board;
-    final cells = board.topology.place(piece.shape, move.anchor);
+    final cells = piece.cellsAt(board.topology, move.anchor);
     if (cells == null) return null;
     for (final cell in cells) {
       if (!board.contains(cell) || board.cell(cell) != null) return null;

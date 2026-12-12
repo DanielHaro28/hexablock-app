@@ -1,9 +1,9 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../active_game_session.dart';
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
-import '../game_completion.dart';
 import '../game_owner.dart';
 import '../ports/clock.dart';
 import '../ports/saved_game_repository.dart';
@@ -23,9 +23,9 @@ final class UsePowerUseCase<
   TMove,
   TState extends GameState<C, TCell>
 >
-    implements ICommandService<UsePower<TMove>, MoveResult<C, TState>> {
+    implements ICommandService<UsePower<TMove>, GameTurnOutcome<C, TState>> {
   UsePowerUseCase(
-    this._session,
+    this._activeSession,
     this._savedGames,
     this._owner,
     this._wallet,
@@ -33,7 +33,6 @@ final class UsePowerUseCase<
     this._unitOfWork,
     this._clock,
     this._newSpendId, {
-    this._completion,
     this._saves = true,
   });
 
@@ -41,7 +40,7 @@ final class UsePowerUseCase<
   static const savingRequired = 'saving-required';
   static const invalidPower = 'invalid-power';
 
-  final GameSession<C, TCell, TMove, TState> _session;
+  final ActiveGameSession<C, TCell, TMove, TState> _activeSession;
   final ISavedGameRepository<TState> _savedGames;
   final GameOwner _owner;
   final GetWalletUseCase _wallet;
@@ -49,23 +48,37 @@ final class UsePowerUseCase<
   final IUnitOfWork _unitOfWork;
   final IClock _clock;
   final String Function() _newSpendId;
-  final GameCompletion<TState>? _completion;
   final bool _saves;
 
   @override
-  Future<Either<AppFailure, MoveResult<C, TState>>> execute(
+  Future<Either<AppFailure, GameTurnOutcome<C, TState>>> execute(
     UsePower<TMove> command,
   ) async {
     if (!_saves) return const Left(RuleFailure(savingRequired));
-    final engine = _session.engine;
+    final session = _activeSession.currentSession;
+    if (session == null) {
+      return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+    }
+    final completion = _activeSession.currentCompletion;
+    final engine = session.engine;
     final (:powerId, :move) = command;
     final power = engine.powers?.powerOf(move);
     if (power == null || power.id != powerId) {
       return const Left(RuleFailure(invalidPower));
     }
     if (engine.check(move) case final reason?) {
+      final snapshot = _activeSession.snapshot;
+      if (snapshot == null) {
+        return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+      }
       return Right(
-        RejectedMove(reason, List.unmodifiable([MoveRejected<C>(reason)])),
+        GameTurnOutcome(
+          move: RejectedMove(
+            reason,
+            List.unmodifiable([MoveRejected<C>(reason)]),
+          ),
+          snapshot: snapshot,
+        ),
       );
     }
 
@@ -73,8 +86,6 @@ final class UsePowerUseCase<
     final profile = key.profile;
     late Wallet wallet;
     late SpendEntry spend;
-    // Price both immediate and deferred charges inside their transaction.
-    // A deferred choice keeps the original operation identity across retries.
     Future<RuleFailure?> prepareSpend({SpendEntry? previous}) async {
       if (!await _owner.isActive()) return const RuleFailure(GameOwner.changed);
       wallet = await _wallet.forProfile(profile);
@@ -91,66 +102,79 @@ final class UsePowerUseCase<
       return null;
     }
 
-    VariantProgress? kept;
-    final answer = await engine
-        .submitWith<Either<AppFailure, MoveResult<C, TState>>>(
-          move,
-          (play) async {
-            return _savedGames.ordered(
-              key,
-              () => _unitOfWork.runEither<MoveResult<C, TState>>(() async {
-                final failure = await prepareSpend();
-                if (failure != null) return Left(failure);
-                final result = await play();
-                if (result is AcceptedMove<C, TState>) {
-                  switch (result.outcome) {
-                    case Defeat(canRescue: false) ||
-                        Victory(canContinue: false):
-                      final prepared = _completion?.prepare(
-                        result.state,
-                        result.outcome,
-                        activeTime: _session.timer?.activeTime,
-                      );
-                      await _ledger.append(profile, spend);
-                      kept = await _completion?.consolidate(prepared);
-                      await _savedGames.writeImmediately(key, null);
-                    case Victory(canContinue: true):
-                      // A continuation requires a place to hold the debit.
-                      if (_completion == null) {
-                        return const Left(RuleFailure(savingRequired));
-                      }
-                    case Ongoing() || Defeat(canRescue: true):
-                      await _ledger.append(profile, spend);
-                      await _savedGames.writeImmediately(
-                        key,
-                        _session.snapshotAfter(
-                          result,
-                          changesBoard: power.changesBoard,
-                        ),
-                      );
+    return _activeSession.runTurn(() async {
+      VariantProgress? kept;
+      final answer = await engine
+          .submitWith<Either<AppFailure, MoveResult<C, TState>>>(
+            move,
+            (play) async {
+              return _savedGames.ordered(
+                key,
+                () => _unitOfWork.runEither<MoveResult<C, TState>>(() async {
+                  final failure = await prepareSpend();
+                  if (failure != null) return Left(failure);
+                  final result = await play();
+                  if (result is AcceptedMove<C, TState>) {
+                    switch (result.outcome) {
+                      case Defeat(canRescue: false) ||
+                          Victory(canContinue: false):
+                        final prepared = completion?.prepare(
+                          result.state,
+                          result.outcome,
+                          activeTime: session.timer?.activeTime,
+                        );
+                        await _ledger.append(profile, spend);
+                        kept = await completion?.consolidate(prepared);
+                        await _savedGames.writeImmediately(key, null);
+                      case Victory(canContinue: true):
+                        if (completion == null) {
+                          return const Left(RuleFailure(savingRequired));
+                        }
+                      case Ongoing() || Defeat(canRescue: true):
+                        await _ledger.append(profile, spend);
+                        await _savedGames.writeImmediately(
+                          key,
+                          session.snapshotAfter(
+                            result,
+                            changesBoard: power.changesBoard,
+                          ),
+                        );
+                    }
                   }
-                }
-                return Right(result);
-              }),
-            );
-          },
-          canRescue: (powers) => powers.any(
-            (power) => wallet.powerCost(power.id, after: spend) != null,
-          ),
-          shouldCommit: (result) =>
-              result is Right<AppFailure, MoveResult<C, TState>>,
-        );
-    if (answer case Right(
-      value: AcceptedMove(outcome: Victory(canContinue: true)),
-    )) {
-      _completion?.deferPayment(() async {
-        final failure = await prepareSpend(previous: spend);
-        if (failure != null) return failure;
-        await _ledger.append(profile, spend);
-        return null;
-      });
-    }
-    if (kept != null) _completion?.publish(kept);
-    return answer;
+                  return Right(result);
+                }),
+              );
+            },
+            canRescue: (powers) => powers.any(
+              (power) => wallet.powerCost(power.id, after: spend) != null,
+            ),
+            shouldCommit: (result) =>
+                result is Right<AppFailure, MoveResult<C, TState>>,
+          );
+      if (answer case Right(
+        value: AcceptedMove(outcome: Victory(canContinue: true)),
+      )) {
+        completion?.deferPayment(() async {
+          final failure = await prepareSpend(previous: spend);
+          if (failure != null) return failure;
+          await _ledger.append(profile, spend);
+          return null;
+        });
+      }
+      if (kept != null) completion?.publish(kept);
+      final snapshot = _activeSession.snapshot;
+      if (snapshot == null) {
+        return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+      }
+      return answer.map(
+        (moveResult) => GameTurnOutcome(
+          move: moveResult,
+          snapshot: snapshot,
+          progress: completion?.progress,
+          completedLevelId: completion?.levelId,
+          completionFailure: completion?.failure,
+        ),
+      );
+    });
   }
 }

@@ -2939,6 +2939,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió guardar el avatar en el teléfono sin cambiar el contrato con la API, en lugar de mostrarlo en el ranking como recomendaba el pendiente. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
 | Lecciones | Las revisiones no encontraron bloqueantes. La de arquitectura señaló que el repositorio falso no se comportaba como el de Drift (ver §4.2). Queda marcar D-273 en `02-RN-TIENDA.md`, que es un documento compartido. |
 
+### IA-297 · Barra de poderes y diálogo de rescate (POD-03, parte 1) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (claude-sonnet-5-5) |
+| Prompt | `/implement-story POD-03` y, tras leer el plan, «Sí, empieza el PR 1» |
+| Resultado | Los íconos de los 12 poderes en `app/assets/powers/`, exportados del prototipo; `HexaPowerBar`, `RescueSheet` y el aviso de ranking, con sus textos en es y en y sus pruebas de widget (Issue #315, PR 1 de 2) |
+| Modificaciones del equipo | ⚠️ completar: falta la revisión de las pruebas (D-59) |
+| Lecciones | La primera versión dibujaba los botones ovalados y las pruebas pasaban igual; se detectó al renderizar la barra a una imagen y se corrigió |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

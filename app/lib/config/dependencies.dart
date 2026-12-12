@@ -19,6 +19,7 @@ import '../adapters/gateways/http_leaderboard_gateway.dart';
 import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/gateways/http_wallet_gateway.dart';
+import '../adapters/mappers/fit_config_mapper.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
@@ -137,6 +138,7 @@ Future<void> registerDependencies(
   IConnectivity? connectivity,
 }) async {
   final linesConfig = await readJsonAsset(bundle, HexaLinesModule.configAsset);
+  final fitConfig = await readJsonAsset(bundle, HexaFitModule.configAsset);
   final sortConfig = await readJsonAsset(bundle, HexaSortModule.configAsset);
   final mergeConfig = await readJsonAsset(bundle, HexaMergeModule.configAsset);
   final IClock appClock = clock ?? SystemClock();
@@ -228,7 +230,13 @@ Future<void> registerDependencies(
   final bestAttempts = ProgressModelRegistry();
   for (final module in [
     HexaLinesModule(linesConfig, wiring),
-    HexaFitModule(appLevels, wiring, topologies),
+    HexaFitModule(
+      appLevels,
+      wiring,
+      topologies,
+      maxPowers: (await economy.read()).powersPerGame,
+      hourglassDuration: const FitConfigMapper().hourglassDurationOf(fitConfig),
+    ),
     HexaSortModule(
       sortConfig,
       appLevels,

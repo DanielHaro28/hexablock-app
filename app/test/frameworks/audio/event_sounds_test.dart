@@ -79,6 +79,22 @@ void main() {
       expect(heard, [null, AppSounds.pop, null]);
     });
 
+    test('should_sound_each_power_of_merge_when_it_changes_the_board', () {
+      // Arrange
+      const sounds = MergeEventSounds();
+      final events = <GameEvent<HexCoord>>[
+        const CellHammered(_cell),
+        TilesSwept(const [_cell]),
+        const TilesSwapped(_cell, HexCoord(1, 0)),
+      ];
+
+      // Act
+      final heard = events.map(sounds.soundOf);
+
+      // Assert: RN-POD-42
+      expect(heard, [AppSounds.pop, AppSounds.pop, AppSounds.place]);
+    });
+
     test('should_sound_the_end_of_the_game_and_no_other_engine_event', () {
       // Arrange
       const sounds = CommonEventSounds();

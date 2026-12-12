@@ -2818,6 +2818,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El autor pidió sustituir el diagrama único por vistas separadas y enlazar los archivos desde el README. La revisión final del equipo queda pendiente. |
 | Lecciones | Las líneas compartidas del diagrama global dificultaban el seguimiento. Las vistas por responsabilidad acortan los recorridos. El enunciado pide imágenes embebidas y el README usa enlaces por decisión del autor. |
 
+### IA-276 · Los poderes de Hexa Merge (HM-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 11-12-2026 y 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5), con un subagente de revisión de arquitectura |
+| Prompt | «Sí, empieza HM-06. Avanza hasta terminar», con la indicación permanente de respetar las capas, construir dominio → aplicación → infraestructura, seguir las reglas del repo y no dejar deuda técnica. Al día siguiente: «Continua con las issues pendientes, actualiza a la ultima version de main». |
+| Resultado | Issue #325. Capa 1: la familia *sealed* `MergeMove<C>` (`Slide` y los poderes Martillo, Intercambio y Escoba), su validación en `rejectionOf` (sin efecto o sin usos → inválido) y su efecto en `apply`; `HexaMergeRules` implementa `IPowerCapable` (los tres son de rescate) y el estado guarda los usos, que deshacer no devuelve (`carryOver`). D-280: la ficha nueva solo aparece después de deslizar. `MergePowers.moveOf` arma el movimiento desde el objetivo tocado. Capas 3 y 4: el códec v3 guarda los usos, la animación y el sonido de cada poder, y su nombre, instrucción y efecto en es y en. El módulo conecta el límite de `economy.json` y `moveOf` con POD-02, sin ofrecer el rescate hasta POD-03 (como Sort). Pruebas de E-HM-8, RN-HM-90 a 94, RN-POD-10, 16, 20, 41 y 42 |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | `afterResolve` no recibe el movimiento, así que la regla «un poder no trae ficha nueva» obligó a una decisión (D-280). Un poder también tiene que marcar la victoria ya anunciada (RN-HM-51): sin eso, usar el Martillo después de ganar habría anunciado la victoria otra vez. Una revisión de arquitectura con un subagente encontró que deshacer después de un rescate deja la partida en juego con el tablero perdido (D-281, abierta) y que activar los poderes antes del diálogo de rescate dejaría una partida perdida sin salida; por eso el módulo no ofrece el rescate hasta POD-03. Al actualizar con `main`, D-279 ya estaba tomada (umbral de Fit): las decisiones de este PR pasaron a D-280 y D-281, y el límite se llamó `maxPowers` y los textos `powerMerge…`, como en los otros juegos. También pidió pasar las pruebas de `moveOf` por la Testing API y nombrar como regla el valor 2 de la Escoba. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

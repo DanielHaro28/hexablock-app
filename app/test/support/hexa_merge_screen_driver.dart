@@ -39,7 +39,8 @@ import 'fake_audio_device.dart';
 import 'merge_config_json_mother.dart';
 import 'screen_over_menu.dart';
 
-typedef _Cubit = GameCubit<HexCoord, Tile, Slide, MergeState<HexCoord>>;
+typedef _Cubit =
+    GameCubit<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>;
 typedef _Board = BoardView<HexCoord, Tile>;
 
 /// The Hexa Merge screen as the player uses it (D-176, ESTRATEGIA-PRUEBAS
@@ -649,13 +650,13 @@ final class _OnlyTheFirstStart
     implements
         ICommandService<
           StartOptions,
-          GameSession<HexCoord, Tile, Slide, MergeState<HexCoord>>
+          GameSession<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>
         > {
   _OnlyTheFirstStart(this._start, {required this.othersFail});
 
   final ICommandService<
     StartOptions,
-    GameSession<HexCoord, Tile, Slide, MergeState<HexCoord>>
+    GameSession<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>
   >
   _start;
 
@@ -664,7 +665,10 @@ final class _OnlyTheFirstStart
 
   @override
   Future<
-    Either<AppFailure, GameSession<HexCoord, Tile, Slide, MergeState<HexCoord>>>
+    Either<
+      AppFailure,
+      GameSession<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>
+    >
   >
   execute(StartOptions command) async {
     if (command is StartNew && othersFail && _started++ > 0) {

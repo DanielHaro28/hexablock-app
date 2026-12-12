@@ -37,15 +37,19 @@ final class HexaMergeTestApi<C extends Coord> {
   int _percentOfFours = 10;
   int _target = 2048;
   MergeModifiers? _modifiers;
+  int _maxPowers = 0;
 
   MergeState<C>? _given;
-  GameSession<C, Tile, Slide, MergeState<C>>? _session;
+  GameSession<C, Tile, MergeMove<C>, MergeState<C>>? _session;
   MoveResult<C, MergeState<C>>? _move;
   MoveResult<C, MergeState<C>>? _firstMove;
 
   TurnResult<C, MergeState<C>>? _turn;
   RejectionReason? _reason;
-  List<Slide>? _validMoves;
+  List<MergeMove<C>>? _validMoves;
+  List<PowerSpec>? _rescuePowers;
+  List<PowerSpec>? _powers;
+  MergeMove<C>? _builtMove;
   MergeState<C>? _started;
   MergeState<C>? _other;
   Object? _configurationError;
@@ -60,6 +64,7 @@ final class HexaMergeTestApi<C extends Coord> {
       target: _target,
       modifiers: _modifiers,
     ),
+    maxPowers: _maxPowers,
   );
 
   /// The configuration gives the board [shape] instead of that of
@@ -82,6 +87,13 @@ final class HexaMergeTestApi<C extends Coord> {
   /// [MergeStateMother.modifiers] by default.
   HexaMergeTestApi<C> givenTheModifiers([MergeModifiers? modifiers]) {
     _modifiers = modifiers ?? MergeStateMother.modifiers();
+    return this;
+  }
+
+  /// The games may use up to [limit] powers (RN-POD-10, 3 by default);
+  /// without this call a game has none.
+  HexaMergeTestApi<C> givenThePowers([int limit = 3]) {
+    _maxPowers = limit;
     return this;
   }
 
@@ -126,6 +138,13 @@ final class HexaMergeTestApi<C extends Coord> {
     return this;
   }
 
+  /// The engine already played the power [move].
+  HexaMergeTestApi<C> givenTheEngineHasUsed(MergeMove<C> move) {
+    final result = _engine.submit(move);
+    if (result is! AcceptedMove<C, MergeState<C>>) fail('$move: $result');
+    return this;
+  }
+
   /// The player already undid the last slide.
   HexaMergeTestApi<C> givenThePlayerHasUndone() {
     _undo.undo();
@@ -152,6 +171,38 @@ final class HexaMergeTestApi<C extends Coord> {
   /// The engine slides towards [direction].
   void whenTheEngineSlides(Direction direction) {
     _move = _engine.submit(Slide(direction));
+  }
+
+  /// The rules play the turn of the power [move] (RN-HM-90 to 93).
+  void whenThePlayerUses(MergeMove<C> move) {
+    _turn = _rules.playTurn(_game, move);
+  }
+
+  /// The engine plays the power [move], as in a rescue (RN-POD-21).
+  void whenTheEngineUses(MergeMove<C> move) {
+    _move = _engine.submit(move);
+  }
+
+  /// The screen asks whether the power [move] is a move, without playing
+  /// it (RN-POD-04, 10).
+  void whenThePlayerChecksThePower(MergeMove<C> move) {
+    _reason = _rules.rejectionOf(_game, move);
+  }
+
+  /// The move of the power [powerId] is built from what the player tapped,
+  /// [target] (RN-POD-41).
+  void whenThePowerMoveIsBuilt(String powerId, Object? target) {
+    _builtMove = MergePowers.moveOf<C>(powerId, target);
+  }
+
+  /// The rules list the powers of the bar (RN-POD-40).
+  void whenThePowersAreListed() {
+    _powers = _rules.availablePowers(_game);
+  }
+
+  /// The rules list the powers that can rescue the game (RN-POD-20).
+  void whenTheRescuePowersAreListed() {
+    _rescuePowers = _rules.rescuePowers(_game);
   }
 
   /// The player undoes the last slide (RN-HM-80).
@@ -275,7 +326,70 @@ final class HexaMergeTestApi<C extends Coord> {
     if (value != null) expect(spawned.tile.value, value);
   }
 
-  /// The slide is a move (RN-HM-31).
+  /// The turn brought no new tile (RN-HM-90).
+  void thenNoNewTileAppeared() {
+    expect(_events.whereType<TileSpawned<C>>(), isEmpty);
+  }
+
+  /// The game used [count] powers (RN-POD-16).
+  void thenThePowersUsedAre(int count) {
+    expect(_after.powersUsed, count);
+  }
+
+  /// The turn of the power published exactly [events] (RN-HM-91 to 93).
+  void thenThePowerEventsAre(List<MergeEvent<C>> events) {
+    expect(_events, events);
+  }
+
+  /// The move built is [move].
+  void thenTheMoveIs(MergeMove<C> move) {
+    expect(_builtMove, move);
+  }
+
+  /// No move was built: the target is not what the power needs, or the
+  /// power is not of Hexa Merge.
+  void thenNoMoveIsBuilt() {
+    expect(_builtMove, isNull);
+  }
+
+  /// The bar offers exactly [powers], in order (RN-HM-90, RN-POD-40).
+  void thenThePowersAre(List<PowerSpec> powers) {
+    expect(_powers, powers);
+  }
+
+  /// The generator is the one before the turn: a power draws nothing
+  /// (RN-HM-90).
+  void thenTheGeneratorIsTheGivenOne() {
+    expect(_after.random, _game.random);
+  }
+
+  /// The power is not a move (RN-POD-04, 10).
+  void thenThePowerIsNotAMove() {
+    expect(_reason, const InvalidMove());
+  }
+
+  /// The power is a move.
+  void thenThePowerIsAMove() {
+    expect(_reason, isNull);
+  }
+
+  /// The powers that can rescue the game are exactly [powers], in the
+  /// order of the bar (RN-POD-20, 40).
+  void thenTheRescuePowersAre(List<PowerSpec> powers) {
+    expect(_rescuePowers, powers);
+  }
+
+  /// The engine's game is the one given, with [count] powers used: the
+  /// power was undone but not its use (RN-HM-94, RN-POD-12).
+  void thenTheGameIsTheGivenOneWithPowersUsed(int count) {
+    expect(_engine.state, _game.copyWith(powersUsed: count));
+  }
+
+  /// The engine waits for a rescue power or the end (RN-POD-20).
+  void thenTheGameIsInRescue() {
+    expect(_engine.phase, const RescuePhase());
+  }
+
   /// The stones on the board are exactly [cells] (RN-HM-101).
   void thenTheStonesAre(Set<C> cells) {
     expect(_after.stones, cells);
@@ -474,7 +588,7 @@ final class HexaMergeTestApi<C extends Coord> {
   MergeState<C> get _game =>
       _given ?? (throw StateError('Call givenTheGame first'));
 
-  GameEngine<C, Tile, Slide, MergeState<C>> get _engine =>
+  GameEngine<C, Tile, MergeMove<C>, MergeState<C>> get _engine =>
       (_session ?? (throw StateError('Call givenTheGameIsUnderway first')))
           .engine;
 

@@ -89,7 +89,7 @@ final class _MergeGameScreenState<C extends Coord>
   }
 
   Future<void> _handleSlide(
-    GameCubit<C, Tile, Slide, MergeState<C>> cubit,
+    GameCubit<C, Tile, MergeMove<C>, MergeState<C>> cubit,
     Direction direction,
     Offset swipeDelta,
   ) async {
@@ -119,10 +119,11 @@ final class _MergeGameScreenState<C extends Coord>
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<GameCubit<C, Tile, Slide, MergeState<C>>>();
+    final cubit = context
+        .read<GameCubit<C, Tile, MergeMove<C>, MergeState<C>>>();
     final colors = HexaColors.of(context);
     final cellPainter = MergeCellPainter(colors);
-    return GamePage<C, Tile, Slide, MergeState<C>>(
+    return GamePage<C, Tile, MergeMove<C>, MergeState<C>>(
       titleOf: (texts) => texts.gameTitleHexaMerge,
       accent: colors.gameMerge,
       layout: widget.layout,

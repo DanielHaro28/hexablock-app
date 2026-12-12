@@ -2851,6 +2851,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc aprobó el plan tal como se propuso. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62) y los cambios que pida. |
 | Lecciones | El subagente no encontró bloqueantes y sugirió quitar la regla «solo una vez» duplicada entre el caso de uso y el presentador, y mover un campo de la Testing API; la IA lo aplicó. La IA dejó fuera dos sugerencias: el manejo de errores al leer el catálogo en el presentador (es un archivo empaquetado) y la relectura de la cartera tras un rechazo. Límite: los temas y avatares que la app tiene no existen hasta TND-02, así que esa validación queda opcional; y la IA reutilizó `SyncAfterSave` en lugar de crear el `SyncAfterPurchase` que nombra ARQ-03. |
 
+### IA-289 · Pantalla de la tienda y su botón en Inicio (TND-01, PR 2 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` para la revisión de arquitectura |
+| Prompt | «Sí, empieza el PR 2» (después de que la IA cerrara el PR 1 de TND-01), y dos respuestas a las preguntas de diseño que planteó la IA (dónde se abre la tienda y cómo dejar RN-ECO-37). |
+| Resultado | Issue #319 (PR 2 de 2, cierra el Issue). `ShopScreen` y `ShopView` (artículos en su `order`, precio, contador de tarros, «Comprar» o «Usar», aviso con el motivo del rechazo, reintento), `ShopRoute(canSpend)` y su página, el botón «Tienda» con el ícono nuevo `bag.svg` en la barra superior de Inicio, los textos `shop*` y `homeShop` en es y en, y `ShopEntry.affordable` en el presentador. Pruebas con `ShopViewDriver` y una del botón de Inicio; la trazabilidad de RF-98 quedó al día. |
+| Modificaciones del equipo | @dicpc eligió, entre tres opciones, que la tienda se abra con un botón nuevo «Tienda» en la barra superior de Inicio (en lugar de tocar el contador de tarros o entrar por Ajustes), aunque cambia el diseño de Inicio; y eligió dejar RN-ECO-37 como un parámetro `canSpend` de la ruta, siempre verdadero hasta que exista «Jugar sin guardar» (en lugar de dejar el criterio fuera del PR). ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62), el ajuste del diseño de Inicio con el botón nuevo (D-66) y el registro de estas dos decisiones en `docs/DECISIONES.md`. |
+| Lecciones | El subagente no encontró bloqueantes y señaló que la pantalla decidía si el saldo alcanza (una regla en la capa 4); la IA lo movió al presentador. La IA dejó fuera tres sugerencias menores: un indicador de carga accesible, la constante del idioma de respaldo y el punto final de un aviso. Límite: no hay diseño de la tienda en `docs/design`, así que la maqueta es la de los componentes existentes. «Usar» queda inactivo hasta TND-02. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -2867,6 +2878,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 |---|---|---|
 | Una respuesta de sincronización podía omitir un récord sin poderes ya enviado (IA-275) | Revisión de seguridad del mapper | El gateway rechaza la confirmación incompleta y el resultado sigue en la cola. |
 | Una interrupción entre el final de la migración y la escritura de la versión podía provocar que SQLite intentara agregar las columnas de nuevo (IA-275) | Revisión de arquitectura del ciclo de apertura de Drift | La transacción que agrega y rellena las columnas también escribe la versión. |
+| Una prueba esperaba «1.234» en el contador de la tienda, pero el separador de miles en español es un espacio fino no separable (IA-289) | La prueba falló al correrla | Se espera «1\u00a0234», que es lo que escribe `homeNumberGroupSeparator` |
 | Mermaid para todos los diagramas, aunque no dibuja la notación de plantilla de §4.1 | Contraste con el enunciado | Diagrama de clases en PlantUML (ADR rev. 1.4) |
 | Estrellas válidas "0–3" en SEC-API-06, mientras RN-COM-108 decía 1–3 | Revisión cruzada (IA-07) | 1–3 (D-10: completar da al menos 1★) |
 | E-COM-3 con un puntaje de Hexa Sort imposible (100; el mínimo es 101) | Revisión cruzada contra RN-HS-60 (IA-07) | 112 |

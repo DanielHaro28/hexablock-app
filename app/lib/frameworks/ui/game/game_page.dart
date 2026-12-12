@@ -33,6 +33,7 @@ import '../components/sheet_sections.dart';
 import '../navigation/app_route.dart';
 import '../sync/session_expired_notice.dart';
 import 'defeat_sheet.dart';
+import 'game_account_gate.dart';
 import 'game_endings.dart';
 import 'game_exits.dart';
 import 'game_page_keys.dart';
@@ -244,11 +245,15 @@ final class GamePage<
     final cubit = context.read<GameCubit<C, TCell, TMove, TState>>();
     return PauseOnBackground(
       onBackground: cubit.pause,
-      child:
-          BlocConsumer<
-            GameCubit<C, TCell, TMove, TState>,
-            GameScreenState<C, TMove, TState>
-          >(listener: _leaveIfNothingToContinue, builder: _screen),
+      child: GameAccountGate(
+        pause: cubit.pause,
+        canReturn: cubit.canReturnToGame,
+        child:
+            BlocConsumer<
+              GameCubit<C, TCell, TMove, TState>,
+              GameScreenState<C, TMove, TState>
+            >(listener: _leaveIfNothingToContinue, builder: _screen),
+      ),
     );
   }
 
@@ -453,16 +458,7 @@ final class GamePage<
                               onSignIn: switch (GameExits.maybeOf(context)
                                   ?.toSignIn) {
                                 null => null,
-                                final toSignIn => () {
-                                  if (phase is PlayingPhase) {
-                                    context
-                                        .read<
-                                          GameCubit<C, TCell, TMove, TState>
-                                        >()
-                                        .pause();
-                                  }
-                                  toSignIn();
-                                },
+                                _ => () => GameAccountGate.open(context),
                               },
                               padding: const EdgeInsets.only(
                                 top: HexaSpacing.s12,

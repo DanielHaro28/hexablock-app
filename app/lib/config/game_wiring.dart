@@ -130,13 +130,17 @@ final class GameWiring {
     ICommandService<GameResult, VariantProgress> saveProgress() =>
         SyncAfterSave(
           chain.wrap(
-            SaveProgressUseCase(progress, profiles, clock, unitOfWork),
+            SaveProgressUseCase(progress, owner, clock, unitOfWork),
             name: 'SaveProgress',
           ),
           afterSavingProgress,
         );
     final savedGames = DriftSavedGameRepository<TState>(this.savedGames, codec);
     return GameCubit<C, TCell, TMove, TState>(
+      checkOwner: chain.wrap(
+        CheckGameOwnerUseCase(owner),
+        name: 'CheckGameOwner',
+      ),
       startGame: chain.wrap(
         startGameFor(savedGames, owner),
         name: 'StartGame',
@@ -224,7 +228,7 @@ final class GameWiring {
           ? RecordUseCases(
               game: game,
               getProgress: chain.wrap(
-                GetProgressUseCase(progress, profiles),
+                GetProgressUseCase(progress, profiles, owner: owner),
                 name: 'GetProgress',
               ),
               saveProgress: saveProgress(),

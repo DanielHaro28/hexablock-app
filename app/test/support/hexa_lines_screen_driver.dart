@@ -383,6 +383,7 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
     final owner = GameOwner(profiles, _key.game);
     await owner.resolve();
     final cubit = _Cubit(
+      checkOwner: CheckGameOwnerUseCase(owner),
       startGame: StubStartGame(_rules, _game),
       options: StartNew(NewGameOptions(seed: LinesStateMother.seed)),
       applyMoveFor: (session) => ExceptionAspect(
@@ -414,17 +415,12 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
       record: RecordUseCases(
         game: _key.game,
         getProgress: ExceptionAspect(
-          GetProgressUseCase(_progress, profiles),
+          GetProgressUseCase(_progress, profiles, owner: owner),
           FakeLogger(),
           name: 'test',
         ),
         saveProgress: ExceptionAspect(
-          SaveProgressUseCase(
-            _progress,
-            profiles,
-            FakeClock(),
-            FakeUnitOfWork(),
-          ),
+          SaveProgressUseCase(_progress, owner, FakeClock(), FakeUnitOfWork()),
           FakeLogger(),
           name: 'test',
         ),

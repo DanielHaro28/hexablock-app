@@ -76,6 +76,9 @@ final class UsePowerUseCase<
         // before the paid move replaces the saved game.
         await _savedGames.flush(key: key);
         return _unitOfWork.runEither(() async {
+          if (!await _owner.isActive()) {
+            return const Left(RuleFailure(GameOwner.changed));
+          }
           wallet = await _wallet.forProfile(profile);
           final cost = wallet.powerCost(powerId);
           if (cost == null) return const Left(RuleFailure(cannotPay));

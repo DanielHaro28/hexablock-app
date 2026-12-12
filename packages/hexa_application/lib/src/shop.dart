@@ -123,6 +123,13 @@ final class ShopCatalog {
       ..sort((a, b) => a.order.compareTo(b.order)),
   );
 
+  /// The items of [kind] in their [ShopItem.order], the retired ones
+  /// included: what was bought is kept (RN-TND-13).
+  List<ShopItem> ofKind(ShopItemKind kind) => List.unmodifiable(
+    _byId.values.where((item) => item.kind == kind).toList()
+      ..sort((a, b) => a.order.compareTo(b.order)),
+  );
+
   /// The item [id], also a retired one (what was bought with it still
   /// counts, RN-TND-03), or `null` if the catalog does not have it.
   ShopItem? byId(String id) => _byId[id];

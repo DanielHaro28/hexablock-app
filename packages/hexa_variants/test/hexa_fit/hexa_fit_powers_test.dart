@@ -113,6 +113,17 @@ void main() {
         ..thenThePowersUsedAre(1);
     });
 
+    test('should_clear_the_marks_when_the_player_undoes', () {
+      // Arrange
+      final fit = afterStepOne().givenThePlayerUsedTheEye();
+
+      // Act
+      fit.whenThePlayerUndoes();
+
+      // Assert (RN-HF-91): the mark does not come back with the old state
+      fit.thenTheEyeSaysNothing();
+    });
+
     test('should_say_on_track_when_a_solution_has_all_the_placed_pieces', () {
       // Arrange
       final fit = HexaFitTestApi.onHexagons()
@@ -270,6 +281,21 @@ void main() {
 
       // Assert
       fit.thenThePowersUsedAre(2);
+    });
+
+    test('should_build_no_hourglass_when_the_game_has_no_timer', () {
+      // Arrange
+      Duration? noTimer() => null;
+
+      // Act
+      final move = fitPowerMoveOf<HexCoord>(
+        'fit-hourglass',
+        null,
+        activeTime: noTimer,
+      );
+
+      // Assert: a made-up time would credit seconds that were never stopped
+      expect(move, isNull);
     });
 
     test('should_not_count_a_move_or_enter_the_history_when_it_is_used', () {

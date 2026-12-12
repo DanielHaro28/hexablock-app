@@ -97,7 +97,7 @@ final class FitFreeze {
     length,
   );
 
-  /// The time stopped by [activeTime]: never more than the 20 s of each use,
+  /// The time stopped by [activeTime]: never more than the length of each use,
   /// and none of it before the use.
   Duration taken(Duration activeTime) {
     final start = _startedAt;

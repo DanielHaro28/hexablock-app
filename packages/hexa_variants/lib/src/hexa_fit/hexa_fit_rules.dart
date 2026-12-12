@@ -606,14 +606,18 @@ final class HexaFitRules<C extends Coord>
 /// Maps the power the player chose and its target to a typed turn (RN-POD-41):
 /// Melt takes the [PieceId] of the tray piece that was tapped, and the
 /// Hourglass takes the active time from [activeTime], which only the
-/// screen's timer knows (RN-HF-92).
+/// screen's timer knows (RN-HF-92). Without a timer it builds no Hourglass,
+/// since a made-up time would credit seconds that were never stopped.
 FitMove<C>? fitPowerMoveOf<C extends Coord>(
   String id,
   Object? target, {
-  required Duration Function() activeTime,
+  required Duration? Function() activeTime,
 }) => switch ((id, target)) {
   ('fit-eye', null) => FitEye<C>(),
-  ('fit-hourglass', null) => FitHourglass<C>(activeTime()),
+  ('fit-hourglass', null) => switch (activeTime()) {
+    final time? => FitHourglass<C>(time),
+    null => null,
+  },
   ('fit-melt', final int piece) => FitMelt<C>(PieceId(piece)),
   _ => null,
 };

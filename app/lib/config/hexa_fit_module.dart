@@ -129,7 +129,7 @@ final class HexaFitModule implements LevelVariantModule {
           powerMoveOf: (power, target) => fitPowerMoveOf<C>(
             power,
             target,
-            activeTime: () => cubit.activeTime ?? Duration.zero,
+            activeTime: () => cubit.activeTime,
           ),
           // POD-03 supplies the bar; Hexa Fit has no rescue (RN-POD-23).
           offersPowerRescue: false,

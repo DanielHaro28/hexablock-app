@@ -113,6 +113,9 @@ final class HexaFitFactory<C extends Coord>
         moves: current.moves,
         powersUsed: current.powersUsed,
         freeze: current.freeze,
+        // The answer of the Bee Eye lasts until the next move, and an undo
+        // or a redo is not a reading of the pieces it brings back (RN-HF-91).
+        clearEye: true,
       ),
       from: from,
     ),

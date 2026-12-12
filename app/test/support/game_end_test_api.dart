@@ -152,6 +152,16 @@ final class GameEndTestApi {
 
   Future<void> whenWinningAndChoosing({required bool keepPlaying}) async {
     await _screen.usePower(FakePower.clear.spec.id);
+    await _chooseAndReopen(keepPlaying);
+  }
+
+  Future<void> whenSwitchingBeforePayment({required bool keepPlaying}) async {
+    await _screen.usePower(FakePower.clear.spec.id);
+    await DriftProfileRepository(_db).activate(ProfileMother.account());
+    await _chooseAndReopen(keepPlaying);
+  }
+
+  Future<void> _chooseAndReopen(bool keepPlaying) async {
     if (keepPlaying) {
       await _screen.continuePlaying();
     } else {

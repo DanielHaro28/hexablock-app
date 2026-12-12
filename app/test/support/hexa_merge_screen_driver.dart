@@ -531,6 +531,7 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     await owner.resolve();
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
+      checkOwner: CheckGameOwnerUseCase(owner),
       startGame: _OnlyTheFirstStart(
         StubStartGame(_rules, _game, undoLimit: 1),
         othersFail: _newGamesFail,
@@ -578,17 +579,12 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
       record: RecordUseCases(
         game: _key.game,
         getProgress: ExceptionAspect(
-          GetProgressUseCase(_progress, profiles),
+          GetProgressUseCase(_progress, profiles, owner: owner),
           FakeLogger(),
           name: 'test',
         ),
         saveProgress: ExceptionAspect(
-          SaveProgressUseCase(
-            _progress,
-            profiles,
-            FakeClock(),
-            FakeUnitOfWork(),
-          ),
+          SaveProgressUseCase(_progress, owner, FakeClock(), FakeUnitOfWork()),
           FakeLogger(),
           name: 'test',
         ),

@@ -257,6 +257,12 @@ final class GameUseCasesTestApi {
     expect(await _powerSpends, isEmpty);
   }
 
+  Future<void> thenNeitherPlayerSpentAPower() async {
+    await thenThePowerDidNotCommit();
+    final original = await _spends.all(_owner.key.profile);
+    expect(original.where((entry) => entry.kind == SpendKind.power), isEmpty);
+  }
+
   Future<void> thenThePowerDidNotCommit() async {
     expect(
       _powerResult,

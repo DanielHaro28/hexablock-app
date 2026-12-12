@@ -165,6 +165,7 @@ final class GameCubit<
   /// shapes of the progress of one game (D-142, D-195). An assert checks
   /// it while debugging and in the tests.
   GameCubit({
+    required this._checkOwner,
     required this._startGame,
     required this._options,
     required this._applyMoveFor,
@@ -194,6 +195,7 @@ final class GameCubit<
   final ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>>
   _startGame;
   final StartOptions _options;
+  final ICommandService<(), bool> _checkOwner;
   final ApplyMoveFor<C, TCell, TMove, TState> _applyMoveFor;
   final CheckMoveFor<C, TCell, TMove, TState> _checkMoveFor;
   final PauseGameFor<C, TCell, TMove, TState> _pauseGameFor;
@@ -277,6 +279,13 @@ final class GameCubit<
   /// Whether keeping playing is on its way, so a second tap does not show
   /// that the game cannot continue.
   bool _continuing = false;
+
+  /// Fail closed if the account changed or storage cannot verify it.
+  Future<bool> canReturnToGame() async =>
+      switch (await _checkOwner.execute(())) {
+        Right(value: true) => !isClosed,
+        _ => false,
+      };
 
   /// Keeps the record of the saved game that a new one is about to replace
   /// (RN-HL-71, D-221): the home offers «New game» over an unfinished one.

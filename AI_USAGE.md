@@ -2840,6 +2840,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Ninguna por ahora. |
 | Lecciones | `tool/check_examples_covered.dart` comprueba que cada ejemplo tenga prueba, pero no que la tabla de estado de la trazabilidad esté al día: los PR de HM-07 y ECO-02 la dejaron atrás. |
 
+### IA-286 · Propietario de la partida al cambiar de cuenta — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6), GPT-6.1 Terra para pruebas y GPT-6.2 Sol para arquitectura y seguridad |
+| Prompt | Empezar por la incidencia más crítica de la auditoría con implement-story, usar Terra para las pruebas y elegir revisores de arquitectura y seguridad con consumo moderado. |
+| Resultado | #357. Al integrar #386, Codex reprodujo con dos pruebas de Drift el cobro aplazado tras un cambio de perfil y añadió la verificación dentro de la transacción. Revisión humana de estas dos pruebas pendiente. Se fijó el perfil en GameOwner, se vinculó el progreso al propietario y se protegieron el gasto, el reemplazo y el regreso desde Cuenta. Pruebas con dobles, Drift en memoria, presentador y widgets. Actualización de D-243, arquitectura y trazabilidad. |
+| Modificaciones del equipo | El autor aprobó conservar la partida de A y bloquear el acceso de B. Confirmó la revisión de las pruebas iniciales. Queda por revisar la cobertura añadida después para gasto y navegación. |
+| Lecciones | Los dos revisores detectaron que comprobar el perfil tras cerrar Cuenta dejaba el tablero visible durante la lectura. Se cubrió la partida desde antes de abrir Cuenta hasta confirmar el propietario, también frente al botón Atrás. |
+
 ### IA-288 · Comprar en la tienda: caso de uso, validaciones y presentador (TND-01, PR 1 de 2) — solo app
 
 | Campo | Contenido |
@@ -3113,6 +3124,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La elección de tema de una cuenta, en cola tras una lectura, se guardaba en el invitado si cambiaba el perfil antes de ejecutarse (IA-294) | Revisión de arquitectura, reproducida con una prueba de `theme_cubit_test` | `ThemeCubit.choose` comprueba el perfil antes de llamar al caso de uso |
 | Una victoria que permitía seguir podía dejar un cobro sin el turno correspondiente (IA-295) | Revisión de seguridad y prueba de reapertura antes de elegir | Aplazar el cobro hasta confirmar la elección en la misma transacción que el tablero o el resultado. |
 | El repositorio de perfiles falso conservaba el `avatarId` que llegaba en `activate` de un perfil nuevo y el de Drift lo descarta, así que una prueba con el falso podía pasar y fallar en el teléfono (IA-296) | Revisión de arquitectura | El falso descarta el avatar en `activate` y hay una prueba de Drift que comprueba que el avatar de una cuenta no llega al invitado |
+| Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
 
 ### 4.3 Reflexión del equipo
 

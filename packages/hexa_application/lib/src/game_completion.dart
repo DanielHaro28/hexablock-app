@@ -36,10 +36,11 @@ final class GameCompletion<TState> {
 
   // D-112: the previous board stays durable until the player chooses.
   // Losing the choice must also lose the uncommitted debit.
-  Future<bool> Function()? _payment;
+  Future<RuleFailure?> Function()? _payment;
   bool get awaitingPayment => _payment != null;
 
-  void deferPayment(Future<bool> Function() payment) => _payment = payment;
+  void deferPayment(Future<RuleFailure?> Function() payment) =>
+      _payment = payment;
 
   /// Save the chosen board or settle the score when leaving it. Check
   /// affordability again inside the same transaction as the chosen write.
@@ -51,8 +52,9 @@ final class GameCompletion<TState> {
     final result = await _games.ordered(
       _key,
       () => _unit.runEither<VariantProgress?>(() async {
-        if (payment != null && !await payment()) {
-          return const Left(RuleFailure('cannot-pay'));
+        if (payment != null) {
+          final failure = await payment();
+          if (failure != null) return Left(failure);
         }
         final kept = continuing == null
             ? await consolidate(prepare(state, const Defeat()))
@@ -111,7 +113,7 @@ final class GameCompletion<TState> {
 
   /// A paid move also needs the spend inside this same unit of work.
   Future<VariantProgress?> consolidate(GameResult? result) async {
-    return result == null ? null : _save.consolidateFor(_key.profile, result);
+    return result == null ? null : _save.consolidate(result);
   }
 
   /// Called after the unit of work succeeds, never on rollback.

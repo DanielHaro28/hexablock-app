@@ -73,6 +73,24 @@ final class UsePowerUseCase<
     final profile = key.profile;
     late Wallet wallet;
     late SpendEntry spend;
+    // Price both immediate and deferred charges inside their transaction.
+    // A deferred choice keeps the original operation identity across retries.
+    Future<RuleFailure?> prepareSpend({SpendEntry? previous}) async {
+      if (!await _owner.isActive()) return const RuleFailure(GameOwner.changed);
+      wallet = await _wallet.forProfile(profile);
+      final cost = wallet.powerCost(powerId);
+      if (cost == null) return const RuleFailure(cannotPay);
+      spend = SpendEntry(
+        id: previous?.id ?? _newSpendId(),
+        kind: SpendKind.power,
+        item: powerId,
+        jars: cost.jars,
+        units: cost.units,
+        createdAt: previous?.createdAt ?? _clock.now(),
+      );
+      return null;
+    }
+
     VariantProgress? kept;
     final answer = await engine
         .submitWith<Either<AppFailure, MoveResult<C, TState>>>(
@@ -81,17 +99,8 @@ final class UsePowerUseCase<
             return _savedGames.ordered(
               key,
               () => _unitOfWork.runEither<MoveResult<C, TState>>(() async {
-                wallet = await _wallet.forProfile(profile);
-                final cost = wallet.powerCost(powerId);
-                if (cost == null) return const Left(RuleFailure(cannotPay));
-                spend = SpendEntry(
-                  id: _newSpendId(),
-                  kind: SpendKind.power,
-                  item: powerId,
-                  jars: cost.jars,
-                  units: cost.units,
-                  createdAt: _clock.now(),
-                );
+                final failure = await prepareSpend();
+                if (failure != null) return Left(failure);
                 final result = await play();
                 if (result is AcceptedMove<C, TState>) {
                   switch (result.outcome) {
@@ -135,21 +144,10 @@ final class UsePowerUseCase<
       value: AcceptedMove(outcome: Victory(canContinue: true)),
     )) {
       _completion?.deferPayment(() async {
-        final current = await _wallet.forProfile(profile);
-        final cost = current.powerCost(powerId);
-        if (cost == null) return false;
-        await _ledger.append(
-          profile,
-          SpendEntry(
-            id: spend.id,
-            kind: spend.kind,
-            item: spend.item,
-            jars: cost.jars,
-            units: cost.units,
-            createdAt: spend.createdAt,
-          ),
-        );
-        return true;
+        final failure = await prepareSpend(previous: spend);
+        if (failure != null) return failure;
+        await _ledger.append(profile, spend);
+        return null;
       });
     }
     if (kept != null) _completion?.publish(kept);

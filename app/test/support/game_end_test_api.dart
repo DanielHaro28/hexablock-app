@@ -126,6 +126,13 @@ final class GameEndTestApi {
     await _reopen();
   }
 
+  Future<void> whenClosingDuringTheExitPause() async {
+    final exit = _screen.leave();
+    await _screen.close();
+    await exit;
+    await _reopen();
+  }
+
   Future<void> whenLeavingTwiceAfterAWarning() async {
     await _screen.leave();
     await _screen.leave();

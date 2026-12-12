@@ -67,7 +67,11 @@ final class ApplyMoveUseCase<
                 outcome: final outcome &&
                     (Defeat(canRescue: false) || Victory(canContinue: false)),
               )) {
-                await completion?.finish(state, outcome);
+                await completion?.finish(
+                  state,
+                  outcome,
+                  _session.timer?.activeTime,
+                );
               }
               return prepared;
             },

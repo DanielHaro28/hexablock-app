@@ -92,6 +92,20 @@ void main() {
   });
   group('D-216', () {
     test(
+      'should_preserve_the_attempt_when_the_screen_closes_during_pause',
+      () async {
+        // Arrange
+        final game = await GameEndTestApi().givenOneTurnBeforeVictory();
+
+        // Act
+        await game.whenClosingDuringTheExitPause();
+
+        // Assert
+        await game.thenTheAttemptRemainsUncharged();
+      },
+    );
+
+    test(
       'should_discard_the_game_when_leaving_again_after_a_record_warning',
       () async {
         // Arrange

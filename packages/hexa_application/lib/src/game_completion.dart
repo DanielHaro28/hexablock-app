@@ -27,7 +27,7 @@ final class GameCompletion<TState> {
   final SavedGameKey _key;
   final IUnitOfWork _unit;
   final SaveProgressUseCase _save;
-  final GameResult? Function(TState, GameOutcome) _resultOf;
+  final GameResult? Function(TState, GameOutcome, Duration?) _resultOf;
   final void Function() _afterSave;
   final void Function() _afterSpending;
   final ICommandService<GameResult?, VariantProgress?> _finish;
@@ -69,13 +69,21 @@ final class GameCompletion<TState> {
     return result.map((_) => ());
   }
 
+  Duration? _activeTime;
+  Duration? get activeTime => _activeTime;
+
   String? _levelId;
   String? get levelId => _levelId;
 
   /// Freeze the attempt before waiting on storage. Timed games must not
   /// lose a star to the duration of the transaction.
-  GameResult? prepare(TState state, GameOutcome outcome) {
-    final result = _resultOf(state, outcome);
+  GameResult? prepare(
+    TState state,
+    GameOutcome outcome, {
+    Duration? activeTime,
+  }) {
+    _activeTime = activeTime;
+    final result = _resultOf(state, outcome, activeTime);
     _levelId = result is LevelCompletedResult ? result.levelId : null;
     return result;
   }
@@ -85,8 +93,14 @@ final class GameCompletion<TState> {
 
   /// An unpaid victory remains visible even without storage (RNF-35).
   /// In that case the previous attempt remains available after reopening.
-  Future<void> finish(TState state, GameOutcome outcome) async {
-    final result = await _finish.execute(prepare(state, outcome));
+  Future<void> finish(
+    TState state,
+    GameOutcome outcome,
+    Duration? activeTime,
+  ) async {
+    final result = await _finish.execute(
+      prepare(state, outcome, activeTime: activeTime),
+    );
     switch (result) {
       case Right(:final value):
         publish(value);

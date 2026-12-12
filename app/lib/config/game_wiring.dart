@@ -142,15 +142,13 @@ final class GameWiring {
       owner.key,
       unitOfWork,
       writer,
-      (state, outcome) {
+      (state, outcome, activeTime) {
         final used = session.powers?.powersUsed(state) ?? 0;
         if (keepsRecord) {
           return HighScoreResult(game, state.score, powersUsed: used);
         }
         if (outcome is! Victory) return null;
-        return levelResultOf
-            ?.call(state, session.timer?.activeTime)
-            .withPowersUsed(used);
+        return levelResultOf?.call(state, activeTime).withPowersUsed(used);
       },
       afterSavingProgress,
       afterSpending,

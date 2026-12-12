@@ -319,7 +319,15 @@ final class GameCubit<
   /// The time played in the game on screen, or `null` if there is none or
   /// it does not measure it (RN-COM-52). It runs on its own, so the screen
   /// reads it as often as it redraws it.
-  Duration? get activeTime => _session?.timer?.activeTime;
+  Duration? get activeTime {
+    final session = _session;
+    if (session == null) return null;
+    if (_ended(session.engine.phase)) {
+      return _completionFor?.call(session).activeTime ??
+          session.timer?.activeTime;
+    }
+    return session.timer?.activeTime;
+  }
 
   /// Whether the player can ask for a new game from the screen.
   bool get offersNewGame => _newGameOptions != null;
@@ -503,6 +511,10 @@ final class GameCubit<
     GameSession<C, TCell, TMove, TState> session, {
     bool discard = false,
   }) async {
+    // A pause or replacement validation may have outlived the screen.
+    if (isClosed || session.engine.isClosed || !identical(_session, session)) {
+      return const Left(RuleFailure('game-closed'));
+    }
     final command = discard
         ? _discardGameFor!(session)
         : _leaveGameFor(session);

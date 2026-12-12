@@ -100,6 +100,7 @@ final class UsePowerUseCase<
                       final prepared = _completion?.prepare(
                         result.state,
                         result.outcome,
+                        activeTime: _session.timer?.activeTime,
                       );
                       await _ledger.append(profile, spend);
                       kept = await _completion?.consolidate(prepared);

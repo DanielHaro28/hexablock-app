@@ -39,7 +39,8 @@ enum HexaIconName {
   eyeOff,
   offline,
   trophy,
-  jar;
+  jar,
+  bag;
 
   /// The SVG of this icon, copied from the design system; `soundOff` and
   /// `musicOff`, from the prototype, since the system does not have them
@@ -47,7 +48,8 @@ enum HexaIconName {
   /// style for the account screens, which show them (API-01), and `trophy`,
   /// the same way, for the leaderboard button of the home (NAV-07); and
   /// `jar`, from the prototype of powers and honey, for the jar counter
-  /// (RN-ECO-40).
+  /// (RN-ECO-40); and `bag`, from the same prototype, for the shop button of
+  /// the home (TND-01).
   String get asset => switch (this) {
     starFilled => 'assets/icons/star-filled.svg',
     soundOff => 'assets/icons/sound-off.svg',

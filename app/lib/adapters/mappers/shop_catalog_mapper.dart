@@ -6,24 +6,85 @@ import 'package:hexa_application/hexa_application.dart';
 /// Each item has its `id`, `kind`, `price`, `order` and `name` in each
 /// language; a power or a pack names its `power` (and a pack its `units`),
 /// a theme or an avatar its `look`, and a retired item says `retired`. A
-/// file without this shape, or with an item the catalog rejects, fails
-/// with a [FormatException]: it is a broken build, not a player's problem.
-/// The other checks of RN-TND-04 are of TND-01.
+/// file without this shape, or one that does not pass the checks of
+/// RN-TND-04, fails with a [FormatException]: it is a broken build, not a
+/// player's problem (SEC-MOB-06).
+///
+/// The checks: unique ids and positive whole prices (by shape and by
+/// [ShopCatalog]); a pack of [minPackUnits] to [maxPackUnits] uses of a
+/// power that an item of the catalog sells; names in Spanish and English;
+/// and, when the app says which ones it has, a theme or an avatar that
+/// names a set of tokens or a drawing that exists.
 final class ShopCatalogMapper {
-  /// The mapper.
-  const ShopCatalogMapper();
+  /// The mapper. A theme `look` must be in [themes] and an avatar `look`
+  /// in [avatars]; a `null` set skips that check, for an app that does not
+  /// have them yet (TND-02).
+  const ShopCatalogMapper({this.themes, this.avatars});
+
+  /// The fewest uses a pack brings (RN-TND-04).
+  static const minPackUnits = 2;
+
+  /// The most uses a pack brings (RN-TND-04).
+  static const maxPackUnits = 10;
+
+  /// The sets of tokens the app has, or `null` to not check them.
+  final Set<String>? themes;
+
+  /// The drawings the app has, or `null` to not check them.
+  final Set<String>? avatars;
 
   /// The catalog in [json].
   ShopCatalog fromJson(Map<String, Object?> json) {
     try {
       return switch (json) {
-        {'items': final List<Object?> items} => ShopCatalog([
+        {'items': final List<Object?> items} => _checked([
           for (final item in items) _item(item),
         ]),
         _ => throw FormatException('malformed shop catalog', json),
       };
     } on ArgumentError catch (error) {
       throw FormatException('invalid shop catalog: ${error.message}');
+    }
+  }
+
+  // The file is checked whole, retired items included (RN-TND-04).
+  ShopCatalog _checked(List<ShopItem> items) {
+    final sold = {
+      for (final item in items)
+        if (item.kind == ShopItemKind.power) item.power,
+    };
+    for (final item in items) {
+      for (final language in const ['es', 'en']) {
+        if (item.name[language]?.trim().isEmpty ?? true) {
+          throw FormatException('${item.id} has no name in $language');
+        }
+      }
+      switch (item.kind) {
+        case ShopItemKind.pack:
+          if (item.units < minPackUnits || item.units > maxPackUnits) {
+            throw FormatException(
+              '${item.id} must bring $minPackUnits to $maxPackUnits units, '
+              'not ${item.units}',
+            );
+          }
+          if (!sold.contains(item.power)) {
+            throw FormatException(
+              '${item.id} is a pack of a power no item sells',
+            );
+          }
+        case ShopItemKind.theme:
+          _known(themes, item);
+        case ShopItemKind.avatar:
+          _known(avatars, item);
+        case ShopItemKind.power:
+      }
+    }
+    return ShopCatalog(items);
+  }
+
+  void _known(Set<String>? known, ShopItem item) {
+    if (known != null && !known.contains(item.look)) {
+      throw FormatException('${item.id} names a look the app does not have');
     }
   }
 

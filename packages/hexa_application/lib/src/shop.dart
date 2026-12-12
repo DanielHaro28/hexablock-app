@@ -84,6 +84,10 @@ final class ShopItem {
   /// Whether it is no longer sold (RN-TND-03).
   final bool retired;
 
+  /// Whether it is bought only once: a theme or an avatar (RN-TND-12).
+  bool get isUnique =>
+      kind == ShopItemKind.theme || kind == ShopItemKind.avatar;
+
   /// What it adds to in the inventory: the power of a power or a pack, and
   /// the item itself for a theme or an avatar (RN-ECO-21).
   String get inventoryKey => power ?? id;

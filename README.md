@@ -78,7 +78,7 @@ The [composition root](https://github.com/DanielHaro28/hexablock-app/blob/main/a
 
 ## Architecture
 
-[Open the Clean Architecture diagram](docs/diagrams/d2/architecture.svg) · [Edit the D2 source](docs/diagrams/d2/architecture.d2)
+[Open the Clean Architecture diagram](docs/diagrams/d2/architecture.svg) · [Edit the SVG generator](docs/diagrams/d2/architecture.py)
 
 A move starts in a Flutter screen. `GameCubit` sends the command to `ApplyMoveUseCase`, which works with a typed `GameSession`. The engine asks the current rules to resolve the turn. The presenter receives the result and publishes a screen state. Storage goes through `ISavedGameRepository<TState>`, so the use case can save a turn without importing Drift.
 
@@ -91,7 +91,7 @@ A move starts in a Flutter screen. `GameCubit` sends the command to `ApplyMoveUs
 | 3 · Interface adapters | Cubit presenters, state codecs, level mappers and HTTP gateways | [Adapters SVG](docs/diagrams/d2/03-adapters.svg) | [D2](docs/diagrams/d2/03-adapters.d2) |
 | 4 · Frameworks and infrastructure | Flutter screens, variant registration, database, platform and network implementations | [Frameworks SVG](docs/diagrams/d2/04-frameworks.svg) | [D2](docs/diagrams/d2/04-frameworks.d2) |
 
-Each panel follows one responsibility. A repeated class denotes the same type. Green headers mark local interfaces and slate headers show types from another layer or library. Hollow triangles indicate inheritance or, with a dashed line, interface implementation. Diamonds mark aggregation (open) or composition (filled).
+Each diagram groups classes by module and shows relationships within its layer. Open the SVG in a separate tab and zoom in to read members. The architecture overview shows selected dependencies across layers and external services. Hollow triangles indicate inheritance or, with a dashed line, interface implementation. Diamonds mark aggregation (open) or composition (filled).
 
 Source dependencies point inward. For example, `HttpProgressGateway` implements the application port `IProgressGateway` and uses the adapter interface `ApiClient`. The outer layer supplies `DioApiClient` or `OfflineApiClient`. The [architecture check](tool/check_architecture.dart) guards the package boundaries.
 
@@ -208,7 +208,7 @@ For a quick check of the shared engine, run `(cd packages/hexa_engine && flutter
 - [Extension guide](docs/EXTENSIBILITY.md) and [engineering decisions](docs/DECISIONES.md)
 - [Project documentation index](docs/README.md) and [backend repository](https://github.com/DanielHaro28/hexablock-api)
 
-To regenerate all six linked diagrams, install D2 0.11.0 and run [`docs/diagrams/d2/render.sh`](docs/diagrams/d2/render.sh) from the repository root. Review the SVGs alongside their editable sources.
+To regenerate all six linked diagrams, install D2 0.11.0 and Python 3 and run [`docs/diagrams/d2/render.sh`](docs/diagrams/d2/render.sh) from the repository root. Review the SVGs alongside their editable sources.
 
 ## AI usage documentation
 

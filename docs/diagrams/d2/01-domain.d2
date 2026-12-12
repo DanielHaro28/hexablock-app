@@ -1,261 +1,1145 @@
-# Regenerate with: d2 01-domain.d2 01-domain.svg
-vars: {d2-config: {pad: 20}}
-grid-columns: 2
-grid-gap: 20
-classes: {
-  panel: {style: {fill: "#FFF6EA"; stroke: "#854414"; stroke-width: 1; border-radius: 14; font-size: 22; bold: true; font-color: "#854414"}}
-  entity: {shape: class; style: {fill: "#854414"; stroke: "#FFFFFF"; font-size: 21}}
-  port: {shape: class; style: {fill: "#166353"; stroke: "#FFFFFF"; font-size: 21}}
-  external: {shape: class; style: {fill: "#48596C"; stroke: "#FFFFFF"; font-size: 21}}
+vars: {
+  d2-config: {
+    layout-engine: elk
+    pad: 16
+  }
 }
 
-"01   /   Session lifecycle": {
-  class: panel
-  c0: "GameSession<C, TCell, TMove, TState>" {
-    class: entity
-    "+snapshot()": "SavedGame<TState>"
+direction: right
+
+capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
+  style: { fill: "#F4F6F9"; stroke: "#4A607A"; stroke-width: 2; font-size: 26; bold: true }
+  direction: down
+  hexa_engine: "packages/hexa_engine" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    AcceptedMove: "AcceptedMove<C, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+state": "TState"
+      "+outcome": "GameOutcome"
+    }
+    ActiveTimer: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_clock": "IMonotonicClock"
+      "-_closedMillis": "int"
+      "-_runningSinceMillis": "int?"
+      "+activeTime": "Duration"
+      "-_onEvent(GameEvent<Coord> event)": "void"
+      "-_start()": "void"
+      "-_stop()": "void"
+    }
+    Axis: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id": "String"
+    }
+    Board: "Board<C, TCell>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+topology": "GridTopology<C>"
+      "+cells": "Set<C>"
+      "-_contents": "Map<C, TCell>"
+      "+contains(C coord)": "bool"
+      "+cell(C coord)": "TCell?"
+      "+withCells(Map<C, TCell?> changes)": "Board<C, TCell>"
+      "+contents": "Map<C, TCell>"
+      "+emptyCells": "Iterable<C>"
+      "+isFull": "bool get"
+      "+neighbors(C coord)": "List<C>"
+      "+lines()": "Iterable<List<C>>"
+      "+linesAlong(Axis axis)": "Iterable<List<C>>"
+      "+ray(C from, Direction direction)": "Iterable<C>"
+      "-_checkOnBoard(C coord)": "void"
+    }
+    CellShape: "CellShape<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+cells": "Set<C>"
+      "+map(C Function(C cell) transform)": "Shape<C>"
+    }
+    CompositeShape: "CompositeShape<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+parts": "List<Shape<C>>"
+      "+cells": "Set<C>"
+      "+map(C Function(C cell) transform)": "Shape<C>"
+    }
+    Coord: "«abstract»\nCoord" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    CriteriaProgressModel: "CriteriaProgressModel<TAttempt>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+criteria": "List<Criterion<TAttempt>>"
+      "+compare(TAttempt a, TAttempt b)": "int"
+    }
+    Criterion: "Criterion<TAttempt>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+valueOf": "int Function(TAttempt attempt)"
+      "-_moreIsBetter": "bool"
+      "+compare(TAttempt a, TAttempt b)": "int"
+    }
+    Defeat: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    DirectionNode: "Direction" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id": "String"
+      "+axis": "Axis"
+      "+forward": "bool"
+    }
+    GameEngine: "GameEngine<C, TCell, TMove, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_rules": "IGameRules<C, TCell, TMove, TState>"
+      "-_sync": "var"
+      "-_async": "var"
+      "-_committed": "var"
+      "-_state": "TState"
+      "-_phase": "GamePhase"
+      "-_publishing": "bool"
+      "+state": "TState"
+      "+phase": "GamePhase"
+      "+syncEvents": "Stream<GameEvent<C>>"
+      "+events": "Stream<GameEvent<C>>"
+      "+committedTurns": "Stream<MoveCommand<TMove, TState>>"
+      "+isClosed": "bool"
+      "+submit(TMove move)": "MoveResult<C, TState>"
+      "+check(TMove move)": "RejectionReason?"
+      "+pause()": "void"
+      "+resume()": "void"
+      "+continuePlaying()": "void"
+      "+restore(TState snapshot)": "void"
+      "+close()": "Future<void>"
+      "-_reject(RejectionReason reason)": "RejectedMove<C, TState>"
+      "-_moveTo(GamePhase next)": "void"
+      "-_checkUsable(String operation)": "void"
+    }
+    GameEvent: "«abstract»\nGameEvent<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    GameOutcome: "«sealed»\nGameOutcome" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    GameOverPhase: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    GamePhase: "«sealed»\nGamePhase" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+acceptsMoves": "bool"
+      "+allowsUndo": "bool"
+      "+countsActiveTime": "bool"
+      "+onTurnStarted()": "GamePhase"
+      "+onTurnFinished(GameOutcome outcome)": "GamePhase"
+      "+onPause()": "GamePhase"
+      "+onResume()": "GamePhase"
+      "+onContinue()": "GamePhase"
+    }
+    GameRules: "«abstract»\nGameRules<C, TCell, TMove, TState>" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+playTurn(TState state, TMove move)": "TurnResult<C, TState>"
+      "+rejectionOf(TState state, TMove move)": "RejectionReason?"
+      "+isValid(TState state, TMove move)": "bool"
+      "+apply(TState state, TMove move)": "Step<C, TState>"
+      "+resolve(TState state)": "Step<C, TState>"
+      "+afterResolve(TState state)": "Step<C, TState>"
+      "+evaluate(TState state)": "GameOutcome"
+    }
+    GameSession: "GameSession<C, TCell, TMove, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+engine": "GameEngine<C, TCell, TMove, TState>"
+      "-_undo": "UndoHistory<TMove, TState>?"
+      "-_timer": "ActiveTimer?"
+      "+undo": "IUndoable?"
+      "+timer": "ITimed?"
+      "+snapshot()": "SavedGame<TState>"
+    }
+    GameState: "«interface»\nGameState<C, TCell>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+board": "Board<C, TCell>"
+      "+score": "int"
+    }
+    GridTopology: "«abstract»\nGridTopology<C>" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+id": "String"
+      "+axes": "List<Axis>"
+      "+directions": "List<Direction>"
+      "+basicRotations": "List<Rotation>"
+      "+cellsOf(ShapeSpec spec)": "Set<C>"
+      "+neighbors(C cell)": "List<C>"
+      "+step(C cell, Direction direction)": "C"
+      "+lines(Set<C> cells, Axis axis)": "Iterable<List<C>>"
+      "+compareReadingOrder(C a, C b)": "int"
+      "+rotateCell(C cell, Rotation rotation)": "C"
+      "+normalizationOrigin(C first)": "C"
+      "+translate(C cell, C from, C to)": "C"
+      "+inReadingOrder(Iterable<C> cells)": "List<C>"
+      "+normalize(Shape<C> shape)": "Shape<C>"
+      "+place(Shape<C> shape, C anchor)": "Set<C>?"
+      "+rotate(Shape<C> shape, Rotation rotation)": "Shape<C>"
+      "+orientations(Shape<C> shape)": "List<Shape<C>>"
+      "+accept<R>(TopologyVisitor<R> visitor)": "R"
+      "-_firstInReadingOrder(Shape<C> shape)": "C"
+    }
+    IGameRules: "«interface»\nIGameRules<C, TCell, TMove, TState>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+validMoves(TState state)": "Iterable<TMove>"
+      "+rejectionOf(TState state, TMove move)": "RejectionReason?"
+      "+playTurn(TState state, TMove move)": "TurnResult<C, TState>"
+    }
+    ILevelBased: "«interface»\nILevelBased" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+levelId": "String"
+    }
+    IMonotonicClock: "«interface»\nIMonotonicClock" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+nowMillis()": "int"
+    }
+    IPieceSource: "«interface»\nIPieceSource<TPiece>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+next(Xorshift32 random)": "(TPiece piece, Xorshift32 after)"
+    }
+    IPowerCapable: "«interface»\nIPowerCapable<TState, TMove>" { shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" } }
+    IProgressModel: "«interface»\nIProgressModel<TAttempt>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+compare(TAttempt a, TAttempt b)": "int"
+    }
+    IRandomSeeded: "«interface»\nIRandomSeeded" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+seed": "int"
+    }
+    IScoringPolicy: "«interface»\nIScoringPolicy<TState, TEvent>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+pointsFor(TState state, Iterable<TEvent> events)": "int"
+    }
+    ITimed: "«interface»\nITimed" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+activeTime": "Duration"
+    }
+    IUndoable: "«interface»\nIUndoable" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+canUndo": "bool"
+      "+undoSteps": "int"
+      "+canRedo": "bool"
+      "+undo()": "void"
+      "+redo()": "void"
+    }
+    InvalidMove: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    Mergeable: "«interface»\nMergeable<T>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+canMergeWith(T other)": "bool"
+      "+mergedWith(T other)": "T"
+      "+mergePoints": "int"
+    }
+    MoveCommand: "MoveCommand<TMove, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+move": "TMove?"
+      "+before": "TState"
+      "+after": "TState"
+      "+undo(Restorable<TState> engine)": "void"
+      "+redo(Restorable<TState> engine)": "void"
+    }
+    MoveRejected: "MoveRejected<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+reason": "RejectionReason"
+    }
+    MoveResult: "«sealed»\nMoveResult<C, TState>" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+events": "List<GameEvent<C>>"
+    }
+    NewGameOptions: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+seed": "int"
+      "+levelId": "String?"
+    }
+    NotAcceptingMoves: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    Ongoing: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    PausedPhase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+onResume()": "GamePhase"
+    }
+    PhaseChanged: "PhaseChanged<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+from": "GamePhase"
+      "+to": "GamePhase"
+    }
+    PlayedTurn: "PlayedTurn<C, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+events": "List<GameEvent<C>>"
+      "+outcome": "GameOutcome"
+    }
+    PlayingPhase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+acceptsMoves": "bool"
+      "+allowsUndo": "bool"
+      "+countsActiveTime": "bool"
+      "+onTurnStarted()": "GamePhase"
+      "+onPause()": "GamePhase"
+    }
+    PowerSpec: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    PowerTarget: "«enum»\nPowerTarget" { shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" } }
+    RejectedMove: "RejectedMove<C, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+reason": "RejectionReason"
+    }
+    RejectedTurn: "RejectedTurn<C, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+reason": "RejectionReason"
+    }
+    RejectionReason: "«abstract»\nRejectionReason" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    RescuePhase: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    ResolvingPhase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+countsActiveTime": "bool"
+      "+onTurnFinished(GameOutcome outcome)": "GamePhase"
+    }
+    Restorable: "«interface»\nRestorable<TState>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+restore(TState snapshot)": "void"
+    }
+    Rotation: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id": "String"
+    }
+    SavedGame: "SavedGame<TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+state": "TState"
+      "+undo": "UndoSnapshot<TState>?"
+      "+activeTime": "Duration?"
+    }
+    ScoreChanged: "ScoreChanged<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+from": "int"
+      "+to": "int"
+    }
+    ShapeNode: "«sealed»\nShape<C>" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+cells": "Set<C>"
+      "+map(C Function(C cell) transform)": "Shape<C>"
+    }
+    ShapeSpec: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+kind": "String"
+      "+size": "List<int>"
+    }
+    StateRestored: "StateRestored<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    Step: "Step<C, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+state": "TState"
+      "+events": "List<GameEvent<C>>"
+    }
+    TimedEngine: "«interface»\nTimedEngine" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+phase": "GamePhase"
+      "+syncEvents": "Stream<GameEvent<Coord>>"
+    }
+    TopologyVisitor: "«interface»\nTopologyVisitor<R>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+visit<C extends Coord>(GridTopology<C> topology)": "R"
+    }
+    TurnResult: "«sealed»\nTurnResult<C, TState>" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+state": "TState"
+    }
+    UndoHistory: "UndoHistory<TMove, TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_engine": "UndoableEngine<TMove, TState>"
+      "-_target": "Restorable<TState>"
+      "-_done": "var"
+      "-_undone": "var"
+      "+limit": "int?"
+      "+allowsRedo": "bool"
+      "+canUndo": "bool"
+      "+undoSteps": "int"
+      "+canRedo": "bool"
+      "+undo()": "void"
+      "+redo()": "void"
+      "+snapshot()": "UndoSnapshot<TState>"
+      "-_load(UndoSnapshot<TState> saved)": "void"
+      "-_record(MoveCommand<TMove, TState> command)": "void"
+      "-_forget()": "void"
+    }
+    UndoSnapshot: "UndoSnapshot<TState>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+undoStates": "List<TState>"
+      "+redoStates": "List<TState>"
+    }
+    UndoableEngine: "«interface»\nUndoableEngine<TMove, TState>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+state": "TState"
+      "+phase": "GamePhase"
+      "+committedTurns": "Stream<MoveCommand<TMove, TState>>"
+    }
+    VariantFamily: "«interface»\nVariantFamily<C, TCell, TMove, TState>" {
+      shape: class; style: { fill: "#1E6B3A"; stroke: "#F3FAF5" }
+      "+createRules()": "IGameRules<C, TCell, TMove, TState>"
+      "+createSession(NewGameOptions options)": "GameSession<C, TCell, TMove, TState>"
+      "+continueSession(SavedGame<TState> saved)": "GameSession<C, TCell, TMove, TState>"
+    }
+    Victory: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+canContinue": "bool"
+    }
+    VictoryPhase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+canContinue": "bool"
+      "+onContinue()": "GamePhase"
+    }
+    Xorshift32: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+zeroSeedState$": "int"
+      "+maxSeed$": "int"
+      "-_mask$": "int"
+      "+state": "int"
+      "-_initialState(int seed)$": "int"
+      "+next()": "(int value, Xorshift32 after)"
+      "+nextInt(int n)": "(int choice, Xorshift32 after)"
+      "+chance(int percent)": "(bool happened, Xorshift32 after)"
+    }
+    in_hereda_capa1_hexa_engine_GameEvent: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_hexa_engine_GameOutcome: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_hexa_engine_GamePhase: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_hexa_engine_MoveResult: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_hexa_engine_RejectionReason: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_hexa_engine_ShapeNode: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_hexa_engine_TurnResult: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_Board_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_GameEngine_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_GameEngine_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
+    out_realiza_GameEngine_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_GridTopology_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_IGameRules_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_VariantFamily_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c1: "GameEngine<C, TCell, TMove, TState>" {
-    class: entity
-    "+submit(move)": "MoveResult<C, TState>"
+  hexa_topologies: "packages/hexa_topologies" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    HexCoord: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+q": "int"
+      "+r": "int"
+      "+s": "int"
+      "+distanceTo(HexCoord other)": "int"
+    }
+    HexTopology: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+axisR$": "var"
+      "+axisQ$": "var"
+      "+axisS$": "var"
+      "+northEast$": "var"
+      "+east$": "var"
+      "+southEast$": "var"
+      "+southWest$": "var"
+      "+west$": "var"
+      "+northWest$": "var"
+      "+clockwise$": "var"
+      "+hexagon$": "var"
+      "+id": "String"
+      "+axes": "List<Axis>"
+      "+directions": "List<Direction>"
+      "+basicRotations": "List<Rotation>"
+      "+cellsOf(ShapeSpec spec)": "Set<HexCoord>"
+      "+neighbors(HexCoord cell)": "List<HexCoord>"
+      "+step(HexCoord cell, Direction direction)": "HexCoord"
+      "+lines(Set<HexCoord> cells, Axis axis)": "Iterable<List<HexCoord>>"
+      "+compareReadingOrder(HexCoord a, HexCoord b)": "int"
+      "+rotateCell(HexCoord cell, Rotation rotation)": "HexCoord"
+      "+normalizationOrigin(HexCoord first)": "HexCoord"
+      "+translate(HexCoord cell, HexCoord from, HexCoord to)": "HexCoord"
+    }
   }
-  c2: "GamePhase" {
-    class: entity
+  fit: "hexa_variants · hexa_fit" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    FitColor: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+name": "String"
+    }
+    FitEvent: "«sealed»\nFitEvent<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    FitLevel: "FitLevel<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id": "String"
+      "+order": "int"
+      "+figure": "Board<C, PieceId>"
+      "+pieces": "List<FitPiece<C>>"
+      "+thresholds": "StarThresholds"
+      "+solution": "Map<String, Set<C>>"
+      "-_sameSolution(Map<String, Set<C>> others)": "bool"
+      "-_samePieces(List<FitPiece<C>> others)": "bool"
+    }
+    FitLevelBuilder: "FitLevelBuilder<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+maxPieceCells$": "var"
+      "-_topology": "GridTopology<C>"
+      "-_id": "String?"
+      "-_order": "int?"
+      "-_figure": "Set<C>?"
+      "-_thresholds": "StarThresholds?"
+      "-_pieces": "List<(String, Set<C>, FitColor)>"
+      "-_solution": "Map<String, Set<C>>"
+      "+withId(String id)": "FitLevelBuilder<C>"
+      "+withOrder(int order)": "FitLevelBuilder<C>"
+      "+withFigure(Iterable<C> cells)": "FitLevelBuilder<C>"
+      "+withPiece(name, cells, color)": "FitLevelBuilder<C>"
+      "+withSolution(String name, Iterable<C> cells)": "FitLevelBuilder<C>"
+      "+withStarThresholds(StarThresholds thresholds)": "FitLevelBuilder<C>"
+      "+build()": "FitLevel<C>"
+      "-_checkSolution(id, figure, names)": "void"
+      "-_connected(Set<C> cells)": "bool"
+      "-_check(id, holds, problem)$": "void"
+    }
+    FitLevelProblem: "«enum»\nFitLevelProblem" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "incomplete, figure, area, pieceSize, pieceNotConnected, repeatedPiece, solutionPieces, solutionOutsideFigure, solutionOverlap, solutionSize, solutionShape, starThresholds"
+    }
+    FitMove: "«sealed»\nFitMove<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    FitPiece: "FitPiece<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+name": "String"
+      "+shape": "Shape<C>"
+      "+color": "FitColor"
+    }
+    FitPieceMoved: "FitPieceMoved<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+      "+from": "Set<C>"
+      "+to": "Set<C>"
+    }
+    FitPiecePlaced: "FitPiecePlaced<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+      "+cells": "Set<C>"
+    }
+    FitPieceRemoved: "FitPieceRemoved<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+      "+cells": "Set<C>"
+    }
+    FitPieceRotated: "FitPieceRotated<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+      "+shape": "Shape<C>"
+    }
+    FitStars: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+forMoves": "bool"
+      "+forTime": "bool"
+      "+earned": "List<bool>"
+      "+count": "int"
+    }
+    FitState: "FitState<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+level": "FitLevel<C>"
+      "+board": "Board<C, PieceId>"
+      "+shapes": "List<Shape<C>>"
+      "+moves": "int"
+      "+score": "int"
+      "+levelId": "String"
+      "+tray": "List<PieceId>"
+      "-_sameShapes(List<Shape<C>> others)": "bool"
+    }
+    HexaFitFactory: "HexaFitFactory<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_catalog": "Map<String, FitLevel<C>>"
+      "-_clock": "IMonotonicClock"
+      "+createRules()": "HexaFitRules<C>"
+      "+createSession(NewGameOptions options,)": "GameSession<C, PieceId, FitMove<C>, FitState<C>>"
+      "+continueSession(SavedGame<FitState<C>> saved,)": "GameSession<C, PieceId, FitMove<C>, FitState<C>>"
+    }
+    HexaFitRules: "HexaFitRules<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+rejectionOf(FitState<C> state, FitMove<C> move,)": "RejectionReason?"
+      "+apply(FitState<C> state, FitMove<C> move)": "Step<C, FitState<C>>"
+      "+evaluate(FitState<C> state)": "GameOutcome"
+      "-_turnedOf(state, piece, rotation)": "Shape<C>?"
+      "-_placedCellsOf(FitState<C> state, PieceId piece)": "Set<C>"
+      "-_movedCellsOf(FitState<C> state, PieceId piece, C anchor)": "Set<C>?"
+      "-_cellsOf(FitState<C> state, PieceId piece, C anchor)": "Set<C>?"
+    }
+    InvalidFitLevel: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+levelId": "String?"
+      "+problem": "FitLevelProblem"
+    }
+    MoveFitPiece: "MoveFitPiece<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+      "+anchor": "C"
+    }
+    PlaceFitPiece: "PlaceFitPiece<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+      "+anchor": "C"
+    }
+    RemoveFitPiece: "RemoveFitPiece<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+    }
+    RotateFitPiece: "RotateFitPiece<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+      "+rotation": "Rotation"
+    }
+    StarThresholds: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+moves": "int"
+      "+time": "Duration"
+    }
+    in_hereda_capa1_fit_FitEvent: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_fit_FitMove: "" { width: 1; height: 1; style.opacity: 0 }
+    out_realiza_FitState_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c3: "PlayingPhase" {
-    class: entity
+  lines_v: "hexa_variants · hexa_lines" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    HexaLinesFactory: "HexaLinesFactory<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_source": "IPieceSource<LinesPiece<C>>"
+      "-_emptyBoard": "Board<C, PieceColor>"
+      "-_scoring": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+      "-_createScoring<C extends Coord>(LinesScoringConfig values)$": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+      "+createRules()": "HexaLinesRules<C>"
+      "+createSession(NewGameOptions options,)": "GameSession<C, PieceColor, PlacePiece<C>, LinesState<C>>"
+      "+continueSession(SavedGame<LinesState<C>> saved,)": "GameSession<C, PieceColor, PlacePiece<C>, LinesState<C>>"
+    }
+    HexaLinesRules: "HexaLinesRules<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_scoring": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+      "-_source": "IPieceSource<LinesPiece<C>>"
+      "+rejectionOf(LinesState<C> state, PlacePiece<C> move)": "RejectionReason?"
+      "+apply(LinesState<C> state, PlacePiece<C> move)": "Step<C, LinesState<C>>"
+      "+resolve(LinesState<C> state)": "Step<C, LinesState<C>>"
+      "+afterResolve(LinesState<C> state)": "Step<C, LinesState<C>>"
+      "-_scored(state, events)": "Step<C, LinesState<C>>"
+      "-_placement(LinesState<C> state, PlacePiece<C> move)": "(LinesPiece<C>, Set<C>)?"
+    }
+    LineBonus: "LineBonus<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+pointsPerCell": "int"
+      "+pointsFor(state, events)": "int"
+    }
+    LinesBomb: "LinesBomb<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LinesCleared: "LinesCleared<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+lines": "List<List<C>>"
+      "+clearedCells": "Set<C>"
+      "+streak": "int"
+      "-_sameLines(List<List<C>> others)": "bool"
+    }
+    LinesConfig: "LinesConfig<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+board": "ShapeSpec"
+      "+catalog": "List<LinesFamily<C>>"
+      "+scoring": "LinesScoringConfig"
+    }
+    LinesDrop: "LinesDrop<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LinesEvent: "«sealed»\nLinesEvent<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    LinesFamily: "LinesFamily<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+maxCells$": "int"
+      "+shape": "Shape<C>"
+      "+weight": "int"
+      "+color": "PieceColor"
+    }
+    LinesModifier: "«enum»\nLinesModifier" { shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" } }
+    LinesModifierChanged: "LinesModifierChanged<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LinesModifierSpawn: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LinesModifiers: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LinesMove: "«sealed»\nLinesMove<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    LinesNewTray: "LinesNewTray<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LinesPiece: "LinesPiece<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+shape": "Shape<C>"
+      "+color": "PieceColor"
+    }
+    LinesPieceSource: "LinesPieceSource<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+totalWeight$": "int"
+      "-_families": "List<LinesFamily<C>>"
+      "+piecesByFamily": "List<List<LinesPiece<C>>>"
+      "+next(Xorshift32 random)": "(LinesPiece<C> piece, Xorshift32 after)"
+      "-_familyAt(int roll)": "int"
+    }
+    LinesPowerApplied: "LinesPowerApplied<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    LinesScoring: "LinesScoring<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_lineBonus": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+      "+pointsFor(state, events)": "int"
+    }
+    LinesScoringConfig: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+pointsPerLineCell": "int"
+      "+maxStreakMultiplier": "int"
+    }
+    LinesState: "LinesState<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+traySize$": "int"
+      "+board": "Board<C, PieceColor>"
+      "+tray": "List<LinesPiece<C>?>"
+      "+random": "Xorshift32"
+      "+seed": "int"
+      "+score": "int"
+      "+streak": "int"
+      "-_sameTray(List<LinesPiece<C>?> others)": "bool"
+    }
+    PieceColor: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+name": "String"
+    }
+    PiecePlaced: "PiecePlaced<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+trayIndex": "int"
+      "+cells": "Set<C>"
+    }
+    PlacePiece: "PlacePiece<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+trayIndex": "int"
+      "+anchor": "C"
+    }
+    StreakMultiplier: "StreakMultiplier<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+maxMultiplier": "int"
+      "-_inner": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
+      "+pointsFor(state, events)": "int"
+    }
+    TrayRefilled: "TrayRefilled<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+pieces": "List<LinesPiece<C>>"
+      "-_samePieces(List<LinesPiece<C>> others)": "bool"
+    }
+    in_realiza_capa1_hexa_engine_IScoringPolicy: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_lines_v_LinesEvent: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_lines_v_LinesMove: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_HexaLinesFactory_to_capa1_lines_v: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_HexaLinesRules_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
+    out_realiza_LinesState_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c4: "PausedPhase" {
-    class: entity
+  merge: "hexa_variants · hexa_merge" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    FlowerPlaced: "FlowerPlaced<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    FlowerUsed: "FlowerUsed<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    HexaMergeFactory: "HexaMergeFactory<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_emptyBoard": "Board<C, Tile>"
+      "-_source": "IPieceSource<Tile>"
+      "-_target": "int"
+      "-_checkedTarget(int target)$": "int"
+      "-_checkedBoard<C extends Coord>(Board<C, Tile> board)$": "Board<C, Tile>"
+      "-_createScoring()": "IScoringPolicy<MergeState<C>, MergeEvent<C>>"
+      "+createRules()": "HexaMergeRules<C>"
+      "+createSession(NewGameOptions options,)": "GameSession<C, Tile, Slide, MergeState<C>>"
+      "+continueSession(SavedGame<MergeState<C>> saved,)": "GameSession<C, Tile, Slide, MergeState<C>>"
+      "+undoLimit$": "int"
+      "+initialTiles$": "int"
+    }
+    HexaMergeRules: "HexaMergeRules<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+target": "int"
+      "-_scoring": "IScoringPolicy<MergeState<C>, MergeEvent<C>>"
+      "-_source": "IPieceSource<Tile>"
+      "-_resolver": "SlideMergeResolver<C, Tile>"
+      "+rejectionOf(MergeState<C> state, Slide move)": "RejectionReason?"
+      "+apply(MergeState<C> state, Slide move)": "Step<C, MergeState<C>>"
+      "+afterResolve(MergeState<C> state)": "Step<C, MergeState<C>>"
+      "+evaluate(MergeState<C> state)": "GameOutcome"
+      "-_hasTheTarget(Board<C, Tile> board)": "bool"
+    }
+    MergeConfig: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+board": "ShapeSpec"
+      "+percentOfFours": "int"
+      "+target": "int"
+    }
+    MergeEvent: "«sealed»\nMergeEvent<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    MergeModifiers: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MergeScoring: "MergeScoring<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+pointsFor(state, events)": "int"
+    }
+    MergeState: "MergeState<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+board": "Board<C, Tile>"
+      "+random": "Xorshift32"
+      "+seed": "int"
+      "+score": "int"
+      "+targetAlreadyReached": "bool"
+      "+highestTile": "int"
+    }
+    RandomTileSource: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+percentOfFours": "int"
+      "+next(Xorshift32 random)": "(Tile piece, Xorshift32 after)"
+    }
+    Slide: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+direction": "Direction"
+    }
+    SlideMergeResolver: "SlideMergeResolver<C, T>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+slide(Board<C, T> board, Direction direction)": "SlideOutcome<C, T>"
+    }
+    SlideOutcome: "SlideOutcome<C, T>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+board": "Board<C, T>"
+      "+moves": "Map<C, C>"
+      "+merges": "List<(C cell, T merged)>"
+      "+changedTheBoard": "bool"
+    }
+    StonePlaced: "StonePlaced<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    Tile: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+value": "int"
+      "+canMergeWith(Tile other)": "bool"
+      "+mergedWith(Tile other)": "Tile"
+      "+mergePoints": "int"
+    }
+    TileFellAsleep: "TileFellAsleep<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    TileSpawned: "TileSpawned<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+tile": "Tile"
+    }
+    TileWokeUp: "TileWokeUp<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    TilesMerged: "TilesMerged<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+tile": "Tile"
+    }
+    TilesSlid: "TilesSlid<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+direction": "Direction"
+      "+moves": "Map<C, C>"
+    }
+    in_hereda_capa1_merge_MergeEvent: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_HexaMergeFactory_to_capa1_merge: "" { width: 1; height: 1; style.opacity: 0 }
+    out_asocia_HexaMergeRules_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
+    out_realiza_MergeState_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
   }
-  c0 <-> c1: "owns" { style.stroke: "#854414"; source-arrowhead: {shape: diamond; style.filled: true} }
-  c1 -> c2: "phase" { style.stroke: "#854414" }
-  c3 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c4 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
+  sort: "hexa_variants · hexa_sort" {
+    style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
+    ColorStack: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+goalBlockSize$": "var"
+      "+tiles": "List<TileColor>"
+      "+height": "int"
+      "+topColor": "TileColor"
+      "+topBlockSize": "int"
+      "+withoutTopBlock": "ColorStack?"
+      "+withBlockOnTop(TileColor color, int count)": "ColorStack"
+    }
+    GoalCompleted: "GoalCompleted<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+color": "TileColor"
+      "+count": "int"
+    }
+    HexaSortFactory: "HexaSortFactory<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_catalog": "Map<String, SortLevel<C>>"
+      "-_scoring": "IScoringPolicy<SortState<C>, SortEvent<C>>"
+      "-_createScoring<C extends Coord>(SortScoringConfig values)$": "IScoringPolicy<SortState<C>, SortEvent<C>>"
+      "+createRules()": "HexaSortRules<C>"
+      "-_stacksOf(SortLevel<C> level)": "IPieceSource<ColorStack>"
+      "+createSession(NewGameOptions options,)": "GameSession<C, ColorStack, PlaceStack<C>, SortState<C>>"
+      "+continueSession(SavedGame<SortState<C>> saved,)": "GameSession<C, ColorStack, PlaceStack<C>, SortState<C>>"
+    }
+    HexaSortRules: "HexaSortRules<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_stacksOf": "StackSourceOf<C>"
+      "-_scoring": "IScoringPolicy<SortState<C>, SortEvent<C>>"
+      "+validMoves(SortState<C> state)": "Iterable<PlaceStack<C>>"
+      "+rejectionOf(SortState<C> state, PlaceStack<C> move)": "RejectionReason?"
+      "+apply(SortState<C> state, PlaceStack<C> move)": "Step<C, SortState<C>>"
+      "+resolve(SortState<C> state)": "Step<C, SortState<C>>"
+      "-_destinationOf(List<(C, ColorStack)> group)": "(C, ColorStack)"
+      "+afterResolve(SortState<C> state)": "Step<C, SortState<C>>"
+      "+evaluate(SortState<C> state)": "GameOutcome"
+      "-_scored(state, events)": "Step<C, SortState<C>>"
+    }
+    InvalidSortLevel: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+levelId": "String?"
+      "+problem": "SortLevelProblem"
+    }
+    PlaceStack: "PlaceStack<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+    }
+    RandomStackSource: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+palette": "List<TileColor>"
+      "+generation": "SortGeneration"
+      "+next(Xorshift32 random)": "(ColorStack piece, Xorshift32 after)"
+    }
+    SortEvent: "«sealed»\nSortEvent<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    SortGeneration: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+minHeight": "int"
+      "+maxHeight": "int"
+      "+maxBlocks": "int"
+    }
+    SortLevel: "SortLevel<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id": "String"
+      "+goals": "int"
+      "+palette": "List<TileColor>"
+      "+seed": "int"
+      "+generation": "SortGeneration"
+      "+board": "Board<C, ColorStack>"
+      "-_samePalette(List<TileColor> others)": "bool"
+    }
+    SortLevelBuilder: "SortLevelBuilder<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+minPalette$": "var"
+      "-_topology": "GridTopology<C>"
+      "-_id": "String?"
+      "-_goals": "int?"
+      "-_palette": "List<TileColor>?"
+      "-_seed": "int?"
+      "-_generation": "SortGeneration?"
+      "-_boardCells": "List<C>?"
+      "-_stacks": "List<(C, ColorStack)>"
+      "+withId(String id)": "SortLevelBuilder<C>"
+      "+withGoals(int goals)": "SortLevelBuilder<C>"
+      "+withPalette(List<TileColor> palette)": "SortLevelBuilder<C>"
+      "+withSeed(int seed)": "SortLevelBuilder<C>"
+      "+withGeneration(SortGeneration generation)": "SortLevelBuilder<C>"
+      "+withBoardShape(ShapeSpec spec)": "SortLevelBuilder<C>"
+      "+withBoardCells(Iterable<C> cells)": "SortLevelBuilder<C>"
+      "+withInitialStack(C cell, ColorStack stack)": "SortLevelBuilder<C>"
+      "+build()": "SortLevel<C>"
+      "-_coherent(SortGeneration generation)$": "bool"
+      "-_initialStacks(id, Board<C, board, palette)": "Map<C, ColorStack>"
+      "-_check(id, holds, problem)$": "void"
+    }
+    SortLevelProblem: "«enum»\nSortLevelProblem" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "incomplete, goals, palette, seed, generation, board, stackOutsideBoard, repeatedStackCell, stackColor, stackTopBlock, noEmptyCell"
+    }
+    SortScoring: "SortScoring<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_values": "SortScoringConfig"
+      "+pointsFor(state, events)": "int"
+    }
+    SortScoringConfig: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+pointsPerTile": "int"
+      "+pointsPerGoal": "int"
+    }
+    SortState: "SortState<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+level": "SortLevel<C>"
+      "+board": "Board<C, ColorStack>"
+      "+tray": "ColorStack"
+      "+random": "Xorshift32"
+      "+goalsMet": "int"
+      "+score": "int"
+      "+moves": "int"
+      "+lastPlaced": "C?"
+      "+goals": "int"
+      "+seed": "int"
+      "+levelId": "String"
+    }
+    StackOffered: "StackOffered<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+stack": "ColorStack"
+    }
+    StackPlaced: "StackPlaced<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+stack": "ColorStack"
+    }
+    StackTransferred: "StackTransferred<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+origin": "C"
+      "+destination": "C"
+      "+color": "TileColor"
+      "+count": "int"
+    }
+    TileColor: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+name": "String"
+    }
+    in_hereda_capa1_sort_SortEvent: "" { width: 1; height: 1; style.opacity: 0 }
+    out_depende_HexaSortFactory_to_capa1_sort: "" { width: 1; height: 1; style.opacity: 0 }
+    out_realiza_SortState_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
+  }
 }
 
-"01   /   Board geometry": {
-  class: panel
-  c0: "GameState<C, TCell>" {
-    class: port
-    "+score": "int"
-    "+board": "Board<C, TCell>"
-  }
-  c1: "Board<C, TCell>" {
-    class: entity
-    "+cell(coord)": "TCell?"
-  }
-  c2: "GridTopology<C>" {
-    class: entity
-    "+id": "String"
-  }
-  c3: "HexTopology" {
-    class: entity
-  }
-  c0 -> c1: { style.stroke: "#854414" }
-  c1 <-> c2: "geometry" { style.stroke: "#854414"; source-arrowhead: {shape: diamond; style.filled: false} }
-  c3 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
-}
-
-"01   /   Strategy + Template Method": {
-  class: panel
-  c0: "GameEngine<C, TCell, TMove, TState>" {
-    class: entity
-  }
-  c1: "IGameRules<C, TCell, TMove, TState>" {
-    class: port
-    "+playTurn(state, move)": "TurnResult<C, TState>"
-  }
-  c2: "GameRules<C, TCell, TMove, TState>" {
-    class: entity
-    "+apply(state, move)": "Step<C, TState>"
-    "+resolve(state)": "Step<C, TState>"
-  }
-  c0 -> c1: "delegates" { style.stroke: "#854414" }
-  c2 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"01   /   Abstract Factory": {
-  class: panel
-  c0: "VariantFamily<C, TCell, TMove, TState>" {
-    class: port
-    "+createRules()": "IGameRules"
-    "+createSession(options)": "GameSession"
-  }
-  c1: "NewGameOptions" {
-    class: entity
-  }
-  c2: "GameSession<C, TCell, TMove, TState>" {
-    class: entity
-  }
-  c0 -> c1: "reads" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c0 -> c2: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
-}
-
-"01   /   Hexa Lines": {
-  class: panel
-  c0: "HexaLinesFactory<C>" {
-    class: entity
-  }
-  c1: "VariantFamily<C, PieceColor,\nLinesMove<C>, LinesState<C>>" {
-    class: port
-  }
-  c2: "LinesState<C>" {
-    class: entity
-  }
-  c3: "GameState<C, PieceColor>" {
-    class: port
-  }
-  c4: "HexaLinesRules<C>" {
-    class: entity
-  }
-  c0 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c4: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c4 -> c2: "plays" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c2 -> c3: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"01   /   Hexa Fit": {
-  class: panel
-  c0: "HexaFitFactory<C>" {
-    class: entity
-  }
-  c1: "VariantFamily<C, PieceId,\nFitMove<C>, FitState<C>>" {
-    class: port
-  }
-  c2: "FitState<C>" {
-    class: entity
-  }
-  c3: "GameState<C, PieceId>" {
-    class: port
-  }
-  c4: "HexaFitRules<C>" {
-    class: entity
-  }
-  c0 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c4: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c4 -> c2: "plays" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c2 -> c3: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"01   /   Hexa Sort": {
-  class: panel
-  c0: "HexaSortFactory<C>" {
-    class: entity
-  }
-  c1: "VariantFamily<C, ColorStack,\nSortMove<C>, SortState<C>>" {
-    class: port
-  }
-  c2: "SortState<C>" {
-    class: entity
-  }
-  c3: "GameState<C, ColorStack>" {
-    class: port
-  }
-  c4: "HexaSortRules<C>" {
-    class: entity
-  }
-  c0 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c4: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c4 -> c2: "plays" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c2 -> c3: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"01   /   Hexa Merge": {
-  class: panel
-  c0: "HexaMergeFactory<C>" {
-    class: entity
-  }
-  c1: "VariantFamily<C, Tile,\nSlide, MergeState<C>>" {
-    class: port
-  }
-  c2: "MergeState<C>" {
-    class: entity
-  }
-  c3: "GameState<C, Tile>" {
-    class: port
-  }
-  c4: "HexaMergeRules<C>" {
-    class: entity
-  }
-  c0 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-  c0 -> c4: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c4 -> c2: "plays" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c2 -> c3: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
-
-"01   /   Composite": {
-  class: panel
-  c0: "CompositeShape<C>" {
-    class: entity
-    "+parts": "List<Shape<C>>"
-  }
-  c1: "CellShape<C>" {
-    class: entity
-    "+cell": "C"
-  }
-  c2: "Shape<C>" {
-    class: entity
-    "+cells": "Set<C>"
-  }
-  c0 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
-  c1 -> c2: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false} }
-}
-
-"01   /   Level builders": {
-  class: panel
-  c0: "FitLevelBuilder<C>" {
-    class: entity
-    "+build()": "FitLevel<C>"
-  }
-  c1: "SortLevelBuilder<C>" {
-    class: entity
-    "+build()": "SortLevel<C>"
-  }
-  c2: "FitLevel<C>" {
-    class: entity
-  }
-  c3: "SortLevel<C>" {
-    class: entity
-  }
-  c0 -> c2: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c1 -> c3: "creates" { style.stroke: "#854414"; style.stroke-dash: 4 }
-}
-
-"01   /   Command + Memento": {
-  class: panel
-  c0: "GameSession<C, TCell, TMove, TState>" {
-    class: entity
-  }
-  c1: "UndoHistory<TMove, TState>" {
-    class: entity
-    "+allowsRedo": "bool"
-  }
-  c2: "MoveCommand<TMove, TState>" {
-    class: entity
-    "+before": "TState"
-    "+after": "TState"
-    "+undo(engine)": "void"
-    "+redo(engine)": "void"
-  }
-  c0 <-> c1: "optional" { style.stroke: "#854414"; source-arrowhead: {shape: diamond; style.filled: false} }
-  c1 -> c2: "history" { style.stroke: "#854414" }
-}
-
-"01   /   Merge constraint": {
-  class: panel
-  c0: "SlideMergeResolver<C, T>" {
-    class: entity
-  }
-  c1: "Mergeable<T>" {
-    class: port
-    "+canMergeWith(other)": "bool"
-    "+mergedWith(other)": "T"
-  }
-  c2: "Tile" {
-    class: entity
-    "+mergePoints": "int"
-  }
-  c0 -> c1: "T extends Mergeable<T>" { style.stroke: "#854414"; style.stroke-dash: 4 }
-  c2 -> c1: { style.stroke: "#854414"; target-arrowhead: {shape: triangle; style.filled: false}; style.stroke-dash: 4 }
-}
+capa1.hexa_engine.CompositeShape <-> capa1.hexa_engine.ShapeNode: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1..*" }
+capa1.hexa_engine.GameSession <-> capa1.hexa_engine.GameEngine: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.GameSession <-> capa1.hexa_engine.UndoHistory: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.hexa_engine.GameSession <-> capa1.hexa_engine.ActiveTimer: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.hexa_engine.UndoHistory <-> capa1.hexa_engine.MoveCommand: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.hexa_engine.SavedGame <-> capa1.hexa_engine.UndoSnapshot: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.hexa_engine.CriteriaProgressModel <-> capa1.hexa_engine.Criterion: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1..*" }
+capa1.fit.HexaFitFactory <-> capa1.fit.FitLevel: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.fit.FitLevel <-> capa1.fit.StarThresholds: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.fit.FitLevel <-> capa1.fit.FitPiece: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1..*" }
+capa1.lines_v.LinesModifiers <-> capa1.lines_v.LinesModifierSpawn: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.merge.HexaMergeRules <-> capa1.merge.SlideMergeResolver: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.sort.HexaSortFactory <-> capa1.sort.SortLevel: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.sort.ColorStack <-> capa1.sort.TileColor: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.hexa_engine.RejectedMove <-> capa1.hexa_engine.RejectionReason: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.RejectedTurn <-> capa1.hexa_engine.RejectionReason: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.PlayedTurn <-> capa1.hexa_engine.Step: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.fit.FitLevel <-> capa1.fit.FitColor: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.lines_v.LinesState <-> capa1.lines_v.LinesPiece: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.sort.SortLevel <-> capa1.sort.SortGeneration: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.fit.in_hereda_capa1_fit_FitEvent -> capa1.fit.FitEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.fit.in_hereda_capa1_fit_FitMove -> capa1.fit.FitMove: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.in_hereda_capa1_hexa_engine_GameEvent -> capa1.hexa_engine.GameEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.in_hereda_capa1_hexa_engine_GameOutcome -> capa1.hexa_engine.GameOutcome: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.in_hereda_capa1_hexa_engine_GamePhase -> capa1.hexa_engine.GamePhase: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.in_hereda_capa1_hexa_engine_MoveResult -> capa1.hexa_engine.MoveResult: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.in_hereda_capa1_hexa_engine_RejectionReason -> capa1.hexa_engine.RejectionReason: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.in_hereda_capa1_hexa_engine_ShapeNode -> capa1.hexa_engine.ShapeNode: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.in_hereda_capa1_hexa_engine_TurnResult -> capa1.hexa_engine.TurnResult: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.in_realiza_capa1_hexa_engine_IScoringPolicy -> capa1.hexa_engine.IScoringPolicy: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.in_hereda_capa1_lines_v_LinesEvent -> capa1.lines_v.LinesEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.in_hereda_capa1_lines_v_LinesMove -> capa1.lines_v.LinesMove: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.in_hereda_capa1_merge_MergeEvent -> capa1.merge.MergeEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.in_hereda_capa1_sort_SortEvent -> capa1.sort.SortEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.fit.FitEvent -> capa1.hexa_engine.GameEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.fit.FitLevelBuilder -> capa1.fit.FitLevel: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.fit.FitPieceMoved -- capa1.fit.in_hereda_capa1_fit_FitEvent: { style.stroke: "#333333" }
+capa1.fit.FitPiecePlaced -- capa1.fit.in_hereda_capa1_fit_FitEvent: { style.stroke: "#333333" }
+capa1.fit.FitPieceRemoved -- capa1.fit.in_hereda_capa1_fit_FitEvent: { style.stroke: "#333333" }
+capa1.fit.FitPieceRotated -- capa1.fit.in_hereda_capa1_fit_FitEvent: { style.stroke: "#333333" }
+capa1.fit.FitState -> capa1.fit.FitLevel: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.fit.FitState -> capa1.fit.FitStars: «calcula» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.fit.FitState -- capa1.fit.out_realiza_FitState_to_capa1_hexa_engine: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa1.fit.out_realiza_FitState_to_capa1_hexa_engine -> capa1.hexa_engine.GameState: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.fit.out_realiza_FitState_to_capa1_hexa_engine -> capa1.hexa_engine.ILevelBased: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.fit.HexaFitFactory -> capa1.fit.HexaFitRules: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.fit.HexaFitFactory -> capa1.hexa_engine.IMonotonicClock: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa1.fit.HexaFitFactory -> capa1.hexa_engine.VariantFamily: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.fit.HexaFitRules -> capa1.fit.FitMove: «aplica» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.fit.HexaFitRules -> capa1.hexa_engine.GameRules: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.fit.InvalidFitLevel -> capa1.fit.FitLevelProblem: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.fit.MoveFitPiece -- capa1.fit.in_hereda_capa1_fit_FitMove: { style.stroke: "#333333" }
+capa1.fit.PlaceFitPiece -- capa1.fit.in_hereda_capa1_fit_FitMove: { style.stroke: "#333333" }
+capa1.fit.RemoveFitPiece -- capa1.fit.in_hereda_capa1_fit_FitMove: { style.stroke: "#333333" }
+capa1.fit.RotateFitPiece -- capa1.fit.in_hereda_capa1_fit_FitMove: { style.stroke: "#333333" }
+capa1.hexa_engine.AcceptedMove -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_MoveResult: { style.stroke: "#333333" }
+capa1.hexa_engine.ActiveTimer -> capa1.hexa_engine.IMonotonicClock: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa1.hexa_engine.ActiveTimer -> capa1.hexa_engine.ITimed: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.Board -- capa1.hexa_engine.out_asocia_Board_to_capa1_hexa_engine: { style.stroke: "#333333" }
+capa1.hexa_engine.out_asocia_Board_to_capa1_hexa_engine -> capa1.hexa_engine.Coord: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.hexa_engine.out_asocia_Board_to_capa1_hexa_engine -> capa1.hexa_engine.GridTopology: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa1.hexa_engine.CellShape -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_ShapeNode: { style.stroke: "#333333" }
+capa1.hexa_engine.CompositeShape -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_ShapeNode: { style.stroke: "#333333" }
+capa1.hexa_engine.CriteriaProgressModel -> capa1.hexa_engine.IProgressModel: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.Defeat -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GameOutcome: { style.stroke: "#333333" }
+capa1.hexa_engine.GameEngine -- capa1.hexa_engine.out_asocia_GameEngine_to_capa1_hexa_engine: { style.stroke: "#333333" }
+capa1.hexa_engine.out_asocia_GameEngine_to_capa1_hexa_engine -> capa1.hexa_engine.GamePhase: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.out_asocia_GameEngine_to_capa1_hexa_engine -> capa1.hexa_engine.GameState: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.out_asocia_GameEngine_to_capa1_hexa_engine -> capa1.hexa_engine.IGameRules: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.out_asocia_GameEngine_to_capa1_hexa_engine -> capa1.hexa_engine.IPowerCapable: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.hexa_engine.GameEngine -- capa1.hexa_engine.out_depende_GameEngine_to_capa1_hexa_engine: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa1.hexa_engine.out_depende_GameEngine_to_capa1_hexa_engine -> capa1.hexa_engine.GameEvent: «emite» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.out_depende_GameEngine_to_capa1_hexa_engine -> capa1.hexa_engine.MoveResult: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.GameEngine -- capa1.hexa_engine.out_realiza_GameEngine_to_capa1_hexa_engine: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa1.hexa_engine.out_realiza_GameEngine_to_capa1_hexa_engine -> capa1.hexa_engine.TimedEngine: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.out_realiza_GameEngine_to_capa1_hexa_engine -> capa1.hexa_engine.UndoableEngine: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.GameOverPhase -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GamePhase: { style.stroke: "#333333" }
+capa1.hexa_engine.GameRules -> capa1.hexa_engine.IGameRules: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.GameState -> capa1.hexa_engine.Board: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.GridTopology -- capa1.hexa_engine.out_depende_GridTopology_to_capa1_hexa_engine: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa1.hexa_engine.out_depende_GridTopology_to_capa1_hexa_engine -> capa1.hexa_engine.Axis: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.out_depende_GridTopology_to_capa1_hexa_engine -> capa1.hexa_engine.DirectionNode: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.out_depende_GridTopology_to_capa1_hexa_engine -> capa1.hexa_engine.Rotation: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.out_depende_GridTopology_to_capa1_hexa_engine -> capa1.hexa_engine.ShapeSpec: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.out_depende_GridTopology_to_capa1_hexa_engine -> capa1.hexa_engine.TopologyVisitor: «acepta» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.IGameRules -- capa1.hexa_engine.out_depende_IGameRules_to_capa1_hexa_engine: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa1.hexa_engine.out_depende_IGameRules_to_capa1_hexa_engine -> capa1.hexa_engine.GameOutcome: «evalúa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.out_depende_IGameRules_to_capa1_hexa_engine -> capa1.hexa_engine.TurnResult: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.IPowerCapable -> capa1.hexa_engine.PowerSpec: «declara» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.IRandomSeeded -> capa1.hexa_engine.Xorshift32: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.InvalidMove -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_RejectionReason: { style.stroke: "#333333" }
+capa1.hexa_engine.MoveRejected -> capa1.hexa_engine.RejectionReason: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa1.hexa_engine.MoveRejected -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GameEvent: { style.stroke: "#333333" }
+capa1.hexa_engine.NotAcceptingMoves -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_RejectionReason: { style.stroke: "#333333" }
+capa1.hexa_engine.Ongoing -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GameOutcome: { style.stroke: "#333333" }
+capa1.hexa_engine.PausedPhase -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GamePhase: { style.stroke: "#333333" }
+capa1.hexa_engine.PhaseChanged -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GameEvent: { style.stroke: "#333333" }
+capa1.hexa_engine.PlayedTurn -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_TurnResult: { style.stroke: "#333333" }
+capa1.hexa_engine.PlayingPhase -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GamePhase: { style.stroke: "#333333" }
+capa1.hexa_engine.PowerSpec -> capa1.hexa_engine.PowerTarget: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.RejectedMove -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_MoveResult: { style.stroke: "#333333" }
+capa1.hexa_engine.RejectedTurn -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_TurnResult: { style.stroke: "#333333" }
+capa1.hexa_engine.RescuePhase -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GamePhase: { style.stroke: "#333333" }
+capa1.hexa_engine.ResolvingPhase -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GamePhase: { style.stroke: "#333333" }
+capa1.hexa_engine.ScoreChanged -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GameEvent: { style.stroke: "#333333" }
+capa1.hexa_engine.StateRestored -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GameEvent: { style.stroke: "#333333" }
+capa1.hexa_engine.UndoHistory -> capa1.hexa_engine.UndoableEngine: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.hexa_engine.UndoHistory -> capa1.hexa_engine.UndoSnapshot: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.UndoHistory -> capa1.hexa_engine.IUndoable: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.UndoableEngine -> capa1.hexa_engine.Restorable: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_engine.VariantFamily -- capa1.hexa_engine.out_depende_VariantFamily_to_capa1_hexa_engine: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa1.hexa_engine.out_depende_VariantFamily_to_capa1_hexa_engine -> capa1.hexa_engine.GameSession: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.out_depende_VariantFamily_to_capa1_hexa_engine -> capa1.hexa_engine.NewGameOptions: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.out_depende_VariantFamily_to_capa1_hexa_engine -> capa1.hexa_engine.SavedGame: «restaura» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.hexa_engine.Victory -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GameOutcome: { style.stroke: "#333333" }
+capa1.hexa_engine.VictoryPhase -- capa1.hexa_engine.in_hereda_capa1_hexa_engine_GamePhase: { style.stroke: "#333333" }
+capa1.hexa_topologies.HexCoord -> capa1.hexa_engine.Coord: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_topologies.HexTopology -> capa1.hexa_engine.GridTopology: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.hexa_topologies.HexTopology -> capa1.hexa_topologies.HexCoord: «opera» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.lines_v.HexaLinesFactory -> capa1.hexa_engine.VariantFamily: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.HexaLinesFactory -- capa1.lines_v.out_depende_HexaLinesFactory_to_capa1_lines_v: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa1.lines_v.out_depende_HexaLinesFactory_to_capa1_lines_v -> capa1.lines_v.HexaLinesRules: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.lines_v.out_depende_HexaLinesFactory_to_capa1_lines_v -> capa1.lines_v.LinesScoringConfig: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.lines_v.HexaLinesRules -- capa1.lines_v.out_asocia_HexaLinesRules_to_capa1_hexa_engine: { style.stroke: "#333333" }
+capa1.lines_v.out_asocia_HexaLinesRules_to_capa1_hexa_engine -> capa1.hexa_engine.IPieceSource: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa1.lines_v.out_asocia_HexaLinesRules_to_capa1_hexa_engine -> capa1.hexa_engine.IScoringPolicy: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa1.lines_v.HexaLinesRules -> capa1.hexa_engine.GameRules: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.HexaLinesRules -> capa1.hexa_engine.IPowerCapable: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.HexaLinesRules -> capa1.lines_v.LinesModifiers: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.lines_v.HexaLinesRules -> capa1.lines_v.LinesMove: «aplica» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.lines_v.LineBonus -- capa1.lines_v.in_realiza_capa1_hexa_engine_IScoringPolicy: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa1.lines_v.LinesBomb -- capa1.lines_v.in_hereda_capa1_lines_v_LinesMove: { style.stroke: "#333333" }
+capa1.lines_v.LinesCleared -- capa1.lines_v.in_hereda_capa1_lines_v_LinesEvent: { style.stroke: "#333333" }
+capa1.lines_v.LinesDrop -- capa1.lines_v.in_hereda_capa1_lines_v_LinesMove: { style.stroke: "#333333" }
+capa1.lines_v.LinesEvent -> capa1.hexa_engine.GameEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.LinesFamily -> capa1.lines_v.LinesConfig: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.lines_v.LinesModifierChanged -- capa1.lines_v.in_hereda_capa1_lines_v_LinesEvent: { style.stroke: "#333333" }
+capa1.lines_v.LinesModifierSpawn -> capa1.lines_v.LinesModifier: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.lines_v.LinesNewTray -- capa1.lines_v.in_hereda_capa1_lines_v_LinesMove: { style.stroke: "#333333" }
+capa1.lines_v.LinesPiece -> capa1.lines_v.PieceColor: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.lines_v.LinesPieceSource -> capa1.hexa_engine.IPieceSource: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.LinesPieceSource -> capa1.lines_v.LinesPiece: «genera» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.lines_v.LinesPowerApplied -- capa1.lines_v.in_hereda_capa1_lines_v_LinesEvent: { style.stroke: "#333333" }
+capa1.lines_v.LinesScoring -- capa1.lines_v.in_realiza_capa1_hexa_engine_IScoringPolicy: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa1.lines_v.LinesState -- capa1.lines_v.out_realiza_LinesState_to_capa1_hexa_engine: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa1.lines_v.out_realiza_LinesState_to_capa1_hexa_engine -> capa1.hexa_engine.GameState: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.out_realiza_LinesState_to_capa1_hexa_engine -> capa1.hexa_engine.IRandomSeeded: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.lines_v.PiecePlaced -- capa1.lines_v.in_hereda_capa1_lines_v_LinesEvent: { style.stroke: "#333333" }
+capa1.lines_v.PlacePiece -- capa1.lines_v.in_hereda_capa1_lines_v_LinesMove: { style.stroke: "#333333" }
+capa1.lines_v.StreakMultiplier -- capa1.lines_v.in_realiza_capa1_hexa_engine_IScoringPolicy: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa1.lines_v.TrayRefilled -- capa1.lines_v.in_hereda_capa1_lines_v_LinesEvent: { style.stroke: "#333333" }
+capa1.merge.FlowerPlaced -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.FlowerUsed -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.HexaMergeFactory -> capa1.hexa_engine.VariantFamily: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.HexaMergeFactory -- capa1.merge.out_depende_HexaMergeFactory_to_capa1_merge: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa1.merge.out_depende_HexaMergeFactory_to_capa1_merge -> capa1.merge.HexaMergeRules: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.merge.out_depende_HexaMergeFactory_to_capa1_merge -> capa1.merge.MergeConfig: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.merge.HexaMergeRules -- capa1.merge.out_asocia_HexaMergeRules_to_capa1_hexa_engine: { style.stroke: "#333333" }
+capa1.merge.out_asocia_HexaMergeRules_to_capa1_hexa_engine -> capa1.hexa_engine.IPieceSource: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa1.merge.out_asocia_HexaMergeRules_to_capa1_hexa_engine -> capa1.hexa_engine.IScoringPolicy: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa1.merge.HexaMergeRules -> capa1.hexa_engine.GameRules: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.HexaMergeRules -> capa1.merge.MergeModifiers: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.merge.MergeEvent -> capa1.hexa_engine.GameEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.MergeScoring -> capa1.hexa_engine.IScoringPolicy: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.MergeState -- capa1.merge.out_realiza_MergeState_to_capa1_hexa_engine: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa1.merge.out_realiza_MergeState_to_capa1_hexa_engine -> capa1.hexa_engine.GameState: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.out_realiza_MergeState_to_capa1_hexa_engine -> capa1.hexa_engine.IRandomSeeded: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.RandomTileSource -> capa1.hexa_engine.IPieceSource: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.SlideMergeResolver -> capa1.merge.SlideOutcome: «produce» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.merge.StonePlaced -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.Tile -> capa1.hexa_engine.Mergeable: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.TileFellAsleep -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.TileSpawned -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.TileWokeUp -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.TilesMerged -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.TilesSlid -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.sort.GoalCompleted -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
+capa1.sort.HexaSortFactory -> capa1.hexa_engine.VariantFamily: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.HexaSortFactory -- capa1.sort.out_depende_HexaSortFactory_to_capa1_sort: { style: { stroke: "#555555"; stroke-dash: 5 } }
+capa1.sort.out_depende_HexaSortFactory_to_capa1_sort -> capa1.sort.HexaSortRules: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.sort.out_depende_HexaSortFactory_to_capa1_sort -> capa1.sort.SortScoringConfig: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.sort.HexaSortRules -> capa1.hexa_engine.IScoringPolicy: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
+capa1.sort.HexaSortRules -> capa1.hexa_engine.GameRules: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.HexaSortRules -> capa1.sort.PlaceStack: «aplica» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.sort.InvalidSortLevel -> capa1.sort.SortLevelProblem: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.sort.RandomStackSource -> capa1.hexa_engine.IPieceSource: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.SortEvent -> capa1.hexa_engine.GameEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.SortLevelBuilder -> capa1.sort.SortLevel: «construye» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.sort.SortScoring -> capa1.hexa_engine.IScoringPolicy: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.SortState -- capa1.sort.out_realiza_SortState_to_capa1_hexa_engine: { style: { stroke: "#333333"; stroke-dash: 5 } }
+capa1.sort.out_realiza_SortState_to_capa1_hexa_engine -> capa1.hexa_engine.GameState: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.out_realiza_SortState_to_capa1_hexa_engine -> capa1.hexa_engine.ILevelBased: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.out_realiza_SortState_to_capa1_hexa_engine -> capa1.hexa_engine.IRandomSeeded: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.StackOffered -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
+capa1.sort.StackPlaced -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
+capa1.sort.StackTransferred -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }

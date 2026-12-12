@@ -338,10 +338,6 @@
   "@settingsTitle": {
     "description": "Title of the settings screen."
   },
-  "placeholderComingSoon": "Esta pantalla llega pronto.",
-  "@placeholderComingSoon": {
-    "description": "Body of a temporary screen for a part of the app that is not ready yet."
-  },
   "levelsLoading": "Cargando los niveles…",
   "@levelsLoading": {
     "description": "Shown while the levels of a game are being read."

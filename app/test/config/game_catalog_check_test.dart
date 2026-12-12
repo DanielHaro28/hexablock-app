@@ -66,6 +66,21 @@ void main() {
     );
 
     test(
+      'should_refuse_the_catalog_when_a_level_module_has_a_card_not_by_levels',
+      () {
+        // Arrange
+        final catalog = GameCatalogTestApi()
+            .givenALevelModuleWhoseCardIsNotByLevels();
+
+        // Act
+        catalog.whenTheCatalogIsChecked();
+
+        // Assert
+        catalog.thenTheCatalogIsRefusedBecause('played by levels but its card');
+      },
+    );
+
+    test(
       'should_refuse_the_catalog_when_a_game_by_levels_lacks_its_validator',
       () {
         // Arrange
@@ -83,7 +98,7 @@ void main() {
 
   group('RNF-03', () {
     for (final byLevels in [false, true]) {
-      test('should_show_and_open_a_fifth_game_when_only_registered_with_'
+      test('should_accept_a_fifth_game_when_only_registered_with_'
           '${byLevels ? 'levels' : 'no_levels'}', () {
         // Arrange
         final catalog = GameCatalogTestApi().givenAFifthGame(
@@ -91,14 +106,22 @@ void main() {
         );
 
         // Act
-        catalog.whenTheFifthGameIsOpened();
+        catalog.whenTheCatalogIsChecked();
 
         // Assert
-        catalog
-          ..thenTheCatalogIsAccepted()
-          ..thenTheFifthGameIsTheLastCard()
-          ..thenTheFifthGameOpened();
+        catalog.thenTheCatalogIsAccepted();
       });
     }
+
+    test('should_open_the_module_of_a_fifth_game_when_its_card_is_opened', () {
+      // Arrange
+      final catalog = GameCatalogTestApi().givenAFifthGame();
+
+      // Act
+      catalog.whenTheFifthGameIsOpened();
+
+      // Assert
+      catalog.thenTheFifthGameOpened();
+    });
   });
 }

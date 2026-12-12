@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexablock_app/config/active_cell_shape.dart';
 import 'package:hexablock_app/config/game_catalog.dart';
 import 'package:hexablock_app/config/game_catalog_check.dart';
+import 'package:hexablock_app/config/game_launcher.dart';
 import 'package:hexablock_app/config/hexa_fit_module.dart';
 import 'package:hexablock_app/config/hexa_lines_module.dart';
 import 'package:hexablock_app/config/hexa_merge_module.dart';
@@ -16,6 +18,7 @@ import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_game.dart';
 
 import 'fake_variant_module.dart';
+import 'home_game_mother.dart';
 import 'lines_config_json_mother.dart';
 
 /// The home cards and the registered variants as `registerDependencies`
@@ -24,7 +27,8 @@ import 'lines_config_json_mother.dart';
 /// It starts as the app: the cards of `gameCatalog` and, for each, a module
 /// of the same kind (Hexa Fit and Hexa Sort played by levels), registered
 /// as `registerDependencies` registers them. The `given…` add a fifth game
-/// or break the agreement in one way.
+/// or break the agreement in one way; a fifth game opens through the real
+/// `openGame`, with the registries `registerDependencies` gives it.
 final class GameCatalogTestApi {
   /// The app's cards and modules.
   GameCatalogTestApi() {
@@ -35,7 +39,7 @@ final class GameCatalogTestApi {
   }
 
   /// The `gameId` of the fifth game, which the app does not have.
-  static const _fifth = 'hexa-fill';
+  static const _fifth = HomeGameMother.fifthGameId;
 
   final List<HomeGame> _cards = [...gameCatalog];
   final _variants = VariantRegistry();
@@ -48,7 +52,7 @@ final class GameCatalogTestApi {
   /// A fifth game, played by levels if [byLevels], with its card and its
   /// module registered as any other: nothing else of the app changes.
   GameCatalogTestApi givenAFifthGame({bool byLevels = false}) {
-    _cards.add(_cardOf(_fifth, byLevels: byLevels));
+    _cards.add(HomeGameMother.fifth(byLevels: byLevels));
     _register(
       byLevels
           ? const FakeLevelVariantModule(_fifth, 'fill')
@@ -59,7 +63,7 @@ final class GameCatalogTestApi {
 
   /// The card of the fifth game, whose module was never registered.
   GameCatalogTestApi givenACardWithoutItsModule() {
-    _cards.add(_cardOf(_fifth, byLevels: false));
+    _cards.add(HomeGameMother.fifth());
     return this;
   }
 
@@ -77,14 +81,21 @@ final class GameCatalogTestApi {
 
   /// A card played by levels whose module is not a `LevelVariantModule`.
   GameCatalogTestApi givenACardByLevelsWithoutALevelModule() {
-    _cards.add(_cardOf(_fifth, byLevels: true));
+    _cards.add(HomeGameMother.fifth(byLevels: true));
     _register(const FakeVariantModule(_fifth));
+    return this;
+  }
+
+  /// A module played by levels whose card says it is not.
+  GameCatalogTestApi givenALevelModuleWhoseCardIsNotByLevels() {
+    _cards.add(HomeGameMother.fifth());
+    _register(const FakeLevelVariantModule(_fifth, 'fill'));
     return this;
   }
 
   /// A game played by levels whose validator was never registered.
   GameCatalogTestApi givenAGameByLevelsWithoutItsValidator() {
-    _cards.add(_cardOf(_fifth, byLevels: true));
+    _cards.add(HomeGameMother.fifth(byLevels: true));
     _register(
       const FakeLevelVariantModule(_fifth, 'fill'),
       withValidator: false,
@@ -108,17 +119,31 @@ final class GameCatalogTestApi {
     }
   }
 
-  /// The card of the fifth game is tapped: the app opens its registered
-  /// module on hexagons, as `openGame` does.
+  /// The card of the fifth game is tapped: `openGame` opens the module
+  /// registered for it, on hexagons, the shape of a player who never chose
+  /// one.
   void whenTheFifthGameIsOpened() {
-    whenTheCatalogIsChecked();
-    final module = _variants[_cards.last.gameId];
-    _screen = const TopologyEntry(
-      HexTopology(),
-      HexLayout(),
-      LinesConfigJsonMother.hexCell,
-      _hexCellJson,
-    ).accept(OpenGame(module, StartNew(NewGameOptions(seed: 1))));
+    final getIt = GetIt.asNewInstance()
+      ..registerSingleton(_variants)
+      ..registerSingleton(
+        TopologyRegistry()..add(
+          const TopologyEntry(
+            HexTopology(),
+            HexLayout(),
+            LinesConfigJsonMother.hexCell,
+            _hexCellJson,
+          ),
+        ),
+      )
+      ..registerSingleton(
+        ActiveCellShape(
+          const _NeverChosen(),
+          available: () => const [defaultTopology],
+          fallback: defaultTopology,
+        ),
+      )
+      ..registerSingleton<SeedSource>(() => 1);
+    _screen = openGame(getIt, _fifth);
   }
 
   /// The cards and the variants agree.
@@ -138,17 +163,6 @@ final class GameCatalogTestApi {
     );
   }
 
-  /// The fifth game is the last card of the home, after the four games.
-  void thenTheFifthGameIsTheLastCard() {
-    expect(
-      [for (final card in _cards) card.gameId],
-      [
-        ...[for (final card in gameCatalog) card.gameId],
-        _fifth,
-      ],
-    );
-  }
-
   /// The screen of the fifth game's module opened.
   void thenTheFifthGameOpened() {
     expect(_screen?.key, const ValueKey(_fifth));
@@ -165,14 +179,14 @@ final class GameCatalogTestApi {
     }
   }
 
-  static HomeGame _cardOf(String gameId, {required bool byLevels}) => HomeGame(
-    gameId: gameId,
-    byLevels: byLevels,
-    artwork: 'assets/games/$gameId.svg',
-    titleOf: (_) => gameId,
-    descriptionOf: (_) => gameId,
-    colorOf: (colors) => colors.gameLines,
-  );
-
   static List<int> _hexCellJson(HexCoord cell) => [cell.q, cell.r];
+}
+
+/// The cell shape of a player who never chose one (RN-TOP-30).
+final class _NeverChosen implements ICommandService<(), CellShapeChoice> {
+  const _NeverChosen();
+
+  @override
+  Future<Either<AppFailure, CellShapeChoice>> execute(() command) async =>
+      const Right(CellShapeChoice(null, locked: false));
 }

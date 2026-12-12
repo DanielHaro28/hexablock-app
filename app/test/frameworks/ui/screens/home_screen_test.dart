@@ -286,6 +286,22 @@ void main() {
     });
   });
 
+  group('RNF-03', () {
+    testWidgets(
+      'should_show_and_play_a_fifth_game_when_its_card_is_registered',
+      (tester) async {
+        // Arrange
+        final home = HomeViewDriver(tester)..givenAFifthGame();
+
+        // Act
+        await home.whenThePlayerTapsTheFifthCard();
+
+        // Assert
+        home.thenItAsked(['new hexa-fill']);
+      },
+    );
+  });
+
   group('DIS-11', () {
     testWidgets('should_say_continue_when_the_game_is_saved', (tester) async {
       // Arrange

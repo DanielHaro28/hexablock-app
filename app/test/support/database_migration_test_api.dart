@@ -16,6 +16,7 @@ import 'package:hexablock_app/frameworks/persistence/drift_wallet_snapshot_repos
 
 import '../generated_migrations/schema.dart';
 import '../generated_migrations/schema_v1.dart' as v1;
+import '../generated_migrations/schema_v3.dart' as v3;
 
 /// An update of the app over the database of an older version, as a test
 /// sees it (D-176, ESTRATEGIA-PRUEBAS §5.1, ARQ-04 §6): the update never
@@ -32,6 +33,7 @@ final class DatabaseMigrationTestApi {
 
   // What the `given…` write in the version 1 database, in order.
   final _steps = <Future<void> Function(v1.DatabaseAtV1)>[];
+  Future<void> Function(v3.DatabaseAtV3)? _seedV3;
 
   // The schema version of the old database: 1 unless a `given…` says.
   int _from = 1;
@@ -109,6 +111,54 @@ final class DatabaseMigrationTestApi {
     return this;
   }
 
+  /// Version 3 already holds a record and a completed level.
+  DatabaseMigrationTestApi givenVersion3HasProgress() {
+    _from = 3;
+    _seedV3 = (db) async {
+      final at = ProgressMother.earlier.millisecondsSinceEpoch;
+      await db
+          .into(db.profiles)
+          .insert(
+            v3.ProfilesCompanion.insert(
+              id: ProfileId.guest.value,
+              kind: ProfileKind.guest.name,
+              isActive: const Value(1),
+              createdAt: at,
+            ),
+          );
+      await db
+          .into(db.records)
+          .insert(
+            v3.RecordsCompanion.insert(
+              profileId: ProfileId.guest.value,
+              gameId: 'hexa-lines',
+              topology: 'hex',
+              score: 7500,
+              achievedAt: at,
+              pending: const Value(0),
+              revision: const Value(4),
+            ),
+          );
+      await db
+          .into(db.levelResults)
+          .insert(
+            v3.LevelResultsCompanion.insert(
+              profileId: ProfileId.guest.value,
+              gameId: 'hexa-fit',
+              topology: 'hex',
+              levelId: 'fit-hex-001',
+              moves: 3,
+              stars: const Value(2),
+              timeMs: const Value(5000),
+              achievedAt: at,
+              pending: const Value(0),
+              revision: const Value(5),
+            ),
+          );
+    };
+    return this;
+  }
+
   /// The app, updated, opens the database and migrates it to the current
   /// version.
   Future<void> whenTheAppIsUpdated() async {
@@ -120,6 +170,11 @@ final class DatabaseMigrationTestApi {
       for (final step in _steps) {
         await step(old);
       }
+      await old.close();
+    }
+    if (_seedV3 case final seed?) {
+      final old = v3.DatabaseAtV3(schema.newConnection());
+      await seed(old);
       await old.close();
     }
     final db = _db = AppDatabase(schema.newConnection(), clock: _clock);
@@ -150,6 +205,28 @@ final class DatabaseMigrationTestApi {
       progress,
       isA<HighScoreProgress>().having((p) => p.score, 'score', score),
     );
+  }
+
+  /// Version 4 keeps both results eligible for ranking and their revisions.
+  Future<void> thenTheExistingProgressIsRanked() async {
+    final repository = DriftProgressRepository(_theDb);
+    expect(
+      await repository.load(
+        ProfileId.guest,
+        const GameKey('hexa-lines', 'hex'),
+      ),
+      ProgressMother.record(score: 7500),
+    );
+    expect(
+      await repository.load(ProfileId.guest, const GameKey('hexa-fit', 'hex')),
+      ProgressMother.levels({
+        'fit-hex-001': ProgressMother.attempt(stars: 2, timeMs: 5000),
+      }),
+    );
+    final record = await _theDb.select(_theDb.records).getSingle();
+    final level = await _theDb.select(_theDb.levelResults).getSingle();
+    expect((record.pending, record.revision), (false, 4));
+    expect((level.pending, level.revision), (false, 5));
   }
 
   /// The device still keeps the levels [ids] of [gameId] on [topologyId]

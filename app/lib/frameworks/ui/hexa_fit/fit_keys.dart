@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:hexa_variants/hexa_variants.dart';
 
 /// The stable keys of the Hexa Fit screen (#174): a test finds what the
 /// player sees by them.
@@ -43,6 +44,19 @@ abstract final class FitKeys {
   /// The slot of the piece [index] of the level.
   static ValueKey<String> piece(int index) =>
       ValueKey<String>('fit-piece-$index');
+
+  /// The anchor drawn on the placed piece [index] (RN-HF-100).
+  static ValueKey<String> anchor(int index) =>
+      ValueKey<String>('fit-anchor-$index');
+
+  /// The lock on the slot of the piece [index], which does not turn
+  /// (RN-HF-102).
+  static ValueKey<String> noRotate(int index) =>
+      ValueKey<String>('fit-no-rotate-$index');
+
+  /// The line that explains [modifier] on a level that has it.
+  static ValueKey<String> notice(FitModifier modifier) =>
+      ValueKey<String>('fit-notice-${modifier.name}');
 
   /// The stars of the victory sheet (HF-06).
   static const victoryStars = Key('fit-victory-stars');

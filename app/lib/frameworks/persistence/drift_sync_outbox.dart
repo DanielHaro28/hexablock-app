@@ -3,6 +3,7 @@ import 'package:hexa_application/hexa_application.dart';
 
 import 'app_database.dart';
 import 'drift_error.dart';
+import 'drift_progress_rows.dart';
 
 /// The sync queue of the device over the `pending` and `revision` columns
 /// of `records` and `level_results` (ARQ-04 §2 and §4, D-49).
@@ -62,20 +63,13 @@ final class DriftSyncOutbox implements ISyncOutbox {
         for (final row in records)
           PendingProgress(
             GameKey(row.gameId, row.topology),
-            HighScoreProgress(row.score, _instantOf(row.achievedAt)),
+            recordProgressOf(row),
             {const ResultKey.record(): row.revision},
           ),
         for (final MapEntry(key: game, value: rows) in byGame.entries)
-          PendingProgress(
-            game,
-            LevelsProgress({
-              for (final row in rows) row.levelId: _attempt(row),
-            }),
-            {
-              for (final row in rows)
-                ResultKey.level(row.levelId): row.revision,
-            },
-          ),
+          PendingProgress(game, levelsProgressOf(rows), {
+            for (final row in rows) ResultKey.level(row.levelId): row.revision,
+          }),
       ];
     }),
   );
@@ -97,7 +91,10 @@ final class DriftSyncOutbox implements ISyncOutbox {
             revision,
             record,
           ),
-          (final String levelId, LevelsProgress(:final levels)) =>
+          (
+            final String levelId,
+            LevelsProgress(:final levels, :final ranked),
+          ) =>
             switch (levels[levelId]) {
               final LevelAttempt attempt => await _keepLevel(
                 profile,
@@ -105,6 +102,7 @@ final class DriftSyncOutbox implements ISyncOutbox {
                 levelId,
                 revision,
                 attempt,
+                ranked[levelId],
               ),
               null => 0,
             },
@@ -123,7 +121,7 @@ final class DriftSyncOutbox implements ISyncOutbox {
   ) => runDrift(
     () => _db.transaction(() async {
       switch (results) {
-        case HighScoreProgress(:final score, :final achievedAt):
+        case final HighScoreProgress record:
           final before =
               await (_db.select(_db.records)..where(
                     (row) =>
@@ -135,18 +133,16 @@ final class DriftSyncOutbox implements ISyncOutbox {
           await _db
               .into(_db.records)
               .insertOnConflictUpdate(
-                RecordsCompanion.insert(
-                  profileId: profile.value,
-                  gameId: game.gameId,
-                  topology: game.topologyId,
-                  score: score,
-                  achievedAt: _millisOf(achievedAt),
-                  pending: const Value(false),
-                  revision: Value((before?.revision ?? 0) + 1),
+                recordRowOf(
+                  profile,
+                  game,
+                  record,
+                  pending: false,
+                  revision: (before?.revision ?? 0) + 1,
                 ),
               );
           return 1;
-        case LevelsProgress(:final levels):
+        case LevelsProgress(:final levels, :final ranked):
           final before = {
             for (final row
                 in await (_db.select(_db.levelResults)..where(
@@ -162,18 +158,14 @@ final class DriftSyncOutbox implements ISyncOutbox {
             await _db
                 .into(_db.levelResults)
                 .insertOnConflictUpdate(
-                  LevelResultsCompanion.insert(
-                    profileId: profile.value,
-                    gameId: game.gameId,
-                    topology: game.topologyId,
-                    levelId: levelId,
-                    stars: Value(attempt.stars),
-                    timeMs: Value(attempt.timeMs),
-                    moves: attempt.moves,
-                    score: Value(attempt.score),
-                    achievedAt: _millisOf(attempt.achievedAt),
-                    pending: const Value(false),
-                    revision: Value((before[levelId] ?? 0) + 1),
+                  levelRowOf(
+                    profile,
+                    game,
+                    levelId,
+                    attempt,
+                    ranked[levelId],
+                    pending: false,
+                    revision: (before[levelId] ?? 0) + 1,
                   ),
                 );
           }
@@ -199,13 +191,7 @@ final class DriftSyncOutbox implements ISyncOutbox {
                 row.revision.equals(revision) &
                 row.pending.equals(true),
           ))
-          .write(
-            RecordsCompanion(
-              score: Value(record.score),
-              achievedAt: Value(_millisOf(record.achievedAt)),
-              pending: const Value(false),
-            ),
-          );
+          .write(recordRowOf(profile, game, record, pending: false));
 
   /// Keeps [attempt] and clears the mark if level [levelId] of [profile]
   /// in [game] is still pending at [revision]; gives how many rows
@@ -216,6 +202,7 @@ final class DriftSyncOutbox implements ISyncOutbox {
     String levelId,
     int revision,
     LevelAttempt attempt,
+    LevelAttempt? ranked,
   ) =>
       (_db.update(_db.levelResults)..where(
             (row) =>
@@ -227,27 +214,6 @@ final class DriftSyncOutbox implements ISyncOutbox {
                 row.pending.equals(true),
           ))
           .write(
-            LevelResultsCompanion(
-              stars: Value(attempt.stars),
-              timeMs: Value(attempt.timeMs),
-              moves: Value(attempt.moves),
-              score: Value(attempt.score),
-              achievedAt: Value(_millisOf(attempt.achievedAt)),
-              pending: const Value(false),
-            ),
+            levelRowOf(profile, game, levelId, attempt, ranked, pending: false),
           );
-
-  static LevelAttempt _attempt(LevelResultRow row) => LevelAttempt(
-    moves: row.moves,
-    stars: row.stars,
-    timeMs: row.timeMs,
-    score: row.score,
-    achievedAt: _instantOf(row.achievedAt),
-  );
-
-  static DateTime _instantOf(int millis) =>
-      DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true);
-
-  static int _millisOf(DateTime instant) =>
-      instant.toUtc().millisecondsSinceEpoch;
 }

@@ -124,9 +124,9 @@ final class FakeSyncOutbox implements ISyncOutbox {
   static Iterable<(ResultKey, Object)> _resultsOf(VariantProgress progress) =>
       switch (progress) {
         HighScoreProgress() => [(const ResultKey.record(), progress)],
-        LevelsProgress(:final levels) => [
+        LevelsProgress(:final levels, :final ranked) => [
           for (final MapEntry(:key, :value) in levels.entries)
-            (ResultKey.level(key), value),
+            (ResultKey.level(key), (overall: value, ranked: ranked[key])),
         ],
       };
 
@@ -135,11 +135,18 @@ final class FakeSyncOutbox implements ISyncOutbox {
     if (rows[const ResultKey.record()]?.value case final HighScoreProgress r) {
       return r;
     }
-    return LevelsProgress({
-      for (final MapEntry(:key, :value) in rows.entries)
-        if (key.levelId case final levelId?)
-          levelId: value.value as LevelAttempt,
-    });
+    final levels = <String, LevelAttempt>{};
+    final ranked = <String, LevelAttempt>{};
+    for (final MapEntry(:key, :value) in rows.entries) {
+      if ((key.levelId, value.value) case (
+        final id?,
+        (overall: final LevelAttempt overall, ranked: final rankedAttempt),
+      )) {
+        levels[id] = overall;
+        if (rankedAttempt case final LevelAttempt attempt) ranked[id] = attempt;
+      }
+    }
+    return LevelsProgress(levels, ranked: ranked);
   }
 }
 
@@ -173,17 +180,32 @@ final class _OutboxRepository implements IProgressRepository {
     // level's attempt or the record) keeps its pending mark and revision.
     final before = _outbox.progressOf(profile, game);
     final changed = switch ((before, progress)) {
-      (LevelsProgress(levels: final old), LevelsProgress(:final levels)) =>
-        LevelsProgress({
-          for (final MapEntry(:key, :value) in levels.entries)
-            if (old[key] != value) key: value,
-        }),
+      (final LevelsProgress old, final LevelsProgress incoming) =>
+        _changedLevels(old, incoming),
       (final HighScoreProgress old, HighScoreProgress()) when old == progress =>
         null,
       _ => progress,
     };
     if (changed == null) return;
     _outbox.keep(profile, game, changed, pending: profile != ProfileId.guest);
+  }
+
+  static LevelsProgress _changedLevels(
+    LevelsProgress old,
+    LevelsProgress incoming,
+  ) {
+    final levels = {
+      for (final MapEntry(:key, :value) in incoming.levels.entries)
+        if (old.levels[key] != value || old.ranked[key] != incoming.ranked[key])
+          key: value,
+    };
+    return LevelsProgress(
+      levels,
+      ranked: {
+        for (final id in levels.keys)
+          if (incoming.ranked[id] case final attempt?) id: attempt,
+      },
+    );
   }
 
   @override
@@ -193,7 +215,7 @@ final class _OutboxRepository implements IProgressRepository {
   }
 }
 
-/// A result kept on the device: a [HighScoreProgress] or a [LevelAttempt].
+/// A result kept on the device: a record or the two attempts of a level.
 final class _Row {
   const _Row(this.value, {required this.pending, required this.revision});
 

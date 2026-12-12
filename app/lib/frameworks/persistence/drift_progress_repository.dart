@@ -3,6 +3,7 @@ import 'package:hexa_application/hexa_application.dart';
 
 import 'app_database.dart';
 import 'drift_error.dart';
+import 'drift_progress_rows.dart';
 
 /// Persists variant progress in SQLite via Drift (ARQ-04 §2, RN-COM-80,
 /// RN-COM-81, RNF-35).
@@ -18,12 +19,12 @@ final class DriftProgressRepository implements IProgressRepository {
       final record = await (_db.select(
         _db.records,
       )..where((row) => _matchesRecord(row, profile, game))).getSingleOrNull();
-      if (record != null) return _recordOf(record);
+      if (record != null) return recordProgressOf(record);
 
       final levelRows = await (_db.select(
         _db.levelResults,
       )..where((row) => _matchesLevelGame(row, profile, game))).get();
-      return levelRows.isEmpty ? null : _levelsOf(levelRows);
+      return levelRows.isEmpty ? null : levelsProgressOf(levelRows);
     },
   );
 
@@ -44,9 +45,9 @@ final class DriftProgressRepository implements IProgressRepository {
       }
       return {
         for (final MapEntry(key: game, value: rows) in levelsByGame.entries)
-          game: _levelsOf(rows),
+          game: levelsProgressOf(rows),
         for (final row in records)
-          GameKey(row.gameId, row.topology): _recordOf(row),
+          GameKey(row.gameId, row.topology): recordProgressOf(row),
       };
     }),
   );
@@ -75,32 +76,32 @@ final class DriftProgressRepository implements IProgressRepository {
       // saving under the account profile marks those rows as pending.
       final isPending = profile != ProfileId.guest;
       switch (progress) {
-        case HighScoreProgress(:final score, :final achievedAt):
+        case final HighScoreProgress record:
           final existing =
               await (_db.select(_db.records)
                     ..where((row) => _matchesRecord(row, profile, game)))
                   .getSingleOrNull();
           // As a level: a record that did not change stays as it was.
           if (existing != null &&
-              existing.score == score &&
-              existing.achievedAt ==
-                  achievedAt.toUtc().millisecondsSinceEpoch) {
+              existing.score == record.score &&
+              existing.achievedAt == record.achievedAt.millisecondsSinceEpoch &&
+              existing.rankedScore == record.ranked?.score &&
+              existing.rankedAchievedAt ==
+                  record.ranked?.achievedAt.millisecondsSinceEpoch) {
             return;
           }
           await _db
               .into(_db.records)
               .insertOnConflictUpdate(
-                RecordsCompanion.insert(
-                  profileId: profile.value,
-                  gameId: game.gameId,
-                  topology: game.topologyId,
-                  score: score,
-                  achievedAt: achievedAt.toUtc().millisecondsSinceEpoch,
-                  pending: Value(isPending),
-                  revision: Value((existing?.revision ?? 0) + 1),
+                recordRowOf(
+                  profile,
+                  game,
+                  record,
+                  pending: isPending,
+                  revision: (existing?.revision ?? 0) + 1,
                 ),
               );
-        case LevelsProgress(:final levels):
+        case LevelsProgress(:final levels, :final ranked):
           final existingRows = await (_db.select(
             _db.levelResults,
           )..where((row) => _matchesLevelGame(row, profile, game))).get();
@@ -110,26 +111,23 @@ final class DriftProgressRepository implements IProgressRepository {
           for (final entry in levels.entries) {
             final attempt = entry.value;
             final previous = existingById[entry.key];
-            if (previous != null && _sameAttempt(previous, attempt)) {
+            final rankedAttempt = ranked[entry.key];
+            if (previous != null &&
+                _sameAttempt(levelAttemptOf(previous), attempt) &&
+                _sameAttempt(rankedAttemptOf(previous), rankedAttempt)) {
               continue;
             }
             await _db
                 .into(_db.levelResults)
                 .insertOnConflictUpdate(
-                  LevelResultsCompanion.insert(
-                    profileId: profile.value,
-                    gameId: game.gameId,
-                    topology: game.topologyId,
-                    levelId: entry.key,
-                    stars: Value(attempt.stars),
-                    timeMs: Value(attempt.timeMs),
-                    moves: attempt.moves,
-                    score: Value(attempt.score),
-                    achievedAt: attempt.achievedAt
-                        .toUtc()
-                        .millisecondsSinceEpoch,
-                    pending: Value(isPending),
-                    revision: Value((previous?.revision ?? 0) + 1),
+                  levelRowOf(
+                    profile,
+                    game,
+                    entry.key,
+                    attempt,
+                    rankedAttempt,
+                    pending: isPending,
+                    revision: (previous?.revision ?? 0) + 1,
                   ),
                 );
           }
@@ -155,30 +153,13 @@ final class DriftProgressRepository implements IProgressRepository {
       row.gameId.equals(game.gameId) &
       row.topology.equals(game.topologyId);
 
-  static HighScoreProgress _recordOf(RecordRow row) => HighScoreProgress(
-    row.score,
-    DateTime.fromMillisecondsSinceEpoch(row.achievedAt, isUtc: true),
-  );
-
-  static LevelsProgress _levelsOf(Iterable<LevelResultRow> rows) =>
-      LevelsProgress({
-        for (final row in rows)
-          row.levelId: LevelAttempt(
-            moves: row.moves,
-            stars: row.stars,
-            timeMs: row.timeMs,
-            score: row.score,
-            achievedAt: DateTime.fromMillisecondsSinceEpoch(
-              row.achievedAt,
-              isUtc: true,
-            ),
-          ),
-      });
-
-  static bool _sameAttempt(LevelResultRow row, LevelAttempt attempt) =>
-      row.moves == attempt.moves &&
-      row.stars == attempt.stars &&
-      row.timeMs == attempt.timeMs &&
-      row.score == attempt.score &&
-      row.achievedAt == attempt.achievedAt.toUtc().millisecondsSinceEpoch;
+  static bool _sameAttempt(LevelAttempt? stored, LevelAttempt? incoming) {
+    if (stored == null || incoming == null) return stored == incoming;
+    return stored.moves == incoming.moves &&
+        stored.stars == incoming.stars &&
+        stored.timeMs == incoming.timeMs &&
+        stored.score == incoming.score &&
+        stored.achievedAt.millisecondsSinceEpoch ==
+            incoming.achievedAt.millisecondsSinceEpoch;
+  }
 }

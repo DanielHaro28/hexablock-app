@@ -224,7 +224,7 @@ final class FitPieceRotated<C extends Coord> extends FitEvent<C> {
 /// The rules of Hexa Fit: placing a piece of the tray inside the figure,
 /// taking it back or moving it, until the figure is covered (RN-HF-30, 32,
 /// 33, 50, 51). They need nothing but the state, whose level has the pieces
-/// (D-165).
+/// and their modifiers (D-165, RN-HF-100 to 102).
 final class HexaFitRules<C extends Coord>
     extends GameRules<C, PieceId, FitMove<C>, FitState<C>> {
   /// The rules.
@@ -250,7 +250,9 @@ final class HexaFitRules<C extends Coord>
   /// the tray and the turn changes it (RN-HF-31, D-114), or, for taking a
   /// piece back or moving it, unless the piece is placed and, to move it,
   /// the new cells are in the figure, empty or its own, and not the ones it
-  /// already covers (RN-HF-32, 33); nothing changes then (RN-COM-21).
+  /// already covers (RN-HF-32, 33). An anchored piece cannot be turned,
+  /// taken back or moved, and a piece that does not rotate cannot be turned
+  /// (RN-HF-100, 102). Nothing changes then (RN-COM-21).
   @override
   RejectionReason? rejectionOf(
     FitState<C> state,
@@ -261,9 +263,13 @@ final class HexaFitRules<C extends Coord>
     RotateFitPiece(:final piece, :final rotation) =>
       _turnedOf(state, piece, rotation) == null ? const InvalidMove() : null,
     RemoveFitPiece(:final piece) =>
-      _placedCellsOf(state, piece).isEmpty ? const InvalidMove() : null,
+      _placedCellsOf(state, piece).isEmpty || _isAnchored(state, piece)
+          ? const InvalidMove()
+          : null,
     MoveFitPiece(:final piece, :final anchor) =>
-      _movedCellsOf(state, piece, anchor) == null ? const InvalidMove() : null,
+      _movedCellsOf(state, piece, anchor) == null || _isAnchored(state, piece)
+          ? const InvalidMove()
+          : null,
   };
 
   /// Covers the cells with the piece and counts one move (RN-HF-30, 61),
@@ -330,16 +336,22 @@ final class HexaFitRules<C extends Coord>
       state.board.isFull ? const Victory() : const Ongoing();
 
   /// [piece] turned by [rotation], or `null` if it cannot be turned: it is
-  /// not in the tray, the topology does not have that rotation or the piece
-  /// stays the same (D-114).
+  /// not in the tray, the level does not let it turn (RN-HF-102), the
+  /// topology does not have that rotation or the piece stays the same
+  /// (D-114).
   Shape<C>? _turnedOf(FitState<C> state, PieceId piece, Rotation rotation) {
     final topology = state.board.topology;
     if (!state.tray.contains(piece)) return null;
+    if (!state.level.pieces[piece.value].canRotate) return null;
     if (!topology.basicRotations.contains(rotation)) return null;
     final shape = state.shapes[piece.value];
     final turned = topology.rotate(shape, rotation);
     return turned == shape ? null : turned;
   }
+
+  /// Whether [piece], which is placed, has to stay there (RN-HF-100).
+  bool _isAnchored(FitState<C> state, PieceId piece) =>
+      state.level.pieces[piece.value].isAnchored;
 
   /// The cells [piece] covers now, or none if it is in the tray or the level
   /// has no such piece.

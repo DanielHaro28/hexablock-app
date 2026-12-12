@@ -672,9 +672,266 @@ i1.GeneratedColumn<int> _column_31(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints: 'NOT NULL',
     );
+
+final class Schema4 extends i0.VersionedSchema {
+  Schema4({required super.database}) : super(version: 4);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    profiles,
+    levelResults,
+    records,
+    savedGames,
+    downloadedLevels,
+    levelSyncCursors,
+    spendEntries,
+    walletSnapshot,
+  ];
+  late final Shape0 profiles = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'profiles',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(id)'],
+      columns: [_column_0, _column_1, _column_2, _column_3, _column_4],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 levelResults = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'level_results',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'PRIMARY KEY(profile_id, game_id, topology, level_id)',
+      ],
+      columns: [
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_8,
+        _column_9,
+        _column_10,
+        _column_11,
+        _column_12,
+        _column_13,
+        _column_32,
+        _column_33,
+        _column_34,
+        _column_35,
+        _column_36,
+        _column_14,
+        _column_15,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 records = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'records',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id, game_id, topology)'],
+      columns: [
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_16,
+        _column_13,
+        _column_35,
+        _column_36,
+        _column_14,
+        _column_15,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 savedGames = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'saved_games',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id, game_id, topology)'],
+      columns: [
+        _column_5,
+        _column_6,
+        _column_7,
+        _column_17,
+        _column_18,
+        _column_19,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 downloadedLevels = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'downloaded_levels',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(game_id, id)'],
+      columns: [
+        _column_0,
+        _column_6,
+        _column_7,
+        _column_20,
+        _column_21,
+        _column_22,
+        _column_23,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 levelSyncCursors = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'level_sync_cursors',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(game_id, topology)'],
+      columns: [_column_6, _column_7, _column_24],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 spendEntries = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'spend_entries',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id, id)'],
+      columns: [
+        _column_5,
+        _column_0,
+        _column_1,
+        _column_25,
+        _column_26,
+        _column_27,
+        _column_4,
+        _column_14,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 walletSnapshot = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'wallet_snapshot',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['PRIMARY KEY(profile_id)'],
+      columns: [_column_5, _column_28, _column_29, _column_30, _column_31],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
+class Shape8 extends i0.VersionedTable {
+  Shape8({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get profileId =>
+      columnsByName['profile_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get gameId =>
+      columnsByName['game_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get topology =>
+      columnsByName['topology']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get levelId =>
+      columnsByName['level_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get stars =>
+      columnsByName['stars']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get timeMs =>
+      columnsByName['time_ms']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get moves =>
+      columnsByName['moves']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get score =>
+      columnsByName['score']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get achievedAt =>
+      columnsByName['achieved_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rankedMoves =>
+      columnsByName['ranked_moves']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rankedStars =>
+      columnsByName['ranked_stars']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rankedTimeMs =>
+      columnsByName['ranked_time_ms']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rankedScore =>
+      columnsByName['ranked_score']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rankedAchievedAt =>
+      columnsByName['ranked_achieved_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get pending =>
+      columnsByName['pending']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get revision =>
+      columnsByName['revision']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_32(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'ranked_moves',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_33(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'ranked_stars',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_34(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'ranked_time_ms',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_35(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'ranked_score',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+i1.GeneratedColumn<int> _column_36(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'ranked_achieved_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
+
+class Shape9 extends i0.VersionedTable {
+  Shape9({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<String> get profileId =>
+      columnsByName['profile_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get gameId =>
+      columnsByName['game_id']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get topology =>
+      columnsByName['topology']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get score =>
+      columnsByName['score']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get achievedAt =>
+      columnsByName['achieved_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rankedScore =>
+      columnsByName['ranked_score']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get rankedAchievedAt =>
+      columnsByName['ranked_achieved_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get pending =>
+      columnsByName['pending']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get revision =>
+      columnsByName['revision']! as i1.GeneratedColumn<int>;
+}
+
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -688,6 +945,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from2To3(migrator, schema);
         return 3;
+      case 3:
+        final schema = Schema4(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from3To4(migrator, schema);
+        return 4;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -697,6 +959,11 @@ i0.MigrationStepWithVersion migrationSteps({
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
+  required Future<void> Function(i1.Migrator m, Schema4 schema) from3To4,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
+  step: migrationSteps(
+    from1To2: from1To2,
+    from2To3: from2To3,
+    from3To4: from3To4,
+  ),
 );

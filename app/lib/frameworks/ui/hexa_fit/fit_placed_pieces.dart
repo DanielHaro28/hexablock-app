@@ -2,11 +2,15 @@ import 'package:flutter/widgets.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../board/board_drag_context.dart';
 import '../board/board_geometry.dart';
+import '../components/hexa_stat_chip.dart';
 import 'fit_cell_painter.dart';
 import 'fit_drag.dart';
 import 'fit_dragged_piece.dart';
+import 'fit_keys.dart';
+import 'fit_modifier_icon.dart';
 
 /// The pieces placed on the figure, which can be dragged (HF-04): taken off
 /// the figure it goes back to the tray (RN-HF-32, 34) and over another place
@@ -15,7 +19,8 @@ import 'fit_dragged_piece.dart';
 ///
 /// A transparent layer over the [board] with one target per covered cell,
 /// cut to the shape of the cell so the neighbors are not covered; a drag
-/// that starts on a cell takes the piece that covers it.
+/// that starts on a cell takes the piece that covers it. An anchored piece
+/// cannot be dragged and has an anchor on one of its cells (RN-HF-100).
 final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
   /// The [board] of [state], laid out as [geometry] says.
   const FitPlacedPieces({
@@ -53,31 +58,56 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
       // A covered figure is a won game: nothing is left to correct.
       if (!state.board.isFull)
         for (final MapEntry(:key, :value) in state.board.contents.entries)
-          Positioned.fill(
-            child: ClipPath(
-              clipper: _CellClipper(geometry.outlineOf(key)),
-              child: Draggable<FitDragged<C>>(
-                data: FitDragged(
-                  value,
-                  state.shapes[value.value],
-                  placed: true,
+          if (!state.level.pieces[value.value].isAnchored)
+            Positioned.fill(
+              child: ClipPath(
+                clipper: _CellClipper(geometry.outlineOf(key)),
+                child: Draggable<FitDragged<C>>(
+                  data: FitDragged(
+                    value,
+                    state.shapes[value.value],
+                    placed: true,
+                  ),
+                  hitTestBehavior: HitTestBehavior.opaque,
+                  onDragEnd: (_) => onDragEnd(),
+                  dragAnchorStrategy: (_, _, _) =>
+                      drag.dragOf(state.shapes[value.value]).grip,
+                  feedback: FitDraggedPiece(
+                    shape: state.shapes[value.value],
+                    piece: value,
+                    drag: drag,
+                    painter: painter,
+                  ),
+                  child: const SizedBox.expand(),
                 ),
-                hitTestBehavior: HitTestBehavior.opaque,
-                onDragEnd: (_) => onDragEnd(),
-                dragAnchorStrategy: (_, _, _) =>
-                    drag.dragOf(state.shapes[value.value]).grip,
-                feedback: FitDraggedPiece(
-                  shape: state.shapes[value.value],
-                  piece: value,
-                  drag: drag,
-                  painter: painter,
-                ),
-                child: const SizedBox.expand(),
               ),
             ),
-          ),
+      for (final (index, piece) in state.level.pieces.indexed)
+        if (piece.isAnchored) _anchor(context, index),
     ],
   );
+
+  /// The anchor of the piece [index], on the first of its cells in the
+  /// reference solution, where it always is.
+  Widget _anchor(BuildContext context, int index) {
+    final piece = state.level.pieces[index];
+    final center = geometry.centerOf(state.level.solution[piece.name]!.first);
+    const size = HexaStatChip.iconSize;
+    return Positioned(
+      left: center.dx - size / 2,
+      top: center.dy - size / 2,
+      child: Semantics(
+        label: AppLocalizations.of(context).fitAnchoredPieceLabel,
+        child: IgnorePointer(
+          child: FitModifierIcon(
+            FitModifier.anchored,
+            key: FitKeys.anchor(index),
+            size: size,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Cuts a widget to the outline of one cell, which a hit test respects.

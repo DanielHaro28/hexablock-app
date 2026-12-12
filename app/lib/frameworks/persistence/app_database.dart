@@ -60,6 +60,21 @@ class LevelResults extends Table {
   /// Timestamp in UTC milliseconds when this attempt was achieved.
   IntColumn get achievedAt => integer()();
 
+  /// Moves in the best attempt without powers, if one exists.
+  IntColumn get rankedMoves => integer().nullable()();
+
+  /// Stars in the best attempt without powers, if applicable.
+  IntColumn get rankedStars => integer().nullable()();
+
+  /// Active time in the best attempt without powers, if applicable.
+  IntColumn get rankedTimeMs => integer().nullable()();
+
+  /// Score in the best attempt without powers, if applicable.
+  IntColumn get rankedScore => integer().nullable()();
+
+  /// UTC milliseconds when the best attempt without powers was achieved.
+  IntColumn get rankedAchievedAt => integer().nullable()();
+
   /// Whether this result has pending changes to sync (D-49).
   BoolColumn get pending => boolean().withDefault(const Constant(true))();
 
@@ -88,6 +103,12 @@ class Records extends Table {
 
   /// Timestamp in UTC milliseconds when the record was achieved.
   IntColumn get achievedAt => integer()();
+
+  /// Best score without powers, if one exists.
+  IntColumn get rankedScore => integer().nullable()();
+
+  /// UTC milliseconds when the best score without powers was achieved.
+  IntColumn get rankedAchievedAt => integer().nullable()();
 
   /// Whether this record has pending changes to sync (D-49).
   BoolColumn get pending => boolean().withDefault(const Constant(true))();
@@ -259,7 +280,7 @@ class AppDatabase extends _$AppDatabase {
   final IClock _clock;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -287,6 +308,33 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(schema.spendEntries);
         await m.createTable(schema.walletSnapshot);
       },
+      from3To4: (m, schema) => transaction(() async {
+        await m.addColumn(schema.records, schema.records.rankedScore);
+        await m.addColumn(schema.records, schema.records.rankedAchievedAt);
+        await m.addColumn(schema.levelResults, schema.levelResults.rankedMoves);
+        await m.addColumn(schema.levelResults, schema.levelResults.rankedStars);
+        await m.addColumn(
+          schema.levelResults,
+          schema.levelResults.rankedTimeMs,
+        );
+        await m.addColumn(schema.levelResults, schema.levelResults.rankedScore);
+        await m.addColumn(
+          schema.levelResults,
+          schema.levelResults.rankedAchievedAt,
+        );
+        // Existing results were all played without powers (RN-COM-116).
+        await customStatement('''
+          UPDATE records SET ranked_score = score, ranked_achieved_at = achieved_at
+        ''');
+        await customStatement('''
+          UPDATE level_results SET ranked_moves = moves, ranked_stars = stars,
+            ranked_time_ms = time_ms, ranked_score = score,
+            ranked_achieved_at = achieved_at
+        ''');
+        // Commit the version with the new columns so an interrupted open
+        // cannot try to add them again.
+        await customStatement('PRAGMA user_version = 4');
+      }),
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

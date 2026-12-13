@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
+import '../board/tile_symbol_painter.dart';
 
 /// Draws a single 3D extruded N-gon disc from any topology's screen
 /// [polygon] vertices without assuming 6 sides or any coordinate type (RNF-04).
@@ -65,16 +66,8 @@ abstract final class SortDiscPainter {
   }
 
   /// Vertex centroid (average of vertices) of [polygon].
-  static Offset polygonCentroid(List<Offset> polygon) {
-    if (polygon.isEmpty) return Offset.zero;
-    var sx = 0.0;
-    var sy = 0.0;
-    for (final p in polygon) {
-      sx += p.dx;
-      sy += p.dy;
-    }
-    return Offset(sx / polygon.length, sy / polygon.length);
-  }
+  static Offset polygonCentroid(List<Offset> polygon) =>
+      TileSymbolPainter.centroidOf(polygon);
 
   /// Shifts every vertex in [polygon] by [delta].
   static List<Offset> shiftPolygon(List<Offset> polygon, Offset delta) => [

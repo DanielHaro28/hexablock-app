@@ -389,35 +389,50 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
     final profiles = FakeProfileRepository();
     final owner = GameOwner(profiles, _key.game);
     await owner.resolve();
+    final activeSession =
+        ActiveGameSession<
+          HexCoord,
+          PieceColor,
+          LinesMove<HexCoord>,
+          LinesState<HexCoord>
+        >();
+    addTearDown(activeSession.dispose);
     final cubit = _Cubit(
       checkOwner: CheckGameOwnerUseCase(owner),
-      startGame: StubStartGame(_rules, _game),
+      startGame: StubStartGame(_rules, _game, activeSession),
       options: StartNew(NewGameOptions(seed: LinesStateMother.seed)),
-      applyMoveFor: (session) => ExceptionAspect(
-        ApplyMoveUseCase(session, saved, owner),
+      applyMove: ExceptionAspect(
+        ApplyMoveUseCase(activeSession, saved, owner),
         FakeLogger(),
         name: 'test',
       ),
-      checkMoveFor: (session) => ExceptionAspect(
-        CheckMoveUseCase(session),
+      checkMove: ExceptionAspect(
+        CheckMoveUseCase(activeSession),
         FakeLogger(),
         name: 'test',
       ),
-      pauseGameFor: (session) => ExceptionAspect(
-        PauseGameUseCase(session, saved, owner),
+      pauseGame: ExceptionAspect(
+        PauseGameUseCase(activeSession, saved, owner),
         FakeLogger(),
         name: 'test',
       ),
-      resumeGameFor: (session) => ExceptionAspect(
-        ResumeGameUseCase(session),
+      resumeGame: ExceptionAspect(
+        ResumeGameUseCase(activeSession),
         FakeLogger(),
         name: 'test',
       ),
-      leaveGameFor: (session) => ExceptionAspect(
-        LeaveGameUseCase(saved, owner),
+      leaveGame: ExceptionAspect(
+        LeaveGameUseCase(activeSession, saved, owner),
         FakeLogger(),
         name: 'test',
       ),
+      endRescue: ExceptionAspect(
+        EndRescueUseCase(activeSession, saved, owner),
+        FakeLogger(),
+        name: 'test',
+      ),
+      closeGame: CloseGameUseCase(activeSession),
+      readActiveTime: () => activeSession.activeTime,
       restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
       record: RecordUseCases(
         game: _key.game,

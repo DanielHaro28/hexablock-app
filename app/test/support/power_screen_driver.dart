@@ -253,17 +253,25 @@ final class PowerScreenDriver {
     final wallet = WalletCubit(guarded(getWallet));
     addTearDown(wallet.close);
     var spends = 0;
+    final activeSession =
+        ActiveGameSession<
+          HexCoord,
+          PieceColor,
+          LinesMove<HexCoord>,
+          LinesState<HexCoord>
+        >();
     _cubit = _Cubit(
       checkOwner: CheckGameOwnerUseCase(owner),
-      startGame: StubStartGame(_rules, _game),
+      startGame: StubStartGame(_rules, _game, activeSession),
       options: StartNew(NewGameOptions(seed: LinesStateMother.seed)),
-      applyMoveFor: (session) =>
-          guarded(ApplyMoveUseCase(session, saved, owner, wallet: getWallet)),
-      checkMoveFor: (session) => guarded(CheckMoveUseCase(session)),
-      usePowerFor: (session) => guarded(
+      applyMove: guarded(
+        ApplyMoveUseCase(activeSession, saved, owner, wallet: getWallet),
+      ),
+      checkMove: guarded(CheckMoveUseCase(activeSession)),
+      usePower: guarded(
         _Reloading(
           UsePowerUseCase(
-            session,
+            activeSession,
             saved,
             owner,
             getWallet,
@@ -277,12 +285,12 @@ final class PowerScreenDriver {
         ),
       ),
       powerMoveOf: linesPowerMoveOf<HexCoord>,
-      pauseGameFor: (session) =>
-          guarded(PauseGameUseCase(session, saved, owner)),
-      resumeGameFor: (session) => guarded(ResumeGameUseCase(session)),
-      leaveGameFor: (session) => guarded(
-        LeaveGameUseCase(saved, owner, endRescue: session.engine.endRescue),
-      ),
+      pauseGame: guarded(PauseGameUseCase(activeSession, saved, owner)),
+      resumeGame: guarded(ResumeGameUseCase(activeSession)),
+      leaveGame: guarded(LeaveGameUseCase(activeSession, saved, owner)),
+      endRescue: guarded(EndRescueUseCase(activeSession, saved, owner)),
+      closeGame: CloseGameUseCase(activeSession),
+      readActiveTime: () => activeSession.activeTime,
       restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
     );
     addTearDown(_cubit.close);

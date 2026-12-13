@@ -27,24 +27,26 @@ final class LevelCatalogStartGame<
   TMove,
   TState extends GameState<C, TCell>
 >
-    implements
-        ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>> {
+    implements ICommandService<StartOptions, GameSnapshot<C, TState>> {
   /// Starts games saved in [_savedGames] under [_owner] (D-243), with a
-  /// family built by [_familyOf] from the levels of [_levels].
+  /// family built by [_familyOf] from the levels of [_levels], installed into
+  /// [_session].
   const LevelCatalogStartGame(
     this._levels,
     this._savedGames,
     this._owner,
+    this._session,
     this._familyOf,
   );
 
   final ILevelRepository _levels;
   final ISavedGameRepository<TState> _savedGames;
   final GameOwner _owner;
+  final ActiveGameSession<C, TCell, TMove, TState> _session;
   final FamilyOfLevels<C, TCell, TMove, TState> _familyOf;
 
   @override
-  Future<Either<AppFailure, GameSession<C, TCell, TMove, TState>>> execute(
+  Future<Either<AppFailure, GameSnapshot<C, TState>>> execute(
     StartOptions command,
   ) async {
     final read = _ReadLevels(
@@ -56,6 +58,7 @@ final class LevelCatalogStartGame<
       _familyOf(read.all),
       _savedGames,
       _owner,
+      _session,
       levels: read,
     ).execute(command);
   }

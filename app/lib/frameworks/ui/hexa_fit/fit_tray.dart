@@ -41,6 +41,7 @@ final class FitTray<C extends Coord> extends StatelessWidget {
     required this.onDragEnd,
     required this.selected,
     required this.onSelect,
+    this.onTarget,
     super.key,
   });
 
@@ -61,6 +62,10 @@ final class FitTray<C extends Coord> extends StatelessWidget {
 
   /// Called when the player taps a piece or starts to drag it.
   final ValueChanged<PieceId> onSelect;
+
+  /// Takes a tap while a marked power waits for a piece; a drag still only
+  /// selects, so placing a piece never spends the power (RN-POD-41).
+  final ValueChanged<PieceId>? onTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +124,8 @@ final class FitTray<C extends Coord> extends StatelessWidget {
                                 painter: painter,
                                 onDragEnd: onDragEnd,
                                 onSelect: () => onSelect(PieceId(index)),
+                                onTap: () =>
+                                    (onTarget ?? onSelect)(PieceId(index)),
                               ),
                             ),
                             if (!pieces[index].canRotate)
@@ -173,8 +180,10 @@ final class _Slot<C extends Coord> extends StatelessWidget {
     required this.painter,
     required this.onDragEnd,
     required this.onSelect,
+    required this.onTap,
   });
 
+  final VoidCallback onTap;
   final PieceId piece;
   final Shape<C> shape;
   final TopologyLayout<C> layout;
@@ -187,7 +196,7 @@ final class _Slot<C extends Coord> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onTap: onSelect,
+    onTap: onTap,
     child: _draggable(),
   );
 

@@ -9,6 +9,7 @@ import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
+import '../../theme/hexa_typography.dart';
 import '../board/board_drag_context.dart';
 import '../board/topology_layout.dart';
 import '../components/hexa_icon.dart';
@@ -16,6 +17,7 @@ import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_stat_chip.dart';
 import '../components/time_text.dart';
 import '../game/game_page.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import '../game_cubit_bridge.dart';
@@ -116,6 +118,7 @@ final class _FitGameScreenState<C extends Coord>
             builder: (context, presenter) =>
                 GamePage<C, PieceId, FitMove<C>, GameEvent<C>, FitState<C>>(
                   presenter: presenter,
+                  powerTexts: _fitPowerTexts,
                   titleOf: (texts) => texts.gameTitleHexaFit,
                   levelTitleOf: (texts, state) => texts.gameLevelTitle(
                     texts.gameTitleHexaFit,
@@ -132,7 +135,7 @@ final class _FitGameScreenState<C extends Coord>
                   // «Deshacer» and «Rehacer» are in the bottom bar with «Rotar».
                   showsUndoButton: false,
                   cellPainter: cellPainter,
-                  overlayOf: (previousBoard, _, state, events) {
+                  overlayOf: (previousBoard, _, _, state, events) {
                     final timeline = FitMoveTimeline.of(
                       previousBoard,
                       state,
@@ -153,62 +156,71 @@ final class _FitGameScreenState<C extends Coord>
                       ),
                     );
                   },
-            previewOf: fitPreviewOf,
-            boardDecoratorOf: (context, state, geometry, board) {
-              // The target is the whole screen: the board only says where
-              // its cells are.
-              _dragOn(state).board = geometry;
-              // The placed pieces are dragged from the figure (HF-04).
-              return KeyedSubtree(
-                key: _boardKey,
-                child: FitPlacedPieces<C>(
-                  state: state,
-                  geometry: geometry,
-                  drag: _dragOn(state),
-                  onDragEnd: cubit.clearPreview,
-                  painter: cellPainter,
-                  board: board,
-                ),
-              );
-            },
-            statusOf: (context, state) => _Figures(
-              time: () => state.playedTime(cubit.activeTime ?? Duration.zero),
-              moves: state.moves,
-              thresholds: state.level.thresholds,
-              modifiers: {
-                for (final piece in state.level.pieces) ...piece.modifiers,
-              },
-            ),
-            trayOf: (context, state) => FitTray<C>(
-              state: state,
-              layout: widget.layout,
-              drag: _dragOn(state),
-              onDragEnd: cubit.clearPreview,
-              selected: _selected,
-              onSelect: (piece) => setState(() => _selected = piece),
-            ),
-            actionsOf: (context, state) => _Actions<C>(
-              onUndo: cubit.undo,
-              onRedo: cubit.redo,
-              // A piece that is no longer in the tray cannot be turned,
-              // nor one the level does not let turn (RN-HF-102).
-              onRotate: switch (_selected) {
-                final piece?
-                    when state.tray.contains(piece) &&
-                        state.pieces[piece.value].canRotate =>
-                  () => cubit.submit(
-                    RotateFitPiece<C>(
-                      piece,
-                      // The only rotation in 2D (D-250); the axis of a 3D board
-                      // is still to be decided (D-251).
-                      state.board.topology.basicRotations.first,
-                    ),
+                  previewOf: fitPreviewOf,
+                  boardDecoratorOf: (context, state, geometry, board) {
+                    // The target is the whole screen: the board only says where
+                    // its cells are.
+                    _dragOn(state).board = geometry;
+                    // The placed pieces are dragged from the figure (HF-04).
+                    return KeyedSubtree(
+                      key: _boardKey,
+                      child: FitPlacedPieces<C>(
+                        state: state,
+                        geometry: geometry,
+                        drag: _dragOn(state),
+                        onDragEnd: cubit.clearPreview,
+                        painter: cellPainter,
+                        board: board,
+                      ),
+                    );
+                  },
+                  statusOf: (context, state) => _Figures(
+                    time: () =>
+                        state.playedTime(cubit.activeTime ?? Duration.zero),
+                    moves: state.moves,
+                    eye: state.eye,
+                    thresholds: state.level.thresholds,
+                    modifiers: {
+                      for (final piece in state.level.pieces)
+                        ...piece.modifiers,
+                    },
                   ),
-                _ => null,
-              },
-            ),
+                  trayOf: (context, state) => FitTray<C>(
+                    state: state,
+                    layout: widget.layout,
+                    drag: _dragOn(state),
+                    onDragEnd: cubit.clearPreview,
+                    selected: _selected,
+                    onSelect: (piece) => setState(() => _selected = piece),
+                    // A marked Melt takes the piece tapped (RN-HF-93).
+                    onTarget: switch (PowerTargeting.maybeOf(context)
+                        ?.onTrayPiece) {
+                      final melt? => (piece) => melt(piece.value),
+                      null => null,
+                    },
+                  ),
+                  actionsOf: (context, state) => _Actions<C>(
+                    onUndo: cubit.undo,
+                    onRedo: cubit.redo,
+                    // A piece that is no longer in the tray cannot be turned,
+                    // nor one the level does not let turn (RN-HF-102).
+                    onRotate: switch (_selected) {
+                      final piece?
+                          when state.tray.contains(piece) &&
+                              state.pieces[piece.value].canRotate =>
+                        () => cubit.submit(
+                          RotateFitPiece<C>(
+                            piece,
+                            // The only rotation in 2D (D-250); the axis of a 3D board
+                            // is still to be decided (D-251).
+                            state.board.topology.basicRotations.first,
+                          ),
+                        ),
+                      _ => null,
+                    },
+                  ),
+                ),
           ),
-        ),
         );
       },
     );
@@ -295,7 +307,11 @@ final class _Figures extends StatelessWidget {
     required this.moves,
     required this.thresholds,
     required this.modifiers,
+    required this.eye,
   });
+
+  /// What the Bee Eye said, or `null` (RN-HF-91).
+  final FitEyeReading? eye;
 
   /// The time played now.
   final Duration Function() time;
@@ -362,7 +378,40 @@ final class _Figures extends StatelessWidget {
           ),
         ),
         if (modifiers.isNotEmpty) FitModifierNotices(modifiers),
+        if (eye case final eye?) ...[
+          const SizedBox(height: HexaSpacing.s8),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              key: FitKeys.eyeVerdict,
+              switch (eye.verdict) {
+                FitEyeVerdict.onTrack => texts.fitEyeOnTrack,
+                FitEyeVerdict.stuck => texts.fitEyeStuck,
+                FitEyeVerdict.marks => texts.fitEyeMarked(eye.marked.length),
+              },
+              textAlign: TextAlign.center,
+              style: HexaTypography.bodyStrong,
+            ),
+          ),
+        ],
       ],
     );
   }
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _fitPowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'fit-eye' => (
+    name: texts.powerFitEyeName,
+    instruction: texts.powerFitEyeInstruction,
+  ),
+  'fit-hourglass' => (
+    name: texts.powerFitHourglassName,
+    instruction: texts.powerFitHourglassInstruction,
+  ),
+  'fit-melt' => (
+    name: texts.powerFitMeltName,
+    instruction: texts.powerFitMeltInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

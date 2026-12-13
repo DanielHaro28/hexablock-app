@@ -22,10 +22,8 @@ import 'variant_module.dart';
 final class HexaLinesModule implements VariantModule {
   /// The module, with the decoded `assets/config/hexa-lines.json`, whose
   /// games are wired by [_wiring].
-  ///
-  /// POD-03 supplies the economy's limit when the rescue dialog is ready.
-  /// Until then a lost game can still reach its game-over screen.
-  const HexaLinesModule(this._config, this._wiring, {this.maxPowers = 0});
+  /// A game allows [maxPowers] powers (RN-POD-10).
+  const HexaLinesModule(this._config, this._wiring, {required this.maxPowers});
 
   /// The `gameId` of Hexa Lines in the contract.
   static const id = 'hexa-lines';

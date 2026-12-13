@@ -70,13 +70,13 @@ typedef MoveOverlayBuilder<
   TCell extends Object,
   TEvent,
   TState
-> =
-    MoveOverlay<C, TCell, TEvent>? Function(
-      BoardSurface<C, TCell> previousBoard,
-      TState? previousState,
-      TState state,
-      List<TEvent> events,
-    );
+> = MoveOverlay<C, TCell, TEvent>? Function(
+  BoardSurface<C, TCell> previousBoard,
+  TState? previousState,
+  BoardSurface<C, TCell> targetBoard,
+  TState state,
+  List<TEvent> events,
+);
 
 /// Builds a [MoveOverlay] given [previousBoard], [board] and [events], or
 /// `null` when no continuous animation applies.

@@ -8,6 +8,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../../adapters/presentation/game/game_screen_state.dart';
 import '../../audio/event_sounds.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
@@ -16,6 +17,7 @@ import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import '../game_cubit_bridge.dart';
@@ -128,6 +130,7 @@ final class _MergeGameScreenState<C extends Coord>
       builder: (context, presenter) =>
           GamePage<C, Tile, MergeMove<C>, GameEvent<C>, MergeState<C>>(
             presenter: presenter,
+            powerTexts: _mergePowerTexts,
             titleOf: (texts) => texts.gameTitleHexaMerge,
             accent: colors.gameMerge,
             layout: widget.layout,
@@ -136,7 +139,7 @@ final class _MergeGameScreenState<C extends Coord>
             howToPlay: widget.howToPlay,
             cellPainter: cellPainter,
             showsRecord: true,
-            overlayOf: (previousBoard, _, state, events) {
+            overlayOf: (previousBoard, _, _, state, events) {
               final timeline = MergeMoveTimeline.of(
                 previousBoard,
                 state,
@@ -157,50 +160,52 @@ final class _MergeGameScreenState<C extends Coord>
                 ),
               );
             },
-      endings: GameEndings(
-        defeatSectionsOf: (data) {
-          final SheetData(:texts, :state, :record, :newRecord) = data;
-          return [
-            SheetBody(switch ((newRecord, record)) {
-              (true, _) => texts.mergeDefeatNewRecordBody(
-                state.highestTile,
-                scoreText(texts, state.score),
+            endings: GameEndings(
+              defeatSectionsOf: (data) {
+                final SheetData(:texts, :state, :record, :newRecord) = data;
+                return [
+                  SheetBody(switch ((newRecord, record)) {
+                    (true, _) => texts.mergeDefeatNewRecordBody(
+                      state.highestTile,
+                      scoreText(texts, state.score),
+                    ),
+                    (false, final record?) => texts.mergeDefeatBody(
+                      state.highestTile,
+                      scoreText(texts, record),
+                    ),
+                    // A record that could not be read is not named (D-258).
+                    (false, null) => texts.mergeDefeatUnknownRecordBody(
+                      state.highestTile,
+                    ),
+                  }),
+                  scoreStatsOf(data),
+                ];
+              },
+            ),
+            statusOf: switch (widget.modifiers) {
+              null => null,
+              final modifiers => (context, state) => MergeModifiersStatus<C>(
+                state: state,
+                modifiers: modifiers,
               ),
-              (false, final record?) => texts.mergeDefeatBody(
-                state.highestTile,
-                scoreText(texts, record),
-              ),
-              // A record that could not be read is not named (D-258).
-              (false, null) => texts.mergeDefeatUnknownRecordBody(
-                state.highestTile,
-              ),
-            }),
-            scoreStatsOf(data),
-          ];
-        },
-      ),
-      statusOf: switch (widget.modifiers) {
-        null => null,
-        final modifiers => (context, state) => MergeModifiersStatus<C>(
-          state: state,
-          modifiers: modifiers,
-        ),
-      },
-      boardDecoratorOf: (context, state, geometry, board) => AnimatedBuilder(
-        animation: _nudgeController,
-        builder: (context, child) =>
-            Transform.translate(offset: _nudgeOffset(), child: child),
-        child: _SwipeArea(
-          directionOf: _directionsOn(state).of,
-          onSlide: (direction, delta) => _handleSlide(cubit, direction, delta),
-          child: MergeModifiersLayer<C>(
-            state: state,
-            geometry: geometry,
-            board: board,
+            },
+            boardDecoratorOf: (context, state, geometry, board) =>
+                AnimatedBuilder(
+                  animation: _nudgeController,
+                  builder: (context, child) =>
+                      Transform.translate(offset: _nudgeOffset(), child: child),
+                  child: _SwipeArea(
+                    directionOf: _directionsOn(state).of,
+                    onSlide: (direction, delta) =>
+                        _handleSlide(cubit, direction, delta),
+                    child: MergeModifiersLayer<C>(
+                      state: state,
+                      geometry: geometry,
+                      board: board,
+                    ),
+                  ),
+                ),
           ),
-        ),
-      ),
-    ),
     );
   }
 }
@@ -251,3 +256,20 @@ final class _SwipeAreaState extends State<_SwipeArea> {
     child: widget.child,
   );
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _mergePowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'merge-hammer' => (
+    name: texts.powerMergeHammerName,
+    instruction: texts.powerMergeHammerInstruction,
+  ),
+  'merge-swap' => (
+    name: texts.powerMergeSwapName,
+    instruction: texts.powerMergeSwapInstruction,
+  ),
+  'merge-broom' => (
+    name: texts.powerMergeBroomName,
+    instruction: texts.powerMergeBroomInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

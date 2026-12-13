@@ -15,9 +15,7 @@ void main() {
     test('should_take_the_cells_and_color_of_the_piece_when_it_is_valid', () {
       // Arrange
       final state = LinesStateMother.state(tray: [domino, null, null]);
-      const preview = MovePreviewViewModel(
-        move: PlacePiece(0, HexCoord(0, 0)),
-      );
+      const preview = MovePreviewViewModel(move: PlacePiece(0, HexCoord(0, 0)));
 
       // Act
       final drawn = linesPreviewOf(state, preview);
@@ -46,9 +44,7 @@ void main() {
     test('should_draw_nothing_when_the_slot_is_empty', () {
       // Arrange
       final state = LinesStateMother.state(tray: [null, domino, null]);
-      const preview = MovePreviewViewModel(
-        move: PlacePiece(0, HexCoord(0, 0)),
-      );
+      const preview = MovePreviewViewModel(move: PlacePiece(0, HexCoord(0, 0)));
 
       // Act
       final drawn = linesPreviewOf(state, preview);
@@ -60,9 +56,7 @@ void main() {
     test('should_draw_nothing_when_the_slot_does_not_exist', () {
       // Arrange
       final state = LinesStateMother.state(tray: [domino, null, null]);
-      const preview = MovePreviewViewModel(
-        move: PlacePiece(3, HexCoord(0, 0)),
-      );
+      const preview = MovePreviewViewModel(move: PlacePiece(3, HexCoord(0, 0)));
 
       // Act
       final drawn = linesPreviewOf(state, preview);
@@ -74,9 +68,7 @@ void main() {
     test('should_draw_nothing_when_no_cell_is_on_the_board', () {
       // Arrange
       final state = LinesStateMother.state(tray: [domino, null, null]);
-      const preview = MovePreviewViewModel(
-        move: PlacePiece(0, HexCoord(5, 0)),
-      );
+      const preview = MovePreviewViewModel(move: PlacePiece(0, HexCoord(5, 0)));
 
       // Act
       final drawn = linesPreviewOf(state, preview);

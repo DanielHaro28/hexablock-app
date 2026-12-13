@@ -20,10 +20,10 @@ final class FitEventSounds implements EventSounds {
           FitPieceRemoved() => null,
           // Turning a piece in the tray is exploring: it makes no sound.
           FitPieceRotated() => null,
-          // The sound of each power comes with the power bar (POD-03).
-          FitPowerApplied() => null,
+          // Each power sounds when it is used (RN-POD-42).
+          FitPowerApplied() => AppSounds.pop,
         };
 
   @override
-  Iterable<SoundId> get sounds => const [AppSounds.place];
+  Iterable<SoundId> get sounds => const [AppSounds.place, AppSounds.pop];
 }

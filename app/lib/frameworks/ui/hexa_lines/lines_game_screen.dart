@@ -6,6 +6,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../../adapters/presentation/game/game_screen_state.dart';
 import '../../audio/event_sounds.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_drag_context.dart';
 import '../board/topology_layout.dart';
@@ -13,6 +14,7 @@ import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import '../game_cubit_bridge.dart';
@@ -58,10 +60,11 @@ final class _LinesGameScreenState<C extends Coord>
   BoardDragContext<C>? _drag;
   List<(LinesModifier, bool)> _modifierChanges = const [];
 
-  BoardDragContext<C> _dragOn(LinesState<C> state) => _drag ??= BoardDragContext(
-    widget.layout,
-    anchorOf: (cells) => state.board.topology.inReadingOrder(cells).first,
-  );
+  BoardDragContext<C> _dragOn(LinesState<C> state) =>
+      _drag ??= BoardDragContext(
+        widget.layout,
+        anchorOf: (cells) => state.board.topology.inReadingOrder(cells).first,
+      );
 
   @override
   void didUpdateWidget(LinesGameScreen<C> oldWidget) {
@@ -75,84 +78,92 @@ final class _LinesGameScreenState<C extends Coord>
         .read<GameCubit<C, PieceColor, LinesMove<C>, LinesState<C>>>();
     final colors = HexaColors.of(context);
     final cellPainter = LinesCellPainter(colors);
-    final page = GameCubitPresenterScope<C, PieceColor, LinesMove<C>, LinesState<C>>(
-      builder: (context, presenter) =>
-          GamePage<C, PieceColor, LinesMove<C>, GameEvent<C>, LinesState<C>>(
-            presenter: presenter,
-            titleOf: (texts) => texts.gameTitleHexaLines,
-            accent: colors.gameLines,
-            layout: widget.layout,
-            boardSurfaceOf: (_, state) => boardSurfaceOfBoard(state.board),
-            soundOf: eventSoundResolverOf(widget.sounds),
-            howToPlay: widget.howToPlay,
-            cellPainter: cellPainter,
-            showsRecord: true,
-            statusOf: _modifierChanges.isEmpty
-                ? null
-                : (_, _) => LinesModifierNotice(changes: _modifierChanges),
-            overlayOf: (previousBoard, previousState, state, events) {
-              final timeline = LinesMoveTimeline.of(
-                previousBoard,
-                state,
-                domainEventsOf(events),
-                previousState: previousState,
-              );
-              if (timeline == null) return null;
-              return adaptMoveOverlay(
-                MoveOverlay<C, PieceColor, GameEvent<C>>(
-                  timeline: timeline,
-                  buildPainter: (geometry, progress) =>
-                      LinesAnimationPainter<C>(
-                        geometry: geometry,
-                        timeline: timeline,
-                        progress: progress,
-                        cellPainter: cellPainter,
-                        colors: colors,
-                      ),
+    final page =
+        GameCubitPresenterScope<C, PieceColor, LinesMove<C>, LinesState<C>>(
+          builder: (context, presenter) =>
+              GamePage<
+                C,
+                PieceColor,
+                LinesMove<C>,
+                GameEvent<C>,
+                LinesState<C>
+              >(
+                presenter: presenter,
+                powerTexts: _linesPowerTexts,
+                titleOf: (texts) => texts.gameTitleHexaLines,
+                accent: colors.gameLines,
+                layout: widget.layout,
+                boardSurfaceOf: (_, state) => boardSurfaceOfBoard(state.board),
+                soundOf: eventSoundResolverOf(widget.sounds),
+                howToPlay: widget.howToPlay,
+                cellPainter: cellPainter,
+                showsRecord: true,
+                statusOf: _modifierChanges.isEmpty
+                    ? null
+                    : (_, _) => LinesModifierNotice(changes: _modifierChanges),
+                overlayOf: (previousBoard, previousState, _, state, events) {
+                  final timeline = LinesMoveTimeline.of(
+                    previousBoard,
+                    state,
+                    domainEventsOf(events),
+                    previousState: previousState,
+                  );
+                  if (timeline == null) return null;
+                  return adaptMoveOverlay(
+                    MoveOverlay<C, PieceColor, GameEvent<C>>(
+                      timeline: timeline,
+                      buildPainter: (geometry, progress) =>
+                          LinesAnimationPainter<C>(
+                            geometry: geometry,
+                            timeline: timeline,
+                            progress: progress,
+                            cellPainter: cellPainter,
+                            colors: colors,
+                          ),
+                    ),
+                  );
+                },
+                endings: GameEndings(
+                  defeatSectionsOf: (data) {
+                    final SheetData(:texts, :state, :record, :newRecord) = data;
+                    return [
+                      SheetBody(switch ((newRecord, record)) {
+                        (true, _) => texts.linesDefeatNewRecordBody(
+                          scoreText(texts, state.score),
+                        ),
+                        (false, final record?) => texts.linesDefeatBody(
+                          scoreText(texts, record),
+                        ),
+                        // A record that could not be read is not named (D-258).
+                        (false, null) => texts.linesDefeatUnknownRecordBody,
+                      }),
+                      scoreStatsOf(data),
+                    ];
+                  },
                 ),
-              );
-            },
-      endings: GameEndings(
-        defeatSectionsOf: (data) {
-          final SheetData(:texts, :state, :record, :newRecord) = data;
-          return [
-            SheetBody(switch ((newRecord, record)) {
-              (true, _) => texts.linesDefeatNewRecordBody(
-                scoreText(texts, state.score),
+                previewOf: linesPreviewOf,
+                boardDecoratorOf: (context, state, geometry, board) {
+                  final drag = _dragOn(state)..board = geometry;
+                  return LinesBoardTarget<C>(
+                    geometry: geometry,
+                    drag: drag,
+                    onPreview: cubit.preview,
+                    onClear: cubit.clearPreview,
+                    onDrop: cubit.submit,
+                    child: LinesModifiersLayer<C>(
+                      state: state,
+                      geometry: geometry,
+                      board: board,
+                    ),
+                  );
+                },
+                trayOf: (context, state) => LinesTray<C>(
+                  tray: state.tray,
+                  drag: _dragOn(state),
+                  onDragEnd: cubit.clearPreview,
+                ),
               ),
-              (false, final record?) => texts.linesDefeatBody(
-                scoreText(texts, record),
-              ),
-              // A record that could not be read is not named (D-258).
-              (false, null) => texts.linesDefeatUnknownRecordBody,
-            }),
-            scoreStatsOf(data),
-          ];
-        },
-      ),
-      previewOf: linesPreviewOf,
-      boardDecoratorOf: (context, state, geometry, board) {
-        final drag = _dragOn(state)..board = geometry;
-        return LinesBoardTarget<C>(
-          geometry: geometry,
-          drag: drag,
-          onPreview: cubit.preview,
-          onClear: cubit.clearPreview,
-          onDrop: cubit.submit,
-          child: LinesModifiersLayer<C>(
-            state: state,
-            geometry: geometry,
-            board: board,
-          ),
         );
-      },
-      trayOf: (context, state) => LinesTray<C>(
-        tray: state.tray,
-        drag: _dragOn(state),
-        onDragEnd: cubit.clearPreview,
-      ),
-    ),
-    );
     return BlocListener<
       GameCubit<C, PieceColor, LinesMove<C>, LinesState<C>>,
       GameScreenState<C, LinesMove<C>, LinesState<C>>
@@ -179,3 +190,20 @@ final class _LinesGameScreenState<C extends Coord>
     );
   }
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _linesPowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'lines-bomb' => (
+    name: texts.powerLinesBombName,
+    instruction: texts.powerLinesBombInstruction,
+  ),
+  'lines-tray' => (
+    name: texts.powerLinesTrayName,
+    instruction: texts.powerLinesTrayInstruction,
+  ),
+  'lines-drop' => (
+    name: texts.powerLinesDropName,
+    instruction: texts.powerLinesDropInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

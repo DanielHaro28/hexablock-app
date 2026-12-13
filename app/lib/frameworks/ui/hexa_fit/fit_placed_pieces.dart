@@ -3,8 +3,11 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../theme/app_sizes.dart';
+import '../../theme/hexa_colors.dart';
 import '../board/board_drag_context.dart';
 import '../board/board_geometry.dart';
+import '../components/hexa_icon.dart';
 import '../components/hexa_stat_chip.dart';
 import 'fit_cell_painter.dart';
 import 'fit_drag.dart';
@@ -84,8 +87,50 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
             ),
       for (final (index, piece) in state.level.pieces.indexed)
         if (piece.isAnchored) _anchor(context, index),
+      for (final piece in state.eye?.marked ?? <PieceId>{})
+        _mark(context, piece),
     ],
   );
+
+  /// The outline in red of the cells of [piece], which the Bee Eye found
+  /// in no solution (RN-HF-91), with a warning sign so the color is not the
+  /// only cue.
+  Widget _mark(BuildContext context, PieceId piece) {
+    final colors = HexaColors.of(context);
+    final cells = [
+      for (final MapEntry(:key, :value) in state.board.contents.entries)
+        if (value == piece) key,
+    ];
+    const size = HexaStatChip.iconSize;
+    return Positioned.fill(
+      key: FitKeys.eyeMark(piece.value),
+      child: IgnorePointer(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _MarkPainter(
+                  [for (final cell in cells) geometry.outlineOf(cell)],
+                  colors.coral,
+                  colors.ink,
+                ),
+              ),
+            ),
+            if (cells.isNotEmpty)
+              Positioned(
+                left: geometry.centerOf(cells.first).dx - size / 2,
+                top: geometry.centerOf(cells.first).dy - size / 2,
+                child: HexaIcon(
+                  HexaIconName.alert,
+                  color: colors.ink,
+                  size: size,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   /// The anchor of the piece [index], on the first of its cells in the
   /// reference solution, where it always is.
@@ -121,4 +166,34 @@ final class _CellClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_CellClipper oldClipper) => oldClipper.outline != outline;
+}
+
+/// The red border of the cells of a marked piece.
+final class _MarkPainter extends CustomPainter {
+  _MarkPainter(this.outlines, this.color, this.edge);
+
+  final List<Path> outlines;
+  final Color color;
+  final Color edge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // A dark edge under the red keeps it visible over a red piece.
+    for (final (width, stroke) in [
+      (AppSizes.eyeMarkEdge, edge),
+      (AppSizes.eyeMarkStroke, color),
+    ]) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = width
+        ..color = stroke;
+      for (final outline in outlines) {
+        canvas.drawPath(outline, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter oldDelegate) => true;
 }

@@ -221,7 +221,9 @@ final class GamePageDriver {
 final class _FakeGamePresenter
     implements IGamePresenter<String, String, String, String> {
   final _controller =
-      StreamController<GameViewState<String, String, String, String>>.broadcast();
+      StreamController<
+        GameViewState<String, String, String, String>
+      >.broadcast();
   GameViewState<String, String, String, String> _state =
       const GameViewLoading();
 

@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../adapters/presentation/wallet/wallet_cubit.dart';
 import 'active_cell_shape.dart';
 import 'registries.dart';
 import 'variant_module.dart';
@@ -33,5 +35,7 @@ Widget openGame(
   final options = resume
       ? const ContinueSaved()
       : StartNew(NewGameOptions(seed: getIt<SeedSource>()(), levelId: levelId));
-  return entry.accept(OpenGame(module, options));
+  final game = entry.accept(OpenGame(module, options));
+  // The power bar of the game reads the wallet of the app (RN-ECO-40).
+  return BlocProvider.value(value: getIt<WalletCubit>(), child: game);
 }

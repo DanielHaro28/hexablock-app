@@ -102,7 +102,12 @@ final class GameCubitTestApi {
   bool _offersNewGame = true;
   bool _movesAnswerLate = false;
   _HeldMove? _heldMove;
+  bool _endRescueWaits = false;
+  _HeldCommand<(), EndRescueOutcome<FakeCoord, FakeState>>? _heldEndRescue;
+  bool _pauseWaits = false;
+  _HeldCommand<(), GameSnapshot<FakeCoord, FakeState>>? _heldPause;
   int _gamesStarted = 0;
+  int _closeCalls = 0;
   bool _writingFails = false;
   String? _level;
   bool? _left;
@@ -451,10 +456,50 @@ final class GameCubitTestApi {
         _heldMove?.release();
       });
 
+  GameCubitTestApi givenEndRescueWaits() {
+    _beforeTheWhen('givenEndRescueWaits');
+    _endRescueWaits = true;
+    return this;
+  }
+
+  GameCubitTestApi givenPauseWaits() {
+    _beforeTheWhen('givenPauseWaits');
+    _pauseWaits = true;
+    return this;
+  }
+
   Future<void> whenThePlayerEndsRescueAndLeaves() =>
       _when('whenThePlayerEndsRescueAndLeaves', (cubit) async {
         await cubit.endRescue();
         _left = await cubit.leave();
+      });
+
+  Future<void> whenThePlayerEndsRescueAndLeavesWhilePending() =>
+      _when('whenThePlayerEndsRescueAndLeavesWhilePending', (cubit) async {
+        final rescueFuture = cubit.endRescue();
+        final blockedLeave = await cubit.leave();
+        expect(blockedLeave, isFalse);
+        _heldEndRescue?.release();
+        await rescueFuture;
+        _left = await cubit.leave();
+        await cubit.close();
+      });
+
+  Future<void> whenThePlayerPausesThenResumes() =>
+      _when('whenThePlayerPausesThenResumes', (cubit) async {
+        await cubit.pause();
+        expect(_ready.phase, isA<PausedPhase>());
+        expect(_ready.canPause, isFalse);
+        await cubit.resume();
+      });
+
+  Future<void> whenThePlayerPausesAndResumesWhileSaving() =>
+      _when('whenThePlayerPausesAndResumesWhileSaving', (cubit) async {
+        final pauseFuture = cubit.pause();
+        final resumeFuture = cubit.resume();
+        _heldPause?.release();
+        await pauseFuture;
+        await resumeFuture;
       });
 
   void thenEachReplacedSessionWasClosedOnce() {
@@ -466,6 +511,10 @@ final class GameCubitTestApi {
         expect(session.engine.isClosed, isTrue);
       }
     }
+  }
+
+  void thenCloseWasCalledOnce() {
+    expect(_closeCalls, 1);
   }
 
   void thenTheScreenCanStillPause(bool expected) {
@@ -1070,6 +1119,16 @@ final class GameCubitTestApi {
     if (_movesAnswerLate && _heldMove == null) {
       move = _heldMove = _HeldMove(move);
     }
+    ICommandService<(), GameSnapshot<FakeCoord, FakeState>> pauseGame =
+        PauseGameUseCase(activeSession, savedGames, owner);
+    if (_pauseWaits && _heldPause == null) {
+      pauseGame = _heldPause = _HeldCommand(pauseGame);
+    }
+    ICommandService<(), EndRescueOutcome<FakeCoord, FakeState>> endRescue =
+        EndRescueUseCase(activeSession, savedGames, owner);
+    if (_endRescueWaits && _heldEndRescue == null) {
+      endRescue = _heldEndRescue = _HeldCommand(endRescue);
+    }
     final cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>(
       checkOwner: CheckGameOwnerUseCase(owner),
       startGame: _guarded(
@@ -1113,11 +1172,14 @@ final class GameCubitTestApi {
       continuePlaying: _guarded(
         ContinuePlayingUseCase(activeSession, savedGames, owner),
       ),
-      pauseGame: _guarded(PauseGameUseCase(activeSession, savedGames, owner)),
+      pauseGame: _guarded(pauseGame),
       resumeGame: _guarded(ResumeGameUseCase(activeSession)),
       leaveGame: _guarded(LeaveGameUseCase(activeSession, savedGames, owner)),
-      endRescue: _guarded(EndRescueUseCase(activeSession, savedGames, owner)),
-      closeGame: CloseGameUseCase(activeSession),
+      endRescue: _guarded(endRescue),
+      closeGame: _Counted(
+        CloseGameUseCase(activeSession),
+        onCall: (_) => _closeCalls++,
+      ),
       readActiveTime: () => activeSession.activeTime,
       restartOptions: (levelId) =>
           StartNew(NewGameOptions(seed: 2, levelId: levelId)),
@@ -1319,4 +1381,22 @@ final class _Throwing<TCommand, TResult>
   @override
   Future<Either<AppFailure, TResult>> execute(TCommand command) async =>
       throw error;
+}
+
+final class _HeldCommand<TCommand, TResult>
+    implements ICommandService<TCommand, TResult> {
+  _HeldCommand(this._inner);
+
+  final ICommandService<TCommand, TResult> _inner;
+  final _released = Completer<void>();
+
+  void release() {
+    if (!_released.isCompleted) _released.complete();
+  }
+
+  @override
+  Future<Either<AppFailure, TResult>> execute(TCommand command) async {
+    await _released.future;
+    return _inner.execute(command);
+  }
 }

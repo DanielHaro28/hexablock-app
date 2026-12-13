@@ -37,7 +37,11 @@ void main() {
       final placed = StackPlaced<HexCoord>(target, placedStack);
 
       // Act
-      final timeline = SortMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [placed]);
+      final timeline = SortMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed],
+      );
 
       // Assert
       expect(timeline, isNotNull);
@@ -80,10 +84,11 @@ void main() {
         );
 
         // Act
-        final timeline = SortMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [
-          placed,
-          transfer,
-        ])!;
+        final timeline = SortMoveTimeline.of(
+          boardSurfaceOfBoard(before.board),
+          after,
+          [placed, transfer],
+        )!;
         final totalUs = timeline.duration.inMicroseconds;
         final placeEnd = AppMotion.place.inMicroseconds / totalUs;
         final midFirstFlight =
@@ -130,10 +135,11 @@ void main() {
         ColorStackMother.yellow,
         2,
       );
-      final timeline = SortMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [
-        placed,
-        transfer,
-      ])!;
+      final timeline = SortMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed, transfer],
+      )!;
       final totalUs = timeline.duration.inMicroseconds;
       final whileBothInAir =
           (AppMotion.place +
@@ -199,12 +205,11 @@ void main() {
       );
 
       // Act
-      final timeline = SortMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [
-        placed,
-        firstTransfer,
-        goal,
-        secondTransfer,
-      ])!;
+      final timeline = SortMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed, firstTransfer, goal, secondTransfer],
+      )!;
 
       // Assert
       expect(timeline.cues.map((c) => c.event), [
@@ -250,11 +255,11 @@ void main() {
         ColorStackMother.yellow,
         10,
       );
-      final timeline = SortMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [
-        placed,
-        transfer,
-        goal,
-      ])!;
+      final timeline = SortMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed, transfer, goal],
+      )!;
       final goalStart = timeline.cues[2].at;
       final midGoal = (goalStart + 1.0) / 2;
 
@@ -287,7 +292,11 @@ void main() {
       );
 
       // Act
-      final timeline = SortMoveTimeline.of(boardSurfaceOfBoard(state.board), state, [bogusTransfer]);
+      final timeline = SortMoveTimeline.of(
+        boardSurfaceOfBoard(state.board),
+        state,
+        [bogusTransfer],
+      );
 
       // Assert
       expect(timeline, isNull);
@@ -302,9 +311,11 @@ void main() {
       final after = SortStateMother.state(powersUsed: 1);
 
       // Act
-      final timeline = SortMoveTimeline.of(boardSurfaceOfBoard(before.board), after, const [
-        StackRemoved<HexCoord>(cell),
-      ]);
+      final timeline = SortMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        const [StackRemoved<HexCoord>(cell)],
+      );
 
       // Assert
       expect(timeline, isNull);
@@ -341,10 +352,11 @@ void main() {
         );
 
         // Act
-        final timeline = SortMoveTimeline.of(boardSurfaceOfBoard(before.board), after, const [
-          swap,
-          transfer,
-        ]);
+        final timeline = SortMoveTimeline.of(
+          boardSurfaceOfBoard(before.board),
+          after,
+          const [swap, transfer],
+        );
 
         // Assert
         expect(timeline, isNotNull);

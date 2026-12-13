@@ -34,19 +34,18 @@ void main() {
       },
     );
 
-    testWidgets(
-      'should_not_replay_defeat_sound_when_defeat_state_refreshes',
-      (tester) async {
-        // Arrange
-        final driver = GamePageDriver(tester);
-        await driver.givenTheGameLost();
+    testWidgets('should_not_replay_defeat_sound_when_defeat_state_refreshes', (
+      tester,
+    ) async {
+      // Arrange
+      final driver = GamePageDriver(tester);
+      await driver.givenTheGameLost();
 
-        // Act
-        await driver.whenDefeatRefreshesWithSameBatch();
+      // Act
+      await driver.whenDefeatRefreshesWithSameBatch();
 
-        // Assert
-        driver.thenOnlyTheDefeatSoundPlayedOnce();
-      },
-    );
+      // Assert
+      driver.thenOnlyTheDefeatSoundPlayedOnce();
+    });
   });
 }

@@ -34,7 +34,11 @@ void main() {
       );
 
       // Act
-      final timeline = FitMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [placed]);
+      final timeline = FitMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed],
+      );
 
       // Assert
       expect(timeline, isNotNull);
@@ -70,7 +74,11 @@ void main() {
       );
 
       // Act
-      final timeline = FitMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [placed, won]);
+      final timeline = FitMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed, won],
+      );
 
       // Assert
       expect(timeline, isNotNull);
@@ -106,7 +114,11 @@ void main() {
       );
 
       // Act
-      final timeline = FitMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [moved, won]);
+      final timeline = FitMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [moved, won],
+      );
 
       // Assert
       expect(timeline, isNotNull);

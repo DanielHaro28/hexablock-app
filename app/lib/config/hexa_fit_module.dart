@@ -131,7 +131,7 @@ final class HexaFitModule implements LevelVariantModule {
             target,
             activeTime: () => cubit.activeTime,
           ),
-          // POD-03 supplies the bar; Hexa Fit has no rescue (RN-POD-23).
+          // Hexa Fit has no rescue (RN-POD-23).
           offersPowerRescue: false,
           levelResultOf: (won, activeTime) {
             // Every game of Hexa Fit measures its time (RN-HF-52):

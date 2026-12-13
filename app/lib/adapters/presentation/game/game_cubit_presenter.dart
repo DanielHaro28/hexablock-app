@@ -15,7 +15,9 @@ final class GameCubitPresenter<
   TMove,
   TState extends GameState<C, TCell>
 >
-    implements IGamePresenter<TCell, TMove, GameEvent<C>, TState> {
+    implements
+        IGamePresenter<TCell, TMove, GameEvent<C>, TState>,
+        IPowerGamePresenter<C> {
   GameCubitPresenter(this._cubit);
 
   final GameCubit<C, TCell, TMove, TState> _cubit;
@@ -68,6 +70,23 @@ final class GameCubitPresenter<
 
   @override
   Future<void> continuePlaying() => _cubit.continuePlaying();
+
+  @override
+  Future<void> usePower(
+    String powerId, [
+    PowerTargetInput<C> target = const NoPowerTarget(),
+  ]) => switch (target) {
+    NoPowerTarget() => _cubit.usePower(powerId),
+    CellPowerTarget(:final cell) => _cubit.usePower(powerId, cell),
+    TwoCellsPowerTarget(:final first, :final second) => _cubit.usePower(
+      powerId,
+      (first, second),
+    ),
+    TrayPiecePowerTarget(:final index) => _cubit.usePower(powerId, index),
+  };
+
+  @override
+  Future<void> endRescue() => _cubit.endRescue();
 
   GameViewState<TCell, TMove, GameEvent<C>, TState> _adapt(
     GameScreenState<C, TMove, TState> screen,
@@ -137,6 +156,8 @@ final class GameCubitPresenter<
       _eventBatchId++;
       _lastEvents = events;
     }
+    final real = _cubit.currentSnapshot;
+    final powers = real?.powers;
     return GameViewReady<TCell, TMove, GameEvent<C>, TState>(
       board: BoardViewModel<TCell>([
         for (final coord in state.board.cells)
@@ -149,15 +170,17 @@ final class GameCubitPresenter<
       phase: adaptGamePhaseViewModel(phase),
       actions: GameActionsViewModel(
         canPause: canPause,
-        canResume: phase is PausedPhase,
-        canContinue: phase is VictoryPhase && phase.canContinue,
-        canEndRescue: phase is RescuePhase,
-        isEnded: phase is VictoryPhase || phase is GameOverPhase,
+        canResume: real?.canResume ?? (phase is PausedPhase),
+        canContinue:
+            real?.canContinue ?? (phase is VictoryPhase && phase.canContinue),
+        canEndRescue: real?.canEndRescue ?? (phase is RescuePhase),
+        isEnded:
+            real?.isEnded ?? (phase is VictoryPhase || phase is GameOverPhase),
         canUndo: canUndo,
         canRedo: canRedo,
         undoSteps: undoSteps,
-        supportsPowers: false,
-        awaitingPayment: false,
+        supportsPowers: real?.supportsPowers ?? false,
+        awaitingPayment: real?.awaitingPayment ?? false,
       ),
       extra: state,
       events: [for (final event in events) adaptGameEventViewModel(event)],
@@ -177,6 +200,17 @@ final class GameCubitPresenter<
         ),
         null => null,
       },
+      powersUsed: real?.powersUsed ?? 0,
+      powers: powers == null
+          ? null
+          : GamePowersViewModel(
+              available: [
+                for (final spec in powers.available) _adaptPowerSpec(spec),
+              ],
+              rescue: [for (final spec in powers.rescue) _adaptPowerSpec(spec)],
+              used: powers.used,
+              max: powers.max,
+            ),
       levelId: switch (state) {
         ILevelBased(:final levelId) => levelId,
         _ => null,
@@ -189,6 +223,17 @@ final class GameCubitPresenter<
     );
   }
 
+  static PowerSpecViewModel _adaptPowerSpec(PowerSpec spec) =>
+      PowerSpecViewModel(
+        id: spec.id,
+        target: switch (spec.target) {
+          PowerTarget.none => PowerTargetViewModel.none,
+          PowerTarget.cell => PowerTargetViewModel.cell,
+          PowerTarget.twoCells => PowerTargetViewModel.twoCells,
+          PowerTarget.trayPiece => PowerTargetViewModel.trayPiece,
+        },
+      );
+
   /// Shared phase mapper used by [GameCubitPresenter] and transitional bridges.
   static GamePhaseViewModel adaptPhase(GamePhase phase) =>
       adaptGamePhaseViewModel(phase);
@@ -200,7 +245,9 @@ GamePhaseViewModel adaptGamePhaseViewModel(GamePhase phase) => switch (phase) {
   ResolvingPhase() => const ResolvingViewModel(),
   RescuePhase() => const RescueViewModel(),
   PausedPhase(:final inRescue) => PausedViewModel(inRescue: inRescue),
-  VictoryPhase(:final canContinue) => VictoryViewModel(canContinue: canContinue),
+  VictoryPhase(:final canContinue) => VictoryViewModel(
+    canContinue: canContinue,
+  ),
   GameOverPhase() => const GameOverViewModel(),
 };
 

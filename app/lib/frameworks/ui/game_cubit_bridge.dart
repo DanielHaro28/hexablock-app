@@ -43,8 +43,7 @@ MoveOverlay<C, TCell, GameEventViewModel<GameEvent<C>>>? adaptMoveOverlay<
 }
 
 final class _ViewModelMoveTimeline<C extends Coord, TCell extends Object>
-    implements
-        MoveTimeline<C, TCell, GameEventViewModel<GameEvent<C>>> {
+    implements MoveTimeline<C, TCell, GameEventViewModel<GameEvent<C>>> {
   _ViewModelMoveTimeline(this._inner);
 
   final MoveTimeline<C, TCell, GameEvent<C>> _inner;

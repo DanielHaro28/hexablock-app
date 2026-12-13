@@ -18,6 +18,7 @@ import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import '../game/game_page_keys.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import '../game_cubit_bridge.dart';
@@ -70,6 +71,7 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
       builder: (context, presenter) =>
           GamePage<C, ColorStack, SortMove<C>, GameEvent<C>, SortState<C>>(
             presenter: presenter,
+            powerTexts: _sortPowerTexts,
             titleOf: (texts) => texts.gameTitleHexaSort,
             accent: colors.gameSort,
             layout: layout,
@@ -87,7 +89,7 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
               covered: state.covered,
               honeyCells: state.level.honeyCells,
             ),
-            overlayOf: (previousBoard, _, state, events) {
+            overlayOf: (previousBoard, _, _, state, events) {
               final timeline = SortMoveTimeline.of(
                 previousBoard,
                 state,
@@ -125,52 +127,55 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
                 ),
               );
             },
-      movesOf: (state) => state.moves,
-      endings: GameEndings(
-        victoryTitleOf: (data) => data.texts.levelClearedTitle,
-        // The goals met, the moves and the score (RN-HS-61), and the best
-        // of the level once it is saved (DIS-09, RN-HS-71): the first time,
-        // the attempt just saved.
-        victorySectionsOf: (data) {
-          final SheetData(:texts, :state, :bestAttempt) = data;
-          return [
-            SheetChip(
-              text: texts.goalsProgress(state.goalsMet, state.goals),
-              color: data.accent,
+            movesOf: (state) => state.moves,
+            endings: GameEndings(
+              victoryTitleOf: (data) => data.texts.levelClearedTitle,
+              // The goals met, the moves and the score (RN-HS-61), and the best
+              // of the level once it is saved (DIS-09, RN-HS-71): the first time,
+              // the attempt just saved.
+              victorySectionsOf: (data) {
+                final SheetData(:texts, :state, :bestAttempt) = data;
+                return [
+                  SheetChip(
+                    text: texts.goalsProgress(state.goalsMet, state.goals),
+                    color: data.accent,
+                  ),
+                  _movesAndScore(data),
+                  if (bestAttempt case LevelAttempt(
+                    :final moves,
+                    :final score?,
+                  ))
+                    SheetNote(
+                      texts.sortLevelBest(
+                        moves,
+                        groupedNumber(score, texts.homeNumberGroupSeparator),
+                      ),
+                      key: SortKeys.victoryBest,
+                    ),
+                ];
+              },
+              defeatTitleOf: (data) => data.texts.sortDefeatTitle,
+              // The goals met, the moves and the score; a level's best is only
+              // for its victory (DIS-09).
+              defeatSectionsOf: (data) {
+                final SheetData(:texts, :state) = data;
+                return [
+                  SheetBody(texts.sortDefeatBody(state.goalsMet, state.goals)),
+                  _movesAndScore(data),
+                ];
+              },
             ),
-            _movesAndScore(data),
-            if (bestAttempt case LevelAttempt(:final moves, :final score?))
-              SheetNote(
-                texts.sortLevelBest(
-                  moves,
-                  groupedNumber(score, texts.homeNumberGroupSeparator),
-                ),
-                key: SortKeys.victoryBest,
-              ),
-          ];
-        },
-        defeatTitleOf: (data) => data.texts.sortDefeatTitle,
-        // The goals met, the moves and the score; a level's best is only
-        // for its victory (DIS-09).
-        defeatSectionsOf: (data) {
-          final SheetData(:texts, :state) = data;
-          return [
-            SheetBody(texts.sortDefeatBody(state.goalsMet, state.goals)),
-            _movesAndScore(data),
-          ];
-        },
-      ),
-      statusOf: (context, state) =>
-          _Goals(met: state.goalsMet, goals: state.goals),
-      // Any cell gives the board's outline: a level has at least two
-      // (RN-HS-12). On a shape with two cell outlines (triangles, TEC-07)
-      // the tray shows the first one's.
-      trayOf: (context, state) => SortTray<C>(
-        stack: state.tray,
-        cell: state.board.cells.first,
-        layout: layout,
-      ),
-    ),
+            statusOf: (context, state) =>
+                _Goals(met: state.goalsMet, goals: state.goals),
+            // Any cell gives the board's outline: a level has at least two
+            // (RN-HS-12). On a shape with two cell outlines (triangles, TEC-07)
+            // the tray shows the first one's.
+            trayOf: (context, state) => SortTray<C>(
+              stack: state.tray,
+              cell: state.board.cells.first,
+              layout: layout,
+            ),
+          ),
     );
   }
 }
@@ -222,3 +227,20 @@ final class _Goals extends StatelessWidget {
     ),
   );
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _sortPowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'sort-hammer' => (
+    name: texts.sortHammerName,
+    instruction: texts.sortHammerInstruction,
+  ),
+  'sort-swap' => (
+    name: texts.sortSwapName,
+    instruction: texts.sortSwapInstruction,
+  ),
+  'sort-reroll' => (
+    name: texts.sortRerollName,
+    instruction: texts.sortRerollInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

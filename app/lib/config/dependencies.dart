@@ -263,6 +263,8 @@ Future<void> registerDependencies(
     // A game that ended sends its progress (RF-72, D-223).
     afterSavingProgress: () => unawaited(sync.sync()),
   );
+  // Every module takes the same limit of powers per game (RN-POD-10).
+  final powersPerGame = (await economy.read()).powersPerGame;
   // The modules come first: each needs only its configuration, its levels
   // and the wiring. Those played by levels give the validator of their
   // levels (D-205) and the rule of their best attempt (D-213), so a variant
@@ -271,12 +273,12 @@ Future<void> registerDependencies(
   final levelValidators = LevelValidatorRegistry();
   final bestAttempts = ProgressModelRegistry();
   for (final module in [
-    HexaLinesModule(linesConfig, wiring),
+    HexaLinesModule(linesConfig, wiring, maxPowers: powersPerGame),
     HexaFitModule(
       appLevels,
       wiring,
       topologies,
-      maxPowers: (await economy.read()).powersPerGame,
+      maxPowers: powersPerGame,
       hourglassDuration: const FitConfigMapper().hourglassDurationOf(fitConfig),
     ),
     HexaSortModule(
@@ -284,13 +286,9 @@ Future<void> registerDependencies(
       appLevels,
       wiring,
       topologies,
-      maxPowers: (await economy.read()).powersPerGame,
+      maxPowers: powersPerGame,
     ),
-    HexaMergeModule(
-      mergeConfig,
-      wiring,
-      maxPowers: (await economy.read()).powersPerGame,
-    ),
+    HexaMergeModule(mergeConfig, wiring, maxPowers: powersPerGame),
   ]) {
     variants.add(module);
     if (module case final LevelVariantModule levelModule) {

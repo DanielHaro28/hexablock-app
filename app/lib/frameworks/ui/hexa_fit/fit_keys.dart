@@ -32,6 +32,13 @@ abstract final class FitKeys {
   /// (HF-03). There is at most one.
   static const selectedPiece = ValueKey<String>('fit-selected-piece');
 
+  /// What the Bee Eye said.
+  static const eyeVerdict = ValueKey<String>('fit-eye-verdict');
+
+  /// The red mark of the placed piece [index], which is in no solution.
+  static ValueKey<String> eyeMark(int index) =>
+      ValueKey<String>('fit-eye-mark-$index');
+
   /// The spin of the piece [index] when it is turned (HF-03).
   static ValueKey<String> turnSpin(int index) =>
       ValueKey<String>('fit-turn-spin-$index');

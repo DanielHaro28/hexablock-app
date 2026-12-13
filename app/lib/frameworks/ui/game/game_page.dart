@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 
 import '../../../adapters/presentation/game/game_presentation_models.dart';
 import '../../../adapters/presentation/game/game_presenter.dart';
+import '../../../adapters/presentation/wallet/wallet_cubit.dart';
 import '../../audio/app_sounds.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/sound_id.dart';
@@ -39,10 +41,13 @@ import 'game_account_gate.dart';
 import 'game_endings.dart';
 import 'game_exits.dart';
 import 'game_page_keys.dart';
+import 'game_powers.dart';
 import 'how_to_play.dart';
 import 'how_to_play_screen.dart';
 import 'move_animation.dart';
 import 'pause_overlay.dart';
+import 'power_pulse.dart';
+import 'powers_ranking_notice.dart';
 
 /// Builds the variant's own part of a slot from its presentation [extra] data.
 typedef SlotBuilder<TExtraVisual> = Widget Function(
@@ -57,11 +62,10 @@ typedef PreviewBuilder<
   TCellVisual extends Object,
   TPreviewVisual,
   TExtraVisual
-> =
-    BoardPreview<C, TCellVisual>? Function(
-      TExtraVisual extra,
-      MovePreviewViewModel<TPreviewVisual> preview,
-    );
+> = BoardPreview<C, TCellVisual>? Function(
+  TExtraVisual extra,
+  MovePreviewViewModel<TPreviewVisual> preview,
+);
 
 /// Wraps the drawn board of a game in [extra] (see `BoardDecorator`).
 typedef BoardDecoratorBuilder<C extends Object, TExtraVisual> = Widget Function(
@@ -115,17 +119,17 @@ final class GamePage<
     this.levelTitleOf,
     this.movesOf,
     this.endings,
+    this.powerTexts,
     super.key,
   });
 
   /// The presenter driving this screen.
-  final IGamePresenter<
-    TCellVisual,
-    TPreviewVisual,
-    TEventVisual,
-    TExtraVisual
-  >
+  final IGamePresenter<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
   presenter;
+
+  /// The names of the powers of the variant, or `null` if the screen shows
+  /// no power bar.
+  final PowerTexts? powerTexts;
 
   /// The game's name, in the player's language.
   final String Function(AppLocalizations texts) titleOf;
@@ -216,16 +220,15 @@ final class GamePage<
   final GameEndings<TExtraVisual>? endings;
 
   @override
-  State<
-    GamePage<C, TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
-  >
-  createState() => _GamePageState<
-    C,
-    TCellVisual,
-    TPreviewVisual,
-    TEventVisual,
-    TExtraVisual
-  >();
+  State<GamePage<C, TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>>
+  createState() =>
+      _GamePageState<
+        C,
+        TCellVisual,
+        TPreviewVisual,
+        TEventVisual,
+        TExtraVisual
+      >();
 }
 
 final class _GamePageState<
@@ -237,13 +240,7 @@ final class _GamePageState<
 >
     extends
         State<
-          GamePage<
-            C,
-            TCellVisual,
-            TPreviewVisual,
-            TEventVisual,
-            TExtraVisual
-          >
+          GamePage<C, TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
         > {
   bool _poppedUnreadable = false;
 
@@ -275,16 +272,17 @@ final class _GamePageState<
       child: GameAccountGate(
         pause: presenter.pause,
         canReturn: presenter.canReturnToGame,
-        child: _PresenterBuilder<
-          TCellVisual,
-          TPreviewVisual,
-          TEventVisual,
-          TExtraVisual
-        >(
-          presenter: presenter,
-          onState: _scheduleLeaveIfNothingToContinue,
-          builder: _screen,
-        ),
+        child:
+            _PresenterBuilder<
+              TCellVisual,
+              TPreviewVisual,
+              TEventVisual,
+              TExtraVisual
+            >(
+              presenter: presenter,
+              onState: _scheduleLeaveIfNothingToContinue,
+              builder: _screen,
+            ),
       ),
     );
   }
@@ -329,7 +327,7 @@ final class _GamePageState<
     final forLevel = GameExits.maybeOf(context)?.forLevel;
     return PopScope(
       // Back pauses a game in progress or rescue, or continues a paused one (D-217).
-      canPop: !canPause,
+      canPop: !canPause && phase is! PausedViewModel,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
         if (phase is PausedViewModel) {
@@ -394,6 +392,21 @@ final class _GamePageState<
     if (!presenter.isClosed) await presenter.resume();
   }
 
+  /// Opens the shop over the game, which waits paused meanwhile; the bar
+  /// reads the wallet again when the player comes back (RN-POD-11).
+  Future<void> _shopDuringTheGame(
+    IGamePresenter<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
+    presenter,
+    Future<void> Function() toShop,
+    WalletCubit? wallet,
+  ) async {
+    final paused = presenter.pause();
+    await toShop();
+    await paused;
+    await wallet?.load();
+    if (!presenter.isClosed) await presenter.resume();
+  }
+
   /// Ends the game (D-216) and goes back to the menu, the app's first
   /// screen.
   Future<bool> _leave(
@@ -447,194 +460,258 @@ final class _GamePageState<
             :final newRecord,
             :final bestAttempt,
             :final levelId,
+            :final powersUsed,
+            :final powers,
           ) =>
-            _TrackedMoveAnimation<
-              C,
-              TCellVisual,
-              GameEventViewModel<TEventVisual>,
-              TExtraVisual
-            >(
-              extra: extra,
-              board: widget.boardSurfaceOf(board, extra),
-              events: events,
-              eventBatchId: eventBatchId,
-              frames: widget.framesOf?.call(extra, events) ?? const [],
-              overlayOf: widget.overlayOf,
-              onShown: (shown) => _play(context, shown),
-              builder:
-                  (
-                    context,
-                    animatedBoard, {
-                    required playing,
-                    overlay,
-                    progress = 0,
-                  }) => Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Padding(
-                        padding: _pagePadding,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
+            GamePowersHost<C>(
+              phase: phase,
+              powers: powers,
+              failure: failure,
+              texts: widget.powerTexts,
+              powerPresenter: switch (presenter) {
+                final IPowerGamePresenter<C> p => p,
+                _ => null,
+              },
+              onShop: switch (GameExits.maybeOf(context)?.toShop) {
+                null => null,
+                final toShop => () => _shopDuringTheGame(
+                  presenter,
+                  toShop,
+                  context.read<WalletCubit?>(),
+                ),
+              },
+              builder: (context, powerUi) =>
+                  _TrackedMoveAnimation<
+                    C,
+                    TCellVisual,
+                    GameEventViewModel<TEventVisual>,
+                    TExtraVisual
+                  >(
+                    extra: extra,
+                    board: widget.boardSurfaceOf(board, extra),
+                    events: events,
+                    eventBatchId: eventBatchId,
+                    frames: widget.framesOf?.call(extra, events) ?? const [],
+                    overlayOf: widget.overlayOf,
+                    onShown: (shown) => _play(context, shown),
+                    builder:
+                        (
+                          context,
+                          animatedBoard, {
+                          required playing,
+                          overlay,
+                          progress = 0,
+                        }) => Stack(
+                          fit: StackFit.expand,
                           children: [
-                            _TopBar(
-                              title:
-                                  widget.levelTitleOf?.call(texts, extra) ??
-                                  widget.titleOf(texts),
-                              accent: widget.accent,
-                              onPause: actions.canPause
-                                  ? presenter.pause
-                                  : null,
-                              onHelp: switch (phase) {
-                                PlayingViewModel() => () => _helpDuringTheGame(
-                                  context,
-                                  presenter,
-                                ),
-                                PausedViewModel() => () => _openHelp(context),
-                                _ => null,
-                              },
-                            ),
-                            if (widget.showsScore ||
-                                widget.showsRecord ||
-                                widget.movesOf != null) ...[
-                              const SizedBox(height: HexaSpacing.s16),
-                              _Markers(
-                                moves: widget.movesOf?.call(extra),
-                                score: widget.showsScore ? score : null,
-                                record: widget.showsRecord && recordKnown
-                                    ? record ?? 0
-                                    : null,
-                              ),
-                            ],
-                            SessionExpiredNotice(
-                              onSignIn: switch (GameExits.maybeOf(context)
-                                  ?.toSignIn) {
-                                null => null,
-                                _ => () => GameAccountGate.open(context),
-                              },
-                              padding: const EdgeInsets.only(
-                                top: HexaSpacing.s12,
-                              ),
-                            ),
-                            if (widget.statusOf case final statusOf?) ...[
-                              const SizedBox(height: HexaSpacing.s12),
-                              statusOf(context, extra),
-                            ],
-                            const SizedBox(height: HexaSpacing.s16),
-                            Expanded(
-                              child: Semantics(
-                                label: texts.boardLabel,
-                                child: IgnorePointer(
-                                  ignoring: playing,
-                                  child: _Panel(
-                                    bordered: true,
-                                    child: BoardView<C, TCellVisual>(
-                                      key: GamePageKeys.board,
-                                      board: animatedBoard,
-                                      layout: widget.layout,
-                                      painter: widget.cellPainter,
-                                      verticalScale: widget.verticalScale,
-                                      hiddenCells:
-                                          overlay?.timeline.hiddenCellsAt(
-                                            progress,
-                                          ) ??
-                                          const {},
-                                      overlayPainter: switch (overlay) {
-                                        null => null,
-                                        final active =>
-                                          (geometry) => active.buildPainter(
-                                            geometry,
-                                            progress,
-                                          ),
-                                      },
-                                      onCellTap: playing || !phase.acceptsMoves
-                                          ? null
-                                          : widget.onCellTap,
-                                      preview: switch ((
-                                        preview,
-                                        widget.previewOf,
-                                      )) {
-                                        (final preview?, final previewOf?) =>
-                                          previewOf(extra, preview),
-                                        _ => null,
-                                      },
-                                      decorate: switch ((
-                                        overlay?.decorateBoard,
-                                        widget.boardDecoratorOf,
-                                      )) {
-                                        (final animate?, _) =>
-                                          (geometry, board) => animate(
-                                            context,
-                                            geometry,
-                                            board,
-                                            progress,
-                                          ),
-                                        (null, null) => null,
-                                        (null, final decorate?) =>
-                                          (geometry, board) => decorate(
-                                            context,
-                                            extra,
-                                            geometry,
-                                            board,
-                                          ),
-                                      },
+                            Padding(
+                              padding: _pagePadding,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _TopBar(
+                                    title:
+                                        widget.levelTitleOf?.call(
+                                          texts,
+                                          extra,
+                                        ) ??
+                                        widget.titleOf(texts),
+                                    accent: widget.accent,
+                                    onPause: actions.canPause
+                                        ? presenter.pause
+                                        : null,
+                                    onHelp: switch (phase) {
+                                      PlayingViewModel() =>
+                                        () => _helpDuringTheGame(
+                                          context,
+                                          presenter,
+                                        ),
+                                      PausedViewModel() => () => _openHelp(
+                                        context,
+                                      ),
+                                      _ => null,
+                                    },
+                                  ),
+                                  if (widget.showsScore ||
+                                      widget.showsRecord ||
+                                      widget.movesOf != null) ...[
+                                    const SizedBox(height: HexaSpacing.s16),
+                                    _Markers(
+                                      moves: widget.movesOf?.call(extra),
+                                      score: widget.showsScore ? score : null,
+                                      record: widget.showsRecord && recordKnown
+                                          ? record ?? 0
+                                          : null,
+                                    ),
+                                  ],
+                                  SessionExpiredNotice(
+                                    onSignIn: switch (GameExits.maybeOf(context)
+                                        ?.toSignIn) {
+                                      null => null,
+                                      _ => () => GameAccountGate.open(context),
+                                    },
+                                    padding: const EdgeInsets.only(
+                                      top: HexaSpacing.s12,
                                     ),
                                   ),
-                                ),
+                                  if (widget.statusOf case final statusOf?) ...[
+                                    const SizedBox(height: HexaSpacing.s12),
+                                    statusOf(context, extra),
+                                  ],
+                                  const SizedBox(height: HexaSpacing.s16),
+                                  Expanded(
+                                    child: Semantics(
+                                      label: texts.boardLabel,
+                                      child: IgnorePointer(
+                                        ignoring: playing,
+                                        child: _Panel(
+                                          bordered: true,
+                                          child: PowerPulse(
+                                            uses: powersUsed,
+                                            child: BoardView<C, TCellVisual>(
+                                              key: GamePageKeys.board,
+                                              board: animatedBoard,
+                                              layout: widget.layout,
+                                              painter: widget.cellPainter,
+                                              verticalScale:
+                                                  widget.verticalScale,
+                                              hiddenCells:
+                                                  overlay?.timeline
+                                                      .hiddenCellsAt(
+                                                        progress,
+                                                      ) ??
+                                                  const {},
+                                              overlayPainter: switch (overlay) {
+                                                null => null,
+                                                final active =>
+                                                  (geometry) =>
+                                                      active.buildPainter(
+                                                        geometry,
+                                                        progress,
+                                                      ),
+                                              },
+                                              onCellTap: playing
+                                                  ? null
+                                                  : powerUi.cellTap ??
+                                                        (phase.acceptsMoves
+                                                            ? widget.onCellTap
+                                                            : null),
+                                              preview: switch ((
+                                                preview,
+                                                widget.previewOf,
+                                              )) {
+                                                (
+                                                  final preview?,
+                                                  final previewOf?,
+                                                ) =>
+                                                  previewOf(extra, preview),
+                                                _ => null,
+                                              },
+                                              decorate: switch ((
+                                                overlay?.decorateBoard,
+                                                widget.boardDecoratorOf,
+                                              )) {
+                                                (final animate?, _) =>
+                                                  (geometry, board) => animate(
+                                                    context,
+                                                    geometry,
+                                                    board,
+                                                    progress,
+                                                  ),
+                                                (null, null) => null,
+                                                (null, final decorate?) =>
+                                                  (geometry, board) => decorate(
+                                                    context,
+                                                    extra,
+                                                    geometry,
+                                                    board,
+                                                  ),
+                                              },
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  if (widget.trayOf case final trayOf?
+                                      when !_ended(
+                                        phase,
+                                        playing: playing,
+                                      )) ...[
+                                    const SizedBox(height: HexaSpacing.s16),
+                                    Semantics(
+                                      label: texts.trayLabel,
+                                      child: IgnorePointer(
+                                        ignoring: playing,
+                                        child: _Panel(
+                                          child: PowerTargeting(
+                                            onTrayPiece: powerUi.trayPiece,
+                                            child: Builder(
+                                              builder: (context) =>
+                                                  trayOf(context, extra),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                  if (actions.canUndo case final canUndo?
+                                      when widget.showsUndoButton &&
+                                          !_ended(phase, playing: playing)) ...[
+                                    const SizedBox(height: HexaSpacing.s16),
+                                    Center(
+                                      child: HexaRoundIconButton(
+                                        icon: HexaIconName.undo,
+                                        label: texts.undoAction,
+                                        onPressed: !playing && canUndo
+                                            ? presenter.undo
+                                            : null,
+                                        key: GamePageKeys.undo,
+                                      ),
+                                    ),
+                                  ],
+                                  if (powerUi.bar case final bar?) ...[
+                                    const SizedBox(height: HexaSpacing.s12),
+                                    IgnorePointer(
+                                      ignoring: playing,
+                                      child: bar,
+                                    ),
+                                  ],
+                                  if (widget.actionsOf
+                                      case final actionsOf?) ...[
+                                    const SizedBox(height: HexaSpacing.s16),
+                                    IgnorePointer(
+                                      ignoring: playing,
+                                      child: actionsOf(context, extra),
+                                    ),
+                                  ],
+                                ],
                               ),
                             ),
-                            if (widget.trayOf case final trayOf?
-                                when !_ended(phase, playing: playing)) ...[
-                              const SizedBox(height: HexaSpacing.s16),
-                              Semantics(
-                                label: texts.trayLabel,
-                                child: IgnorePointer(
-                                  ignoring: playing,
-                                  child: _Panel(child: trayOf(context, extra)),
-                                ),
+                            if (powerUi.rescueSheet case final sheet?
+                                when !playing)
+                              Positioned.fill(
+                                child: _AnimatedSheetEntrance(child: sheet),
                               ),
-                            ],
-                            if (actions.canUndo case final canUndo?
-                                when widget.showsUndoButton &&
-                                    !_ended(phase, playing: playing)) ...[
-                              const SizedBox(height: HexaSpacing.s16),
-                              Center(
-                                child: HexaRoundIconButton(
-                                  icon: HexaIconName.undo,
-                                  label: texts.undoAction,
-                                  onPressed: !playing && canUndo
-                                      ? presenter.undo
-                                      : null,
-                                  key: GamePageKeys.undo,
-                                ),
+                            if (_endSheet(
+                                  context,
+                                  extra,
+                                  score: score,
+                                  levelId: levelId,
+                                  phase: phase,
+                                  powersUsed: powersUsed,
+                                  record: recordKnown ? record ?? 0 : null,
+                                  newRecord: newRecord,
+                                  bestAttempt: bestAttempt,
+                                  failure: failure,
+                                  playing: playing,
+                                )
+                                case final sheet?)
+                              Positioned.fill(
+                                child: _AnimatedSheetEntrance(child: sheet),
                               ),
-                            ],
-                            if (widget.actionsOf case final actionsOf?) ...[
-                              const SizedBox(height: HexaSpacing.s16),
-                              IgnorePointer(
-                                ignoring: playing,
-                                child: actionsOf(context, extra),
-                              ),
-                            ],
                           ],
                         ),
-                      ),
-                      if (_endSheet(
-                            context,
-                            extra,
-                            score: score,
-                            levelId: levelId,
-                            phase: phase,
-                            record: recordKnown ? record ?? 0 : null,
-                            newRecord: newRecord,
-                            bestAttempt: bestAttempt,
-                            failure: failure,
-                            playing: playing,
-                          )
-                          case final sheet?)
-                        Positioned.fill(
-                          child: _AnimatedSheetEntrance(child: sheet),
-                        ),
-                    ],
                   ),
             ),
         },
@@ -658,6 +735,7 @@ final class _GamePageState<
     required int score,
     required String? levelId,
     required GamePhaseViewModel phase,
+    required int powersUsed,
     required int? record,
     required bool newRecord,
     required LevelAttempt? bestAttempt,
@@ -679,17 +757,21 @@ final class _GamePageState<
       time: presenter.activeTime,
       bestAttempt: bestAttempt,
     );
+    // A game that used a power does not count for the ranking (RN-POD-31).
+    final ranking = [if (powersUsed > 0) powersRankingNotice(texts)];
     if (phase case VictoryViewModel(:final canContinue)) {
       final won = data(
-        newRecord:
-            newRecord || (shownRecord != null && score > shownRecord),
+        newRecord: newRecord || (shownRecord != null && score > shownRecord),
       );
       return _VictorySheet(
         presenter: presenter,
         title: widget.endings?.victoryTitleOf?.call(won) ?? texts.victoryTitle,
         canContinue: canContinue,
-        sections:
-            widget.endings?.victorySectionsOf?.call(won) ?? [scoreStatsOf(won)],
+        sections: [
+          ...widget.endings?.victorySectionsOf?.call(won) ??
+              [scoreStatsOf(won)],
+          ...ranking,
+        ],
       );
     }
     final lost = data(newRecord: newRecord);
@@ -698,9 +780,11 @@ final class _GamePageState<
       title:
           widget.endings?.defeatTitleOf?.call(lost) ??
           (newRecord ? texts.newRecordChip : texts.gameOverTitle),
-      sections:
-          widget.endings?.defeatSectionsOf?.call(lost) ??
-          [SheetBody(texts.defeatBody), scoreStatsOf(lost)],
+      sections: [
+        ...widget.endings?.defeatSectionsOf?.call(lost) ??
+            [SheetBody(texts.defeatBody), scoreStatsOf(lost)],
+        ...ranking,
+      ],
       retryText: levelId != null ? texts.retryAction : texts.newGameAction,
       onRetry: presenter.restart,
       notice: failure == null ? null : failureText(texts, failure),
@@ -1030,8 +1114,7 @@ final class _TrackedMoveAnimationState<
   TEvent,
   TExtraVisual
 >
-    extends
-        State<_TrackedMoveAnimation<C, TCellVisual, TEvent, TExtraVisual>> {
+    extends State<_TrackedMoveAnimation<C, TCellVisual, TEvent, TExtraVisual>> {
   TExtraVisual? _previousExtra;
 
   @override
@@ -1050,12 +1133,14 @@ final class _TrackedMoveAnimationState<
       frames: widget.frames,
       overlayOf: switch (widget.overlayOf) {
         null => null,
-        final buildOverlay => (previousBoard, _, incoming) => buildOverlay(
-          previousBoard,
-          _previousExtra,
-          widget.extra,
-          incoming,
-        ),
+        final buildOverlay =>
+          (previousBoard, targetBoard, incoming) => buildOverlay(
+            previousBoard,
+            _previousExtra,
+            targetBoard,
+            widget.extra,
+            incoming,
+          ),
       },
       board: widget.board,
       onShown: widget.onShown,
@@ -1239,12 +1324,13 @@ final class _PresenterBuilder<
   State<
     _PresenterBuilder<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
   >
-  createState() => _PresenterBuilderState<
-    TCellVisual,
-    TPreviewVisual,
-    TEventVisual,
-    TExtraVisual
-  >();
+  createState() =>
+      _PresenterBuilderState<
+        TCellVisual,
+        TPreviewVisual,
+        TEventVisual,
+        TExtraVisual
+      >();
 }
 
 final class _PresenterBuilderState<

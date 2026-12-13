@@ -34,10 +34,9 @@ final class MoveAnimationDriver {
     List<GameEvent<HexCoord>> events, {
     List<GameEvent<HexCoord>> framed = const [],
   }) {
-    final board = BoardSurface<HexCoord, int>.fromEntries(
-      const [HexCoord(0, 0)],
-      (_) => null,
-    );
+    final board = BoardSurface<HexCoord, int>.fromEntries(const [
+      HexCoord(0, 0),
+    ], (_) => null);
     return _tester.pumpWidget(
       _wrap(
         MoveAnimation<HexCoord, int, GameEvent<HexCoord>>(
@@ -88,10 +87,9 @@ final class MoveAnimationDriver {
     Duration duration = const Duration(milliseconds: 400),
     List<TimelineCue<GameEvent<HexCoord>>> cues = const [],
   }) {
-    final board = BoardSurface<HexCoord, int>.fromEntries(
-      const [HexCoord(0, 0)],
-      (_) => cellValue,
-    );
+    final board = BoardSurface<HexCoord, int>.fromEntries(const [
+      HexCoord(0, 0),
+    ], (_) => cellValue);
     return _tester.pumpWidget(
       _wrap(
         MoveAnimation<HexCoord, int, GameEvent<HexCoord>>(

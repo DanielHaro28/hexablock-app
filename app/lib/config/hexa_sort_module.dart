@@ -118,8 +118,6 @@ final class HexaSortModule implements LevelVariantModule {
         ),
         keepsRecord: false,
         powerMoveOf: sortPowerMoveOf<C>,
-        // POD-03 supplies the dialog that can use or decline a rescue.
-        offersPowerRescue: false,
         levelResultOf: (won, _) => LevelCompletedResult(
           game,
           levelId: won.levelId,

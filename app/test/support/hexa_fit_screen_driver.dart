@@ -660,10 +660,7 @@ final class HexaFitScreenDriver {
       find.byKey(GamePageKeys.board),
     );
     expect(view.board.cells, hasLength(cells));
-    expect(
-      view.board.cells.where((c) => view.board.cell(c) != null),
-      isEmpty,
-    );
+    expect(view.board.cells.where((c) => view.board.cell(c) != null), isEmpty);
   }
 
   /// The tray shows [pieces] pieces, every one of the level (DIS-14).

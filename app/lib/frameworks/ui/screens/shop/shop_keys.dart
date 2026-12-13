@@ -13,6 +13,9 @@ abstract final class ShopKeys {
   /// The button to read the shop again (RNF-35).
   static const retry = ValueKey<String>('shop-retry');
 
+  /// The chips that choose what the shop lists (D-286).
+  static const categories = ValueKey<String>('shop-categories');
+
   /// The row of the item [id].
   static ValueKey<String> item(String id) => ValueKey<String>('shop-item-$id');
 

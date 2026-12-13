@@ -2972,6 +2972,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario asignó #363 y aprobó el plan de implementación y la rama apilada. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | `StreamBuilder(initialData: presenter.viewState)` en `GamePage` perdía la actualización a `PausedViewModel` al remontarse tras cerrar `GameAccountGate`; se reemplazó por `_PresenterBuilder` que lee `presenter.viewState` en `initState`. La revisión de pruebas detectó uso de `when…` en `// Arrange` y construcción directa de modelos de presentación en `game_page_refresh_test.dart`, corregido moviendo los constructores a `GamePageDriver` y `MoveAnimationDriver`. |
 
+### IA-302 · Migrar las cuatro pantallas de juego a modelos de presentación (#364) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con los subagentes de revisión de arquitectura, seguridad y pruebas |
+| Prompt | «Implementar la historia de migración de las cuatro pantallas de juego a modelos de presentación (#364), como el skill, los subagentes de seguridad y arquitectura, también el de las pruebas, me asignas el issue. Recuerda DRY, SOLID.» |
+| Resultado | Issue #364, rama `refactor/t-35-migrate-variant-screens` (apilada sobre `refactor/t-34-decouple-game-page-board`, #363). Base común: `CoordKeyCodec` (`coord_key_codec.dart`), `KeyedTopologyLayout` (`keyed_topology_layout.dart`), `ProjectedGamePresenter` (`projected_game_presenter.dart`), `OwnedPresenterScope` (`owned_presenter_scope.dart`), `IGamePresenter.redo()`, `SoundBundle`/`EventSounds<TEventVisual>` (`event_sounds.dart`). Por variante en Capa 3 (`app/lib/adapters/presentation/hexa_{lines,fit,sort,merge}/`): modelos visuales, `IVariantProjectionMapper`, `IVariantPresentationMapper` y presentadores (`ILinesGamePresenter`, `IFitGamePresenter`, `ISortGamePresenter`, `IMergeGamePresenter`). Migración completa de las cuatro carpetas de UI en `app/lib/frameworks/ui/hexa_*` y sus módulos en `app/lib/config/hexa_*_module.dart` con cero imports de Capa 1, eliminación de los puentes transitorios (`game_cubit_bridge.dart`, `game_cubit_presenter.dart`), extensión de `tool/check_architecture.dart` a las carpetas de UI de variantes y pruebas nuevas/actualizadas (`variant_presenters_test.dart`, `VariantPresentersTestApi`, drivers y timelines). |
+| Modificaciones del equipo | El usuario asignó #364, eligió Opción B (un solo PR sobre la rama de #363) y aprobó el plan. ⚠️ completar tras la revisión humana de las pruebas (D-59). |
+| Lecciones | `BoardDragContext<String>` toma `cells.first` como ancla, por lo que `LinesProjectionMapper` y `FitProjectionMapper` deben proyectar las celdas de cada pieza en `topology.inReadingOrder(...)` para que coincida el arrastre y la detección de victoria en Fit. La revisión de pruebas detectó nombres sin `_when_` y múltiples `// Act`/`// Assert` en `variant_presenters_test.dart`, corregidos antes de abrir el PR. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

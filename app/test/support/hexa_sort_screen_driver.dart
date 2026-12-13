@@ -227,9 +227,6 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       LevelSelectKeys.level(levelId),
       LevelSelectKeys.play,
     ]) {
-      if (key == LevelSelectKeys.play && _levelsUnreadable) {
-        switchedLevels.failAfterReads(1);
-      }
       await _tester.ensureVisible(find.byKey(key));
       await _tester.pump();
       await _tester.tap(find.byKey(key));
@@ -240,6 +237,9 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       await _tester.pumpWidget(const SizedBox.shrink());
       await _tester.pumpWidget(HexaBlockApp(home: getIt<AppNavigator>().home));
       await _settleWithTheDatabase();
+      if (_levelsUnreadable) {
+        switchedLevels.failAfterReads(0);
+      }
       await _tapAndSettle(HomeKeys.card(HexaSortModule.id));
       await _tapAndSettle(GamePageKeys.resume);
     }

@@ -14,6 +14,7 @@ import '../audio/audio_scope.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/hexa_colors.dart';
 import '../theme/hexa_theme.dart';
+import 'without_saving.dart';
 
 /// Root widget of the app.
 ///
@@ -36,11 +37,21 @@ class HexaBlockApp extends StatelessWidget {
     this.sync,
     this.themes,
     this.avatars,
+    this.language,
+    this.withoutSaving = false,
     super.key,
   });
 
   /// The first screen.
   final Widget home;
+
+  /// The language to use when no [settings] are given, such as while the app
+  /// is opening; `null` follows the device.
+  final AppLanguage? language;
+
+  /// Whether the app plays without saving (RN-COM-114), which the screens
+  /// read with [WithoutSaving].
+  final bool withoutSaving;
 
   /// What the player chose in the settings; without it the app follows the
   /// device.
@@ -68,7 +79,10 @@ class HexaBlockApp extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      WithoutSaving(active: withoutSaving, child: _root(context));
+
+  Widget _root(BuildContext context) {
     final child = switch (audio) {
       null => _localized(context),
       final audio => AudioScope(
@@ -93,7 +107,7 @@ class HexaBlockApp extends StatelessWidget {
 
   Widget _localized(BuildContext context) {
     final cubit = settings;
-    if (cubit == null) return _app(context, null);
+    if (cubit == null) return _app(context, language);
     return BlocProvider.value(
       value: cubit,
       child: BlocBuilder<SettingsCubit, SettingsState>(

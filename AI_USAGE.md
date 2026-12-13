@@ -3075,13 +3075,35 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Migración de poderes, estado de partida y animaciones en las cuatro variantes. |
 | Lecciones | `BoardDragContext<String>` toma `cells.first` como ancla, por lo que `LinesProjectionMapper` y `FitProjectionMapper` deben proyectar las celdas de cada pieza en `topology.inReadingOrder(...)` para que coincida el arrastre y la detección de victoria en Fit. La revisión de pruebas detectó nombres sin `_when_` y múltiples `// Act`/`// Assert` en `variant_presenters_test.dart`, corregidos antes de abrir el PR. |
 
+### IA-308 · PRG-05 1/2: pantalla de carga y error de lectura — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «/implement-story PRG-05», y la aprobación del plan propuesto («Sí, apruebo») |
+| Resultado | Issue #157, PR 1 de 2: `ReadDeviceDataUseCase` y su Testing API; `BootCubit`, `openApp`, pantalla de carga y de error con «Reintentar», barra de progreso, textos es y en, splash con el color de fondo, D-288, ARQ-03 y trazabilidad |
+| Modificaciones del equipo | @dicpc aprobó las tres recomendaciones: error si la lectura falla o tarda más de 4 s; al jugar sin guardar, la cuenta responde como sin conexión; aviso «No tocamos tu progreso». Revisión de las pruebas por una persona (D-59): ⚠️ completar |
+| Lecciones | `FakeProgressRepository.failLoads` no hacía fallar `all`, y la prueba nueva lo detectó. La revisión de seguridad mostró que el límite de 4 s no dejaba rastro en el log, aunque un comentario decía que sí |
+
+### IA-309 · PRG-05 2/2: jugar sin guardar — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «/implement-story PRG-05», y la aprobación del plan propuesto («Sí, apruebo») |
+| Resultado | Issue #157, PR 2 de 2: `DeviceStorage`, adaptadores en memoria, botón «Jugar sin guardar», tienda y barra de poderes deshabilitadas, pruebas, D-283 cerrada, ARQ-03 y trazabilidad |
+| Modificaciones del equipo | @dicpc aprobó el plan y las recomendaciones (D-288) y D-283 en TND-01. Revisión de las pruebas por una persona (D-59): ⚠️ completar |
+| Lecciones | La revisión encontró que un intento de arranque abandonado a los 4 s seguía corriendo y podía escribir en el dispositivo, y que dos adaptadores en memoria no cumplían el contrato de su puerto |
+
 ### IA-310 · Separar los repositorios de los drivers locales y revisar D-156 (#365) — solo app
 
 | Campo | Contenido |
 |---|---|
 | Fecha | 13-12-2026 |
 | Herramienta | Antigravity (Gemini 4 Neon Medium), con los subagentes de revisión de arquitectura, seguridad y pruebas |
-| Prompt | «Implementar story T-36, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» |
+| Prompt | «Implementar story #365, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» |
 | Resultado | Issue #365, rama `refactor/t-36-separate-local-repositories`, decisión `D-289` (reemplaza el punto 4 de `D-156`). En Capa 3 (`app/lib/adapters/repositories/`): interfaces de almacenamiento (`stores/key_value_store.dart`, `secure_key_value_store.dart`, `progress_storage.dart`, `saved_game_storage.dart`, `level_storage.dart`, `profile_storage.dart`, `spend_ledger_storage.dart`, `wallet_snapshot_storage.dart`), `progress_record_mapper.dart` compartido (DRY), `LocalProgressRepository`, `LocalSyncOutbox`, `LocalSavedGameRepository`, `LocalLevelRepository`, `LocalProfileRepository`, `LocalSpendLedgerRepository`, `LocalWalletSnapshotRepository`, `LocalSettingsRepository`, `LocalThemeRepository`, `LocalSessionStore` y `MemoryLeaderboardCache`. En Capa 4 (`app/lib/frameworks/`): drivers delgados `Drift*Storage`, `PrefsKeyValueStore`, `FlutterSecureKeyValueStore`, `AssetLevelSource` y `SavedGameStore` implementando `SavedGameStorage` (manteniendo transacciones de `DriftUnitOfWork` y cola/log `D-172`). Actualización de `dependencies.dart`, `game_wiring.dart`, `tool/check_architecture.dart` (prohíbe `frameworks/`, `drift`, `shared_preferences`, `flutter_secure_storage` y `flutter/` en Capa 3), Testing APIs (`app/test/support/`), pruebas de contrato en memoria + Drift y reapertura real de SQLite (`local_repositories_contract_test.dart`, `repository_contracts_test_api.dart`), `ARQ-01/03/04`, `.claude/rules/` y diagramas (`capas.mmd`, `clases.puml`, `clases-aplicacion.puml`). |
 | Modificaciones del equipo | El usuario eligió Opción A (mover todos los repositorios locales a Capa 3 sobre drivers en Capa 4) en un solo PR tras validar el cumplimiento de la arquitectura de capas, y aprobó el plan. ⚠️ completar revisión humana de las pruebas escritas por la IA (D-59). |
 | Lecciones | Al ampliar `_checkAdapterImports` en `tool/check_architecture.dart` para bloquear Flutter en Capa 3 se detectó que `package:flutter` sin barra final habría bloqueado `package:flutter_bloc` en los Cubits; usar `package:flutter/` evita el falso positivo. La revisión de arquitectura detectó que `LocalWalletSnapshotRepository` dejaba pasar `FormatException` de `jsonDecode` en lugar de `PersistenceException`, y la de pruebas detectó un stub duplicado en `BundledLevelsTestApi` y la ausencia de la guarda `_acted` en `RepositoryContractsTestApi`; los tres puntos se corrigieron antes de cerrar. |

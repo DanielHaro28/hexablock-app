@@ -807,4 +807,33 @@ void main() {
       home.thenTheNegativeBalanceNoticeSays(null);
     });
   });
+
+  group('RN-COM-114', () {
+    testWidgets('should_keep_nothing_when_a_game_is_left_without_saving', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester).givenTheAppDoesNotSave();
+
+      // Act
+      await home.whenThePlayerPlaysLeavesTheAppAndGoesBack();
+
+      // Assert
+      home.thenTheHomeIsShown();
+      await home.thenNothingWasKeptOnTheDevice();
+    });
+  });
+
+  group('RN-ECO-37', () {
+    testWidgets('should_not_sell_when_playing_without_saving', (tester) async {
+      // Arrange
+      final home = HomeScreenDriver(tester).givenTheAppDoesNotSave();
+
+      // Act
+      await home.whenThePlayerOpensTheShop();
+
+      // Assert
+      home.thenTheShopSaysItCannotBuy();
+    });
+  });
 }

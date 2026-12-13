@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:hexa_application/hexa_application.dart';
 
+import '../../adapters/repositories/local_saved_game_repository.dart';
 import '../../adapters/repositories/stores/saved_game_storage.dart';
 import 'app_database.dart';
 import 'drift_error.dart';
+import 'saved_game_storage.dart';
 
 /// The queue of the saved games over `saved_games` (D-110, D-172).
 ///
@@ -14,9 +16,15 @@ import 'drift_error.dart';
 /// only the last operation of each key, writes it after the caller's turn
 /// and, if that fails, keeps it pending and logs a warning with the type of
 /// the error only.
-final class SavedGameStore implements SavedGameStorage, ISavedGameIndex {
+final class SavedGameStore
+    implements SavedGameStorage, SavedGameRepositoryFactory {
   /// The queue over [_db], logging to [_logger].
   SavedGameStore(this._db, this._clock, this._logger);
+
+  @override
+  ISavedGameRepository<TState> repositoryFor<TState>(
+    IGameStateCodec<TState> codec,
+  ) => LocalSavedGameRepository<TState>(this, codec);
 
   final AppDatabase _db;
   final IClock _clock;

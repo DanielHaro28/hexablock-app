@@ -725,6 +725,46 @@ void main() {
       );
     });
 
+    testWidgets('should_show_and_save_three_stars_when_it_takes_the_limit', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act: t = 40 s
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 40),
+      );
+
+      // Assert: the sheet and the progress read the same attempt (T-39)
+      fit.thenTheStarsAre([true, true, true]);
+      await fit.thenTheFirstLevelIsSavedWith(
+        stars: 3,
+        time: const Duration(seconds: 40),
+        moves: 3,
+      );
+    });
+
+    testWidgets('should_show_and_save_two_stars_when_it_takes_1_ms_more', (
+      tester,
+    ) async {
+      // Arrange
+      final fit = HexaFitScreenDriver(tester);
+
+      // Act
+      await fit.whenThePlayerSolvesTheFirstLevel(
+        taking: const Duration(seconds: 40, milliseconds: 1),
+      );
+
+      // Assert
+      fit.thenTheStarsAre([true, true, false]);
+      await fit.thenTheFirstLevelIsSavedWith(
+        stars: 2,
+        time: const Duration(seconds: 40, milliseconds: 1),
+        moves: 3,
+      );
+    });
+
     testWidgets('should_keep_the_attempt_before_when_it_was_better', (
       tester,
     ) async {

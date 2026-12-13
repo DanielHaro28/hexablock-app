@@ -20,8 +20,10 @@ final class FitProjectionMapper<C extends Coord>
           FitPreviewVisual,
           FitExtraVisual
         > {
+  /// Reads the active time with [readActiveTime]; without it the time is
+  /// not measured and the time star is not earned (T-39).
   FitProjectionMapper(this._codec, {Duration? Function()? readActiveTime})
-    : _readActiveTime = readActiveTime ?? (() => Duration.zero);
+    : _readActiveTime = readActiveTime ?? (() => null);
 
   final CoordKeyCodec<C> _codec;
   final Duration? Function() _readActiveTime;
@@ -35,12 +37,9 @@ final class FitProjectionMapper<C extends Coord>
   @override
   FitExtraVisual extraOf(FitState<C> state) {
     final traySet = state.tray.toSet();
-    final played = state.playedTime(_readActiveTime() ?? Duration.zero);
-    final stars = FitStars.of(
-      state.level.thresholds,
-      moves: state.moves,
-      time: played,
-    );
+    // The attempt the progress keeps (T-39).
+    final attempt = FitAttempt.of(state, activeTime: _readActiveTime());
+    final stars = attempt.stars;
     return FitExtraVisual(
       eye: switch (state.eye?.verdict) {
         null => null,
@@ -52,8 +51,8 @@ final class FitProjectionMapper<C extends Coord>
         for (final piece in state.eye?.marked ?? <PieceId>{}) piece.value,
       ],
       levelOrder: state.level.order,
-      moves: state.moves,
-      playedTime: played,
+      moves: attempt.moves,
+      playedTime: attempt.time,
       stars: FitStarsVisual(forMoves: stars.forMoves, forTime: stars.forTime),
       thresholdsMoves: state.level.thresholds.moves,
       thresholdsTime: state.level.thresholds.time,

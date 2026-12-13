@@ -3152,7 +3152,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió Opción A (mover todos los repositorios locales a Capa 3 sobre drivers en Capa 4) en un solo PR tras validar el cumplimiento de la arquitectura de capas, y aprobó el plan. ⚠️ completar revisión humana de las pruebas escritas por la IA (D-59). |
 | Lecciones | Al ampliar `_checkAdapterImports` en `tool/check_architecture.dart` para bloquear Flutter en Capa 3 se detectó que `package:flutter` sin barra final habría bloqueado `package:flutter_bloc` en los Cubits; usar `package:flutter/` evita el falso positivo. La revisión de arquitectura detectó que `LocalWalletSnapshotRepository` dejaba pasar `FormatException` de `jsonDecode` en lugar de `PersistenceException`, y la de pruebas detectó un stub duplicado en `BundledLevelsTestApi` y la ausencia de la guarda `_acted` en `RepositoryContractsTestApi`; los tres puntos se corrigieron antes de cerrar. |
 
-### IA-319 · Las estrellas de Fit se calculan una sola vez (#368) — solo app
+### IA-323 · Las estrellas de Fit se calculan una sola vez (#368) — solo app
 
 | Campo | Contenido |
 |---|---|

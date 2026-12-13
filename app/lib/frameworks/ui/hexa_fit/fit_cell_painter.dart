@@ -3,6 +3,7 @@ import 'dart:ui';
 import '../../theme/app_colors.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/cell_painter.dart';
+import '../board/tile_symbol_painter.dart';
 
 /// Draws a cell of the figure of Hexa Fit: empty, or in the color of the
 /// piece that covers it (RN-HF-10, T-35).
@@ -18,13 +19,35 @@ final class FitCellPainter extends CellPainter<int> {
   final List<String> colors;
 
   @override
-  void paintCell(Canvas canvas, Path outline, int? content) {
-    final color = switch (content) {
-      null => palette.cellEmpty,
-      final pieceId when pieceId >= 0 && pieceId < colors.length =>
-        AppColors.piece(palette, colors[pieceId]),
-      _ => palette.cellEmpty,
+  void paintCell(Canvas canvas, Path outline, int? content) =>
+      _paint(canvas, outline, outline.getBounds().center, content);
+
+  @override
+  void paintPolygon(
+    Canvas canvas,
+    List<Offset> polygon,
+    Path outline,
+    int? content,
+  ) => _paint(canvas, outline, TileSymbolPainter.centroidOf(polygon), content);
+
+  void _paint(Canvas canvas, Path outline, Offset center, int? content) {
+    final name = switch (content) {
+      final pieceId? when pieceId >= 0 && pieceId < colors.length =>
+        colors[pieceId],
+      _ => null,
     };
+    final color = name == null
+        ? palette.cellEmpty
+        : AppColors.piece(palette, name);
     canvas.drawPath(outline, Paint()..color = color);
+    if (name != null) {
+      TileSymbolPainter.paintOnCell(
+        canvas,
+        outline,
+        center: center,
+        colorName: name,
+        ink: palette.ink,
+      );
+    }
   }
 }

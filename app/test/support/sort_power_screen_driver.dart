@@ -7,8 +7,11 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_screen_state.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_sort/sort_game_presenter.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import 'package:hexablock_app/adapters/presentation/wallet/wallet_cubit.dart';
 import 'package:hexablock_app/config/game_launcher.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
@@ -20,6 +23,7 @@ import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/keyed_topology_layout.dart';
 
 typedef _Cubit =
     GameCubit<HexCoord, ColorStack, SortMove<HexCoord>, SortState<HexCoord>>;
@@ -30,12 +34,18 @@ final class SortPowerScreenDriver {
   /// A driver of the screen of [_tester].
   SortPowerScreenDriver(this._tester);
 
+  static final _codec = CoordKeyCodec<HexCoord>(
+    (cell) => HexCoord(cell[0], cell[1]),
+    (coord) => [coord.q, coord.r],
+  );
+  static final _layout = KeyedTopologyLayout<HexCoord>(
+    const HexLayout(),
+    _codec,
+  );
   final WidgetTester _tester;
 
   /// «Intercambio» (RN-HS-90).
   static const swap = 'sort-swap';
-
-  static const _layout = HexLayout();
 
   late final _Cubit _cubit;
   Map<HexCoord, ColorStack> _stacks = const {};
@@ -63,10 +73,12 @@ final class SortPowerScreenDriver {
     final board = find.byKey(GamePageKeys.board);
     final geometry = BoardGeometry.fit(
       _layout,
-      _tester.widget<BoardView<HexCoord, ColorStack>>(board).board.cells,
+      _tester.widget<BoardView<String, SortStackVisual>>(board).board.cells,
       _tester.getSize(board),
     );
-    await _tester.tapAt(_tester.getTopLeft(board) + geometry.centerOf(cell));
+    await _tester.tapAt(
+      _tester.getTopLeft(board) + geometry.centerOf(_codec.encode(cell)),
+    );
     await _tester.pumpAndSettle();
   }
 
@@ -178,7 +190,8 @@ final class SortPowerScreenDriver {
             BlocProvider<_Cubit>.value(value: _cubit),
             BlocProvider<WalletCubit>.value(value: wallet),
           ],
-          child: SortGameScreen<HexCoord>(
+          child: SortGameScreen(
+            presenter: SortGamePresenter(cubit: _cubit, codec: _codec),
             layout: _layout,
             sounds: const SortEventSounds(),
             howToPlay: sortHowToPlay,

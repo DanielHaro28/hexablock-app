@@ -1,23 +1,44 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_topologies/hexa_topologies.dart';
-import 'package:hexa_variants/hexa_variants.dart';
-import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/game/game_presentation_models.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
-import 'package:hexablock_app/frameworks/ui/game_cubit_bridge.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_move_timeline.dart';
 
 void main() {
+  const red = SortTileColorVisual('red');
+  const green = SortTileColorVisual('green');
+  const blue = SortTileColorVisual('blue');
+  const yellow = SortTileColorVisual('yellow');
+
+  SortStackVisual stack(String letters) => SortStackVisual([
+    for (final ch in letters.split(''))
+      switch (ch) {
+        'R' => red,
+        'G' => green,
+        'B' => blue,
+        'Y' => yellow,
+        _ => throw ArgumentError(ch),
+      },
+  ]);
+
+  BoardSurface<String, SortStackVisual> surface(
+    Map<String, SortStackVisual?> entries,
+  ) => BoardSurface.fromEntries(entries.keys, (k) => entries[k]);
+
+  GameEventViewModel<SortEventVisual> ev(SortEventVisual event) =>
+      VariantEventViewModel<SortEventVisual>(event);
+
   group('T-27 · SortMoveTimeline', () {
     test('should_return_null_when_no_sort_events_occurred', () {
       // Arrange
-      final state = SortStateMother.state();
+      final board = surface({'[0,0]': null});
 
       // Act
       final timeline = SortMoveTimeline.of(
-        boardSurfaceOfBoard(state.board),
-        state,
-        const <GameEvent<HexCoord>>[],
+        board,
+        board,
+        const <GameEventViewModel<SortEventVisual>>[],
       );
 
       // Assert
@@ -26,22 +47,14 @@ void main() {
 
     test('should_hide_placed_cell_and_emit_place_cue_when_stack_is_placed', () {
       // Arrange
-      final placedStack = ColorStackMother.of('BR');
-      const target = HexCoord(0, 0);
-      final before = SortStateMother.state();
-      final after = SortStateMother.state(
-        stacks: {target: placedStack},
-        moves: 1,
-        lastPlaced: target,
-      );
-      final placed = StackPlaced<HexCoord>(target, placedStack);
+      final placedStack = stack('BR');
+      const target = '[0,0]';
+      final before = surface({target: null});
+      final after = surface({target: placedStack});
+      final placed = ev(SortStackPlacedVisual(target, placedStack));
 
       // Act
-      final timeline = SortMoveTimeline.of(
-        boardSurfaceOfBoard(before.board),
-        after,
-        [placed],
-      );
+      final timeline = SortMoveTimeline.of(before, after, [placed]);
 
       // Assert
       expect(timeline, isNotNull);
@@ -59,36 +72,20 @@ void main() {
       'transfer_plays',
       () {
         // Arrange
-        const origin = HexCoord(0, 0);
-        const destination = HexCoord(1, 0);
-        final before = SortStateMother.state(
-          stacks: {destination: ColorStackMother.of('GY')},
-        );
-        final after = SortStateMother.state(
-          stacks: {
-            origin: ColorStackMother.of('R'),
-            destination: ColorStackMother.of('GYYY'),
-          },
-          moves: 1,
-          lastPlaced: origin,
-        );
-        final placed = StackPlaced<HexCoord>(
-          origin,
-          ColorStackMother.of('RYY'),
-        );
-        final transfer = const StackTransferred<HexCoord>(
-          origin,
-          destination,
-          ColorStackMother.yellow,
-          2,
+        const origin = '[0,0]';
+        const destination = '[1,0]';
+        final before = surface({origin: null, destination: stack('GY')});
+        final after = surface({origin: stack('R'), destination: stack('GYYY')});
+        final placed = ev(SortStackPlacedVisual(origin, stack('RYY')));
+        final transfer = ev(
+          const SortStackTransferredVisual(origin, destination, yellow, 2),
         );
 
         // Act
-        final timeline = SortMoveTimeline.of(
-          boardSurfaceOfBoard(before.board),
-          after,
-          [placed, transfer],
-        )!;
+        final timeline = SortMoveTimeline.of(before, after, [
+          placed,
+          transfer,
+        ])!;
         final totalUs = timeline.duration.inMicroseconds;
         final placeEnd = AppMotion.place.inMicroseconds / totalUs;
         final midFirstFlight =
@@ -102,7 +99,7 @@ void main() {
         expect(flying, hasLength(2));
         expect(flying[0].from, origin);
         expect(flying[0].to, destination);
-        expect(flying[0].color, ColorStackMother.yellow);
+        expect(flying[0].color, yellow);
         expect(flying[0].fromLayer, 2);
         expect(flying[0].toLayer, 2);
         expect(flying[0].flipAngle, inExclusiveRange(0.0, 3.1416));
@@ -115,31 +112,15 @@ void main() {
     test('should_update_origin_on_launch_and_destination_on_landing_when_tiles_'
         'fly', () {
       // Arrange
-      const origin = HexCoord(0, 0);
-      const destination = HexCoord(1, 0);
-      final before = SortStateMother.state(
-        stacks: {destination: ColorStackMother.of('GY')},
+      const origin = '[0,0]';
+      const destination = '[1,0]';
+      final before = surface({origin: null, destination: stack('GY')});
+      final after = surface({origin: stack('R'), destination: stack('GYYY')});
+      final placed = ev(SortStackPlacedVisual(origin, stack('RYY')));
+      final transfer = ev(
+        const SortStackTransferredVisual(origin, destination, yellow, 2),
       );
-      final after = SortStateMother.state(
-        stacks: {
-          origin: ColorStackMother.of('R'),
-          destination: ColorStackMother.of('GYYY'),
-        },
-        moves: 1,
-        lastPlaced: origin,
-      );
-      final placed = StackPlaced<HexCoord>(origin, ColorStackMother.of('RYY'));
-      final transfer = const StackTransferred<HexCoord>(
-        origin,
-        destination,
-        ColorStackMother.yellow,
-        2,
-      );
-      final timeline = SortMoveTimeline.of(
-        boardSurfaceOfBoard(before.board),
-        after,
-        [placed, transfer],
-      )!;
+      final timeline = SortMoveTimeline.of(before, after, [placed, transfer])!;
       final totalUs = timeline.duration.inMicroseconds;
       final whileBothInAir =
           (AppMotion.place +
@@ -158,58 +139,36 @@ void main() {
       final boardMid = timeline.boardAt(whileBothInAir);
       final boardAfterFirst = timeline.boardAt(afterFirstLanded);
 
-      // Assert: both launched from origin, none landed yet at whileBothInAir
-      expect(boardMid.cell(origin), ColorStackMother.of('R'));
-      expect(boardMid.cell(destination), ColorStackMother.of('GY'));
-
-      // After first lands, destination grows by 1 while second is still flying
-      expect(boardAfterFirst.cell(origin), ColorStackMother.of('R'));
-      expect(boardAfterFirst.cell(destination), ColorStackMother.of('GYY'));
+      // Assert
+      expect(boardMid.cell(origin), stack('R'));
+      expect(boardMid.cell(destination), stack('GY'));
+      expect(boardAfterFirst.cell(origin), stack('R'));
+      expect(boardAfterFirst.cell(destination), stack('GYY'));
     });
 
     test('should_sequence_place_transfer_goal_and_followup_transfer_with_cues_'
         'when_cascade_runs', () {
       // Arrange
-      const origin = HexCoord(1, -1);
-      const neighbor = HexCoord(2, -2);
-      final before = SortStateMother.state(
-        stacks: {neighbor: ColorStackMother.of('GYYYYYYY')},
+      const origin = '[1,-1]';
+      const neighbor = '[2,-2]';
+      final before = surface({origin: null, neighbor: stack('GYYYYYYY')});
+      final after = surface({origin: stack('GGGG'), neighbor: null});
+      final placed = ev(SortStackPlacedVisual(origin, stack('GGGYYY')));
+      final firstTransfer = ev(
+        const SortStackTransferredVisual(origin, neighbor, yellow, 3),
       );
-      final after = SortStateMother.state(
-        stacks: {origin: ColorStackMother.of('GGGG')},
-        goalsMet: 1,
-        score: 104,
-        moves: 1,
-        lastPlaced: origin,
-      );
-      final placed = StackPlaced<HexCoord>(
-        origin,
-        ColorStackMother.of('GGGYYY'),
-      );
-      final firstTransfer = const StackTransferred<HexCoord>(
-        origin,
-        neighbor,
-        ColorStackMother.yellow,
-        3,
-      );
-      final goal = const GoalCompleted<HexCoord>(
-        neighbor,
-        ColorStackMother.yellow,
-        10,
-      );
-      final secondTransfer = const StackTransferred<HexCoord>(
-        neighbor,
-        origin,
-        ColorStackMother.green,
-        1,
+      final goal = ev(const SortGoalCompletedVisual(neighbor, yellow, 10));
+      final secondTransfer = ev(
+        const SortStackTransferredVisual(neighbor, origin, green, 1),
       );
 
       // Act
-      final timeline = SortMoveTimeline.of(
-        boardSurfaceOfBoard(before.board),
-        after,
-        [placed, firstTransfer, goal, secondTransfer],
-      )!;
+      final timeline = SortMoveTimeline.of(before, after, [
+        placed,
+        firstTransfer,
+        goal,
+        secondTransfer,
+      ])!;
 
       // Assert
       expect(timeline.cues.map((c) => c.event), [
@@ -226,40 +185,20 @@ void main() {
     test('should_lift_flash_and_shrink_goal_block_while_keeping_remaining_'
         'tiles_when_goal_completes', () {
       // Arrange
-      const origin = HexCoord(1, -1);
-      const neighbor = HexCoord(2, -2);
-      final before = SortStateMother.state(
-        stacks: {neighbor: ColorStackMother.of('GYYYYYYY')},
+      const origin = '[1,-1]';
+      const neighbor = '[2,-2]';
+      final before = surface({origin: null, neighbor: stack('GYYYYYYY')});
+      final after = surface({origin: stack('GGG'), neighbor: stack('G')});
+      final placed = ev(SortStackPlacedVisual(origin, stack('GGGYYY')));
+      final transfer = ev(
+        const SortStackTransferredVisual(origin, neighbor, yellow, 3),
       );
-      final after = SortStateMother.state(
-        stacks: {
-          origin: ColorStackMother.of('GGG'),
-          neighbor: ColorStackMother.of('G'),
-        },
-        goalsMet: 1,
-        moves: 1,
-        lastPlaced: origin,
-      );
-      final placed = StackPlaced<HexCoord>(
-        origin,
-        ColorStackMother.of('GGGYYY'),
-      );
-      final transfer = const StackTransferred<HexCoord>(
-        origin,
-        neighbor,
-        ColorStackMother.yellow,
-        3,
-      );
-      final goal = const GoalCompleted<HexCoord>(
-        neighbor,
-        ColorStackMother.yellow,
-        10,
-      );
-      final timeline = SortMoveTimeline.of(
-        boardSurfaceOfBoard(before.board),
-        after,
-        [placed, transfer, goal],
-      )!;
+      final goal = ev(const SortGoalCompletedVisual(neighbor, yellow, 10));
+      final timeline = SortMoveTimeline.of(before, after, [
+        placed,
+        transfer,
+        goal,
+      ])!;
       final goalStart = timeline.cues[2].at;
       final midGoal = (goalStart + 1.0) / 2;
 
@@ -270,33 +209,24 @@ void main() {
       // Assert
       expect(clearing, isNotNull);
       expect(clearing!.cell, neighbor);
-      expect(clearing.color, ColorStackMother.yellow);
+      expect(clearing.color, yellow);
       expect(clearing.count, 10);
       expect(clearing.baseLayer, 1);
       expect(clearing.liftProgress, greaterThan(0));
       expect(clearing.scale, inExclusiveRange(0.0, 1.0));
       expect(clearing.opacity, inExclusiveRange(0.0, 1.0));
-      expect(boardDuringGoal.cell(neighbor), ColorStackMother.of('G'));
+      expect(boardDuringGoal.cell(neighbor), stack('G'));
     });
 
     test('should_return_null_when_events_do_not_match_final_board', () {
       // Arrange
-      final state = SortStateMother.state();
-      const origin = HexCoord(0, 0);
-      const destination = HexCoord(1, 0);
-      const bogusTransfer = StackTransferred<HexCoord>(
-        origin,
-        destination,
-        ColorStackMother.red,
-        3,
+      final board = surface({'[0,0]': null, '[1,0]': null});
+      final bogusTransfer = ev(
+        const SortStackTransferredVisual('[0,0]', '[1,0]', red, 3),
       );
 
       // Act
-      final timeline = SortMoveTimeline.of(
-        boardSurfaceOfBoard(state.board),
-        state,
-        [bogusTransfer],
-      );
+      final timeline = SortMoveTimeline.of(board, board, [bogusTransfer]);
 
       // Assert
       expect(timeline, isNull);
@@ -304,18 +234,14 @@ void main() {
 
     test('should_return_null_when_a_stack_is_removed_by_hammer', () {
       // Arrange
-      const cell = HexCoord(0, 0);
-      final before = SortStateMother.state(
-        stacks: {cell: ColorStackMother.of('BR')},
-      );
-      final after = SortStateMother.state(powersUsed: 1);
+      const cell = '[0,0]';
+      final before = surface({cell: stack('BR')});
+      final after = surface({cell: null});
 
       // Act
-      final timeline = SortMoveTimeline.of(
-        boardSurfaceOfBoard(before.board),
-        after,
-        const [StackRemoved<HexCoord>(cell)],
-      );
+      final timeline = SortMoveTimeline.of(before, after, [
+        ev(const SortStackRemovedVisual(cell)),
+      ]);
 
       // Assert
       expect(timeline, isNull);
@@ -325,45 +251,33 @@ void main() {
       'should_animate_cascade_from_swapped_board_when_stacks_are_swapped',
       () {
         // Arrange
-        const first = HexCoord(0, 0);
-        const second = HexCoord(1, 0);
-        const neighbor = HexCoord(0, 1);
-        final before = SortStateMother.state(
-          stacks: {
-            first: ColorStackMother.of('G'),
-            second: ColorStackMother.of('RRR'),
-            neighbor: ColorStackMother.of('R'),
-          },
-        );
-        final after = SortStateMother.state(
-          stacks: {
-            first: ColorStackMother.of('RRRR'),
-            second: ColorStackMother.of('G'),
-          },
-          score: 1,
-          powersUsed: 1,
-        );
-        const swap = StacksSwapped<HexCoord>(first, second);
-        const transfer = StackTransferred<HexCoord>(
-          neighbor,
-          first,
-          ColorStackMother.red,
-          1,
+        const first = '[0,0]';
+        const second = '[1,0]';
+        const neighbor = '[0,1]';
+        final before = surface({
+          first: stack('G'),
+          second: stack('RRR'),
+          neighbor: stack('R'),
+        });
+        final after = surface({
+          first: stack('RRRR'),
+          second: stack('G'),
+          neighbor: null,
+        });
+        final swap = ev(const SortStacksSwappedVisual(first, second));
+        final transfer = ev(
+          const SortStackTransferredVisual(neighbor, first, red, 1),
         );
 
         // Act
-        final timeline = SortMoveTimeline.of(
-          boardSurfaceOfBoard(before.board),
-          after,
-          const [swap, transfer],
-        );
+        final timeline = SortMoveTimeline.of(before, after, [swap, transfer]);
 
         // Assert
         expect(timeline, isNotNull);
         expect(timeline!.cues.map((c) => c.event), [transfer]);
-        expect(timeline.boardAt(0.0).cell(first), ColorStackMother.of('RRR'));
-        expect(timeline.boardAt(0.0).cell(second), ColorStackMother.of('G'));
-        expect(timeline.boardAt(1.0).cell(first), ColorStackMother.of('RRRR'));
+        expect(timeline.boardAt(0.0).cell(first), stack('RRR'));
+        expect(timeline.boardAt(0.0).cell(second), stack('G'));
+        expect(timeline.boardAt(1.0).cell(first), stack('RRRR'));
       },
     );
   });

@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/shape_view.dart';
@@ -9,28 +8,24 @@ import '../board/topology_layout.dart';
 import 'sort_cell_painter.dart';
 import 'sort_keys.dart';
 
-/// The tray of Hexa Sort: the one stack it offers (RN-HS-20; the design's
-/// "next" stack is left out, REVISION-DISENO DIS-17).
-///
-/// The stack is drawn as one cell of the board, [cell], so it has the
-/// board's cell shape. Placing it comes with HS-02.
-final class SortTray<C extends Coord> extends StatelessWidget {
-  /// The view of [stack], drawn on the outline of [cell] with [layout].
+/// The tray of Hexa Sort: the one stack it offers (RN-HS-20, T-35).
+final class SortTray extends StatelessWidget {
+  /// The view of [stack], drawn on the outline of [cellKey] with [layout].
   const SortTray({
     required this.stack,
-    required this.cell,
+    required this.cellKey,
     required this.layout,
     super.key,
   });
 
   /// The stack the tray offers.
-  final ColorStack stack;
+  final SortStackVisual stack;
 
-  /// A cell of the board, for its outline.
-  final C cell;
+  /// A cell key of the board, for its outline.
+  final String cellKey;
 
   /// Where the topology draws each cell.
-  final TopologyLayout<C> layout;
+  final TopologyLayout<String> layout;
 
   static const double _topHeadroom = 20;
   static const double _bottomHeadroom = 6;
@@ -45,9 +40,9 @@ final class SortTray<C extends Coord> extends StatelessWidget {
           top: _topHeadroom,
           bottom: _bottomHeadroom,
         ),
-        child: ShapeView<C, ColorStack>(
+        child: ShapeView<String, SortStackVisual>(
           key: SortKeys.tray,
-          cells: [cell],
+          cells: [cellKey],
           content: stack,
           layout: layout,
           verticalScale: AppSizes.sortVerticalScale,

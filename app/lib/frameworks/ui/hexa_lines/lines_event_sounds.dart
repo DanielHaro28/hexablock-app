@@ -1,23 +1,25 @@
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
-
+import '../../../adapters/presentation/game/game_presentation_models.dart';
+import '../../../adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import '../../audio/app_sounds.dart';
 import '../../audio/event_sounds.dart';
 import '../../audio/sound_id.dart';
 
-/// What sounds in Hexa Lines: placing a piece and clearing lines (D-199).
-final class LinesEventSounds implements EventSounds {
+/// What sounds in Hexa Lines: placing a piece and clearing lines (D-199, T-35).
+final class LinesEventSounds implements EventSounds<LinesEventVisual> {
   /// The sounds of Hexa Lines.
   const LinesEventSounds();
 
   @override
-  SoundId? soundOf(GameEvent<Coord> event) => event is! LinesEvent<Coord>
-      ? null
-      : switch (event) {
-          PiecePlaced() => AppSounds.place,
-          LinesCleared() || LinesPowerApplied() => AppSounds.pop,
-          TrayRefilled() || LinesModifierChanged() => null,
-        };
+  SoundId? soundOf(GameEventViewModel<LinesEventVisual> event) =>
+      switch (event) {
+        VariantEventViewModel(:final visual) => switch (visual) {
+          LinesPiecePlacedVisual() => AppSounds.place,
+          LinesLinesClearedVisual() ||
+          LinesPowerAppliedVisual() => AppSounds.pop,
+          LinesTrayRefilledVisual() || LinesModifierChangedVisual() => null,
+        },
+        _ => null,
+      };
 
   @override
   Iterable<SoundId> get sounds => const [AppSounds.place, AppSounds.pop];

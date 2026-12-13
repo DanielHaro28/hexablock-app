@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
@@ -15,8 +14,8 @@ import 'sort_move_timeline.dart';
 
 /// Paints the active overlay phase of a [SortMoveTimeline]: placing bounce,
 /// 3D flipping flying tiles on a parabolic arc with ground shadows, and
-/// lifting/fading completed goal blocks (RNF-04).
-final class SortAnimationPainter<C extends Coord> extends CustomPainter {
+/// lifting/fading completed goal blocks (RNF-04, T-35).
+final class SortAnimationPainter extends CustomPainter {
   /// Paints [timeline] at normalized [progress] (`0.0` to `1.0`).
   const SortAnimationPainter({
     required this.geometry,
@@ -27,16 +26,16 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
   });
 
   /// Geometry of the inclined board.
-  final BoardGeometry<C> geometry;
+  final BoardGeometry<String> geometry;
 
   /// Pure temporal timeline of the turn.
-  final SortMoveTimeline<C> timeline;
+  final SortMoveTimeline timeline;
 
   /// Current normalized progress (`0.0` to `1.0`).
   final double progress;
 
   /// Painter for stacks (DIP).
-  final CellPainter<ColorStack> cellPainter;
+  final CellPainter<SortStackVisual> cellPainter;
 
   /// Theme palette.
   final HexaColors colors;
@@ -103,7 +102,6 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
       final basePolygon = cosFlip >= 0 ? fromPolygon : toPolygon;
       final baseCenter = cosFlip >= 0 ? fromCenter : toCenter;
 
-      // Ground shadow travels in a straight line between origin and destination.
       final shadowPolygon = SortDiscPainter.shiftPolygon(
         basePolygon,
         groundCenter - baseCenter,
@@ -126,8 +124,6 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
         groundCenter.dy - currentZ - arcLift,
       );
 
-      // Forward end-over-end flip: foreshorten along the flight direction in
-      // Dart before extruding 3D thickness vertically in screen space.
       final flightAxis = toCenter - fromCenter;
       final flightAngle = flightAxis.distanceSquared > 0
           ? math.atan2(flightAxis.dy, flightAxis.dx)
@@ -166,8 +162,6 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
       );
     }
 
-    // Pass 2: draw all flying discs back-to-front so shadows never overlap
-    // airborne discs and front discs occlude rear discs.
     prepared.sort((a, b) {
       final byY = a.groundY.compareTo(b.groundY);
       if (byY != 0) return byY;
@@ -255,7 +249,7 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(SortAnimationPainter<C> oldDelegate) =>
+  bool shouldRepaint(SortAnimationPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.timeline != timeline ||
       oldDelegate.geometry != geometry ||

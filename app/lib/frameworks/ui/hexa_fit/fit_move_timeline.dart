@@ -1,14 +1,14 @@
 import 'package:flutter/animation.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/game/game_presentation_models.dart';
+import '../../../adapters/presentation/hexa_fit/fit_presentation_models.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
 import '../board/board_surface.dart';
 import '../game/move_timeline.dart';
 
 /// A cell snapping onto the Hexa Fit figure with a light bounce.
-final class SnappingFitCell<C extends Coord> {
+final class SnappingFitCell {
   /// Creates a snapping cell snapshot.
   const SnappingFitCell({
     required this.cell,
@@ -16,23 +16,19 @@ final class SnappingFitCell<C extends Coord> {
     required this.scale,
   });
 
-  /// Cell covered by the placed piece.
-  final C cell;
+  /// Cell key covered by the placed piece.
+  final String cell;
 
   /// Placed piece identifier.
-  final PieceId piece;
+  final int piece;
 
   /// Snap bounce scale (`0.9 -> AppSizes.placePopScale -> 1.0`).
   final double scale;
 }
 
-/// Pure temporal timeline for a Hexa Fit turn (SRP: no `Canvas`).
-///
-/// Phase 1: Snap with light bounce on [FitPiecePlaced] ([AppMotion.place]).
-/// Phase 2 (on completion): Shimmer wave sweeping across the completed figure
-/// ([AppMotion.victoryWave]) before the victory sheet appears (D-194).
-final class FitMoveTimeline<C extends Coord>
-    implements MoveTimeline<C, PieceId, GameEvent<C>> {
+/// Pure temporal timeline for a Hexa Fit turn (SRP: no `Canvas`, T-35).
+final class FitMoveTimeline
+    implements MoveTimeline<String, int, GameEventViewModel<FitEventVisual>> {
   FitMoveTimeline._(
     this._placedPiece,
     this._placedCells, {
@@ -43,40 +39,49 @@ final class FitMoveTimeline<C extends Coord>
     required this.cues,
   });
 
-  /// Builds a [FitMoveTimeline] from [previousBoard], [state] and [events],
-  /// or returns `null` when no piece was placed or moved.
-  static FitMoveTimeline<C>? of<C extends Coord>(
-    BoardSurface<C, PieceId> previousBoard,
-    FitState<C> state,
-    List<GameEvent<C>> events,
+  /// Builds a [FitMoveTimeline] from [currentBoard] and [events], or returns
+  /// `null` when no piece was placed or moved.
+  static FitMoveTimeline? of(
+    BoardSurface<String, int> currentBoard,
+    List<GameEventViewModel<FitEventVisual>> events,
   ) {
-    final placed = events.whereType<FitPiecePlaced<C>>().firstOrNull;
-    final moved = events.whereType<FitPieceMoved<C>>().firstOrNull;
-    final GameEvent<C>? primaryEvent = placed ?? moved;
-    final PieceId? piece = placed?.piece ?? moved?.piece;
-    final Set<C>? cells = placed?.cells ?? moved?.to;
+    GameEventViewModel<FitEventVisual>? primaryEvent;
+    int? piece;
+    Set<String>? cells;
+    GameEventViewModel<FitEventVisual>? won;
+
+    for (final event in events) {
+      if (primaryEvent == null) {
+        if (event case VariantEventViewModel(
+          visual: FitPiecePlacedVisual(:final pieceId, cells: final placed),
+        )) {
+          primaryEvent = event;
+          piece = pieceId;
+          cells = placed;
+        } else if (event case VariantEventViewModel(
+          visual: FitPieceMovedVisual(:final pieceId, to: final movedTo),
+        )) {
+          primaryEvent = event;
+          piece = pieceId;
+          cells = movedTo;
+        }
+      }
+      if (won == null &&
+          event is PhaseChangedViewModel<FitEventVisual> &&
+          event.to is VictoryViewModel) {
+        won = event;
+      }
+    }
+
     if (primaryEvent == null || piece == null || cells == null) return null;
 
-    final won = events
-        .whereType<PhaseChanged<C>>()
-        .where(
-          (event) => switch (event.to) {
-            VictoryPhase() => true,
-            PlayingPhase() ||
-            PausedPhase() ||
-            RescuePhase() ||
-            ResolvingPhase() ||
-            GameOverPhase() => false,
-          },
-        )
-        .firstOrNull;
     final hasWave = won != null;
     final placeDuration = AppMotion.place;
     final waveDuration = hasWave ? AppMotion.victoryWave : Duration.zero;
     final total = placeDuration + waveDuration;
     final placeEnd = placeDuration.inMicroseconds / total.inMicroseconds;
 
-    final cues = <TimelineCue<GameEvent<C>>>[
+    final cues = <TimelineCue<GameEventViewModel<FitEventVisual>>>[
       TimelineCue(at: 0, event: primaryEvent),
       if (won != null) TimelineCue(at: placeEnd, event: won),
     ];
@@ -84,19 +89,18 @@ final class FitMoveTimeline<C extends Coord>
     return FitMoveTimeline._(
       piece,
       cells,
-      currentBoard: BoardSurface.fromEntries(
-        state.board.cells,
-        state.board.cell,
-      ),
+      currentBoard: currentBoard,
       duration: total,
       placeEnd: placeEnd,
       hasVictoryWave: hasWave,
-      cues: List<TimelineCue<GameEvent<C>>>.unmodifiable(cues),
+      cues: List<TimelineCue<GameEventViewModel<FitEventVisual>>>.unmodifiable(
+        cues,
+      ),
     );
   }
 
   /// Board state after the turn.
-  final BoardSurface<C, PieceId> currentBoard;
+  final BoardSurface<String, int> currentBoard;
 
   @override
   final Duration duration;
@@ -108,19 +112,19 @@ final class FitMoveTimeline<C extends Coord>
   final bool hasVictoryWave;
 
   @override
-  final List<TimelineCue<GameEvent<C>>> cues;
+  final List<TimelineCue<GameEventViewModel<FitEventVisual>>> cues;
 
-  final PieceId _placedPiece;
-  final Set<C> _placedCells;
-
-  @override
-  BoardSurface<C, PieceId> boardAt(double t) => currentBoard;
+  final int _placedPiece;
+  final Set<String> _placedCells;
 
   @override
-  Set<C> hiddenCellsAt(double t) => t < placeEnd ? _placedCells : const {};
+  BoardSurface<String, int> boardAt(double t) => currentBoard;
+
+  @override
+  Set<String> hiddenCellsAt(double t) => t < placeEnd ? _placedCells : const {};
 
   /// Snapping cells during Phase 1 (empty outside Phase 1).
-  List<SnappingFitCell<C>> snappingCellsAt(double t) {
+  List<SnappingFitCell> snappingCellsAt(double t) {
     if (placeEnd <= 0 || t >= placeEnd) return const [];
     final local = (t / placeEnd).clamp(0.0, 1.0);
     final double scale;

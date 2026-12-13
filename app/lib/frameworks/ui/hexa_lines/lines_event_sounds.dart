@@ -15,10 +15,8 @@ final class LinesEventSounds implements EventSounds {
       ? null
       : switch (event) {
           PiecePlaced() => AppSounds.place,
-          LinesCleared() => AppSounds.pop,
-          TrayRefilled() ||
-          LinesPowerApplied() ||
-          LinesModifierChanged() => null,
+          LinesCleared() || LinesPowerApplied() => AppSounds.pop,
+          TrayRefilled() || LinesModifierChanged() => null,
         };
 
   @override

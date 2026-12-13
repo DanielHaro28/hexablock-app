@@ -79,36 +79,68 @@ final class StartGameUseCase<
             when !await _levelExists(levelId)) {
           return const Left(RuleFailure(levelNotFound));
         }
-        final session = _family.createSession(newGame);
-        // Settle an outstanding victory choice only after the replacement exists.
-        final current = _activeSession.currentSession;
-        final completion = _activeSession.currentCompletion;
-        if (current != null &&
-            completion != null &&
-            completion.awaitingPayment) {
-          final settled = await completion.choose(current.engine.state);
-          if (settled case Left(:final value)) {
-            await _activeSession.closeDetached(session);
-            return Left(value);
-          }
-        } else {
-          // After creating it, so a failure keeps the saved game (RN-COM-35).
-          _savedGames.delete(key);
+        if (newGame.levelId != null && await _owner.resolve() != key) {
+          return const Left(RuleFailure(GameOwner.changed));
         }
-        final snapshot = await _activeSession.install(session);
-        if (snapshot == null) {
+        if (_activeSession.isDisposed) {
           return const Left(RuleFailure(ActiveGameSession.noActiveSession));
         }
-        return Right(snapshot);
+        final session = _family.createSession(newGame);
+        var installed = false;
+        try {
+          // Settle an outstanding victory choice only after the replacement exists.
+          final current = _activeSession.currentSession;
+          final completion = _activeSession.currentCompletion;
+          final void Function()? onAccepted;
+          if (current != null &&
+              completion != null &&
+              completion.awaitingPayment) {
+            final settled = await completion.choose(current.engine.state);
+            if (settled case Left(:final value)) {
+              return Left(value);
+            }
+            if (_activeSession.isDisposed) {
+              return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+            }
+            onAccepted = null;
+          } else {
+            // Delete only once the replacement is accepted (RN-COM-35, D-110).
+            onAccepted = () => _savedGames.delete(key);
+          }
+          final snapshot = await _activeSession.install(
+            session,
+            onAccepted: onAccepted,
+          );
+          if (snapshot == null) {
+            return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+          }
+          installed = true;
+          return Right(snapshot);
+        } finally {
+          if (!installed) {
+            await _activeSession.closeDetached(session);
+          }
+        }
       case ContinueSaved():
         final saved = await _savedGames.load(key);
         if (saved == null) return const Left(RuleFailure(noSavedGame));
-        final session = _family.continueSession(saved);
-        final snapshot = await _activeSession.install(session);
-        if (snapshot == null) {
+        if (_activeSession.isDisposed) {
           return const Left(RuleFailure(ActiveGameSession.noActiveSession));
         }
-        return Right(snapshot);
+        final session = _family.continueSession(saved);
+        var installed = false;
+        try {
+          final snapshot = await _activeSession.install(session);
+          if (snapshot == null) {
+            return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+          }
+          installed = true;
+          return Right(snapshot);
+        } finally {
+          if (!installed) {
+            await _activeSession.closeDetached(session);
+          }
+        }
     }
   }
 

@@ -105,6 +105,19 @@ final class EconomyFilesTestApi {
     expect((item.price, item.inventoryKey, item.units), (price, key, units));
   }
 
+  /// Every power of the catalog has its drawing (RN-POD-42).
+  Future<void> thenEveryPowerHasItsIcon() async {
+    final powers = [
+      for (final item in _shop.items)
+        if (item.kind == ShopItemKind.power) item.id,
+    ];
+    expect(powers, hasLength(12));
+    for (final power in powers) {
+      final drawing = await rootBundle.loadString('assets/powers/$power.svg');
+      expect(drawing, startsWith('<svg'), reason: power);
+    }
+  }
+
   /// Every item has its name in Spanish and in English (RN-TND-04).
   void thenEveryItemHasItsNames() {
     for (final item in _shop.items) {

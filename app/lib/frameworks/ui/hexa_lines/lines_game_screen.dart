@@ -6,6 +6,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../../adapters/presentation/game/game_screen_state.dart';
 import '../../audio/event_sounds.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_drag_context.dart';
 import '../board/topology_layout.dart';
@@ -13,6 +14,7 @@ import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'lines_animation_painter.dart';
@@ -73,6 +75,7 @@ final class _LinesGameScreenState<C extends Coord>
     final colors = HexaColors.of(context);
     final cellPainter = LinesCellPainter(colors);
     final page = GamePage<C, PieceColor, LinesMove<C>, LinesState<C>>(
+      powerTexts: _linesPowerTexts,
       titleOf: (texts) => texts.gameTitleHexaLines,
       accent: colors.gameLines,
       layout: widget.layout,
@@ -168,3 +171,20 @@ final class _LinesGameScreenState<C extends Coord>
     );
   }
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _linesPowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'lines-bomb' => (
+    name: texts.powerLinesBombName,
+    instruction: texts.powerLinesBombInstruction,
+  ),
+  'lines-tray' => (
+    name: texts.powerLinesTrayName,
+    instruction: texts.powerLinesTrayInstruction,
+  ),
+  'lines-drop' => (
+    name: texts.powerLinesDropName,
+    instruction: texts.powerLinesDropInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

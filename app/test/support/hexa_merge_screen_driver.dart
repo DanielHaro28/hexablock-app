@@ -21,8 +21,8 @@ import 'package:hexablock_app/config/hexa_merge_module.dart';
 import 'package:hexablock_app/frameworks/audio/audio_facade.dart';
 import 'package:hexablock_app/frameworks/audio/sound_id.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_event_sounds.dart';
@@ -30,6 +30,7 @@ import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -82,7 +83,7 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   );
 
   /// The board as the player's first swipe left it, new tile included.
-  Board<HexCoord, Tile>? _afterTheFirstSwipe;
+  BoardSurface<HexCoord, Tile>? _afterTheFirstSwipe;
   FakeProgressRepository _progress = FakeProgressRepository();
   bool _newGamesFail = false;
   bool _open = false;
@@ -449,7 +450,10 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
 
   /// The board has [count] tiles.
   void thenTheNumberOfTilesIs(int count) {
-    expect(_boardView.board.contents, hasLength(count));
+    expect(
+      _boardView.board.cells.where((c) => _boardView.board.cell(c) != null),
+      hasLength(count),
+    );
   }
 
   /// The board has [count] cells in all.
@@ -468,7 +472,10 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
 
   /// The board shows the given game, unchanged.
   void thenTheBoardIsUnchanged() {
-    expect(_boardView.board, _game.board);
+    expect(
+      _boardView.board,
+      BoardSurface.fromEntries(_game.board.cells, _game.board.cell),
+    );
   }
 
   /// The score marker reads [score].

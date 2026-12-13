@@ -5,6 +5,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/theme/app_sizes.dart';
+import 'package:hexablock_app/frameworks/ui/game_cubit_bridge.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_move_timeline.dart';
 
 void main() {
@@ -15,7 +16,7 @@ void main() {
 
       // Act
       final timeline = MergeMoveTimeline.of(
-        previous.board,
+        boardSurfaceOfBoard(previous.board),
         previous,
         const <GameEvent<HexCoord>>[],
       );
@@ -39,7 +40,7 @@ void main() {
       final spawned = TileSpawned<HexCoord>(const HexCoord(-2, 0), Tile(2));
 
       // Act
-      final timeline = MergeMoveTimeline.of(before.board, after, [
+      final timeline = MergeMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [
         slid,
         merged,
         spawned,
@@ -69,7 +70,7 @@ void main() {
           const HexCoord(-2, 0): const HexCoord(2, 0),
         });
         final spawned = TileSpawned<HexCoord>(const HexCoord(-2, 0), Tile(2));
-        final timeline = MergeMoveTimeline.of(before.board, after, [
+        final timeline = MergeMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [
           slid,
           spawned,
         ])!;
@@ -79,7 +80,7 @@ void main() {
         final hiddenAtMid = timeline.hiddenCellsAt(0.25);
 
         // Assert
-        expect(timeline.boardAt(0.25), before.board);
+        expect(timeline.boardAt(0.25), boardSurfaceOfBoard(before.board));
         expect(hiddenAtMid, {const HexCoord(-2, 0)});
         expect(slidingAtMid, hasLength(1));
         expect(slidingAtMid.first.from, const HexCoord(-2, 0));
@@ -102,7 +103,7 @@ void main() {
       });
       final merged = TilesMerged<HexCoord>(const HexCoord(2, 0), Tile(4));
       final spawned = TileSpawned<HexCoord>(const HexCoord(-2, 0), Tile(2));
-      final timeline = MergeMoveTimeline.of(before.board, after, [
+      final timeline = MergeMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [
         slid,
         merged,
         spawned,
@@ -114,7 +115,7 @@ void main() {
       final hidden = timeline.hiddenCellsAt(midMerge);
 
       // Assert
-      expect(timeline.boardAt(midMerge), after.board);
+      expect(timeline.boardAt(midMerge), boardSurfaceOfBoard(after.board));
       expect(hidden, {const HexCoord(2, 0), const HexCoord(-2, 0)});
       expect(popping, hasLength(1));
       expect(popping.first.cell, const HexCoord(2, 0));
@@ -133,7 +134,7 @@ void main() {
         const HexCoord(-2, 0): const HexCoord(2, 0),
       });
       final spawned = TileSpawned<HexCoord>(const HexCoord(-2, 0), Tile(2));
-      final timeline = MergeMoveTimeline.of(before.board, after, [
+      final timeline = MergeMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [
         slid,
         spawned,
       ])!;
@@ -144,7 +145,7 @@ void main() {
       final hidden = timeline.hiddenCellsAt(midSpawn);
 
       // Assert
-      expect(timeline.boardAt(midSpawn), after.board);
+      expect(timeline.boardAt(midSpawn), boardSurfaceOfBoard(after.board));
       expect(hidden, {const HexCoord(-2, 0)});
       expect(spawning, hasLength(1));
       expect(spawning.first.cell, const HexCoord(-2, 0));
@@ -164,7 +165,7 @@ void main() {
         score: 12,
       );
       const swapped = TilesSwapped(HexCoord(1, 0), HexCoord(2, 0));
-      final timeline = MergeMoveTimeline.of(before.board, after, [swapped])!;
+      final timeline = MergeMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [swapped])!;
 
       // Act
       final sliding = timeline.slidingTilesAt(0.5);
@@ -201,14 +202,14 @@ void main() {
         HexCoord(-1, 0),
         HexCoord(0, 0),
       ]);
-      final timeline = MergeMoveTimeline.of(before.board, after, [swept])!;
+      final timeline = MergeMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [swept])!;
 
       // Act
       final vanishing = timeline.vanishingTilesAt(0.5);
 
       // Assert
       expect(timeline.duration, AppMotion.clear);
-      expect(timeline.boardAt(0.5), before.board);
+      expect(timeline.boardAt(0.5), boardSurfaceOfBoard(before.board));
       expect(timeline.hiddenCellsAt(0.5), swept.cells.toSet());
       expect(vanishing.map((tile) => tile.cell), swept.cells);
       expect(vanishing.first.tile, Tile(2));
@@ -225,7 +226,7 @@ void main() {
         score: 12,
       );
       const hammered = CellHammered(HexCoord(1, 0));
-      final timeline = MergeMoveTimeline.of(before.board, after, [hammered])!;
+      final timeline = MergeMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [hammered])!;
 
       // Act
       final vanishing = timeline.vanishingTilesAt(0.5);
@@ -244,7 +245,7 @@ void main() {
       );
 
       // Act
-      final timeline = MergeMoveTimeline.of(before.board, after, [
+      final timeline = MergeMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [
         const CellHammered(HexCoord(0, 0)),
       ]);
 

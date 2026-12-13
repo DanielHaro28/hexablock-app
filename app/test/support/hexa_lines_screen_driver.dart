@@ -19,8 +19,8 @@ import 'package:hexablock_app/adapters/presentation/game/game_screen_state.dart'
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_lines_module.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_event_sounds.dart';
@@ -28,6 +28,7 @@ import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -196,8 +197,8 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
     final piece = _shown.tray[slot] ?? fail('Slot $slot has no piece');
     final drag = PieceDrag(
       _layout,
-      LinesPieceMother.topology,
-      piece.shape,
+      piece.shape.cells,
+      LinesPieceMother.topology.inReadingOrder(piece.shape.cells).first,
       geometry.scale,
     );
     final target =
@@ -245,7 +246,10 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
 
   /// [count] cells of the board are empty.
   void thenTheNumberOfEmptyCellsIs(int count) {
-    expect(_boardView.board.emptyCells, hasLength(count));
+    expect(
+      _boardView.board.cells.where((c) => _boardView.board.cell(c) == null),
+      hasLength(count),
+    );
   }
 
   /// The board shows [color] on [cell].
@@ -255,7 +259,10 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
 
   /// The board shows the given game, unchanged.
   void thenTheBoardIsUnchanged() {
-    expect(_boardView.board, _game.board);
+    expect(
+      _boardView.board,
+      BoardSurface.fromEntries(_game.board.cells, _game.board.cell),
+    );
   }
 
   /// The board previews [cells] in [color], as a move that fits (HL-02).

@@ -864,18 +864,17 @@ void main() {
       home.thenTheWithoutSavingNoticeIsHidden();
     });
 
-    testWidgets(
-      'should_hide_without_saving_notice_when_saving_is_active',
-      (tester) async {
-        // Arrange
-        final home = HomeViewDriver(tester);
+    testWidgets('should_hide_without_saving_notice_when_saving_is_active', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester);
 
-        // Act
-        await home.whenItIsShown();
+      // Act
+      await home.whenItIsShown();
 
-        // Assert
-        home.thenTheWithoutSavingNoticeIsHidden();
-      },
-    );
+      // Assert
+      home.thenTheWithoutSavingNoticeIsHidden();
+    });
   });
 }

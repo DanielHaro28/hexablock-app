@@ -89,22 +89,22 @@ final class GamePresentationTestApi {
 
   GameStateProjection<String, String>? _stateProjection;
   TurnOutcomeProjection<String, String, String>? _turnProjection;
+  EndRescueOutcomeProjection<String, String>? _endRescueProjection;
   MovePreviewProjection<String>? _previewProjection;
 
-  GameViewState<
-    TestCellVisual,
-    TestPreviewVisual,
-    String,
-    TestExtraVisual
-  >?
+  GameViewState<TestCellVisual, TestPreviewVisual, String, TestExtraVisual>?
   _viewState;
   MovePreviewViewModel<TestPreviewVisual>? _previewViewModel;
+
+  int? _record;
+  bool _newRecord = false;
 
   /// Configures an infinite game state projection.
   GamePresentationTestApi givenAnInfiniteProjection({
     int score = 40,
     int? record = 100,
     bool newRecord = false,
+    Duration? activeTime = const Duration(seconds: 12),
   }) {
     _stateProjection = GameStateProjection<String, String>(
       board: BoardProjection(const [
@@ -127,7 +127,7 @@ final class GamePresentationTestApi {
       ),
       powersUsed: 0,
       levelId: null,
-      activeTime: const Duration(seconds: 12),
+      activeTime: activeTime,
       token: 1,
       extra: 'infinite',
     );
@@ -145,14 +145,16 @@ final class GamePresentationTestApi {
       board: BoardProjection(const [
         BoardCellProjection(coordKey: '0,0', content: 'B'),
       ]),
-      score: 50,
-      phase: const VictoryPhaseProjection(canContinue: false),
-      actions: const GameActionsProjection(
-        canPause: false,
+      score: accepted ? 50 : 20,
+      phase: accepted
+          ? const VictoryPhaseProjection(canContinue: false)
+          : const PlayingPhaseProjection(),
+      actions: GameActionsProjection(
+        canPause: !accepted,
         canResume: false,
         canContinue: false,
         canEndRescue: false,
-        isEnded: true,
+        isEnded: accepted,
         canUndo: false,
         canRedo: false,
         undoSteps: 0,
@@ -167,18 +169,56 @@ final class GamePresentationTestApi {
     );
     _turnProjection = TurnOutcomeProjection<String, String, String>(
       accepted: accepted,
-      outcome: const VictoryOutcomeProjection(canContinue: false),
+      outcome: accepted
+          ? const VictoryOutcomeProjection(canContinue: false)
+          : null,
       rejection: accepted ? null : RejectionProjection('blocked'),
-      events: const [
-        VariantEventProjection('clear'),
-        ScoreChangedEventProjection(20, 50),
-        PhaseChangedEventProjection(
-          ResolvingPhaseProjection(),
-          VictoryPhaseProjection(canContinue: false),
-        ),
-      ],
+      events: accepted
+          ? const [
+              VariantEventProjection('clear'),
+              ScoreChangedEventProjection(20, 50),
+              PhaseChangedEventProjection(
+                ResolvingPhaseProjection(),
+                VictoryPhaseProjection(canContinue: false),
+              ),
+            ]
+          : [MoveRejectedEventProjection(RejectionProjection('blocked'))],
       state: state,
-      completedLevelId: levelId,
+      completedLevelId: accepted ? levelId : null,
+    );
+    return this;
+  }
+
+  /// Configures an end-rescue outcome projection.
+  GamePresentationTestApi givenAnEndRescueOutcome({
+    String levelId = 'level-05',
+    int score = 75,
+  }) {
+    _endRescueProjection = EndRescueOutcomeProjection<String, String>(
+      state: GameStateProjection<String, String>(
+        board: BoardProjection(const [
+          BoardCellProjection(coordKey: '0,0', content: 'R'),
+        ]),
+        score: score,
+        phase: const GameOverPhaseProjection(),
+        actions: const GameActionsProjection(
+          canPause: false,
+          canResume: false,
+          canContinue: false,
+          canEndRescue: false,
+          isEnded: true,
+          canUndo: false,
+          canRedo: false,
+          undoSteps: 0,
+          supportsPowers: true,
+          awaitingPayment: false,
+        ),
+        powersUsed: 1,
+        levelId: levelId,
+        activeTime: const Duration(seconds: 45),
+        token: 3,
+        extra: 'rescue-ended',
+      ),
     );
     return this;
   }
@@ -197,9 +237,6 @@ final class GamePresentationTestApi {
     return this;
   }
 
-  int? _record;
-  bool _newRecord = false;
-
   /// Translates the configured state projection to [GameViewReady].
   void whenStateIsAdapted() {
     _viewState = _adapter.fromState(
@@ -214,20 +251,41 @@ final class GamePresentationTestApi {
     _viewState = _adapter.fromTurnOutcome(_turnProjection!);
   }
 
+  /// Translates the configured end-rescue outcome projection to [GameViewReady].
+  void whenEndRescueOutcomeIsAdapted() {
+    _viewState = _adapter.fromEndRescueOutcome(_endRescueProjection!);
+  }
+
   /// Translates the configured preview projection to [MovePreviewViewModel].
   void whenPreviewIsAdapted() {
     _previewViewModel = _adapter.fromPreview(_previewProjection!);
   }
 
   /// Asserts that the resulting view state is [GameViewReady] with expected
-  /// visual cells, score, levelId, and extra.
+  /// visual cells, phase, actions, score, time, record, levelId, and extra.
   void thenViewIsReady({
     required int expectedScore,
     required String? expectedLevelId,
     required TestExtraVisual expectedExtra,
     required List<BoardCellViewModel<TestCellVisual>> expectedCells,
+    GamePhaseViewModel? expectedPhase,
+    GameActionsViewModel? expectedActions,
+    Duration? expectedActiveTime,
+    int? expectedRecord,
+    bool? expectedNewRecord,
+    String? expectedRejectionCode,
   }) {
-    expect(_viewState, isA<GameViewReady<TestCellVisual, TestPreviewVisual, String, TestExtraVisual>>());
+    expect(
+      _viewState,
+      isA<
+        GameViewReady<
+          TestCellVisual,
+          TestPreviewVisual,
+          String,
+          TestExtraVisual
+        >
+      >(),
+    );
     final ready =
         _viewState!
             as GameViewReady<
@@ -240,6 +298,16 @@ final class GamePresentationTestApi {
     expect(ready.levelId, expectedLevelId);
     expect(ready.extra, expectedExtra);
     expect(ready.board.cells, expectedCells);
+    if (expectedPhase != null) expect(ready.phase, expectedPhase);
+    if (expectedActions != null) expect(ready.actions, expectedActions);
+    if (expectedActiveTime != null) {
+      expect(ready.activeTime, expectedActiveTime);
+    }
+    if (expectedRecord != null) expect(ready.record, expectedRecord);
+    if (expectedNewRecord != null) expect(ready.newRecord, expectedNewRecord);
+    if (expectedRejectionCode != null) {
+      expect(ready.rejection?.code, expectedRejectionCode);
+    }
   }
 
   /// Asserts the adapted events preserve order and visual mapping.

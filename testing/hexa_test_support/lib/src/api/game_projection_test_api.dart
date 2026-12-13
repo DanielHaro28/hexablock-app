@@ -19,10 +19,7 @@ import '../mothers/economy_mother.dart';
 
 /// Typed extra data projected for the fake variant in tests.
 final class FakeVariantExtra {
-  const FakeVariantExtra({
-    required this.steps,
-    required this.isLevelBased,
-  });
+  const FakeVariantExtra({required this.steps, required this.isLevelBased});
 
   final List<String> steps;
   final bool isLevelBased;
@@ -114,16 +111,17 @@ final class FakeVariantProjectionMapper
 /// Testing API for [GameProjector] and Layer 2 game projections (T-33, D-176).
 final class GameProjectionTestApi {
   GameProjectionTestApi()
-    : _projector = GameProjector<
-        FakeCoord,
-        FakeCell,
-        FakeMove,
-        FakeState,
-        String,
-        String,
-        FakeMovePreviewData,
-        FakeVariantExtra
-      >(const FakeVariantProjectionMapper());
+    : _projector =
+          const GameProjector<
+            FakeCoord,
+            FakeCell,
+            FakeMove,
+            FakeState,
+            String,
+            String,
+            FakeMovePreviewData,
+            FakeVariantExtra
+          >(FakeVariantProjectionMapper());
 
   final GameProjector<
     FakeCoord,
@@ -147,8 +145,6 @@ final class GameProjectionTestApi {
   late ResumeGameUseCase<FakeCoord, FakeCell, FakeMove, FakeState> _resumeGame;
   late UndoMoveUseCase<FakeCoord, FakeCell, FakeMove, FakeState> _undoMove;
   late RedoMoveUseCase<FakeCoord, FakeCell, FakeMove, FakeState> _redoMove;
-  late ContinuePlayingUseCase<FakeCoord, FakeCell, FakeMove, FakeState>
-  _continuePlaying;
   late EndRescueUseCase<FakeCoord, FakeCell, FakeMove, FakeState> _endRescue;
 
   int _applyCalls = 0;
@@ -165,7 +161,7 @@ final class GameProjectionTestApi {
   MovePreviewProjection<FakeMovePreviewData>? _projectedPreview;
   GamePhaseProjection? _projectedPhase;
 
-  /// Configures an infinite high-score game with optional undo/redo.
+  /// Configures an infinite high-score game without starting it.
   GameProjectionTestApi givenAnInfiniteGame({
     int width = 3,
     int pointsPerTurn = 10,
@@ -174,11 +170,13 @@ final class GameProjectionTestApi {
     bool canContinueOnVictory = false,
     bool Function(FakeState)? victoryWhen,
   }) {
+    _clock = FakeClock();
     _setup(
       FakeVariantFamily(
         width: width,
         undoLimit: undoLimit,
         allowsRedo: allowsRedo,
+        clock: _clock,
         rules: () => FakeRules(
           pointsPerTurn: pointsPerTurn,
           canContinue: canContinueOnVictory,
@@ -191,17 +189,44 @@ final class GameProjectionTestApi {
     return this;
   }
 
-  /// Configures a level-based game with [levelId] and optional [victoryWhen].
-  GameProjectionTestApi givenALevelGame({
+  /// Configures and starts an infinite high-score game.
+  Future<GameProjectionTestApi> givenAStartedInfiniteGame({
+    int width = 3,
+    int pointsPerTurn = 10,
+    int? undoLimit,
+    bool allowsRedo = true,
+    bool canContinueOnVictory = false,
+    bool Function(FakeState)? victoryWhen,
+    int seed = 1,
+  }) async {
+    givenAnInfiniteGame(
+      width: width,
+      pointsPerTurn: pointsPerTurn,
+      undoLimit: undoLimit,
+      allowsRedo: allowsRedo,
+      canContinueOnVictory: canContinueOnVictory,
+      victoryWhen: victoryWhen,
+    );
+    _lastSnapshot = await _startGame
+        .execute(StartNew(NewGameOptions(seed: seed)))
+        .right;
+    return this;
+  }
+
+  /// Configures and starts a level-based game with [levelId].
+  Future<GameProjectionTestApi> givenAStartedLevelGame({
     String levelId = 'level-01',
     int width = 3,
     int pointsPerTurn = 15,
     bool Function(FakeState)? victoryWhen,
     bool withRescuePowers = false,
-  }) {
+    int seed = 1,
+  }) async {
+    _clock = FakeClock();
     _setup(
       FakeVariantFamily(
         levels: {levelId: width},
+        clock: _clock,
         rules: () => FakeRules(
           pointsPerTurn: pointsPerTurn,
           victoryWhen: victoryWhen,
@@ -211,15 +236,63 @@ final class GameProjectionTestApi {
       ),
       withWallet: withRescuePowers,
     );
+    _lastSnapshot = await _startGame
+        .execute(StartNew(NewGameOptions(seed: seed, levelId: levelId)))
+        .right;
     return this;
   }
 
-  void _setup(
-    FakeVariantFamily family, {
-    bool withWallet = false,
-  }) {
+  /// Plays a move at column [x] (row 0) during test arrangement.
+  Future<GameProjectionTestApi> givenAMoveWasPlayed(
+    int x, {
+    String label = 'x',
+  }) async {
+    _lastOutcome = await _applyMove
+        .execute(FakeMove(FakeCoord(x, 0), label))
+        .right;
+    _lastSnapshot = _lastOutcome?.snapshot;
+    return this;
+  }
+
+  /// Advances the fake clock by [duration] during test arrangement.
+  GameProjectionTestApi givenTimePassed(Duration duration) {
+    _clock.advance(duration);
+    return this;
+  }
+
+  /// Pauses the active game during test arrangement.
+  Future<GameProjectionTestApi> givenTheGameWasPaused() async {
+    _lastSnapshot = await _pauseGame.execute(()).right;
+    return this;
+  }
+
+  /// Resumes the paused game during test arrangement.
+  Future<GameProjectionTestApi> givenTheGameWasResumed() async {
+    _lastSnapshot = await _resumeGame.execute(()).right;
+    return this;
+  }
+
+  /// Undoes the last turn during test arrangement.
+  Future<GameProjectionTestApi> givenTheLastMoveWasUndone() async {
+    _lastSnapshot = await _undoMove.execute(()).right;
+    return this;
+  }
+
+  /// Redoes the last undone turn during test arrangement.
+  Future<GameProjectionTestApi> givenTheLastMoveWasRedone() async {
+    _lastSnapshot = await _redoMove.execute(()).right;
+    return this;
+  }
+
+  /// Ends a rescue offer during test arrangement.
+  Future<GameProjectionTestApi> givenRescueWasEnded() async {
+    _lastEndRescue = await _endRescue.execute(()).right;
+    _lastSnapshot = _lastEndRescue?.snapshot;
+    return this;
+  }
+
+  void _setup(FakeVariantFamily family, {bool withWallet = false}) {
     _applyCalls = 0;
-    _clock = FakeClock();
     final profiles = FakeProfileRepository();
     const game = GameKey('fake-game', 'fake-shape');
     _owner = GameOwner(profiles, game);
@@ -262,65 +335,20 @@ final class GameProjectionTestApi {
     _resumeGame = ResumeGameUseCase(_session);
     _undoMove = UndoMoveUseCase(_session, _savedGames, _owner);
     _redoMove = RedoMoveUseCase(_session, _savedGames, _owner);
-    _continuePlaying = ContinuePlayingUseCase(_session, _savedGames, _owner);
     _endRescue = EndRescueUseCase(_session, _savedGames, _owner);
-  }
-
-  /// Starts the configured game (infinite or level-based).
-  Future<void> whenTheGameStarts({String? levelId, int seed = 1}) async {
-    _lastSnapshot = await _startGame
-        .execute(StartNew(NewGameOptions(seed: seed, levelId: levelId)))
-        .right;
-  }
-
-  /// Plays a move at column [x] (row 0) and records the turn outcome.
-  Future<void> whenThePlayerPlays(int x, {String label = 'x'}) async {
-    _lastOutcome = await _applyMove
-        .execute(FakeMove(FakeCoord(x, 0), label))
-        .right;
-    _lastSnapshot = _lastOutcome?.snapshot;
-  }
-
-  /// Advances the fake clock by [duration].
-  void whenTimePasses(Duration duration) {
-    _clock.advance(duration);
-  }
-
-  /// Pauses the active game.
-  Future<void> whenTheGameIsPaused() async {
-    _lastSnapshot = await _pauseGame.execute(()).right;
-  }
-
-  /// Resumes the paused game.
-  Future<void> whenTheGameIsResumed() async {
-    _lastSnapshot = await _resumeGame.execute(()).right;
-  }
-
-  /// Undoes the last turn.
-  Future<void> whenThePlayerUndoes() async {
-    _lastSnapshot = await _undoMove.execute(()).right;
-  }
-
-  /// Redoes the last undone turn.
-  Future<void> whenThePlayerRedoes() async {
-    _lastSnapshot = await _redoMove.execute(()).right;
-  }
-
-  /// Continues playing after a victory that allows it.
-  Future<void> whenThePlayerContinues() async {
-    _lastSnapshot = await _continuePlaying.execute(()).right;
-  }
-
-  /// Ends a rescue offer.
-  Future<void> whenThePlayerEndsRescue() async {
-    _lastEndRescue = await _endRescue.execute(()).right;
-    _lastSnapshot = _lastEndRescue?.snapshot;
   }
 
   /// Projects the latest snapshot without running any turn.
   void whenTheSnapshotIsProjected() {
     _applyCallsBeforeLastProjection = _applyCalls;
     _projectedState = _projector.projectSnapshot(_lastSnapshot!);
+  }
+
+  /// Projects the latest snapshot after reading a fresh snapshot from the
+  /// active session (so elapsed timer time is captured).
+  void whenTheCurrentSessionSnapshotIsProjected() {
+    _applyCallsBeforeLastProjection = _applyCalls;
+    _projectedState = _projector.projectSnapshot(_session.snapshot!);
   }
 
   /// Projects the latest turn outcome without running any turn.
@@ -351,21 +379,13 @@ final class GameProjectionTestApi {
     _projectedPhase = _projector.projectPhase(phase);
   }
 
-  /// Returns the latest projected state for assertions.
-  GameStateProjection<String, FakeVariantExtra>? get projectedState =>
-      _projectedState;
-
-  /// Returns the latest projected turn outcome for assertions.
-  TurnOutcomeProjection<String, String, FakeVariantExtra>? get projectedTurn =>
-      _projectedTurn;
-
   /// Asserts that projecting did not execute [FakeRules.apply] again.
   void thenNoTurnWasReplayed() {
     expect(_applyCalls, _applyCallsBeforeLastProjection);
   }
 
-  /// Asserts the projected board has [expectedCount] cells in reading order
-  /// and cell [coordKey] equals [expectedContent].
+  /// Asserts the projected board has [cellCount] cells in reading order
+  /// and cell [coordKey] equals [content].
   void thenTheBoardHas({
     required int cellCount,
     required int occupiedCount,
@@ -416,6 +436,11 @@ final class GameProjectionTestApi {
     expect(_projectedState!.score, expected);
   }
 
+  /// Asserts the projected active time equals [expected].
+  void thenTheActiveTimeIs(Duration? expected) {
+    expect(_projectedState!.activeTime, expected);
+  }
+
   /// Asserts undo/redo flags and step count on [GameActionsProjection].
   void thenUndoActionsAre({
     required bool? canUndo,
@@ -456,10 +481,7 @@ final class GameProjectionTestApi {
   }
 
   /// Asserts the projected preview validity and optional rejection code.
-  void thenThePreviewIs({
-    required bool isValid,
-    String? rejectionCode,
-  }) {
+  void thenThePreviewIs({required bool isValid, String? rejectionCode}) {
     final preview = _projectedPreview!;
     expect(preview.isValid, isValid);
     expect(preview.rejection?.code, rejectionCode);

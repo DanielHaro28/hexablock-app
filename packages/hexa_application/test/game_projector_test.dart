@@ -5,43 +5,57 @@ import 'package:test/test.dart';
 
 void main() {
   group('T-33 · GameProjector', () {
-    test(
-      'should_project_board_and_actions_without_replaying_turn_when_infinite_game_plays',
-      () async {
-        // Arrange
-        final api = GameProjectionTestApi()
-          ..givenAnInfiniteGame(width: 3, pointsPerTurn: 10, undoLimit: 2);
-        await api.whenTheGameStarts();
-        await api.whenThePlayerPlays(0, label: 'A');
+    test('should_project_board_and_actions_without_replaying_turn_when_infinite_game_plays', () async {
+      // Arrange
+      final api = await GameProjectionTestApi().givenAStartedInfiniteGame(
+        width: 3,
+        pointsPerTurn: 10,
+        undoLimit: 2,
+      );
+      await api.givenAMoveWasPlayed(0, label: 'A');
 
-        // Act
-        api.whenTheTurnOutcomeIsProjected();
+      // Act
+      api.whenTheTurnOutcomeIsProjected();
 
-        // Assert
-        api
-          ..thenNoTurnWasReplayed()
-          ..thenTheLevelIdIs(null)
-          ..thenTheScoreIs(10)
-          ..thenThePhaseIs(const PlayingPhaseProjection())
-          ..thenUndoActionsAre(canUndo: true, canRedo: false, undoSteps: 1)
-          ..thenTheBoardHas(
-            cellCount: 3,
-            occupiedCount: 1,
-            coordKey: '0,0',
-            content: 'A',
-          )
-          ..thenTheProjectionsAreImmutable();
-      },
-    );
+      // Assert
+      api
+        ..thenNoTurnWasReplayed()
+        ..thenTheLevelIdIs(null)
+        ..thenTheScoreIs(10)
+        ..thenThePhaseIs(const PlayingPhaseProjection())
+        ..thenUndoActionsAre(canUndo: true, canRedo: false, undoSteps: 1)
+        ..thenTheBoardHas(
+          cellCount: 3,
+          occupiedCount: 1,
+          coordKey: '0,0',
+          content: 'A',
+        )
+        ..thenTheProjectionsAreImmutable();
+    });
+
+    test('should_preserve_active_time_when_snapshot_is_projected_after_time_passes', () async {
+      // Arrange
+      final api = await GameProjectionTestApi().givenAStartedInfiniteGame();
+      api.givenTimePassed(const Duration(seconds: 42));
+
+      // Act
+      api.whenTheCurrentSessionSnapshotIsProjected();
+
+      // Assert
+      api
+        ..thenNoTurnWasReplayed()
+        ..thenTheActiveTimeIs(const Duration(seconds: 42));
+    });
 
     test(
       'should_preserve_event_order_when_accepted_turn_is_projected',
       () async {
         // Arrange
-        final api = GameProjectionTestApi()
-          ..givenAnInfiniteGame(width: 3, pointsPerTurn: 20);
-        await api.whenTheGameStarts();
-        await api.whenThePlayerPlays(1, label: 'B');
+        final api = await GameProjectionTestApi().givenAStartedInfiniteGame(
+          width: 3,
+          pointsPerTurn: 20,
+        );
+        await api.givenAMoveWasPlayed(1, label: 'B');
 
         // Act
         api.whenTheTurnOutcomeIsProjected();
@@ -70,10 +84,11 @@ void main() {
       'should_project_rejection_and_details_when_move_is_rejected',
       () async {
         // Arrange
-        final api = GameProjectionTestApi()..givenAnInfiniteGame(width: 3);
-        await api.whenTheGameStarts();
-        await api.whenThePlayerPlays(0, label: 'A');
-        await api.whenThePlayerPlays(0, label: 'B');
+        final api = await GameProjectionTestApi().givenAStartedInfiniteGame(
+          width: 3,
+        );
+        await api.givenAMoveWasPlayed(0, label: 'A');
+        await api.givenAMoveWasPlayed(0, label: 'B');
 
         // Act
         api.whenTheTurnOutcomeIsProjected();
@@ -89,151 +104,220 @@ void main() {
       },
     );
 
+    test('should_project_valid_preview_when_move_is_legal', () async {
+      // Arrange
+      final api = await GameProjectionTestApi().givenAStartedInfiniteGame(
+        width: 3,
+      );
+      await api.givenAMoveWasPlayed(0, label: 'A');
+
+      // Act
+      await api.whenAMovePreviewIsProjected(1);
+
+      // Assert
+      api
+        ..thenNoTurnWasReplayed()
+        ..thenThePreviewIs(isValid: true);
+    });
+
+    test('should_project_rejected_preview_when_move_is_blocked', () async {
+      // Arrange
+      final api = await GameProjectionTestApi().givenAStartedInfiniteGame(
+        width: 3,
+      );
+      await api.givenAMoveWasPlayed(0, label: 'A');
+
+      // Act
+      await api.whenAMovePreviewIsProjected(0);
+
+      // Assert
+      api
+        ..thenNoTurnWasReplayed()
+        ..thenThePreviewIs(isValid: false, rejectionCode: 'cell-occupied');
+    });
+
     test(
-      'should_project_valid_and_rejected_previews_when_checking_moves',
+      'should_project_level_id_and_paused_phase_when_level_game_is_paused',
       () async {
         // Arrange
-        final api = GameProjectionTestApi()..givenAnInfiniteGame(width: 3);
-        await api.whenTheGameStarts();
-        await api.whenThePlayerPlays(0, label: 'A');
-
-        // Act & Assert (valid)
-        await api.whenAMovePreviewIsProjected(1);
-        api
-          ..thenNoTurnWasReplayed()
-          ..thenThePreviewIs(isValid: true);
-
-        // Act & Assert (rejected)
-        await api.whenAMovePreviewIsProjected(0);
-        api
-          ..thenNoTurnWasReplayed()
-          ..thenThePreviewIs(
-            isValid: false,
-            rejectionCode: 'cell-occupied',
-          );
-      },
-    );
-
-    test(
-      'should_project_level_id_victory_and_pause_when_level_game_plays',
-      () async {
-        // Arrange
-        final api = GameProjectionTestApi()
-          ..givenALevelGame(
-            levelId: 'level-07',
-            width: 2,
-            pointsPerTurn: 25,
-            victoryWhen: (state) => state.score >= 25,
-          );
-        await api.whenTheGameStarts(levelId: 'level-07');
-        await api.whenTheGameIsPaused();
+        final api = await GameProjectionTestApi().givenAStartedLevelGame(
+          levelId: 'level-07',
+          width: 2,
+          pointsPerTurn: 25,
+        );
+        await api.givenTheGameWasPaused();
 
         // Act
         api.whenTheSnapshotIsProjected();
 
-        // Assert paused
+        // Assert
         api
           ..thenNoTurnWasReplayed()
           ..thenTheLevelIdIs('level-07')
           ..thenThePhaseIs(const PausedPhaseProjection(inRescue: false));
+      },
+    );
 
-        // Arrange victory
-        await api.whenTheGameIsResumed();
-        await api.whenThePlayerPlays(0, label: 'W');
+    test(
+      'should_project_victory_phase_and_score_when_level_game_is_won',
+      () async {
+        // Arrange
+        final api = await GameProjectionTestApi().givenAStartedLevelGame(
+          levelId: 'level-07',
+          width: 2,
+          pointsPerTurn: 25,
+          victoryWhen: (state) => state.score >= 25,
+        );
+        await api.givenAMoveWasPlayed(0, label: 'W');
 
         // Act
         api.whenTheTurnOutcomeIsProjected();
 
-        // Assert victory
+        // Assert
         api
           ..thenNoTurnWasReplayed()
+          ..thenTheLevelIdIs('level-07')
           ..thenTheScoreIs(25)
           ..thenThePhaseIs(const VictoryPhaseProjection(canContinue: false));
       },
     );
 
-    test(
-      'should_project_rescue_and_end_rescue_when_level_game_offers_rescue',
-      () async {
-        // Arrange
-        final api = GameProjectionTestApi()
-          ..givenALevelGame(
-            levelId: 'level-09',
-            width: 1,
-            withRescuePowers: true,
-          );
-        await api.whenTheGameStarts(levelId: 'level-09');
-        await api.whenThePlayerPlays(0, label: 'R');
+    test('should_project_rescue_phase_when_level_game_offers_rescue', () async {
+      // Arrange
+      final api = await GameProjectionTestApi().givenAStartedLevelGame(
+        levelId: 'level-09',
+        width: 1,
+        withRescuePowers: true,
+      );
+      await api.givenAMoveWasPlayed(0, label: 'R');
 
-        // Act (rescue offer)
-        api.whenTheTurnOutcomeIsProjected();
+      // Act
+      api.whenTheTurnOutcomeIsProjected();
 
-        // Assert
-        api
-          ..thenNoTurnWasReplayed()
-          ..thenThePhaseIs(const RescuePhaseProjection());
+      // Assert
+      api
+        ..thenNoTurnWasReplayed()
+        ..thenThePhaseIs(const RescuePhaseProjection());
+    });
 
-        // Act (end rescue)
-        await api.whenThePlayerEndsRescue();
-        api.whenTheEndRescueOutcomeIsProjected();
+    test('should_project_game_over_when_rescue_ends', () async {
+      // Arrange
+      final api = await GameProjectionTestApi().givenAStartedLevelGame(
+        levelId: 'level-09',
+        width: 1,
+        withRescuePowers: true,
+      );
+      await api.givenAMoveWasPlayed(0, label: 'R');
+      await api.givenRescueWasEnded();
 
-        // Assert
-        api
-          ..thenNoTurnWasReplayed()
-          ..thenThePhaseIs(const GameOverPhaseProjection());
-      },
-    );
+      // Act
+      api.whenTheEndRescueOutcomeIsProjected();
 
-    test(
-      'should_project_all_engine_phases_when_mapped_directly',
-      () {
-        // Arrange
-        final api = GameProjectionTestApi()..givenAnInfiniteGame();
+      // Assert
+      api
+        ..thenNoTurnWasReplayed()
+        ..thenThePhaseIs(const GameOverPhaseProjection());
+    });
 
-        // Act & Assert
-        api.whenAPhaseIsProjected(const PlayingPhase());
-        api.thenThePhaseIs(const PlayingPhaseProjection());
+    test('should_project_playing_phase_when_engine_phase_is_playing', () {
+      // Arrange
+      final api = GameProjectionTestApi()..givenAnInfiniteGame();
 
-        api.whenAPhaseIsProjected(const ResolvingPhase());
-        api.thenThePhaseIs(const ResolvingPhaseProjection());
+      // Act
+      api.whenAPhaseIsProjected(const PlayingPhase());
 
-        api.whenAPhaseIsProjected(const RescuePhase());
-        api.thenThePhaseIs(const RescuePhaseProjection());
+      // Assert
+      api.thenThePhaseIs(const PlayingPhaseProjection());
+    });
 
-        api.whenAPhaseIsProjected(const PausedPhase(inRescue: true));
-        api.thenThePhaseIs(const PausedPhaseProjection(inRescue: true));
+    test('should_project_resolving_phase_when_engine_phase_is_resolving', () {
+      // Arrange
+      final api = GameProjectionTestApi()..givenAnInfiniteGame();
 
-        api.whenAPhaseIsProjected(const VictoryPhase(canContinue: true));
-        api.thenThePhaseIs(const VictoryPhaseProjection(canContinue: true));
+      // Act
+      api.whenAPhaseIsProjected(const ResolvingPhase());
 
-        api.whenAPhaseIsProjected(const GameOverPhase());
-        api.thenThePhaseIs(const GameOverPhaseProjection());
-      },
-    );
+      // Assert
+      api.thenThePhaseIs(const ResolvingPhaseProjection());
+    });
 
-    test(
-      'should_update_undo_and_redo_actions_when_undoing_and_redoing',
-      () async {
-        // Arrange
-        final api = GameProjectionTestApi()
-          ..givenAnInfiniteGame(width: 3, undoLimit: 2, allowsRedo: true);
-        await api.whenTheGameStarts();
-        await api.whenThePlayerPlays(0, label: 'A');
+    test('should_project_rescue_phase_when_engine_phase_is_rescue', () {
+      // Arrange
+      final api = GameProjectionTestApi()..givenAnInfiniteGame();
 
-        // Act (undo)
-        await api.whenThePlayerUndoes();
-        api.whenTheSnapshotIsProjected();
+      // Act
+      api.whenAPhaseIsProjected(const RescuePhase());
 
-        // Assert
-        api.thenUndoActionsAre(canUndo: false, canRedo: true, undoSteps: 0);
+      // Assert
+      api.thenThePhaseIs(const RescuePhaseProjection());
+    });
 
-        // Act (redo)
-        await api.whenThePlayerRedoes();
-        api.whenTheSnapshotIsProjected();
+    test('should_project_paused_in_rescue_phase_when_engine_phase_is_paused_in_rescue', () {
+      // Arrange
+      final api = GameProjectionTestApi()..givenAnInfiniteGame();
 
-        // Assert
-        api.thenUndoActionsAre(canUndo: true, canRedo: false, undoSteps: 1);
-      },
-    );
+      // Act
+      api.whenAPhaseIsProjected(const PausedPhase(inRescue: true));
+
+      // Assert
+      api.thenThePhaseIs(const PausedPhaseProjection(inRescue: true));
+    });
+
+    test('should_project_victory_can_continue_phase_when_engine_phase_allows_continuing', () {
+      // Arrange
+      final api = GameProjectionTestApi()..givenAnInfiniteGame();
+
+      // Act
+      api.whenAPhaseIsProjected(const VictoryPhase(canContinue: true));
+
+      // Assert
+      api.thenThePhaseIs(const VictoryPhaseProjection(canContinue: true));
+    });
+
+    test('should_project_game_over_phase_when_engine_phase_is_game_over', () {
+      // Arrange
+      final api = GameProjectionTestApi()..givenAnInfiniteGame();
+
+      // Act
+      api.whenAPhaseIsProjected(const GameOverPhase());
+
+      // Assert
+      api.thenThePhaseIs(const GameOverPhaseProjection());
+    });
+
+    test('should_update_undo_actions_when_last_move_is_undone', () async {
+      // Arrange
+      final api = await GameProjectionTestApi().givenAStartedInfiniteGame(
+        width: 3,
+        undoLimit: 2,
+        allowsRedo: true,
+      );
+      await api.givenAMoveWasPlayed(0, label: 'A');
+      await api.givenTheLastMoveWasUndone();
+
+      // Act
+      api.whenTheSnapshotIsProjected();
+
+      // Assert
+      api.thenUndoActionsAre(canUndo: false, canRedo: true, undoSteps: 0);
+    });
+
+    test('should_update_redo_actions_when_undone_move_is_redone', () async {
+      // Arrange
+      final api = await GameProjectionTestApi().givenAStartedInfiniteGame(
+        width: 3,
+        undoLimit: 2,
+        allowsRedo: true,
+      );
+      await api.givenAMoveWasPlayed(0, label: 'A');
+      await api.givenTheLastMoveWasUndone();
+      await api.givenTheLastMoveWasRedone();
+
+      // Act
+      api.whenTheSnapshotIsProjected();
+
+      // Assert
+      api.thenUndoActionsAre(canUndo: true, canRedo: false, undoSteps: 1);
+    });
   });
 }

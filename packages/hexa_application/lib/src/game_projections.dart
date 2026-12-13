@@ -6,10 +6,7 @@ import 'progress.dart';
 /// Uses an opaque [coordKey] instead of engine coordinates so presentation
 /// layers remain decoupled from `hexa_engine` and `hexa_topologies`.
 final class BoardCellProjection<TCellData> {
-  const BoardCellProjection({
-    required this.coordKey,
-    required this.content,
-  });
+  const BoardCellProjection({required this.coordKey, required this.content});
 
   final String coordKey;
   final TCellData? content;
@@ -31,11 +28,15 @@ final class BoardCellProjection<TCellData> {
 
 /// Immutable projection of the game board in reading order (T-33).
 final class BoardProjection<TCellData> {
-  BoardProjection(Iterable<BoardCellProjection<TCellData>> cells)
-    : cells = List.unmodifiable(cells),
-      _byKey = Map.unmodifiable({
-        for (final cell in cells) cell.coordKey: cell,
-      });
+  factory BoardProjection(Iterable<BoardCellProjection<TCellData>> cells) {
+    final list = List<BoardCellProjection<TCellData>>.unmodifiable(cells);
+    final byKey = Map<String, BoardCellProjection<TCellData>>.unmodifiable({
+      for (final cell in list) cell.coordKey: cell,
+    });
+    return BoardProjection._(list, byKey);
+  }
+
+  const BoardProjection._(this.cells, this._byKey);
 
   final List<BoardCellProjection<TCellData>> cells;
   final Map<String, BoardCellProjection<TCellData>> _byKey;
@@ -114,10 +115,9 @@ final class PausedPhaseProjection extends GamePhaseProjection {
   int get hashCode => Object.hash(PausedPhaseProjection, inRescue);
 
   @override
-  String toString() =>
-      inRescue
-          ? 'PausedPhaseProjection(inRescue: true)'
-          : 'PausedPhaseProjection()';
+  String toString() => inRescue
+      ? 'PausedPhaseProjection(inRescue: true)'
+      : 'PausedPhaseProjection()';
 }
 
 final class VictoryPhaseProjection extends GamePhaseProjection {
@@ -200,10 +200,8 @@ final class GameActionsProjection {
 
 /// Engine-independent projection of a move rejection reason (T-33).
 final class RejectionProjection {
-  RejectionProjection(
-    this.code, {
-    Map<String, String> details = const {},
-  }) : details = Map.unmodifiable(details);
+  RejectionProjection(this.code, {Map<String, String> details = const {}})
+    : details = Map.unmodifiable(details);
 
   final String code;
   final Map<String, String> details;
@@ -380,10 +378,7 @@ final class DefeatOutcomeProjection extends GameOutcomeProjection {
 
 /// Immutable projection of a move preview while dragging/hovering (T-33).
 final class MovePreviewProjection<TPreviewData> {
-  const MovePreviewProjection({
-    required this.move,
-    this.rejection,
-  });
+  const MovePreviewProjection({required this.move, this.rejection});
 
   final TPreviewData move;
   final RejectionProjection? rejection;
@@ -400,8 +395,7 @@ final class MovePreviewProjection<TPreviewData> {
   int get hashCode => Object.hash(move, rejection);
 
   @override
-  String toString() =>
-      'MovePreviewProjection($move, rejection: $rejection)';
+  String toString() => 'MovePreviewProjection($move, rejection: $rejection)';
 }
 
 /// Immutable projection of a game snapshot, independent of the engine (T-33).

@@ -5,10 +5,7 @@ import 'package:hexa_application/hexa_application.dart';
 /// Contains no `hexa_engine`, `hexa_topologies`, `hexa_variants`, or Flutter
 /// types.
 final class BoardCellViewModel<TCellVisual> {
-  const BoardCellViewModel({
-    required this.coordKey,
-    required this.content,
-  });
+  const BoardCellViewModel({required this.coordKey, required this.content});
 
   final String coordKey;
   final TCellVisual? content;
@@ -30,11 +27,15 @@ final class BoardCellViewModel<TCellVisual> {
 
 /// Immutable presentation model of the board in reading order (T-33).
 final class BoardViewModel<TCellVisual> {
-  BoardViewModel(Iterable<BoardCellViewModel<TCellVisual>> cells)
-    : cells = List.unmodifiable(cells),
-      _byKey = Map.unmodifiable({
-        for (final cell in cells) cell.coordKey: cell,
-      });
+  factory BoardViewModel(Iterable<BoardCellViewModel<TCellVisual>> cells) {
+    final list = List<BoardCellViewModel<TCellVisual>>.unmodifiable(cells);
+    final byKey = Map<String, BoardCellViewModel<TCellVisual>>.unmodifiable({
+      for (final cell in list) cell.coordKey: cell,
+    });
+    return BoardViewModel._(list, byKey);
+  }
+
+  const BoardViewModel._(this.cells, this._byKey);
 
   final List<BoardCellViewModel<TCellVisual>> cells;
   final Map<String, BoardCellViewModel<TCellVisual>> _byKey;
@@ -174,10 +175,8 @@ final class GameOverViewModel extends GamePhaseViewModel {
 
 /// Presentation model of a move rejection (T-33).
 final class RejectionViewModel {
-  RejectionViewModel(
-    this.code, {
-    Map<String, String> details = const {},
-  }) : details = Map.unmodifiable(details);
+  RejectionViewModel(this.code, {Map<String, String> details = const {}})
+    : details = Map.unmodifiable(details);
 
   final String code;
   final Map<String, String> details;
@@ -205,10 +204,7 @@ final class RejectionViewModel {
 
 /// Presentation model of a move preview while dragging/hovering (T-33).
 final class MovePreviewViewModel<TPreviewVisual> {
-  const MovePreviewViewModel({
-    required this.move,
-    this.rejection,
-  });
+  const MovePreviewViewModel({required this.move, this.rejection});
 
   final TPreviewVisual move;
   final RejectionViewModel? rejection;
@@ -327,12 +323,13 @@ final class GameViewLoading<
 
   @override
   bool operator ==(Object other) =>
-      other is GameViewLoading<
-        TCellVisual,
-        TPreviewVisual,
-        TEventVisual,
-        TExtraVisual
-      >;
+      other
+          is GameViewLoading<
+            TCellVisual,
+            TPreviewVisual,
+            TEventVisual,
+            TExtraVisual
+          >;
 
   @override
   int get hashCode => (GameViewLoading).hashCode;
@@ -352,12 +349,13 @@ final class GameViewNotStarted<
 
   @override
   bool operator ==(Object other) =>
-      other is GameViewNotStarted<
-        TCellVisual,
-        TPreviewVisual,
-        TEventVisual,
-        TExtraVisual
-      > &&
+      other
+          is GameViewNotStarted<
+            TCellVisual,
+            TPreviewVisual,
+            TEventVisual,
+            TExtraVisual
+          > &&
       other.failure == failure;
 
   @override
@@ -410,12 +408,13 @@ final class GameViewReady<
 
   @override
   bool operator ==(Object other) =>
-      other is GameViewReady<
-        TCellVisual,
-        TPreviewVisual,
-        TEventVisual,
-        TExtraVisual
-      > &&
+      other
+          is GameViewReady<
+            TCellVisual,
+            TPreviewVisual,
+            TEventVisual,
+            TExtraVisual
+          > &&
       other.board == board &&
       other.score == score &&
       other.phase == phase &&

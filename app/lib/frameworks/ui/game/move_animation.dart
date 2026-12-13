@@ -73,6 +73,7 @@ typedef MoveOverlayBuilder<
 > = MoveOverlay<C, TCell, TEvent>? Function(
   BoardSurface<C, TCell> previousBoard,
   TState? previousState,
+  BoardSurface<C, TCell> targetBoard,
   TState state,
   List<TEvent> events,
 );

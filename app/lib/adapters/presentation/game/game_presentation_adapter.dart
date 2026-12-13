@@ -75,6 +75,10 @@ final class GamePresentationAdapter<
     failure: failure,
     preview: preview,
     powersUsed: state.powersUsed,
+    powers: switch (state.powers) {
+      final p? => _adaptPowers(p),
+      null => null,
+    },
     levelId: state.levelId,
     activeTime: state.activeTime,
     record: record,
@@ -86,6 +90,7 @@ final class GamePresentationAdapter<
   GameViewReady<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
   fromTurnOutcome(
     TurnOutcomeProjection<TCellData, TEventData, TExtra> outcome, {
+    required int eventBatchId,
     AppFailure? failure,
     int? record,
     bool recordKnown = true,
@@ -93,9 +98,10 @@ final class GamePresentationAdapter<
     LevelAttempt? bestAttempt,
   }) => fromState(
     outcome.state,
-    events: [for (final event in outcome.events) _adaptEvent(event)],
+    events: [for (final event in outcome.events) adaptEvent(event)],
+    eventBatchId: eventBatchId,
     rejection: switch (outcome.rejection) {
-      final r? => _adaptRejection(r),
+      final r? => adaptRejection(r),
       null => null,
     },
     failure: failure ?? outcome.completionFailure,
@@ -125,7 +131,7 @@ final class GamePresentationAdapter<
   ) => MovePreviewViewModel<TPreviewVisual>(
     move: _mapper.previewVisual(preview.move),
     rejection: switch (preview.rejection) {
-      final r? => _adaptRejection(r),
+      final r? => adaptRejection(r),
       null => null,
     },
   );
@@ -169,10 +175,29 @@ final class GamePresentationAdapter<
         awaitingPayment: actions.awaitingPayment,
       );
 
-  RejectionViewModel _adaptRejection(RejectionProjection rejection) =>
+  GamePowersViewModel _adaptPowers(GamePowersProjection powers) =>
+      GamePowersViewModel(
+        available: powers.available.map(_adaptPowerSpec),
+        rescue: powers.rescue.map(_adaptPowerSpec),
+        used: powers.used,
+        max: powers.max,
+      );
+
+  PowerSpecViewModel _adaptPowerSpec(PowerSpecProjection spec) =>
+      PowerSpecViewModel(
+        id: spec.id,
+        target: switch (spec.target) {
+          PowerTargetProjection.none => PowerTargetViewModel.none,
+          PowerTargetProjection.cell => PowerTargetViewModel.cell,
+          PowerTargetProjection.twoCells => PowerTargetViewModel.twoCells,
+          PowerTargetProjection.trayPiece => PowerTargetViewModel.trayPiece,
+        },
+      );
+
+  RejectionViewModel adaptRejection(RejectionProjection rejection) =>
       RejectionViewModel(rejection.code, details: rejection.details);
 
-  GameEventViewModel<TEventVisual> _adaptEvent(
+  GameEventViewModel<TEventVisual> adaptEvent(
     GameEventProjection<TEventData> event,
   ) => switch (event) {
     PhaseChangedEventProjection(:final from, :final to) =>
@@ -181,7 +206,7 @@ final class GamePresentationAdapter<
       ScoreChangedViewModel(from, to),
     StateRestoredEventProjection() => const StateRestoredViewModel(),
     MoveRejectedEventProjection(:final rejection) => MoveRejectedViewModel(
-      _adaptRejection(rejection),
+      adaptRejection(rejection),
     ),
     VariantEventProjection(:final data) => VariantEventViewModel(
       _mapper.eventVisual(data),

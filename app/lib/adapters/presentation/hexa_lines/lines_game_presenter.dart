@@ -52,6 +52,7 @@ final class LinesGamePresenter<C extends Coord>
   LinesGamePresenter({required super.cubit, required CoordKeyCodec<C> codec})
     : _codec = codec,
       super(
+        decodeCell: codec.decode,
         projectionMapper: LinesProjectionMapper<C>(codec),
         presentationMapper: const LinesPresentationMapper(),
         previewResolver: (state, move, rejection) =>

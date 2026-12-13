@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/shop/shop_state.dart';
+import 'package:hexablock_app/frameworks/ui/screens/shop/shop_screen.dart';
 
 import '../../../support/shop_view_driver.dart';
 
@@ -15,13 +16,11 @@ void main() {
       // Act
       await shop.whenItIsShown();
 
-      // Assert: the retired theme is not listed.
+      // Assert: it opens on the powers, loose and in packs.
       shop.thenItListsTheItems([
         ShopMother.hammer,
         ShopMother.bomb,
-        ShopMother.theme,
         ShopMother.hammerPack,
-        ShopMother.avatar,
       ]);
     });
 
@@ -29,13 +28,58 @@ void main() {
       tester,
     ) async {
       // Arrange
-      final shop = ShopViewDriver(tester).givenTheShopShows(balance: 300);
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300)
+          .givenThePlayerLooksAt(ShopCategory.themes);
 
       // Act
       await shop.whenItIsShown();
 
       // Assert
       shop.thenThePriceOfIs(ShopMother.theme, '120');
+    });
+  });
+
+  group('D-286', () {
+    testWidgets('should_list_only_the_themes_when_themes_is_chosen', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester).givenTheShopShows(balance: 300);
+
+      // Act
+      await shop.whenThePlayerChooses(ShopCategory.themes);
+
+      // Assert: the retired theme is not listed.
+      shop.thenItListsTheItems([ShopMother.theme]);
+    });
+
+    testWidgets('should_list_only_the_avatars_when_avatars_is_chosen', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester).givenTheShopShows(balance: 300);
+
+      // Act
+      await shop.whenThePlayerChooses(ShopCategory.avatars);
+
+      // Assert
+      shop.thenItListsTheItems([ShopMother.avatar]);
+    });
+
+    testWidgets('should_stay_on_the_themes_when_the_theme_is_bought', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300)
+          .givenThePlayerLooksAt(ShopCategory.themes);
+
+      // Act
+      await shop.whenTheShopChanges(balance: 180, units: {ShopMother.theme: 1});
+
+      // Assert
+      shop.thenTheButtonOfSays(ShopMother.theme, 'Usar');
     });
   });
 
@@ -57,7 +101,9 @@ void main() {
   group('RN-TND-10', () {
     testWidgets('should_ask_to_buy_when_the_player_taps_buy', (tester) async {
       // Arrange
-      final shop = ShopViewDriver(tester).givenTheShopShows(balance: 300);
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300)
+          .givenThePlayerLooksAt(ShopCategory.themes);
 
       // Act
       await shop.whenThePlayerTapsTheButtonOf(ShopMother.theme);
@@ -75,7 +121,8 @@ void main() {
     ) async {
       // Arrange
       final shop = ShopViewDriver(tester)
-          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1});
+          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1})
+          .givenThePlayerLooksAt(ShopCategory.themes);
 
       // Act
       await shop.whenItIsShown();
@@ -91,7 +138,8 @@ void main() {
     ) async {
       // Arrange
       final shop = ShopViewDriver(tester)
-          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1});
+          .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1})
+          .givenThePlayerLooksAt(ShopCategory.themes);
 
       // Act
       await shop.whenThePlayerTapsTheButtonOf(ShopMother.theme);
@@ -106,7 +154,8 @@ void main() {
       // Arrange
       final shop = ShopViewDriver(tester)
           .givenTheShopShows(balance: 300, units: {ShopMother.theme: 1})
-          .givenTheItemInUseIs(ShopMother.theme);
+          .givenTheItemInUseIs(ShopMother.theme)
+          .givenThePlayerLooksAt(ShopCategory.themes);
 
       // Act
       await shop.whenItIsShown();
@@ -155,7 +204,8 @@ void main() {
     ) async {
       // Arrange
       final shop = ShopViewDriver(tester)
-          .givenTheShopShows(balance: 300, units: {ShopMother.avatar: 1});
+          .givenTheShopShows(balance: 300, units: {ShopMother.avatar: 1})
+          .givenThePlayerLooksAt(ShopCategory.avatars);
 
       // Act
       await shop.whenThePlayerTapsTheButtonOf(ShopMother.avatar);
@@ -170,14 +220,14 @@ void main() {
       'should_disable_buy_when_the_balance_does_not_reach_the_price',
       (tester) async {
         // Arrange
-        final shop = ShopViewDriver(tester).givenTheShopShows(balance: 119);
+        final shop = ShopViewDriver(tester).givenTheShopShows(balance: 74);
 
         // Act
         await shop.whenItIsShown();
 
-        // Assert: the theme costs 120, the hammer 30.
+        // Assert: the pack costs 75, the hammer 30.
         shop
-          ..thenTheButtonOfIsDisabled(ShopMother.theme)
+          ..thenTheButtonOfIsDisabled(ShopMother.hammerPack)
           ..thenTheButtonOfIsEnabled(ShopMother.hammer);
       },
     );
@@ -272,7 +322,8 @@ void main() {
       // Arrange
       final shop = ShopViewDriver(tester)
           .givenTheDeviceLanguageIs('en')
-          .givenTheShopShows(balance: 300, rejected: ShopRejection.retired);
+          .givenTheShopShows(balance: 300, rejected: ShopRejection.retired)
+          .givenThePlayerLooksAt(ShopCategory.themes);
 
       // Act
       await shop.whenItIsShown();

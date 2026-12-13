@@ -31,7 +31,7 @@ final class VariantPresentersTestApi {
 
   String? _encodedKey;
   HexCoord? _decodedCoord;
-  bool? _mergeSlideAccepted;
+  MoveDisposition? _mergeResult;
 
   Future<GameCubit<HexCoord, TCell, TMove, TState>> _buildCubit<
     TCell extends Object,
@@ -57,6 +57,7 @@ final class VariantPresentersTestApi {
         session,
       ),
       options: StartNew(NewGameOptions(seed: 1)),
+      handlesCompletion: true,
       applyMove: ApplyMoveUseCase(session, saved, owner),
       checkMove: CheckMoveUseCase(session),
       pauseGame: PauseGameUseCase(session, saved, owner),
@@ -168,7 +169,7 @@ final class VariantPresentersTestApi {
       _sort!.placeStack(encode(cell));
 
   Future<void> whenMergeSlides(String directionId) async {
-    _mergeSlideAccepted = await _merge!.slide(directionId);
+    _mergeResult = await _merge!.slide(directionId);
   }
 
   void thenCoordRoundTripped(HexCoord expected) {
@@ -275,7 +276,17 @@ final class VariantPresentersTestApi {
     expect(ready.extra.directions, hasLength(6));
   }
 
+  Future<void> whenMergeSlidesTwice(String directionId) async {
+    final first = _merge!.slide(directionId);
+    _mergeResult = await _merge!.slide(directionId);
+    await first;
+  }
+
+  void thenSecondSlideWasIgnored() {
+    expect(_mergeResult, MoveDisposition.ignored);
+  }
+
   void thenMergeSlideWasRejected() {
-    expect(_mergeSlideAccepted, isFalse);
+    expect(_mergeResult, MoveDisposition.rejected);
   }
 }

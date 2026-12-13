@@ -281,7 +281,9 @@ final class MergeExtraVisual {
     highestTile,
     flower,
     Object.hashAllUnordered(stones),
-    Object.hashAll(asleep.entries.map((e) => Object.hash(e.key, e.value))),
+    Object.hashAllUnordered(
+      asleep.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
     Object.hashAll(directions),
   );
 }

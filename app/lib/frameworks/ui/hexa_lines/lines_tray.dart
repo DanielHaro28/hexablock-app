@@ -6,6 +6,7 @@ import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
+import '../board/anchored_draggable.dart';
 import '../board/board_drag_context.dart';
 import '../board/cells_painter.dart';
 import '../board/shape_view.dart';
@@ -107,11 +108,10 @@ final class _LinesTrayState extends State<LinesTray>
             null => const _Slot(),
             final piece => _staggeredSlot(
               index,
-              Draggable<LinesDragged>(
+              AnchoredDraggable<LinesDragged>(
                 key: LinesKeys.piece(index),
                 data: LinesDragged(index, piece),
-                dragAnchorStrategy: (_, _, _) =>
-                    widget.drag.dragOf(piece.cells).grip,
+                dragOf: () => widget.drag.dragOf(piece.cells),
                 feedback: _Dragged(piece: piece, drag: widget.drag),
                 childWhenDragging: const _Slot(dashed: true),
                 onDragEnd: (_) => widget.onDragEnd(),

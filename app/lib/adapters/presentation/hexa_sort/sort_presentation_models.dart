@@ -69,6 +69,10 @@ final class SortStackPlacedVisual extends SortEventVisual {
   int get hashCode => Object.hash(cellKey, stack);
 }
 
+final class SortStackDiscardedVisual extends SortEventVisual {
+  const SortStackDiscardedVisual();
+}
+
 final class SortStackOfferedVisual extends SortEventVisual {
   const SortStackOfferedVisual(this.stack);
 
@@ -238,8 +242,12 @@ final class SortExtraVisual {
     goals,
     tray,
     sampleCellKey,
-    Object.hashAll(wasps.entries.map((e) => Object.hash(e.key, e.value))),
-    Object.hashAll(covered.entries.map((e) => Object.hash(e.key, e.value))),
+    Object.hashAllUnordered(
+      wasps.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
+    Object.hashAllUnordered(
+      covered.entries.map((e) => Object.hash(e.key, e.value)),
+    ),
     Object.hashAllUnordered(honeyCells),
   );
 }

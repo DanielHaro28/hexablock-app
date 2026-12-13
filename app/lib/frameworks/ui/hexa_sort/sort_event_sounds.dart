@@ -14,13 +14,13 @@ final class SortEventSounds implements EventSounds<SortEventVisual> {
   SoundId? soundOf(GameEventViewModel<SortEventVisual> event) =>
       switch (event) {
         VariantEventViewModel(:final visual) => switch (visual) {
-          SortStackPlacedVisual() => AppSounds.place,
+          SortStackPlacedVisual() ||
+          SortStacksSwappedVisual() ||
+          SortStackDiscardedVisual() => AppSounds.place,
           SortStackTransferredVisual() ||
           SortGoalCompletedVisual() ||
           SortStackRemovedVisual() => AppSounds.pop,
-          SortStackOfferedVisual() ||
-          SortStacksSwappedVisual() ||
-          SortCountdownChangedVisual() => null,
+          SortStackOfferedVisual() || SortCountdownChangedVisual() => null,
         },
         _ => null,
       };

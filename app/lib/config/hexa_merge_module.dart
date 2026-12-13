@@ -73,7 +73,6 @@ final class HexaMergeModule implements VariantModule {
         keepsRecord: true,
         offersNewGame: true,
         powerMoveOf: MergePowers.moveOf<C>,
-        offersPowerRescue: false,
       )..start(),
       createPresenter: (cubit) =>
           MergeGamePresenter<C>(cubit: cubit, codec: coordCodec),

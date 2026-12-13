@@ -14,13 +14,12 @@ final class FitEventSounds implements EventSounds<FitEventVisual> {
   SoundId? soundOf(GameEventViewModel<FitEventVisual> event) => switch (event) {
     VariantEventViewModel(:final visual) => switch (visual) {
       FitPiecePlacedVisual() || FitPieceMovedVisual() => AppSounds.place,
-      FitPieceRemovedVisual() ||
-      FitPieceRotatedVisual() ||
-      FitPowerAppliedVisual() => null,
+      FitPieceRemovedVisual() || FitPieceRotatedVisual() => null,
+      FitPowerAppliedVisual() => AppSounds.pop,
     },
     _ => null,
   };
 
   @override
-  Iterable<SoundId> get sounds => const [AppSounds.place];
+  Iterable<SoundId> get sounds => const [AppSounds.place, AppSounds.pop];
 }

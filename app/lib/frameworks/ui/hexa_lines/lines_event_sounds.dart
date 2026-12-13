@@ -14,10 +14,9 @@ final class LinesEventSounds implements EventSounds<LinesEventVisual> {
       switch (event) {
         VariantEventViewModel(:final visual) => switch (visual) {
           LinesPiecePlacedVisual() => AppSounds.place,
-          LinesLinesClearedVisual() => AppSounds.pop,
-          LinesTrayRefilledVisual() ||
-          LinesPowerAppliedVisual() ||
-          LinesModifierChangedVisual() => null,
+          LinesLinesClearedVisual() ||
+          LinesPowerAppliedVisual() => AppSounds.pop,
+          LinesTrayRefilledVisual() || LinesModifierChangedVisual() => null,
         },
         _ => null,
       };

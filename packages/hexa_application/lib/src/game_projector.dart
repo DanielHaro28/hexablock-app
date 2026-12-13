@@ -78,6 +78,25 @@ final class GameProjector<
     activeTime: snapshot.activeTime,
     token: snapshot.token,
     extra: _mapper.extraOf(snapshot.state),
+    powers: switch (snapshot.powers) {
+      final p? => GamePowersProjection(
+        available: p.available.map(_projectPowerSpec),
+        rescue: p.rescue.map(_projectPowerSpec),
+        used: p.used,
+        max: p.max,
+      ),
+      null => null,
+    },
+  );
+
+  PowerSpecProjection _projectPowerSpec(PowerSpec spec) => PowerSpecProjection(
+    id: spec.id,
+    target: switch (spec.target) {
+      PowerTarget.none => PowerTargetProjection.none,
+      PowerTarget.cell => PowerTargetProjection.cell,
+      PowerTarget.twoCells => PowerTargetProjection.twoCells,
+      PowerTarget.trayPiece => PowerTargetProjection.trayPiece,
+    },
   );
 
   /// Projects [board] preserving reading order without exposing [Board].

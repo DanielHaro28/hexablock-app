@@ -118,7 +118,9 @@ final class SortMoveTimeline
             firstKey: board.cell(secondKey),
             secondKey: board.cell(firstKey),
           }),
-        SortStackOfferedVisual() || SortCountdownChangedVisual() => board,
+        SortStackDiscardedVisual() ||
+        SortStackOfferedVisual() ||
+        SortCountdownChangedVisual() => board,
       };
       if (before == null) return null;
       board = before;
@@ -180,7 +182,8 @@ final class SortMoveTimeline
               duration: AppMotion.sortModifierNotice,
             ),
           );
-        case SortStackOfferedVisual() ||
+        case SortStackDiscardedVisual() ||
+            SortStackOfferedVisual() ||
             SortStackRemovedVisual() ||
             SortStacksSwappedVisual():
           break;

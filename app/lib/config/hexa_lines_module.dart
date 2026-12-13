@@ -25,7 +25,7 @@ import 'variant_module.dart';
 final class HexaLinesModule implements VariantModule {
   /// The module, with the decoded `assets/config/hexa-lines.json`, whose
   /// games are wired by [_wiring].
-  const HexaLinesModule(this._config, this._wiring, {this.maxPowers = 0});
+  const HexaLinesModule(this._config, this._wiring, {required this.maxPowers});
 
   /// The `gameId` of Hexa Lines in the contract.
   static const id = 'hexa-lines';

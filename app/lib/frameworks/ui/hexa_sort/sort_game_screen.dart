@@ -18,6 +18,7 @@ import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import '../game/game_page_keys.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'sort_animation_painter.dart';
@@ -67,6 +68,7 @@ final class SortGameScreen extends StatelessWidget {
       layout: layout,
       boardSurfaceOf: (board, _) => BoardSurface.fromViewModel(board),
       soundOf: sounds.soundOf,
+      powerTexts: _sortPowerTexts,
       howToPlay: howToPlay,
       cellPainter: cellPainter,
       verticalScale: AppSizes.sortVerticalScale,
@@ -88,11 +90,7 @@ final class SortGameScreen extends StatelessWidget {
           honeyCells: extra.honeyCells,
         );
       },
-      overlayOf: (previousBoard, _, extra, events) {
-        final currentBoard = switch (presenter.viewState) {
-          GameViewReady(:final board) => BoardSurface.fromViewModel(board),
-          _ => previousBoard,
-        };
+      overlayOf: (previousBoard, _, currentBoard, extra, events) {
         final timeline = SortMoveTimeline.of(
           previousBoard,
           currentBoard,
@@ -213,3 +211,20 @@ final class _Goals extends StatelessWidget {
     ),
   );
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _sortPowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'sort-hammer' => (
+    name: texts.sortHammerName,
+    instruction: texts.sortHammerInstruction,
+  ),
+  'sort-swap' => (
+    name: texts.sortSwapName,
+    instruction: texts.sortSwapInstruction,
+  ),
+  'sort-reroll' => (
+    name: texts.sortRerollName,
+    instruction: texts.sortRerollInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

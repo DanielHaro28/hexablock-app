@@ -2,9 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import '../../../adapters/presentation/hexa_fit/fit_presentation_models.dart';
 import '../../l10n/app_localizations.dart';
+import '../../theme/app_sizes.dart';
+import '../../theme/hexa_colors.dart';
 import '../board/board_drag_context.dart';
 import '../board/board_geometry.dart';
 import '../board/board_surface.dart';
+import '../components/hexa_icon.dart';
 import '../components/hexa_stat_chip.dart';
 import 'fit_cell_painter.dart';
 import 'fit_drag.dart';
@@ -67,10 +70,47 @@ final class FitPlacedPieces extends StatelessWidget {
                     ),
                   ),
                 ),
+        for (final id in extra.marked) _mark(context, id),
         for (final piece in extra.pieces)
           if (piece.isAnchored && piece.anchorMarkerCellKey != null)
             _anchor(context, piece.id, piece.anchorMarkerCellKey!),
       ],
+    );
+  }
+
+  Widget _mark(BuildContext context, int piece) {
+    final colors = HexaColors.of(context);
+    final cells = boardSurface.cells
+        .where((cell) => boardSurface.cell(cell) == piece)
+        .toList();
+    const size = HexaStatChip.iconSize;
+    return Positioned.fill(
+      key: FitKeys.eyeMark(piece),
+      child: IgnorePointer(
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _MarkPainter(
+                  [for (final cell in cells) geometry.outlineOf(cell)],
+                  colors.coral,
+                  colors.ink,
+                ),
+              ),
+            ),
+            if (cells.isNotEmpty)
+              Positioned(
+                left: geometry.centerOf(cells.first).dx - size / 2,
+                top: geometry.centerOf(cells.first).dy - size / 2,
+                child: HexaIcon(
+                  HexaIconName.alert,
+                  color: colors.ink,
+                  size: size,
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -104,4 +144,33 @@ final class _CellClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_CellClipper oldClipper) => oldClipper.outline != outline;
+}
+
+final class _MarkPainter extends CustomPainter {
+  _MarkPainter(this.outlines, this.color, this.edge);
+
+  final List<Path> outlines;
+  final Color color;
+  final Color edge;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // A dark edge under the red keeps it visible over a red piece.
+    for (final (width, stroke) in [
+      (AppSizes.eyeMarkEdge, edge),
+      (AppSizes.eyeMarkStroke, color),
+    ]) {
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round
+        ..strokeWidth = width
+        ..color = stroke;
+      for (final outline in outlines) {
+        canvas.drawPath(outline, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MarkPainter oldDelegate) => true;
 }

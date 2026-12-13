@@ -1,6 +1,20 @@
 import 'errors.dart';
 import 'progress.dart';
 
+/// Compares two maps by key and value regardless of insertion order.
+bool sameMap<K, V>(Map<K, V> a, Map<K, V> b) {
+  if (a.length != b.length) return false;
+  for (final entry in a.entries) {
+    if (!b.containsKey(entry.key) || b[entry.key] != entry.value) return false;
+  }
+  return true;
+}
+
+/// Computes an order-independent hash code for [map].
+int unorderedMapHash<K, V>(Map<K, V> map) => Object.hashAllUnordered(
+  map.entries.map((e) => Object.hash(e.key, e.value)),
+);
+
 /// Immutable projection of a single board cell (T-33).
 ///
 /// Uses an opaque [coordKey] instead of engine coordinates so presentation
@@ -210,21 +224,10 @@ final class RejectionProjection {
   bool operator ==(Object other) =>
       other is RejectionProjection &&
       other.code == code &&
-      _sameDetails(other.details);
-
-  bool _sameDetails(Map<String, String> others) {
-    if (others.length != details.length) return false;
-    for (final entry in details.entries) {
-      if (others[entry.key] != entry.value) return false;
-    }
-    return true;
-  }
+      sameMap(other.details, details);
 
   @override
-  int get hashCode => Object.hash(
-    code,
-    Object.hashAll(details.entries.map((e) => Object.hash(e.key, e.value))),
-  );
+  int get hashCode => Object.hash(code, unorderedMapHash(details));
 
   @override
   String toString() => 'RejectionProjection($code, details: $details)';
@@ -398,6 +401,66 @@ final class MovePreviewProjection<TPreviewData> {
   String toString() => 'MovePreviewProjection($move, rejection: $rejection)';
 }
 
+/// Engine-independent target kind of a power (T-33, POD-03).
+enum PowerTargetProjection { none, cell, twoCells, trayPiece }
+
+/// Engine-independent projection of a power specification (T-33, POD-03).
+final class PowerSpecProjection {
+  const PowerSpecProjection({required this.id, required this.target});
+
+  final String id;
+  final PowerTargetProjection target;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PowerSpecProjection && other.id == id && other.target == target;
+
+  @override
+  int get hashCode => Object.hash(id, target);
+
+  @override
+  String toString() => 'PowerSpecProjection($id, $target)';
+}
+
+/// Engine-independent projection of the powers available in a game (T-33, POD-03).
+final class GamePowersProjection {
+  GamePowersProjection({
+    required Iterable<PowerSpecProjection> available,
+    required Iterable<PowerSpecProjection> rescue,
+    required this.used,
+    required this.max,
+  }) : available = List.unmodifiable(available),
+       rescue = List.unmodifiable(rescue);
+
+  final List<PowerSpecProjection> available;
+  final List<PowerSpecProjection> rescue;
+  final int used;
+  final int max;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GamePowersProjection &&
+      other.used == used &&
+      other.max == max &&
+      _sameSpecs(other.available, available) &&
+      _sameSpecs(other.rescue, rescue);
+
+  static bool _sameSpecs(
+    List<PowerSpecProjection> a,
+    List<PowerSpecProjection> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(used, max, Object.hashAll(available), Object.hashAll(rescue));
+}
+
 /// Immutable projection of a game snapshot, independent of the engine (T-33).
 final class GameStateProjection<TCellData, TExtra> {
   const GameStateProjection({
@@ -410,6 +473,7 @@ final class GameStateProjection<TCellData, TExtra> {
     required this.activeTime,
     required this.token,
     required this.extra,
+    this.powers,
   });
 
   final BoardProjection<TCellData> board;
@@ -421,6 +485,7 @@ final class GameStateProjection<TCellData, TExtra> {
   final Duration? activeTime;
   final int token;
   final TExtra extra;
+  final GamePowersProjection? powers;
 
   @override
   bool operator ==(Object other) =>
@@ -433,7 +498,8 @@ final class GameStateProjection<TCellData, TExtra> {
       other.levelId == levelId &&
       other.activeTime == activeTime &&
       other.token == token &&
-      other.extra == extra;
+      other.extra == extra &&
+      other.powers == powers;
 
   @override
   int get hashCode => Object.hash(
@@ -446,6 +512,7 @@ final class GameStateProjection<TCellData, TExtra> {
     activeTime,
     token,
     extra,
+    powers,
   );
 }
 

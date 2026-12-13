@@ -42,6 +42,15 @@ final class FitProjectionMapper<C extends Coord>
       time: played,
     );
     return FitExtraVisual(
+      eye: switch (state.eye?.verdict) {
+        null => null,
+        FitEyeVerdict.onTrack => FitEyeVisual.onTrack,
+        FitEyeVerdict.stuck => FitEyeVisual.stuck,
+        FitEyeVerdict.marks => FitEyeVisual.marks,
+      },
+      marked: [
+        for (final piece in state.eye?.marked ?? <PieceId>{}) piece.value,
+      ],
       levelOrder: state.level.order,
       moves: state.moves,
       playedTime: played,

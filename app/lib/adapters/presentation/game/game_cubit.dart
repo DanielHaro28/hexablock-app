@@ -1,11 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'game_presentation_models.dart';
 import 'game_screen_state.dart';
 
 /// Translates a power id and target into the variant's move.
 typedef PowerMoveOf<TMove> = TMove? Function(String powerId, Object? target);
+
+/// What the screen needs to know about the powers of the game on screen.
+typedef GamePowers = ({
+  List<PowerSpec> available,
+  List<PowerSpec> rescue,
+  int used,
+  int max,
+});
 
 /// The use cases of the record of a [game] (RN-HL-70, 71), for a variant
 /// that keeps one (D-142).
@@ -118,6 +129,7 @@ final class GameCubit<
 
   GameSnapshot<C, TState>? _snapshot;
   Future<void>? _pendingTurn;
+  Future<void>? _pendingPause;
 
   bool _pauseAsked = false;
   bool _leaving = false;
@@ -175,6 +187,19 @@ final class GameCubit<
     if (snapshot == null) return null;
     if (snapshot.isEnded) return snapshot.activeTime;
     return _readActiveTime() ?? snapshot.activeTime;
+  }
+
+  /// The powers of the game on screen, or `null` if there is no game or it
+  /// plays without them (RN-POD-10, 40).
+  GamePowers? get powers {
+    final powers = _snapshot?.powers;
+    if (powers == null || _usePower == null) return null;
+    return (
+      available: powers.available,
+      rescue: powers.rescue,
+      used: powers.used,
+      max: powers.max,
+    );
   }
 
   /// Whether the player can ask for a new game from the screen.
@@ -277,19 +302,26 @@ final class GameCubit<
     }
     if (!current.canPause) return;
     _previewVersion++;
+    final done = Completer<void>();
+    _pendingPause = done.future;
     final pending = _pauseGame.execute(());
-    _project(phaseOverride: current.asPaused().phase);
-    final result = await pending;
-    if (isClosed || _snapshot?.token != current.token) return;
-    switch (result) {
-      case Right(value: final next):
-        _snapshot = next;
-        if (state case GameReady(phase: final shown) when shown != next.phase) {
+    _project(snapshotOverride: current.asPaused());
+    try {
+      final result = await pending;
+      if (isClosed || _snapshot?.token != current.token) return;
+      switch (result) {
+        case Right(value: final next):
+          _snapshot = next;
           _project();
-        }
-      case Left(value: final error):
-        _snapshot = current.asPaused();
-        _project(failure: error);
+        case Left(value: final error):
+          _snapshot = current.asPaused();
+          _project(failure: error);
+      }
+    } finally {
+      done.complete();
+      if (identical(_pendingPause, done.future)) {
+        _pendingPause = null;
+      }
     }
   }
 
@@ -297,6 +329,9 @@ final class GameCubit<
   Future<void> resume() async {
     if (_leaving) return;
     _pauseAsked = false;
+    final pendingPause = _pendingPause;
+    if (pendingPause != null) await pendingPause;
+    if (isClosed || _leaving) return;
     final current = _snapshot;
     if (current == null || !current.canResume) return;
     _leaveWarned = false;
@@ -451,14 +486,19 @@ final class GameCubit<
 
   /// Plays [move]. Does nothing before the game started.
   Future<void> submit(TMove move) async {
+    await submitWithResult(move);
+  }
+
+  /// Reports only this input, even if the next gesture arrives immediately.
+  Future<MoveDisposition> submitWithResult(TMove move) async {
     final current = _snapshot;
     if (current == null ||
         _pendingTurn != null ||
         ((current.supportsPowers || _handlesCompletion) &&
             (_leaving || _replacing || _undoing))) {
-      return;
+      return MoveDisposition.ignored;
     }
-    await _runTurn(current, _applyMove.execute(move));
+    return _runTurn(current, _applyMove.execute(move));
   }
 
   /// Plays the paid move built by this variant for [powerId] and [target].
@@ -478,7 +518,7 @@ final class GameCubit<
     await _runTurn(current, usePower.execute((powerId: powerId, move: move)));
   }
 
-  Future<void> _runTurn(
+  Future<MoveDisposition> _runTurn(
     GameSnapshot<C, TState> current,
     Future<Either<AppFailure, GameTurnOutcome<C, TState>>> pending,
   ) async {
@@ -487,7 +527,7 @@ final class GameCubit<
     if (!current.supportsPowers && !_handlesCompletion) return turn;
     _pendingTurn = turn;
     try {
-      await turn;
+      return await turn;
     } finally {
       _pendingTurn = null;
       if (_pauseAsked && !isClosed && _snapshot?.token == current.token) {
@@ -497,12 +537,14 @@ final class GameCubit<
     }
   }
 
-  Future<void> _showTurn(
+  Future<MoveDisposition> _showTurn(
     GameSnapshot<C, TState> current,
     Future<Either<AppFailure, GameTurnOutcome<C, TState>>> pending,
   ) async {
     final result = await pending;
-    if (isClosed || _snapshot?.token != current.token) return;
+    if (isClosed || _snapshot?.token != current.token) {
+      return MoveDisposition.ignored;
+    }
     switch (result) {
       case Right(value: final turn):
         _snapshot = turn.snapshot;
@@ -538,8 +580,12 @@ final class GameCubit<
             await _keepLevel(current.token, turn.snapshot);
           }
         }
+        return turn.move is RejectedMove
+            ? MoveDisposition.rejected
+            : MoveDisposition.accepted;
       case Left(value: final error):
         _project(failure: error);
+        return MoveDisposition.failed;
     }
   }
 
@@ -692,24 +738,19 @@ final class GameCubit<
     RejectionReason? rejection,
     AppFailure? failure,
     MovePreview<TMove>? preview,
-    GamePhase? phaseOverride,
+    GameSnapshot<C, TState>? snapshotOverride,
   }) {
-    final snapshot = _snapshot;
+    final snapshot = snapshotOverride ?? _snapshot;
     if (snapshot == null) return;
     emit(
       GameReady(
-        snapshot.state,
-        phaseOverride ?? snapshot.phase,
+        snapshot,
         events: events,
         rejection: rejection,
         failure: failure,
         preview: preview,
         record: _record,
         recordKnown: _recordKnown,
-        canPause: snapshot.canPause,
-        canUndo: snapshot.canUndo,
-        canRedo: snapshot.canRedo,
-        undoSteps: snapshot.undoSteps,
         newRecord: _newRecord,
         bestAttempt: _bestAttempt,
       ),

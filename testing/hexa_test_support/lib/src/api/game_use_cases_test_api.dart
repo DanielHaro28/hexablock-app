@@ -62,6 +62,8 @@ final class GameUseCasesTestApi {
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _detachedSession;
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _lastSession;
   bool _disposeMidStart = false;
+  bool _ownerChangesMidStart = false;
+  bool _awaitingPaymentThrows = false;
   Completer<void>? _pendingTurnCompleter;
   Either<AppFailure, EndRescueOutcome<FakeCoord, FakeState>>? _endRescue;
   SavedGame<FakeState>? _earlierSave;
@@ -459,6 +461,16 @@ final class GameUseCasesTestApi {
     return this;
   }
 
+  GameUseCasesTestApi givenTheOwnerChangesMidStart() {
+    _ownerChangesMidStart = true;
+    return this;
+  }
+
+  GameUseCasesTestApi givenAwaitingPaymentThrows() {
+    _awaitingPaymentThrows = true;
+    return this;
+  }
+
   GameUseCasesTestApi givenATurnIsPending() {
     _ensureActive();
     final completer = _pendingTurnCompleter = Completer<void>();
@@ -832,7 +844,28 @@ final class GameUseCasesTestApi {
       ),
     );
     expect(_holder.hasSession, isFalse);
-    expect(_detachedSession?.engine.isClosed, isTrue);
+    if (_detachedSession != null) {
+      expect(_detachedSession?.engine.isClosed, isTrue);
+    }
+  }
+
+  void thenStartingFailedWithOwnerChanged() {
+    expect(
+      _start,
+      const Left<AppFailure, GameSnapshot<FakeCoord, FakeState>>(
+        RuleFailure(GameOwner.changed),
+      ),
+    );
+    expect(
+      _savedGames.savedAt(const SavedGameKey(ProfileId.guest, _gameKey))?.state,
+      _earlierSave?.state,
+    );
+  }
+
+  void thenStartingThrewAndClosedDetachedSessionOnce() {
+    expect(_error, isNotNull);
+    expect(_detachedSession, isNotNull);
+    expect(_detachedSession!.engine.isClosed, isTrue);
   }
 
   void thenThePreviousSessionRemainsActive() {
@@ -980,8 +1013,31 @@ final class GameUseCasesTestApi {
   ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState> get _holder {
     final existing = _activeSession;
     if (existing != null) return existing;
-    final created =
-        ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
+    final created = ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>(
+      completionFor: _awaitingPaymentThrows
+          ? (session) {
+              final completion = GameCompletion<FakeState>(
+                _savedGames,
+                _key,
+                FakeUnitOfWork(),
+                SaveProgressUseCase(
+                  FakeProgressRepository(),
+                  _owner,
+                  _clock,
+                  FakeUnitOfWork(),
+                ),
+                (_, _, _) => null,
+                () {},
+                () {},
+                _NoopFinishCommand(),
+              );
+              completion.deferPayment(
+                () async => throw StateError('queue failed'),
+              );
+              return completion;
+            }
+          : null,
+    );
     _activeSession = created;
     addTearDown(created.dispose);
     return created;
@@ -1044,10 +1100,19 @@ final class GameUseCasesTestApi {
         _detachedSession = family.createdSessions.lastOrNull;
         return;
       }
+      if (_ownerChangesMidStart) {
+        final pending = startGame.execute(options);
+        givenAnAccountSignsIn();
+        _start = await pending;
+        _detachedSession = family.createdSessions.lastOrNull;
+        return;
+      }
       final start = await startGame.execute(options);
       _start = start;
+      _detachedSession = family.createdSessions.lastOrNull;
     } on Object catch (error) {
       _error = error;
+      _detachedSession = family.createdSessions.lastOrNull;
     }
   }
 
@@ -1108,4 +1173,12 @@ final class GameUseCasesTestApi {
   static FakeCoord _cellAt(int cell) => FakeCoord(cell, 0);
 
   static FakeMove _moveOn(int cell) => FakeMove(_cellAt(cell));
+}
+
+final class _NoopFinishCommand
+    implements ICommandService<GameResult?, VariantProgress?> {
+  @override
+  Future<Either<AppFailure, VariantProgress?>> execute(
+    GameResult? command,
+  ) async => const Right(null);
 }

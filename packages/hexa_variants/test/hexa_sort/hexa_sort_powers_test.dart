@@ -160,7 +160,10 @@ void main() {
       game
         ..thenTheTrayOffers(stack('GGGGG'))
         ..thenTheTrayWasDrawnFromTheGenerator()
-        ..thenTheTurnTold([StackOffered(stack('GGGGG'))])
+        ..thenTheTurnTold([
+          const StackDiscarded(),
+          StackOffered(stack('GGGGG')),
+        ])
         ..thenTheMovesAre(0)
         ..thenTheScoreIs(0)
         ..thenThePowerUsesAre(1);

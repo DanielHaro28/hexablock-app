@@ -108,7 +108,6 @@ final class HexaSortModule implements LevelVariantModule {
             ),
             keepsRecord: false,
             powerMoveOf: sortPowerMoveOf<C>,
-            offersPowerRescue: false,
             levelResultOf: (won, _) => LevelCompletedResult(
               game,
               levelId: won.levelId,

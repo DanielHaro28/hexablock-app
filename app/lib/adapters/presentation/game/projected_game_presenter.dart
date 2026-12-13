@@ -33,6 +33,7 @@ class ProjectedGamePresenter<
   TExtraVisual
 >
     implements
+        IPowerGamePresenter<String>,
         IGamePresenter<
           TCellVisual,
           TPreviewVisual,
@@ -41,6 +42,7 @@ class ProjectedGamePresenter<
         > {
   ProjectedGamePresenter({
     required this._cubit,
+    required this._decodeCell,
     required IVariantProjectionMapper<
       C,
       TCell,
@@ -66,6 +68,25 @@ class ProjectedGamePresenter<
     this._previewResolver,
   }) : _projector = GameProjector(projectionMapper),
        _adapter = GamePresentationAdapter(presentationMapper);
+
+  final C Function(String) _decodeCell;
+
+  @override
+  Future<void> usePower(
+    String powerId, [
+    PowerTargetInput<String> target = const NoPowerTarget(),
+  ]) => switch (target) {
+    NoPowerTarget() => _cubit.usePower(powerId),
+    CellPowerTarget(:final cell) => _cubit.usePower(powerId, _decodeCell(cell)),
+    TwoCellsPowerTarget(:final first, :final second) => _cubit.usePower(
+      powerId,
+      (_decodeCell(first), _decodeCell(second)),
+    ),
+    TrayPiecePowerTarget(:final index) => _cubit.usePower(powerId, index),
+  };
+
+  @override
+  Future<void> endRescue() => _cubit.endRescue();
 
   final GameCubit<C, TCell, TMove, TState> _cubit;
   final GameProjector<
@@ -188,38 +209,7 @@ class ProjectedGamePresenter<
           TEventVisual,
           TExtraVisual
         >(failure),
-      GameReady(
-        :final state,
-        :final phase,
-        :final events,
-        :final rejection,
-        :final failure,
-        :final preview,
-        :final record,
-        :final recordKnown,
-        :final canPause,
-        :final canUndo,
-        :final canRedo,
-        :final undoSteps,
-        :final newRecord,
-        :final bestAttempt,
-      ) =>
-        _adaptReady(
-          state: state,
-          phase: phase,
-          events: events,
-          rejection: rejection,
-          failure: failure,
-          preview: preview,
-          record: record,
-          recordKnown: recordKnown,
-          canPause: canPause,
-          canUndo: canUndo,
-          canRedo: canRedo,
-          undoSteps: undoSteps,
-          newRecord: newRecord,
-          bestAttempt: bestAttempt,
-        ),
+      GameReady() => _adaptReady(screen),
     };
     _lastScreen = screen;
     _lastView = adapted;
@@ -227,100 +217,36 @@ class ProjectedGamePresenter<
   }
 
   GameViewReady<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
-  _adaptReady({
-    required TState state,
-    required GamePhase phase,
-    required List<GameEvent<C>> events,
-    required RejectionReason? rejection,
-    required AppFailure? failure,
-    required MovePreview<TMove>? preview,
-    required int? record,
-    required bool recordKnown,
-    required bool canPause,
-    required bool? canUndo,
-    required bool? canRedo,
-    required int undoSteps,
-    required bool newRecord,
-    required LevelAttempt? bestAttempt,
-  }) {
+  _adaptReady(GameReady<C, TMove, TState> screen) {
+    final events = screen.events;
     if (events.isNotEmpty && !identical(events, _lastEvents)) {
       _eventBatchId++;
       _lastEvents = events;
     }
-    final snapshot = GameSnapshot<C, TState>(
-      state: state,
-      phase: phase,
-      canPause: canPause,
-      canResume: phase is PausedPhase,
-      canContinue: phase is VictoryPhase && phase.canContinue,
-      canEndRescue: phase is RescuePhase,
-      isEnded: phase is VictoryPhase || phase is GameOverPhase,
-      canUndo: canUndo,
-      canRedo: canRedo,
-      undoSteps: undoSteps,
-      powersUsed: 0,
-      supportsPowers: false,
-      levelId: switch (state) {
-        ILevelBased(:final levelId) => levelId,
-        _ => null,
-      },
-      awaitingPayment: false,
-      activeTime: _cubit.activeTime,
-      token: 0,
-    );
-    final projectedState = _projector.projectSnapshot(snapshot);
-    final projectedEvents = _projector.projectEvents(events);
-    final projectedRejection = rejection == null
-        ? null
-        : _projector.projectRejection(rejection);
-    final outcome = TurnOutcomeProjection<TCellData, TEventData, TExtra>(
-      accepted: rejection == null,
-      outcome: null,
-      rejection: projectedRejection,
-      events: projectedEvents,
-      state: projectedState,
-      completionFailure: failure,
-    );
-    final baseReady = _adapter.fromTurnOutcome(
-      outcome,
-      failure: failure,
-      record: record,
-      recordKnown: recordKnown,
-      newRecord: newRecord,
-      bestAttempt: bestAttempt,
-    );
-    final resolvedPreview = switch (preview) {
-      final p? =>
-        _previewResolver != null
-            ? _previewResolver(state, p.move, p.rejection)
-            : _adapter.fromPreview(
-                _projector.projectPreview(p.move, p.rejection),
-              ),
-      null => null,
-    };
-    return GameViewReady<
-      TCellVisual,
-      TPreviewVisual,
-      TEventVisual,
-      TExtraVisual
-    >(
-      board: baseReady.board,
-      score: baseReady.score,
-      phase: baseReady.phase,
-      actions: baseReady.actions,
-      extra: baseReady.extra,
-      events: baseReady.events,
+    final preview = screen.preview;
+    final rejection = screen.rejection;
+    return _adapter.fromState(
+      _projector.projectSnapshot(screen.snapshot),
+      events: _projector
+          .projectEvents(events)
+          .map(_adapter.adaptEvent)
+          .toList(),
       eventBatchId: _eventBatchId,
-      rejection: baseReady.rejection,
-      failure: baseReady.failure,
-      preview: resolvedPreview,
-      powersUsed: baseReady.powersUsed,
-      levelId: baseReady.levelId,
-      activeTime: baseReady.activeTime,
-      record: baseReady.record,
-      recordKnown: baseReady.recordKnown,
-      newRecord: baseReady.newRecord,
-      bestAttempt: baseReady.bestAttempt,
+      rejection: rejection == null
+          ? null
+          : _adapter.adaptRejection(_projector.projectRejection(rejection)),
+      failure: screen.failure,
+      record: screen.record,
+      recordKnown: screen.recordKnown,
+      newRecord: screen.newRecord,
+      bestAttempt: screen.bestAttempt,
+      preview: preview == null
+          ? null
+          : _previewResolver != null
+          ? _previewResolver(screen.state, preview.move, preview.rejection)
+          : _adapter.fromPreview(
+              _projector.projectPreview(preview.move, preview.rejection),
+            ),
     );
   }
 }

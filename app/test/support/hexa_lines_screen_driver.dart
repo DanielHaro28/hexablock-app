@@ -187,6 +187,13 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
         ),
       ),
     );
+    // The power bar reads the wallet from the real database and the assets.
+    for (var i = 0; i < 12; i++) {
+      await _tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await _tester.pump(const Duration(milliseconds: 100));
+    }
     await _tester.pumpAndSettle();
     _open = true;
   }

@@ -22,6 +22,7 @@ import 'fit_turn.dart';
 final class FitTray extends StatelessWidget {
   /// The tray of the game in [extra].
   const FitTray({
+    this.onTarget,
     required this.extra,
     required this.layout,
     required this.drag,
@@ -48,6 +49,7 @@ final class FitTray extends StatelessWidget {
 
   /// Called when the player taps a piece or starts to drag it.
   final ValueChanged<int> onSelect;
+  final ValueChanged<int>? onTarget;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +98,7 @@ final class FitTray extends StatelessWidget {
                                 drag: drag,
                                 painter: painter,
                                 onDragEnd: onDragEnd,
+                                onTap: () => (onTarget ?? onSelect)(piece.id),
                                 onSelect: () => onSelect(piece.id),
                               ),
                             ),
@@ -143,6 +146,7 @@ final class FitTray extends StatelessWidget {
 
 final class _Slot extends StatelessWidget {
   const _Slot({
+    required this.onTap,
     required this.piece,
     required this.layout,
     required this.drag,
@@ -156,12 +160,13 @@ final class _Slot extends StatelessWidget {
   final BoardDragContext<String> drag;
   final FitCellPainter painter;
   final VoidCallback onDragEnd;
+  final VoidCallback onTap;
   final VoidCallback onSelect;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
-    onTap: onSelect,
+    onTap: onTap,
     child: _draggable(),
   );
 

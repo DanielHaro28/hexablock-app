@@ -4,6 +4,42 @@ import 'errors.dart';
 import 'game_completion.dart';
 import 'progress.dart';
 
+/// Immutable projection of the powers available in the active session (T-32, POD-03).
+final class GamePowersSnapshot {
+  GamePowersSnapshot({
+    required List<PowerSpec> available,
+    required List<PowerSpec> rescue,
+    required this.used,
+    required this.max,
+  }) : available = List.unmodifiable(available),
+       rescue = List.unmodifiable(rescue);
+
+  final List<PowerSpec> available;
+  final List<PowerSpec> rescue;
+  final int used;
+  final int max;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GamePowersSnapshot &&
+      other.used == used &&
+      other.max == max &&
+      _sameSpecs(other.available, available) &&
+      _sameSpecs(other.rescue, rescue);
+
+  static bool _sameSpecs(List<PowerSpec> a, List<PowerSpec> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(used, max, Object.hashAll(available), Object.hashAll(rescue));
+}
+
 /// Immutable projection of the active game session for presentation (T-32).
 ///
 /// Exposes only domain values and derived action flags without leaking
@@ -26,6 +62,7 @@ final class GameSnapshot<C extends Coord, TState> {
     required this.awaitingPayment,
     required this.activeTime,
     required this.token,
+    this.powers,
   });
 
   final TState state;
@@ -44,6 +81,7 @@ final class GameSnapshot<C extends Coord, TState> {
   final bool awaitingPayment;
   final Duration? activeTime;
   final int token;
+  final GamePowersSnapshot? powers;
 
   /// Returns a paused projection of this snapshot when a pause fails to flush
   /// after transitioning the engine (D-172).
@@ -64,6 +102,7 @@ final class GameSnapshot<C extends Coord, TState> {
     awaitingPayment: awaitingPayment,
     activeTime: activeTime,
     token: token,
+    powers: powers,
   );
 
   @override
@@ -84,7 +123,8 @@ final class GameSnapshot<C extends Coord, TState> {
       other.levelId == levelId &&
       other.awaitingPayment == awaitingPayment &&
       other.activeTime == activeTime &&
-      other.token == token;
+      other.token == token &&
+      other.powers == powers;
 
   @override
   int get hashCode => Object.hash(
@@ -104,6 +144,7 @@ final class GameSnapshot<C extends Coord, TState> {
     awaitingPayment,
     activeTime,
     token,
+    powers,
   );
 
   @override
@@ -206,15 +247,18 @@ final class ActiveGameSession<
 
   /// Installs [session], closing any previous session once.
   ///
-  /// If this holder was already disposed, closes [session] once and returns
-  /// `null`.
+  /// When [onAccepted] is given, it runs only if this holder is still active
+  /// and accepts the replacement. If this holder was already disposed, closes
+  /// [session] once and returns `null`.
   Future<GameSnapshot<C, TState>?> install(
-    GameSession<C, TCell, TMove, TState> session,
-  ) async {
+    GameSession<C, TCell, TMove, TState> session, {
+    void Function()? onAccepted,
+  }) async {
     if (_disposed) {
       await closeDetached(session);
       return null;
     }
+    onAccepted?.call();
     final previous = _current;
     final token = ++_nextToken;
     final completion = completionFor?.call(session);
@@ -263,10 +307,21 @@ final class ActiveGameSession<
       _ => false,
     };
     final canUndo = session.undo?.canUndo;
+    final powers = session.powers;
+    final maxPowers = powers?.maxPowers(state) ?? 0;
+    final powersUsed = powers?.powersUsed(state) ?? 0;
+    final powersSnapshot = powers != null && maxPowers > 0
+        ? GamePowersSnapshot(
+            available: powers.availablePowers(state),
+            rescue: powers.rescuePowers(state),
+            used: powersUsed,
+            max: maxPowers,
+          )
+        : null;
     return GameSnapshot(
       state: state,
       phase: phase,
-      canPause: phase.onPause() is PausedPhase,
+      canPause: phase is! PausedPhase && phase.onPause() is PausedPhase,
       canResume: phase is PausedPhase,
       canContinue: phase is VictoryPhase && phase.canContinue,
       canEndRescue: phase is RescuePhase,
@@ -274,8 +329,8 @@ final class ActiveGameSession<
       canUndo: canUndo,
       canRedo: session.undo?.canRedo,
       undoSteps: canUndo == true ? (session.undo?.undoSteps ?? 0) : 0,
-      powersUsed: session.powers?.powersUsed(state) ?? 0,
-      supportsPowers: session.powers != null,
+      powersUsed: powersUsed,
+      supportsPowers: powers != null,
       levelId: switch (state) {
         ILevelBased(:final levelId) => levelId,
         _ => null,
@@ -285,6 +340,7 @@ final class ActiveGameSession<
           ? (completion?.activeTime ?? session.timer?.activeTime)
           : session.timer?.activeTime,
       token: token,
+      powers: powersSnapshot,
     );
   }
 }

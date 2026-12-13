@@ -38,7 +38,15 @@ final class StubStartGame<
     if (command is ContinueSaved) {
       return const Left(RuleFailure(StartGameUseCase.noSavedGame));
     }
-    final engine = GameEngine(rules, state);
+    // Its powers, as the variant factories give them to the engine.
+    final engine = GameEngine(
+      rules,
+      state,
+      powers: switch (rules) {
+        final IPowerCapable<TState, TMove> powers => powers,
+        _ => null,
+      },
+    );
     final session = switch (undoLimit) {
       null => GameSession(engine),
       final limit => GameSession(

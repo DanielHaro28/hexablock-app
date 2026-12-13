@@ -206,8 +206,12 @@ final class FitPreviewVisual {
 }
 
 /// Variant-specific presentation state for Hexa Fit (T-35).
+enum FitEyeVisual { onTrack, stuck, marks }
+
 final class FitExtraVisual {
   FitExtraVisual({
+    this.eye,
+    Iterable<int> marked = const [],
     required this.levelOrder,
     required this.moves,
     required this.playedTime,
@@ -216,9 +220,12 @@ final class FitExtraVisual {
     required this.thresholdsTime,
     required Iterable<FitPieceVisual> pieces,
     required Iterable<FitModifierVisual> levelModifiers,
-  }) : pieces = List.unmodifiable(pieces),
+  }) : marked = Set.unmodifiable(marked),
+       pieces = List.unmodifiable(pieces),
        levelModifiers = Set.unmodifiable(levelModifiers);
 
+  final FitEyeVisual? eye;
+  final Set<int> marked;
   final int levelOrder;
   final int moves;
   final Duration playedTime;
@@ -236,6 +243,9 @@ final class FitExtraVisual {
   @override
   bool operator ==(Object other) =>
       other is FitExtraVisual &&
+      other.eye == eye &&
+      other.marked.length == marked.length &&
+      other.marked.containsAll(marked) &&
       other.levelOrder == levelOrder &&
       other.moves == moves &&
       other.playedTime == playedTime &&
@@ -256,6 +266,8 @@ final class FitExtraVisual {
 
   @override
   int get hashCode => Object.hash(
+    eye,
+    Object.hashAllUnordered(marked),
     levelOrder,
     moves,
     playedTime,

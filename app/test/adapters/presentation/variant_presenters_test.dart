@@ -181,5 +181,17 @@ void main() {
           ..thenMergeSlideWasRejected();
       },
     );
+    test('should_ignore_second_swipe_when_a_turn_is_pending', () async {
+      // Arrange
+      final api = await VariantPresentersTestApi().givenMergeGame(
+        MergeStateMother.state(tiles: {const HexCoord(0, 0): 2}),
+      );
+
+      // Act
+      await api.whenMergeSlidesTwice(HexTopology.east.id);
+
+      // Assert
+      api.thenSecondSlideWasIgnored();
+    });
   });
 }

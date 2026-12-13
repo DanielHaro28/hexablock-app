@@ -169,5 +169,14 @@ void main() {
         rejectionCode: 'cell-occupied',
       );
     });
+
+    test('should_match_rejection_view_model_in_set_when_details_reversed', () {
+      final a = RejectionViewModel('blocked', details: {'x': '1', 'y': '2'});
+      final b = RejectionViewModel('blocked', details: {'y': '2', 'x': '1'});
+
+      expect(a, equals(b));
+      expect(a.hashCode, equals(b.hashCode));
+      expect({a}.contains(b), isTrue);
+    });
   });
 }

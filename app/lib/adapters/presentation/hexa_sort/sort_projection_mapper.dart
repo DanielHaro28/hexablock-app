@@ -56,6 +56,7 @@ final class SortProjectionMapper<C extends Coord>
       _codec.encode(cell),
       _stackVisual(stack),
     ),
+    StackDiscarded() => const SortStackDiscardedVisual(),
     StackOffered(:final stack) => SortStackOfferedVisual(_stackVisual(stack)),
     StackTransferred(
       :final origin,

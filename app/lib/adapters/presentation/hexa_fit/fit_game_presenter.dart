@@ -59,6 +59,7 @@ final class FitGamePresenter<C extends Coord>
   FitGamePresenter({required super.cubit, required CoordKeyCodec<C> codec})
     : _codec = codec,
       super(
+        decodeCell: codec.decode,
         projectionMapper: FitProjectionMapper<C>(
           codec,
           readActiveTime: () => cubit.activeTime,

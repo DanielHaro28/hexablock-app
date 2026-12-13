@@ -6,6 +6,7 @@ import '../../../adapters/presentation/game/game_presentation_models.dart';
 import '../../../adapters/presentation/hexa_lines/lines_game_presenter.dart';
 import '../../../adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import '../../audio/event_sounds.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_drag_context.dart';
 import '../board/board_surface.dart';
@@ -14,6 +15,7 @@ import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'lines_animation_painter.dart';
@@ -147,17 +149,14 @@ final class _LinesGameScreenState extends State<LinesGameScreen> {
       layout: widget.layout,
       boardSurfaceOf: (board, _) => BoardSurface.fromViewModel(board),
       soundOf: widget.sounds.soundOf,
+      powerTexts: _linesPowerTexts,
       howToPlay: widget.howToPlay,
       cellPainter: cellPainter,
       showsRecord: true,
       statusOf: _modifierChanges.isEmpty
           ? null
           : (_, _) => LinesModifierNotice(changes: _modifierChanges),
-      overlayOf: (previousBoard, previousExtra, extra, events) {
-        final currentBoard = switch (presenter.viewState) {
-          GameViewReady(:final board) => BoardSurface.fromViewModel(board),
-          _ => previousBoard,
-        };
+      overlayOf: (previousBoard, previousExtra, currentBoard, extra, events) {
         final timeline = LinesMoveTimeline.of(
           previousBoard,
           currentBoard,
@@ -234,3 +233,20 @@ final class _LinesGameScreenState extends State<LinesGameScreen> {
     );
   }
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _linesPowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'lines-bomb' => (
+    name: texts.powerLinesBombName,
+    instruction: texts.powerLinesBombInstruction,
+  ),
+  'lines-tray' => (
+    name: texts.powerLinesTrayName,
+    instruction: texts.powerLinesTrayInstruction,
+  ),
+  'lines-drop' => (
+    name: texts.powerLinesDropName,
+    instruction: texts.powerLinesDropInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

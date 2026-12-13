@@ -6,12 +6,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_presentation_models.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_fit/fit_presentation_models.dart';
 import 'package:hexablock_app/adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import 'package:hexablock_app/adapters/presentation/hexa_merge/merge_presentation_models.dart';
 import 'package:hexablock_app/adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/frameworks/audio/app_sounds.dart';
 import 'package:hexablock_app/frameworks/audio/event_sounds.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_event_sounds.dart';
@@ -113,6 +115,35 @@ void main() {
 
       // Assert: RN-POD-42
       expect(heard, [AppSounds.pop, AppSounds.pop, AppSounds.place]);
+    });
+
+    test('should_sound_each_power_of_lines_sort_and_fit', () {
+      // Arrange
+      const stack = <GameEventViewModel<SortEventVisual>>[
+        VariantEventViewModel(SortStacksSwappedVisual(_cell, '[1,0]')),
+        VariantEventViewModel(SortStackDiscardedVisual()),
+      ];
+      final lines = <GameEventViewModel<LinesEventVisual>>[
+        VariantEventViewModel(LinesPowerAppliedVisual('lines-tray', const [])),
+      ];
+      const fit = <GameEventViewModel<FitEventVisual>>[
+        VariantEventViewModel(FitPowerAppliedVisual('fit-eye')),
+      ];
+
+      // Act
+      final heard = [
+        ...lines.map(const LinesEventSounds().soundOf),
+        ...stack.map(const SortEventSounds().soundOf),
+        ...fit.map(const FitEventSounds().soundOf),
+      ];
+
+      // Assert: RN-POD-42
+      expect(heard, [
+        AppSounds.pop,
+        AppSounds.place,
+        AppSounds.place,
+        AppSounds.pop,
+      ]);
     });
 
     test('should_sound_the_end_of_the_game_and_no_other_engine_event', () {

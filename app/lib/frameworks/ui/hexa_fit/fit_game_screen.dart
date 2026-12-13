@@ -7,6 +7,7 @@ import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
+import '../../theme/hexa_typography.dart';
 import '../board/board_drag_context.dart';
 import '../board/board_surface.dart';
 import '../board/topology_layout.dart';
@@ -15,6 +16,7 @@ import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_stat_chip.dart';
 import '../components/time_text.dart';
 import '../game/game_page.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'fit_animation_painter.dart';
@@ -134,18 +136,13 @@ final class _FitGameScreenState extends State<FitGameScreen> {
                 layout: widget.layout,
                 boardSurfaceOf: (board, _) => BoardSurface.fromViewModel(board),
                 soundOf: widget.sounds.soundOf,
+                powerTexts: _fitPowerTexts,
                 howToPlay: widget.howToPlay,
                 showsScore: false,
                 endings: fitEndings(),
                 showsUndoButton: false,
                 cellPainter: cellPainter,
-                overlayOf: (previousBoard, _, extra, events) {
-                  final currentBoard = switch (presenter.viewState) {
-                    GameViewReady(:final board) => BoardSurface.fromViewModel(
-                      board,
-                    ),
-                    _ => previousBoard,
-                  };
+                overlayOf: (previousBoard, _, currentBoard, extra, events) {
                   final timeline = FitMoveTimeline.of(currentBoard, events);
                   if (timeline == null) return null;
                   return MoveOverlay<
@@ -189,6 +186,8 @@ final class _FitGameScreenState extends State<FitGameScreen> {
                   );
                 },
                 statusOf: (context, extra) => _Figures(
+                  eye: extra.eye,
+                  markedCount: extra.marked.length,
                   time: presenter.currentPlayedTime,
                   moves: extra.moves,
                   thresholdsMoves: extra.thresholdsMoves,
@@ -201,6 +200,7 @@ final class _FitGameScreenState extends State<FitGameScreen> {
                   drag: _dragContext,
                   onDragEnd: presenter.clearPreview,
                   selected: _selected,
+                  onTarget: PowerTargeting.maybeOf(context)?.onTrayPiece,
                   onSelect: (pieceId) => setState(() => _selected = pieceId),
                 ),
                 actionsOf: (context, extra) {
@@ -283,6 +283,8 @@ final class _Actions extends StatelessWidget {
 
 final class _Figures extends StatelessWidget {
   const _Figures({
+    required this.eye,
+    required this.markedCount,
     required this.time,
     required this.moves,
     required this.thresholdsMoves,
@@ -290,6 +292,8 @@ final class _Figures extends StatelessWidget {
     required this.modifiers,
   });
 
+  final FitEyeVisual? eye;
+  final int markedCount;
   final Duration Function() time;
   final int moves;
   final int thresholdsMoves;
@@ -351,7 +355,40 @@ final class _Figures extends StatelessWidget {
           ),
         ),
         if (modifiers.isNotEmpty) FitModifierNotices(modifiers),
+        if (eye case final eye?) ...[
+          const SizedBox(height: HexaSpacing.s8),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              key: FitKeys.eyeVerdict,
+              switch (eye) {
+                FitEyeVisual.onTrack => texts.fitEyeOnTrack,
+                FitEyeVisual.stuck => texts.fitEyeStuck,
+                FitEyeVisual.marks => texts.fitEyeMarked(markedCount),
+              },
+              textAlign: TextAlign.center,
+              style: HexaTypography.bodyStrong,
+            ),
+          ),
+        ],
       ],
     );
   }
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _fitPowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'fit-eye' => (
+    name: texts.powerFitEyeName,
+    instruction: texts.powerFitEyeInstruction,
+  ),
+  'fit-hourglass' => (
+    name: texts.powerFitHourglassName,
+    instruction: texts.powerFitHourglassInstruction,
+  ),
+  'fit-melt' => (
+    name: texts.powerFitMeltName,
+    instruction: texts.powerFitMeltInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

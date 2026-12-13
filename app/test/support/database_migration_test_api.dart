@@ -6,13 +6,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/repositories/local_level_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_profile_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_progress_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_spend_ledger_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_wallet_snapshot_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_level_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_profile_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_progress_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_wallet_snapshot_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/asset_level_source.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_downloaded_level_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_profile_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_progress_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_wallet_snapshot_storage.dart';
 
 import '../generated_migrations/schema.dart';
 import '../generated_migrations/schema_v1.dart' as v1;
@@ -223,8 +228,9 @@ final class DatabaseMigrationTestApi {
     String topologyId,
     int score,
   ) async {
-    final progress = await DriftProgressRepository(_theDb)
-        .load(ProfileId.guest, GameKey(gameId, topologyId));
+    final progress = await LocalProgressRepository(
+      DriftProgressStorage(_theDb),
+    ).load(ProfileId.guest, GameKey(gameId, topologyId));
     expect(
       progress,
       isA<HighScoreProgress>().having((p) => p.score, 'score', score),
@@ -233,7 +239,7 @@ final class DatabaseMigrationTestApi {
 
   /// Version 4 keeps both results eligible for ranking and their revisions.
   Future<void> thenTheExistingProgressIsRanked() async {
-    final repository = DriftProgressRepository(_theDb);
+    final repository = LocalProgressRepository(DriftProgressStorage(_theDb));
     expect(
       await repository.load(
         ProfileId.guest,
@@ -261,9 +267,9 @@ final class DatabaseMigrationTestApi {
     List<String> ids, {
     required String cursor,
   }) async {
-    final levels = DriftLevelRepository(
-      _theDb,
-      AssetLevelReader(rootBundle, LevelMapperMother.ofTheApp()),
+    final levels = LocalLevelRepository(
+      DriftDownloadedLevelStorage(_theDb),
+      AssetLevelSource(rootBundle),
       _clock,
       LevelMapperMother.ofTheApp(),
     );
@@ -276,18 +282,24 @@ final class DatabaseMigrationTestApi {
   /// honey starts from its progress (D-263, RN-ECO-35).
   Future<void> thenTheGuestHasNoSpendsYet() async {
     expect(
-      await DriftSpendLedgerRepository(_theDb).all(ProfileId.guest),
+      await LocalSpendLedgerRepository(
+        DriftSpendLedgerStorage(_theDb),
+      ).all(ProfileId.guest),
       isEmpty,
     );
     expect(
-      await DriftWalletSnapshotRepository(_theDb).read(ProfileId.guest),
+      await LocalWalletSnapshotRepository(
+        DriftWalletSnapshotStorage(_theDb),
+      ).read(ProfileId.guest),
       isNull,
     );
   }
 
   /// The guest is still there, with no avatar (RN-TND-21).
   Future<void> thenTheGuestHasNoAvatar() async {
-    final guest = await DriftProfileRepository(_theDb).guest();
+    final guest = await LocalProfileRepository(
+      DriftProfileStorage(_theDb),
+    ).guest();
     expect((guest.id, guest.avatarId), (ProfileId.guest, null));
   }
 

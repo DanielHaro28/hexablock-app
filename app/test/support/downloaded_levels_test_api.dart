@@ -5,9 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/repositories/local_level_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_level_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/asset_level_source.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_downloaded_level_storage.dart';
 
 import 'level_mapper_mother.dart';
 
@@ -34,7 +35,7 @@ final class DownloadedLevelsTestApi {
 
   bool _acted = false;
   AppDatabase? _db;
-  DriftLevelRepository? _repository;
+  LocalLevelRepository? _repository;
   File? _file;
   Directory? _folder;
 
@@ -264,9 +265,9 @@ final class DownloadedLevelsTestApi {
 
   void _use(AppDatabase db) {
     _db = db;
-    _repository = DriftLevelRepository(
-      db,
-      AssetLevelReader(rootBundle, LevelMapperMother.ofTheApp()),
+    _repository = LocalLevelRepository(
+      DriftDownloadedLevelStorage(db),
+      AssetLevelSource(rootBundle),
       _clock,
       LevelMapperMother.ofTheApp(),
     );
@@ -306,6 +307,6 @@ final class DownloadedLevelsTestApi {
 
   AppDatabase get _theDb => _db ?? fail('No when… built the database');
 
-  DriftLevelRepository get _theRepository =>
+  LocalLevelRepository get _theRepository =>
       _repository ?? fail('No when… built the database');
 }

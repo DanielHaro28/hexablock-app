@@ -13,7 +13,6 @@ import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/theme/app_sizes.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
@@ -31,6 +30,7 @@ import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dar
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'bundled_level_test_helper.dart';
 import 'defeat_sheet_steps.dart';
 import 'level_mapper_mother.dart';
 import 'screen_over_menu.dart';
@@ -194,10 +194,11 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
     bool continueFromHome = false,
   }) async {
     final levels = await _tester.runAsync(() async {
-      final shipped = await AssetLevelReader(
+      final shipped = await readBundledLevels(
         PlatformAssetBundle(),
         LevelMapperMother.ofTheApp(),
-      ).bundled(_game);
+        _game,
+      );
       return FakeLevelRepository(bundled: shipped);
     });
     levels!.download([
@@ -629,10 +630,11 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// downloaded later and the levels completed before.
   Future<GetIt> _startTheApp() async {
     return (await _tester.runAsync(() async {
-      final shipped = await AssetLevelReader(
+      final shipped = await readBundledLevels(
         PlatformAssetBundle(),
         LevelMapperMother.ofTheApp(),
-      ).bundled(_game);
+        _game,
+      );
       final levels = FakeLevelRepository(bundled: shipped);
       final getIt = await _appDependencies(levels);
       levels.download([

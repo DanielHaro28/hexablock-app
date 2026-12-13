@@ -3,10 +3,12 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/repositories/local_profile_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_progress_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_sync_outbox.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_profile_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_progress_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_sync_outbox.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_profile_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_progress_storage.dart';
 
 /// The sync queue of the device, as a test sees it (D-176,
 /// ESTRATEGIA-PRUEBAS §5.1): what `DriftSyncOutbox` lists as pending and
@@ -28,13 +30,14 @@ final class SyncOutboxTestApi {
     NativeDatabase.memory(),
     clock: FakeClock(startDate: ProgressMother.now),
   );
-  late final _progress = DriftProgressRepository(_db);
-  late final _outbox = DriftSyncOutbox(_db);
+  late final _progressStorage = DriftProgressStorage(_db);
+  late final _progress = LocalProgressRepository(_progressStorage);
+  late final _outbox = LocalSyncOutbox(_progressStorage);
 
   // What the `given…` do on the device, in order, before the `when…`;
   // the account signs in first, so its rows have their profile.
   late final _steps = <Future<void> Function()>[
-    () => DriftProfileRepository(_db).activate(_account),
+    () => LocalProfileRepository(DriftProfileStorage(_db)).activate(_account),
   ];
   Future<void> Function()? _whileItIsSent;
 

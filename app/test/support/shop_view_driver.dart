@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/shop/shop_state.dart';
@@ -131,6 +132,23 @@ final class ShopViewDriver {
         .map((w) => (w.key! as ValueKey<String>).value.substring(10))
         .toList();
     expect(listed, ids);
+  }
+
+  /// The row of the item [id] shows the drawing [asset] beside its name, or
+  /// none when it is `null` (D-291).
+  void thenTheThumbnailOfIs(String id, String? asset) {
+    final drawing = find.descendant(
+      of: find.byKey(ShopKeys.item(id)),
+      matching: find.byKey(ShopKeys.thumbnail(id)),
+    );
+    if (asset == null) {
+      expect(drawing, findsNothing);
+      return;
+    }
+    final picture = _tester.widget<SvgPicture>(
+      find.descendant(of: drawing, matching: find.byType(SvgPicture)),
+    );
+    expect((picture.bytesLoader as SvgAssetLoader).assetName, asset);
   }
 
   /// The button of the item [id] says [text] and can be tapped.

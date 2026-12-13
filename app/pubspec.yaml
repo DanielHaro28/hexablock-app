@@ -58,6 +58,7 @@ flutter:
     - assets/config/
     - assets/economy/
     - assets/shop/
+    - assets/avatars/
     - assets/levels/hexa-fit/
     - assets/levels/hexa-sort/
     # Design system SVGs (D-151), copied from the design system.

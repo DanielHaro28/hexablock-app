@@ -3108,6 +3108,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió la opción A (capas movidas con Flutter) frente a seis SVG o `CustomPainter`; entregó la carpeta del diseño nuevo cuando la IA avisó que la ruta indicada tenía la versión anterior; vio que el arranque seguía mostrando el ícono de Flutter y eligió a Abi como ícono. Revisión de las pruebas por una persona (D-59): ⚠️ completar |
 | Lecciones | La historia ya estaba integrada (app#396): la IA lo comprobó antes de escribir e hizo solo lo que faltaba. Las pruebas y las capturas de widget no muestran el arranque nativo: el ícono de Flutter lo vio una persona en el emulador |
 
+### IA-317 · Siete avatares más y miniaturas en la tienda — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | «Agregue los svg de los avatars y nuevos avatars. Los avatars deberian mostrarse en miniatura al lado izquierdo de cada tarjeta en la tienda, Al igual que los iconos de los poderes», con la carpeta de los diez SVG. Después, «40 y 60» y «Sí, los dos repos» como respuesta a las preguntas. |
+| Resultado | Sin Issue propio: es un cambio sobre TND-01 y TND-02. En la app, los diez dibujos en `app/assets/avatars/`, siete artículos nuevos en el catálogo, la miniatura de avatares, poderes y paquetes en la tienda y sus pruebas. En la API, la copia del catálogo. D-291 y RN-TND-02 en los dos repos. |
+| Modificaciones del equipo | @dicpc entregó los dibujos, pidió las miniaturas y eligió los precios. ⚠️ completar: verlo en un teléfono y la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | Con la miniatura, el precio se salía de la tarjeta en un ancho angosto; las pruebas de la pantalla lo detectaron y se corrigió. El avatar de Ajustes se recoloreaba con el tema Noche y el diseño pide no hacerlo: se quitó. |
+
+### IA-312 · Separar responsabilidades de GameCubit y unificar emisión de estados (#367) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con subagentes de pruebas, revisión de arquitectura y revisión de seguridad |
+| Prompt | «Implementar story #367, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» |
+| Resultado | Issue #367, rama `refactor/t-38-split-game-cubit`. En Capa 2 (`packages/hexa_application`): `GameProgressConsolidator`, `GameProgressState`, `RecordUseCases` y `LevelProgressUseCases` (`game_progress_consolidator.dart`), `GameLifecycleCoordinator` y resultados sellados (`game_lifecycle_coordinator.dart`), más Testing APIs (`GameProgressConsolidatorTestApi`, `GameLifecycleCoordinatorTestApi` en `testing/hexa_test_support`) y sus pruebas (`game_progress_consolidator_test.dart`, `game_lifecycle_coordinator_test.dart`). En Capa 3 (`app/lib/adapters/presentation/game/`): `GameTurnNotice` y `GameReady.projected` (`game_screen_state.dart`), refactorización de `GameCubit` (`game_cubit.dart`) con punto único de emisión `_emitReady`, serialización de `usePower` y corrección de refresco de nivel/récord sin reemitir `events`. Pruebas conductuales nuevas en `app/test/adapters/presentation/game_cubit_test.dart` y `app/test/support/game_cubit_test_api.dart`. |
+| Modificaciones del equipo | El usuario asignó #367 y aprobó el plan de implementación. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Lecciones | La prueba escrita primero en `game_cubit_test.dart` detectó que `GameCubit._keepLevel` reenviaba `events: screen.events` al refrescar `bestAttempt`. La revisión de arquitectura señaló dos parámetros de tipo sin usar en `GameLifecycleCoordinator` y casts `as` con `_sentinel` en `GameProgressState.copyWith`, corregidos simplificando los genéricos a `<C, TState>` y usando callbacks tipados sin `as`. |
+
 ### IA-311 · Sacar del Composition Root la lectura del catálogo y las decisiones de navegación (#366) — solo app
 
 | Campo | Contenido |

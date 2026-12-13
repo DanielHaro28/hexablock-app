@@ -3075,6 +3075,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Migración de poderes, estado de partida y animaciones en las cuatro variantes. |
 | Lecciones | `BoardDragContext<String>` toma `cells.first` como ancla, por lo que `LinesProjectionMapper` y `FitProjectionMapper` deben proyectar las celdas de cada pieza en `topology.inReadingOrder(...)` para que coincida el arrastre y la detección de victoria en Fit. La revisión de pruebas detectó nombres sin `_when_` y múltiples `// Act`/`// Assert` en `variant_presenters_test.dart`, corregidos antes de abrir el PR. |
 
+### IA-308 · PRG-05 1/2: pantalla de carga y error de lectura — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «/implement-story PRG-05», y la aprobación del plan propuesto («Sí, apruebo») |
+| Resultado | Issue #157, PR 1 de 2: `ReadDeviceDataUseCase` y su Testing API; `BootCubit`, `openApp`, pantalla de carga y de error con «Reintentar», barra de progreso, textos es y en, splash con el color de fondo, D-288, ARQ-03 y trazabilidad |
+| Modificaciones del equipo | @dicpc aprobó las tres recomendaciones: error si la lectura falla o tarda más de 4 s; al jugar sin guardar, la cuenta responde como sin conexión; aviso «No tocamos tu progreso». Revisión de las pruebas por una persona (D-59): ⚠️ completar |
+| Lecciones | `FakeProgressRepository.failLoads` no hacía fallar `all`, y la prueba nueva lo detectó. La revisión de seguridad mostró que el límite de 4 s no dejaba rastro en el log, aunque un comentario decía que sí |
+
+### IA-309 · PRG-05 2/2: jugar sin guardar — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «/implement-story PRG-05», y la aprobación del plan propuesto («Sí, apruebo») |
+| Resultado | Issue #157, PR 2 de 2: `DeviceStorage`, adaptadores en memoria, botón «Jugar sin guardar», tienda y barra de poderes deshabilitadas, pruebas, D-283 cerrada, ARQ-03 y trazabilidad |
+| Modificaciones del equipo | @dicpc aprobó el plan y las recomendaciones (D-288) y D-283 en TND-01. Revisión de las pruebas por una persona (D-59): ⚠️ completar |
+| Lecciones | La revisión encontró que un intento de arranque abandonado a los 4 s seguía corriendo y podía escribir en el dispositivo, y que dos adaptadores en memoria no cumplían el contrato de su puerto |
+
 ### IA-311 · Sacar del Composition Root la lectura del catálogo y las decisiones de navegación (#366) — solo app
 
 | Campo | Contenido |

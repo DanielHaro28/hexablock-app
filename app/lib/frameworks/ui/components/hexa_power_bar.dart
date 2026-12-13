@@ -24,6 +24,7 @@ final class PowerChoice {
     required this.units,
     required this.price,
     required this.available,
+    this.blocked = false,
   });
 
   /// Its catalog id, which also names its drawing.
@@ -40,6 +41,10 @@ final class PowerChoice {
 
   /// Whether the inventory or the honey pays for a use (RN-POD-11).
   final bool available;
+
+  /// Whether nothing can be spent at all (RN-ECO-37), which is what a screen
+  /// reader then says instead of the price.
+  final bool blocked;
 }
 
 /// The bar of the powers of a game (RN-POD-40): each button shows the units
@@ -228,6 +233,7 @@ final class _PowerButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(_diameter / 2),
           color: colors.bg,
           label: switch (power) {
+            PowerChoice(blocked: true) => texts.powerBlockedSpoken(power.name),
             PowerChoice(units: > 0) => texts.powerUnitsSpoken(
               power.name,
               power.units,

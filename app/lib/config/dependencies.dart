@@ -39,22 +39,13 @@ import '../frameworks/network/dio_api_client.dart';
 import '../frameworks/network/offline_api_client.dart';
 import '../frameworks/persistence/app_database.dart';
 import '../frameworks/persistence/asset_economy_config.dart';
-import '../frameworks/persistence/asset_level_reader.dart';
 import '../frameworks/persistence/asset_shop_catalog.dart';
-import '../frameworks/persistence/drift_level_repository.dart';
-import '../frameworks/persistence/drift_profile_repository.dart';
-import '../frameworks/persistence/drift_progress_repository.dart';
-import '../frameworks/persistence/drift_spend_ledger_repository.dart';
-import '../frameworks/persistence/drift_sync_outbox.dart';
-import '../frameworks/persistence/drift_unit_of_work.dart';
-import '../frameworks/persistence/drift_wallet_snapshot_repository.dart';
 import '../frameworks/persistence/json_asset.dart';
 import '../frameworks/persistence/memory_leaderboard_cache.dart';
-import '../frameworks/persistence/saved_game_store.dart';
 import '../frameworks/platform/connectivity_adapter.dart';
+import '../frameworks/platform/offline_connectivity.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
-import '../frameworks/platform/prefs_theme_repository.dart';
 import '../frameworks/platform/secure_session_store.dart';
 import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
@@ -62,6 +53,7 @@ import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/topologies/hex_layout.dart';
 import 'api_config.dart';
 import 'app_pages.dart';
+import 'device_storage.dart';
 import 'forget_account_after_logout.dart';
 import 'forget_ranking_after_profile_change.dart';
 import 'game_catalog.dart';
@@ -76,6 +68,7 @@ import 'pull_after_login.dart';
 import 'registries.dart';
 import 'reload_wallet_after_change.dart';
 import 'remember_signed_in_account.dart';
+import 'save_mode.dart';
 import 'signed_in_account.dart';
 import 'sync_after_import.dart';
 import 'sync_after_save.dart';
@@ -127,6 +120,10 @@ export 'game_launcher.dart' show SeedSource, defaultTopology, openGame;
 /// sign-in, a sign-out, an import, a download or a sync ends
 /// (`ReloadWalletAfterChange`, RN-ECO-34 to 36, 40).
 ///
+/// With [withoutSaving] (RN-COM-114), every port that keeps something of the
+/// player is in memory ([DeviceStorage]), the database is not opened and
+/// nothing is sent.
+///
 /// The details of each use case are logged only in development builds
 /// ([kDebugMode], SEC-MOB-05).
 Future<void> registerDependencies(
@@ -144,6 +141,7 @@ Future<void> registerDependencies(
   IDelay? delay,
   AudioDevice? audioDevice,
   IConnectivity? connectivity,
+  bool withoutSaving = false,
 }) async {
   final linesConfig = await readJsonAsset(bundle, HexaLinesModule.configAsset);
   final fitConfig = await readJsonAsset(bundle, HexaFitModule.configAsset);
@@ -152,9 +150,42 @@ Future<void> registerDependencies(
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
-  final ISessionStore sessionStore =
-      sessions ?? SecureSessionStore(const FlutterSecureStorage());
   final IDelay appDelay = delay ?? const SystemDelay();
+  final devicePreferences = withoutSaving
+      ? null
+      : preferences ?? SharedPreferencesAsync();
+  AppDatabase? database;
+  // What the contract says about the levels of each game played by levels:
+  // filled below from the registered modules and sealed before any level is
+  // read, so the bundled, kept and downloaded levels are read the same way
+  // (D-282).
+  final levelFamilies = LevelFamilyRegistry();
+  final levelMapper = LevelMapper(levelFamilies.of);
+  final DeviceStorage storage;
+  if (devicePreferences == null) {
+    storage = DeviceStorage.inMemory(
+      settings: await _readableSettings(preferences),
+      bundle: bundle,
+      clock: appClock,
+      levelMapper: levelMapper,
+      levels: levels,
+    );
+  } else {
+    final opened = database = databaseExecutor == null
+        ? AppDatabase.open(clock: appClock)
+        : AppDatabase(databaseExecutor, clock: appClock);
+    storage = DeviceStorage.onDevice(
+      database: opened,
+      preferences: devicePreferences,
+      sessions: sessions ?? SecureSessionStore(const FlutterSecureStorage()),
+      bundle: bundle,
+      clock: appClock,
+      logger: appLogger,
+      levelMapper: levelMapper,
+      levels: levels,
+    );
+  }
+  final sessionStore = storage.sessions;
   final chain = AspectChain(
     appLogger,
     metrics,
@@ -163,39 +194,19 @@ Future<void> registerDependencies(
     delay: appDelay,
     sessions: sessionStore,
   );
-  final database = databaseExecutor == null
-      ? AppDatabase.open(clock: appClock)
-      : AppDatabase(databaseExecutor, clock: appClock);
-  final IProfileRepository profiles = DriftProfileRepository(database);
-  final IProgressRepository progress = DriftProgressRepository(database);
-  final IUnitOfWork unitOfWork = DriftUnitOfWork(database);
-  final devicePreferences = preferences ?? SharedPreferencesAsync();
-  final ISettingsRepository settings = PrefsSettingsRepository(
-    devicePreferences,
-  );
-  // What the contract says about the levels of each game played by levels:
-  // filled below from the registered modules and sealed before any level is
-  // read, so the bundled, kept and downloaded levels are read the same way
-  // (D-282).
-  final levelFamilies = LevelFamilyRegistry();
-  final levelMapper = LevelMapper(levelFamilies.of);
-  final IThemeRepository themeChoices = PrefsThemeRepository(devicePreferences);
-  final ILevelRepository appLevels =
-      levels ??
-      DriftLevelRepository(
-        database,
-        AssetLevelReader(bundle, levelMapper),
-        appClock,
-        levelMapper,
-      );
+  final profiles = storage.profiles;
+  final progress = storage.progress;
+  final unitOfWork = storage.unitOfWork;
+  final settings = storage.settings;
+  final themeChoices = storage.themes;
+  final appLevels = storage.levels;
   // The honey of each profile (ECO-01): the economy and the shop are files
   // of the app, and the spend history and the last wallet of the server
   // live in the database (D-263).
   final IEconomyConfig economy = AssetEconomyConfig(bundle);
   final IShopCatalog shop = AssetShopCatalog(bundle);
-  final ISpendLedgerRepository spends = DriftSpendLedgerRepository(database);
-  final IWalletSnapshotRepository walletSnapshots =
-      DriftWalletSnapshotRepository(database);
+  final spends = storage.spends;
+  final walletSnapshots = storage.walletSnapshots;
   // One jar counter for the whole app (RN-ECO-40): the home reads it again
   // when the player comes back, and whatever changes the active profile or
   // its wallet reads it again when it ends (RN-ECO-34 to 36); the shop and
@@ -249,13 +260,15 @@ Future<void> registerDependencies(
   final seeds = newSeed ?? _secureSeed;
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
-  final ApiClient api = baseUrl.isEmpty
+  // Without saving, nothing is sent either (RN-COM-114): the account and the
+  // ranking answer as they do without a connection (D-288).
+  final ApiClient api = withoutSaving || baseUrl.isEmpty
       ? const OfflineApiClient()
       : DioApiClient(baseUrl, adapter: httpAdapter, sessions: sessionStore);
   final ILevelGateway levelGateway = HttpLevelGateway(api, levelMapper);
   final IAuthGateway auth = HttpAuthGateway(api, appClock);
   // One queue for every game (D-172).
-  final savedGames = SavedGameStore(database, appClock, appLogger);
+  final savedGames = storage.savedGames;
   // Built below, with the download of the progress, which needs the rules
   // of the modules; a game only calls it once it ends.
   late final SyncCubit sync;
@@ -276,6 +289,7 @@ Future<void> registerDependencies(
     },
     // A game that ended sends its progress (RF-72, D-223).
     afterSavingProgress: () => unawaited(sync.sync()),
+    canSpend: !withoutSaving,
   );
   // Every module takes the same limit of powers per game (RN-POD-10).
   final powersPerGame = (await economy.read()).powersPerGame;
@@ -321,10 +335,11 @@ Future<void> registerDependencies(
     validators: levelValidators,
     bestAttempts: bestAttempts,
   );
-  final IConnectivity network =
-      connectivity ?? ConnectivityAdapter(Connectivity());
+  final IConnectivity network = withoutSaving
+      ? const OfflineConnectivity()
+      : connectivity ?? ConnectivityAdapter(Connectivity());
   final IProgressGateway progressGateway = HttpProgressGateway(api);
-  final ISyncOutbox outbox = DriftSyncOutbox(database);
+  final outbox = storage.outbox;
   // The honey of the account goes with the progress (ECO-02).
   final IWalletGateway walletGateway = HttpWalletGateway(api);
   // Only with a valid session (D-174), and safe to retry (RN-COM-84,
@@ -427,17 +442,23 @@ Future<void> registerDependencies(
   // Another account has its own games, and it may sign in from a game, with
   // no home screen in between to read the shape again (RN-TOP-31, D-275).
   signedInAccount.addListener(() => unawaited(activeCellShape.refresh()));
+  if (database != null) {
+    getIt.registerSingleton<AppDatabase>(database, dispose: (db) => db.close());
+  }
   getIt
+    ..registerSingleton(
+      withoutSaving ? SaveMode.withoutSaving : SaveMode.saving,
+    )
     ..registerSingleton<IClock>(appClock)
     ..registerSingleton<ILogger>(appLogger)
     ..registerSingleton<IMetrics>(metrics)
     ..registerSingleton<AspectChain>(chain)
-    ..registerSingleton<AppDatabase>(database, dispose: (db) => db.close())
     ..registerSingleton<IProfileRepository>(profiles)
     ..registerSingleton<IProgressRepository>(progress)
     ..registerSingleton<IUnitOfWork>(unitOfWork)
     ..registerSingleton<ISavedGameIndex>(savedGames)
     ..registerSingleton<ISettingsRepository>(settings)
+    ..registerSingleton<IThemeRepository>(themeChoices)
     ..registerSingleton<ISessionStore>(sessionStore)
     ..registerSingleton<IAuthGateway>(auth)
     // The screen of API-01 resolves it by its type (D-184: a timeout is not
@@ -639,4 +660,19 @@ String _newSpendId() {
     hex.substring(16, 20),
     hex.substring(20),
   ].join('-');
+}
+
+/// What the device can still say of the settings, so «Jugar sin guardar»
+/// keeps the language and the sound of the player (D-288); the defaults if
+/// it cannot.
+Future<Settings> _readableSettings(SharedPreferencesAsync? preferences) async {
+  try {
+    // Its own limit, well under the one of a whole attempt: preferences that
+    // hang must not leave the player without «Jugar sin guardar».
+    return await PrefsSettingsRepository(
+      preferences ?? SharedPreferencesAsync(),
+    ).read().timeout(const Duration(seconds: 1));
+  } catch (_) {
+    return const Settings();
+  }
 }

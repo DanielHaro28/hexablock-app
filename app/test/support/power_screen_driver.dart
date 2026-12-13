@@ -76,6 +76,7 @@ final class PowerScreenDriver {
   late final _Cubit _cubit;
   late final FakeSpendLedgerRepository _ledger;
   bool _open = false;
+  bool _withoutSaving = false;
 
   /// The game on screen is [state].
   PowerScreenDriver givenTheGame(LinesState<HexCoord> state) {
@@ -98,6 +99,12 @@ final class PowerScreenDriver {
   /// The phone measures [size].
   PowerScreenDriver givenAScreenOf(Size size) {
     _size = size;
+    return this;
+  }
+
+  /// The app plays without saving (RN-COM-114).
+  PowerScreenDriver givenTheAppDoesNotSave() {
+    _withoutSaving = true;
     return this;
   }
 
@@ -171,6 +178,18 @@ final class PowerScreenDriver {
         .label,
     label,
   );
+
+  /// No power of the game can be tapped.
+  void thenEveryPowerIsDisabled() {
+    final powers = _cubit.powers!.available;
+    expect(powers, isNotEmpty);
+    for (final power in powers) {
+      final button = _tester.widget<HexaTappable>(
+        find.byKey(ComponentKeys.powerButton(power.id)),
+      );
+      expect(button.onTap, isNull);
+    }
+  }
 
   /// The screen shows [text].
   void thenItShows(String text) => expect(find.text(text), findsOneWidget);
@@ -311,6 +330,7 @@ final class PowerScreenDriver {
     await _cubit.start();
     await _tester.pumpWidget(
       HexaBlockApp(
+        withoutSaving: _withoutSaving,
         home: MultiBlocProvider(
           providers: [
             BlocProvider<_Cubit>.value(value: _cubit),

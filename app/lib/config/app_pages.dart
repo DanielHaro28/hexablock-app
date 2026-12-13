@@ -31,6 +31,7 @@ import 'game_exits_wiring.dart';
 import 'game_launcher.dart';
 import 'load_levels.dart';
 import 'registries.dart';
+import 'save_mode.dart';
 import 'signed_in_account.dart';
 
 /// Builds the screen of each [route] (D-149): one exhaustive `switch`, so a
@@ -165,7 +166,8 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       create: (_) => getIt<ShopCubit>()..load(),
       child: Builder(
         builder: (context) => ShopScreen(
-          canSpend: canSpend,
+          // Nothing can be bought without saving (RN-ECO-37).
+          canSpend: canSpend && getIt<SaveMode>() == SaveMode.saving,
           cosmeticsOn: true,
           onBack: () => navigator.back(context),
         ),

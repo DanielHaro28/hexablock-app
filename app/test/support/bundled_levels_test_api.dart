@@ -3,13 +3,10 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/sort_level_mapper.dart';
-import 'package:hexablock_app/adapters/repositories/local_level_repository.dart';
-import 'package:hexablock_app/adapters/repositories/stores/level_storage.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_source.dart';
 
+import 'bundled_level_test_helper.dart';
 import 'fake_asset_bundle.dart';
 import 'level_json_mother.dart';
 import 'level_mapper_mother.dart';
@@ -45,12 +42,11 @@ final class BundledLevelsTestApi {
   ) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     try {
-      _read = await LocalLevelRepository(
-        const _UnusedDownloadedStorage(),
-        AssetLevelSource(_bundle ?? rootBundle),
-        FakeClock(),
+      _read = await readBundledLevels(
+        _bundle ?? rootBundle,
         LevelMapperMother.ofTheApp(),
-      ).bundled(GameKey(gameId, topologyId));
+        GameKey(gameId, topologyId),
+      );
     } on FormatException catch (error) {
       _error = error;
     }
@@ -117,26 +113,4 @@ final class BundledLevelsTestApi {
 
   List<LevelDefinition> get _levels =>
       _read ?? (throw StateError('the levels were not read'));
-}
-
-final class _UnusedDownloadedStorage implements DownloadedLevelStorage {
-  const _UnusedDownloadedStorage();
-
-  @override
-  Future<List<StoredDownloadedLevel>> readDownloaded(
-    String gameId,
-    List<String> topologies,
-  ) => throw UnimplementedError();
-
-  @override
-  Future<String?> readCursor(String gameId, String topology) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> storeLevelsAndCursor(
-    String gameId,
-    String topology,
-    List<StoredDownloadedLevel> levels,
-    String cursor,
-  ) => throw UnimplementedError();
 }

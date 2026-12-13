@@ -28,22 +28,30 @@ final class LocalWalletSnapshotRepository implements IWalletSnapshotRepository {
         updatedAtMs: snapshot.updatedAt.toUtc().millisecondsSinceEpoch,
       ));
 
-  static WalletSnapshot _snapshotOf(StoredWalletSnapshot row) => WalletSnapshot(
-    earned: row.earned,
-    spent: row.spent,
-    inventory: switch (jsonDecode(row.inventoryJson)) {
-      final Map<String, Object?> json => {
-        for (final MapEntry(:key, :value) in json.entries)
-          key: switch (value) {
-            final int units => units,
-            _ => throw const PersistenceException(),
-          },
+  static WalletSnapshot _snapshotOf(StoredWalletSnapshot row) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(row.inventoryJson);
+    } on FormatException {
+      throw const PersistenceException();
+    }
+    return WalletSnapshot(
+      earned: row.earned,
+      spent: row.spent,
+      inventory: switch (decoded) {
+        final Map<String, Object?> json => {
+          for (final MapEntry(:key, :value) in json.entries)
+            key: switch (value) {
+              final int units => units,
+              _ => throw const PersistenceException(),
+            },
+        },
+        _ => throw const PersistenceException(),
       },
-      _ => throw const PersistenceException(),
-    },
-    updatedAt: DateTime.fromMillisecondsSinceEpoch(
-      row.updatedAtMs,
-      isUtc: true,
-    ),
-  );
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(
+        row.updatedAtMs,
+        isUtc: true,
+      ),
+    );
+  }
 }

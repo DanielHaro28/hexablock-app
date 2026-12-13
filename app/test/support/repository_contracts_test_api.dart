@@ -55,6 +55,7 @@ final class RepositoryContractsTestApi {
 
   late _ContractHarness _harness;
   bool _initialized = false;
+  bool _acted = false;
 
   VariantProgress? _loadedProgress;
   List<PendingProgress> _pendingProgress = const [];
@@ -304,6 +305,10 @@ final class RepositoryContractsTestApi {
   }
 
   Future<void> _run(Future<void> Function() action) async {
+    if (_acted) {
+      throw StateError('a test has a single when… (Khorikov, p. 43-44)');
+    }
+    _acted = true;
     await _ensureInitialized();
     try {
       await action();

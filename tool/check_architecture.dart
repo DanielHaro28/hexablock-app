@@ -377,7 +377,7 @@ void _checkLogger(File file) {
 void _checkAdapterImports(File file) {
   final forbidden = RegExp(
     r'''^\s*(import|export)\s+['"]([^'"]*/)?frameworks/|'''
-    r'''^\s*(import|export)\s+['"]package:(drift|shared_preferences|flutter_secure_storage)''',
+    r'''^\s*(import|export)\s+['"]package:(drift|shared_preferences|flutter_secure_storage|flutter/)''',
   );
   for (final (number, line) in _codeLines(file).indexed) {
     if (forbidden.hasMatch(line)) {

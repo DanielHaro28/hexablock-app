@@ -89,5 +89,24 @@ void main() {
         ..thenReplaceFailedWith(const PersistenceFailure())
         ..thenCurrentGameRemainedPlayable();
     });
+
+    test(
+      'should_cancel_leave_without_calling_leave_game_when_session_is_inactive',
+      () async {
+        // Arrange
+        final api = GameLifecycleCoordinatorTestApi()
+          ..givenHandlesCompletion(true)
+          ..givenSessionIsInactive();
+
+        // Act
+        await api.whenLeaving(activeScore: 20);
+
+        // Assert
+        api
+          ..thenLeaveWasCancelled()
+          ..thenLeaveWasCalled(0)
+          ..thenDiscardWasCalled(0);
+      },
+    );
   });
 }

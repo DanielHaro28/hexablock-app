@@ -234,6 +234,9 @@ final class GameLifecycleCoordinator<
     Future<Either<AppFailure, ()>> Function()? discardGame,
     bool Function()? isStillActive,
   }) async {
+    if (!(isStillActive?.call() ?? true)) {
+      return const GameLeaveCancelled();
+    }
     if (!_handlesCompletion && !active.isEnded) {
       final failure = await _progress.saveRecord(
         active.state,

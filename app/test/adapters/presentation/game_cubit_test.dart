@@ -2167,5 +2167,22 @@ void main() {
           ..thenTheScreenCanBeLeft();
       },
     );
+
+    test(
+      'should_not_call_leave_game_when_closed_while_pause_is_in_flight',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenHandlesCompletion()
+            .givenPauseWaits()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenTheScreenClosesWhilePauseIsInFlightOnLeave();
+
+        // Assert
+        screen.thenLeaveGameWasNotCalled();
+      },
+    );
   });
 }

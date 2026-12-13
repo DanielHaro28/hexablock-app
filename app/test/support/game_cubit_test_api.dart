@@ -115,6 +115,8 @@ final class GameCubitTestApi {
   _HeldCommand<(), ()>? _heldLeave;
   int _gamesStarted = 0;
   int _closeCalls = 0;
+  int _leaveGameCalls = 0;
+  bool _handlesCompletion = false;
   bool _writingFails = false;
   String? _level;
   bool? _left;
@@ -469,6 +471,13 @@ final class GameCubitTestApi {
     return this;
   }
 
+  /// Marks the presenter as handling completion at turn end (D-216).
+  GameCubitTestApi givenHandlesCompletion() {
+    _beforeTheWhen('givenHandlesCompletion');
+    _handlesCompletion = true;
+    return this;
+  }
+
   GameCubitTestApi givenPauseWaits() {
     _beforeTheWhen('givenPauseWaits');
     _pauseWaits = true;
@@ -544,6 +553,16 @@ final class GameCubitTestApi {
         await powerFuture;
       });
 
+  /// Starts leaving the game, closes the screen while pause is in flight, and
+  /// then lets pause finish.
+  Future<void> whenTheScreenClosesWhilePauseIsInFlightOnLeave() =>
+      _when('whenTheScreenClosesWhilePauseIsInFlightOnLeave', (cubit) async {
+        final leaveFuture = cubit.leave();
+        await cubit.close();
+        _heldPause?.release();
+        _left = await leaveFuture;
+      });
+
   /// Starts leaving the game, tries to restart while leaving is in flight,
   /// and then lets leaving finish.
   Future<void> whenThePlayerRestartsWhileLeavingIsInFlight() =>
@@ -567,6 +586,11 @@ final class GameCubitTestApi {
 
   void thenCloseWasCalledOnce() {
     expect(_closeCalls, 1);
+  }
+
+  /// Asserts that `leaveGame` was never invoked.
+  void thenLeaveGameWasNotCalled() {
+    expect(_leaveGameCalls, 0);
   }
 
   void thenTheScreenCanStillPause(bool expected) {
@@ -1300,6 +1324,7 @@ final class GameCubitTestApi {
     }
     final cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>(
       checkOwner: CheckGameOwnerUseCase(owner),
+      handlesCompletion: _handlesCompletion,
       startGame: _guarded(
         _Counted(
           _startFails
@@ -1328,7 +1353,9 @@ final class GameCubitTestApi {
       ),
       pauseGame: _guarded(pauseGame),
       resumeGame: _guarded(ResumeGameUseCase(activeSession)),
-      leaveGame: _guarded(leaveGame),
+      leaveGame: _guarded(
+        _Counted(leaveGame, onCall: (_) => _leaveGameCalls++),
+      ),
       endRescue: _guarded(endRescue),
       closeGame: _Counted(
         CloseGameUseCase(activeSession),

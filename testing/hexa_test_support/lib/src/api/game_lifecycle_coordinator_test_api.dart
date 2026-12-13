@@ -40,6 +40,7 @@ final class GameLifecycleCoordinatorTestApi {
   int _leaveCalls = 0;
   int _discardCalls = 0;
   bool _hasActiveGame = false;
+  bool _sessionActive = true;
   int? _leaveWarnedScore;
 
   late final ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>
@@ -82,6 +83,12 @@ final class GameLifecycleCoordinatorTestApi {
   /// Configures whether the session handles completion itself.
   GameLifecycleCoordinatorTestApi givenHandlesCompletion(bool value) {
     _handlesCompletion = value;
+    return this;
+  }
+
+  /// Marks the active session as closed before leaving starts.
+  GameLifecycleCoordinatorTestApi givenSessionIsInactive() {
+    _sessionActive = false;
     return this;
   }
 
@@ -253,6 +260,7 @@ final class GameLifecycleCoordinatorTestApi {
                   : const Right(());
             }
           : null,
+      isStillActive: () => _sessionActive,
     );
   }
 
@@ -324,6 +332,11 @@ final class GameLifecycleCoordinatorTestApi {
   /// Asserts that leaving succeeded.
   void thenLeaveSucceeded() {
     expect(_leaveOutcome, isA<GameLeft>());
+  }
+
+  /// Asserts that leaving was cancelled before running commands.
+  void thenLeaveWasCancelled() {
+    expect(_leaveOutcome, isA<GameLeaveCancelled>());
   }
 
   /// Asserts that leaving was blocked by [failure].

@@ -18,6 +18,7 @@ import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import '../game/game_page_keys.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'sort_animation_painter.dart';
@@ -66,6 +67,7 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
     final colors = HexaColors.of(context);
     final cellPainter = SortCellPainter(colors);
     return GamePage<C, ColorStack, SortMove<C>, SortState<C>>(
+      powerTexts: _sortPowerTexts,
       titleOf: (texts) => texts.gameTitleHexaSort,
       accent: colors.gameSort,
       layout: layout,
@@ -210,3 +212,20 @@ final class _Goals extends StatelessWidget {
     ),
   );
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _sortPowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'sort-hammer' => (
+    name: texts.sortHammerName,
+    instruction: texts.sortHammerInstruction,
+  ),
+  'sort-swap' => (
+    name: texts.sortSwapName,
+    instruction: texts.sortSwapInstruction,
+  ),
+  'sort-reroll' => (
+    name: texts.sortRerollName,
+    instruction: texts.sortRerollInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

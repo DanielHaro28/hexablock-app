@@ -220,6 +220,22 @@ final class StackPlaced<C extends Coord> extends SortEvent<C> {
   String toString() => 'StackPlaced($cell, $stack)';
 }
 
+/// «Otra pila» threw away the stack of the tray (RN-HS-91), so the screen
+/// can tell it from the offer that follows every placement (RN-POD-42).
+final class StackDiscarded<C extends Coord> extends SortEvent<C> {
+  /// The stack was thrown away.
+  const StackDiscarded();
+
+  @override
+  bool operator ==(Object other) => other is StackDiscarded<C>;
+
+  @override
+  int get hashCode => (StackDiscarded).hashCode;
+
+  @override
+  String toString() => 'StackDiscarded()';
+}
+
 /// The tray offers a new [stack], drawn after the last one was placed
 /// (RN-HS-20, 21).
 final class StackOffered<C extends Coord> extends SortEvent<C> {

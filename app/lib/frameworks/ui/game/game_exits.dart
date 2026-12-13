@@ -19,6 +19,7 @@ final class GameExits extends InheritedWidget {
     this.toRetryLevel,
     this.toMenu,
     this.toSignIn,
+    this.toShop,
     super.key,
   });
 
@@ -43,6 +44,9 @@ final class GameExits extends InheritedWidget {
   /// Opens the account screen to sign in without leaving the game (RN-COM-87).
   final Future<void> Function()? toSignIn;
 
+  /// Opens the shop without leaving the game (RN-POD-11).
+  final Future<void> Function()? toShop;
+
   /// The ways out above [context], or `null` if there are none.
   static GameExits? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GameExits>();
@@ -54,5 +58,6 @@ final class GameExits extends InheritedWidget {
       toLevels != oldWidget.toLevels ||
       toRetryLevel != oldWidget.toRetryLevel ||
       toMenu != oldWidget.toMenu ||
-      toSignIn != oldWidget.toSignIn;
+      toSignIn != oldWidget.toSignIn ||
+      toShop != oldWidget.toShop;
 }

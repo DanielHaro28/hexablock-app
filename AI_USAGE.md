@@ -2939,6 +2939,39 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió guardar el avatar en el teléfono sin cambiar el contrato con la API, en lugar de mostrarlo en el ranking como recomendaba el pendiente. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
 | Lecciones | Las revisiones no encontraron bloqueantes. La de arquitectura señaló que el repositorio falso no se comportaba como el de Drift (ver §4.2). Queda marcar D-273 en `02-RN-TIENDA.md`, que es un documento compartido. |
 
+### IA-297 · Barra de poderes y diálogo de rescate (POD-03, parte 1) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (claude-sonnet-5-5) |
+| Prompt | `/implement-story POD-03` y, tras leer el plan, «Sí, empieza el PR 1» |
+| Resultado | Los íconos de los 12 poderes en `app/assets/powers/`, exportados del prototipo; `HexaPowerBar`, `RescueSheet` y el aviso de ranking, con sus textos en es y en y sus pruebas de widget (Issue #315, PR 1 de 2) |
+| Modificaciones del equipo | ⚠️ completar: falta la revisión de las pruebas (D-59) |
+| Lecciones | La primera versión dibujaba los botones ovalados y las pruebas pasaban igual; se detectó al renderizar la barra a una imagen y se corrigió. La revisión de arquitectura señaló que el lector de pantalla quizá no anunciaba el poder marcado; se corrigió y se agregó la prueba |
+
+### IA-298 · Barra de poderes y rescate dentro de los juegos (POD-03, parte 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (claude-sonnet-5-5) |
+| Prompt | «Sí, empieza el PR 2» |
+| Resultado | La barra, sus objetivos y el rescate en las cuatro variantes; poderes encendidos en Lines, Sort y Merge; enlace a la tienda, aviso de ranking, sonido y animación de cada poder y las marcas del Ojo de abeja, con sus pruebas (Issue #315, PR 2 de 2) |
+| Modificaciones del equipo | ⚠️ completar: falta la revisión de las pruebas (D-59) |
+| Lecciones | La revisión de arquitectura encontró que arrastrar una pieza con Derretir marcado gastaba el poder; las pruebas no lo cubrían. Las pruebas de app se quedaban colgadas sin fallar: la billetera leía la base y los assets fuera del reloj de la prueba. Sort ofrece ahora el rescate antes de la derrota y cuatro pruebas antiguas se actualizaron |
+
+### IA-299 · La última fila de Hexa Lines no aceptaba piezas (POD-03) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (claude-sonnet-5-5) |
+| Prompt | «Hay un problema en hexa lines, la ultima linea del panel no deja poner piezas.» |
+| Resultado | El tablero busca la celda ancla de la pieza arrastrada y no el dedo, con su prueba (Issue #315) |
+| Modificaciones del equipo | ⚠️ completar: falta la revisión de la prueba (D-59) |
+| Lecciones | La pieza se dibuja sobre el dedo, así que en las últimas filas el dedo ya estaba fuera del tablero. Las pruebas de arrastre solo soltaban en las filas de arriba y del centro |
+
 ### IA-302 · La tienda separada por categorías — solo app
 
 | Campo | Contenido |

@@ -1466,5 +1466,92 @@
   "themeDefaultName": "Crema",
   "shopInUse": "En uso",
   "settingsAvatarSection": "Avatar",
-  "avatarNone": "Sin avatar"
+  "avatarNone": "Sin avatar",
+  "powerBarLabel": "Poderes",
+  "@powerBarLabel": {
+    "description": "Spoken name of the power bar of a game (RN-POD-40)."
+  },
+  "powerUsesLeft": "{count, plural, =1{Te queda 1 uso} other{Te quedan {count} usos}}",
+  "@powerUsesLeft": {
+    "description": "Uses of powers left in the game (RN-POD-40).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "powerLimitReached": "Ya usaste los {max} poderes de esta partida.",
+  "@powerLimitReached": {
+    "description": "Why the power bar is disabled (RN-POD-10).",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "powerShopLink": "Conseguir más en la tienda",
+  "@powerShopLink": {
+    "description": "Link to the shop under a power that cannot be paid (RN-POD-11)."
+  },
+  "powerUnitsSpoken": "{name}, tienes {units}",
+  "@powerUnitsSpoken": {
+    "description": "Spoken text of a power the inventory has.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "units": {
+        "type": "int"
+      }
+    }
+  },
+  "powerPriceSpoken": "{name}, cuesta {price} tarros de miel",
+  "@powerPriceSpoken": {
+    "description": "Spoken text of a power paid with honey. The price is already formatted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "powerUnavailableSpoken": "{name}, no te alcanza: cuesta {price} tarros de miel",
+  "@powerUnavailableSpoken": {
+    "description": "Spoken text of a power that cannot be paid. The price is already formatted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "rescueTitle": "¡Todavía puedes salvarte!",
+  "@rescueTitle": {
+    "description": "Title of the rescue dialog (RN-POD-20)."
+  },
+  "rescueBody": "Usa un poder de rescate para seguir jugando, o termina la partida.",
+  "@rescueBody": {
+    "description": "Body of the rescue dialog (RN-POD-20)."
+  },
+  "rescueFinishAction": "Terminar",
+  "@rescueFinishAction": {
+    "description": "Button that ends a game in rescue (RN-POD-22)."
+  },
+  "powersRankingNotice": "Usaste poderes: esta partida no cuenta para el ranking",
+  "@powersRankingNotice": {
+    "description": "Notice at the end of a game that used a power (RN-POD-31)."
+  },
+  "powerSecondTarget": "Ahora elige la otra celda.",
+  "@powerSecondTarget": {
+    "description": "Instruction after the first cell of a power that needs two (RN-POD-41)."
+  },
+  "fitEyeMarked": "{count, plural, =1{1 pieza en rojo no está en ninguna solución.} other{{count} piezas en rojo no están en ninguna solución.}}",
+  "@fitEyeMarked": {
+    "description": "The Bee Eye marked pieces (RN-HF-91).",
+    "placeholders": {"count": {"type": "int"}}
+  }
 }

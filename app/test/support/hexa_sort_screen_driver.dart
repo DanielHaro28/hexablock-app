@@ -134,6 +134,8 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
             )
           : route,
     );
+    // The power bar reads the wallet from the database.
+    await _settleWithTheDatabase();
   }
 
   /// The player already opened the Hexa Sort level [levelId] from the level
@@ -286,6 +288,17 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// screen plays what follows to its end.
   Future<void> whenThePlayerTaps(HexCoord cell) async {
     await _tapAt(cell);
+    // A turn that ends the game reads the wallet for the rescue.
+    await _settleWithTheDatabase();
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player declines the rescue offered before the defeat (RN-POD-22).
+  Future<void> whenThePlayerDeclinesTheRescue() async {
+    final finish = find.byKey(GamePageKeys.finishRescue);
+    await _tester.ensureVisible(finish);
+    await _tester.tap(finish);
+    await _settleWithTheDatabase();
     await _tester.pumpAndSettle();
   }
 
@@ -643,7 +656,8 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
         InMemorySharedPreferencesAsync.empty();
     await registerDependencies(
       getIt,
-      rootBundle,
+      // Its own cache: a read started by an earlier test would never end.
+      PlatformAssetBundle(),
       newSeed: () => 1,
       databaseExecutor: NativeDatabase.memory(),
       logger: FakeLogger(),

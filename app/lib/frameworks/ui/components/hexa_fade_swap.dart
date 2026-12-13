@@ -86,11 +86,17 @@ class _HexaFadeSwapState extends State<HexaFadeSwap>
   }) => KeyedSubtree(
     // Its own key: the child keeps the one that says which screen it is.
     key: ValueKey(('fade-swap', child.key)),
-    child: IgnorePointer(
-      ignoring: isLeaving,
-      child: ExcludeSemantics(
-        excluding: isLeaving,
-        child: FadeTransition(opacity: opacity, child: child),
+    // Over what is already there, the one that leaves takes the taps, so
+    // they do not reach a screen that cannot be seen yet. In a cross-fade
+    // they go to the new one.
+    child: AbsorbPointer(
+      absorbing: isLeaving && !widget.fadesIn,
+      child: IgnorePointer(
+        ignoring: isLeaving,
+        child: ExcludeSemantics(
+          excluding: isLeaving,
+          child: FadeTransition(opacity: opacity, child: child),
+        ),
       ),
     ),
   );

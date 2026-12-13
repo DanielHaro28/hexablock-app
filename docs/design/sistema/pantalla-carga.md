@@ -45,7 +45,7 @@ Seis cuadros de 200 ms (1 200 ms en total), en bucle mientras dura la carga. Sol
 | 5 · Sorbo | 800–1 000 ms | La taza se inclina −10° y sube 3 dp; las alas aletean |
 | 6 · Reposo | 1 000–1 200 ms | Todo vuelve al cuadro 1 |
 
-En una carga de 1,5 s se ve un bucle completo; si dura más, se repite. El pétalo se mece todo el tiempo (±18°).
+En una carga de 1,5 s se ve un bucle completo; si dura más, se repite. El pétalo se mece todo el tiempo (hasta 18°).
 
 ## Decidido por el equipo
 

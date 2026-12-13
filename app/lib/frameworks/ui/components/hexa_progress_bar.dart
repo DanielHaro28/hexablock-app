@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_motion.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 
@@ -42,7 +43,7 @@ class HexaProgressBar extends StatelessWidget {
           tween: Tween(end: value.clamp(0.0, 1.0)),
           duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
               ? Duration.zero
-              : const Duration(milliseconds: 180),
+              : AppMotion.loadingStep,
           curve: Curves.easeOut,
           builder: (context, filled, _) => FractionallySizedBox(
             widthFactor: filled,

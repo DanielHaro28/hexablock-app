@@ -14,10 +14,10 @@ AbiSipPose _at(AbiSipPart part, Duration elapsed) =>
 void main() {
   group('PRG-05', () {
     test('should_rest_with_closed_eyes_when_the_loop_has_not_started', () {
-      // Act
+      // Arrange
       const elapsed = Duration(milliseconds: 299);
 
-      // Assert
+      // Act and assert: a pure function, one instant.
       expect(_at(AbiSipPart.eyesClosed, elapsed).opacity, 1);
       expect(_at(AbiSipPart.eyesHappy, elapsed).opacity, 0);
       expect(_at(AbiSipPart.steamLeft, elapsed).opacity, 1);
@@ -25,29 +25,29 @@ void main() {
     });
 
     test('should_wiggle_the_antennae_when_in_the_second_frame', () {
-      // Act
+      // Arrange
       final elapsed = _loop(21);
 
-      // Assert
+      // Act and assert: a pure function, one instant.
       expect(_at(AbiSipPart.antennaLeft, elapsed).degrees, closeTo(-8, 0.1));
       expect(_at(AbiSipPart.antennaRight, elapsed).degrees, closeTo(8, 0.1));
       expect(_at(AbiSipPart.marks, elapsed).opacity, closeTo(1, 0.01));
     });
 
     test('should_smile_with_happy_eyes_when_in_the_third_frame', () {
-      // Act
+      // Arrange
       final elapsed = _loop(40);
 
-      // Assert
+      // Act and assert: a pure function, one instant.
       expect(_at(AbiSipPart.eyesHappy, elapsed).opacity, 1);
       expect(_at(AbiSipPart.eyesClosed, elapsed).opacity, 0);
     });
 
     test('should_open_the_wings_when_in_the_fourth_frame', () {
-      // Act
+      // Arrange
       final elapsed = _loop(58);
 
-      // Assert
+      // Act and assert: a pure function, one instant.
       expect(_at(AbiSipPart.wingLeft, elapsed).degrees, closeTo(-22, 0.1));
       expect(_at(AbiSipPart.wingRight, elapsed).degrees, closeTo(22, 0.1));
     });
@@ -62,10 +62,10 @@ void main() {
     });
 
     test('should_rest_again_when_in_the_last_frame', () {
-      // Act
+      // Arrange
       final elapsed = _loop(90);
 
-      // Assert
+      // Act and assert: a pure function, one instant.
       expect(_at(AbiSipPart.cup, elapsed), const AbiSipPose());
       expect(_at(AbiSipPart.wingLeft, elapsed), const AbiSipPose());
       expect(_at(AbiSipPart.eyesClosed, elapsed).opacity, 1);
@@ -80,11 +80,11 @@ void main() {
     });
 
     test('should_hide_steam_and_sparkle_when_abi_is_still', () {
-      // Act
+      // Arrange
       double opacity(AbiSipPart part) =>
           AbiSipTimeline.stillPoseOf(part).opacity;
 
-      // Assert
+      // Act and assert
       expect(opacity(AbiSipPart.steamLeft), 0);
       expect(opacity(AbiSipPart.steamRight), 0);
       expect(opacity(AbiSipPart.spark), 0);
@@ -93,10 +93,10 @@ void main() {
     });
 
     test('should_keep_the_steam_visible_when_motion_is_reduced', () {
-      // Act
+      // Arrange
       AbiSipPose pose(AbiSipPart part) => AbiSipTimeline.calmPoseOf(part);
 
-      // Assert
+      // Act and assert
       expect(pose(AbiSipPart.steamLeft), const AbiSipPose());
       expect(pose(AbiSipPart.steamRight), const AbiSipPose());
       expect(pose(AbiSipPart.eyesHappy).opacity, 0);

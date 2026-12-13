@@ -139,6 +139,10 @@ final class BootAppDriver {
     await _tester.pump();
   }
 
+  /// Lets a read that never ends run out of time, so no timer is left when
+  /// the test ends.
+  Future<void> letTheReadTimeOut() => _tester.pump(const Duration(seconds: 5));
+
   /// The read that did not end answers now.
   Future<void> whenTheSlowReadEnds() async {
     _pending!.complete('late data');

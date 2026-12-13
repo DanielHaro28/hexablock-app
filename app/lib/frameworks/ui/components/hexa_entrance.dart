@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_motion.dart';
+
 /// Brings [child] in once, when it first shows: it fades while it moves up or
-/// grows. With «Reducir movimiento» it only fades, in 180 ms.
+/// grows. With «Reducir movimiento» it only fades, in 180 ms. With [arrives]
+/// false it is already there.
 class HexaEntrance extends StatefulWidget {
   /// [child] coming in after [delay], during [duration].
   const HexaEntrance({
@@ -11,11 +14,12 @@ class HexaEntrance extends StatefulWidget {
     this.curve = Curves.easeOut,
     this.rise = 0,
     this.scaleFrom = 1,
+    this.arrives = true,
     super.key,
   });
 
-  /// The time of the fades with «Reducir movimiento».
-  static const reducedDuration = Duration(milliseconds: 180);
+  /// Whether it comes in, or is there from the start.
+  final bool arrives;
 
   /// What comes in.
   final Widget child;
@@ -55,9 +59,9 @@ class _HexaEntranceState extends State<HexaEntrance>
     if (_controller.status == AnimationStatus.dismissed) {
       _controller
         ..duration = _reduced
-            ? HexaEntrance.reducedDuration
+            ? AppMotion.reducedFade
             : widget.delay + widget.duration
-        ..forward();
+        ..forward(from: widget.arrives ? 0 : 1);
     }
   }
 

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../adapters/presentation/boot/boot_cubit.dart';
 import '../../../../adapters/presentation/boot/boot_state.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../theme/app_motion.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_typography.dart';
@@ -24,9 +25,25 @@ const double _loadingTop = 152;
 const double _errorTop = 88;
 const double _versionGap = 40;
 
+/// The sizes of `pantalla-carga.md`: the hexagon behind Abi and Abi herself,
+/// on the loading screen and on the read error.
+const double _loadingBlobRadius = 150;
+const Size _loadingBlob = Size(280, 310);
+const double _loadingAbi = 200;
+const double _errorBlobRadius = 110;
+const Size _errorBlob = Size(210, 230);
+const double _errorAbi = 170;
+
+/// How far the pieces of the screen rise as they come in, and the size the
+/// hexagon starts with.
+const double _abiRise = 12;
+const double _textRise = 8;
+const double _buttonRise = 16;
+const double _blobScale = .92;
+
 /// Screen S01 (`pantalla-carga.md`): loading, or the read error with
 /// «Reintentar» and «Jugar sin guardar», as [cubit] says.
-class BootScreen<T extends Object> extends StatelessWidget {
+class BootScreen<T extends Object> extends StatefulWidget {
   /// The screen of [cubit], which says it is [version] of the app.
   const BootScreen({required this.cubit, required this.version, super.key});
 
@@ -37,33 +54,48 @@ class BootScreen<T extends Object> extends StatelessWidget {
   final String version;
 
   @override
+  State<BootScreen<T>> createState() => _BootScreenState<T>();
+}
+
+class _BootScreenState<T extends Object> extends State<BootScreen<T>> {
+  /// Whether the read error has shown.
+  bool _failed = false;
+
+  @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: BlocBuilder<BootCubit<T>, BootState<T>>(
-        bloc: cubit,
-        builder: (context, state) => HexaFadeSwap(
-          // 220 ms to the error, and 180 ms back to the loading screen.
-          duration: Duration(milliseconds: state is BootFailed<T> ? 220 : 180),
-          curve: state is BootFailed<T> ? Curves.easeInOut : Curves.easeOut,
-          child: switch (state) {
-            BootFailed() => _ReadError(
-              key: BootKeys.error,
-              onRetry: () => unawaited(cubit.start()),
-              onWithoutSaving: () => unawaited(cubit.playWithoutSaving()),
-            ),
-            BootLoading(:final progress) => _Loading(
-              key: BootKeys.loading,
-              progress: progress,
-              version: version,
-            ),
-            // The app fades this screen out as soon as it is ready.
-            BootReady() => _Loading(
-              key: BootKeys.loading,
-              progress: 1,
-              version: version,
-            ),
-          },
-        ),
+        bloc: widget.cubit,
+        builder: (context, state) {
+          _failed = _failed || state is BootFailed<T>;
+          return HexaFadeSwap(
+            duration: state is BootFailed<T>
+                ? AppMotion.readError
+                : AppMotion.retryLoading,
+            curve: state is BootFailed<T> ? Curves.easeInOut : Curves.easeOut,
+            child: switch (state) {
+              BootFailed() => _ReadError(
+                key: BootKeys.error,
+                onRetry: () => unawaited(widget.cubit.start()),
+                onWithoutSaving: () =>
+                    unawaited(widget.cubit.playWithoutSaving()),
+              ),
+              BootLoading(:final progress) => _Loading(
+                key: BootKeys.loading,
+                progress: progress,
+                version: widget.version,
+                arrives: !_failed,
+              ),
+              // The app fades this screen out as soon as it is ready.
+              BootReady() => _Loading(
+                key: BootKeys.loading,
+                progress: 1,
+                version: widget.version,
+                arrives: !_failed,
+              ),
+            },
+          );
+        },
       ),
     ),
   );
@@ -90,10 +122,18 @@ class _Page extends StatelessWidget {
 }
 
 class _Loading extends StatelessWidget {
-  const _Loading({required this.progress, required this.version, super.key});
+  const _Loading({
+    required this.progress,
+    required this.version,
+    required this.arrives,
+    super.key,
+  });
 
   final double progress;
   final String version;
+
+  /// Whether it comes in piece by piece: only the first time.
+  final bool arrives;
 
   @override
   Widget build(BuildContext context) {
@@ -104,29 +144,32 @@ class _Loading extends StatelessWidget {
       children: [
         const SizedBox(height: _loadingTop),
         HexaEntrance(
-          duration: const Duration(milliseconds: 240),
+          duration: AppMotion.splashBlob,
           curve: Curves.easeOutCubic,
-          scaleFrom: .92,
+          scaleFrom: _blobScale,
+          arrives: arrives,
           child: HexaBlob(
-            radius: 150,
-            size: const Size(280, 310),
+            radius: _loadingBlobRadius,
+            size: _loadingBlob,
             child: HexaEntrance(
-              delay: const Duration(milliseconds: 80),
-              duration: const Duration(milliseconds: 200),
+              delay: AppMotion.splashAbiDelay,
+              duration: AppMotion.splashAbi,
               curve: Curves.easeOutBack,
-              rise: 12,
+              rise: _abiRise,
+              arrives: arrives,
               child: HexaAbiSip(
                 motion: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
                     ? AbiSipMotion.calm
                     : AbiSipMotion.sipping,
                 label: texts.loadingAbiLabel,
-                size: 200,
+                size: _loadingAbi,
               ),
             ),
           ),
         ),
         const SizedBox(height: HexaSpacing.s24),
         _comingText(
+          arrives,
           Semantics(
             header: true,
             child: Text(
@@ -138,6 +181,7 @@ class _Loading extends StatelessWidget {
         ),
         const SizedBox(height: HexaSpacing.s8),
         _comingText(
+          arrives,
           Text(
             texts.homeTagline,
             textAlign: TextAlign.center,
@@ -165,10 +209,11 @@ class _Loading extends StatelessWidget {
     );
   }
 
-  static Widget _comingText(Widget child) => HexaEntrance(
-    delay: const Duration(milliseconds: 160),
-    duration: const Duration(milliseconds: 200),
-    rise: 8,
+  static Widget _comingText(bool arrives, Widget child) => HexaEntrance(
+    delay: AppMotion.splashTextDelay,
+    duration: AppMotion.splashText,
+    rise: _textRise,
+    arrives: arrives,
     child: child,
   );
 }
@@ -191,12 +236,12 @@ class _ReadError extends StatelessWidget {
       children: [
         const SizedBox(height: _errorTop),
         HexaBlob(
-          radius: 110,
-          size: const Size(210, 230),
+          radius: _errorBlobRadius,
+          size: _errorBlob,
           child: HexaAbiSip(
             motion: AbiSipMotion.still,
             label: texts.loadErrorAbiLabel,
-            size: 170,
+            size: _errorAbi,
           ),
         ),
         const SizedBox(height: HexaSpacing.s24),
@@ -233,7 +278,7 @@ class _ReadError extends StatelessWidget {
         ),
         const SizedBox(height: HexaSpacing.s16),
         _comingButton(
-          delay: const Duration(milliseconds: 40),
+          delay: AppMotion.errorButtonStagger,
           child: HexaPillButton(
             key: BootKeys.playWithoutSaving,
             text: texts.loadErrorPlayWithoutSaving,
@@ -257,9 +302,9 @@ class _ReadError extends StatelessWidget {
     required Widget child,
   }) => HexaEntrance(
     delay: delay,
-    duration: const Duration(milliseconds: 220),
+    duration: AppMotion.errorButton,
     curve: Curves.easeOutCubic,
-    rise: 16,
+    rise: _buttonRise,
     child: SizedBox(width: double.infinity, child: child),
   );
 }

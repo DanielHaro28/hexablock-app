@@ -1,39 +1,39 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 
 import '../../theme/app_motion.dart';
 import '../board/board_geometry.dart';
+import '../board/board_surface.dart';
 import 'move_timeline.dart';
 
 /// One frame of the animation of a move: the [board] the screen draws and
 /// for how long ([duration]).
-final class BoardFrame<C extends Coord, TCell extends Object> {
+final class BoardFrame<C extends Object, TCell extends Object, TEvent> {
   /// A frame that draws [board] for [duration], and starts showing [event].
   const BoardFrame(this.board, this.duration, {this.event});
 
   /// What the board shows in this frame.
-  final Board<C, TCell> board;
+  final BoardSurface<C, TCell> board;
 
   /// How long the frame stays.
   final Duration duration;
 
   /// The event that this frame starts to show, or `null` if it goes on with
   /// the one of the frame before.
-  final GameEvent<C>? event;
+  final TEvent? event;
 }
 
 /// Turns the events of the last move of a game in [TState] into the frames
 /// that animate it, in order (RN-COM-25, D-32), or none to draw the state
 /// straight away.
-typedef FramesBuilder<C extends Coord, TCell extends Object, TState> =
-    List<BoardFrame<C, TCell>> Function(
+typedef FramesBuilder<C extends Object, TCell extends Object, TEvent, TState> =
+    List<BoardFrame<C, TCell, TEvent>> Function(
       TState state,
-      List<GameEvent<C>> events,
+      List<TEvent> events,
     );
 
 /// Pairs a pure [MoveTimeline] with its overlay painter builder, keeping the
 /// concrete timeline subtype captured in [buildPainter] without runtime casts.
-final class MoveOverlay<C extends Coord, TCell extends Object> {
+final class MoveOverlay<C extends Object, TCell extends Object, TEvent> {
   /// Pairs [timeline] with [buildPainter].
   const MoveOverlay({
     required this.timeline,
@@ -55,7 +55,7 @@ final class MoveOverlay<C extends Coord, TCell extends Object> {
   decorateBoard;
 
   /// Pure temporal timeline of the move.
-  final MoveTimeline<C, TCell> timeline;
+  final MoveTimeline<C, TCell, TEvent> timeline;
 
   /// Builds the overlay painter for [geometry] at normalized [progress].
   final CustomPainter? Function(BoardGeometry<C> geometry, double progress)
@@ -65,32 +65,37 @@ final class MoveOverlay<C extends Coord, TCell extends Object> {
 /// Builds a [MoveOverlay] for the move that turned [previousBoard] (and
 /// [previousState]) into [state] with [events], or `null` when nothing animates
 /// continuously.
-typedef MoveOverlayBuilder<C extends Coord, TCell extends Object, TState> =
-    MoveOverlay<C, TCell>? Function(
-      Board<C, TCell> previousBoard,
+typedef MoveOverlayBuilder<
+  C extends Object,
+  TCell extends Object,
+  TEvent,
+  TState
+> =
+    MoveOverlay<C, TCell, TEvent>? Function(
+      BoardSurface<C, TCell> previousBoard,
       TState? previousState,
       TState state,
-      List<GameEvent<C>> events,
+      List<TEvent> events,
     );
 
 /// Builds a [MoveOverlay] given [previousBoard], [board] and [events], or
 /// `null` when no continuous animation applies.
-typedef MoveOverlayFactory<C extends Coord, TCell extends Object> =
-    MoveOverlay<C, TCell>? Function(
-      Board<C, TCell> previousBoard,
-      Board<C, TCell> board,
-      List<GameEvent<C>> events,
+typedef MoveOverlayFactory<C extends Object, TCell extends Object, TEvent> =
+    MoveOverlay<C, TCell, TEvent>? Function(
+      BoardSurface<C, TCell> previousBoard,
+      BoardSurface<C, TCell> board,
+      List<TEvent> events,
     );
 
 /// Builds what draws the board of a game: the [board] to draw now, whether
 /// the animation of a move is still [playing], and for continuous timelines
 /// the active [overlay] and its normalized [progress] (`0.0` to `1.0`).
-typedef AnimatedBoardBuilder<C extends Coord, TCell extends Object> =
+typedef AnimatedBoardBuilder<C extends Object, TCell extends Object, TEvent> =
     Widget Function(
       BuildContext context,
-      Board<C, TCell> board, {
+      BoardSurface<C, TCell> board, {
       required bool playing,
-      MoveOverlay<C, TCell>? overlay,
+      MoveOverlay<C, TCell, TEvent>? overlay,
       double progress,
     });
 
@@ -98,23 +103,25 @@ typedef AnimatedBoardBuilder<C extends Coord, TCell extends Object> =
 /// [frames] of each new move, and then draws the final [board] of the game
 /// (D-190, ARQ-02 §6).
 ///
-/// A move is new when its [events] are a new list. Non-move updates (a
-/// preview, a saved record) keep the same [events] list and do not cut the
-/// animation short, unless the [board] changed too (a new game), which ends
-/// it. While animating, [builder] gets `playing: true`, so the screen ignores
-/// taps on the cells until the animation ends.
+/// A move is new when its [events] are a new list (or a new [eventBatchId]
+/// arrives). Non-move updates (a preview, a saved record, pause/resume) keep
+/// the same [events] identity or [eventBatchId] and do not replay events or cut
+/// the animation short, unless the [board] changed too (a new game), which
+/// ends it. While animating, [builder] gets `playing: true`, so the screen
+/// ignores taps on the cells until the animation ends.
 ///
 /// [onShown] gets each event of a move once, when the board shows it (D-166):
 /// at each frame or [TimelineCue], or when the animation ends if no cue
 /// covers it. Respects `MediaQuery.disableAnimations` by shortening continuous
 /// timelines to [AppMotion.reducedFade].
-final class MoveAnimation<C extends Coord, TCell extends Object>
+final class MoveAnimation<C extends Object, TCell extends Object, TEvent>
     extends StatefulWidget {
   /// The animation of the move of [events], drawn by [builder].
   const MoveAnimation({
     required this.events,
     required this.board,
     required this.builder,
+    this.eventBatchId,
     this.frames = const [],
     this.overlayOf,
     this.onShown,
@@ -122,30 +129,33 @@ final class MoveAnimation<C extends Coord, TCell extends Object>
   });
 
   /// The events of the last move.
-  final List<GameEvent<C>> events;
+  final List<TEvent> events;
+
+  /// Optional monotonic batch identifier distinguishing moves from refreshes.
+  final int? eventBatchId;
 
   /// The discrete frames that animate them, in order.
-  final List<BoardFrame<C, TCell>> frames;
+  final List<BoardFrame<C, TCell, TEvent>> frames;
 
   /// Optional continuous overlay factory for the move.
-  final MoveOverlayFactory<C, TCell>? overlayOf;
+  final MoveOverlayFactory<C, TCell, TEvent>? overlayOf;
 
   /// The board once the move is over.
-  final Board<C, TCell> board;
+  final BoardSurface<C, TCell> board;
 
   /// Builds what draws the board.
-  final AnimatedBoardBuilder<C, TCell> builder;
+  final AnimatedBoardBuilder<C, TCell, TEvent> builder;
 
   /// Told the events of a move as the board shows them.
-  final ValueChanged<List<GameEvent<C>>>? onShown;
+  final ValueChanged<List<TEvent>>? onShown;
 
   @override
-  State<MoveAnimation<C, TCell>> createState() =>
-      _MoveAnimationState<C, TCell>();
+  State<MoveAnimation<C, TCell, TEvent>> createState() =>
+      _MoveAnimationState<C, TCell, TEvent>();
 }
 
-final class _MoveAnimationState<C extends Coord, TCell extends Object>
-    extends State<MoveAnimation<C, TCell>>
+final class _MoveAnimationState<C extends Object, TCell extends Object, TEvent>
+    extends State<MoveAnimation<C, TCell, TEvent>>
     with SingleTickerProviderStateMixin {
   late final AnimationController _clock =
       AnimationController(
@@ -155,9 +165,9 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
         ..addListener(_onTick)
         ..addStatusListener(_endWhenCompleted);
 
-  List<BoardFrame<C, TCell>> _frames = const [];
-  MoveOverlay<C, TCell>? _overlay;
-  List<TimelineCue<C>> _cues = const [];
+  List<BoardFrame<C, TCell, TEvent>> _frames = const [];
+  MoveOverlay<C, TCell, TEvent>? _overlay;
+  List<TimelineCue<TEvent>> _cues = const [];
 
   /// How long the active animation lasts.
   Duration _length = Duration.zero;
@@ -167,7 +177,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   int? _shown;
 
   /// The events of the move that the board has not shown yet.
-  final List<GameEvent<C>> _pending = [];
+  final List<TEvent> _pending = [];
 
   /// How many frames or cues of the move have reported their event.
   int _reported = 0;
@@ -183,9 +193,14 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   }
 
   @override
-  void didUpdateWidget(MoveAnimation<C, TCell> oldWidget) {
+  void didUpdateWidget(MoveAnimation<C, TCell, TEvent> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (identical(oldWidget.events, widget.events)) {
+    final sameBatch =
+        identical(oldWidget.events, widget.events) ||
+        (widget.eventBatchId != null &&
+            oldWidget.eventBatchId == widget.eventBatchId) ||
+        (widget.events.isEmpty && oldWidget.events.isEmpty);
+    if (sameBatch) {
       if (oldWidget.board != widget.board) {
         _playFrames(const [], const [], flushPending: false);
       }
@@ -223,7 +238,10 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     _report(rest);
   }
 
-  void _playOverlay(MoveOverlay<C, TCell> overlay, List<GameEvent<C>> events) {
+  void _playOverlay(
+    MoveOverlay<C, TCell, TEvent> overlay,
+    List<TEvent> events,
+  ) {
     _flushPending();
     _reported = 0;
     _frames = const [];
@@ -247,8 +265,8 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   }
 
   void _playFrames(
-    List<BoardFrame<C, TCell>> frames,
-    List<GameEvent<C>> events, {
+    List<BoardFrame<C, TCell, TEvent>> frames,
+    List<TEvent> events, {
     bool flushPending = true,
   }) {
     if (flushPending) {
@@ -310,7 +328,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
   }
 
   void _reportCuesUpTo(double progress) {
-    final ready = <GameEvent<C>>[];
+    final ready = <TEvent>[];
     while (_reported < _cues.length && _cues[_reported].at <= progress + 1e-6) {
       final event = _cues[_reported].event;
       _reported++;
@@ -330,7 +348,7 @@ final class _MoveAnimationState<C extends Coord, TCell extends Object>
     ]);
   }
 
-  void _report(List<GameEvent<C>> events) {
+  void _report(List<TEvent> events) {
     if (events.isNotEmpty) widget.onShown?.call(events);
   }
 

@@ -1,7 +1,7 @@
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
-import '../../../adapters/presentation/game/game_screen_state.dart';
+import '../../../adapters/presentation/game/game_presentation_models.dart';
 import '../board/board_preview.dart';
 
 /// The cells the board draws for the preview of a Hexa Lines move (HL-02):
@@ -11,7 +11,7 @@ import '../board/board_preview.dart';
 /// `null` if the slot has no piece or no cell of the piece is on the board.
 BoardPreview<C, PieceColor>? linesPreviewOf<C extends Coord>(
   LinesState<C> state,
-  MovePreview<LinesMove<C>> preview,
+  MovePreviewViewModel<LinesMove<C>> preview,
 ) {
   final move = preview.move;
   if (move is! PlacePiece<C>) return null;

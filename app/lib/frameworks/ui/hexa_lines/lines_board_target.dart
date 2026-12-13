@@ -83,7 +83,7 @@ final class _LinesBoardTargetState<C extends Coord>
   /// `null` if that point is not a cell of the board.
   PlacePiece<C>? _moveOf(DragTargetDetails<LinesDragged<C>> details) {
     if (context.findRenderObject() case final RenderBox box) {
-      final drag = widget.drag.dragOf(details.data.piece.shape);
+      final drag = widget.drag.dragOf(details.data.piece.shape.cells);
       final point = box.globalToLocal(details.offset + drag.anchorCenter);
       final anchor = widget.geometry.cellAt(point);
       if (anchor != null) return PlacePiece(details.data.trayIndex, anchor);

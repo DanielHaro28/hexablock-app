@@ -124,6 +124,9 @@ final class GameActionsViewModel {
 sealed class GamePhaseViewModel {
   const GamePhaseViewModel();
 
+  bool get acceptsMoves =>
+      this is PlayingViewModel || this is RescueViewModel;
+
   @override
   bool operator ==(Object other) => other.runtimeType == runtimeType;
 
@@ -377,6 +380,7 @@ final class GameViewReady<
     required this.actions,
     required this.extra,
     Iterable<GameEventViewModel<TEventVisual>> events = const [],
+    this.eventBatchId = 0,
     this.rejection,
     this.failure,
     this.preview,
@@ -395,6 +399,7 @@ final class GameViewReady<
   final GameActionsViewModel actions;
   final TExtraVisual extra;
   final List<GameEventViewModel<TEventVisual>> events;
+  final int eventBatchId;
   final RejectionViewModel? rejection;
   final AppFailure? failure;
   final MovePreviewViewModel<TPreviewVisual>? preview;
@@ -430,6 +435,7 @@ final class GameViewReady<
       other.recordKnown == recordKnown &&
       other.newRecord == newRecord &&
       other.bestAttempt == bestAttempt &&
+      other.eventBatchId == eventBatchId &&
       _sameEvents(other.events);
 
   bool _sameEvents(List<GameEventViewModel<TEventVisual>> others) {
@@ -457,6 +463,7 @@ final class GameViewReady<
     recordKnown,
     newRecord,
     bestAttempt,
+    eventBatchId,
     Object.hashAll(events),
   );
 }

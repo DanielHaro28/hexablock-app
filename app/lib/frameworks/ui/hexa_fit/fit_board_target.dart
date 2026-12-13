@@ -96,7 +96,7 @@ final class _FitBoardTargetState<C extends Coord>
     final geometry = shared?.board;
     final box = widget.boardKey.currentContext?.findRenderObject();
     if (shared != null && geometry != null && box is RenderBox) {
-      final drag = shared.dragOf(details.data.shape);
+      final drag = shared.dragOf(details.data.shape.cells);
       final point = box.globalToLocal(details.offset + drag.anchorCenter);
       final anchor = geometry.cellAt(point);
       if (anchor != null) {

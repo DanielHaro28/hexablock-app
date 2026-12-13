@@ -6,6 +6,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
+import '../board/board_surface.dart';
 import '../game/move_timeline.dart';
 
 /// A placed stack dropping onto the board with a landing bounce.
@@ -118,7 +119,7 @@ final class ClearingSortGoal<C extends Coord> {
 ///    heights (`fromLayer` -> `toLayer`) and 180° flip.
 /// 3. [GoalCompleted] — lift, flash and shrink ([AppMotion.clear]).
 final class SortMoveTimeline<C extends Coord>
-    implements MoveTimeline<C, ColorStack> {
+    implements MoveTimeline<C, ColorStack, GameEvent<C>> {
   SortMoveTimeline._(
     this._phases, {
     required this.duration,
@@ -129,7 +130,7 @@ final class SortMoveTimeline<C extends Coord>
   /// Builds a [SortMoveTimeline] from [previousBoard], [state] and [events],
   /// or returns `null` when nothing animates or events do not match the board.
   static SortMoveTimeline<C>? of<C extends Coord>(
-    Board<C, ColorStack> previousBoard,
+    BoardSurface<C, ColorStack> previousBoard,
     SortState<C> state,
     List<GameEvent<C>> events, {
     bool reduceMotion = false,
@@ -157,7 +158,7 @@ final class SortMoveTimeline<C extends Coord>
       if (before == null) return null;
       board = before;
     }
-    if (board != previousBoard) return null;
+    if (!_matchesSurface(board, previousBoard)) return null;
 
     final rawPhases = <_RawPhase<C>>[];
     for (var i = 0; i < steps.length; i++) {
@@ -232,7 +233,7 @@ final class SortMoveTimeline<C extends Coord>
     final totalUs = totalDuration.inMicroseconds.toDouble();
     var cursorUs = 0;
     final phases = <_SortPhase<C>>[];
-    final cues = <TimelineCue<C>>[];
+    final cues = <TimelineCue<GameEvent<C>>>[];
     for (final raw in rawPhases) {
       final start = cursorUs / totalUs;
       cursorUs += durationOf(raw).inMicroseconds;
@@ -248,16 +249,31 @@ final class SortMoveTimeline<C extends Coord>
     return SortMoveTimeline._(
       List<_SortPhase<C>>.unmodifiable(phases),
       duration: totalDuration,
-      cues: List<TimelineCue<C>>.unmodifiable(cues),
+      cues: List<TimelineCue<GameEvent<C>>>.unmodifiable(cues),
       hasReducedMotionTiming: hasReducedMotionTiming,
     );
+  }
+
+  static bool _matchesSurface<C extends Coord>(
+    Board<C, ColorStack> board,
+    BoardSurface<C, ColorStack> surface,
+  ) {
+    final cells = board.cells.toList();
+    if (cells.length != surface.cells.length) return false;
+    for (var i = 0; i < cells.length; i++) {
+      final cell = cells[i];
+      if (surface.cells[i] != cell || surface.cell(cell) != board.cell(cell)) {
+        return false;
+      }
+    }
+    return true;
   }
 
   @override
   final Duration duration;
 
   @override
-  final List<TimelineCue<C>> cues;
+  final List<TimelineCue<GameEvent<C>>> cues;
 
   /// The cascade has no moving stacks, while notices retain their duration.
   final bool hasReducedMotionTiming;
@@ -274,10 +290,13 @@ final class SortMoveTimeline<C extends Coord>
     return _phases.last;
   }
 
+  /// Domain board at progress [t], for variant modifier layers.
+  Board<C, ColorStack> domainBoardAt(double t) => _phaseAt(t).boardAt(t);
+
   @override
-  Board<C, ColorStack> boardAt(double t) {
-    final phase = _phaseAt(t);
-    return phase.boardAt(t);
+  BoardSurface<C, ColorStack> boardAt(double t) {
+    final board = domainBoardAt(t);
+    return BoardSurface.fromEntries(board.cells, board.cell);
   }
 
   @override

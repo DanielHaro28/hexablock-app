@@ -207,6 +207,9 @@ void main() {
     }
     for (final file in _dartFiles(dir)) {
       _checkIdentifiers(file, _variantIds, 'RNF-03');
+      if (dir != 'app/lib/adapters/presentation/game') {
+        _checkCommonUiDomainImports(file);
+      }
     }
   }
   for (final path in [
@@ -245,6 +248,24 @@ void main() {
     stderr.writeln('ERROR: $failure');
   }
   exitCode = 1;
+}
+
+final _domainPackageImport = RegExp(
+  r'''['"]package:(hexa_engine|hexa_topologies|hexa_variants)\b''',
+);
+
+void _checkCommonUiDomainImports(File file) {
+  final lines = _codeLines(file);
+  for (final (number, line) in lines.indexed) {
+    final match = _domainPackageImport.firstMatch(line);
+    if (match != null) {
+      _fail(
+        file,
+        number,
+        'common UI cannot import or export package:${match.group(1)} (T-34, RNF-06)',
+      );
+    }
+  }
 }
 
 void _checkIdentifiers(File file, List<String> ids, String rule) {

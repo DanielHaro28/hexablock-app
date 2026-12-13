@@ -18,6 +18,7 @@ import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
+import '../game_cubit_bridge.dart';
 import 'merge_animation_painter.dart';
 import 'merge_cell_painter.dart';
 import 'merge_modifiers_layer.dart';
@@ -123,28 +124,39 @@ final class _MergeGameScreenState<C extends Coord>
         .read<GameCubit<C, Tile, MergeMove<C>, MergeState<C>>>();
     final colors = HexaColors.of(context);
     final cellPainter = MergeCellPainter(colors);
-    return GamePage<C, Tile, MergeMove<C>, MergeState<C>>(
-      titleOf: (texts) => texts.gameTitleHexaMerge,
-      accent: colors.gameMerge,
-      layout: widget.layout,
-      sounds: widget.sounds,
-      howToPlay: widget.howToPlay,
-      cellPainter: cellPainter,
-      showsRecord: true,
-      overlayOf: (previousBoard, _, state, events) {
-        final timeline = MergeMoveTimeline.of(previousBoard, state, events);
-        if (timeline == null) return null;
-        return MoveOverlay<C, Tile>(
-          timeline: timeline,
-          buildPainter: (geometry, progress) => MergeAnimationPainter<C>(
-            geometry: geometry,
-            timeline: timeline,
-            progress: progress,
+    return GameCubitPresenterScope<C, Tile, MergeMove<C>, MergeState<C>>(
+      builder: (context, presenter) =>
+          GamePage<C, Tile, MergeMove<C>, GameEvent<C>, MergeState<C>>(
+            presenter: presenter,
+            titleOf: (texts) => texts.gameTitleHexaMerge,
+            accent: colors.gameMerge,
+            layout: widget.layout,
+            boardSurfaceOf: (_, state) => boardSurfaceOfBoard(state.board),
+            soundOf: eventSoundResolverOf(widget.sounds),
+            howToPlay: widget.howToPlay,
             cellPainter: cellPainter,
-            colors: colors,
-          ),
-        );
-      },
+            showsRecord: true,
+            overlayOf: (previousBoard, _, state, events) {
+              final timeline = MergeMoveTimeline.of(
+                previousBoard,
+                state,
+                domainEventsOf(events),
+              );
+              if (timeline == null) return null;
+              return adaptMoveOverlay(
+                MoveOverlay<C, Tile, GameEvent<C>>(
+                  timeline: timeline,
+                  buildPainter: (geometry, progress) =>
+                      MergeAnimationPainter<C>(
+                        geometry: geometry,
+                        timeline: timeline,
+                        progress: progress,
+                        cellPainter: cellPainter,
+                        colors: colors,
+                      ),
+                ),
+              );
+            },
       endings: GameEndings(
         defeatSectionsOf: (data) {
           final SheetData(:texts, :state, :record, :newRecord) = data;
@@ -188,6 +200,7 @@ final class _MergeGameScreenState<C extends Coord>
           ),
         ),
       ),
+    ),
     );
   }
 }

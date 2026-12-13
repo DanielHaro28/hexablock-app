@@ -71,7 +71,7 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
                   hitTestBehavior: HitTestBehavior.opaque,
                   onDragEnd: (_) => onDragEnd(),
                   dragAnchorStrategy: (_, _, _) =>
-                      drag.dragOf(state.shapes[value.value]).grip,
+                      drag.dragOf(state.shapes[value.value].cells).grip,
                   feedback: FitDraggedPiece(
                     shape: state.shapes[value.value],
                     piece: value,

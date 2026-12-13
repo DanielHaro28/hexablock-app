@@ -20,6 +20,7 @@ import '../game/game_page.dart';
 import '../game/game_page_keys.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
+import '../game_cubit_bridge.dart';
 import 'sort_animation_painter.dart';
 import 'sort_cell_painter.dart';
 import 'sort_keys.dart';
@@ -65,55 +66,65 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
         .read<GameCubit<C, ColorStack, SortMove<C>, SortState<C>>>();
     final colors = HexaColors.of(context);
     final cellPainter = SortCellPainter(colors);
-    return GamePage<C, ColorStack, SortMove<C>, SortState<C>>(
-      titleOf: (texts) => texts.gameTitleHexaSort,
-      accent: colors.gameSort,
-      layout: layout,
-      sounds: sounds,
-      howToPlay: howToPlay,
-      cellPainter: cellPainter,
-      verticalScale: AppSizes.sortVerticalScale,
-      onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
-      boardDecoratorOf: (_, state, geometry, board) => SortModifiersLayer(
-        geometry: geometry,
-        board: board,
-        stacks: state.board,
-        wasps: state.wasps,
-        covered: state.covered,
-        honeyCells: state.level.honeyCells,
-      ),
-      overlayOf: (previousBoard, _, state, events) {
-        final timeline = SortMoveTimeline.of(
-          previousBoard,
-          state,
-          events,
-          reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
-        );
-        if (timeline == null) return null;
-        return MoveOverlay(
-          timeline: timeline,
-          hasReducedMotionTiming: timeline.hasReducedMotionTiming,
-          decorateBoard: (_, geometry, board, progress) {
-            final (wasps, covered) = timeline.countdownsAt(state, progress);
-            return SortModifiersLayer(
+    return GameCubitPresenterScope<C, ColorStack, SortMove<C>, SortState<C>>(
+      builder: (context, presenter) =>
+          GamePage<C, ColorStack, SortMove<C>, GameEvent<C>, SortState<C>>(
+            presenter: presenter,
+            titleOf: (texts) => texts.gameTitleHexaSort,
+            accent: colors.gameSort,
+            layout: layout,
+            boardSurfaceOf: (_, state) => boardSurfaceOfBoard(state.board),
+            soundOf: eventSoundResolverOf(sounds),
+            howToPlay: howToPlay,
+            cellPainter: cellPainter,
+            verticalScale: AppSizes.sortVerticalScale,
+            onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
+            boardDecoratorOf: (_, state, geometry, board) => SortModifiersLayer(
               geometry: geometry,
               board: board,
-              stacks: timeline.boardAt(progress),
-              wasps: wasps,
-              covered: covered,
+              stacks: state.board,
+              wasps: state.wasps,
+              covered: state.covered,
               honeyCells: state.level.honeyCells,
-              notice: timeline.noticeAt(progress),
-            );
-          },
-          buildPainter: (geometry, progress) => SortAnimationPainter(
-            geometry: geometry,
-            timeline: timeline,
-            progress: progress,
-            cellPainter: cellPainter,
-            colors: colors,
-          ),
-        );
-      },
+            ),
+            overlayOf: (previousBoard, _, state, events) {
+              final timeline = SortMoveTimeline.of(
+                previousBoard,
+                state,
+                domainEventsOf(events),
+                reduceMotion:
+                    MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+              );
+              if (timeline == null) return null;
+              return adaptMoveOverlay(
+                MoveOverlay<C, ColorStack, GameEvent<C>>(
+                  timeline: timeline,
+                  hasReducedMotionTiming: timeline.hasReducedMotionTiming,
+                  decorateBoard: (_, geometry, board, progress) {
+                    final (wasps, covered) = timeline.countdownsAt(
+                      state,
+                      progress,
+                    );
+                    return SortModifiersLayer(
+                      geometry: geometry,
+                      board: board,
+                      stacks: timeline.domainBoardAt(progress),
+                      wasps: wasps,
+                      covered: covered,
+                      honeyCells: state.level.honeyCells,
+                      notice: timeline.noticeAt(progress),
+                    );
+                  },
+                  buildPainter: (geometry, progress) => SortAnimationPainter(
+                    geometry: geometry,
+                    timeline: timeline,
+                    progress: progress,
+                    cellPainter: cellPainter,
+                    colors: colors,
+                  ),
+                ),
+              );
+            },
       movesOf: (state) => state.moves,
       endings: GameEndings(
         victoryTitleOf: (data) => data.texts.levelClearedTitle,
@@ -159,6 +170,7 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
         cell: state.board.cells.first,
         layout: layout,
       ),
+    ),
     );
   }
 }

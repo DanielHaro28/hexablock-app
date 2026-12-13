@@ -15,6 +15,7 @@ import '../game/game_endings.dart';
 import '../game/game_page.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
+import '../game_cubit_bridge.dart';
 import 'lines_animation_painter.dart';
 import 'lines_board_target.dart';
 import 'lines_cell_painter.dart';
@@ -57,8 +58,10 @@ final class _LinesGameScreenState<C extends Coord>
   BoardDragContext<C>? _drag;
   List<(LinesModifier, bool)> _modifierChanges = const [];
 
-  BoardDragContext<C> _dragOn(LinesState<C> state) =>
-      _drag ??= BoardDragContext(widget.layout, state.board.topology);
+  BoardDragContext<C> _dragOn(LinesState<C> state) => _drag ??= BoardDragContext(
+    widget.layout,
+    anchorOf: (cells) => state.board.topology.inReadingOrder(cells).first,
+  );
 
   @override
   void didUpdateWidget(LinesGameScreen<C> oldWidget) {
@@ -72,36 +75,43 @@ final class _LinesGameScreenState<C extends Coord>
         .read<GameCubit<C, PieceColor, LinesMove<C>, LinesState<C>>>();
     final colors = HexaColors.of(context);
     final cellPainter = LinesCellPainter(colors);
-    final page = GamePage<C, PieceColor, LinesMove<C>, LinesState<C>>(
-      titleOf: (texts) => texts.gameTitleHexaLines,
-      accent: colors.gameLines,
-      layout: widget.layout,
-      sounds: widget.sounds,
-      howToPlay: widget.howToPlay,
-      cellPainter: cellPainter,
-      showsRecord: true,
-      statusOf: _modifierChanges.isEmpty
-          ? null
-          : (_, _) => LinesModifierNotice(changes: _modifierChanges),
-      overlayOf: (previousBoard, previousState, state, events) {
-        final timeline = LinesMoveTimeline.of(
-          previousBoard,
-          state,
-          events,
-          previousState: previousState,
-        );
-        if (timeline == null) return null;
-        return MoveOverlay<C, PieceColor>(
-          timeline: timeline,
-          buildPainter: (geometry, progress) => LinesAnimationPainter<C>(
-            geometry: geometry,
-            timeline: timeline,
-            progress: progress,
+    final page = GameCubitPresenterScope<C, PieceColor, LinesMove<C>, LinesState<C>>(
+      builder: (context, presenter) =>
+          GamePage<C, PieceColor, LinesMove<C>, GameEvent<C>, LinesState<C>>(
+            presenter: presenter,
+            titleOf: (texts) => texts.gameTitleHexaLines,
+            accent: colors.gameLines,
+            layout: widget.layout,
+            boardSurfaceOf: (_, state) => boardSurfaceOfBoard(state.board),
+            soundOf: eventSoundResolverOf(widget.sounds),
+            howToPlay: widget.howToPlay,
             cellPainter: cellPainter,
-            colors: colors,
-          ),
-        );
-      },
+            showsRecord: true,
+            statusOf: _modifierChanges.isEmpty
+                ? null
+                : (_, _) => LinesModifierNotice(changes: _modifierChanges),
+            overlayOf: (previousBoard, previousState, state, events) {
+              final timeline = LinesMoveTimeline.of(
+                previousBoard,
+                state,
+                domainEventsOf(events),
+                previousState: previousState,
+              );
+              if (timeline == null) return null;
+              return adaptMoveOverlay(
+                MoveOverlay<C, PieceColor, GameEvent<C>>(
+                  timeline: timeline,
+                  buildPainter: (geometry, progress) =>
+                      LinesAnimationPainter<C>(
+                        geometry: geometry,
+                        timeline: timeline,
+                        progress: progress,
+                        cellPainter: cellPainter,
+                        colors: colors,
+                      ),
+                ),
+              );
+            },
       endings: GameEndings(
         defeatSectionsOf: (data) {
           final SheetData(:texts, :state, :record, :newRecord) = data;
@@ -141,6 +151,7 @@ final class _LinesGameScreenState<C extends Coord>
         drag: _dragOn(state),
         onDragEnd: cubit.clearPreview,
       ),
+    ),
     );
     return BlocListener<
       GameCubit<C, PieceColor, LinesMove<C>, LinesState<C>>,

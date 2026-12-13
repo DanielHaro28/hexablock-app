@@ -248,7 +248,7 @@ final class GamePresentationTestApi {
 
   /// Translates the configured turn outcome projection to [GameViewReady].
   void whenTurnOutcomeIsAdapted() {
-    _viewState = _adapter.fromTurnOutcome(_turnProjection!);
+    _viewState = _adapter.fromTurnOutcome(_turnProjection!, eventBatchId: 1);
   }
 
   /// Translates the configured end-rescue outcome projection to [GameViewReady].

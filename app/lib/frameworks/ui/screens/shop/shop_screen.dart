@@ -13,6 +13,7 @@ import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_radii.dart';
 import '../../../theme/hexa_typography.dart';
 import '../../components/grouped_number.dart';
+import '../../components/hexa_choice_chips.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_jar_counter.dart';
 import '../../components/hexa_notice_banner.dart';
@@ -192,7 +193,26 @@ final class _Unavailable extends StatelessWidget {
   }
 }
 
-final class _Items extends StatelessWidget {
+/// The categories the shop is split into (D-286).
+enum ShopCategory {
+  /// The powers, one use at a time or in packs.
+  powers,
+
+  /// The themes.
+  themes,
+
+  /// The avatars.
+  avatars;
+
+  /// The category of an item of this [kind].
+  static ShopCategory of(ShopItemKind kind) => switch (kind) {
+    ShopItemKind.power || ShopItemKind.pack => powers,
+    ShopItemKind.theme => themes,
+    ShopItemKind.avatar => avatars,
+  };
+}
+
+final class _Items extends StatefulWidget {
   const _Items({
     required this.ready,
     required this.canSpend,
@@ -210,10 +230,19 @@ final class _Items extends StatelessWidget {
   final bool useFailed;
 
   @override
+  State<_Items> createState() => _ItemsState();
+}
+
+final class _ItemsState extends State<_Items> {
+  var _category = ShopCategory.powers;
+
+  @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final colors = HexaColors.of(context);
-    final notice = useFailed
+    final ready = widget.ready;
+    final canSpend = widget.canSpend;
+    final notice = widget.useFailed
         ? texts.settingsSaveFailed
         : !canSpend
         ? texts.shopWithoutSaving
@@ -225,44 +254,85 @@ final class _Items extends StatelessWidget {
             ShopRejection.cannotPay => texts.shopRejectedCannotPay,
             ShopRejection.failed => texts.shopRejectedFailed,
           };
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        HexaSpacing.s16,
-        0,
-        HexaSpacing.s16,
-        HexaSpacing.s24,
-      ),
+    // The counter and the categories stay in place while the items scroll.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: HexaJarCounter(
-            key: ShopKeys.jarCounter,
-            balance: ready.balance,
-            negative: ready.balance < 0,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: HexaSpacing.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: HexaJarCounter(
+                  key: ShopKeys.jarCounter,
+                  balance: ready.balance,
+                  negative: ready.balance < 0,
+                ),
+              ),
+              const SizedBox(height: HexaSpacing.s12),
+              HexaChoiceChips<ShopCategory>(
+                key: ShopKeys.categories,
+                label: texts.shopCategories,
+                wrap: true,
+                options: [
+                  HexaChoice(
+                    value: ShopCategory.powers,
+                    label: texts.shopCategoryPowers,
+                  ),
+                  HexaChoice(
+                    value: ShopCategory.themes,
+                    label: texts.shopCategoryThemes,
+                  ),
+                  HexaChoice(
+                    value: ShopCategory.avatars,
+                    label: texts.shopCategoryAvatars,
+                  ),
+                ],
+                value: _category,
+                onChange: (category) => setState(() => _category = category),
+              ),
+              const SizedBox(height: HexaSpacing.s12),
+            ],
           ),
         ),
-        if (notice != null) ...[
-          const SizedBox(height: HexaSpacing.s12),
-          Semantics(
-            liveRegion: true,
-            child: HexaNoticeBanner(
-              key: ShopKeys.notice,
-              text: notice,
-              borderColor: colors.coral,
+        Expanded(
+          child: ListView(
+            // Each category starts at its first item.
+            key: ValueKey(_category),
+            padding: const EdgeInsets.fromLTRB(
+              HexaSpacing.s16,
+              0,
+              HexaSpacing.s16,
+              HexaSpacing.s24,
             ),
+            children: [
+              if (notice != null) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: HexaNoticeBanner(
+                    key: ShopKeys.notice,
+                    text: notice,
+                    borderColor: colors.coral,
+                  ),
+                ),
+                const SizedBox(height: HexaSpacing.s12),
+              ],
+              for (final entry in ready.entries)
+                if (ShopCategory.of(entry.item.kind) == _category) ...[
+                  _Row(
+                    entry: entry,
+                    enabled: canSpend && entry.affordable,
+                    onBuy: widget.onBuy,
+                    inUse: widget.inUse.contains(entry.item.id),
+                    onUse: widget.onUse,
+                  ),
+                  const SizedBox(height: HexaSpacing.s8),
+                ],
+            ],
           ),
-        ],
-        const SizedBox(height: HexaSpacing.s12),
-        for (final entry in ready.entries) ...[
-          _Row(
-            entry: entry,
-            enabled: canSpend && entry.affordable,
-            onBuy: onBuy,
-            inUse: inUse.contains(entry.item.id),
-            onUse: onUse,
-          ),
-          const SizedBox(height: HexaSpacing.s8),
-        ],
+        ),
       ],
     );
   }

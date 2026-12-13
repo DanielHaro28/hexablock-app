@@ -3,6 +3,7 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/shop/shop_state.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
+import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/screens/shop/shop_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/shop/shop_screen.dart';
@@ -28,6 +29,7 @@ final class ShopViewDriver {
   bool _useFailed = false;
   final _actions = <String>[];
   bool _shown = false;
+  ShopCategory? _category;
 
   /// The device is set to the language [code].
   ShopViewDriver givenTheDeviceLanguageIs(String code) {
@@ -80,6 +82,28 @@ final class ShopViewDriver {
   ShopViewDriver givenTheChoiceCouldNotBeKept() {
     _useFailed = true;
     return this;
+  }
+
+  /// The player is looking at the [category] of the shop (D-286).
+  ShopViewDriver givenThePlayerLooksAt(ShopCategory category) {
+    _category = category;
+    return this;
+  }
+
+  /// The player taps the button of the [category] (D-286).
+  Future<void> whenThePlayerChooses(ShopCategory category) async {
+    await _show();
+    await _tapCategory(category);
+  }
+
+  /// The shop says it again, with [units] now in the inventory.
+  Future<void> whenTheShopChanges({
+    required int balance,
+    required Map<String, int> units,
+  }) async {
+    await _show();
+    givenTheShopShows(balance: balance, units: units);
+    await _pump();
   }
 
   /// The view is on the display.
@@ -192,6 +216,16 @@ final class ShopViewDriver {
       ..physicalSize = const Size(390, 1600)
       ..devicePixelRatio = 1;
     addTearDown(_tester.view.reset);
+    await _pump();
+    if (_category case final category?) await _tapCategory(category);
+  }
+
+  Future<void> _tapCategory(ShopCategory category) async {
+    await _tester.tap(find.byKey(ComponentKeys.chip(category)));
+    await _tester.pumpAndSettle();
+  }
+
+  Future<void> _pump() async {
     await _tester.pumpWidget(
       MaterialApp(
         theme: HexaTheme.crema(),

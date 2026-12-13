@@ -1874,5 +1874,91 @@ void main() {
         screen.thenEventsWereEmittedAtMostOnce();
       },
     );
+
+    test(
+      'should_keep_undo_disabled_when_pause_succeeds_after_playing',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1);
+
+        // Act
+        await screen.whenThePlayerPauses();
+
+        // Assert
+        screen
+          ..thenTheGameIsPaused()
+          ..thenUndoIsDisabled();
+      },
+    );
+
+    test(
+      'should_resume_after_pending_pause_finishes_when_resumed_mid_pause',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenPauseWaits()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPausesAndResumesWhileSaving();
+
+        // Assert
+        screen.thenTheGameGoesOn();
+      },
+    );
+
+    test('should_resume_paused_game_after_pause_write_failure', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheSavedGameCannotBeWritten()
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPausesThenResumes();
+
+      // Assert
+      screen.thenTheGameGoesOn();
+    });
+
+    test('should_resume_paused_rescue_after_pause_write_failure', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenTheSavedGameCannotBeWritten()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerPausesThenResumes();
+
+      // Assert
+      screen.thenTheGameOffersRescue();
+    });
+
+    test(
+      'should_wait_for_pending_end_rescue_and_close_once_when_leaving_early',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenAGameOf(1)
+            .givenRescuePowers()
+            .givenEndRescueWaits()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await screen.whenThePlayerEndsRescueAndLeavesWhilePending();
+
+        // Assert
+        screen
+          ..thenTheScreenCanBeLeft()
+          ..thenCloseWasCalledOnce()
+          ..thenEachReplacedSessionWasClosedOnce();
+      },
+    );
   });
 }

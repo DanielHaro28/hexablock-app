@@ -486,4 +486,11 @@ final class GameProjectionTestApi {
     expect(preview.isValid, isValid);
     expect(preview.rejection?.code, rejectionCode);
   }
+
+  /// Asserts that powers metadata was projected on the current state.
+  void thenThePowersAreProjected() {
+    final powers = _projectedState!.powers;
+    expect(powers, isNotNull);
+    expect(powers!.max, greaterThan(0));
+  }
 }

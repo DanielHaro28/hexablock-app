@@ -185,21 +185,67 @@ final class RejectionViewModel {
   bool operator ==(Object other) =>
       other is RejectionViewModel &&
       other.code == code &&
-      _sameDetails(other.details);
+      sameMap(other.details, details);
 
-  bool _sameDetails(Map<String, String> others) {
-    if (others.length != details.length) return false;
-    for (final entry in details.entries) {
-      if (others[entry.key] != entry.value) return false;
+  @override
+  int get hashCode => Object.hash(code, unorderedMapHash(details));
+}
+
+/// Target kind of a power in presentation models (T-33, POD-03).
+enum PowerTargetViewModel { none, cell, twoCells, trayPiece }
+
+/// Presentation model of a power specification (T-33, POD-03).
+final class PowerSpecViewModel {
+  const PowerSpecViewModel({required this.id, required this.target});
+
+  final String id;
+  final PowerTargetViewModel target;
+
+  @override
+  bool operator ==(Object other) =>
+      other is PowerSpecViewModel && other.id == id && other.target == target;
+
+  @override
+  int get hashCode => Object.hash(id, target);
+}
+
+/// Presentation model of the powers available in a game (T-33, POD-03).
+final class GamePowersViewModel {
+  GamePowersViewModel({
+    required Iterable<PowerSpecViewModel> available,
+    required Iterable<PowerSpecViewModel> rescue,
+    required this.used,
+    required this.max,
+  }) : available = List.unmodifiable(available),
+       rescue = List.unmodifiable(rescue);
+
+  final List<PowerSpecViewModel> available;
+  final List<PowerSpecViewModel> rescue;
+  final int used;
+  final int max;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GamePowersViewModel &&
+      other.used == used &&
+      other.max == max &&
+      _sameSpecs(other.available, available) &&
+      _sameSpecs(other.rescue, rescue);
+
+  static bool _sameSpecs(
+    List<PowerSpecViewModel> a,
+    List<PowerSpecViewModel> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
     }
     return true;
   }
 
   @override
-  int get hashCode => Object.hash(
-    code,
-    Object.hashAll(details.entries.map((e) => Object.hash(e.key, e.value))),
-  );
+  int get hashCode =>
+      Object.hash(used, max, Object.hashAll(available), Object.hashAll(rescue));
 }
 
 /// Presentation model of a move preview while dragging/hovering (T-33).
@@ -377,10 +423,12 @@ final class GameViewReady<
     required this.actions,
     required this.extra,
     Iterable<GameEventViewModel<TEventVisual>> events = const [],
+    this.eventBatchId = 0,
     this.rejection,
     this.failure,
     this.preview,
     this.powersUsed = 0,
+    this.powers,
     this.levelId,
     this.activeTime,
     this.record,
@@ -395,10 +443,12 @@ final class GameViewReady<
   final GameActionsViewModel actions;
   final TExtraVisual extra;
   final List<GameEventViewModel<TEventVisual>> events;
+  final int eventBatchId;
   final RejectionViewModel? rejection;
   final AppFailure? failure;
   final MovePreviewViewModel<TPreviewVisual>? preview;
   final int powersUsed;
+  final GamePowersViewModel? powers;
   final String? levelId;
   final Duration? activeTime;
   final int? record;
@@ -420,10 +470,12 @@ final class GameViewReady<
       other.phase == phase &&
       other.actions == actions &&
       other.extra == extra &&
+      other.eventBatchId == eventBatchId &&
       other.rejection == rejection &&
       other.failure == failure &&
       other.preview == preview &&
       other.powersUsed == powersUsed &&
+      other.powers == powers &&
       other.levelId == levelId &&
       other.activeTime == activeTime &&
       other.record == record &&
@@ -447,10 +499,12 @@ final class GameViewReady<
     phase,
     actions,
     extra,
+    eventBatchId,
     rejection,
     failure,
     preview,
     powersUsed,
+    powers,
     levelId,
     activeTime,
     record,

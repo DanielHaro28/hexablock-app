@@ -13,6 +13,11 @@ abstract final class HomeKeys {
   /// The notice of a saved game that could not be opened (D-222).
   static const unreadableSave = ValueKey<String>('home-unreadable-save');
 
+  /// The notice shown when the app is running without saving (RN-COM-114, WEB-01).
+  static const withoutSavingNotice = ValueKey<String>(
+    'home-without-saving-notice',
+  );
+
   /// The jar counter (RN-ECO-40).
   static const jarCounter = ValueKey<String>('home-jar-counter');
 

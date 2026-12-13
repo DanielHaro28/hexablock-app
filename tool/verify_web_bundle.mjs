@@ -14,7 +14,19 @@ import { extname, join, resolve, sep } from 'node:path';
 const BASE_PATH = '/hexablock-app';
 const BUNDLE_DIR = resolve('app/build/web');
 const REQUIRE_BROWSER = process.argv.includes('--require-browser');
-const SETTLE_MS = 2500;
+const SETTLE_MS = 500;
+const HOME_TIMEOUT_MS = 30000;
+const DRIFT_FAILURE_TIMEOUT_MS = 15000;
+
+const HOME_SHOP_LABELS = new Set(['Shop', 'Tienda']);
+const HOME_SETTINGS_LABELS = new Set(['Settings', 'Ajustes']);
+const HOME_LEADERBOARD_LABELS = new Set(['Leaderboard', 'Clasificación']);
+const RECOVERY_ERROR_LABELS = new Set([
+  'Play without saving',
+  'Jugar sin guardar',
+  'We couldn’t read your progress',
+  'No pudimos leer tu progreso',
+]);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -61,7 +73,7 @@ function assertBundleFiles() {
   }
 }
 
-function startStaticServer() {
+function startStaticServer({ failDrift = false } = {}) {
   const server = createServer((req, res) => {
     const urlPath = (req.url ?? '/').split('?')[0];
     if (urlPath !== BASE_PATH && !urlPath.startsWith(`${BASE_PATH}/`)) {
@@ -71,6 +83,11 @@ function startStaticServer() {
     }
     let rel = urlPath.slice(BASE_PATH.length);
     if (rel === '' || rel === '/') rel = '/index.html';
+    if (failDrift && rel === '/drift_worker.js') {
+      res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8' });
+      res.end('/* Simulated Drift worker failure */\nself.close();\n');
+      return;
+    }
     const filePath = resolve(BUNDLE_DIR, `.${rel}`);
     if (!filePath.startsWith(`${BUNDLE_DIR}${sep}`)) {
       res.writeHead(403);
@@ -173,25 +190,80 @@ class CdpClient {
   }
 }
 
-async function waitForFlutterRender(cdp, timeoutMs = 30000) {
+const READ_SEMANTICS_EXPR = `(() => {
+  const roots = [
+    document,
+    document.querySelector('flutter-view')?.shadowRoot,
+    document.querySelector('flt-glass-pane')?.shadowRoot,
+  ].filter(Boolean);
+  for (const root of roots) {
+    const placeholder = root.querySelector('flt-semantics-placeholder');
+    if (placeholder) placeholder.click();
+  }
+  const labels = [];
+  for (const root of roots) {
+    for (const el of root.querySelectorAll('flt-semantics, [aria-label]')) {
+      const aria = el.getAttribute('aria-label');
+      if (aria && aria.trim()) labels.push(aria.trim());
+      const text = el.textContent;
+      if (text && text.trim()) labels.push(text.trim());
+    }
+  }
+  return labels;
+})()`;
+
+async function waitForHomeScreen(cdp, timeoutMs = HOME_TIMEOUT_MS) {
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
     const evalRes = await cdp.send('Runtime.evaluate', {
-      expression:
-        'Boolean(document.querySelector("flutter-view, flt-glass-pane"))',
+      expression: READ_SEMANTICS_EXPR,
       returnByValue: true,
     });
-    if (evalRes?.result?.value === true) {
-      // Allow a brief settle window for initial asset/WASM/worker requests.
+    const labels = Array.isArray(evalRes?.result?.value)
+      ? evalRes.result.value
+      : [];
+    if (labels.some((label) => RECOVERY_ERROR_LABELS.has(label))) {
+      throw new Error('Boot failed: recovery screen shown instead of Home');
+    }
+    const hasShop = labels.some((label) => HOME_SHOP_LABELS.has(label));
+    const hasSettings = labels.some((label) => HOME_SETTINGS_LABELS.has(label));
+    const hasLeaderboard = labels.some((label) =>
+      HOME_LEADERBOARD_LABELS.has(label),
+    );
+    if ((hasShop && hasSettings) || hasLeaderboard) {
       await new Promise((r) => setTimeout(r, SETTLE_MS));
       return;
     }
     await new Promise((r) => setTimeout(r, 250));
   }
-  throw new Error('Timed out waiting for Flutter Web root element to render');
+  throw new Error('Timed out waiting for Home screen semantics');
 }
 
-async function verifyInBrowser(chromePath, port) {
+async function waitForNewDocument(cdp, previousToken, timeoutMs = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    try {
+      const evalRes = await cdp.send('Runtime.evaluate', {
+        expression: `({ token: window.__hexablockVerifyToken ?? null, ready: document.readyState })`,
+        returnByValue: true,
+      });
+      const val = evalRes?.result?.value;
+      if (val && val.token !== previousToken) {
+        return;
+      }
+    } catch {
+      // Execution context destroyed during navigation; retry until new document is ready.
+    }
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error('Page.reload did not create a new document');
+}
+
+async function verifyInBrowser(
+  chromePath,
+  port,
+  { homeTimeoutMs = HOME_TIMEOUT_MS } = {},
+) {
   const userDataDir = mkdtempSync(join(tmpdir(), 'hexablock-chrome-'));
   const chrome = spawn(
     chromePath,
@@ -257,14 +329,22 @@ async function verifyInBrowser(chromePath, port) {
     await cdp.send('Page.enable');
     await cdp.send('Network.enable');
     await cdp.send('Runtime.enable');
+    await cdp.send('Accessibility.enable');
 
     const targetUrl = `http://127.0.0.1:${port}${BASE_PATH}/`;
     await cdp.send('Page.navigate', { url: targetUrl });
-    await waitForFlutterRender(cdp);
+    await waitForHomeScreen(cdp, homeTimeoutMs);
 
-    // Verify reload under the subpath works without 404s or runtime errors.
+    // Mark the current document so we can confirm Page.reload creates a new one.
+    const reloadToken = `doc-${Date.now()}`;
+    await cdp.send('Runtime.evaluate', {
+      expression: `window.__hexablockVerifyToken = ${JSON.stringify(reloadToken)};`,
+    });
+
+    // Verify reload under the subpath creates a new document and reaches Home without errors.
     await cdp.send('Page.reload', { ignoreCache: false });
-    await waitForFlutterRender(cdp);
+    await waitForNewDocument(cdp, reloadToken);
+    await waitForHomeScreen(cdp, homeTimeoutMs);
 
     cdp.close();
 
@@ -287,6 +367,23 @@ async function verifyInBrowser(chromePath, port) {
   }
 }
 
+async function verifyDriftFailureFailsCheck(chromePath) {
+  const { server, port } = await startStaticServer({ failDrift: true });
+  try {
+    await verifyInBrowser(chromePath, port, {
+      homeTimeoutMs: DRIFT_FAILURE_TIMEOUT_MS,
+    });
+  } catch (err) {
+    console.log(`OK: Controlled Drift failure rejected (${err.message})`);
+    return;
+  } finally {
+    server.close();
+  }
+  throw new Error(
+    'Controlled Drift failure unexpectedly passed browser verification',
+  );
+}
+
 async function main() {
   assertBundleFiles();
   const { server, port } = await startStaticServer();
@@ -302,6 +399,7 @@ async function main() {
       return;
     }
     await verifyInBrowser(chromePath, port);
+    await verifyDriftFailureFailsCheck(chromePath);
   } finally {
     server.close();
   }

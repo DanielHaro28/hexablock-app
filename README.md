@@ -86,7 +86,7 @@ Browser notes and limitations:
 
 - **Audio autoplay:** Browsers block audio before the first user gesture; `AudioScope` retries starting background music on the first pointer interaction without blocking app startup.
 - **Local persistence:** Drift uses OPFS or IndexedDB via `sqlite3.wasm` and `drift_worker.js`. If the browser blocks persistent storage and falls back to in-memory WASM, `openApp` triggers the recovery screen (`Retry` / `Play without saving`), and `HomeScreen` displays a visible notice while in-memory mode is active.
-- **Session storage:** `LocalSessionStore` uses `FlutterSecureStorage` (WebCrypto AES-GCM in `localStorage`, requiring HTTPS or `localhost`). In without-saving mode, `MemorySessionStore` keeps the session only in memory, so reloading asks the player to sign in again.
+- **Session storage:** `LocalSessionStore` uses `FlutterSecureStorage` (WebCrypto AES-GCM in `localStorage`, requiring HTTPS or `localhost`). In without-saving mode, `MemorySessionStore` keeps state only in memory and `OfflineApiClient` is selected even when `API_BASE_URL` is configured, so the player can play locally while online sign-in and sync are disabled.
 - **Networking on Web:** `DioApiClient` isolates `dart:io` (`HttpException`) behind a conditional import, rejects transparent browser redirects (`response.isRedirect`), and treats CORS/connection errors as retryable when `API_BASE_URL` is configured.
 - **Responsive shell:** Desktop viewports wider than `840` dp center the app at `520` dp max width with mouse and trackpad drag-scrolling enabled.
 

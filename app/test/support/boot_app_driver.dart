@@ -26,6 +26,8 @@ final class BootAppDriver {
   final _discarded = <String>[];
   final _ready = <String>[];
   Completer<String>? _pending;
+  bool _withoutSavingFails = false;
+  bool _wentOn = false;
   int _tries = 0;
 
   /// The next read ends well after [after], in the language [language].
@@ -56,6 +58,24 @@ final class BootAppDriver {
     return this;
   }
 
+  /// The next read reports its next step only when [whenTheSlowReadEnds]
+  /// says so, and goes on after it.
+  BootAppDriver givenAReadWithAnotherStepThatDoesNotEnd() {
+    _reads.add((report) async {
+      await (_pending = Completer<String>()).future;
+      report(0.9);
+      _wentOn = true;
+      return 'late data';
+    });
+    return this;
+  }
+
+  /// Opening without saving fails too.
+  BootAppDriver givenOpeningWithoutSavingFails() {
+    _withoutSavingFails = true;
+    return this;
+  }
+
   /// The device is set to the language [code].
   BootAppDriver givenTheDeviceLanguageIs(String code) {
     _tester.platformDispatcher.localesTestValue = [Locale(code)];
@@ -71,6 +91,10 @@ final class BootAppDriver {
     addTearDown(_tester.view.reset);
     final cubit = BootCubit<String>(
       (report) => _reads[_tries++](report),
+      withoutSaving: (report) async {
+        if (_withoutSavingFails) throw const PersistenceException();
+        return 'memory';
+      },
       discard: _discarded.add,
       onReady: _ready.add,
     );
@@ -95,6 +119,12 @@ final class BootAppDriver {
   /// The player taps «Reintentar».
   Future<void> whenThePlayerTapsRetry() async {
     await _tester.tap(find.byKey(BootKeys.retry));
+    await _tester.pump();
+  }
+
+  /// The player taps «Jugar sin guardar».
+  Future<void> whenThePlayerTapsPlayWithoutSaving() async {
+    await _tester.tap(find.byKey(BootKeys.playWithoutSaving));
     await _tester.pump();
   }
 
@@ -130,6 +160,16 @@ final class BootAppDriver {
   void thenTheFirstScreenIsShown() {
     expect(find.byKey(_homeKey), findsOneWidget);
     expect(find.byKey(BootKeys.error), findsNothing);
+  }
+
+  /// The app opened with what [data] stands for.
+  void thenTheAppOpenedWith(String data) {
+    expect(_ready, [data]);
+  }
+
+  /// The abandoned read stopped before its next step.
+  void thenTheSlowReadStopped() {
+    expect(_wentOn, isFalse);
   }
 
   /// The app tried to read [times] times.

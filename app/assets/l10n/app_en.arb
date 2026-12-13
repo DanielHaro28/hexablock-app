@@ -512,5 +512,9 @@
   "loadingStatus": "Opening your hive… {percent}%",
   "loadErrorTitle": "We couldn’t read your progress",
   "loadErrorMessage": "We couldn’t open the data saved on this phone. You can try again.",
-  "loadErrorUntouched": "We didn’t touch your progress"
+  "loadErrorUntouched": "We didn’t touch your progress",
+  "loadErrorPlayWithoutSaving": "Play without saving",
+  "loadErrorNotSaved": "Nothing is saved until you open the app again.",
+  "powersWithoutSaving": "While playing without saving you can’t use powers.",
+  "powerBlockedSpoken": "{name}, not available while playing without saving"
 }

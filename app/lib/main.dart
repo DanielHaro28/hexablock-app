@@ -14,6 +14,7 @@ import 'adapters/presentation/theme/theme_cubit.dart';
 import 'config/app_version.dart';
 import 'config/dependencies.dart';
 import 'config/open_app.dart';
+import 'config/save_mode.dart';
 import 'frameworks/audio/audio_facade.dart';
 import 'frameworks/platform/error_handlers.dart';
 import 'frameworks/platform/platform_logger.dart';
@@ -36,6 +37,12 @@ Future<void> main() async {
   installErrorHandlers(logger, binding.platformDispatcher, verbose: kDebugMode);
   final boot = BootCubit<GetIt>(
     (report) => openApp(rootBundle, logger: logger, report: report),
+    withoutSaving: (report) => openApp(
+      rootBundle,
+      logger: logger,
+      report: report,
+      withoutSaving: true,
+    ),
     // A late attempt is closed; a failure to close it only matters to it.
     discard: (getIt) => unawaited(getIt.reset().catchError((Object _) {})),
     onTimeout: () =>
@@ -52,6 +59,7 @@ Future<void> main() async {
       cubit: boot,
       version: appVersion,
       ready: (context, getIt) => HexaBlockApp(
+        withoutSaving: getIt<SaveMode>() == SaveMode.withoutSaving,
         settings: getIt<SettingsCubit>(),
         audio: getIt<AudioFacade>(),
         sync: getIt<SyncCubit>(),

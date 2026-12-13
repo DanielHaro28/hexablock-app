@@ -9,8 +9,8 @@ import '../components/hexa_notice_banner.dart';
 /// A quiet notice under the top bar or markers when [SyncCubit] reports
 /// [SyncNeedsSignIn] (RN-COM-87, DIS-12, `lines-sesion-vencida`).
 ///
-/// It never stops the game; tapping it asks [onSignIn] to open the account
-/// screen, and it disappears as soon as a new sync leaves [SyncNeedsSignIn].
+/// The home and the level selection show it; the game screens do not (D-287).
+/// Tapping it asks [onSignIn] to open the account screen, and it disappears as soon as a new sync leaves [SyncNeedsSignIn].
 /// Without a [SyncCubit] above it (for instance in isolated component tests),
 /// it renders nothing.
 final class SessionExpiredNotice extends StatelessWidget {

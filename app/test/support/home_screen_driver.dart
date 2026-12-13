@@ -227,27 +227,6 @@ final class HomeScreenDriver {
     return this;
   }
 
-  /// The API accepts the next sign-in as the account `user-1`, the one
-  /// that is active (API-02).
-  HomeScreenDriver givenTheApiAcceptsTheSignIn() {
-    (_server ??= FakeServer())
-      ..answersJson(200, const <String, Object?>{})
-      ..firstAnswersJson(200, {
-        'accessToken': _renewedToken,
-        'tokenType': 'Bearer',
-        'expiresIn': 86400,
-        'displayName': 'Ana',
-      });
-    return this;
-  }
-
-  /// A token whose `sub` is `user-1`, not signed: the app only reads it.
-  static final String _renewedToken = [
-    'header',
-    base64Url.encode(utf8.encode(jsonEncode({'sub': 'user-1'}))),
-    'signature',
-  ].join('.');
-
   /// The app opens on the home screen, and then the sync it starts when
   /// there is a network ends while the home is on the display (API-08).
   Future<void> whenTheAppOpensAndSyncs() async {
@@ -427,19 +406,6 @@ final class HomeScreenDriver {
     await _tap(SettingsKeys.signIn);
   }
 
-  /// The player writes the credentials of the account and sends them.
-  Future<void> whenThePlayerSignsIn() async {
-    await _enterText(AccountKeys.email, 'ana@example.com');
-    await _enterText(AccountKeys.password, 'a long test passphrase');
-    await _tester.pump();
-    await _tap(AccountKeys.send);
-  }
-
-  Future<void> _enterText(Key field, String text) => _tester.enterText(
-    find.descendant(of: find.byKey(field), matching: find.byType(EditableText)),
-    text,
-  );
-
   /// The account screen is on the display, on the tab [mode].
   void thenTheAccountScreenIsOn(AccountMode mode) {
     thenTheAccountScreenIsShown();
@@ -447,22 +413,6 @@ final class HomeScreenDriver {
       find.byKey(AccountKeys.displayName),
       mode == AccountMode.create ? findsOneWidget : findsNothing,
     );
-  }
-
-  /// The account screen is closed.
-  void thenTheAccountScreenIsClosed() {
-    expect(find.byKey(AccountKeys.email), findsNothing);
-  }
-
-  /// The device keeps the session that the last sign-in got.
-  void thenTheSessionIsRenewed() {
-    expect(_sessions.session?.accessToken, _renewedToken);
-  }
-
-  /// The player closes the account screen.
-  Future<void> whenThePlayerClosesTheAccountScreen() async {
-    await _tester.tap(find.byKey(AccountKeys.close));
-    await _settle();
   }
 
   /// The player taps the card of Hexa Lines twice, before the first tap's

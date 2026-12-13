@@ -2983,7 +2983,18 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc pidió las categorías y eligió los botones sobre una sola lista con títulos. ⚠️ completar: probar la tienda en un teléfono y la revisión de las pruebas escritas por la IA por una persona (D-59). |
 | Lecciones | Una prueba comparaba un tema con un poder en la misma lista y dejó de tener sentido al separarlos; se cambió por el paquete frente al poder suelto, que prueba la misma regla (RN-ECO-22). |
 
-### IA-303 · Encapsular la sesión y el ciclo de vida del motor en aplicación (#361) — solo app
+### IA-303 · Quitar el aviso de sesión vencida de las partidas — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code con Claude Sonnet 5.5 |
+| Prompt | «El mensaje "tu sesion vencio. inicia sesion para sincronizar" quitemoslo de los juegos, ocupa mucho espacio en la pantalla.» |
+| Resultado | Las pantallas de juego ya no muestran el aviso; el inicio y la selección de niveles sí. Pruebas de `home_screen_test` actualizadas, D-287, diseño y trazabilidad al día. Sin Issue. |
+| Modificaciones del equipo | ⚠️ completar: revisión de las pruebas (D-59). |
+| Lecciones | El cambio deja `GameAccountGate` sin ningún camino que lo abra; se dejó para no chocar más con los refactors abiertos de `GamePage`. |
+
+### IA-304 · Encapsular la sesión y el ciclo de vida del motor en aplicación (#361) — solo app
 
 | Campo | Contenido |
 |---|---|
@@ -2992,6 +3003,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Prompt | «Implementar story (issue #361), como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen.» y «asigname esa issue, y ok esto cumple que DRY, SOLID y reglas de negocio y el documento?» (con el informe de auditoría adjunto). |
 | Resultado | Issue #361, rama `refactor/t-32-encapsulate-game-session`. En `hexa_application`: `ActiveGameSession`, `GameSnapshot`, `GameTurnOutcome`, `EndRescueOutcome`, `EndRescueUseCase`, `CloseGameUseCase`, y actualización de los casos de uso de partida y `MoveDescriber`. En `app`: `GameScreenState.canPause`, `GameCubit` desacoplado de `GameSession`/`engine.close`/`phase.onPause`/`AcceptedMove`, `GameWiring`, `LevelCatalogStartGame`, módulos de las cuatro variantes y `GamePage`. Pruebas en `packages/hexa_application/test/` y `app/test/` mediante `GameUseCasesTestApi` y `GameCubitTestApi`, más actualización de `ARQ-03-APP-DETALLE.md`. |
 | Modificaciones del equipo | El usuario asignó el Issue #361 y aprobó el diseño tras confirmar su alineación con DRY, SOLID, reglas de negocio y la auditoría (H05 y §8). @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Integración de #395 y conciliación de los identificadores de IA. |
 | Lecciones | Las revisiones detectaron `!` tras `await` en `PauseGameUseCase` y `ContinuePlayingUseCase` (riesgo si `dispose()` ocurre en paralelo), además de una colisión de nombre con `TurnResult` de `hexa_engine` (renombrado a `GameTurnOutcome`); se corrigieron todos los `!` en casos de uso devolviendo `Left(RuleFailure(ActiveGameSession.noActiveSession))`. |
 
 ## 4. Evaluación crítica

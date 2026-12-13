@@ -32,7 +32,6 @@ import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_sheet_dialog.dart';
 import '../components/sheet_sections.dart';
 import '../navigation/app_route.dart';
-import '../sync/session_expired_notice.dart';
 import 'defeat_sheet.dart';
 import 'game_account_gate.dart';
 import 'game_endings.dart';
@@ -500,16 +499,6 @@ final class GamePage<
                                       : null,
                                 ),
                               ],
-                              SessionExpiredNotice(
-                                onSignIn: switch (GameExits.maybeOf(context)
-                                    ?.toSignIn) {
-                                  null => null,
-                                  _ => () => GameAccountGate.open(context),
-                                },
-                                padding: const EdgeInsets.only(
-                                  top: HexaSpacing.s12,
-                                ),
-                              ),
                               if (statusOf case final statusOf?) ...[
                                 const SizedBox(height: HexaSpacing.s12),
                                 statusOf(context, state),

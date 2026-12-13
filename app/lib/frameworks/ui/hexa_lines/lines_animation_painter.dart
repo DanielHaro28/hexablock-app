@@ -53,7 +53,12 @@ final class LinesAnimationPainter extends CustomPainter {
         ..scale(placing.scale)
         ..translate(-center.dx, -center.dy);
       if (placing.color case final pieceColor?) {
-        cellPainter.paintCell(canvas, outline, pieceColor);
+        cellPainter.paintPolygon(
+          canvas,
+          geometry.polygonOf(placing.cell, gap: CellsPainter.gap),
+          outline,
+          pieceColor,
+        );
       } else {
         canvas.drawPath(outline, fallbackPaint);
       }
@@ -80,7 +85,12 @@ final class LinesAnimationPainter extends CustomPainter {
         ..scale(clearing.scale)
         ..translate(-center.dx, -center.dy);
       if (clearing.color case final pieceColor?) {
-        cellPainter.paintCell(canvas, outline, pieceColor);
+        cellPainter.paintPolygon(
+          canvas,
+          geometry.polygonOf(clearing.cell, gap: CellsPainter.gap),
+          outline,
+          pieceColor,
+        );
       } else {
         canvas.drawPath(outline, fallbackPaint);
       }

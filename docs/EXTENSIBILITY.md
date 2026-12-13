@@ -85,7 +85,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | `app/lib/adapters/mappers/fill_config_mapper.dart` | Lee `hexa-fill.json` con el `CoordOf` de la figura (`coord_of.dart`), como `lines_config_mapper.dart` (D-132) |
 | `app/lib/adapters/mappers/fill_level_mapper.dart` (si es por niveles) | Lee cada nivel en `FillLevel<C>` para el catálogo de la fábrica (D-125) |
 | El *codec* de su estado | `IGameStateCodec<FillState<C>>`, en `app/lib/adapters/codecs/`, para la partida guardada (D-37, D-156). Escribe las celdas con `CellJson` (D-219), como `lines_state_codec.dart`, y tiene su prueba de ida y vuelta (ARQ-04 §8). El módulo la pasa a `GameWiring.cubitFor` |
-| Proyección y presentación tipada (T-33) | Define sus tipos de datos (`TCellData`, `TEventData`, `TPreviewData`, `TExtra`) implementando `IVariantProjectionMapper` para `GameProjector` (capa 2) y sus modelos visuales (`TCellVisual`, `TEventVisual`, `TPreviewVisual`, `TExtraVisual`) implementando `IVariantPresentationMapper` para `GamePresentationAdapter` (capa 3), sin modificar `hexa_engine`, `hexa_application` ni el adaptador común |
+| Proyección y presentación tipada (#362) | Define sus tipos de datos (`TCellData`, `TEventData`, `TPreviewData`, `TExtra`) implementando `IVariantProjectionMapper` para `GameProjector` (capa 2) y sus modelos visuales (`TCellVisual`, `TEventVisual`, `TPreviewVisual`, `TExtraVisual`) implementando `IVariantPresentationMapper` para `GamePresentationAdapter` (capa 3), sin modificar `hexa_engine`, `hexa_application` ni el adaptador común |
 
 | Modificar (si es por niveles) | Qué cambia |
 |---|---|

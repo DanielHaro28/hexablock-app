@@ -3196,6 +3196,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aprobó el plan tras revisar el análisis de almacenamiento de sesión y CI/CD, y `@DanielHaro28` revisó las pruebas escritas por la IA (D-59). ⚠️ completar comprobación E2E en vivo en Chrome/Firefox tras el despliegue en GitHub Pages. |
 | Lecciones | Las revisiones de seguridad y arquitectura detectaron una validación de prefijo sin separador en `tool/verify_web_bundle.mjs` (`startsWith(BUNDLE_DIR)`), un nombre de prueba acoplado a `DioApiClient` en `open_app_test.dart` y un resumen de CI desactualizado en `README.md`; todo se corrigió antes de abrir el PR. En el entorno local sin Chrome instalado, `verify_web_bundle.mjs` valida el servido HTTP bajo `/hexablock-app/` y deja la comprobación con `--require-browser` para CI. |
 
+### IA-325 · Símbolos por color en las fichas de Sort, Fit y Lines (#158) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+| Prompt | «/implement-story D-147», «Los simbolos no serian en todos los juegos?» y «Sí, en los tres» |
+| Resultado | Issue #158 (`Refs`, sigue abierto), rama `feat/d-147-tile-symbols`. Al revisar el código, la IA encontró que D-147 daba por hecho unos símbolos que nunca se habían dibujado. Agregó `TileSymbolPainter` y lo usó en las celdas de Lines y Fit y en las pilas de Sort, en reposo, en la bandeja y en las animaciones, con pruebas de píxeles (`tile_symbol_painter_test.dart`, `TileSymbolTestApi`), la trazabilidad de RNF-51 y dos notas en `EXTENSIBILITY.md` y `ESTRATEGIA-PRUEBAS.md`. |
+| Modificaciones del equipo | @dicpc extendió el alcance de Sort a Sort, Fit y Lines, y dejó fuera el ajuste para ocultarlos (#158) y Merge, cuyas fichas muestran un número. ⚠️ completar la revisión de las pruebas escritas por la IA (D-59). |
+| Lecciones | Un documento puede afirmar que algo existe sin que exista: hay que comprobarlo en el código antes de construir encima. La revisión de arquitectura encontró que las animaciones de Lines y Fit centraban el símbolo distinto que la celda en reposo (solo se notaría con celdas que no sean hexágonos); se corrigió. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -3405,6 +3416,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El repositorio de perfiles falso conservaba el `avatarId` que llegaba en `activate` de un perfil nuevo y el de Drift lo descarta, así que una prueba con el falso podía pasar y fallar en el teléfono (IA-296) | Revisión de arquitectura | El falso descarta el avatar en `activate` y hay una prueba de Drift que comprueba que el avatar de una cuenta no llega al invitado |
 | La prueba de Fit esperaba «Nivel 18 de 18» al completar todos los niveles (IA-287) | La selección ya mostraba las 54 estrellas y el mensaje de finalización | Se verifican «¡Todo completado!» y «Estrellas 54/54». |
 | Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
+| La IA propuso dibujar los símbolos solo en Sort, porque RNF-51 solo lo nombra, aunque el sistema de diseño dice que cada color de ficha lleva uno (IA-325) | @dicpc preguntó si no eran en todos los juegos | Se extendió a Sort, Fit y Lines antes de escribir código. |
 
 ### 4.3 Reflexión del equipo
 

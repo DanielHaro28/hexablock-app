@@ -9,6 +9,7 @@ import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';
 import '../board/cell_painter.dart';
 import '../board/cells_painter.dart';
+import 'sort_cell_painter.dart';
 import 'sort_disc_painter.dart';
 import 'sort_move_timeline.dart';
 
@@ -152,6 +153,10 @@ final class SortAnimationPainter extends CustomPainter {
 
       prepared.add(
         _PreparedFlyingTile(
+          colorName: tile.color.name,
+          center: airCenter,
+          cellHeight: cellHeight,
+          flipScale: flipScale,
           polygon: flippedPolygon,
           color: shownColor,
           thickness: thickness,
@@ -177,6 +182,14 @@ final class SortAnimationPainter extends CustomPainter {
         disc.color,
         colors,
         thickness: disc.thickness,
+      );
+      SortCellPainter.paintSymbol(
+        canvas,
+        disc.center,
+        disc.cellHeight,
+        disc.colorName,
+        colors,
+        scale: disc.flipScale,
       );
     }
   }
@@ -235,7 +248,17 @@ final class SortAnimationPainter extends CustomPainter {
         colors,
         thickness: thickness,
       );
-      if (i == clearing.count - 1 && clearing.flashOpacity > 0) {
+      final isTop = i == clearing.count - 1;
+      if (isTop) {
+        SortCellPainter.paintSymbol(
+          canvas,
+          SortDiscPainter.polygonCentroid(polygon),
+          cellHeight,
+          clearing.color.name,
+          colors,
+        );
+      }
+      if (isTop && clearing.flashOpacity > 0) {
         final topPath = Path()..addPolygon(polygon, true);
         flashPaint.color = colors.surface.withValues(
           alpha: clearing.flashOpacity,
@@ -259,6 +282,10 @@ final class SortAnimationPainter extends CustomPainter {
 
 final class _PreparedFlyingTile {
   const _PreparedFlyingTile({
+    required this.colorName,
+    required this.center,
+    required this.cellHeight,
+    required this.flipScale,
     required this.polygon,
     required this.color,
     required this.thickness,
@@ -267,6 +294,10 @@ final class _PreparedFlyingTile {
     required this.toLayer,
   });
 
+  final String colorName;
+  final Offset center;
+  final double cellHeight;
+  final double flipScale;
   final List<Offset> polygon;
   final Color color;
   final double thickness;

@@ -22,7 +22,7 @@ void main() {
       // Assert
       app.thenTheLoadingScreenIsShown();
       app.thenTheStatusSays('Abriendo tu panal… 0 %');
-      await app.whenTimePasses(const Duration(seconds: 5));
+      await app.letTheReadTimeOut();
     });
 
     testWidgets('should_stay_loading_when_the_read_is_quicker_than_800_ms', (
@@ -206,6 +206,151 @@ void main() {
       // Assert
       app.thenTheSlowReadStopped();
       app.thenTheReadErrorIsShown();
+    });
+  });
+
+  group('PRG-05 Abi', () {
+    testWidgets('should_sip_her_tea_while_the_read_goes_on', (tester) async {
+      // Arrange
+      final app = BootAppDriver(tester).givenAReadThatDoesNotEnd();
+      await app.whenTheAppStarts();
+
+      // Act
+      await app.whenTimePasses(const Duration(milliseconds: 1200));
+
+      // Assert
+      app.thenAbiIsSipping();
+      await app.letTheReadTimeOut();
+    });
+
+    testWidgets('should_stay_still_without_steam_when_the_read_fails', (
+      tester,
+    ) async {
+      // Arrange
+      final app = BootAppDriver(tester).givenAReadThatFails();
+      await app.whenTheAppStarts();
+      await app.whenTimePasses(_minimum);
+
+      // Act
+      await app.whenTimePasses(const Duration(milliseconds: 300));
+
+      // Assert
+      app.thenAbiIsStillWithoutSteam();
+    });
+
+    testWidgets('should_stay_still_with_steam_when_motion_is_reduced', (
+      tester,
+    ) async {
+      // Arrange
+      final app = BootAppDriver(tester)
+          .givenTheDeviceReducesMotion()
+          .givenAReadThatDoesNotEnd();
+      await app.whenTheAppStarts();
+
+      // Act
+      await app.whenTimePasses(const Duration(milliseconds: 1200));
+
+      // Assert
+      app.thenAbiIsStillWithSteam();
+      await app.letTheReadTimeOut();
+    });
+
+    testWidgets('should_not_slide_the_name_when_motion_is_reduced', (
+      tester,
+    ) async {
+      // Arrange
+      final app = BootAppDriver(tester)
+          .givenTheDeviceReducesMotion()
+          .givenAReadThatDoesNotEnd();
+      await app.whenTheAppStarts();
+
+      // Act
+      await app.whenTimePasses(const Duration(milliseconds: 500));
+
+      // Assert
+      app.thenTheNameDidNotMove();
+      await app.letTheReadTimeOut();
+    });
+
+    testWidgets('should_slide_the_name_in_when_the_app_starts', (tester) async {
+      // Arrange
+      final app = BootAppDriver(tester).givenAReadThatDoesNotEnd();
+      await app.whenTheAppStarts();
+
+      // Act
+      await app.whenTimePasses(const Duration(milliseconds: 500));
+
+      // Assert
+      app.thenTheNameSlidUp();
+      await app.letTheReadTimeOut();
+    });
+
+    testWidgets('should_fade_the_loading_screen_out_when_the_read_ends_well', (
+      tester,
+    ) async {
+      // Arrange
+      final app = BootAppDriver(tester).givenAReadThatEndsAfter(_quick);
+      await app.whenTheAppStarts();
+
+      // Act
+      await app.whenTimePasses(_minimum);
+
+      // Assert
+      app.thenTheLoadingScreenIsFadingOut();
+      // It does not come in again while it leaves.
+      app.thenTheNameSlidUp();
+    });
+
+    testWidgets('should_remove_the_loading_screen_when_the_fade_ends', (
+      tester,
+    ) async {
+      // Arrange
+      final app = BootAppDriver(tester).givenAReadThatEndsAfter(_quick);
+      await app.whenTheAppStarts();
+      await app.whenTimePasses(_minimum);
+
+      // Act
+      await app.whenTimePasses(const Duration(milliseconds: 250));
+
+      // Assert
+      app.thenTheLoadingScreenIsGone();
+    });
+
+    testWidgets('should_not_bring_the_name_in_again_when_the_player_retries', (
+      tester,
+    ) async {
+      // Arrange
+      final app = BootAppDriver(tester)
+          .givenAReadThatFails()
+          .givenAReadThatDoesNotEnd();
+      await app.whenTheAppStarts();
+      await app.whenTimePasses(_minimum);
+      await app.whenTimePasses(const Duration(milliseconds: 500));
+
+      // Act
+      await app.whenThePlayerTapsRetry();
+
+      // Assert
+      app.thenTheNameSlidUp();
+      await app.letTheReadTimeOut();
+    });
+
+    testWidgets('should_describe_abi_when_the_device_is_in_english', (
+      tester,
+    ) async {
+      // Arrange
+      final app = BootAppDriver(tester)
+          .givenTheDeviceLanguageIs('en')
+          .givenAReadThatDoesNotEnd();
+
+      await app.whenTheAppStarts();
+
+      // Act
+      await app.whenTimePasses(const Duration(milliseconds: 500));
+
+      // Assert
+      app.thenAbiIsCalled('Abi sipping her tea');
+      await app.letTheReadTimeOut();
     });
   });
 }

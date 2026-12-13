@@ -3006,6 +3006,18 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Integración de #395 y conciliación de los identificadores de IA. |
 | Lecciones | Las revisiones detectaron `!` tras `await` en `PauseGameUseCase` y `ContinuePlayingUseCase` (riesgo si `dispose()` ocurre en paralelo), además de una colisión de nombre con `TurnResult` de `hexa_engine` (renombrado a `GameTurnOutcome`); se corrigieron todos los `!` en casos de uso devolviendo `Left(RuleFailure(ActiveGameSession.noActiveSession))`. |
 
+### IA-305 · Definir entradas y respuestas de partida independientes del motor (#362) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con los subagentes `architecture-reviewer`, `security-reviewer` y `test-reviewer` |
+| Prompt | «Implementar story #362, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» y «Apila y Acepto esa recomendacion, deja los comentarios en #363 y #364 para que se sepa que usar.» |
+| Resultado | Issue #362, rama `refactor/t-33-game-projections` (apilada sobre `refactor/t-32-encapsulate-game-session`, #361). En `hexa_application`: `game_projections.dart` (`GameStateProjection`, `BoardProjection`, `BoardCellProjection`, `GamePhaseProjection`, `GameActionsProjection`, `RejectionProjection`, `GameEventProjection`, `GameOutcomeProjection`, `MovePreviewProjection`, `TurnOutcomeProjection`, `EndRescueOutcomeProjection`) y `game_projector.dart` (`IVariantProjectionMapper`, `GameProjector`). En `app/lib/adapters/presentation/game/`: `game_presentation_models.dart` (`GameViewState`, `BoardViewModel`, `GamePhaseViewModel`, `GameActionsViewModel`, `RejectionViewModel`, `MovePreviewViewModel`, `GameEventViewModel`) y `game_presentation_adapter.dart` (`IVariantPresentationMapper`, `GamePresentationAdapter`). Pruebas en `hexa_application/test/game_projector_test.dart` (`GameProjectionTestApi` y `FakeVariantFamily` con reloj en `hexa_test_support`) y `app/test/adapters/presentation/game_presentation_adapter_test.dart` (`GamePresentationTestApi`). Actualización de `ARQ-03-APP-DETALLE.md` y `EXTENSIBILITY.md`, y comentarios guía en #363 y #364. |
+| Modificaciones del equipo | El usuario asignó #362, aprobó apilar la rama sobre la de #361 y mantener `GameCubit`/widgets intactos hasta #363 y #364. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Verificación de cobertura y actualización de la base de #362. |
+| Lecciones | Las revisiones detectaron doble iteración de `Iterable` en constructores de tablero y tres bloqueantes en pruebas iniciales (múltiples Act/Assert por prueba, uso de `when…` en `// Arrange` y falta de cableado de `FakeClock` a `ActiveTimer` para verificar `activeTime`), todos corregidos antes de abrir el PR. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

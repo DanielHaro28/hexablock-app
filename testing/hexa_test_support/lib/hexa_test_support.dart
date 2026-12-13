@@ -46,6 +46,7 @@ export 'src/api/account_test_api.dart';
 export 'src/api/aspects_test_api.dart';
 export 'src/api/avatar_test_api.dart';
 export 'src/api/game_engine_test_api.dart';
+export 'src/api/game_projection_test_api.dart';
 export 'src/api/game_use_cases_test_api.dart';
 export 'src/api/guest_import_test_api.dart';
 export 'src/api/guest_mode_test_api.dart';

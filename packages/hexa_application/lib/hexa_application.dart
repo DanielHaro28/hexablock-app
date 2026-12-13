@@ -27,6 +27,8 @@ export 'src/errors.dart';
 export 'src/game_completion.dart';
 export 'src/game_keys.dart';
 export 'src/game_owner.dart';
+export 'src/game_projections.dart';
+export 'src/game_projector.dart';
 export 'src/guest_import.dart';
 export 'src/leaderboard.dart';
 export 'src/level.dart';

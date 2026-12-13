@@ -3174,7 +3174,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aprobó el plan (incluido el PR pareado en `hexablock-app` para `SECURITY-BASELINE.md`). @DanielHaro28 revisó las pruebas escritas por la IA (D-59). Queda verificar el preflight en vivo tras desplegar en EC2. |
 | Lecciones | Las pruebas unitarias detectaron que el mensaje de error de `CORS_ALLOWED_ORIGINS` contenía el ejemplo literal `http://localhost`, haciendo fallar la aserción de no reflejar el valor inválido (CWE-209); se reescribió en términos genéricos. La revisión de arquitectura señaló el alias duplicado `RuntimeEnv` / `NodeEnv`, que se unificó en `app-config.ts`. |
 
-### IA-324 · Las estrellas de Fit se calculan una sola vez (#368) — solo app
+### IA-326 · Las estrellas de Fit se calculan una sola vez (#368) — solo app
 
 | Campo | Contenido |
 |---|---|

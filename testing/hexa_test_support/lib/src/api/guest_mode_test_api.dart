@@ -12,6 +12,7 @@ import '../application/fake_progress_repository.dart';
 import '../application/fake_saved_game_repository.dart';
 import '../application/fake_unit_of_work.dart';
 import '../application/in_memory_session_store.dart';
+import '../engine/fake_cell.dart';
 import '../engine/fake_clock.dart';
 import '../engine/fake_coord.dart';
 import '../engine/fake_rules.dart';
@@ -73,38 +74,38 @@ final class GuestModeTestApi {
   Future<void> whenTheGuestStartsAndPlaysMove(int cell) async {
     _beginWhen('whenTheGuestStartsAndPlaysMove');
     final owner = GameOwner(_profiles, _game);
+    final activeSession =
+        ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
+    addTearDown(activeSession.dispose);
     final start = _chain.wrap(
-      StartGameUseCase(FakeVariantFamily(), _savedGames, owner),
+      StartGameUseCase(FakeVariantFamily(), _savedGames, owner, activeSession),
       name: 'StartGame',
       measured: true,
     );
-    final session = await start
-        .execute(StartNew(NewGameOptions(seed: 1)))
-        .right;
-    addTearDown(session.engine.close);
+    await start.execute(StartNew(NewGameOptions(seed: 1))).right;
 
     final checkMove = _chain.wrap(
-      CheckMoveUseCase(session),
+      CheckMoveUseCase(activeSession),
       name: 'CheckMove',
       logged: false,
       budget: AspectChain.frameBudget,
     );
     final applyMove = _chain.wrap(
-      ApplyMoveUseCase(session, _savedGames, owner),
+      ApplyMoveUseCase(activeSession, _savedGames, owner),
       name: 'ApplyMove',
       budget: AspectChain.frameBudget,
     );
 
     final move = FakeMove(FakeCoord(cell, 0));
     _preview = await checkMove.execute(move);
-    _moveResult = await applyMove.execute(move);
+    _moveResult = (await applyMove.execute(move)).map((turn) => turn.move);
   }
 
   /// Without a session, the guest saves a record of [score] and reads it back
   /// (RN-COM-81).
   Future<void> whenTheGuestSavesAndReadsRecord(int score) async {
     _beginWhen('whenTheGuestSavesAndReadsRecord');
-    await _saveProgress().execute(HighScoreResult(_game, score)).right;
+    await (await _saveProgress()).execute(HighScoreResult(_game, score)).right;
     _progressRead = await _getProgress().execute(_game).right;
   }
 
@@ -118,7 +119,7 @@ final class GuestModeTestApi {
     int? score,
   }) async {
     _beginWhen('whenTheGuestCompletesLevelAndLoadsLevels');
-    await _saveProgress()
+    await (await _saveProgress())
         .execute(
           LevelCompletedResult(
             _game,
@@ -153,7 +154,7 @@ final class GuestModeTestApi {
   /// (RN-COM-81, RN-COM-107).
   Future<void> whenTheGuestSavesRecordThenTriesToSync(int score) async {
     _beginWhen('whenTheGuestSavesRecordThenTriesToSync');
-    await _saveProgress().execute(HighScoreResult(_game, score)).right;
+    await (await _saveProgress()).execute(HighScoreResult(_game, score)).right;
     await _trySync();
   }
 
@@ -222,10 +223,14 @@ final class GuestModeTestApi {
     expect(skipped.single.level, LogLevel.warning);
   }
 
-  ICommandService<GameResult, VariantProgress> _saveProgress() => _chain.wrap(
-    SaveProgressUseCase(_progress, _profiles, _clock, _unitOfWork),
-    name: 'SaveProgress',
-  );
+  Future<ICommandService<GameResult, VariantProgress>> _saveProgress() async {
+    final owner = GameOwner(_profiles, _game);
+    await owner.resolve();
+    return _chain.wrap(
+      SaveProgressUseCase(_progress, owner, _clock, _unitOfWork),
+      name: 'SaveProgress',
+    );
+  }
 
   ICommandService<GameKey, VariantProgress?> _getProgress() => _chain.wrap(
     GetProgressUseCase(_progress, _profiles),

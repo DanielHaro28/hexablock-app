@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexablock_app/adapters/presentation/wallet/wallet_cubit.dart';
 import 'package:hexablock_app/config/active_cell_shape.dart';
 import 'package:hexablock_app/config/game_catalog.dart';
 import 'package:hexablock_app/config/game_catalog_check.dart';
@@ -14,8 +15,8 @@ import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/config/registries.dart';
 import 'package:hexablock_app/config/topology_entry.dart';
 import 'package:hexablock_app/config/variant_module.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_game.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 
 import 'fake_variant_module.dart';
 import 'home_game_mother.dart';
@@ -47,7 +48,6 @@ final class GameCatalogTestApi {
   final _validators = LevelValidatorRegistry();
   final _bestAttempts = ProgressModelRegistry();
   Object? _error;
-  Widget? _screen;
 
   /// A fifth game, played by levels if [byLevels], with its card and its
   /// module registered as any other: nothing else of the app changes.
@@ -121,8 +121,10 @@ final class GameCatalogTestApi {
 
   /// The card of the fifth game is tapped: `openGame` opens the module
   /// registered for it, on hexagons, the shape of a player who never chose
-  /// one.
-  void whenTheFifthGameIsOpened() {
+  /// one, and [tester] shows it.
+  Future<void> whenTheFifthGameIsOpened(WidgetTester tester) async {
+    final wallet = WalletCubit(const _EmptyWallet());
+    addTearDown(wallet.close);
     final getIt = GetIt.asNewInstance()
       ..registerSingleton(_variants)
       ..registerSingleton(
@@ -142,8 +144,9 @@ final class GameCatalogTestApi {
           fallback: defaultTopology,
         ),
       )
-      ..registerSingleton<SeedSource>(() => 1);
-    _screen = openGame(getIt, _fifth);
+      ..registerSingleton<SeedSource>(() => 1)
+      ..registerSingleton(wallet);
+    await tester.pumpWidget(openGame(getIt, _fifth));
   }
 
   /// The cards and the variants agree.
@@ -165,7 +168,7 @@ final class GameCatalogTestApi {
 
   /// The screen of the fifth game's module opened.
   void thenTheFifthGameOpened() {
-    expect(_screen?.key, const ValueKey(_fifth));
+    expect(find.byKey(const ValueKey(_fifth)), findsOneWidget);
   }
 
   void _register(VariantModule module, {bool withValidator = true}) {
@@ -180,6 +183,21 @@ final class GameCatalogTestApi {
   }
 
   static List<int> _hexCellJson(HexCoord cell) => [cell.q, cell.r];
+}
+
+/// The wallet of a player who has no honey: the fifth game only needs the
+/// jar counter to exist (RN-ECO-40).
+final class _EmptyWallet implements ICommandService<(), Wallet> {
+  const _EmptyWallet();
+
+  @override
+  Future<Either<AppFailure, Wallet>> execute(() command) async => Right(
+    Wallet.of(
+      earnings: Earnings(0, const {}),
+      entries: const [],
+      catalog: ShopCatalog([]),
+    ),
+  );
 }
 
 /// The cell shape of a player who never chose one (RN-TOP-30).

@@ -79,6 +79,21 @@ final class SavedGameStore implements ISavedGameIndex {
     return flushed;
   }
 
+  /// Keep the transaction itself on the queue. A flush followed by an
+  /// independent transaction leaves a gap for a delayed save or another
+  /// paid turn. Only retry the operation outstanding at reservation time.
+  Future<R> ordered<R>(SavedGameKey key, Future<R> Function() work) {
+    final prior = _pending[key];
+    final result = _previous.then((_) async {
+      if (prior != null && !await _apply(key, prior)) {
+        throw const PersistenceException();
+      }
+      return work();
+    });
+    _queue = result.then<void>((_) {}, onError: (Object _) {});
+    return result;
+  }
+
   /// Writes in the caller's transaction after earlier queued writes have
   /// been flushed. The paid move and its spend can then commit together.
   Future<void> writeImmediately(

@@ -1,16 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/animation.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/game/game_presentation_models.dart';
+import '../../../adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
+import '../board/board_surface.dart';
 import '../game/move_timeline.dart';
 
 /// A placed stack dropping onto the board with a landing bounce.
-final class PlacingSortStack<C extends Coord> {
-  /// Creates a placing stack snapshot.
+final class PlacingSortStack {
   const PlacingSortStack({
     required this.cell,
     required this.stack,
@@ -18,22 +18,14 @@ final class PlacingSortStack<C extends Coord> {
     required this.scaleY,
   });
 
-  /// Target cell where the stack is placed.
-  final C cell;
-
-  /// Stack being placed.
-  final ColorStack stack;
-
-  /// Remaining vertical drop factor (`1.0` at start -> `0.0` at rest).
+  final String cell;
+  final SortStackVisual stack;
   final double dropFactor;
-
-  /// Vertical squash/bounce scale around `1.0`.
   final double scaleY;
 }
 
 /// A single tile flying from [from] to [to] with a 3D flip and parabolic arc.
-final class FlyingSortTile<C extends Coord> {
-  /// Creates a flying tile snapshot.
+final class FlyingSortTile {
   const FlyingSortTile({
     required this.from,
     required this.to,
@@ -45,34 +37,18 @@ final class FlyingSortTile<C extends Coord> {
     required this.flipAngle,
   });
 
-  /// Origin cell.
-  final C from;
-
-  /// Destination cell.
-  final C to;
-
-  /// Tile color.
-  final TileColor color;
-
-  /// Zero-based layer index on [from] when launched.
+  final String from;
+  final String to;
+  final SortTileColorVisual color;
   final int fromLayer;
-
-  /// Zero-based layer index on [to] when landing.
   final int toLayer;
-
-  /// Eased horizontal progress from [from] to [to] (`0.0` to `1.0`).
   final double progress;
-
-  /// Normalized parabolic arc height (`0.0` at ends -> `1.0` at apex).
   final double arcFactor;
-
-  /// Flip rotation angle in radians (`0.0` to `math.pi`).
   final double flipAngle;
 }
 
 /// A completed block lifting, flashing and shrinking out of the board.
-final class ClearingSortGoal<C extends Coord> {
-  /// Creates a clearing goal block snapshot.
+final class ClearingSortGoal {
   const ClearingSortGoal({
     required this.cell,
     required this.color,
@@ -84,41 +60,25 @@ final class ClearingSortGoal<C extends Coord> {
     required this.flashOpacity,
   });
 
-  /// Cell where the block reached 10+ tiles.
-  final C cell;
-
-  /// Color of the completed block.
-  final TileColor color;
-
-  /// Number of tiles in the completed block.
+  final String cell;
+  final SortTileColorVisual color;
   final int count;
-
-  /// Layer index below the completed block (remaining tiles height).
   final int baseLayer;
-
-  /// Upward lift progress (`0.0` to `1.0`).
   final double liftProgress;
-
-  /// Shrinking scale (`1.0` to `0.0`).
   final double scale;
-
-  /// Fading opacity (`1.0` to `0.0`).
   final double opacity;
-
-  /// Highlight flash opacity (`0.0` to `1.0`).
   final double flashOpacity;
 }
 
-/// Pure temporal timeline for a Hexa Sort turn (SRP: no `Canvas`, no rules).
-///
-/// Reconstructs intermediate boards backwards from [state.board] and [events],
-/// then sequences:
-/// 1. [StackPlaced] — drop + subtle landing bounce ([AppMotion.place]).
-/// 2. [StackTransferred] — staggered tile-by-tile flight with real layer
-///    heights (`fromLayer` -> `toLayer`) and 180° flip.
-/// 3. [GoalCompleted] — lift, flash and shrink ([AppMotion.clear]).
-final class SortMoveTimeline<C extends Coord>
-    implements MoveTimeline<C, ColorStack> {
+/// Pure temporal timeline for a Hexa Sort turn (SRP: no `Canvas`, no rules,
+/// T-35).
+final class SortMoveTimeline
+    implements
+        MoveTimeline<
+          String,
+          SortStackVisual,
+          GameEventViewModel<SortEventVisual>
+        > {
   SortMoveTimeline._(
     this._phases, {
     required this.duration,
@@ -126,63 +86,73 @@ final class SortMoveTimeline<C extends Coord>
     required this.hasReducedMotionTiming,
   });
 
-  /// Builds a [SortMoveTimeline] from [previousBoard], [state] and [events],
-  /// or returns `null` when nothing animates or events do not match the board.
-  static SortMoveTimeline<C>? of<C extends Coord>(
-    Board<C, ColorStack> previousBoard,
-    SortState<C> state,
-    List<GameEvent<C>> events, {
+  /// Builds a [SortMoveTimeline] from [previousBoard], [currentBoard], and
+  /// [events], or returns `null` when nothing animates or events do not match.
+  static SortMoveTimeline? of(
+    BoardSurface<String, SortStackVisual> previousBoard,
+    BoardSurface<String, SortStackVisual> currentBoard,
+    List<GameEventViewModel<SortEventVisual>> events, {
     bool reduceMotion = false,
   }) {
-    final steps = events.whereType<SortEvent<C>>().toList();
+    final steps = <(GameEventViewModel<SortEventVisual>, SortEventVisual)>[
+      for (final event in events)
+        if (event case VariantEventViewModel(:final visual)) (event, visual),
+    ];
     if (steps.isEmpty) return null;
 
-    // Reconstruct boards backwards from the final board to validate consistency.
-    var board = state.board;
-    final boardsAfter = List<Board<C, ColorStack>>.filled(steps.length, board);
+    var board = currentBoard;
+    final boardsAfter = List<BoardSurface<String, SortStackVisual>>.filled(
+      steps.length,
+      board,
+    );
     for (var i = steps.length - 1; i >= 0; i--) {
-      final step = steps[i];
+      final step = steps[i].$2;
       boardsAfter[i] = board;
       final before = switch (step) {
-        StackTransferred<C>() => _beforeTransfer(board, step),
-        GoalCompleted<C>() => _beforeGoal(board, step),
-        StackPlaced<C>() => _beforePlace(board, step),
-        StackRemoved<C>() => null,
-        StacksSwapped<C>(:final first, :final second) => board.withCells({
-          first: board.cell(second),
-          second: board.cell(first),
-        }),
-        StackOffered<C>() || SortCountdownChanged<C>() => board,
+        SortStackTransferredVisual() => _beforeTransfer(board, step),
+        SortGoalCompletedVisual() => _beforeGoal(board, step),
+        SortStackPlacedVisual() => _beforePlace(board, step),
+        SortStackRemovedVisual() => null,
+        SortStacksSwappedVisual(:final firstKey, :final secondKey) =>
+          _withCells(board, {
+            firstKey: board.cell(secondKey),
+            secondKey: board.cell(firstKey),
+          }),
+        SortStackDiscardedVisual() ||
+        SortStackOfferedVisual() ||
+        SortCountdownChangedVisual() => board,
       };
       if (before == null) return null;
       board = before;
     }
     if (board != previousBoard) return null;
 
-    final rawPhases = <_RawPhase<C>>[];
+    final rawPhases = <_RawPhase>[];
     for (var i = 0; i < steps.length; i++) {
-      final step = steps[i];
+      final (eventModel, step) = steps[i];
       final after = boardsAfter[i];
       final before = i == 0 ? board : boardsAfter[i - 1];
       switch (step) {
-        case StackPlaced<C>():
+        case SortStackPlacedVisual():
           rawPhases.add(
             _RawPlacePhase(
-              event: step,
+              event: eventModel,
+              placed: step,
               beforeBoard: before,
               afterBoard: after,
               duration: AppMotion.place,
             ),
           );
-        case StackTransferred<C>():
-          final originBefore = before.cell(step.origin);
-          final destBefore = before.cell(step.destination);
+        case SortStackTransferredVisual():
+          final originBefore = before.cell(step.originKey);
+          final destBefore = before.cell(step.destinationKey);
           if (originBefore == null) return null;
           final transferDuration =
               AppMotion.tileInterval * (step.count - 1) + AppMotion.transfer;
           rawPhases.add(
             _RawTransferPhase(
-              event: step,
+              event: eventModel,
+              transfer: step,
               beforeBoard: before,
               afterBoard: after,
               originBeforeHeight: originBefore.height,
@@ -190,37 +160,42 @@ final class SortMoveTimeline<C extends Coord>
               duration: transferDuration,
             ),
           );
-        case GoalCompleted<C>():
-          final remainingHeight = after.cell(step.cell)?.height ?? 0;
+        case SortGoalCompletedVisual():
+          final remainingHeight = after.cell(step.cellKey)?.height ?? 0;
           rawPhases.add(
             _RawGoalPhase(
-              event: step,
+              event: eventModel,
+              goal: step,
               beforeBoard: before,
               afterBoard: after,
               baseLayer: remainingHeight,
               duration: AppMotion.clear,
             ),
           );
-        case SortCountdownChanged<C>():
+        case SortCountdownChangedVisual():
           rawPhases.add(
             _RawNoticePhase(
-              event: step,
+              event: eventModel,
+              notice: step,
               beforeBoard: before,
               afterBoard: after,
               duration: AppMotion.sortModifierNotice,
             ),
           );
-        case StackOffered<C>() || StackRemoved<C>() || StacksSwapped<C>():
+        case SortStackDiscardedVisual() ||
+            SortStackOfferedVisual() ||
+            SortStackRemovedVisual() ||
+            SortStacksSwappedVisual():
           break;
       }
     }
 
     if (rawPhases.isEmpty) return null;
     final hasReducedMotionTiming =
-        reduceMotion && rawPhases.any((phase) => phase is _RawNoticePhase<C>);
+        reduceMotion && rawPhases.any((phase) => phase is _RawNoticePhase);
     final durationPerStill = AppMotion.reducedFade ~/ rawPhases.length;
-    Duration durationOf(_RawPhase<C> phase) =>
-        hasReducedMotionTiming && phase is! _RawNoticePhase<C>
+    Duration durationOf(_RawPhase phase) =>
+        hasReducedMotionTiming && phase is! _RawNoticePhase
         ? durationPerStill
         : phase.duration;
     final totalDuration = rawPhases.fold(
@@ -231,14 +206,14 @@ final class SortMoveTimeline<C extends Coord>
 
     final totalUs = totalDuration.inMicroseconds.toDouble();
     var cursorUs = 0;
-    final phases = <_SortPhase<C>>[];
-    final cues = <TimelineCue<C>>[];
+    final phases = <_SortPhase>[];
+    final cues = <TimelineCue<GameEventViewModel<SortEventVisual>>>[];
     for (final raw in rawPhases) {
       final start = cursorUs / totalUs;
       cursorUs += durationOf(raw).inMicroseconds;
       final end = cursorUs / totalUs;
       phases.add(
-        hasReducedMotionTiming && raw is! _RawNoticePhase<C>
+        hasReducedMotionTiming && raw is! _RawNoticePhase
             ? _StillPhase(board: raw.afterBoard, start: start, end: end)
             : raw.bake(start, end),
       );
@@ -246,9 +221,11 @@ final class SortMoveTimeline<C extends Coord>
     }
 
     return SortMoveTimeline._(
-      List<_SortPhase<C>>.unmodifiable(phases),
+      List<_SortPhase>.unmodifiable(phases),
       duration: totalDuration,
-      cues: List<TimelineCue<C>>.unmodifiable(cues),
+      cues: List<TimelineCue<GameEventViewModel<SortEventVisual>>>.unmodifiable(
+        cues,
+      ),
       hasReducedMotionTiming: hasReducedMotionTiming,
     );
   }
@@ -257,14 +234,12 @@ final class SortMoveTimeline<C extends Coord>
   final Duration duration;
 
   @override
-  final List<TimelineCue<C>> cues;
+  final List<TimelineCue<GameEventViewModel<SortEventVisual>>> cues;
 
-  /// The cascade has no moving stacks, while notices retain their duration.
   final bool hasReducedMotionTiming;
+  final List<_SortPhase> _phases;
 
-  final List<_SortPhase<C>> _phases;
-
-  _SortPhase<C> _phaseAt(double t) {
+  _SortPhase _phaseAt(double t) {
     final clamped = t.clamp(0.0, 1.0);
     for (final phase in _phases) {
       if (clamped < phase.end || identical(phase, _phases.last)) {
@@ -275,118 +250,134 @@ final class SortMoveTimeline<C extends Coord>
   }
 
   @override
-  Board<C, ColorStack> boardAt(double t) {
-    final phase = _phaseAt(t);
-    return phase.boardAt(t);
-  }
+  BoardSurface<String, SortStackVisual> boardAt(double t) =>
+      _phaseAt(t).boardAt(t);
 
   @override
-  Set<C> hiddenCellsAt(double t) {
+  Set<String> hiddenCellsAt(double t) {
     if (t >= 1.0) return const {};
     return _phaseAt(t).hiddenCells;
   }
 
-  /// Placing stack snapshot if [t] is inside a [StackPlaced] phase.
-  PlacingSortStack<C>? placingStackAt(double t) {
+  PlacingSortStack? placingStackAt(double t) {
     if (t >= 1.0) return null;
     return switch (_phaseAt(t)) {
-      final _PlacePhase<C> phase => phase.snapshotAt(t),
+      final _PlacePhase phase => phase.snapshotAt(t),
       _ => null,
     };
   }
 
-  /// Active flying tiles if [t] is inside a [StackTransferred] phase.
-  List<FlyingSortTile<C>> flyingTilesAt(double t) {
+  List<FlyingSortTile> flyingTilesAt(double t) {
     if (t >= 1.0) return const [];
     return switch (_phaseAt(t)) {
-      final _TransferPhase<C> phase => phase.flyingAt(t),
+      final _TransferPhase phase => phase.flyingAt(t),
       _ => const [],
     };
   }
 
-  /// Active clearing goal block if [t] is inside a [GoalCompleted] phase.
-  ClearingSortGoal<C>? clearingGoalAt(double t) {
+  ClearingSortGoal? clearingGoalAt(double t) {
     if (t >= 1.0) return null;
     return switch (_phaseAt(t)) {
-      final _GoalPhase<C> phase => phase.snapshotAt(t),
+      final _GoalPhase phase => phase.snapshotAt(t),
       _ => null,
     };
   }
 
-  /// The countdown notice after its goal animation has completed.
-  SortCountdownChanged<C>? noticeAt(double t) => switch (_phaseAt(t)) {
-    _NoticePhase<C>(:final notice) when t < 1 => notice,
+  SortCountdownChangedVisual? noticeAt(double t) => switch (_phaseAt(t)) {
+    _NoticePhase(:final notice) when t < 1 => notice,
     _ => null,
   };
 
   /// Reconstructs the countdowns before the changes still ahead of [t].
-  (Map<C, int>, Map<C, int>) countdownsAt(SortState<C> state, double t) {
-    final wasps = Map<C, int>.of(state.wasps);
-    final covered = Map<C, int>.of(state.covered);
+  (Map<String, int>, Map<String, int>) countdownsAt(
+    SortExtraVisual extra,
+    double t,
+  ) {
+    final wasps = Map<String, int>.of(extra.wasps);
+    final covered = Map<String, int>.of(extra.covered);
     for (final cue in cues.reversed) {
       if (cue.at <= t) break;
-      if (cue.event case SortCountdownChanged<C>(
-        :final cell,
-        :final kind,
-        :final remaining,
+      if (cue.event case VariantEventViewModel(
+        visual: SortCountdownChangedVisual(
+          :final cellKey,
+          :final kind,
+          :final remaining,
+        ),
       )) {
-        final countdowns = kind == SortCountdownKind.wasp ? wasps : covered;
-        countdowns[cell] = remaining + 1;
+        final countdowns = kind == SortCountdownKindVisual.wasp
+            ? wasps
+            : covered;
+        countdowns[cellKey] = remaining + 1;
       }
     }
     return (wasps, covered);
   }
 
-  static Board<C, ColorStack>? _beforePlace<C extends Coord>(
-    Board<C, ColorStack> board,
-    StackPlaced<C> placed,
+  static BoardSurface<String, SortStackVisual> _withCells(
+    BoardSurface<String, SortStackVisual> surface,
+    Map<String, SortStackVisual?> updates,
+  ) => BoardSurface.fromEntries(
+    surface.cells,
+    (cell) => updates.containsKey(cell) ? updates[cell] : surface.cell(cell),
+  );
+
+  static BoardSurface<String, SortStackVisual>? _beforePlace(
+    BoardSurface<String, SortStackVisual> board,
+    SortStackPlacedVisual placed,
   ) {
-    if (board.cell(placed.cell) != placed.stack) return null;
-    return board.withCells({placed.cell: null});
+    if (board.cell(placed.cellKey) != placed.stack) return null;
+    return _withCells(board, {placed.cellKey: null});
   }
 
-  static Board<C, ColorStack>? _beforeTransfer<C extends Coord>(
-    Board<C, ColorStack> board,
-    StackTransferred<C> transfer,
+  static BoardSurface<String, SortStackVisual>? _beforeTransfer(
+    BoardSurface<String, SortStackVisual> board,
+    SortStackTransferredVisual transfer,
   ) {
     final destination =
-        board.cell(transfer.destination)?.tiles ?? const <TileColor>[];
+        board.cell(transfer.destinationKey)?.tiles ??
+        const <SortTileColorVisual>[];
     final below = destination.length - transfer.count;
     if (transfer.count <= 0 ||
         below <= 0 ||
         destination.skip(below).any((tile) => tile != transfer.color)) {
       return null;
     }
-    return board.withCells({
-      transfer.destination: _stack(destination.take(below)),
-      transfer.origin: _withBlock(
-        board.cell(transfer.origin),
+    return _withCells(board, {
+      transfer.destinationKey: _stack(destination.take(below)),
+      transfer.originKey: _withBlock(
+        board.cell(transfer.originKey),
         transfer.color,
         transfer.count,
       ),
     });
   }
 
-  static Board<C, ColorStack>? _beforeGoal<C extends Coord>(
-    Board<C, ColorStack> board,
-    GoalCompleted<C> goal,
+  static BoardSurface<String, SortStackVisual>? _beforeGoal(
+    BoardSurface<String, SortStackVisual> board,
+    SortGoalCompletedVisual goal,
   ) {
-    final left = board.cell(goal.cell);
-    if (goal.count <= 0 || left?.topColor == goal.color) return null;
-    return board.withCells({
-      goal.cell: _withBlock(left, goal.color, goal.count),
+    final left = board.cell(goal.cellKey);
+    if (goal.count <= 0 || (left != null && left.topColor == goal.color)) {
+      return null;
+    }
+    return _withCells(board, {
+      goal.cellKey: _withBlock(left, goal.color, goal.count),
     });
   }
 
-  static ColorStack _withBlock(ColorStack? stack, TileColor color, int count) =>
+  static SortStackVisual _withBlock(
+    SortStackVisual? stack,
+    SortTileColorVisual color,
+    int count,
+  ) =>
       stack?.withBlockOnTop(color, count) ??
-      ColorStack(List.filled(count, color));
+      SortStackVisual(List.filled(count, color));
 
-  static ColorStack? _stack(Iterable<TileColor> tiles) =>
-      tiles.isEmpty ? null : ColorStack(tiles);
+  static SortStackVisual? _stack(Iterable<SortTileColorVisual> tiles) =>
+      tiles.isEmpty ? null : SortStackVisual(tiles);
 }
 
-sealed class _RawPhase<C extends Coord> {
+sealed class _RawPhase {
   _RawPhase({
     required this.event,
     required this.beforeBoard,
@@ -394,26 +385,27 @@ sealed class _RawPhase<C extends Coord> {
     required this.duration,
   });
 
-  final SortEvent<C> event;
-  final Board<C, ColorStack> beforeBoard;
-  final Board<C, ColorStack> afterBoard;
+  final GameEventViewModel<SortEventVisual> event;
+  final BoardSurface<String, SortStackVisual> beforeBoard;
+  final BoardSurface<String, SortStackVisual> afterBoard;
   final Duration duration;
 
-  _SortPhase<C> bake(double start, double end);
+  _SortPhase bake(double start, double end);
 }
 
-final class _RawPlacePhase<C extends Coord> extends _RawPhase<C> {
+final class _RawPlacePhase extends _RawPhase {
   _RawPlacePhase({
-    required StackPlaced<C> super.event,
+    required super.event,
+    required this.placed,
     required super.beforeBoard,
     required super.afterBoard,
     required super.duration,
-  }) : placed = event;
+  });
 
-  final StackPlaced<C> placed;
+  final SortStackPlacedVisual placed;
 
   @override
-  _SortPhase<C> bake(double start, double end) => _PlacePhase(
+  _SortPhase bake(double start, double end) => _PlacePhase(
     placed: placed,
     afterBoard: afterBoard,
     start: start,
@@ -421,22 +413,23 @@ final class _RawPlacePhase<C extends Coord> extends _RawPhase<C> {
   );
 }
 
-final class _RawTransferPhase<C extends Coord> extends _RawPhase<C> {
+final class _RawTransferPhase extends _RawPhase {
   _RawTransferPhase({
-    required StackTransferred<C> super.event,
+    required super.event,
+    required this.transfer,
     required super.beforeBoard,
     required super.afterBoard,
     required this.originBeforeHeight,
     required this.destinationBeforeHeight,
     required super.duration,
-  }) : transfer = event;
+  });
 
-  final StackTransferred<C> transfer;
+  final SortStackTransferredVisual transfer;
   final int originBeforeHeight;
   final int destinationBeforeHeight;
 
   @override
-  _SortPhase<C> bake(double start, double end) => _TransferPhase(
+  _SortPhase bake(double start, double end) => _TransferPhase(
     transfer: transfer,
     beforeBoard: beforeBoard,
     originBeforeHeight: originBeforeHeight,
@@ -447,20 +440,21 @@ final class _RawTransferPhase<C extends Coord> extends _RawPhase<C> {
   );
 }
 
-final class _RawGoalPhase<C extends Coord> extends _RawPhase<C> {
+final class _RawGoalPhase extends _RawPhase {
   _RawGoalPhase({
-    required GoalCompleted<C> super.event,
+    required super.event,
+    required this.goal,
     required super.beforeBoard,
     required super.afterBoard,
     required this.baseLayer,
     required super.duration,
-  }) : goal = event;
+  });
 
-  final GoalCompleted<C> goal;
+  final SortGoalCompletedVisual goal;
   final int baseLayer;
 
   @override
-  _SortPhase<C> bake(double start, double end) => _GoalPhase(
+  _SortPhase bake(double start, double end) => _GoalPhase(
     goal: goal,
     afterBoard: afterBoard,
     baseLayer: baseLayer,
@@ -469,28 +463,29 @@ final class _RawGoalPhase<C extends Coord> extends _RawPhase<C> {
   );
 }
 
-final class _RawNoticePhase<C extends Coord> extends _RawPhase<C> {
+final class _RawNoticePhase extends _RawPhase {
   _RawNoticePhase({
-    required SortCountdownChanged<C> super.event,
+    required super.event,
+    required this.notice,
     required super.beforeBoard,
     required super.afterBoard,
     required super.duration,
-  }) : notice = event;
+  });
 
-  final SortCountdownChanged<C> notice;
+  final SortCountdownChangedVisual notice;
 
   @override
-  _SortPhase<C> bake(double start, double end) =>
+  _SortPhase bake(double start, double end) =>
       _NoticePhase(notice: notice, board: afterBoard, start: start, end: end);
 }
 
-sealed class _SortPhase<C extends Coord> {
+sealed class _SortPhase {
   const _SortPhase({required this.start, required this.end});
 
   final double start;
   final double end;
 
-  Set<C> get hiddenCells => const {};
+  Set<String> get hiddenCells => const {};
 
   double localT(double t) {
     final span = end - start;
@@ -498,23 +493,23 @@ sealed class _SortPhase<C extends Coord> {
     return ((t - start) / span).clamp(0.0, 1.0);
   }
 
-  Board<C, ColorStack> boardAt(double t);
+  BoardSurface<String, SortStackVisual> boardAt(double t);
 }
 
-class _StillPhase<C extends Coord> extends _SortPhase<C> {
+class _StillPhase extends _SortPhase {
   const _StillPhase({
     required this.board,
     required super.start,
     required super.end,
   });
 
-  final Board<C, ColorStack> board;
+  final BoardSurface<String, SortStackVisual> board;
 
   @override
-  Board<C, ColorStack> boardAt(double t) => board;
+  BoardSurface<String, SortStackVisual> boardAt(double t) => board;
 }
 
-final class _NoticePhase<C extends Coord> extends _StillPhase<C> {
+final class _NoticePhase extends _StillPhase {
   const _NoticePhase({
     required this.notice,
     required super.board,
@@ -522,30 +517,30 @@ final class _NoticePhase<C extends Coord> extends _StillPhase<C> {
     required super.end,
   });
 
-  final SortCountdownChanged<C> notice;
+  final SortCountdownChangedVisual notice;
 }
 
-final class _PlacePhase<C extends Coord> extends _SortPhase<C> {
+final class _PlacePhase extends _SortPhase {
   _PlacePhase({
     required this.placed,
     required this.afterBoard,
     required super.start,
     required super.end,
-  }) : hiddenCells = {placed.cell};
+  }) : hiddenCells = {placed.cellKey};
 
-  final StackPlaced<C> placed;
-  final Board<C, ColorStack> afterBoard;
-
-  @override
-  final Set<C> hiddenCells;
+  final SortStackPlacedVisual placed;
+  final BoardSurface<String, SortStackVisual> afterBoard;
 
   @override
-  Board<C, ColorStack> boardAt(double t) => afterBoard;
+  final Set<String> hiddenCells;
+
+  @override
+  BoardSurface<String, SortStackVisual> boardAt(double t) => afterBoard;
 
   static const double _dropShare = 0.65;
   static const double _bounceShare = 0.35;
 
-  PlacingSortStack<C> snapshotAt(double t) {
+  PlacingSortStack snapshotAt(double t) {
     final local = localT(t);
     final double drop;
     final double scaleY;
@@ -562,7 +557,7 @@ final class _PlacePhase<C extends Coord> extends _SortPhase<C> {
       scaleY = 1.0 - AppSizes.sortLandingSquash * pulse;
     }
     return PlacingSortStack(
-      cell: placed.cell,
+      cell: placed.cellKey,
       stack: placed.stack,
       dropFactor: drop,
       scaleY: scaleY,
@@ -570,7 +565,7 @@ final class _PlacePhase<C extends Coord> extends _SortPhase<C> {
   }
 }
 
-final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
+final class _TransferPhase extends _SortPhase {
   _TransferPhase({
     required this.transfer,
     required this.beforeBoard,
@@ -581,14 +576,14 @@ final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
     required super.end,
   });
 
-  final StackTransferred<C> transfer;
-  final Board<C, ColorStack> beforeBoard;
+  final SortStackTransferredVisual transfer;
+  final BoardSurface<String, SortStackVisual> beforeBoard;
   final int originBeforeHeight;
   final int destinationBeforeHeight;
   final Duration duration;
 
   (int, int)? _lastKey;
-  Board<C, ColorStack>? _lastBoard;
+  BoardSurface<String, SortStackVisual>? _lastBoard;
 
   double get _intervalShare =>
       AppMotion.tileInterval.inMicroseconds / duration.inMicroseconds;
@@ -597,7 +592,7 @@ final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
       AppMotion.transfer.inMicroseconds / duration.inMicroseconds;
 
   @override
-  Board<C, ColorStack> boardAt(double t) {
+  BoardSurface<String, SortStackVisual> boardAt(double t) {
     final local = localT(t);
     var launched = 0;
     var landed = 0;
@@ -611,30 +606,31 @@ final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
     if (_lastKey == key && _lastBoard != null) return _lastBoard!;
 
     final originTiles =
-        beforeBoard.cell(transfer.origin)?.tiles ?? const <TileColor>[];
+        beforeBoard.cell(transfer.originKey)?.tiles ??
+        const <SortTileColorVisual>[];
     final originRemaining = originTiles.take(
       math.max(0, originTiles.length - launched),
     );
-    final destBefore = beforeBoard.cell(transfer.destination);
+    final destBefore = beforeBoard.cell(transfer.destinationKey);
     final destUpdated = landed == 0
         ? destBefore
         : (destBefore?.withBlockOnTop(transfer.color, landed) ??
-              ColorStack(List.filled(landed, transfer.color)));
+              SortStackVisual(List.filled(landed, transfer.color)));
 
-    final updated = beforeBoard.withCells({
-      transfer.origin: originRemaining.isEmpty
+    final updated = SortMoveTimeline._withCells(beforeBoard, {
+      transfer.originKey: originRemaining.isEmpty
           ? null
-          : ColorStack(originRemaining),
-      transfer.destination: destUpdated,
+          : SortStackVisual(originRemaining),
+      transfer.destinationKey: destUpdated,
     });
     _lastKey = key;
     _lastBoard = updated;
     return updated;
   }
 
-  List<FlyingSortTile<C>> flyingAt(double t) {
+  List<FlyingSortTile> flyingAt(double t) {
     final local = localT(t);
-    final flying = <FlyingSortTile<C>>[];
+    final flying = <FlyingSortTile>[];
     for (var k = 0; k < transfer.count; k++) {
       final launchT = k * _intervalShare;
       final landT = launchT + _flightShare;
@@ -644,8 +640,8 @@ final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
       final arc = math.sin(tileT * math.pi);
       flying.add(
         FlyingSortTile(
-          from: transfer.origin,
-          to: transfer.destination,
+          from: transfer.originKey,
+          to: transfer.destinationKey,
           color: transfer.color,
           fromLayer: originBeforeHeight - 1 - k,
           toLayer: destinationBeforeHeight + k,
@@ -659,7 +655,7 @@ final class _TransferPhase<C extends Coord> extends _SortPhase<C> {
   }
 }
 
-final class _GoalPhase<C extends Coord> extends _SortPhase<C> {
+final class _GoalPhase extends _SortPhase {
   const _GoalPhase({
     required this.goal,
     required this.afterBoard,
@@ -668,18 +664,18 @@ final class _GoalPhase<C extends Coord> extends _SortPhase<C> {
     required super.end,
   });
 
-  final GoalCompleted<C> goal;
-  final Board<C, ColorStack> afterBoard;
+  final SortGoalCompletedVisual goal;
+  final BoardSurface<String, SortStackVisual> afterBoard;
   final int baseLayer;
 
   @override
-  Board<C, ColorStack> boardAt(double t) => afterBoard;
+  BoardSurface<String, SortStackVisual> boardAt(double t) => afterBoard;
 
   static const double _flashPeak = 0.35;
   static const double _flashDecay = 0.65;
   static const double _maxFlashOpacity = 0.55;
 
-  ClearingSortGoal<C> snapshotAt(double t) {
+  ClearingSortGoal snapshotAt(double t) {
     final local = localT(t);
     final lift = Curves.easeOutCubic.transform(local);
     final scale = (1.0 - Curves.easeInCubic.transform(local)).clamp(0.0, 1.0);
@@ -688,7 +684,7 @@ final class _GoalPhase<C extends Coord> extends _SortPhase<C> {
         ? (local / _flashPeak).clamp(0.0, 1.0) * _maxFlashOpacity
         : ((1.0 - local) / _flashDecay).clamp(0.0, 1.0) * _maxFlashOpacity;
     return ClearingSortGoal(
-      cell: goal.cell,
+      cell: goal.cellKey,
       color: goal.color,
       count: goal.count,
       baseLayer: baseLayer,

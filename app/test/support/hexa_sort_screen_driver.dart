@@ -4,10 +4,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
+import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
@@ -16,6 +17,7 @@ import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/theme/app_sizes.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
@@ -33,8 +35,8 @@ import 'defeat_sheet_steps.dart';
 import 'level_mapper_mother.dart';
 import 'screen_over_menu.dart';
 
-typedef _Board = BoardView<HexCoord, ColorStack>;
-typedef _Tray = ShapeView<HexCoord, ColorStack>;
+typedef _Board = BoardView<String, SortStackVisual>;
+typedef _Tray = ShapeView<String, SortStackVisual>;
 
 /// The Hexa Sort screen as the player opens it (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1): the app wired as `main` does, with the levels it ships.
@@ -66,8 +68,17 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   int _completedBefore = 0;
   final _bestBefore = <String, LevelAttempt>{};
 
+  static final _codec = CoordKeyCodec<HexCoord>(
+    (cell) => HexCoord(cell[0], cell[1]),
+    (coord) => [coord.q, coord.r],
+  );
+
+  static SortStackVisual _stackVisual(ColorStack stack) => SortStackVisual([
+    for (final tile in stack.tiles) SortTileColorVisual(tile.name),
+  ]);
+
   /// The boards drawn while the player watched (RN-HS-45).
-  final List<Board<HexCoord, ColorStack>> _drawn = [];
+  final List<BoardSurface<String, SortStackVisual>> _drawn = [];
 
   bool _reduceAnimations = false;
 
@@ -134,6 +145,8 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
             )
           : route,
     );
+    // The power bar reads the wallet from the database.
+    await _settleWithTheDatabase();
   }
 
   /// The player already opened the Hexa Sort level [levelId] from the level
@@ -177,8 +190,9 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// played (RN-COM-73). The victory can then go on to another level or
   /// back (PRG-01, D-228).
   Future<HexaSortScreenDriver> givenTheLevelIsOpenFromTheLevelSelection(
-    String levelId,
-  ) async {
+    String levelId, {
+    bool continueFromHome = false,
+  }) async {
     final levels = await _tester.runAsync(() async {
       final shipped = await AssetLevelReader(
         PlatformAssetBundle(),
@@ -221,12 +235,20 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       await _tester.tap(find.byKey(key));
       await _settleWithTheDatabase();
     }
+    if (continueFromHome) {
+      await _tapAndSettle(GamePageKeys.pause);
+      await _tester.pumpWidget(const SizedBox.shrink());
+      await _tester.pumpWidget(HexaBlockApp(home: getIt<AppNavigator>().home));
+      await _settleWithTheDatabase();
+      await _tapAndSettle(HomeKeys.card(HexaSortModule.id));
+      await _tapAndSettle(GamePageKeys.resume);
+    }
     return this;
   }
 
   /// The player taps «Next level» on the victory (PRG-01).
   Future<void> whenThePlayerTapsNextLevel() =>
-      _tapOnTheVictory(GamePageKeys.nextLevel);
+      _tapAndSettle(GamePageKeys.nextLevel);
 
   /// The player already tapped «Next level» on the victory (PRG-01).
   Future<HexaSortScreenDriver> givenThePlayerTappedNextLevel() async {
@@ -236,20 +258,30 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
 
   /// The player taps «See all levels» on the victory of the last level.
   Future<void> whenThePlayerTapsAllTheLevels() =>
-      _tapOnTheVictory(GamePageKeys.allLevels);
+      _tapAndSettle(GamePageKeys.allLevels);
+
+  /// The player has opened the selection from the victory sheet.
+  Future<void> givenThePlayerOpenedAllLevels() =>
+      whenThePlayerTapsAllTheLevels();
+
+  /// The player presses system Back on the level selection.
+  Future<void> whenThePlayerGoesBackFromSelection() async {
+    await _tester.binding.handlePopRoute();
+    await _settleWithTheDatabase();
+  }
 
   /// The player taps «Replay level» on the victory.
   Future<void> whenThePlayerRepeatsTheLevel() =>
-      _tapOnTheVictory(GamePageKeys.repeatLevel);
+      _tapAndSettle(GamePageKeys.repeatLevel);
 
   /// The player taps «Try again» on the defeat sheet (PRG-02).
-  Future<void> whenThePlayerRetries() => _tapOnTheVictory(GamePageKeys.retry);
+  Future<void> whenThePlayerRetries() => _tapAndSettle(GamePageKeys.retry);
 
   /// The player taps «Back to menu» on the victory or the defeat.
   Future<void> whenThePlayerGoesBackToTheMenu() =>
-      _tapOnTheVictory(GamePageKeys.backToMenu);
+      _tapAndSettle(GamePageKeys.backToMenu);
 
-  Future<void> _tapOnTheVictory(Key key) async {
+  Future<void> _tapAndSettle(Key key) async {
     await _tester.ensureVisible(find.byKey(key));
     await _tester.tap(find.byKey(key));
     await _settleWithTheDatabase();
@@ -270,6 +302,17 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// screen plays what follows to its end.
   Future<void> whenThePlayerTaps(HexCoord cell) async {
     await _tapAt(cell);
+    // A turn that ends the game reads the wallet for the rescue.
+    await _settleWithTheDatabase();
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player declines the rescue offered before the defeat (RN-POD-22).
+  Future<void> whenThePlayerDeclinesTheRescue() async {
+    final finish = find.byKey(GamePageKeys.finishRescue);
+    await _tester.ensureVisible(finish);
+    await _tester.tap(finish);
+    await _settleWithTheDatabase();
     await _tester.pumpAndSettle();
   }
 
@@ -288,7 +331,9 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       _tester.getSize(board),
       verticalScale: view.verticalScale,
     );
-    await _tester.tapAt(_tester.getTopLeft(board) + geometry.centerOf(cell));
+    await _tester.tapAt(
+      _tester.getTopLeft(board) + geometry.centerOf(_codec.encode(cell)),
+    );
   }
 
   /// The player taps [cell] and watches the cascade play to its end
@@ -336,22 +381,37 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// that change none of them are not counted.
   void thenTheBoardShowedInOrder(List<Map<HexCoord, ColorStack?>> frames) {
     final cells = frames.first.keys;
-    final shown = <Map<HexCoord, ColorStack?>>[];
+    final expected = [
+      for (final frame in frames)
+        {
+          for (final cell in cells)
+            cell: switch (frame[cell]) {
+              final stack? => _stackVisual(stack),
+              null => null,
+            },
+        },
+    ];
+    final shown = <Map<HexCoord, SortStackVisual?>>[];
     for (final board in _drawn) {
-      final frame = {for (final cell in cells) cell: board.cell(cell)};
+      final frame = {
+        for (final cell in cells) cell: board.cell(_codec.encode(cell)),
+      };
       if (shown.isEmpty || !_sameFrame(shown.last, frame)) shown.add(frame);
     }
-    expect(shown, frames);
+    expect(shown, expected);
   }
 
   /// [cell] of the board is empty.
   void thenTheCellIsEmpty(HexCoord cell) {
-    expect(_board.cell(cell), isNull);
+    expect(_board.cell(_codec.encode(cell)), isNull);
   }
 
   /// The tray offers [stack] (RN-HS-20).
   void thenTheTrayOffers(ColorStack stack) {
-    expect(_tester.widget<_Tray>(find.byKey(SortKeys.tray)).content, stack);
+    expect(
+      _tester.widget<_Tray>(find.byKey(SortKeys.tray)).content,
+      _stackVisual(stack),
+    );
   }
 
   /// The goals chip reads [text] (RN-HS-52).
@@ -504,20 +564,21 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
 
   /// [count] cells of the board are empty.
   void thenTheNumberOfEmptyCellsIs(int count) {
-    expect(_board.emptyCells, hasLength(count));
+    expect(_board.cells.where((c) => _board.cell(c) == null), hasLength(count));
   }
 
   /// The board shows [stack] on [cell].
   void thenTheCellHolds(HexCoord cell, ColorStack stack) {
-    expect(_board.cell(cell), stack);
+    expect(_board.cell(_codec.encode(cell)), _stackVisual(stack));
   }
 
   /// The tray offers one stack, every tile of a color of [palette]
   /// (RN-HS-20, 21).
   void thenTheTrayOffersAStackOf(List<TileColor> palette) {
     final stack = _tester.widget<_Tray>(find.byKey(SortKeys.tray)).content;
+    final names = {for (final color in palette) color.name};
     expect(stack.tiles, isNotEmpty);
-    expect(stack.tiles, everyElement(isIn(palette)));
+    expect(stack.tiles.map((t) => t.name), everyElement(isIn(names)));
   }
 
   /// The screen shows [text].
@@ -544,8 +605,8 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   }
 
   static bool _sameFrame(
-    Map<HexCoord, ColorStack?> one,
-    Map<HexCoord, ColorStack?> other,
+    Map<HexCoord, SortStackVisual?> one,
+    Map<HexCoord, SortStackVisual?> other,
   ) => one.keys.every((cell) => one[cell] == other[cell]);
 
   /// Shorter than any step of an animation, so the driver sees each one.
@@ -555,7 +616,7 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// fails the test instead of hanging it.
   static const _maxFrames = 2000;
 
-  Board<HexCoord, ColorStack> get _board =>
+  BoardSurface<String, SortStackVisual> get _board =>
       _tester.widget<_Board>(find.byKey(GamePageKeys.board)).board;
 
   /// The Hexa Sort levels the app ships on hexagons, read before the screen
@@ -630,7 +691,8 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
         InMemorySharedPreferencesAsync.empty();
     await registerDependencies(
       getIt,
-      rootBundle,
+      // Its own cache: a read started by an earlier test would never end.
+      PlatformAssetBundle(),
       newSeed: () => 1,
       databaseExecutor: NativeDatabase.memory(),
       logger: FakeLogger(),

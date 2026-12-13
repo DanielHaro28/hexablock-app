@@ -21,7 +21,7 @@ abstract interface class VariantModule {
   String get gameId;
 
   /// What each event of this variant sounds like (D-166).
-  EventSounds get sounds;
+  SoundBundle get sounds;
 
   /// What "How to play" says about this variant (NAV-05).
   HowToPlay get howToPlay;

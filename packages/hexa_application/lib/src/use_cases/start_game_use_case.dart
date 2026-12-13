@@ -1,5 +1,6 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../active_game_session.dart';
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
@@ -28,70 +29,122 @@ final class ContinueSaved extends StartOptions {
   const ContinueSaved();
 }
 
-/// Starts a game of any variant (RF-01, RNF-07).
-///
-/// It sees the variant only as a [VariantFamily], so there is one use case
-/// for every game. A new game replaces the saved one (RN-COM-35); a
-/// saved game continues paused (RN-COM-34, D-111); with none to continue,
-/// it returns a [RuleFailure] with [noSavedGame] (D-161).
-///
-/// A new game of a level first looks the level up among the bundled and
-/// downloaded ones: if it is no longer there (the server withdrew or
-/// changed it after the list was shown, LVL-02, RN-COM-115), it returns a
-/// [RuleFailure] with [levelNotFound] and keeps the saved game (D-167). The
-/// factory's [ArgumentError] for an unknown level is left for programming
-/// errors (D-125).
+/// Starts a game of any variant (RF-01, RNF-07) and installs it into
+/// [_activeSession] (T-32).
 final class StartGameUseCase<
   C extends Coord,
   TCell extends Object,
   TMove,
   TState extends GameState<C, TCell>
 >
-    implements
-        ICommandService<StartOptions, GameSession<C, TCell, TMove, TState>> {
+    implements ICommandService<StartOptions, GameSnapshot<C, TState>> {
   /// Starts games of [_family], saved in [_savedGames] under the profile
-  /// that [_owner] reads as active when each one starts (D-243), with the
+  /// that [_owner] pins when the screen opens (D-243), with the
   /// levels of [levels] if the game is played by levels (D-167).
-  StartGameUseCase(this._family, this._savedGames, this._owner, {this._levels});
+  StartGameUseCase(
+    this._family,
+    this._savedGames,
+    this._owner,
+    this._activeSession, {
+    this._levels,
+  });
 
   /// The [RuleFailure] code when there is no saved game to continue.
   static const noSavedGame = 'no-saved-game';
 
-  /// The [RuleFailure] code when the chosen level is no longer there
-  /// (D-167).
+  /// The [RuleFailure] code when the chosen level is no longer there (D-167).
   static const levelNotFound = 'level-not-found';
 
   final VariantFamily<C, TCell, TMove, TState> _family;
   final ISavedGameRepository<TState> _savedGames;
   final GameOwner _owner;
+  final ActiveGameSession<C, TCell, TMove, TState> _activeSession;
   final ILevelRepository? _levels;
 
   @override
-  Future<Either<AppFailure, GameSession<C, TCell, TMove, TState>>> execute(
+  Future<Either<AppFailure, GameSnapshot<C, TState>>> execute(
     StartOptions command,
   ) async {
+    if (_activeSession.isDisposed) {
+      return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+    }
     // The profile active now owns the game that starts (D-243).
     final key = await _owner.resolve();
+    if (key == null) {
+      return const Left(RuleFailure(GameOwner.changed));
+    }
     switch (command) {
       case StartNew(:final newGame):
         if (newGame.levelId case final levelId?
             when !await _levelExists(levelId)) {
           return const Left(RuleFailure(levelNotFound));
         }
+        if (newGame.levelId != null && await _owner.resolve() != key) {
+          return const Left(RuleFailure(GameOwner.changed));
+        }
+        if (_activeSession.isDisposed) {
+          return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+        }
         final session = _family.createSession(newGame);
-        // After creating it, so a failure keeps the saved game (RN-COM-35).
-        _savedGames.delete(key);
-        return Right(session);
+        var installed = false;
+        try {
+          // Settle an outstanding victory choice only after the replacement exists.
+          final current = _activeSession.currentSession;
+          final completion = _activeSession.currentCompletion;
+          final void Function()? onAccepted;
+          if (current != null &&
+              completion != null &&
+              completion.awaitingPayment) {
+            final settled = await completion.choose(current.engine.state);
+            if (settled case Left(:final value)) {
+              return Left(value);
+            }
+            if (_activeSession.isDisposed) {
+              return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+            }
+            onAccepted = null;
+          } else {
+            // Delete only once the replacement is accepted (RN-COM-35, D-110).
+            onAccepted = () => _savedGames.delete(key);
+          }
+          final snapshot = await _activeSession.install(
+            session,
+            onAccepted: onAccepted,
+          );
+          if (snapshot == null) {
+            return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+          }
+          installed = true;
+          return Right(snapshot);
+        } finally {
+          if (!installed) {
+            await _activeSession.closeDetached(session);
+          }
+        }
       case ContinueSaved():
         final saved = await _savedGames.load(key);
         if (saved == null) return const Left(RuleFailure(noSavedGame));
-        return Right(_family.continueSession(saved));
+        if (_activeSession.isDisposed) {
+          return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+        }
+        final session = _family.continueSession(saved);
+        var installed = false;
+        try {
+          final snapshot = await _activeSession.install(session);
+          if (snapshot == null) {
+            return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+          }
+          installed = true;
+          return Right(snapshot);
+        } finally {
+          if (!installed) {
+            await _activeSession.closeDetached(session);
+          }
+        }
     }
   }
 
-  /// Whether [levelId] is still among the levels of the game. Without a
-  /// level repository the game is not played by levels, so a level id is
-  /// left for the factory to reject (D-125).
+  /// Whether [levelId] is still among the levels of the game.
   Future<bool> _levelExists(String levelId) async {
     final levels = _levels;
     if (levels == null) return true;

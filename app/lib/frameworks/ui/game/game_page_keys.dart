@@ -32,6 +32,9 @@ abstract final class GamePageKeys {
   /// again (PRG-02).
   static const retry = ValueKey<String>('game-retry');
 
+  /// The button that ends a game in rescue.
+  static const finishRescue = ValueKey<String>('game-finish-rescue');
+
   /// The score on a sheet at the end of a game.
   static const sheetScore = ValueKey<String>('game-sheet-score');
 

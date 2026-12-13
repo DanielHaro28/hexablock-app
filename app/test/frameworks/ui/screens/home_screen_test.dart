@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/account/account_state.dart';
 
 import '../../../support/home_screen_driver.dart';
 import '../../../support/home_view_driver.dart';
@@ -506,24 +507,48 @@ void main() {
       },
     );
 
+    testWidgets('should_not_show_the_expired_session_notice_during_a_game', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)..givenTheSessionExpired();
+
+      // Act
+      await home.whenThePlayerTapsHexaLines();
+
+      // Assert
+      home
+        ..thenAGameIsBeingPlayed()
+        ..thenThereIsNoExpiredSessionNotice();
+    });
+  });
+
+  group('NAV-06', () {
     testWidgets(
-      'should_show_notice_during_game_without_pausing_and_open_sign_in_on_tap',
+      'should_open_on_the_create_tab_when_the_guest_asks_to_create_an_account',
       (tester) async {
         // Arrange
-        final home = HomeScreenDriver(tester)..givenTheSessionExpired();
-        await home.whenThePlayerTapsHexaLines();
-        home.thenAGameIsBeingPlayed();
-        home.thenTheExpiredSessionNoticeSays(
-          'Tu sesión venció. Inicia sesión para sincronizar.',
-        );
+        final home = HomeScreenDriver(tester);
 
         // Act
-        await home.whenThePlayerTapsTheExpiredSessionNotice();
+        await home.whenThePlayerAsksToCreateAnAccountInTheSettings();
 
         // Assert
-        home.thenTheAccountScreenIsShown();
-        await home.whenThePlayerClosesTheAccountScreen();
-        home.thenAPausedGameIsShown();
+        home.thenTheAccountScreenIsOn(AccountMode.create);
+      },
+    );
+
+    testWidgets(
+      'should_open_on_the_sign_in_tab_when_the_guest_asks_to_sign_in',
+      (tester) async {
+        // Arrange
+        final home = HomeScreenDriver(tester);
+
+        // Act
+        await home.whenThePlayerAsksToSignInInTheSettings();
+
+        // Assert
+        home.thenTheAccountScreenIsOn(AccountMode.signIn);
       },
     );
   });

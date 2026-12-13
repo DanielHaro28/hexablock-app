@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';
 import '../board/cell_painter.dart';
@@ -10,7 +9,7 @@ import 'lines_move_timeline.dart';
 
 /// Paints the animated overlay for [LinesMoveTimeline]: soft placement pop,
 /// staggered line-clear wave with glow, and streak highlight (`streak > 1`).
-final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
+final class LinesAnimationPainter extends CustomPainter {
   /// Paints [timeline] at normalized [progress] (`0.0` to `1.0`).
   const LinesAnimationPainter({
     required this.geometry,
@@ -21,16 +20,16 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
   });
 
   /// Geometry of the board.
-  final BoardGeometry<C> geometry;
+  final BoardGeometry<String> geometry;
 
   /// Pure temporal timeline of the turn.
-  final LinesMoveTimeline<C> timeline;
+  final LinesMoveTimeline timeline;
 
   /// Normalized progress (`0.0` to `1.0`).
   final double progress;
 
   /// Painter for individual cells (DIP).
-  final CellPainter<PieceColor> cellPainter;
+  final CellPainter<LinesColorVisual> cellPainter;
 
   /// Theme colors for fallback accent, glow and streak highlight.
   final HexaColors colors;
@@ -94,7 +93,7 @@ final class LinesAnimationPainter<C extends Coord> extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(LinesAnimationPainter<C> oldDelegate) =>
+  bool shouldRepaint(LinesAnimationPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.timeline != timeline ||
       oldDelegate.geometry != geometry ||

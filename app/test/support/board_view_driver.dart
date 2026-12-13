@@ -3,9 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/cell_painter.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 
 /// The board of any game as the player touches it (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1; #174, H6): the generic `BoardView`, with no variant.
@@ -135,7 +136,7 @@ final class BoardViewDriver {
           size: _size,
           child: BoardView<HexCoord, String>(
             key: _key,
-            board: board,
+            board: BoardSurface.fromEntries(board.cells, board.cell),
             layout: _layout,
             verticalScale: _verticalScale,
             hiddenCells: _hiddenCells,

@@ -19,7 +19,7 @@ final class FakeVariantModule implements VariantModule {
   final String gameId;
 
   @override
-  EventSounds get sounds => const CommonEventSounds();
+  SoundBundle get sounds => const CommonEventSounds();
 
   @override
   HowToPlay get howToPlay =>

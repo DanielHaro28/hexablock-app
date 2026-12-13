@@ -1,21 +1,16 @@
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
-
 /// What a tray slot, or a piece placed on the figure, gives the board while
-/// its piece is dragged (HF-02, HF-04).
-final class FitDragged<C extends Coord> {
-  /// The piece [piece], with the orientation [shape] it has now, dragged
+/// its piece is dragged (HF-02, HF-04, T-35).
+final class FitDragged {
+  /// The piece [pieceId], with the orientation [cells] it has now, dragged
   /// from the figure if [placed] and from the tray if not.
-  const FitDragged(this.piece, this.shape, {this.placed = false});
+  const FitDragged(this.pieceId, this.cells, {this.placed = false});
 
-  /// The dragged piece.
-  final PieceId piece;
+  /// The dragged piece identifier.
+  final int pieceId;
 
-  /// Its cells in the orientation it has now.
-  final Shape<C> shape;
+  /// Its cells in the orientation it has now, as opaque `coordKey`s.
+  final List<String> cells;
 
-  /// Whether the piece was placed on the figure when the drag started: then
-  /// letting it go over the figure moves it and off the figure takes it
-  /// back to the tray (RN-HF-33, 34).
+  /// Whether the piece was placed on the figure when the drag started.
   final bool placed;
 }

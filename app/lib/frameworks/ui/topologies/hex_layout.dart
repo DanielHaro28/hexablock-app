@@ -3,7 +3,7 @@ import 'dart:ui';
 
 import 'package:hexa_topologies/hexa_topologies.dart';
 
-import 'topology_layout.dart';
+import '../board/topology_layout.dart';
 
 /// The drawing of hexagonal cells: pointy-top, with the row `r` growing
 /// downwards and `q` to the east along a row (RN-HEX-01).

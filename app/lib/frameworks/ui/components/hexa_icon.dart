@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
+import '../../theme/ink_mapper.dart';
 import 'component_keys.dart';
 
 /// The line icons of the design system (component Icon): a 24 grid with
@@ -91,14 +92,16 @@ class HexaIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tint = color;
-    final picture = SvgPicture.asset(
-      name.asset,
+    final ink = HexaColors.of(context).ink;
+    final picture = SvgPicture(
+      // The drawings follow the ink of the theme (RN-TND-20).
+      SvgAssetLoader(name.asset, colorMapper: inkMapperOf(context)),
       key: ComponentKeys.icon,
       width: size,
       height: size,
       colorFilter: switch (tint) {
         null => null,
-        _ when tint == HexaColors.of(context).ink => null,
+        _ when tint == ink => null,
         _ => ColorFilter.mode(tint, BlendMode.srcIn),
       },
       excludeFromSemantics: true,

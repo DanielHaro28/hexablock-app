@@ -20,7 +20,7 @@ Cuatro módulos y una decisión pendiente. Las **reglas** están en los document
 | **Modificadores** | Huecos, avispas, cera, piedra, piezas ancladas…: los declara el nivel (Sort, Fit) o aparecen al subir el puntaje (Lines, Merge) | [`02-RN-MODIFICADORES.md`](../../requirements/02-RN-MODIFICADORES.md) + §15 de cada `02-RN-HEXA-*.md`; RN-HS-13 y RN-HF-14 en `02-RN-NIVELES.md` | Ambos (la validación de niveles) |
 | **Quinto juego** | **Sin decidir** (D-272): Enjambre, Polen o Néctar 2.0, o uno nuevo | [`QUINTO-JUEGO.md`](QUINTO-JUEGO.md) | — |
 
-Decisiones: D-262 a D-271 en [`DECISIONES.md`](../../DECISIONES.md); D-272 y D-273 abiertas en [`PENDIENTES.md`](../../PENDIENTES.md).
+Decisiones: D-262 a D-271 en [`DECISIONES.md`](../../DECISIONES.md); D-272 abierta en [`PENDIENTES.md`](../../PENDIENTES.md); D-273 cerrada en TND-02.
 
 ## 2. Reglas que no se rompen (resumen para los agentes)
 
@@ -84,7 +84,7 @@ POD-01 motor ─── PR 1: interfaces (día 1) ──┬─ HS-06 · HL-07 · 
                                             ├─ POD-02 usar un poder (también necesita ECO-01 PR 1) ── POD-03 barra y rescate
                                             └─ ECO-05 resultado sin poderes (también necesita ECO-04)
 ECO-01 miel ──── PR 1: tipos y puertos (día 1) ─┬─ POD-02
-                                                ├─ TND-01 tienda ── TND-02 temas y avatares (y D-273)
+                                                ├─ TND-01 tienda ── TND-02 temas y avatares (D-273)
                                                 └─ ECO-02 sincronizar (también necesita ECO-03)
 Sin bloqueos: ECO-03 · ECO-04 · T-29 (API) · HS-07 · HL-08 · HM-07 · HF-08 (modificadores)
 ```
@@ -98,7 +98,7 @@ Sin bloqueos: ECO-03 · ECO-04 · T-29 (API) · HS-07 · HL-08 · HM-07 · HF-08
 | POD-02 | Con el PR 1 de POD-01 y el de ECO-01 | — |
 | POD-03 | La parte visual (íconos del prototipo, widgets con datos de prueba) **ya** | POD-02, para conectarla |
 | TND-01 | La pantalla **ya**; la compra, con el PR 1 de ECO-01 | — |
-| TND-02 | — | TND-01 y D-273 (dónde se ve el avatar) |
+| TND-02 | — | TND-01 (D-273 cerrada) |
 | ECO-02 | — | ECO-01 y ECO-03 (el contrato de la cartera) |
 | ECO-05 | Con el PR 1 de POD-01 | ECO-04, para sincronizar el resultado sin poderes |
 

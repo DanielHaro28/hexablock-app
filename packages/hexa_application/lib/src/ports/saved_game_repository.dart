@@ -59,6 +59,10 @@ abstract interface class ISavedGameRepository<TState>
   /// the ones that failed stay pending (D-172).
   Future<void> flush({SavedGameKey? key});
 
+  /// Reserves the queue through the commit of [work]. Earlier writes for
+  /// [key] must succeed first. Never flush from inside [work].
+  Future<R> ordered<R>(SavedGameKey key, Future<R> Function() work);
+
   /// Writes [game], or removes the saved game when it is `null`, in the
   /// caller's unit of work (RN-POD-13). Flush the earlier queued writes
   /// before opening that unit. A failed write throws and is not queued.

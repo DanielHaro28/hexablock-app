@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 
 import 'board_geometry.dart';
 import 'cell_painter.dart';
@@ -9,7 +8,7 @@ import 'cell_painter.dart';
 ///
 /// Cells listed in [hiddenCells] are drawn as empty (`null`) so an animated
 /// overlay can draw their moving or transforming content without duplication.
-final class CellsPainter<C extends Coord, TCell extends Object>
+final class CellsPainter<C extends Object, TCell extends Object>
     extends CustomPainter {
   /// Paints [cells] laid out by [geometry], each with [contentOf].
   CellsPainter({

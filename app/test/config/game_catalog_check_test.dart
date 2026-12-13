@@ -113,15 +113,18 @@ void main() {
       });
     }
 
-    test('should_open_the_module_of_a_fifth_game_when_its_card_is_opened', () {
-      // Arrange
-      final catalog = GameCatalogTestApi().givenAFifthGame();
+    testWidgets(
+      'should_open_the_module_of_a_fifth_game_when_its_card_is_opened',
+      (tester) async {
+        // Arrange
+        final catalog = GameCatalogTestApi().givenAFifthGame();
 
-      // Act
-      catalog.whenTheFifthGameIsOpened();
+        // Act
+        await catalog.whenTheFifthGameIsOpened(tester);
 
-      // Assert
-      catalog.thenTheFifthGameOpened();
-    });
+        // Assert
+        catalog.thenTheFifthGameOpened();
+      },
+    );
   });
 }

@@ -1,17 +1,16 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
-import '../../../adapters/presentation/game/game_cubit.dart';
-import '../../../adapters/presentation/game/game_screen_state.dart';
+import '../../../adapters/presentation/game/game_presentation_models.dart';
+import '../../../adapters/presentation/hexa_merge/merge_game_presenter.dart';
+import '../../../adapters/presentation/hexa_merge/merge_presentation_models.dart';
 import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
+import '../board/board_surface.dart';
 import '../board/topology_layout.dart';
 import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
@@ -26,48 +25,41 @@ import 'merge_modifiers_layer.dart';
 import 'merge_move_timeline.dart';
 import 'swipe_direction.dart';
 
-/// The game screen of Hexa Merge: the common [GamePage] with its painter,
-/// the record beside the score (RN-HM-70) and no tray, so the board grows
-/// down to the actions (D-66).
-///
-/// A swipe anywhere on the board slides it towards the direction closest
-/// to the swipe's angle (HM-01). When a slide moves tiles, [MergeMoveTimeline]
-/// and [MergeAnimationPainter] animate the slide, merge pop and spawn; when a
-/// swipe is blocked, the board gives a brief directional micro-nudge bounce.
-///
-/// It reads the `GameCubit` of Hexa Merge above it.
-final class MergeGameScreen<C extends Coord> extends StatefulWidget {
-  /// The screen of a game drawn with [layout].
+/// The game screen of Hexa Merge (HM-01 to HM-07, T-35).
+final class MergeGameScreen extends StatefulWidget {
+  /// The screen of a game drawn with [layout] and driven by [presenter].
   const MergeGameScreen({
+    required this.presenter,
     required this.layout,
     required this.sounds,
     required this.howToPlay,
-    this.modifiers,
+    this.flowerMultiplier,
     super.key,
   });
 
-  /// The modifiers the game plays with, or `null` if it has none: the
-  /// screen then draws none and has no line about them (RN-HM-100).
-  final MergeModifiers? modifiers;
+  /// Engine-independent presenter for Hexa Merge.
+  final IMergeGamePresenter presenter;
+
+  /// The multiplier for merges on the flower, or `null` if modifiers are off
+  /// (RN-HM-100, RN-HM-103).
+  final int? flowerMultiplier;
 
   /// What each event of the game sounds like (D-166).
-  final EventSounds sounds;
+  final EventSounds<MergeEventVisual> sounds;
 
   /// What "How to play" explains (NAV-05).
   final HowToPlay howToPlay;
 
-  /// Where the topology draws each cell.
-  final TopologyLayout<C> layout;
+  /// Where the topology draws each cell, keyed by opaque `coordKey`.
+  final TopologyLayout<String> layout;
 
   @override
-  State<MergeGameScreen<C>> createState() => _MergeGameScreenState<C>();
+  State<MergeGameScreen> createState() => _MergeGameScreenState();
 }
 
-final class _MergeGameScreenState<C extends Coord>
-    extends State<MergeGameScreen<C>>
+final class _MergeGameScreenState extends State<MergeGameScreen>
     with SingleTickerProviderStateMixin {
-  /// Built with the first state, which brings the topology and the cells.
-  SwipeDirection<C>? _directions;
+  SwipeDirection? _directions;
 
   late final AnimationController _nudgeController = AnimationController(
     vsync: this,
@@ -75,11 +67,11 @@ final class _MergeGameScreenState<C extends Coord>
   );
   Offset _nudgeDirection = Offset.zero;
 
-  SwipeDirection<C> _directionsOn(MergeState<C> state) => _directions ??=
-      SwipeDirection(state.board.topology, widget.layout, state.board.cells);
+  SwipeDirection _directionsOn(MergeExtraVisual extra) =>
+      _directions ??= SwipeDirection(widget.layout, extra.directions);
 
   @override
-  void didUpdateWidget(MergeGameScreen<C> oldWidget) {
+  void didUpdateWidget(MergeGameScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.layout != widget.layout) _directions = null;
   }
@@ -90,15 +82,10 @@ final class _MergeGameScreenState<C extends Coord>
     super.dispose();
   }
 
-  Future<void> _handleSlide(
-    GameCubit<C, Tile, MergeMove<C>, MergeState<C>> cubit,
-    Direction direction,
-    Offset swipeDelta,
-  ) async {
-    await cubit.submit(Slide(direction));
+  Future<void> _handleSlide(String directionId, Offset swipeDelta) async {
+    final result = await widget.presenter.slide(directionId);
     if (!mounted) return;
-    final current = cubit.state;
-    if (current case GameReady(rejection: _?)) {
+    if (result == MoveDisposition.rejected) {
       _triggerNudge(swipeDelta);
     }
   }
@@ -121,25 +108,40 @@ final class _MergeGameScreenState<C extends Coord>
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context
-        .read<GameCubit<C, Tile, MergeMove<C>, MergeState<C>>>();
+    final presenter = widget.presenter;
     final colors = HexaColors.of(context);
     final cellPainter = MergeCellPainter(colors);
-    return GamePage<C, Tile, MergeMove<C>, MergeState<C>>(
-      powerTexts: _mergePowerTexts,
+    return GamePage<
+      String,
+      MergeTileVisual,
+      MergePreviewVisual,
+      MergeEventVisual,
+      MergeExtraVisual
+    >(
+      presenter: presenter,
       titleOf: (texts) => texts.gameTitleHexaMerge,
       accent: colors.gameMerge,
       layout: widget.layout,
-      sounds: widget.sounds,
+      boardSurfaceOf: (board, _) => BoardSurface.fromViewModel(board),
+      soundOf: widget.sounds.soundOf,
+      powerTexts: _mergePowerTexts,
       howToPlay: widget.howToPlay,
       cellPainter: cellPainter,
       showsRecord: true,
-      overlayOf: (previousBoard, _, state, events) {
-        final timeline = MergeMoveTimeline.of(previousBoard, state, events);
+      overlayOf: (previousBoard, _, currentBoard, extra, events) {
+        final timeline = MergeMoveTimeline.of(
+          previousBoard,
+          currentBoard,
+          events,
+        );
         if (timeline == null) return null;
-        return MoveOverlay<C, Tile>(
+        return MoveOverlay<
+          String,
+          MergeTileVisual,
+          GameEventViewModel<MergeEventVisual>
+        >(
           timeline: timeline,
-          buildPainter: (geometry, progress) => MergeAnimationPainter<C>(
+          buildPainter: (geometry, progress) => MergeAnimationPainter(
             geometry: geometry,
             timeline: timeline,
             progress: progress,
@@ -150,18 +152,17 @@ final class _MergeGameScreenState<C extends Coord>
       },
       endings: GameEndings(
         defeatSectionsOf: (data) {
-          final SheetData(:texts, :state, :record, :newRecord) = data;
+          final SheetData(:texts, :state, :score, :record, :newRecord) = data;
           return [
             SheetBody(switch ((newRecord, record)) {
               (true, _) => texts.mergeDefeatNewRecordBody(
                 state.highestTile,
-                scoreText(texts, state.score),
+                scoreText(texts, score),
               ),
               (false, final record?) => texts.mergeDefeatBody(
                 state.highestTile,
                 scoreText(texts, record),
               ),
-              // A record that could not be read is not named (D-258).
               (false, null) => texts.mergeDefeatUnknownRecordBody(
                 state.highestTile,
               ),
@@ -170,38 +171,41 @@ final class _MergeGameScreenState<C extends Coord>
           ];
         },
       ),
-      statusOf: switch (widget.modifiers) {
+      statusOf: switch (widget.flowerMultiplier) {
         null => null,
-        final modifiers => (context, state) => MergeModifiersStatus<C>(
-          state: state,
-          modifiers: modifiers,
+        final multiplier => (context, extra) => MergeModifiersStatus(
+          extra: extra,
+          flowerMultiplier: multiplier,
         ),
       },
-      boardDecoratorOf: (context, state, geometry, board) => AnimatedBuilder(
-        animation: _nudgeController,
-        builder: (context, child) =>
-            Transform.translate(offset: _nudgeOffset(), child: child),
-        child: _SwipeArea(
-          directionOf: _directionsOn(state).of,
-          onSlide: (direction, delta) => _handleSlide(cubit, direction, delta),
-          child: MergeModifiersLayer<C>(
-            state: state,
-            geometry: geometry,
-            board: board,
+      boardDecoratorOf: (context, extra, geometry, board) {
+        final boardSurface = switch (presenter.viewState) {
+          GameViewReady(:final board) => BoardSurface.fromViewModel(board),
+          _ => BoardSurface<String, MergeTileVisual>.fromEntries(
+            const [],
+            (_) => null,
           ),
-        ),
-      ),
+        };
+        return AnimatedBuilder(
+          animation: _nudgeController,
+          builder: (context, child) =>
+              Transform.translate(offset: _nudgeOffset(), child: child),
+          child: _SwipeArea(
+            directionOf: _directionsOn(extra).of,
+            onSlide: _handleSlide,
+            child: MergeModifiersLayer(
+              extra: extra,
+              boardSurface: boardSurface,
+              geometry: geometry,
+              board: board,
+            ),
+          ),
+        );
+      },
     );
   }
 }
 
-/// Reads a swipe over [child] and gives the direction closest to it.
-///
-/// The swipe goes from where the finger touched the board to where it
-/// lifted, both in global coordinates: it counts the stretch the finger
-/// moved before the drag was recognized (the slop of the platform), so a
-/// short or quick swipe keeps its angle. A touch that never passes the slop
-/// is not a drag and plays nothing.
 final class _SwipeArea extends StatefulWidget {
   const _SwipeArea({
     required this.directionOf,
@@ -209,11 +213,8 @@ final class _SwipeArea extends StatefulWidget {
     required this.child,
   });
 
-  /// The direction of a swipe, or `null` if it has none.
-  final Direction? Function(Offset swipe) directionOf;
-
-  /// Plays the slide towards a direction, passing the raw swipe delta.
-  final void Function(Direction direction, Offset delta) onSlide;
+  final String? Function(Offset swipe) directionOf;
+  final void Function(String directionId, Offset delta) onSlide;
   final Widget child;
 
   @override
@@ -221,7 +222,6 @@ final class _SwipeArea extends StatefulWidget {
 }
 
 final class _SwipeAreaState extends State<_SwipeArea> {
-  /// Where the finger touched the board, in global coordinates.
   Offset? _start;
 
   @override
@@ -234,8 +234,8 @@ final class _SwipeAreaState extends State<_SwipeArea> {
       _start = null;
       if (start == null) return;
       final delta = details.globalPosition - start;
-      if (widget.directionOf(delta) case final direction?) {
-        widget.onSlide(direction, delta);
+      if (widget.directionOf(delta) case final directionId?) {
+        widget.onSlide(directionId, delta);
       }
     },
     child: widget.child,

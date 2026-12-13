@@ -1,31 +1,33 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_typography.dart';
 import '../../theme/ink_mapper.dart';
 import '../board/board_geometry.dart';
+import '../board/board_surface.dart';
 
-/// Topology-aware board marks and screen-reader labels for RN-MOD-04.
-final class LinesModifiersLayer<C extends Coord> extends StatelessWidget {
+/// Topology-aware board marks and screen-reader labels for RN-MOD-04 (T-35).
+final class LinesModifiersLayer extends StatelessWidget {
   const LinesModifiersLayer({
-    required this.state,
+    required this.extra,
+    required this.boardSurface,
     required this.geometry,
     required this.board,
     super.key,
   });
 
-  final LinesState<C> state;
-  final BoardGeometry<C> geometry;
+  final LinesExtraVisual extra;
+  final BoardSurface<String, LinesColorVisual> boardSurface;
+  final BoardGeometry<String> geometry;
   final Widget board;
 
   @override
   Widget build(BuildContext context) {
-    if (state.flowers.isEmpty && state.wax.isEmpty && state.ice.isEmpty) {
+    if (extra.flowers.isEmpty && extra.wax.isEmpty && extra.ice.isEmpty) {
       return board;
     }
     final texts = AppLocalizations.of(context);
@@ -36,22 +38,32 @@ final class LinesModifiersLayer<C extends Coord> extends StatelessWidget {
           child: IgnorePointer(
             child: Stack(
               children: [
-                for (final cell in state.wax)
-                  _icon(cell, LinesModifier.wax, texts.linesModifierWax, 0.68),
-                for (final cell in state.ice)
-                  _icon(cell, LinesModifier.ice, texts.linesModifierIce, 0.68),
-                for (final cell in state.flowers)
-                  state.isOccupied(cell)
+                for (final cell in extra.wax)
+                  _icon(
+                    cell,
+                    LinesModifierVisual.wax,
+                    texts.linesModifierWax,
+                    0.68,
+                  ),
+                for (final cell in extra.ice)
+                  _icon(
+                    cell,
+                    LinesModifierVisual.ice,
+                    texts.linesModifierIce,
+                    0.68,
+                  ),
+                for (final cell in extra.flowers)
+                  (boardSurface.cell(cell) != null || extra.wax.contains(cell))
                       ? _icon(
                           cell,
-                          LinesModifier.flower,
+                          LinesModifierVisual.flower,
                           texts.linesModifierFlower,
                           0.35,
                           offset: const Offset(-0.18, 0.18),
                         )
                       : _icon(
                           cell,
-                          LinesModifier.flower,
+                          LinesModifierVisual.flower,
                           texts.linesModifierFlower,
                           0.6,
                         ),
@@ -64,8 +76,8 @@ final class LinesModifiersLayer<C extends Coord> extends StatelessWidget {
   }
 
   Widget _icon(
-    C cell,
-    LinesModifier modifier,
+    String cell,
+    LinesModifierVisual modifier,
     String label,
     double share, {
     Offset offset = Offset.zero,
@@ -95,7 +107,7 @@ final class LinesModifiersLayer<C extends Coord> extends StatelessWidget {
 final class LinesModifierNotice extends StatelessWidget {
   const LinesModifierNotice({required this.changes, super.key});
 
-  final List<(LinesModifier, bool)> changes;
+  final List<LinesModifierChangeVisual> changes;
 
   @override
   Widget build(BuildContext context) {
@@ -103,13 +115,15 @@ final class LinesModifierNotice extends StatelessWidget {
     final texts = AppLocalizations.of(context);
     final notice = changes
         .map(
-          (change) => switch (change) {
-            (LinesModifier.flower, true) => texts.linesModifierFlowerAppeared,
-            (LinesModifier.wax, true) => texts.linesModifierWaxAppeared,
-            (LinesModifier.ice, true) => texts.linesModifierIceAppeared,
-            (LinesModifier.flower, false) => texts.linesModifierFlowerRemoved,
-            (LinesModifier.wax, false) => texts.linesModifierWaxRemoved,
-            (LinesModifier.ice, false) => texts.linesModifierIceRemoved,
+          (change) => switch ((change.modifier, change.appeared)) {
+            (LinesModifierVisual.flower, true) =>
+              texts.linesModifierFlowerAppeared,
+            (LinesModifierVisual.wax, true) => texts.linesModifierWaxAppeared,
+            (LinesModifierVisual.ice, true) => texts.linesModifierIceAppeared,
+            (LinesModifierVisual.flower, false) =>
+              texts.linesModifierFlowerRemoved,
+            (LinesModifierVisual.wax, false) => texts.linesModifierWaxRemoved,
+            (LinesModifierVisual.ice, false) => texts.linesModifierIceRemoved,
           },
         )
         .join(' ');

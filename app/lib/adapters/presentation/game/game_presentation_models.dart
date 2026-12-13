@@ -1,5 +1,8 @@
 import 'package:hexa_application/hexa_application.dart';
 
+/// Result of a single input, independent of any later screen refresh.
+enum MoveDisposition { accepted, rejected, ignored, failed }
+
 /// Immutable presentation model of a single board cell (T-33).
 ///
 /// Contains no `hexa_engine`, `hexa_topologies`, `hexa_variants`, or Flutter
@@ -123,6 +126,8 @@ final class GameActionsViewModel {
 /// Engine-independent presentation model of the game phase (T-33).
 sealed class GamePhaseViewModel {
   const GamePhaseViewModel();
+
+  bool get acceptsMoves => this is PlayingViewModel || this is RescueViewModel;
 
   @override
   bool operator ==(Object other) => other.runtimeType == runtimeType;
@@ -482,6 +487,7 @@ final class GameViewReady<
       other.recordKnown == recordKnown &&
       other.newRecord == newRecord &&
       other.bestAttempt == bestAttempt &&
+      other.eventBatchId == eventBatchId &&
       _sameEvents(other.events);
 
   bool _sameEvents(List<GameEventViewModel<TEventVisual>> others) {
@@ -511,6 +517,7 @@ final class GameViewReady<
     recordKnown,
     newRecord,
     bestAttempt,
+    eventBatchId,
     Object.hashAll(events),
   );
 }

@@ -11,11 +11,12 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/fit_level_mapper.dart';
+import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_fit/fit_presentation_models.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_fit_module.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
@@ -27,6 +28,7 @@ import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -47,6 +49,10 @@ final class HexaFitScreenDriver {
   static const _game = GameKey(HexaFitModule.id, defaultTopology);
 
   static const _layout = HexLayout();
+  static final _codec = CoordKeyCodec<HexCoord>(
+    (cell) => HexCoord(cell[0], cell[1]),
+    (coord) => [coord.q, coord.r],
+  );
 
   /// Enough of a move for a drag to start: past the slop of a drag.
   static const _dragStart = Offset(0, -2 * kTouchSlop);
@@ -183,15 +189,19 @@ final class HexaFitScreenDriver {
     }
   }
 
-  Shape<HexCoord> _shapeInTheTray(int slot) => _tester
-      .widget<ShapeView<HexCoord, PieceId>>(
-        find.descendant(
-          of: find.byKey(FitKeys.piece(slot), skipOffstage: false),
-          matching: find.byType(ShapeView<HexCoord, PieceId>),
-          skipOffstage: false,
-        ),
-      )
-      .shape;
+  Shape<HexCoord> _shapeInTheTray(int slot) => Shape.fromCells([
+    for (final key
+        in _tester
+            .widget<ShapeView<String, int>>(
+              find.descendant(
+                of: find.byKey(FitKeys.piece(slot), skipOffstage: false),
+                matching: find.byType(ShapeView<String, int>),
+                skipOffstage: false,
+              ),
+            )
+            .cells)
+      _codec.decode(key),
+  ]);
 
   /// The player drags a finger from the cell [from] of the figure to the
   /// cell [to], on the level that is open.
@@ -227,11 +237,18 @@ final class HexaFitScreenDriver {
   /// The screen explains [modifier] with [text].
   void thenTheNoticeSays(FitModifier modifier, String text) => expect(
     find.descendant(
-      of: find.byKey(FitKeys.notice(modifier)),
+      of: find.byKey(FitKeys.notice(_modifierVisual(modifier))),
       matching: find.text(text),
     ),
     findsOneWidget,
   );
+
+  static FitModifierVisual _modifierVisual(FitModifier modifier) =>
+      switch (modifier) {
+        FitModifier.anchored => FitModifierVisual.anchored,
+        FitModifier.spare => FitModifierVisual.spare,
+        FitModifier.noRotate => FitModifierVisual.noRotate,
+      };
 
   /// The victory sheet is titled [title].
   void thenTheVictorySays(String title) {
@@ -375,11 +392,9 @@ final class HexaFitScreenDriver {
     await _letGo();
   }
 
-  BoardGeometry<HexCoord> get _geometry => BoardGeometry.fit(
-    _layout,
-    _boardView.board.cells,
-    _tester.getSize(find.byKey(GamePageKeys.board)),
-  );
+  BoardGeometry<HexCoord> get _geometry => BoardGeometry.fit(_layout, [
+    for (final key in _boardView.board.cells) _codec.decode(key),
+  ], _tester.getSize(find.byKey(GamePageKeys.board)));
 
   /// Presses at [start], drags the piece of [shape] until its first cell is
   /// over [over] and keeps the finger there.
@@ -391,8 +406,8 @@ final class HexaFitScreenDriver {
     final geometry = _geometry;
     final drag = PieceDrag(
       _layout,
-      FitStateMother.start().board.topology,
-      shape,
+      shape.cells,
+      FitStateMother.start().board.topology.inReadingOrder(shape.cells).first,
       geometry.scale,
     );
     final target =
@@ -493,21 +508,24 @@ final class HexaFitScreenDriver {
 
   /// The board shows [piece] on every one of [cells], and nothing else.
   void thenThePieceCovers(PieceId piece, Set<HexCoord> cells) {
-    expect({
-      for (final MapEntry(:key, :value) in _boardView.board.contents.entries)
-        if (value == piece) key,
-    }, cells);
+    expect(
+      {
+        for (final cell in _boardView.board.cells)
+          if (_boardView.board.cell(cell) == piece.value) cell,
+      },
+      {for (final cell in cells) _codec.encode(cell)},
+    );
   }
 
   /// The piece of [slot] in the tray has exactly [cells] (HF-03).
   void thenThePieceOfTheTrayHas(int slot, Set<HexCoord> cells) {
-    final view = _tester.widget<ShapeView<HexCoord, PieceId>>(
+    final view = _tester.widget<ShapeView<String, int>>(
       find.descendant(
         of: find.byKey(FitKeys.piece(slot)),
-        matching: find.byType(ShapeView<HexCoord, PieceId>),
+        matching: find.byType(ShapeView<String, int>),
       ),
     );
-    expect(view.shape.cells, cells);
+    expect(view.cells.toSet(), {for (final cell in cells) _codec.encode(cell)});
   }
 
   /// Only the piece of [slot] is marked as selected (HF-03).
@@ -601,20 +619,23 @@ final class HexaFitScreenDriver {
 
   /// The board covers [count] cells in all.
   void thenTheCoveredCellsAre(int count) {
-    expect(_boardView.board.contents, hasLength(count));
+    expect(
+      _boardView.board.cells.where((c) => _boardView.board.cell(c) != null),
+      hasLength(count),
+    );
   }
 
   /// The board previews [cells] as a move that fits (HF-02).
   void thenThePreviewFits(Set<HexCoord> cells) {
     final preview = _boardView.preview;
-    expect(preview?.cells, cells);
+    expect(preview?.cells.toSet(), {for (final c in cells) _codec.encode(c)});
     expect(preview?.valid, isTrue);
   }
 
   /// The board previews [cells] as a move that does not fit (HF-02).
   void thenThePreviewDoesNotFit(Set<HexCoord> cells) {
     final preview = _boardView.preview;
-    expect(preview?.cells, cells);
+    expect(preview?.cells.toSet(), {for (final c in cells) _codec.encode(c)});
     expect(preview?.valid, isFalse);
   }
 
@@ -651,11 +672,11 @@ final class HexaFitScreenDriver {
 
   /// The board is a figure of [cells] empty cells (RN-HF-20).
   void thenTheFigureIsEmptyWith(int cells) {
-    final view = _tester.widget<BoardView<HexCoord, PieceId>>(
+    final view = _tester.widget<BoardView<String, int>>(
       find.byKey(GamePageKeys.board),
     );
     expect(view.board.cells, hasLength(cells));
-    expect(view.board.contents, isEmpty);
+    expect(view.board.cells.where((c) => view.board.cell(c) != null), isEmpty);
   }
 
   /// The tray shows [pieces] pieces, every one of the level (DIS-14).
@@ -663,7 +684,7 @@ final class HexaFitScreenDriver {
     expect(
       find.descendant(
         of: find.byKey(FitKeys.tray),
-        matching: find.byType(ShapeView<HexCoord, PieceId>),
+        matching: find.byType(ShapeView<String, int>),
         skipOffstage: false,
       ),
       findsNWidgets(pieces),
@@ -683,8 +704,8 @@ final class HexaFitScreenDriver {
     expect(find.byKey(GamePageKeys.board), findsOneWidget);
   }
 
-  BoardView<HexCoord, PieceId> get _boardView => _tester
-      .widget<BoardView<HexCoord, PieceId>>(find.byKey(GamePageKeys.board));
+  BoardView<String, int> get _boardView =>
+      _tester.widget<BoardView<String, int>>(find.byKey(GamePageKeys.board));
 
   Future<void> _openTheFirstLevel() async {
     if (find.byKey(GamePageKeys.board).evaluate().isNotEmpty) return;

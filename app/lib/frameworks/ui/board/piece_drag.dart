@@ -1,7 +1,5 @@
 import 'dart:ui';
 
-import 'package:hexa_engine/hexa_engine.dart';
-
 import '../../theme/app_sizes.dart';
 import 'board_geometry.dart';
 import 'topology_layout.dart';
@@ -13,22 +11,21 @@ import 'topology_layout.dart';
 /// The tray and the board both use it, so the cell under the piece's
 /// [anchorCenter] is the anchor of the move (D-92). It knows no variant:
 /// Hexa Fit can drag its pieces with it too (HF-02).
-final class PieceDrag<C extends Coord> {
-  /// The drag of [shape] at [scale] pixels per layout unit, the scale of
-  /// the board.
+final class PieceDrag<C extends Object> {
+  /// The drag of [cells] at [scale] pixels per layout unit, the scale of
+  /// the board, anchored on [anchorCell].
   factory PieceDrag(
     TopologyLayout<C> layout,
-    GridTopology<C> topology,
-    Shape<C> shape,
+    Iterable<C> cells,
+    C anchorCell,
     double scale,
   ) {
-    final geometry = BoardGeometry.atScale(layout, shape.cells, scale);
-    final first = topology.inReadingOrder(shape.cells).first;
+    final geometry = BoardGeometry.atScale(layout, cells, scale);
     final size = geometry.bounds.size;
     return PieceDrag._(
       geometry,
       size,
-      geometry.centerOf(first),
+      geometry.centerOf(anchorCell),
       Offset(size.width / 2, size.height + scale * AppSizes.dragLiftCells),
     );
   }

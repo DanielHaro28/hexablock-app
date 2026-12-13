@@ -3029,6 +3029,30 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Verificación de cobertura y actualización de la base de #362. |
 | Lecciones | Las revisiones detectaron doble iteración de `Iterable` en constructores de tablero y tres bloqueantes en pruebas iniciales (múltiples Act/Assert por prueba, uso de `when…` en `// Arrange` y falta de cableado de `FakeClock` a `ActiveTimer` para verificar `activeTime`), todos corregidos antes de abrir el PR. |
 
+### IA-306 · Desacoplar GamePage y el tablero común del dominio (#363) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con los subagentes de revisión de arquitectura, seguridad y pruebas |
+| Prompt | «Implementar story #363, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» |
+| Resultado | Issue #363, rama `refactor/t-34-decouple-game-page-board` (apilada sobre `refactor/t-33-game-projections`, #362). En Capa 3 (`app/lib/adapters/presentation/game/`): `IGamePresenter` (`game_presenter.dart`), `GameCubitPresenter` (`game_cubit_presenter.dart`), `acceptsMoves` y `eventBatchId` en `game_presentation_models.dart`. En Capa 4: `BoardSurface` (`board_surface.dart`), desacoplamiento completo de `app/lib/frameworks/ui/board/` y `app/lib/frameworks/ui/game/` (0 imports de `hexa_engine`, `hexa_topologies` o `hexa_variants`), reubicación de `hex_layout.dart` a `app/lib/frameworks/ui/topologies/hex_layout.dart`, puente transitorio `app/lib/frameworks/ui/game_cubit_bridge.dart` (hasta #364), coordinación de las 4 pantallas (`hexa_lines`, `hexa_fit`, `hexa_sort`, `hexa_merge`), guarda en `tool/check_architecture.dart` y actualización de `docs/EXTENSIBILITY.md`. Pruebas nuevas en `app/test/frameworks/ui/board/board_view_decoupled_test.dart` (`DecoupledBoardDriver`), `app/test/frameworks/ui/game/game_page_refresh_test.dart` (`GamePageDriver`) y `move_animation_timeline_test.dart`. |
+| Modificaciones del equipo | El usuario asignó #363 y aprobó el plan de implementación y la rama apilada. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Integración de poderes, rescate y animaciones con el presentador común. |
+| Lecciones | `StreamBuilder(initialData: presenter.viewState)` en `GamePage` perdía la actualización a `PausedViewModel` al remontarse tras cerrar `GameAccountGate`; se reemplazó por `_PresenterBuilder` que lee `presenter.viewState` en `initState`. La revisión de pruebas detectó uso de `when…` en `// Arrange` y construcción directa de modelos de presentación en `game_page_refresh_test.dart`, corregido moviendo los constructores a `GamePageDriver` y `MoveAnimationDriver`. |
+
+### IA-307 · Migrar las cuatro pantallas de juego a modelos de presentación (#364) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con los subagentes de revisión de arquitectura, seguridad y pruebas |
+| Prompt | «Implementar la historia de migración de las cuatro pantallas de juego a modelos de presentación (#364), como el skill, los subagentes de seguridad y arquitectura, también el de las pruebas, me asignas el issue. Recuerda DRY, SOLID.» |
+| Resultado | Issue #364, rama `refactor/t-35-migrate-variant-screens` (apilada sobre `refactor/t-34-decouple-game-page-board`, #363). Base común: `CoordKeyCodec` (`coord_key_codec.dart`), `KeyedTopologyLayout` (`keyed_topology_layout.dart`), `ProjectedGamePresenter` (`projected_game_presenter.dart`), `OwnedPresenterScope` (`owned_presenter_scope.dart`), `IGamePresenter.redo()`, `SoundBundle`/`EventSounds<TEventVisual>` (`event_sounds.dart`). Por variante en Capa 3 (`app/lib/adapters/presentation/hexa_{lines,fit,sort,merge}/`): modelos visuales, `IVariantProjectionMapper`, `IVariantPresentationMapper` y presentadores (`ILinesGamePresenter`, `IFitGamePresenter`, `ISortGamePresenter`, `IMergeGamePresenter`). Migración completa de las cuatro carpetas de UI en `app/lib/frameworks/ui/hexa_*` y sus módulos en `app/lib/config/hexa_*_module.dart` con cero imports de Capa 1, eliminación de los puentes transitorios (`game_cubit_bridge.dart`, `game_cubit_presenter.dart`), extensión de `tool/check_architecture.dart` a las carpetas de UI de variantes y pruebas nuevas/actualizadas (`variant_presenters_test.dart`, `VariantPresentersTestApi`, drivers y timelines). |
+| Modificaciones del equipo | El usuario asignó #364, eligió Opción B (un solo PR sobre la rama de #363) y aprobó el plan. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Migración de poderes, estado de partida y animaciones en las cuatro variantes. |
+| Lecciones | `BoardDragContext<String>` toma `cells.first` como ancla, por lo que `LinesProjectionMapper` y `FitProjectionMapper` deben proyectar las celdas de cada pieza en `topology.inReadingOrder(...)` para que coincida el arrastre y la detección de victoria en Fit. La revisión de pruebas detectó nombres sin `_when_` y múltiples `// Act`/`// Assert` en `variant_presenters_test.dart`, corregidos antes de abrir el PR. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

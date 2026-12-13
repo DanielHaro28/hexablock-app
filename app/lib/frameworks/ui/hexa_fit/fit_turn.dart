@@ -1,24 +1,17 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart' show Coord, Shape;
 
 import '../../theme/app_motion.dart';
 import 'fit_keys.dart';
 
-/// Shows a piece of the tray turning when its orientation changes (HF-03,
-/// "Movimiento" of the design system).
-///
-/// The new orientation is already in [child]: it spins in from one step
-/// back, 200 ms ease-out. If the device asks to reduce motion, it does not
-/// spin: it only fades in, 180 ms. The first time it is built it shows the
-/// piece still.
-final class FitTurn<C extends Coord> extends StatefulWidget {
-  /// Animates [child] each time [orientation] changes. [index] is the place
+/// Shows a piece of the tray turning when its orientation changes (HF-03, T-35).
+final class FitTurn extends StatefulWidget {
+  /// Animates [child] each time [cells] changes. [index] is the place
   /// of the piece in the level, for the keys.
   const FitTurn({
     required this.index,
-    required this.orientation,
+    required this.cells,
     required this.child,
     super.key,
   });
@@ -26,21 +19,20 @@ final class FitTurn<C extends Coord> extends StatefulWidget {
   /// The place of the piece in the level.
   final int index;
 
-  /// The orientation of the piece: it spins when it changes.
-  final Shape<C> orientation;
+  /// The orientation cells of the piece: it spins when they change.
+  final List<String> cells;
 
   /// The piece, drawn in its current orientation.
   final Widget child;
 
-  /// One step of the hexagonal board: 60°. The only layout the app draws
-  /// for now (HL-01); the square and cube layouts will bring theirs.
+  /// One step of the hexagonal board: 60°.
   static const _step = math.pi / 3;
 
   @override
-  State<FitTurn<C>> createState() => _FitTurnState<C>();
+  State<FitTurn> createState() => _FitTurnState();
 }
 
-final class _FitTurnState<C extends Coord> extends State<FitTurn<C>>
+final class _FitTurnState extends State<FitTurn>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -53,13 +45,21 @@ final class _FitTurnState<C extends Coord> extends State<FitTurn<C>>
   );
 
   @override
-  void didUpdateWidget(FitTurn<C> oldWidget) {
+  void didUpdateWidget(FitTurn oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.orientation == widget.orientation) return;
+    if (_sameCells(oldWidget.cells, widget.cells)) return;
     _controller.duration = MediaQuery.disableAnimationsOf(context)
         ? AppMotion.reducedFade
         : AppMotion.rotate;
     _controller.forward(from: 0);
+  }
+
+  static bool _sameCells(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
   }
 
   @override

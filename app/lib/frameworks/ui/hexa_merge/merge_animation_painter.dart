@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_merge/merge_presentation_models.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';
 import '../board/cell_painter.dart';
@@ -9,9 +8,8 @@ import '../board/cells_painter.dart';
 import 'merge_move_timeline.dart';
 
 /// Paints the active overlay phase of a [MergeMoveTimeline] onto the board
-/// canvas using [cellPainter] and [BoardGeometry].
-final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
-  /// Paints [timeline] at normalized [progress] (`0.0` to `1.0`).
+/// canvas using [cellPainter] and [BoardGeometry] (T-35).
+final class MergeAnimationPainter extends CustomPainter {
   const MergeAnimationPainter({
     required this.geometry,
     required this.timeline,
@@ -20,19 +18,10 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
     required this.colors,
   });
 
-  /// Geometry of the board.
-  final BoardGeometry<C> geometry;
-
-  /// Pure temporal timeline of the merge turn.
-  final MergeMoveTimeline<C> timeline;
-
-  /// Current normalized animation progress (`0.0` to `1.0`).
+  final BoardGeometry<String> geometry;
+  final MergeMoveTimeline timeline;
   final double progress;
-
-  /// Painter for individual tiles (DIP).
-  final CellPainter<Tile> cellPainter;
-
-  /// Theme colors for flash highlights.
+  final CellPainter<MergeTileVisual> cellPainter;
   final HexaColors colors;
 
   static const double _saveLayerPadding = 4;
@@ -115,7 +104,7 @@ final class MergeAnimationPainter<C extends Coord> extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(MergeAnimationPainter<C> oldDelegate) =>
+  bool shouldRepaint(MergeAnimationPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.timeline != timeline ||
       oldDelegate.geometry != geometry ||

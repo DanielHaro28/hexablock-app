@@ -28,6 +28,7 @@ final class FakeVariantFamily
     this.levels,
     this.undoLimit,
     this.allowsRedo = false,
+    this.clock,
     FakeRules Function()? rules,
   }) : _rules = rules ?? FakeRules.new;
 
@@ -45,6 +46,9 @@ final class FakeVariantFamily
   /// Whether the sessions can redo an undone turn, like Hexa Fit (RN-HF-80).
   /// Without [undoLimit] they undo without limit.
   final bool allowsRedo;
+
+  /// Optional monotonic clock for [ActiveTimer] in tests.
+  final IMonotonicClock? clock;
 
   final FakeRules Function() _rules;
 
@@ -100,19 +104,26 @@ final class FakeVariantFamily
 
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _withUndo(
     GameEngine<FakeCoord, FakeCell, FakeMove, FakeState> engine,
-  ) => switch (undoLimit) {
-    null when !allowsRedo => GameSession(engine),
-    final limit => GameSession(
-      engine,
-      undo: UndoHistory(
+  ) {
+    final timer = switch (clock) {
+      final clock? => ActiveTimer(engine, clock),
+      null => null,
+    };
+    return switch (undoLimit) {
+      null when !allowsRedo => GameSession(engine, timer: timer),
+      final limit => GameSession(
         engine,
-        limit: limit,
-        allowsRedo: allowsRedo,
-        carryOver: engine.powers == null
-            ? null
-            : (restored, current) =>
-                  restored.after('undo', powersUsed: current.powersUsed),
+        timer: timer,
+        undo: UndoHistory(
+          engine,
+          limit: limit,
+          allowsRedo: allowsRedo,
+          carryOver: engine.powers == null
+              ? null
+              : (restored, current) =>
+                    restored.after('undo', powersUsed: current.powersUsed),
+        ),
       ),
-    ),
-  };
+    };
+  }
 }

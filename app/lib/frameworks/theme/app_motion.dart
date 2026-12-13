@@ -50,4 +50,39 @@ abstract final class AppMotion {
   /// How long a short notice, such as the one of a locked level, stays: 3 s
   /// (D-198).
   static const notice = Duration(seconds: 3);
+
+  // Screen S01, loading and read error (`pantalla-carga.md`, «Animación»).
+
+  /// How long the hexagon behind Abi takes to come in: 240 ms.
+  static const splashBlob = Duration(milliseconds: 240);
+
+  /// When Abi starts to come in: 80 ms.
+  static const splashAbiDelay = Duration(milliseconds: 80);
+
+  /// How long Abi takes to come in: 200 ms.
+  static const splashAbi = Duration(milliseconds: 200);
+
+  /// When the name and the tagline start to come in: 160 ms.
+  static const splashTextDelay = Duration(milliseconds: 160);
+
+  /// How long the name and the tagline take to come in: 200 ms.
+  static const splashText = Duration(milliseconds: 200);
+
+  /// How long each step of the loading bar takes: 180 ms.
+  static const loadingStep = Duration(milliseconds: 180);
+
+  /// How long the loading screen takes to fade to the home screen: 200 ms.
+  static const splashExit = Duration(milliseconds: 200);
+
+  /// How long the change to the read error takes: 220 ms.
+  static const readError = Duration(milliseconds: 220);
+
+  /// How long «Reintentar» takes to go back to the loading screen: 180 ms.
+  static const retryLoading = Duration(milliseconds: 180);
+
+  /// How long a button of the read error takes to come in: 220 ms.
+  static const errorButton = Duration(milliseconds: 220);
+
+  /// Between the two buttons of the read error: 40 ms.
+  static const errorButtonStagger = Duration(milliseconds: 40);
 }

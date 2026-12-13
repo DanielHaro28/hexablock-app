@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../adapters/presentation/boot/boot_cubit.dart';
 import '../../../../adapters/presentation/boot/boot_state.dart';
+import '../../../theme/app_motion.dart';
+import '../../components/hexa_fade_swap.dart';
 import '../../hexablock_app.dart';
 import 'boot_screen.dart';
 
@@ -36,12 +38,23 @@ class BootApp<T extends Object> extends StatelessWidget {
         before is BootReady<T> ||
         after is BootReady<T> ||
         before.language != after.language,
-    builder: (context, state) => switch (state) {
-      BootReady(:final value) => ready(context, value),
-      _ => HexaBlockApp(
-        language: state.language,
-        home: BootScreen<T>(cubit: cubit, version: version),
-      ),
-    },
+    // The loading screen fades out over the app, which is already there.
+    builder: (context, state) => HexaFadeSwap(
+      duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+          ? AppMotion.reducedFade
+          : AppMotion.splashExit,
+      fadesIn: false,
+      child: switch (state) {
+        BootReady(:final value) => KeyedSubtree(
+          key: const ValueKey('boot-ready'),
+          child: ready(context, value),
+        ),
+        _ => HexaBlockApp(
+          key: const ValueKey('boot-opening'),
+          language: state.language,
+          home: BootScreen<T>(cubit: cubit, version: version),
+        ),
+      },
+    ),
   );
 }

@@ -63,15 +63,16 @@
 <text x="615" y="-578.2" font-size="20" font-weight="400" fill="#172e49">LevelMapper</text>
 <text x="615" y="-554.2" font-size="20" font-weight="400" fill="#172e49">FitLevelMapper</text>
 <text x="615" y="-530.2" font-size="20" font-weight="400" fill="#172e49">SortLevelMapper</text>
-<rect x="196.0" y="-434.0" width="300" height="176" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="346" y="-401.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="346" y="-369.2" font-size="20" font-weight="400" fill="#172e49">LoadLevels</text>
-<text x="346" y="-345.2" font-size="20" font-weight="400" fill="#172e49">DownloadLevels</text>
-<text x="346" y="-321.2" font-size="20" font-weight="400" fill="#172e49">ILevelRepository</text>
-<text x="346" y="-297.2" font-size="20" font-weight="400" fill="#172e49">ILevelGateway</text>
-<text x="346" y="-273.2" font-size="20" font-weight="400" fill="#172e49">ILevelValidator</text>
+<rect x="196.0" y="-446.0" width="300" height="200" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
+<text x="346" y="-413.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
+<text x="346" y="-381.2" font-size="20" font-weight="400" fill="#172e49">LoadLevels</text>
+<text x="346" y="-357.2" font-size="20" font-weight="400" fill="#172e49">DownloadLevels</text>
+<text x="346" y="-333.2" font-size="20" font-weight="400" fill="#172e49">ResolveNextLevel</text>
+<text x="346" y="-309.2" font-size="20" font-weight="400" fill="#172e49">ILevelRepository</text>
+<text x="346" y="-285.2" font-size="20" font-weight="400" fill="#172e49">ILevelGateway</text>
+<text x="346" y="-261.2" font-size="20" font-weight="400" fill="#172e49">ILevelValidator</text>
 <path d="M797 -797 L718 -718" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M515 -515 L437 -437" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M515 -515 L449 -449" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M949 -949 L1128 -1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="1417.5" y="-29.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="1580" y="7.48" font-size="22" font-weight="700" fill="white">Connectivity Plus</text>

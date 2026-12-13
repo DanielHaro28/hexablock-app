@@ -63,7 +63,7 @@ SECTORS = [
     ('Levels', 'Level assets',
      'LevelSelectScreen DriftDownloadedLevelStorage AssetLevelSource LevelValidatorRegistry',
      'LevelSelectCubit LocalLevelRepository HttpLevelGateway LevelMapper FitLevelMapper SortLevelMapper',
-     'LoadLevels DownloadLevels',
+     'LoadLevels DownloadLevels ResolveNextLevel',
      'ILevelRepository ILevelGateway ILevelValidator'),
     ('Sync', 'Connectivity Plus',
      'ConnectivityAdapter DriftProgressStorage DioApiClient OfflineApiClient',

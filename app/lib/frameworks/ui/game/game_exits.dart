@@ -20,6 +20,7 @@ final class GameExits extends InheritedWidget {
     this.toMenu,
     this.toSignIn,
     this.toShop,
+    this.isLastLevel = false,
     super.key,
   });
 
@@ -47,6 +48,9 @@ final class GameExits extends InheritedWidget {
   /// Opens the shop without leaving the game (RN-POD-11).
   final Future<void> Function()? toShop;
 
+  /// Whether the current level is confirmed as the last one in the catalog.
+  final bool isLastLevel;
+
   /// The ways out above [context], or `null` if there are none.
   static GameExits? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GameExits>();
@@ -59,5 +63,6 @@ final class GameExits extends InheritedWidget {
       toRetryLevel != oldWidget.toRetryLevel ||
       toMenu != oldWidget.toMenu ||
       toSignIn != oldWidget.toSignIn ||
-      toShop != oldWidget.toShop;
+      toShop != oldWidget.toShop ||
+      isLastLevel != oldWidget.isLastLevel;
 }

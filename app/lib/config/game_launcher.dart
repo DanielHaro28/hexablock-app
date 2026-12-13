@@ -4,8 +4,8 @@ import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../adapters/presentation/settings/active_cell_shape.dart';
 import '../adapters/presentation/wallet/wallet_cubit.dart';
-import 'active_cell_shape.dart';
 import 'registries.dart';
 import 'variant_module.dart';
 
@@ -29,8 +29,10 @@ Widget openGame(
   String gameId, {
   String? levelId,
   bool resume = false,
+  String? topologyId,
 }) {
-  final entry = getIt<TopologyRegistry>()[getIt<ActiveCellShape>().id];
+  final entry =
+      getIt<TopologyRegistry>()[topologyId ?? getIt<ActiveCellShape>().id];
   final module = getIt<VariantRegistry>()[gameId];
   final options = resume
       ? const ContinueSaved()

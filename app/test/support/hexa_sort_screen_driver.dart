@@ -12,7 +12,6 @@ import 'package:hexablock_app/adapters/presentation/hexa_sort/sort_presentation_
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
-import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/theme/app_sizes.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
@@ -205,8 +204,9 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       for (final json in _downloadedLater)
         LevelMapperMother.ofTheApp().fromJson(json),
     ]);
+    final switchedLevels = _ArmableFailingLevelRepository(levels);
     final getIt = await _tester.runAsync(() async {
-      final getIt = await _appDependencies(levels);
+      final getIt = await _appDependencies(switchedLevels);
       final all = joinLevels(
         await levels.bundled(_game),
         await levels.downloaded(_game),
@@ -228,9 +228,6 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       LevelSelectKeys.level(levelId),
       LevelSelectKeys.play,
     ]) {
-      if (key == LevelSelectKeys.play && _levelsUnreadable) {
-        await _tester.runAsync(() => _loseTheLevelResults(getIt));
-      }
       await _tester.ensureVisible(find.byKey(key));
       await _tester.pump();
       await _tester.tap(find.byKey(key));
@@ -241,6 +238,9 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       await _tester.pumpWidget(const SizedBox.shrink());
       await _tester.pumpWidget(HexaBlockApp(home: getIt<AppNavigator>().home));
       await _settleWithTheDatabase();
+      if (_levelsUnreadable) {
+        switchedLevels.failAfterReads(0);
+      }
       await _tapAndSettle(HomeKeys.card(HexaSortModule.id));
       await _tapAndSettle(GamePageKeys.resume);
     }
@@ -676,13 +676,6 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
     }
   }
 
-  /// The database of [getIt] loses the table of the results of the levels,
-  /// so the levels with their status cannot be read.
-  static Future<void> _loseTheLevelResults(GetIt getIt) {
-    final db = getIt<AppDatabase>();
-    return db.customStatement('DROP TABLE ${db.levelResults.actualTableName}');
-  }
-
   /// The dependencies of the app, as `main` registers them, with [levels].
   Future<GetIt> _appDependencies(ILevelRepository levels) async {
     final getIt = GetIt.asNewInstance();
@@ -704,4 +697,47 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
     );
     return getIt;
   }
+}
+
+final class _ArmableFailingLevelRepository implements ILevelRepository {
+  _ArmableFailingLevelRepository(this._inner);
+
+  final ILevelRepository _inner;
+  int? _remainingBundled;
+  int? _remainingDownloaded;
+
+  void failAfterReads(int reads) {
+    _remainingBundled = reads;
+    _remainingDownloaded = reads;
+  }
+
+  @override
+  Future<List<LevelDefinition>> bundled(GameKey game) {
+    final remaining = _remainingBundled;
+    if (remaining != null) {
+      if (remaining <= 0) throw const PersistenceException();
+      _remainingBundled = remaining - 1;
+    }
+    return _inner.bundled(game);
+  }
+
+  @override
+  Future<List<LevelDefinition>> downloaded(GameKey game) {
+    final remaining = _remainingDownloaded;
+    if (remaining != null) {
+      if (remaining <= 0) throw const PersistenceException();
+      _remainingDownloaded = remaining - 1;
+    }
+    return _inner.downloaded(game);
+  }
+
+  @override
+  Future<String?> cursor(GameKey game) => _inner.cursor(game);
+
+  @override
+  Future<void> store(
+    GameKey game,
+    List<LevelDefinition> levels, {
+    required String cursor,
+  }) => _inner.store(game, levels, cursor: cursor);
 }

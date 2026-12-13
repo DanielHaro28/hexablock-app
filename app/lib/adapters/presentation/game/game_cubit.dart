@@ -27,6 +27,14 @@ typedef UsePowerFor<
 /// Translates a power id and target into the variant's move.
 typedef PowerMoveOf<TMove> = TMove? Function(String powerId, Object? target);
 
+/// What the screen needs to know about the powers of the game on screen.
+typedef GamePowers = ({
+  List<PowerSpec> available,
+  List<PowerSpec> rescue,
+  int used,
+  int max,
+});
+
 /// Builds the check use case of a session (D-138), already wrapped by its
 /// aspects.
 typedef CheckMoveFor<
@@ -336,6 +344,23 @@ final class GameCubit<
           session.timer?.activeTime;
     }
     return session.timer?.activeTime;
+  }
+
+  /// The powers of the game on screen, or `null` if there is no game or it
+  /// plays without them (RN-POD-10, 40).
+  GamePowers? get powers {
+    final session = _session;
+    final powers = session?.powers;
+    if (session == null || powers == null || _usePower == null) return null;
+    final state = session.engine.state;
+    final max = powers.maxPowers(state);
+    if (max <= 0) return null;
+    return (
+      available: powers.availablePowers(state),
+      rescue: powers.rescuePowers(state),
+      used: powers.powersUsed(state),
+      max: max,
+    );
   }
 
   /// Whether the player can ask for a new game from the screen.

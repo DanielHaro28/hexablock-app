@@ -876,6 +876,7 @@ void main() {
 
       // Act
       await app.whenThePlayerTaps(const HexCoord(1, 0));
+      await app.whenThePlayerDeclinesTheRescue();
 
       // Assert
       app.thenTheGameIsOver();
@@ -896,6 +897,7 @@ void main() {
 
       // Act
       await app.whenThePlayerTaps(const HexCoord(1, 0));
+      await app.whenThePlayerDeclinesTheRescue();
 
       // Assert: Hexa Sort shows no record on its defeat (DIS-09).
       app
@@ -920,6 +922,7 @@ void main() {
           )
           .givenTheLevelIsOpen('sort-hex-903');
       final app = await opened.givenThePlayerPlacedOn(const HexCoord(1, 0));
+      await app.whenThePlayerDeclinesTheRescue();
 
       // Act
       await app.whenThePlayerRetries();
@@ -942,6 +945,7 @@ void main() {
           )
           .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-903');
       final app = await opened.givenThePlayerPlacedOn(const HexCoord(1, 0));
+      await app.whenThePlayerDeclinesTheRescue();
 
       // Act
       await app.whenThePlayerGoesBackToTheMenu();

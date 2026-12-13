@@ -31,7 +31,7 @@ final class WalletCubit extends Cubit<WalletState> {
     final result = await _getWallet.execute(());
     if (isClosed || asked != _asked) return;
     emit(switch (result) {
-      Right(value: final wallet) => WalletReady(wallet.balance),
+      Right(value: final wallet) => WalletReady(wallet.balance, wallet: wallet),
       Left() => const WalletUnknown(),
     });
   }

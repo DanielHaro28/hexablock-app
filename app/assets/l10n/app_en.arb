@@ -502,5 +502,7 @@
   "rescueTitle": "You can still make it!",
   "rescueBody": "Use a rescue power to keep playing, or end the game.",
   "rescueFinishAction": "End game",
-  "powersRankingNotice": "You used powers: this game doesn't count for the ranking"
+  "powersRankingNotice": "You used powers: this game doesn't count for the ranking",
+  "powerSecondTarget": "Now choose the other cell.",
+  "fitEyeMarked": "{count, plural, =1{1 piece in red is in no solution.} other{{count} pieces in red are in no solution.}}"
 }

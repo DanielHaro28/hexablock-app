@@ -55,6 +55,18 @@ abstract final class AppSizes {
   /// The handle on top of a sheet (SheetDialog: 40 × 5).
   static const sheetHandle = Size(40, 5);
 
+  /// Under this screen height the power bar takes a single row, so the
+  /// board stays large enough (RNF-51).
+  static const double powerBarShortScreen = 760;
+
+  /// How much larger the board gets when a power is used (RN-POD-42).
+  static const double powerPulseSwell = 0.03;
+
+  /// The stroke of the Bee Eye mark and of the dark edge under it
+  /// (RN-HF-91).
+  static const double eyeMarkStroke = 3;
+  static const double eyeMarkEdge = 5;
+
   /// Peak pixel offset of a blocked-swipe micro-nudge.
   static const double nudgeDistance = 10;
 

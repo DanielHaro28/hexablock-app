@@ -81,7 +81,8 @@ final class SortScoring<C extends Coord>
               StackPlaced() ||
               StackOffered() ||
               StackRemoved() ||
-              StacksSwapped() => 0,
+              StacksSwapped() ||
+              StackDiscarded() => 0,
             },
       );
 }

@@ -253,7 +253,7 @@ void main() {
 /// Follow only public re-exports of an imported facade. An adapter may
 /// privately import the engine without exposing it to its consumers.
 final _libraryDirective = RegExp(
-  r'''^\s*(import|export)\s+([^;]+);''',
+  r'''^[ \t]*(import|export)\s+([^;]+);''',
   multiLine: true,
 );
 final _libraryUri = RegExp(r'''['"]([^'"]+)['"]''');
@@ -308,8 +308,7 @@ void _checkCommonUiDomainImports(File file) {
     for (final name in _uris(directive.group(2)!)) {
       final domain = _exposedDomain(file.absolute.uri, name, {});
       if (domain == null) continue;
-      final line =
-          '\n'.allMatches(source.substring(0, directive.start)).length + 1;
+      final line = '\n'.allMatches(source.substring(0, directive.start)).length;
       _fail(
         file,
         line,

@@ -50,6 +50,61 @@ void main() {
     });
   });
 
+  // The API orders the ranking (RN-COM-102 to 105); the app keeps the order
+  // and the positions it reads, and never sorts them again.
+  group('E-COM-3', () {
+    test('should_keep_the_order_and_the_positions_of_the_server_when_the_ranking_of_a_level_of_fit_arrives', () async {
+      // Arrange
+      final api = LeaderboardGatewayTestApi().givenTheServerAnswers(
+        LeaderboardJsonMother.fitLevel(),
+      );
+
+      // Act
+      await api.whenTheRankingIsFetched(
+        'hexa-fit',
+        'hex',
+        levelId: 'fit-hex-003',
+      );
+
+      // Assert
+      api.thenTheRanksAre(const [(1, 'Beto'), (2, 'Ana'), (3, 'Caro')]);
+    });
+
+    test('should_keep_the_order_and_the_positions_of_the_server_when_the_ranking_of_a_level_of_sort_arrives', () async {
+      // Arrange
+      final api = LeaderboardGatewayTestApi().givenTheServerAnswers(
+        LeaderboardJsonMother.sortLevel(),
+      );
+
+      // Act
+      await api.whenTheRankingIsFetched(
+        'hexa-sort',
+        'hex',
+        levelId: 'sort-any-002',
+      );
+
+      // Assert
+      api.thenTheRanksAre(const [(1, 'Caro'), (2, 'Beto'), (3, 'Ana')]);
+    });
+
+    test('should_keep_the_position_the_server_gave_when_two_players_tie_in_every_metric', () async {
+      // Arrange: only the server knows who got there first (RN-COM-105)
+      final api = LeaderboardGatewayTestApi().givenTheServerAnswers(
+        LeaderboardJsonMother.sortLevelTiedByTime(),
+      );
+
+      // Act
+      await api.whenTheRankingIsFetched(
+        'hexa-sort',
+        'hex',
+        levelId: 'sort-any-002',
+      );
+
+      // Assert
+      api.thenTheRanksAre(const [(1, 'Caro'), (2, 'Ana'), (3, 'Beto')]);
+    });
+  });
+
   group('RN-COM-103', () {
     test('should_read_the_moves_and_the_score_when_the_ranking_is_of_a_level_of_sort', () async {
       // Arrange

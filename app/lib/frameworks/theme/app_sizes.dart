@@ -24,6 +24,18 @@ abstract final class AppSizes {
   /// height.
   static const double stackHeightShare = 0.4;
 
+  /// The symbol of a tile color, as a share of the cell's shortest side, and
+  /// how faded its ink is (design system, «Símbolos»; RNF-51).
+  static const double tileSymbolShare = 0.34;
+  static const double tileSymbolOpacity = 0.5;
+
+  /// On a Hexa Sort stack the symbol shares the top disc with the height:
+  /// its size, how far it sits above the middle and how far the height sits
+  /// below, all as shares of the cell's height.
+  static const double sortSymbolShare = 0.3;
+  static const double sortSymbolRiseShare = 0.2;
+  static const double sortHeightDropShare = 0.1;
+
   /// The outline of a Hexa Sort stack (`stack-stroke`, 1.5 px).
   static const double stackStrokeWidth = 1.5;
 

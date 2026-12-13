@@ -3152,6 +3152,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió Opción A (mover todos los repositorios locales a Capa 3 sobre drivers en Capa 4) en un solo PR tras validar el cumplimiento de la arquitectura de capas, y aprobó el plan. ⚠️ completar revisión humana de las pruebas escritas por la IA (D-59). |
 | Lecciones | Al ampliar `_checkAdapterImports` en `tool/check_architecture.dart` para bloquear Flutter en Capa 3 se detectó que `package:flutter` sin barra final habría bloqueado `package:flutter_bloc` en los Cubits; usar `package:flutter/` evita el falso positivo. La revisión de arquitectura detectó que `LocalWalletSnapshotRepository` dejaba pasar `FormatException` de `jsonDecode` en lugar de `PersistenceException`, y la de pruebas detectó un stub duplicado en `BundledLevelsTestApi` y la ausencia de la guarda `_acted` en `RepositoryContractsTestApi`; los tres puntos se corrigieron antes de cerrar. |
 
+### IA-321 · Matriz de roles en el control de arquitectura (#374) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Continuemos con los issues que estábamos tratando antes, ya Daniel terminó lo que nos bloqueaba, actualiza a la última versión» (#368, #369, #374 y #376, tomados el 13-12 con «recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad») |
+| Resultado | Issue #374, rama `test/t-45-role-matrix-check`. En `tool/check_architecture.dart`, `_appRoles` da un rol a cada carpeta de `app/lib/` y los paquetes de dominio que no puede importar; reemplaza el control de la UI común de #363 y lo extiende a toda la UI, los *drivers*, los repositorios, los *gateways* y los presentadores. Sigue alias, rutas relativas, URIs `package:hexablock_app` y reexportaciones, y da archivo, línea, rol y paquete. Un archivo sin rol falla. `_checkRoleFixtures` corre la matriz sobre un `app/lib/` de prueba antes de mirar la app. Prueba nueva `game_wiring_aspects_test.dart` con `GameWiringTestApi`: una jugada pasa una vez por la cadena de aspectos (D-40) y la vista previa se mide sin registrarse (D-138). ARQ-01 §8 al día |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59) |
+| Lecciones | La app ya cumplía la matriz después del refactor de #363 y #364, así que no hizo falta una lista de excepciones. Se comprobó que el control no pasa en vacío: con la matriz ciega fallan los *fixtures*, con una importación real de `hexa_variants` en un *widget* falla con su archivo y su línea, y con la vista previa registrada falla la prueba de D-138. La UI todavía importa `hexa_application` en 16 archivos (tipos como `GameKey` o `LevelAttempt`): la matriz decide sobre el dominio y deja ver la capa 2, como permite la regla de dependencias |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

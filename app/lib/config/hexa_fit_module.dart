@@ -19,7 +19,6 @@ import '../frameworks/ui/hexa_fit/fit_how_to_play.dart';
 import '../frameworks/ui/topologies/keyed_topology_layout.dart';
 import 'fit_level_validator.dart';
 import 'game_wiring.dart';
-import 'level_catalog_start_game.dart';
 import 'owned_presenter_scope.dart';
 import 'registries.dart';
 import 'topology_entry.dart';
@@ -90,11 +89,7 @@ final class HexaFitModule implements LevelVariantModule {
       createCubit: () {
         late final GameCubit<C, PieceId, FitMove<C>, FitState<C>> cubit;
         cubit = _wiring.cubitFor<C, PieceId, FitMove<C>, FitState<C>>(
-          (savedGames, owner, session) => LevelCatalogStartGame(
-            _levels,
-            savedGames,
-            owner,
-            session,
+          (savedGames, owner, session) => StartGameUseCase.forLevels(
             (levels) => HexaFitFactory<C>(
               {
                 for (final level in levels)
@@ -108,6 +103,10 @@ final class HexaFitModule implements LevelVariantModule {
               maxPowers: maxPowers,
               hourglassDuration: hourglassDuration,
             ),
+            _levels,
+            savedGames,
+            owner,
+            session,
           ),
           key,
           options,

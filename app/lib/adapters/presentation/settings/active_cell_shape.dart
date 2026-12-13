@@ -23,10 +23,17 @@ final class ActiveCellShape {
   String get id => _id;
   String _id;
 
+  /// Generation counter so an older [refresh] finishing late never overwrites
+  /// a newer one.
+  int _generation = 0;
+
   /// Reads the shape again and returns its id. A shape the app does not offer
   /// reads as the default one; if it cannot be read, it stays as it was.
   Future<String> refresh() async {
-    if (await _getCellShape.execute(()) case Right(:final value)) {
+    final token = ++_generation;
+    final result = await _getCellShape.execute(());
+    if (token != _generation) return _id;
+    if (result case Right(:final value)) {
       final chosen = value.id;
       _id = chosen != null && _available().contains(chosen)
           ? chosen

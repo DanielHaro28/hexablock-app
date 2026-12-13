@@ -23,6 +23,7 @@ import '../adapters/mappers/fit_config_mapper.dart';
 import '../adapters/mappers/level_mapper.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/avatar/avatar_cubit.dart';
+import '../adapters/presentation/settings/active_cell_shape.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
@@ -59,7 +60,6 @@ import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/topologies/hex_layout.dart';
-import 'active_cell_shape.dart';
 import 'api_config.dart';
 import 'app_pages.dart';
 import 'forget_account_after_logout.dart';
@@ -526,6 +526,9 @@ Future<void> registerDependencies(
       dispose: (audio) => audio.dispose(),
     )
     ..registerSingleton<ILevelRepository>(appLevels)
+    ..registerSingleton<ICommandService<NextLevelQuery, NextLevelResolution>>(
+      chain.wrap(ResolveNextLevelUseCase(appLevels), name: 'ResolveNextLevel'),
+    )
     ..registerSingleton<IEconomyConfig>(economy)
     ..registerSingleton<IShopCatalog>(shop)
     ..registerSingleton<ISpendLedgerRepository>(spends)

@@ -35,7 +35,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | `packages/hexa_variants/lib/src/hexa_{lines,fit,sort,merge}/` | Las 4 variantes actuales | Cada variante es independiente |
 | `packages/hexa_topologies/` | Las figuras de celda (hoy, hexágonos en `src/hex/`) | Una variante funciona con cualquier figura |
 | `app/lib/adapters/presentation/game/game_cubit.dart` | `GameCubit<C, TCell, TMove, TState>` | Sirve para cualquier variante |
-| `app/lib/frameworks/ui/board/` y `app/lib/frameworks/ui/game/` | `BoardView`, `CellsPainter`, `CellPainter`, `TopologyLayout`, el arrastre, la vista previa, `GamePage` y `MoveAnimation` | Dibujan cualquier figura, cualquier contenido de celda y la pantalla común de partida |
+| `app/lib/frameworks/ui/board/` y `app/lib/frameworks/ui/game/` | `BoardView`, `CellsPainter`, `CellPainter`, `TopologyLayout`, el arrastre, la vista previa, `GamePage` y `MoveAnimation`; `TileSymbolPainter` | Dibujan cualquier figura, cualquier contenido de celda y la pantalla común de partida |
 | Repositorios, *gateways*, aspectos y Cubits de pantalla | Persistencia, red, navegación | No dependen de la variante |
 
 ## 2. Agregar una 5ª variante (ejemplo: Hexa Fill)
@@ -95,7 +95,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 
 | Crear | Qué implementa |
 |---|---|
-| `app/lib/frameworks/ui/hexa_fill/` | Su pantalla y su *painter* de celda, como `lines_game_screen.dart` y `lines_cell_painter.dart`: cómo se dibuja una `FillColor` en una celda de **cualquier** figura (el *layout* lo pone la topología). Si sus hojas de fin de partida no son las comunes, le pasa a `GamePage` un `GameEndings` con su título y sus secciones, que leen un `SheetData` (D-234) |
+| `app/lib/frameworks/ui/hexa_fill/` | Su pantalla y su *painter* de celda, como `lines_game_screen.dart` y `lines_cell_painter.dart`: cómo se dibuja una `FillColor` en una celda de **cualquier** figura (el *layout* lo pone la topología); toda ficha de color lleva su símbolo con `TileSymbolPainter` (D-147). Si sus hojas de fin de partida no son las comunes, le pasa a `GamePage` un `GameEndings` con su título y sus secciones, que leen un `SheetData` (D-234) |
 | `app/lib/frameworks/ui/hexa_fill/fill_how_to_play.dart` | `fillHowToPlay`: el `HowToPlay` con las reglas, la victoria y la derrota, cortas, como textos de los ARB es y en (NAV-05, D-257) |
 | `app/lib/frameworks/ui/hexa_fill/fill_event_sounds.dart` | `FillEventSounds implements EventSounds`: qué sonido toca cada `FillEvent`; los del motor los cubre `CommonEventSounds` (D-166; el contrato está en `frameworks/audio/event_sounds.dart`) |
 | `app/lib/config/fill_level_validator.dart` (si es por niveles) | `FillLevelValidator implements ILevelValidator`: arma cada nivel descargado con su *mapper* y su builder sobre la topología del juego (visitando su `TopologyEntry`) y devuelve `false`, sin lanzar, si no se puede, como `sort_level_validator.dart` (RN-COM-71, 76, D-200, D-205) |

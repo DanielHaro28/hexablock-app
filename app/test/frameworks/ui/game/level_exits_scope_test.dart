@@ -183,6 +183,29 @@ void main() {
     });
 
     for (final (locale, expected) in const [
+      (Locale('es'), '¡Completaste los 18 niveles!'),
+      (Locale('en'), 'You cleared all 18 levels!'),
+    ]) {
+      testWidgets(
+        'should_show_collection_fit_victory_title_in_${locale.languageCode}_when_last_level_confirmed',
+        (tester) async {
+          // Arrange
+          final scope = LevelExitsScopeDriver(tester)
+              .givenLocale(locale)
+              .givenLevelOrder(18)
+              .givenResolution(const Right(LastLevelReached()));
+          addTearDown(scope.dispose);
+
+          // Act
+          await scope.whenMounted();
+
+          // Assert
+          scope.thenFitVictoryTitleIs(expected);
+        },
+      );
+    }
+
+    for (final (locale, expected) in const [
       (Locale('es'), '¡Nivel superado!'),
       (Locale('en'), 'Level cleared!'),
     ]) {
@@ -193,6 +216,11 @@ void main() {
               d.givenResolution(const Left(PersistenceFailure())),
         ),
         ('loading', (LevelExitsScopeDriver d) => d.givenPendingResolution()),
+        (
+          'next_level_available',
+          (LevelExitsScopeDriver d) =>
+              d.givenResolution(const Right(NextLevelAvailable('fit-hex-002'))),
+        ),
         (
           'level_missing',
           (LevelExitsScopeDriver d) =>

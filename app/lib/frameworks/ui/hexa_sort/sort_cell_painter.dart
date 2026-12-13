@@ -6,6 +6,7 @@ import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_typography.dart';
 import '../board/cell_painter.dart';
+import '../board/tile_symbol_painter.dart';
 import 'sort_disc_painter.dart';
 
 /// Draws a Hexa Sort cell on an inclined 2.5D board (RN-HS-01, RNF-04, T-35).
@@ -65,14 +66,44 @@ final class SortCellPainter extends CellPainter<SortStackVisual> {
     }
 
     final centroid = SortDiscPainter.polygonCentroid(polygon);
+    _paintTop(canvas, centroid + Offset(0, topDy), cellHeight, content);
+  }
+
+  /// The symbol of the top color and, under it, the height of the stack, on
+  /// the top disc centered at [center].
+  void _paintTop(
+    Canvas canvas,
+    Offset center,
+    double cellHeight,
+    SortStackVisual content,
+  ) {
+    paintSymbol(canvas, center, cellHeight, content.topColor.name, colors);
     paintHeightLabel(
       canvas,
-      centroid + Offset(0, topDy),
+      center + Offset(0, cellHeight * AppSizes.sortHeightDropShare),
       cellHeight,
       content.height,
       colors,
     );
   }
+
+  /// Paints the symbol of [colorName] on a disc centered at [center], scaled
+  /// by [cellHeight] and by [scale] while the disc flips.
+  static void paintSymbol(
+    Canvas canvas,
+    Offset center,
+    double cellHeight,
+    String colorName,
+    HexaColors colors, {
+    double scale = 1,
+  }) => TileSymbolPainter.paint(
+    canvas,
+    center:
+        center - Offset(0, cellHeight * AppSizes.sortSymbolRiseShare * scale),
+    size: cellHeight * AppSizes.sortSymbolShare * scale,
+    colorName: colorName,
+    ink: colors.ink,
+  );
 
   /// Paints the stack height centered at [center] scaled by [cellHeight].
   static void paintHeightLabel(
@@ -132,12 +163,6 @@ final class SortCellPainter extends CellPainter<SortStackVisual> {
           ..color = colors.stackStroke,
       );
     final bounds = outline.getBounds();
-    paintHeightLabel(
-      canvas,
-      bounds.center,
-      bounds.height,
-      content.height,
-      colors,
-    );
+    _paintTop(canvas, bounds.center, bounds.height, content);
   }
 }

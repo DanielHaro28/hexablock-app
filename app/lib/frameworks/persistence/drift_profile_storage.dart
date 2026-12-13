@@ -29,7 +29,7 @@ final class DriftProfileStorage implements ProfileStorage {
   });
 
   @override
-  Future<void> activate(StoredProfile profile) => runDrift(
+  Future<void> activate(ActivateProfile profile) => runDrift(
     () => _db.transaction(() async {
       await _db
           .update(_db.profiles)

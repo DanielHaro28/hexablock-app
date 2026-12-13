@@ -57,30 +57,15 @@ final class DriftSpendLedgerStorage implements SpendLedgerStorage {
   );
 
   @override
-  Future<void> moveProfileEntries(String fromProfileId, String toProfileId) =>
-      runDrift(
-        () => _db.transaction(() async {
-          final moved = await readAll(fromProfileId);
-          await _db.batch(
-            (batch) => batch.insertAll(_db.spendEntries, [
-              for (final entry in moved)
-                _companion((
-                  profileId: toProfileId,
-                  id: entry.id,
-                  kind: entry.kind,
-                  itemId: entry.itemId,
-                  jars: entry.jars,
-                  units: entry.units,
-                  createdAtMs: entry.createdAtMs,
-                  pending: true,
-                )),
-            ], mode: InsertMode.insertOrIgnore),
-          );
-          await (_db.delete(
-            _db.spendEntries,
-          )..where((row) => row.profileId.equals(fromProfileId))).go();
-        }),
-      );
+  Future<T> runInTransaction<T>(Future<T> Function() action) =>
+      runDrift(() => _db.transaction(action));
+
+  @override
+  Future<void> deleteAll(String profileId) => runDrift(
+    () => (_db.delete(
+      _db.spendEntries,
+    )..where((row) => row.profileId.equals(profileId))).go(),
+  );
 
   static SpendEntriesCompanion _companion(StoredSpendEntry entry) =>
       SpendEntriesCompanion.insert(

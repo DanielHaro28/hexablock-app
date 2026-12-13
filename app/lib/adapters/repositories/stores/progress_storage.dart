@@ -48,7 +48,8 @@ abstract interface class ProgressStorage {
   /// Reads all level results for [profileId] and [game].
   Future<List<StoredLevelResult>> readLevels(String profileId, GameKey game);
 
-  /// Reads every record and level result belonging to [profileId].
+  /// Reads every record and level result belonging to [profileId] inside a
+  /// single consistent snapshot/transaction.
   Future<({List<StoredRecord> records, List<StoredLevelResult> levels})>
   readAllForProfile(String profileId);
 

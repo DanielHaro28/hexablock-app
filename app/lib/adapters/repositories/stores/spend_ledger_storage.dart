@@ -36,7 +36,9 @@ abstract interface class SpendLedgerStorage {
   /// Inserts [entries], ignoring rows whose primary key already exists.
   Future<void> insertAllIgnore(List<StoredSpendEntry> entries);
 
-  /// Atomically moves all entries from [fromProfileId] to [toProfileId] as
-  /// pending.
-  Future<void> moveProfileEntries(String fromProfileId, String toProfileId);
+  /// Runs [action] inside a single atomic storage transaction.
+  Future<T> runInTransaction<T>(Future<T> Function() action);
+
+  /// Deletes every entry belonging to [profileId].
+  Future<void> deleteAll(String profileId);
 }

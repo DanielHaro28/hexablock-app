@@ -228,9 +228,8 @@ final class DatabaseMigrationTestApi {
     String topologyId,
     int score,
   ) async {
-    final progress = await LocalProgressRepository(
-      DriftProgressStorage(_theDb),
-    ).load(ProfileId.guest, GameKey(gameId, topologyId));
+    final progress = await LocalProgressRepository(DriftProgressStorage(_theDb))
+        .load(ProfileId.guest, GameKey(gameId, topologyId));
     expect(
       progress,
       isA<HighScoreProgress>().having((p) => p.score, 'score', score),
@@ -282,24 +281,21 @@ final class DatabaseMigrationTestApi {
   /// honey starts from its progress (D-263, RN-ECO-35).
   Future<void> thenTheGuestHasNoSpendsYet() async {
     expect(
-      await LocalSpendLedgerRepository(
-        DriftSpendLedgerStorage(_theDb),
-      ).all(ProfileId.guest),
+      await LocalSpendLedgerRepository(DriftSpendLedgerStorage(_theDb))
+          .all(ProfileId.guest),
       isEmpty,
     );
     expect(
-      await LocalWalletSnapshotRepository(
-        DriftWalletSnapshotStorage(_theDb),
-      ).read(ProfileId.guest),
+      await LocalWalletSnapshotRepository(DriftWalletSnapshotStorage(_theDb))
+          .read(ProfileId.guest),
       isNull,
     );
   }
 
   /// The guest is still there, with no avatar (RN-TND-21).
   Future<void> thenTheGuestHasNoAvatar() async {
-    final guest = await LocalProfileRepository(
-      DriftProfileStorage(_theDb),
-    ).guest();
+    final guest = await LocalProfileRepository(DriftProfileStorage(_theDb))
+        .guest();
     expect((guest.id, guest.avatarId), (ProfileId.guest, null));
   }
 

@@ -43,7 +43,15 @@ final class LocalSpendLedgerRepository implements ISpendLedgerRepository {
   Future<void> moveTo(ProfileId from, ProfileId to) async {
     // Moving a history onto itself would delete it.
     if (from == to) return;
-    await _storage.moveProfileEntries(from.value, to.value);
+    await _storage.runInTransaction(() async {
+      final rows = await _storage.readAll(from.value);
+      if (rows.isEmpty) return;
+      final entries = [for (final row in rows) _entryOf(row)];
+      await _storage.insertAllIgnore([
+        for (final entry in entries) _rowOf(to, entry, pending: true),
+      ]);
+      await _storage.deleteAll(from.value);
+    });
   }
 
   static StoredSpendEntry _rowOf(

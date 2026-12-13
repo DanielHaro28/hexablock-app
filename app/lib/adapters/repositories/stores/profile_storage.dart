@@ -11,6 +11,15 @@ typedef StoredProfile = ({
   bool isActive,
 });
 
+/// Fields required to activate or upsert a profile (avatar is updated
+/// separately via [ProfileStorage.updateAvatar]).
+typedef ActivateProfile = ({
+  String id,
+  String kind,
+  String? displayName,
+  int createdAtMs,
+});
+
 /// Persistence driver for local player profiles (ARQ-04 §2).
 ///
 /// Implementations translate storage errors into [PersistenceException] (D-39).
@@ -23,7 +32,7 @@ abstract interface class ProfileStorage {
 
   /// Deactivates all profiles and activates [profile] atomically, upserting
   /// in place so existing foreign-key rows are preserved (RNF-35).
-  Future<void> activate(StoredProfile profile);
+  Future<void> activate(ActivateProfile profile);
 
   /// Updates the chosen [avatarId] for [profileId].
   Future<void> updateAvatar(String profileId, String? avatarId);

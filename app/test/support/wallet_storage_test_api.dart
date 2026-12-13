@@ -37,9 +37,9 @@ final class WalletStorageTestApi {
   );
 
   late final _steps = <Future<void> Function()>[
-    () => LocalProfileRepository(
-      DriftProfileStorage(_db),
-    ).activate(ProfileMother.account()),
+    () =>
+        LocalProfileRepository(DriftProfileStorage(_db))
+            .activate(ProfileMother.account()),
   ];
   bool _acted = false;
   Object? _error;

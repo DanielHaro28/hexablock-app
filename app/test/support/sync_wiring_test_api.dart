@@ -259,9 +259,7 @@ final class SyncWiringTestApi {
     for (final (game, progress) in _saved) {
       await getIt<IProgressRepository>().save(_account.id, game, progress);
     }
-    final outbox = LocalSyncOutbox(
-      DriftProgressStorage(getIt<AppDatabase>()),
-    );
+    final outbox = LocalSyncOutbox(DriftProgressStorage(getIt<AppDatabase>()));
     for (final (game, progress) in _confirmed) {
       await outbox.keepConfirmed(_account.id, game, progress);
     }
@@ -322,9 +320,8 @@ final class SyncWiringTestApi {
   /// Nothing of the account is waiting in the queue.
   Future<void> thenTheQueueIsEmpty() async {
     expect(
-      await LocalSyncOutbox(
-        DriftProgressStorage(_theGetIt<AppDatabase>()),
-      ).pending(_account.id),
+      await LocalSyncOutbox(DriftProgressStorage(_theGetIt<AppDatabase>()))
+          .pending(_account.id),
       isEmpty,
     );
   }

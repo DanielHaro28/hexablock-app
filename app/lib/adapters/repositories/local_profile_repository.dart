@@ -26,9 +26,7 @@ final class LocalProfileRepository implements IProfileRepository {
     id: profile.id.value,
     kind: profile.kind.name,
     displayName: profile.displayName,
-    avatarId: profile.avatarId,
     createdAtMs: profile.createdAt.toUtc().millisecondsSinceEpoch,
-    isActive: true,
   ));
 
   @override

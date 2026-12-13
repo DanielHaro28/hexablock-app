@@ -161,9 +161,8 @@ final class GameEndTestApi {
 
   Future<void> whenSwitchingBeforePayment({required bool keepPlaying}) async {
     await _screen.usePower(FakePower.clear.spec.id);
-    await LocalProfileRepository(
-      DriftProfileStorage(_db),
-    ).activate(ProfileMother.account());
+    await LocalProfileRepository(DriftProfileStorage(_db))
+        .activate(ProfileMother.account());
     await _chooseAndReopen(keepPlaying);
   }
 
@@ -199,15 +198,15 @@ final class GameEndTestApi {
       contains('"score":10'),
     );
     expect(
-      await LocalProgressRepository(
-        DriftProgressStorage(_db),
-      ).load(ProfileId.guest, _game),
+      await LocalProgressRepository(DriftProgressStorage(_db))
+          .load(ProfileId.guest, _game),
       isNull,
     );
     expect(
-      (await LocalSpendLedgerRepository(
-        DriftSpendLedgerStorage(_db),
-      ).all(ProfileId.guest)).single.kind,
+      (await LocalSpendLedgerRepository(DriftSpendLedgerStorage(_db))
+              .all(ProfileId.guest))
+          .single
+          .kind,
       SpendKind.purchase,
     );
     expect(_saves, 0);
@@ -220,9 +219,9 @@ final class GameEndTestApi {
     );
     expect(await _db.select(_db.records).get(), isEmpty);
     expect(
-      (await LocalSpendLedgerRepository(
-        DriftSpendLedgerStorage(_db),
-      ).all(ProfileId.guest)).where((e) => e.kind == SpendKind.power),
+      (await LocalSpendLedgerRepository(DriftSpendLedgerStorage(_db))
+              .all(ProfileId.guest))
+          .where((e) => e.kind == SpendKind.power),
       hasLength(1),
     );
   }
@@ -238,9 +237,9 @@ final class GameEndTestApi {
     expect((await _db.select(_db.records).getSingle()).score, 20);
     expect(_saves, 1);
     expect(
-      (await LocalSpendLedgerRepository(
-        DriftSpendLedgerStorage(_db),
-      ).all(ProfileId.guest)).where((e) => e.kind == SpendKind.power),
+      (await LocalSpendLedgerRepository(DriftSpendLedgerStorage(_db))
+              .all(ProfileId.guest))
+          .where((e) => e.kind == SpendKind.power),
       hasLength(1),
     );
   }

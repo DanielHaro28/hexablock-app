@@ -10,6 +10,7 @@ import '../../support/repository_contracts_test_api.dart';
 void main() {
   const linesHex = GameKey('hexa-lines', 'hex');
   const linesSquare = GameKey('hexa-lines', 'square');
+  const mergeHex = GameKey('hexa-merge', 'hex');
   const sortHex = GameKey('hexa-sort', 'hex');
   final account = ProfileMother.account(id: 'user-36', displayName: 'Ada');
 
@@ -19,26 +20,54 @@ void main() {
         'should_isolate_progress_by_profile_variant_and_topology_when_saved',
         () async {
           // Arrange
-          final guestHex = ProgressMother.record(score: 100);
-          final guestSquare = ProgressMother.record(score: 200);
-          final accountHex = ProgressMother.record(score: 900);
+          final guestLinesHex = ProgressMother.record(score: 100);
+          final guestLinesSquare = ProgressMother.record(score: 200);
+          final guestMergeHex = ProgressMother.record(score: 350);
+          final accountLinesHex = ProgressMother.record(score: 900);
           final api = await RepositoryContractsTestApi(backend)
               .givenAccountProfile(account);
-          await api.givenSavedProgress(ProfileId.guest, linesHex, guestHex);
+          await api.givenSavedProgress(
+            ProfileId.guest,
+            linesHex,
+            guestLinesHex,
+          );
           await api.givenSavedProgress(
             ProfileId.guest,
             linesSquare,
-            guestSquare,
+            guestLinesSquare,
           );
-          await api.givenSavedProgress(account.id, linesHex, accountHex);
+          await api.givenSavedProgress(
+            ProfileId.guest,
+            mergeHex,
+            guestMergeHex,
+          );
+          await api.givenSavedProgress(account.id, linesHex, accountLinesHex);
 
           // Act
-          await api.whenProgressIsLoaded(ProfileId.guest, linesSquare);
+          await api.whenProgressIsLoaded(ProfileId.guest, linesHex);
 
           // Assert
-          api.thenLoadedProgressIs(guestSquare);
+          api.thenLoadedProgressIs(guestLinesHex);
         },
       );
+
+      test('should_read_pending_sync_when_account_progress_is_saved', () async {
+        // Arrange
+        final api =
+            await (await RepositoryContractsTestApi(backend)
+                    .givenAccountProfile(account))
+                .givenSavedProgress(
+                  account.id,
+                  linesHex,
+                  ProgressMother.record(score: 300),
+                );
+
+        // Act
+        await api.whenPendingSyncIsRead(account.id);
+
+        // Assert
+        api.thenPendingSyncHasCount(1);
+      });
 
       test(
         'should_confirm_pending_sync_and_clear_queue_when_server_answers',
@@ -55,7 +84,7 @@ void main() {
           final consolidated = ProgressMother.record(score: 500);
 
           // Act
-          await api.whenPendingSyncIsReadAndConfirmed(
+          await api.whenPendingSyncIsConfirmed(
             account.id,
             linesHex,
             consolidated,
@@ -122,11 +151,7 @@ void main() {
           ];
 
           // Act
-          await api.whenDownloadedLevelsAreStoredAndRead(
-            sortHex,
-            levels,
-            'cursor-1',
-          );
+          await api.whenDownloadedLevelsAreStored(sortHex, levels, 'cursor-1');
 
           // Assert
           api.thenDownloadedLevelsAre([
@@ -136,7 +161,7 @@ void main() {
         },
       );
 
-      test('should_save_and_read_settings_and_theme_when_updated', () async {
+      test('should_save_and_read_settings_when_updated', () async {
         // Arrange
         final api = RepositoryContractsTestApi(backend);
         final settings = SettingsMother.withAudio(
@@ -145,17 +170,24 @@ void main() {
         );
 
         // Act
-        await api.whenSettingsAndThemeAreSavedAndRead(
-          ProfileId.guest,
-          settings,
-          'theme-night',
-        );
+        await api.whenSettingsAreSaved(settings);
 
         // Assert
-        api.thenSettingsAndThemeAre(settings, 'theme-night');
+        api.thenSettingsAre(settings);
       });
 
-      test('should_persist_spends_and_wallet_snapshot_when_recorded', () async {
+      test('should_save_and_read_theme_when_updated', () async {
+        // Arrange
+        final api = RepositoryContractsTestApi(backend);
+
+        // Act
+        await api.whenThemeIsSaved(ProfileId.guest, 'theme-night');
+
+        // Assert
+        api.thenThemeIs('theme-night');
+      });
+
+      test('should_persist_spend_entry_when_recorded', () async {
         // Arrange
         final api = await RepositoryContractsTestApi(backend)
             .givenAccountProfile(account);
@@ -167,6 +199,18 @@ void main() {
           units: -1,
           createdAt: ProgressMother.now,
         );
+
+        // Act
+        await api.whenSpendIsRecorded(account.id, entry);
+
+        // Assert
+        api.thenSpendsAre([entry]);
+      });
+
+      test('should_persist_wallet_snapshot_when_written', () async {
+        // Arrange
+        final api = await RepositoryContractsTestApi(backend)
+            .givenAccountProfile(account);
         final snapshot = WalletSnapshot(
           earned: 100,
           spent: 10,
@@ -175,14 +219,44 @@ void main() {
         );
 
         // Act
-        await api.whenSpendsAndWalletAreSavedAndRead(
-          account.id,
-          entry,
-          snapshot,
-        );
+        await api.whenWalletSnapshotIsSaved(account.id, snapshot);
 
         // Assert
-        api.thenSpendsAndWalletAre([entry], snapshot);
+        api.thenWalletIs(snapshot);
+      });
+
+      test('should_rollback_and_throw_persistence_exception_when_moving_invalid_guest_spend_row', () async {
+        // Arrange
+        final guestProgress = ProgressMother.record(score: 120);
+        final validEntry = SpendEntry(
+          id: 'spend-valid',
+          kind: SpendKind.power,
+          item: 'hammer',
+          jars: 10,
+          units: -1,
+          createdAt: ProgressMother.now,
+        );
+        final api = await RepositoryContractsTestApi(backend)
+            .givenAccountProfile(account);
+        await api.givenSavedProgress(ProfileId.guest, linesHex, guestProgress);
+        await api.givenValidSpend(ProfileId.guest, validEntry);
+        await api.givenRawInvalidSpendRow(
+          ProfileId.guest,
+          id: 'spend-corrupt',
+          jars: -1,
+        );
+
+        // Act
+        await api.whenMovingGuestSpendsTo(account.id);
+
+        // Assert
+        api.thenFailsWithPersistenceException();
+        await api.thenProfilesAndProgressAreIntact(
+          account.id,
+          linesHex,
+          expectedGuestProgress: guestProgress,
+          expectedGuestRawRows: 2,
+        );
       });
 
       test('should_save_and_read_session_when_logged_in', () async {
@@ -204,9 +278,18 @@ void main() {
       'should_preserve_all_persisted_state_when_reopening_real_sqlite_file',
       () async {
         // Arrange
-        final api = await RepositoryContractsTestApi(ContractBackend.drift)
-            .givenAccountProfile(account);
+        final api = await RepositoryContractsTestApi(
+          ContractBackend.drift,
+          useDiskFile: true,
+        ).givenAccountProfile(account);
         final record = ProgressMother.record(score: 420);
+        final levelProgress = LevelsProgress({
+          'sort-hex-201': LevelAttempt(
+            moves: 5,
+            score: 180,
+            achievedAt: ProgressMother.now,
+          ),
+        });
         const savedKey = SavedGameKey(ProfileId.guest, linesHex);
         final entry = SpendEntry(
           id: 'spend-reopen',
@@ -232,6 +315,7 @@ void main() {
         ];
 
         await api.givenSavedProgress(account.id, linesHex, record);
+        await api.givenSavedProgress(account.id, sortHex, levelProgress);
         await api.givenSavedGameIsFlushed(savedKey, 'reopened-game');
         await api.givenDownloadedLevelsAreStored(
           sortHex,
@@ -244,6 +328,7 @@ void main() {
         await api.whenDatabaseIsReopened(
           account.id,
           linesHex,
+          sortHex,
           savedKey,
           sortHex,
         );
@@ -251,10 +336,64 @@ void main() {
         // Assert
         api.thenActiveProfileIs(account.id);
         api.thenLoadedProgressIs(record);
+        api.thenLoadedLevelProgressIs(levelProgress);
         api.thenLoadedGameStateIs('reopened-game');
         api.thenDownloadedLevelsAre(['sort-hex-201'], cursor: 'cursor-reopen');
         api.thenSpendsAndWalletAre([entry], snapshot);
       },
     );
+
+    test('should_persist_retried_saved_game_across_reopen_when_flushed_after_failure', () async {
+      // Arrange
+      final api = RepositoryContractsTestApi(
+        ContractBackend.drift,
+        useDiskFile: true,
+      );
+      const key = SavedGameKey(ProfileId.guest, linesHex);
+
+      // Act
+      await api.whenSavedGameRetriesAndFlushes(key, 'recovered-disk-state');
+
+      // Assert
+      api.thenLoadedGameStateIs('recovered-disk-state');
+    });
+
+    test('should_rollback_both_progress_and_spends_in_drift_unit_of_work_when_invalid_spend_row', () async {
+      // Arrange
+      final guestProgress = ProgressMother.record(score: 120);
+      final validEntry = SpendEntry(
+        id: 'spend-valid',
+        kind: SpendKind.power,
+        item: 'hammer',
+        jars: 10,
+        units: -1,
+        createdAt: ProgressMother.now,
+      );
+      final api = await RepositoryContractsTestApi(ContractBackend.drift)
+          .givenAccountProfile(account);
+      await api.givenSavedProgress(ProfileId.guest, linesHex, guestProgress);
+      await api.givenValidSpend(ProfileId.guest, validEntry);
+      await api.givenRawInvalidSpendRow(
+        ProfileId.guest,
+        id: 'spend-corrupt',
+        jars: -1,
+      );
+
+      // Act
+      await api.whenImportingGuestInTransaction(
+        account.id,
+        linesHex,
+        ProgressMother.record(score: 120),
+      );
+
+      // Assert
+      api.thenFailsWithPersistenceException();
+      await api.thenProfilesAndProgressAreIntact(
+        account.id,
+        linesHex,
+        expectedGuestProgress: guestProgress,
+        expectedGuestRawRows: 2,
+      );
+    });
   });
 }

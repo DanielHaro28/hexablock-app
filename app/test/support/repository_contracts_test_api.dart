@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
@@ -32,6 +34,7 @@ import 'package:hexablock_app/frameworks/persistence/drift_downloaded_level_stor
 import 'package:hexablock_app/frameworks/persistence/drift_profile_storage.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_progress_storage.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_unit_of_work.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_wallet_snapshot_storage.dart';
 import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
 import 'package:hexablock_app/frameworks/platform/flutter_secure_key_value_store.dart';
@@ -47,9 +50,10 @@ enum ContractBackend { memory, drift }
 /// in-memory drivers and layer-4 Drift/platform drivers, including real SQLite
 /// file reopening (D-176, T-36).
 final class RepositoryContractsTestApi {
-  RepositoryContractsTestApi(this.backend);
+  RepositoryContractsTestApi(this.backend, {this.useDiskFile = false});
 
   final ContractBackend backend;
+  final bool useDiskFile;
   final _clock = FakeClock(startDate: ProgressMother.now);
   final _logger = FakeLogger();
 
@@ -58,6 +62,7 @@ final class RepositoryContractsTestApi {
   bool _acted = false;
 
   VariantProgress? _loadedProgress;
+  VariantProgress? _loadedLevelProgress;
   List<PendingProgress> _pendingProgress = const [];
   int _confirmedCount = 0;
   SavedGame<String>? _loadedGame;
@@ -76,7 +81,7 @@ final class RepositoryContractsTestApi {
     _initialized = true;
     if (backend == ContractBackend.memory) {
       _harness = _MemoryHarness(_clock, _logger);
-    } else {
+    } else if (useDiskFile) {
       final dir = await Directory.systemTemp.createTemp('hexablock_t36_');
       final file = File('${dir.path}/app.sqlite');
       _harness = _DriftHarness(file, _clock, _logger);
@@ -84,6 +89,9 @@ final class RepositoryContractsTestApi {
         await _harness.dispose();
         if (dir.existsSync()) dir.deleteSync(recursive: true);
       });
+    } else {
+      _harness = _DriftHarness(null, _clock, _logger);
+      addTearDown(_harness.dispose);
     }
   }
 
@@ -148,19 +156,29 @@ final class RepositoryContractsTestApi {
     return this;
   }
 
+  Future<RepositoryContractsTestApi> givenRawInvalidSpendRow(
+    ProfileId profile, {
+    required String id,
+    required int jars,
+  }) async {
+    await _ensureInitialized();
+    await _harness.insertRawSpendRow(profile.value, id: id, jars: jars);
+    return this;
+  }
+
+  Future<RepositoryContractsTestApi> givenValidSpend(
+    ProfileId profile,
+    SpendEntry entry,
+  ) async {
+    await _ensureInitialized();
+    await _harness.spends.append(profile, entry);
+    return this;
+  }
+
   Future<void> whenProgressIsLoaded(ProfileId profile, GameKey game) =>
       _run(() async {
         _loadedProgress = await _harness.progress.load(profile, game);
       });
-
-  Future<void> whenProgressIsSavedAndLoaded(
-    ProfileId profile,
-    GameKey game,
-    VariantProgress progress,
-  ) => _run(() async {
-    await _harness.progress.save(profile, game, progress);
-    _loadedProgress = await _harness.progress.load(profile, game);
-  });
 
   Future<void> whenSavingProgress(
     ProfileId profile,
@@ -168,16 +186,20 @@ final class RepositoryContractsTestApi {
     VariantProgress progress,
   ) => _run(() => _harness.progress.save(profile, game, progress));
 
-  Future<void> whenPendingSyncIsReadAndConfirmed(
+  Future<void> whenPendingSyncIsRead(ProfileId profile) => _run(() async {
+    _pendingProgress = await _harness.outbox.pending(profile);
+  });
+
+  Future<void> whenPendingSyncIsConfirmed(
     ProfileId profile,
     GameKey game,
     VariantProgress serverResult,
   ) => _run(() async {
-    _pendingProgress = await _harness.outbox.pending(profile);
-    if (_pendingProgress.isNotEmpty) {
+    final pending = await _harness.outbox.pending(profile);
+    if (pending.isNotEmpty) {
       _confirmedCount = await _harness.outbox.markSent(
         profile,
-        _pendingProgress.first,
+        pending.first,
         serverResult,
       );
     }
@@ -187,16 +209,21 @@ final class RepositoryContractsTestApi {
 
   Future<void> whenSavedGameRetriesAndFlushes(SavedGameKey key, String state) =>
       _run(() async {
+        final failedOnce = Completer<void>();
+        _harness.onSavedGameAttempt = () {
+          if (!failedOnce.isCompleted) failedOnce.complete();
+        };
         _harness.failSavedGame = true;
         _harness.savedGames.scheduleSave(key, SavedGame(state));
-        // Wait for queued attempt to fail and remain pending.
-        await Future<void>.delayed(Duration.zero);
+        await failedOnce.future;
+        _harness.onSavedGameAttempt = null;
         _harness.failSavedGame = false;
         await _harness.savedGames.flush(key: key);
+        if (useDiskFile) await _harness.reopen();
         _loadedGame = await _harness.savedGames.load(key);
       });
 
-  Future<void> whenDownloadedLevelsAreStoredAndRead(
+  Future<void> whenDownloadedLevelsAreStored(
     GameKey game,
     List<LevelDefinition> levels,
     String cursor,
@@ -206,26 +233,43 @@ final class RepositoryContractsTestApi {
     _levelCursor = await _harness.levels.cursor(game);
   });
 
-  Future<void> whenSettingsAndThemeAreSavedAndRead(
-    ProfileId profile,
-    Settings settings,
-    String themeId,
-  ) => _run(() async {
+  Future<void> whenSettingsAreSaved(Settings settings) => _run(() async {
     await _harness.settings.write(settings);
-    await _harness.themes.keep(profile, themeId);
     _settings = await _harness.settings.read();
-    _theme = await _harness.themes.themeOf(profile);
   });
 
-  Future<void> whenSpendsAndWalletAreSavedAndRead(
+  Future<void> whenThemeIsSaved(ProfileId profile, String themeId) =>
+      _run(() async {
+        await _harness.themes.keep(profile, themeId);
+        _theme = await _harness.themes.themeOf(profile);
+      });
+
+  Future<void> whenSpendIsRecorded(ProfileId profile, SpendEntry entry) =>
+      _run(() async {
+        await _harness.spends.append(profile, entry);
+        _spends = await _harness.spends.pending(profile);
+      });
+
+  Future<void> whenWalletSnapshotIsSaved(
     ProfileId profile,
-    SpendEntry entry,
     WalletSnapshot snapshot,
   ) => _run(() async {
-    await _harness.spends.append(profile, entry);
     await _harness.walletSnapshots.write(profile, snapshot);
-    _spends = await _harness.spends.pending(profile);
     _walletSnapshot = await _harness.walletSnapshots.read(profile);
+  });
+
+  Future<void> whenMovingGuestSpendsTo(ProfileId to) =>
+      _run(() => _harness.spends.moveTo(ProfileId.guest, to));
+
+  Future<void> whenImportingGuestInTransaction(
+    ProfileId to,
+    GameKey progressGame,
+    VariantProgress migratedProgress,
+  ) => _run(() async {
+    await _harness.unitOfWork.run(() async {
+      await _harness.progress.save(to, progressGame, migratedProgress);
+      await _harness.spends.moveTo(ProfileId.guest, to);
+    });
   });
 
   Future<void> whenSessionIsSavedAndRead(Session session) => _run(() async {
@@ -235,13 +279,18 @@ final class RepositoryContractsTestApi {
 
   Future<void> whenDatabaseIsReopened(
     ProfileId profile,
-    GameKey game,
+    GameKey recordGame,
+    GameKey levelProgressGame,
     SavedGameKey savedKey,
     GameKey levelGame,
   ) => _run(() async {
     await _harness.reopen();
     _activeProfile = await _harness.profiles.active();
-    _loadedProgress = await _harness.progress.load(profile, game);
+    _loadedProgress = await _harness.progress.load(profile, recordGame);
+    _loadedLevelProgress = await _harness.progress.load(
+      profile,
+      levelProgressGame,
+    );
     _loadedGame = await _harness.savedGames.load(savedKey);
     _downloadedLevels = await _harness.levels.downloaded(levelGame);
     _levelCursor = await _harness.levels.cursor(levelGame);
@@ -253,6 +302,16 @@ final class RepositoryContractsTestApi {
   void thenLoadedProgressIs(VariantProgress? expected) {
     expect(_error, isNull);
     expect(_loadedProgress, expected);
+  }
+
+  void thenLoadedLevelProgressIs(VariantProgress? expected) {
+    expect(_error, isNull);
+    expect(_loadedLevelProgress, expected);
+  }
+
+  void thenPendingSyncHasCount(int count) {
+    expect(_error, isNull);
+    expect(_pendingProgress, hasLength(count));
   }
 
   void thenPendingSyncIsEmptyAndConfirmed(int count) {
@@ -272,13 +331,24 @@ final class RepositoryContractsTestApi {
     expect(_levelCursor, cursor);
   }
 
-  void thenSettingsAndThemeAre(
-    Settings expectedSettings,
-    String expectedTheme,
-  ) {
+  void thenSettingsAre(Settings expectedSettings) {
     expect(_error, isNull);
     expect(_settings, expectedSettings);
+  }
+
+  void thenThemeIs(String expectedTheme) {
+    expect(_error, isNull);
     expect(_theme, expectedTheme);
+  }
+
+  void thenSpendsAre(List<SpendEntry> entries) {
+    expect(_error, isNull);
+    expect(_spends, entries);
+  }
+
+  void thenWalletIs(WalletSnapshot snapshot) {
+    expect(_error, isNull);
+    expect(_walletSnapshot, snapshot);
   }
 
   void thenSpendsAndWalletAre(
@@ -288,6 +358,24 @@ final class RepositoryContractsTestApi {
     expect(_error, isNull);
     expect(_spends, entries);
     expect(_walletSnapshot, snapshot);
+  }
+
+  Future<void> thenProfilesAndProgressAreIntact(
+    ProfileId accountId,
+    GameKey game, {
+    required VariantProgress expectedGuestProgress,
+    required int expectedGuestRawRows,
+  }) async {
+    expect(
+      await _harness.progress.load(ProfileId.guest, game),
+      expectedGuestProgress,
+    );
+    expect(await _harness.progress.load(accountId, game), isNull);
+    expect(
+      await _harness.countRawSpends(ProfileId.guest.value),
+      expectedGuestRawRows,
+    );
+    expect(await _harness.countRawSpends(accountId.value), 0);
   }
 
   void thenSessionIs(Session expected) {
@@ -321,6 +409,7 @@ final class RepositoryContractsTestApi {
 abstract class _ContractHarness {
   bool failWrites = false;
   bool failSavedGame = false;
+  void Function()? onSavedGameAttempt;
 
   IProfileRepository get profiles;
   IProgressRepository get progress;
@@ -332,7 +421,14 @@ abstract class _ContractHarness {
   ISpendLedgerRepository get spends;
   IWalletSnapshotRepository get walletSnapshots;
   ISessionStore get sessions;
+  IUnitOfWork get unitOfWork;
 
+  Future<void> insertRawSpendRow(
+    String profileId, {
+    required String id,
+    required int jars,
+  });
+  Future<int> countRawSpends(String profileId);
   Future<void> reopen();
   Future<void> dispose();
 }
@@ -347,7 +443,7 @@ final class _DriftHarness extends _ContractHarness {
     _open();
   }
 
-  final File _file;
+  final File? _file;
   final FakeClock _clock;
   final FakeLogger _logger;
   SharedPreferencesAsyncPlatform? _previousPrefs;
@@ -365,8 +461,14 @@ final class _DriftHarness extends _ContractHarness {
   late IWalletSnapshotRepository _walletSnapshots;
   late ISessionStore _sessions;
 
+  late IUnitOfWork _unitOfWork;
+
   void _open() {
-    _db = AppDatabase(NativeDatabase(_file), clock: _clock);
+    _db = AppDatabase(
+      _file == null ? NativeDatabase.memory() : NativeDatabase(_file),
+      clock: _clock,
+    );
+    _unitOfWork = DriftUnitOfWork(_db);
     final progressStorage = _GuardedProgressStorage(
       DriftProgressStorage(_db),
       () => failWrites,
@@ -377,6 +479,7 @@ final class _DriftHarness extends _ContractHarness {
     final store = _GuardedSavedGameStorage(
       SavedGameStore(_db, _clock, _logger),
       () => failSavedGame,
+      () => onSavedGameAttempt?.call(),
     );
     _savedGames = LocalSavedGameRepository<String>(store, const _TextCodec());
     _levels = LocalLevelRepository(
@@ -417,6 +520,38 @@ final class _DriftHarness extends _ContractHarness {
   IWalletSnapshotRepository get walletSnapshots => _walletSnapshots;
   @override
   ISessionStore get sessions => _sessions;
+  @override
+  IUnitOfWork get unitOfWork => _unitOfWork;
+
+  @override
+  Future<void> insertRawSpendRow(
+    String profileId, {
+    required String id,
+    required int jars,
+  }) async {
+    await _db
+        .into(_db.spendEntries)
+        .insert(
+          SpendEntriesCompanion.insert(
+            profileId: profileId,
+            id: id,
+            kind: SpendKind.power.name,
+            itemId: 'hammer',
+            jars: jars,
+            units: -1,
+            createdAt: _clock.now().toUtc().millisecondsSinceEpoch,
+            pending: const Value(true),
+          ),
+        );
+  }
+
+  @override
+  Future<int> countRawSpends(String profileId) async {
+    final rows = await (_db.select(
+      _db.spendEntries,
+    )..where((row) => row.profileId.equals(profileId))).get();
+    return rows.length;
+  }
 
   @override
   Future<void> reopen() async {
@@ -438,11 +573,15 @@ final class _MemoryHarness extends _ContractHarness {
   _MemoryHarness(this._clock, this._logger) {
     final progressStorage = _MemoryProgressStorage(() => failWrites);
     final profileStorage = _MemoryProfileStorage(_clock);
-    final savedStorage = _MemorySavedGameStorage(() => failSavedGame, _logger);
+    final savedStorage = _MemorySavedGameStorage(
+      () => failSavedGame,
+      _logger,
+      () => onSavedGameAttempt?.call(),
+    );
     final levelStorage = _MemoryLevelStorage();
     final kv = _MemoryKeyValueStore();
     final secureKv = _MemorySecureKeyValueStore();
-    final spendStorage = _MemorySpendLedgerStorage();
+    final spendStorage = _memorySpendStorage = _MemorySpendLedgerStorage();
     final walletStorage = _MemoryWalletSnapshotStorage();
 
     _profiles = LocalProfileRepository(profileStorage);
@@ -467,6 +606,8 @@ final class _MemoryHarness extends _ContractHarness {
 
   final FakeClock _clock;
   final FakeLogger _logger;
+  late final _MemorySpendLedgerStorage _memorySpendStorage;
+  final IUnitOfWork _unitOfWork = _NoopUnitOfWork();
 
   late final IProfileRepository _profiles;
   late final IProgressRepository _progress;
@@ -499,6 +640,28 @@ final class _MemoryHarness extends _ContractHarness {
   IWalletSnapshotRepository get walletSnapshots => _walletSnapshots;
   @override
   ISessionStore get sessions => _sessions;
+  @override
+  IUnitOfWork get unitOfWork => _unitOfWork;
+
+  @override
+  Future<void> insertRawSpendRow(
+    String profileId, {
+    required String id,
+    required int jars,
+  }) => _memorySpendStorage.insert((
+    profileId: profileId,
+    id: id,
+    kind: SpendKind.power.name,
+    itemId: 'hammer',
+    jars: jars,
+    units: -1,
+    createdAtMs: _clock.now().toUtc().millisecondsSinceEpoch,
+    pending: true,
+  ));
+
+  @override
+  Future<int> countRawSpends(String profileId) async =>
+      (await _memorySpendStorage.readAll(profileId)).length;
 
   @override
   Future<void> reopen() async {}
@@ -575,15 +738,20 @@ final class _GuardedProgressStorage implements ProgressStorage {
 }
 
 final class _GuardedSavedGameStorage implements SavedGameStorage {
-  _GuardedSavedGameStorage(this._inner, this._fail);
+  _GuardedSavedGameStorage(this._inner, this._fail, this._onAttempt);
   final SavedGameStore _inner;
   final bool Function() _fail;
+  final void Function() _onAttempt;
 
   @override
   void save(SavedGameKey key, String Function() encode, int codecVersion) {
     _inner.save(key, () {
-      if (_fail()) throw Exception('disk full');
-      return encode();
+      try {
+        if (_fail()) throw Exception('disk full');
+        return encode();
+      } finally {
+        _onAttempt();
+      }
     }, codecVersion);
   }
 
@@ -765,7 +933,7 @@ final class _MemoryProfileStorage implements ProfileStorage {
   @override
   Future<StoredProfile?> readById(String id) async => _profiles[id];
   @override
-  Future<void> activate(StoredProfile profile) async {
+  Future<void> activate(ActivateProfile profile) async {
     for (final entry in _profiles.entries.toList()) {
       final p = entry.value;
       _profiles[entry.key] = (
@@ -782,7 +950,7 @@ final class _MemoryProfileStorage implements ProfileStorage {
       id: profile.id,
       kind: existing?.kind ?? profile.kind,
       displayName: profile.displayName,
-      avatarId: existing?.avatarId ?? profile.avatarId,
+      avatarId: existing?.avatarId,
       createdAtMs: existing?.createdAtMs ?? profile.createdAtMs,
       isActive: true,
     );
@@ -804,9 +972,10 @@ final class _MemoryProfileStorage implements ProfileStorage {
 }
 
 final class _MemorySavedGameStorage implements SavedGameStorage {
-  _MemorySavedGameStorage(this._fail, this._logger);
+  _MemorySavedGameStorage(this._fail, this._logger, this._onAttempt);
   final bool Function() _fail;
   final FakeLogger _logger;
+  final void Function() _onAttempt;
   final Map<SavedGameKey, SavedGameRecord> _saved = {};
   final Map<SavedGameKey, String Function()?> _pending = {};
   final Map<SavedGameKey, int> _codecVersions = {};
@@ -823,10 +992,12 @@ final class _MemorySavedGameStorage implements SavedGameStorage {
           'errorType': 'Exception',
         }),
       );
+      _onAttempt();
       return;
     }
     _pending.remove(key);
     _saved[key] = (stateJson: encode(), codecVersion: codecVersion, savedAt: 0);
+    _onAttempt();
   }
 
   @override
@@ -1027,30 +1198,27 @@ final class _MemorySpendLedgerStorage implements SpendLedgerStorage {
   }
 
   @override
-  Future<void> moveProfileEntries(
-    String fromProfileId,
-    String toProfileId,
-  ) async {
-    final moved = [
-      for (final e in _entries)
-        if (e.profileId == fromProfileId) e,
-    ];
-    for (final e in moved) {
-      await insertAllIgnore([
-        (
-          profileId: toProfileId,
-          id: e.id,
-          kind: e.kind,
-          itemId: e.itemId,
-          jars: e.jars,
-          units: e.units,
-          createdAtMs: e.createdAtMs,
-          pending: true,
-        ),
-      ]);
+  Future<T> runInTransaction<T>(Future<T> Function() action) async {
+    final snapshot = List<StoredSpendEntry>.of(_entries);
+    try {
+      return await action();
+    } catch (_) {
+      _entries
+        ..clear()
+        ..addAll(snapshot);
+      rethrow;
     }
-    _entries.removeWhere((e) => e.profileId == fromProfileId);
   }
+
+  @override
+  Future<void> deleteAll(String profileId) async {
+    _entries.removeWhere((e) => e.profileId == profileId);
+  }
+}
+
+final class _NoopUnitOfWork implements IUnitOfWork {
+  @override
+  Future<T> run<T>(Future<T> Function() action) => action();
 }
 
 final class _MemoryWalletSnapshotStorage implements WalletSnapshotStorage {

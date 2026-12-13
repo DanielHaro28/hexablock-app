@@ -21,20 +21,19 @@ final class LocalProgressRepository implements IProgressRepository {
   }
 
   @override
-  Future<Map<GameKey, VariantProgress>> all(ProfileId profile) =>
-      _storage.runInTransaction(() async {
-        final data = await _storage.readAllForProfile(profile.value);
-        final levelsByGame = <GameKey, List<StoredLevelResult>>{};
-        for (final row in data.levels) {
-          (levelsByGame[GameKey(row.gameId, row.topology)] ??= []).add(row);
-        }
-        return {
-          for (final MapEntry(key: game, value: rows) in levelsByGame.entries)
-            game: levelsProgressFrom(rows),
-          for (final row in data.records)
-            GameKey(row.gameId, row.topology): recordProgressFrom(row),
-        };
-      });
+  Future<Map<GameKey, VariantProgress>> all(ProfileId profile) async {
+    final data = await _storage.readAllForProfile(profile.value);
+    final levelsByGame = <GameKey, List<StoredLevelResult>>{};
+    for (final row in data.levels) {
+      (levelsByGame[GameKey(row.gameId, row.topology)] ??= []).add(row);
+    }
+    return {
+      for (final MapEntry(key: game, value: rows) in levelsByGame.entries)
+        game: levelsProgressFrom(rows),
+      for (final row in data.records)
+        GameKey(row.gameId, row.topology): recordProgressFrom(row),
+    };
+  }
 
   @override
   Future<void> remove(ProfileId profile, GameKey game) =>

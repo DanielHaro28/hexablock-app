@@ -109,8 +109,7 @@ final class DeviceStorage {
     sessions: MemorySessionStore(),
     savedGames: MemorySavedGames(),
     levels:
-        levels ??
-        BundledLevelRepository(AssetLevelSource(bundle), levelMapper),
+        levels ?? BundledLevelRepository(AssetLevelSource(bundle), levelMapper),
     spends: MemorySpendLedgerRepository(),
     walletSnapshots: MemoryWalletSnapshotRepository(),
     outbox: MemorySyncOutbox(),

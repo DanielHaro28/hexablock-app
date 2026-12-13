@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/board_drag_context.dart';
 import '../board/board_surface.dart';
+import '../board/tile_symbol_scope.dart';
 import '../board/topology_layout.dart';
 import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
@@ -135,7 +136,10 @@ final class _LinesGameScreenState extends State<LinesGameScreen> {
   Widget build(BuildContext context) {
     final presenter = widget.presenter;
     final colors = HexaColors.of(context);
-    final cellPainter = LinesCellPainter(colors);
+    final cellPainter = LinesCellPainter(
+      colors,
+      TileSymbolScope.painterOf(context),
+    );
     return GamePage<
       String,
       LinesColorVisual,

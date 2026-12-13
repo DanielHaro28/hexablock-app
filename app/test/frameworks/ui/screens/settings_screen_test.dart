@@ -242,7 +242,6 @@ void main() {
         'Hexágonos',
         'Reducir movimiento',
         'Volumen de la música',
-        'Símbolos en las fichas',
       ]);
     });
 
@@ -789,6 +788,69 @@ void main() {
 
       // Assert
       settings.thenTheAvatarDrawnIs('abi-taza');
+    });
+  });
+
+  group('RN-COM-117', () {
+    testWidgets('should_offer_the_symbols_shown_when_nothing_was_chosen', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('es');
+
+      // Act
+      await settings.whenTheAppOpens();
+
+      // Assert
+      settings
+        ..thenTheSymbolsChoiceIs(
+          on: true,
+          heading: 'ACCESIBILIDAD',
+          label: 'Símbolos en las fichas',
+          show: 'Mostrar',
+          hide: 'Ocultar',
+        )
+        ..thenTheTilesShowSymbols(on: true);
+    });
+
+    testWidgets('should_stop_drawing_symbols_when_the_player_hides_them', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en');
+      await settings.givenTheAppIsOpen();
+
+      // Act
+      await settings.whenThePlayerTapsTheSymbols(on: false);
+
+      // Assert
+      settings
+        ..thenTheSymbolsChoiceIs(
+          on: false,
+          heading: 'ACCESSIBILITY',
+          label: 'Symbols on tiles',
+          show: 'Show',
+          hide: 'Hide',
+        )
+        ..thenTheTilesShowSymbols(on: false);
+    });
+
+    testWidgets('should_keep_the_symbols_hidden_when_the_app_opens_again', (
+      tester,
+    ) async {
+      // Arrange
+      final settings = SettingsScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en');
+      await settings.givenTheAppIsOpen();
+      await settings.whenThePlayerTapsTheSymbols(on: false);
+
+      // Act
+      await settings.whenTheAppOpensAgain();
+
+      // Assert
+      settings.thenTheTilesShowSymbols(on: false);
     });
   });
 }

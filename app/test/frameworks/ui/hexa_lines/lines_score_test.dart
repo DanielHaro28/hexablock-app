@@ -130,4 +130,19 @@ void main() {
       screen.thenTheRecordReads('99,999');
     });
   });
+
+  group('RN-COM-117', () {
+    testWidgets('should_draw_no_symbol_when_the_player_hid_them', (
+      tester,
+    ) async {
+      // Arrange
+      final game = HexaLinesScreenDriver(tester)..givenTheSymbolsAreHidden();
+
+      // Act
+      await game.whenTheScreenOpens();
+
+      // Assert
+      game.thenNoTileShowsASymbol();
+    });
+  });
 }

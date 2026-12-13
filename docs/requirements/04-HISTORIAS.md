@@ -115,6 +115,14 @@ Como jugador, quiero elegir con qué figura de celda juego (hexágonos, cuadrado
 
 **Should** · RF-09 · RN-COM-113, RN-TOP-30 a 34
 
+### NAV-09 · Ocultar los símbolos de las fichas _(nueva)_
+Como jugador, quiero ocultar los símbolos de las fichas, para ver el tablero más limpio si distingo bien los colores.
+- Dado que abro Ajustes por primera vez, entonces en "Accesibilidad" veo "Símbolos en las fichas" con "Mostrar" elegido.
+- Dado que elijo "Ocultar", entonces las fichas de Hexa Lines, Hexa Fit y Hexa Sort se dibujan sin símbolo.
+- Dado que cierro y vuelvo a abrir la app, entonces se mantiene mi elección.
+
+**Could** · RF-113 · RN-COM-117
+
 ---
 
 ## Épica 2 · Hexa Lines

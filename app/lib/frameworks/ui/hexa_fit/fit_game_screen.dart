@@ -10,6 +10,7 @@ import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_typography.dart';
 import '../board/board_drag_context.dart';
 import '../board/board_surface.dart';
+import '../board/tile_symbol_scope.dart';
 import '../board/topology_layout.dart';
 import '../components/hexa_icon.dart';
 import '../components/hexa_round_icon_button.dart';
@@ -98,6 +99,7 @@ final class _FitGameScreenState extends State<FitGameScreen> {
         final cellPainter = FitCellPainter(
           ready?.extra.pieceColors ?? const [],
           themeColors,
+          TileSymbolScope.painterOf(context),
         );
         return FitBoardTarget(
           boardKey: _boardKey,

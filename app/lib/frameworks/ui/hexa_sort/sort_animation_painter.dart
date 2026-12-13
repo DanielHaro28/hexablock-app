@@ -146,7 +146,7 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
           }(),
       ];
 
-      final fillColor = AppColors.piece(tile.color.name);
+      final fillColor = AppColors.piece(colors, tile.color.name);
       final shownColor = cosFlip >= 0
           ? fillColor
           : SortDiscPainter.darken(
@@ -199,7 +199,7 @@ final class SortAnimationPainter<C extends Coord> extends CustomPainter {
     final thickness = cellHeight * AppSizes.sortDiscThicknessShare;
     final liftDy =
         -clearing.liftProgress * cellHeight * AppSizes.sortGoalLiftShare;
-    final fillColor = AppColors.piece(clearing.color.name);
+    final fillColor = AppColors.piece(colors, clearing.color.name);
 
     final topLayerOffset = SortDiscPainter.layerOffset(
       clearing.baseLayer + clearing.count - 1,

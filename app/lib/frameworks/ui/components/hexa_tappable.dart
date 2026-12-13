@@ -28,6 +28,7 @@ class HexaTappable extends StatefulWidget {
     this.label,
     this.value,
     this.expanded,
+    this.selected,
     super.key,
   });
 
@@ -55,6 +56,9 @@ class HexaTappable extends StatefulWidget {
 
   /// Whether what it opens is open, or `null` if it opens nothing.
   final bool? expanded;
+
+  /// Whether it is the chosen one of a group, or `null` if it cannot be.
+  final bool? selected;
 
   @override
   State<HexaTappable> createState() => _HexaTappableState();
@@ -129,6 +133,7 @@ class _HexaTappableState extends State<HexaTappable> {
       label: widget.label,
       value: widget.value,
       expanded: widget.expanded,
+      selected: widget.selected,
       child: Transform.translate(
         offset: Offset(0, pressed ? _pressDepth : 0),
         child: CustomPaint(

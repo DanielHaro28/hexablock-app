@@ -10,6 +10,7 @@ import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_level_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_profile_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_progress_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_wallet_snapshot_repository.dart';
@@ -17,6 +18,7 @@ import 'package:hexablock_app/frameworks/persistence/drift_wallet_snapshot_repos
 import '../generated_migrations/schema.dart';
 import '../generated_migrations/schema_v1.dart' as v1;
 import '../generated_migrations/schema_v3.dart' as v3;
+import '../generated_migrations/schema_v4.dart' as v4;
 
 /// An update of the app over the database of an older version, as a test
 /// sees it (D-176, ESTRATEGIA-PRUEBAS §5.1, ARQ-04 §6): the update never
@@ -34,6 +36,7 @@ final class DatabaseMigrationTestApi {
   // What the `given…` write in the version 1 database, in order.
   final _steps = <Future<void> Function(v1.DatabaseAtV1)>[];
   Future<void> Function(v3.DatabaseAtV3)? _seedV3;
+  Future<void> Function(v4.DatabaseAtV4)? _seedV4;
 
   // The schema version of the old database: 1 unless a `given…` says.
   int _from = 1;
@@ -159,6 +162,22 @@ final class DatabaseMigrationTestApi {
     return this;
   }
 
+  /// Version 4 holds the guest, before profiles had an avatar.
+  DatabaseMigrationTestApi givenVersion4HasTheGuest() {
+    _from = 4;
+    _seedV4 = (db) => db
+        .into(db.profiles)
+        .insert(
+          v4.ProfilesCompanion.insert(
+            id: ProfileId.guest.value,
+            kind: ProfileKind.guest.name,
+            isActive: const Value(1),
+            createdAt: 0,
+          ),
+        );
+    return this;
+  }
+
   /// The app, updated, opens the database and migrates it to the current
   /// version.
   Future<void> whenTheAppIsUpdated() async {
@@ -174,6 +193,11 @@ final class DatabaseMigrationTestApi {
     }
     if (_seedV3 case final seed?) {
       final old = v3.DatabaseAtV3(schema.newConnection());
+      await seed(old);
+      await old.close();
+    }
+    if (_seedV4 case final seed?) {
+      final old = v4.DatabaseAtV4(schema.newConnection());
       await seed(old);
       await old.close();
     }
@@ -258,6 +282,12 @@ final class DatabaseMigrationTestApi {
       await DriftWalletSnapshotRepository(_theDb).read(ProfileId.guest),
       isNull,
     );
+  }
+
+  /// The guest is still there, with no avatar (RN-TND-21).
+  Future<void> thenTheGuestHasNoAvatar() async {
+    final guest = await DriftProfileRepository(_theDb).guest();
+    expect((guest.id, guest.avatarId), (ProfileId.guest, null));
   }
 
   DatabaseMigrationTestApi _step(Future<void> Function(v1.DatabaseAtV1) step) {

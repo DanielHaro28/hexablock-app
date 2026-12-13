@@ -2,12 +2,19 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:test/test.dart';
 
 import '../application/either_values.dart';
+import '../application/fake_economy_files.dart';
+import '../application/fake_level_repository.dart';
 import '../application/fake_profile_repository.dart';
 import '../application/fake_progress_repository.dart';
+import '../application/fake_spend_ledger_repository.dart';
 import '../application/fake_unit_of_work.dart';
+import '../application/fake_wallet_snapshot_repository.dart';
 import '../engine/fake_clock.dart';
+import '../mothers/economy_mother.dart';
+import '../mothers/level_mother.dart';
 import '../mothers/profile_mother.dart';
 import '../mothers/progress_mother.dart';
+import '../mothers/shop_mother.dart';
 
 /// Reading and saving the progress as a test sees it (D-176,
 /// ESTRATEGIA-PRUEBAS §5.1).
@@ -43,6 +50,71 @@ final class ProgressTestApi {
         guestCreatedAt: ProfileMother.createdAt,
         active: _account,
       );
+
+  GameOwner? _startedOwner;
+
+  /// The guest starts a game, then an account becomes active.
+  ProgressTestApi givenTheGuestStartedBeforeSwitchingAccount() {
+    _account = ProfileMother.account();
+    return this;
+  }
+
+  Future<void> _startBeforeSwitch() async {
+    _profiles.activateTheGuest();
+    _startedOwner = GameOwner(_profiles, _game);
+    await _startedOwner!.resolve();
+    _profiles.keep(_account!);
+  }
+
+  Future<void> whenTheStartedGamesScoreIsSaved(int score) async {
+    await _startBeforeSwitch();
+    await _save(HighScoreResult(_game, score));
+  }
+
+  Future<void> whenTheStartedGamesLevelIsSaved() async {
+    await _startBeforeSwitch();
+    await whenALevelIsCompleted('level-1', moves: 5, stars: 3);
+  }
+
+  void thenOnlyTheGuestHasProgress() {
+    _expectNoError();
+    expect(_progress.savedAt(ProfileId.guest, _game), _kept);
+    expect(_kept, isNotNull);
+    expect(_progress.savedAt(_active, _game), isNull);
+    expect(_progress.isQueued(_active, _game), isFalse);
+  }
+
+  /// Honey earned from the result belongs to its starting profile.
+  Future<void> thenOnlyTheStartingGuestEarnedHoney() async {
+    final reward = _kept is HighScoreProgress
+        ? RecordReward(divisor: 10, cap: 100)
+        : LevelReward(perLevel: 10, perStar: 5);
+    final wallet = GetWalletUseCase(
+      _profiles,
+      _progress,
+      FakeLevelRepository(
+        bundled: [
+          LevelMother.level(
+            id: 'level-1',
+            game: _game.gameId,
+            shape: _game.topologyId,
+          ),
+        ],
+      ),
+      FakeSpendLedgerRepository({}),
+      FakeWalletSnapshotRepository({}),
+      FakeEconomyConfig(
+        EconomyMother.config(
+          startingGift: 0,
+          rewards: {_game.gameId: reward},
+          achievements: [],
+        ),
+      ),
+      FakeShopCatalog(ShopMother.catalog()),
+    );
+    expect((await wallet.forProfile(ProfileId.guest)).earned, greaterThan(0));
+    expect((await wallet.forProfile(_active)).earned, 0);
+  }
 
   VariantProgress? _read;
   VariantProgress? _kept;
@@ -93,7 +165,7 @@ final class ProgressTestApi {
   /// Two games end at the same time, with [first] and [second] points,
   /// and neither save waits for the other.
   Future<void> whenTwoScoresAreSavedAtOnce(int first, int second) async {
-    final saveProgress = _saveProgress();
+    final saveProgress = await _saveProgress();
     await Future.wait([
       saveProgress.execute(HighScoreResult(_game, first)),
       saveProgress.execute(HighScoreResult(_game, second)),
@@ -214,12 +286,15 @@ final class ProgressTestApi {
     }
   }
 
-  SaveProgressUseCase _saveProgress() =>
-      SaveProgressUseCase(_progress, _profiles, _clock, _unitOfWork);
+  Future<SaveProgressUseCase> _saveProgress() async {
+    final owner = _startedOwner ?? GameOwner(_profiles, _game);
+    if (_startedOwner == null) await owner.resolve();
+    return SaveProgressUseCase(_progress, owner, _clock, _unitOfWork);
+  }
 
   Future<void> _save(GameResult result) async {
     try {
-      _kept = await _saveProgress().execute(result).right;
+      _kept = await (await _saveProgress()).execute(result).right;
     } on Object catch (error) {
       _error = error;
     }

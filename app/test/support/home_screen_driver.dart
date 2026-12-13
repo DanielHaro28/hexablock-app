@@ -11,8 +11,11 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/codecs/cell_json.dart';
 import 'package:hexablock_app/adapters/codecs/merge_state_codec.dart';
+import 'package:hexablock_app/adapters/presentation/account/account_state.dart';
+import 'package:hexablock_app/adapters/presentation/avatar/avatar_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/theme/theme_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
@@ -23,6 +26,7 @@ import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
 import 'package:hexablock_app/frameworks/ui/screens/account/account_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
+import 'package:hexablock_app/frameworks/ui/screens/settings/settings_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -390,10 +394,25 @@ final class HomeScreenDriver {
     expect(find.byKey(AccountKeys.email), findsOneWidget);
   }
 
-  /// The player closes the account screen.
-  Future<void> whenThePlayerClosesTheAccountScreen() async {
-    await _tester.tap(find.byKey(AccountKeys.close));
-    await _settle();
+  /// The player opens the settings and taps «Crear cuenta» (NAV-06).
+  Future<void> whenThePlayerAsksToCreateAnAccountInTheSettings() async {
+    await whenThePlayerTapsSettings();
+    await _tap(SettingsKeys.createAccount);
+  }
+
+  /// The player opens the settings and taps «Iniciar sesión» (NAV-06).
+  Future<void> whenThePlayerAsksToSignInInTheSettings() async {
+    await whenThePlayerTapsSettings();
+    await _tap(SettingsKeys.signIn);
+  }
+
+  /// The account screen is on the display, on the tab [mode].
+  void thenTheAccountScreenIsOn(AccountMode mode) {
+    thenTheAccountScreenIsShown();
+    expect(
+      find.byKey(AccountKeys.displayName),
+      mode == AccountMode.create ? findsOneWidget : findsNothing,
+    );
   }
 
   /// The player taps the card of Hexa Lines twice, before the first tap's
@@ -584,6 +603,8 @@ final class HomeScreenDriver {
       HexaBlockApp(
         settings: getIt<SettingsCubit>(),
         sync: getIt<SyncCubit>(),
+        themes: getIt<ThemeCubit>(),
+        avatars: getIt<AvatarCubit>(),
         home: getIt<AppNavigator>().home,
       ),
     );

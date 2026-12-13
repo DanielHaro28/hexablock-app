@@ -134,6 +134,8 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
             )
           : route,
     );
+    // The power bar reads the wallet from the database.
+    await _settleWithTheDatabase();
   }
 
   /// The player already opened the Hexa Sort level [levelId] from the level
@@ -177,8 +179,9 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// played (RN-COM-73). The victory can then go on to another level or
   /// back (PRG-01, D-228).
   Future<HexaSortScreenDriver> givenTheLevelIsOpenFromTheLevelSelection(
-    String levelId,
-  ) async {
+    String levelId, {
+    bool continueFromHome = false,
+  }) async {
     final levels = await _tester.runAsync(() async {
       final shipped = await AssetLevelReader(PlatformAssetBundle())
           .bundled(_game);
@@ -218,12 +221,20 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
       await _tester.tap(find.byKey(key));
       await _settleWithTheDatabase();
     }
+    if (continueFromHome) {
+      await _tapAndSettle(GamePageKeys.pause);
+      await _tester.pumpWidget(const SizedBox.shrink());
+      await _tester.pumpWidget(HexaBlockApp(home: getIt<AppNavigator>().home));
+      await _settleWithTheDatabase();
+      await _tapAndSettle(HomeKeys.card(HexaSortModule.id));
+      await _tapAndSettle(GamePageKeys.resume);
+    }
     return this;
   }
 
   /// The player taps «Next level» on the victory (PRG-01).
   Future<void> whenThePlayerTapsNextLevel() =>
-      _tapOnTheVictory(GamePageKeys.nextLevel);
+      _tapAndSettle(GamePageKeys.nextLevel);
 
   /// The player already tapped «Next level» on the victory (PRG-01).
   Future<HexaSortScreenDriver> givenThePlayerTappedNextLevel() async {
@@ -233,20 +244,30 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
 
   /// The player taps «See all levels» on the victory of the last level.
   Future<void> whenThePlayerTapsAllTheLevels() =>
-      _tapOnTheVictory(GamePageKeys.allLevels);
+      _tapAndSettle(GamePageKeys.allLevels);
+
+  /// The player has opened the selection from the victory sheet.
+  Future<void> givenThePlayerOpenedAllLevels() =>
+      whenThePlayerTapsAllTheLevels();
+
+  /// The player presses system Back on the level selection.
+  Future<void> whenThePlayerGoesBackFromSelection() async {
+    await _tester.binding.handlePopRoute();
+    await _settleWithTheDatabase();
+  }
 
   /// The player taps «Replay level» on the victory.
   Future<void> whenThePlayerRepeatsTheLevel() =>
-      _tapOnTheVictory(GamePageKeys.repeatLevel);
+      _tapAndSettle(GamePageKeys.repeatLevel);
 
   /// The player taps «Try again» on the defeat sheet (PRG-02).
-  Future<void> whenThePlayerRetries() => _tapOnTheVictory(GamePageKeys.retry);
+  Future<void> whenThePlayerRetries() => _tapAndSettle(GamePageKeys.retry);
 
   /// The player taps «Back to menu» on the victory or the defeat.
   Future<void> whenThePlayerGoesBackToTheMenu() =>
-      _tapOnTheVictory(GamePageKeys.backToMenu);
+      _tapAndSettle(GamePageKeys.backToMenu);
 
-  Future<void> _tapOnTheVictory(Key key) async {
+  Future<void> _tapAndSettle(Key key) async {
     await _tester.ensureVisible(find.byKey(key));
     await _tester.tap(find.byKey(key));
     await _settleWithTheDatabase();
@@ -267,6 +288,17 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// screen plays what follows to its end.
   Future<void> whenThePlayerTaps(HexCoord cell) async {
     await _tapAt(cell);
+    // A turn that ends the game reads the wallet for the rescue.
+    await _settleWithTheDatabase();
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player declines the rescue offered before the defeat (RN-POD-22).
+  Future<void> whenThePlayerDeclinesTheRescue() async {
+    final finish = find.byKey(GamePageKeys.finishRescue);
+    await _tester.ensureVisible(finish);
+    await _tester.tap(finish);
+    await _settleWithTheDatabase();
     await _tester.pumpAndSettle();
   }
 
@@ -624,7 +656,8 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
         InMemorySharedPreferencesAsync.empty();
     await registerDependencies(
       getIt,
-      rootBundle,
+      // Its own cache: a read started by an earlier test would never end.
+      PlatformAssetBundle(),
       newSeed: () => 1,
       databaseExecutor: NativeDatabase.memory(),
       logger: FakeLogger(),

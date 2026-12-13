@@ -7,6 +7,7 @@ import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
+import '../board/anchored_draggable.dart';
 import '../board/board_drag_context.dart';
 import '../board/cells_painter.dart';
 import '../board/shape_view.dart';
@@ -115,11 +116,10 @@ final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
             null => const _Slot(),
             final piece => _staggeredSlot(
               index,
-              Draggable<LinesDragged<C>>(
+              AnchoredDraggable<LinesDragged<C>>(
                 key: LinesKeys.piece(index),
                 data: LinesDragged(index, piece),
-                dragAnchorStrategy: (_, _, _) =>
-                    widget.drag.dragOf(piece.shape).grip,
+                dragOf: () => widget.drag.dragOf(piece.shape),
                 feedback: _Dragged(piece: piece, drag: widget.drag),
                 childWhenDragging: const _Slot(dashed: true),
                 onDragEnd: (_) => widget.onDragEnd(),
@@ -128,7 +128,7 @@ final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
                     shape: piece.shape,
                     content: piece.color,
                     layout: widget.drag.layout,
-                    painter: const LinesCellPainter(),
+                    painter: LinesCellPainter(HexaColors.of(context)),
                   ),
                 ),
               ),
@@ -194,7 +194,7 @@ final class _Dragged<C extends Coord> extends StatelessWidget {
         cells: piece.shape.cells,
         geometry: dragged.geometry,
         contentOf: (_) => piece.color,
-        painter: const LinesCellPainter(),
+        painter: LinesCellPainter(HexaColors.of(context)),
       ),
     );
   }

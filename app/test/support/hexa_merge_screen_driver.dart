@@ -245,6 +245,13 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
         ),
       ),
     );
+    // The power bar reads the wallet from the real database and the assets.
+    for (var i = 0; i < 12; i++) {
+      await _tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await _tester.pump(const Duration(milliseconds: 50));
+    }
     await _tester.pumpAndSettle();
   }
 
@@ -531,6 +538,7 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     await owner.resolve();
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
+      checkOwner: CheckGameOwnerUseCase(owner),
       startGame: _OnlyTheFirstStart(
         StubStartGame(_rules, _game, undoLimit: 1),
         othersFail: _newGamesFail,
@@ -578,17 +586,12 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
       record: RecordUseCases(
         game: _key.game,
         getProgress: ExceptionAspect(
-          GetProgressUseCase(_progress, profiles),
+          GetProgressUseCase(_progress, profiles, owner: owner),
           FakeLogger(),
           name: 'test',
         ),
         saveProgress: ExceptionAspect(
-          SaveProgressUseCase(
-            _progress,
-            profiles,
-            FakeClock(),
-            FakeUnitOfWork(),
-          ),
+          SaveProgressUseCase(_progress, owner, FakeClock(), FakeUnitOfWork()),
           FakeLogger(),
           name: 'test',
         ),

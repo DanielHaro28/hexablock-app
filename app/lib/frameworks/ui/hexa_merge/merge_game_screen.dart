@@ -8,6 +8,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../../adapters/presentation/game/game_screen_state.dart';
 import '../../audio/event_sounds.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
@@ -16,6 +17,7 @@ import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
 import '../game/game_endings.dart';
 import '../game/game_page.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'merge_animation_painter.dart';
@@ -124,6 +126,7 @@ final class _MergeGameScreenState<C extends Coord>
     final colors = HexaColors.of(context);
     final cellPainter = MergeCellPainter(colors);
     return GamePage<C, Tile, MergeMove<C>, MergeState<C>>(
+      powerTexts: _mergePowerTexts,
       titleOf: (texts) => texts.gameTitleHexaMerge,
       accent: colors.gameMerge,
       layout: widget.layout,
@@ -238,3 +241,20 @@ final class _SwipeAreaState extends State<_SwipeArea> {
     child: widget.child,
   );
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _mergePowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'merge-hammer' => (
+    name: texts.powerMergeHammerName,
+    instruction: texts.powerMergeHammerInstruction,
+  ),
+  'merge-swap' => (
+    name: texts.powerMergeSwapName,
+    instruction: texts.powerMergeSwapInstruction,
+  ),
+  'merge-broom' => (
+    name: texts.powerMergeBroomName,
+    instruction: texts.powerMergeBroomInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

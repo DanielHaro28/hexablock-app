@@ -2829,6 +2829,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
 | Lecciones | `afterResolve` no recibe el movimiento, así que la regla «un poder no trae ficha nueva» obligó a una decisión (D-280). Un poder también tiene que marcar la victoria ya anunciada (RN-HM-51): sin eso, usar el Martillo después de ganar habría anunciado la victoria otra vez. Una revisión de arquitectura con un subagente encontró que deshacer después de un rescate deja la partida en juego con el tablero perdido (D-281, abierta) y que activar los poderes antes del diálogo de rescate dejaría una partida perdida sin salida; por eso el módulo no ofrece el rescate hasta POD-03. Al actualizar con `main`, D-279 ya estaba tomada (umbral de Fit): las decisiones de este PR pasaron a D-280 y D-281, y el límite se llamó `maxPowers` y los textos `powerMerge…`, como en los otros juegos. También pidió pasar las pruebas de `moveOf` por la Testing API y nombrar como regla el valor 2 de la Escoba. |
 
+### IA-284 · Diagramas UML completos por capa y arquitectura concéntrica
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6) |
+| Prompt | Separar el D2 original en cuatro capas y mostrar en arquitectura las clases que cruzan límites y los servicios externos. |
+| Resultado | Cuatro fuentes D2 y sus SVG, extractor Dart de referencias entre capas, generador Python de la arquitectura, índice de dependencias, script de renderizado y enlaces del README. |
+| Modificaciones del equipo | Pendientes de revisión. |
+| Lecciones | Al separar las capas hay que retirar las uniones sin destino. La vista principal agrupa los 31 casos de uso por responsabilidad en ocho sectores. Al integrar los cambios de juego y tienda, Codex añadió una comprobación de omisiones y duplicados. El índice conserva las referencias detalladas. Las referencias directas se verifican con el analizador de Dart para distinguir herencia directa e indirecta. La vista concéntrica sigue la referencia de [Nodus](https://github.com/arjperez-dev/backend-poc-arrow/blob/main/docs/backend_clean_architecture.svg). |
+
 ### IA-285 · Trazabilidad de ejemplos ya probados (E-HM-9, E-HM-10, E-ECO-3) — solo app
 
 | Campo | Contenido |
@@ -2839,6 +2850,28 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Resultado | En `05-TRAZABILIDAD.md`, E-HM-9 y E-HM-10 (HM-07) y E-ECO-3 (ECO-02) seguían como «⏳ Pendiente» aunque sus pruebas ya están en `main`; ahora citan el archivo de cada prueba. Solo documentación. |
 | Modificaciones del equipo | Ninguna por ahora. |
 | Lecciones | `tool/check_examples_covered.dart` comprueba que cada ejemplo tenga prueba, pero no que la tabla de estado de la trazabilidad esté al día: los PR de HM-07 y ECO-02 la dejaron atrás. |
+
+### IA-286 · Propietario de la partida al cambiar de cuenta — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6), GPT-6.1 Terra para pruebas y GPT-6.2 Sol para arquitectura y seguridad |
+| Prompt | Empezar por la incidencia más crítica de la auditoría con implement-story, usar Terra para las pruebas y elegir revisores de arquitectura y seguridad con consumo moderado. |
+| Resultado | #357. Al integrar #386, Codex reprodujo con dos pruebas de Drift el cobro aplazado tras un cambio de perfil y añadió la verificación dentro de la transacción. Revisión humana de estas dos pruebas pendiente. Se fijó el perfil en GameOwner, se vinculó el progreso al propietario y se protegieron el gasto, el reemplazo y el regreso desde Cuenta. Pruebas con dobles, Drift en memoria, presentador y widgets. Actualización de D-243, arquitectura y trazabilidad. |
+| Modificaciones del equipo | El autor aprobó conservar la partida de A y bloquear el acceso de B. Confirmó la revisión de las pruebas iniciales. Queda por revisar la cobertura añadida después para gasto y navegación. |
+| Lecciones | Los dos revisores detectaron que comprobar el perfil tras cerrar Cuenta dejaba el tablero visible durante la lectura. Se cubrió la partida desde antes de abrir Cuenta hasta confirmar el propietario, también frente al botón Atrás. |
+
+### IA-287 · Acciones de victoria al continuar Fit y Sort desde Inicio (#358) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6.3 Astra), GPT-6.1 Terra para ejecutar pruebas y GPT-6.2 Sol para revisión de arquitectura y seguridad |
+| Prompt | Implementar la historia #358. Ejecutar las pruebas con 6.1 Terra para ahorrar tokens y usar 6.2 Sol para las revisiones de arquitectura y seguridad. |
+| Resultado | La pantalla obtiene el nivel de la sesión activa mediante `ILevelBased`. La ruta conserva si hay una selección debajo al repetir o avanzar. Se añadieron siete pruebas de widget en `resumed_level_test.dart` y se ampliaron los controladores de Fit y Sort. Las seis iniciales reprodujeron el fallo antes de la corrección. La séptima comprueba que Atrás vuelve a Inicio desde la selección, a sugerencia de la revisión de arquitectura. |
+| Modificaciones del equipo | El autor aprobó el plan, eligió los modelos para las pruebas y revisiones y confirmó que revisó las pruebas generadas por IA. |
+| Lecciones | Al continuar desde Inicio se desconocía el nivel hasta restaurar la sesión. La prueba que avanza hasta el último nivel también comprueba que reemplazar la partida conserva el origen de la navegación. |
 
 ### IA-288 · Comprar en la tienda: caso de uso, validaciones y presentador (TND-01, PR 1 de 2) — solo app
 
@@ -2869,9 +2902,108 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Fecha | 12-12-2026 |
 | Herramienta | Claude Code (Opus 5.5) |
 | Prompt | «Daniel montó unos issues nuevos a arreglar. Vamos a agarrar algunos», y el equipo eligió #370, #372 y #373. Con la indicación permanente de respetar las capas, seguir las reglas del repo y no dejar deuda técnica. |
-| Resultado | Issue #370. Capa 2: la interfaz `IWalletReader` (`forProfile`), que implementa `GetWalletUseCase`; `ApplyMoveUseCase` y `UsePowerUseCase` dependen solo de ella (DIP, ISP), y también `PurchaseItemUseCase`, que entró a `main` (TND-01) mientras el PR estaba abierto y leía la billetera con el caso de uso concreto. `GameWiring` la recibe; `dependencies.dart` sigue pasando el mismo `GetWalletUseCase` del contador, así que el saldo de la consulta, del rescate y del cobro es uno solo, y esa lectura interna no pasa otra vez por los aspectos. Pruebas: `FakeWalletReader` (la miel ganada por perfil más el historial de gastos, con `Wallet.of`) reemplaza al `GetWalletUseCase` y sus siete puertos en `GameUseCasesTestApi`, `GameCubitTestApi` y `PowerStorageTestApi` (con el historial de Drift); una prueba nueva (D-243) comprueba que el rescate se ofrece con la billetera del perfil que empezó la partida. ARQ-01, ARQ-03 (§3.1 y §8) y la regla de agentes de poderes al día. |
+| Resultado | Issue #370. Capa 2: la interfaz `IWalletReader` (`forProfile`), que implementa `GetWalletUseCase`; `ApplyMoveUseCase` y `UsePowerUseCase` dependen solo de ella (DIP, ISP), y también `PurchaseItemUseCase` (TND-01) y los de tema y avatar (`GetThemeUseCase`, `SelectThemeUseCase`, `GetAvatarUseCase`, `SelectAvatarUseCase`, TND-02), que entraron a `main` mientras el PR estaba abierto y leían la billetera con el caso de uso concreto. `GameWiring` la recibe; `dependencies.dart` sigue pasando el mismo `GetWalletUseCase` del contador, así que el saldo de la consulta, del rescate y del cobro es uno solo, y esa lectura interna no pasa otra vez por los aspectos. Pruebas: `FakeWalletReader` (la miel ganada por perfil más el historial de gastos, con `Wallet.of`) reemplaza al `GetWalletUseCase` y sus siete puertos en `GameUseCasesTestApi`, `GameCubitTestApi` y `PowerStorageTestApi` (con el historial de Drift); una prueba nueva (D-243) comprueba que el rescate se ofrece con la billetera del perfil que empezó la partida. ARQ-01, ARQ-03 (§3.1 y §8) y la regla de agentes de poderes al día. |
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
 | Lecciones | Una revisión de arquitectura con un subagente encontró dos Testing API de la app que seguían armando `GetWalletUseCase` para los casos de partida, el nombre de la prueba nueva sin `_when_` y la fila de ARQ-01 sin `IClock`; se corrigieron. El PR #377 (#357) hace que un poder se rechace si otro perfil tomó la partida, así que la prueba del cobro con otro perfil activo se quitó: ese caso es de #357. Las tareas de la auditoría del 12-12 solo existen como Issues, sin ID en los documentos, así que estos citan el número del Issue. |
+
+### IA-293 · «Crear cuenta» en Ajustes (NAV-06) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` para la revisión de arquitectura |
+| Prompt | «/implement-story NAV-06», y «Sí, opción A» como respuesta a la contradicción entre la historia y el diseño que planteó la IA. |
+| Resultado | Issue #29. La IA encontró que casi todo NAV-06 ya estaba en `main` (pantalla de cuenta, `AccountCubit`, errores, nombre visible y cierre de sesión). Agregó el enlace «Crear cuenta» bajo «Iniciar sesión» en Ajustes, `AccountRoute(mode:)` para abrir la pestaña que corresponde, el texto `settingsCreateAccount` en es y en, pruebas del grupo `NAV-06` (incluida la vuelta a la partida en pausa al iniciar sesión de nuevo desde el aviso de sesión vencida), D-284, DIS-31 y la trazabilidad de RF-75. |
+| Modificaciones del equipo | @dicpc eligió la opción A (agregar «Crear cuenta») en lugar de dejar el diseño y corregir la historia. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | El subagente no encontró bloqueantes; señaló dos comentarios, que la IA corrigió. La IA propuso un «botón secundario» y al implementar usó un enlace discreto, porque el botón secundario del sistema tiene el mismo color que «Iniciar sesión». El caso de entrar con otra cuenta a mitad de partida no se cubre aquí: es el defecto #357, que se arregla en su propio PR. |
+
+### IA-294 · Temas de la tienda (TND-02, parte 1) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «/implement-story TND-02», y «Ok, 1A y 2A» como respuesta al plan: la IA propone las paletas de Lavanda, Menta y Noche (1A) y el avatar se elige en Ajustes y se guarda en el teléfono (2A, parte 2). Después, «/ai-usage». |
+| Resultado | Issue #320, rama `feat/tnd-02-themes`. `GetThemeUseCase`, `SelectThemeUseCase`, el puerto `IThemeRepository` y `ShopCatalog.ofKind`; `ThemeCubit`, `PrefsThemeRepository` (una clave por perfil), las paletas en `hexa_colors.dart`, la sección «Tema» de Ajustes, «Usar» / «En uso» en la tienda y los dibujos y la barra de estado siguiendo el tema. Pruebas de los grupos RN-TND-13 y RN-TND-20, D-285, DIS-32, ARQ-01, ARQ-03 y la trazabilidad de RF-99. |
+| Modificaciones del equipo | @dicpc eligió que la IA propusiera las paletas en lugar de diseñarlas primero, y el avatar local sin cambiar el contrato con la API. ⚠️ completar: la aprobación de las paletas en pantalla y la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | La revisión de arquitectura encontró que una elección de tema en cola podía guardarse en el perfil que entraba después; una prueba lo reprodujo y se corrigió (ver §4.2). La IA había dicho que en Noche las fichas seguirían en pastel: con tinta clara no se leían, así que las dejó en tonos profundos y lo avisó al mostrar las capturas. |
+
+### IA-295 · Cierre recuperable de partidas (#360) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | OpenAI Codex (GPT-6), GPT-6.1 Terra para las pruebas y GPT-6.2 Sol para las revisiones de arquitectura y seguridad |
+| Prompt | Implementar el issue #360, asignarlo al autor, enlazarlo al PR y delegar las pruebas en Terra y las revisiones en Sol. |
+| Resultado | Cierre transaccional del turno, cobro condicionado a la elección de seguir, confirmación de salida y pruebas de reapertura de Drift. Se actualizaron la arquitectura y la trazabilidad. |
+| Modificaciones del equipo | El autor aprobó el plan y eligió los modelos de prueba y revisión para reducir el consumo de tokens. Queda pendiente la revisión humana de las pruebas (D-59). |
+| Lecciones | La prueba en disco reprodujo la pérdida del intento tras fallar la escritura del récord. Las revisiones detectaron que la primera versión cobraba antes de la elección de seguir y que una espera podía alterar el tiempo de un nivel. |
+
+### IA-296 · Avatar de la tienda (TND-02, parte 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | La segunda parte del pedido de IA-294 («/implement-story TND-02» y «Ok, 1A y 2A»: el avatar se elige en Ajustes y se guarda en el teléfono) y «/ai-usage». |
+| Resultado | Issue #320, rama `feat/tnd-02-avatar`. `GetAvatarUseCase` y `SelectAvatarUseCase`; `Profile.avatarId` y la versión 5 de la base con su migración; `CosmeticChoice` y `CosmeticCubit`, comunes al tema y al avatar; la elección en la sección «Cuenta» de Ajustes y «Usar» en la tienda. Pruebas del grupo RN-TND-21 y RN-TND-04, D-273 cerrada con la opción B, ARQ-03, ARQ-04, la historia y la trazabilidad. |
+| Modificaciones del equipo | @dicpc eligió guardar el avatar en el teléfono sin cambiar el contrato con la API, en lugar de mostrarlo en el ranking como recomendaba el pendiente. ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | Las revisiones no encontraron bloqueantes. La de arquitectura señaló que el repositorio falso no se comportaba como el de Drift (ver §4.2). Queda marcar D-273 en `02-RN-TIENDA.md`, que es un documento compartido. |
+
+### IA-297 · Barra de poderes y diálogo de rescate (POD-03, parte 1) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (claude-sonnet-5-5) |
+| Prompt | `/implement-story POD-03` y, tras leer el plan, «Sí, empieza el PR 1» |
+| Resultado | Los íconos de los 12 poderes en `app/assets/powers/`, exportados del prototipo; `HexaPowerBar`, `RescueSheet` y el aviso de ranking, con sus textos en es y en y sus pruebas de widget (Issue #315, PR 1 de 2) |
+| Modificaciones del equipo | ⚠️ completar: falta la revisión de las pruebas (D-59) |
+| Lecciones | La primera versión dibujaba los botones ovalados y las pruebas pasaban igual; se detectó al renderizar la barra a una imagen y se corrigió. La revisión de arquitectura señaló que el lector de pantalla quizá no anunciaba el poder marcado; se corrigió y se agregó la prueba |
+
+### IA-298 · Barra de poderes y rescate dentro de los juegos (POD-03, parte 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (claude-sonnet-5-5) |
+| Prompt | «Sí, empieza el PR 2» |
+| Resultado | La barra, sus objetivos y el rescate en las cuatro variantes; poderes encendidos en Lines, Sort y Merge; enlace a la tienda, aviso de ranking, sonido y animación de cada poder y las marcas del Ojo de abeja, con sus pruebas (Issue #315, PR 2 de 2) |
+| Modificaciones del equipo | ⚠️ completar: falta la revisión de las pruebas (D-59) |
+| Lecciones | La revisión de arquitectura encontró que arrastrar una pieza con Derretir marcado gastaba el poder; las pruebas no lo cubrían. Las pruebas de app se quedaban colgadas sin fallar: la billetera leía la base y los assets fuera del reloj de la prueba. Sort ofrece ahora el rescate antes de la derrota y cuatro pruebas antiguas se actualizaron |
+
+### IA-299 · La última fila de Hexa Lines no aceptaba piezas (POD-03) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (claude-sonnet-5-5) |
+| Prompt | «Hay un problema en hexa lines, la ultima linea del panel no deja poner piezas.» |
+| Resultado | El tablero busca la celda ancla de la pieza arrastrada y no el dedo, con su prueba (Issue #315) |
+| Modificaciones del equipo | ⚠️ completar: falta la revisión de la prueba (D-59) |
+| Lecciones | La pieza se dibuja sobre el dedo, así que en las últimas filas el dedo ya estaba fuera del tablero. Las pruebas de arrastre solo soltaban en las filas de arriba y del centro |
+
+### IA-302 · La tienda separada por categorías — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | «Podemos separar la tienda por categorias? Poderes, temas y avatars», y «Sí, con botones» como respuesta a la propuesta. |
+| Resultado | Sin Issue propio: es un cambio sobre TND-01 (#319). Botones «Poderes», «Temas» y «Avatares» en `ShopView`, con el contador de tarros fijo, textos en es y en, pruebas del grupo D-286, D-286, la historia TND-01 y la trazabilidad de RF-98. |
+| Modificaciones del equipo | @dicpc pidió las categorías y eligió los botones sobre una sola lista con títulos. ⚠️ completar: probar la tienda en un teléfono y la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | Una prueba comparaba un tema con un poder en la misma lista y dejó de tener sentido al separarlos; se cambió por el paquete frente al poder suelto, que prueba la misma regla (RN-ECO-22). |
+
+### IA-303 · Quitar el aviso de sesión vencida de las partidas — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code con Claude Sonnet 5.5 |
+| Prompt | «El mensaje "tu sesion vencio. inicia sesion para sincronizar" quitemoslo de los juegos, ocupa mucho espacio en la pantalla.» |
+| Resultado | Las pantallas de juego ya no muestran el aviso; el inicio y la selección de niveles sí. Pruebas de `home_screen_test` actualizadas, D-287, diseño y trazabilidad al día. Sin Issue. |
+| Modificaciones del equipo | ⚠️ completar: revisión de las pruebas (D-59). |
+| Lecciones | El cambio deja `GameAccountGate` sin ningún camino que lo abra; se dejó para no chocar más con los refactors abiertos de `GamePage`. |
 
 ## 4. Evaluación crítica
 
@@ -3077,6 +3209,11 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Los avisos de Sort se comprimían junto con la animación con movimiento reducido y el códec admitía tableros que omitían una celda de miel | Revisiones de arquitectura y seguridad (IA-278) | Mantener la duración de los avisos con movimiento reducido y descartar guardados cuya forma no coincida con su nivel |
 | HF-07: los 20 s del Reloj de arena eran una constante del módulo; un deshacer conservaba la lectura del Ojo de abeja; sin cronómetro el Reloj acreditaba tiempo que no se detuvo (IA-282) | Subagente `architecture-reviewer` antes del PR | Los 20 s salen de `assets/config/hexa-fit.json`; el deshacer borra la lectura; sin cronómetro no se arma el movimiento del Reloj |
 | HF-07: el dominio quedó en 89,8 % de cobertura (mínimo 90 %) porque no se corrió `tool/coverage_gate.dart` antes del PR (IA-282) | El CI falló en la puerta de cobertura (D-58) | Pruebas de valor de los tipos nuevos y tres del Ojo de abeja; el dominio sube a 92,7 % en la medición local |
+| La elección de tema de una cuenta, en cola tras una lectura, se guardaba en el invitado si cambiaba el perfil antes de ejecutarse (IA-294) | Revisión de arquitectura, reproducida con una prueba de `theme_cubit_test` | `ThemeCubit.choose` comprueba el perfil antes de llamar al caso de uso |
+| Una victoria que permitía seguir podía dejar un cobro sin el turno correspondiente (IA-295) | Revisión de seguridad y prueba de reapertura antes de elegir | Aplazar el cobro hasta confirmar la elección en la misma transacción que el tablero o el resultado. |
+| El repositorio de perfiles falso conservaba el `avatarId` que llegaba en `activate` de un perfil nuevo y el de Drift lo descarta, así que una prueba con el falso podía pasar y fallar en el teléfono (IA-296) | Revisión de arquitectura | El falso descarta el avatar en `activate` y hay una prueba de Drift que comprueba que el avatar de una cuenta no llega al invitado |
+| La prueba de Fit esperaba «Nivel 18 de 18» al completar todos los niveles (IA-287) | La selección ya mostraba las 54 estrellas y el mensaje de finalización | Se verifican «¡Todo completado!» y «Estrellas 54/54». |
+| Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
 
 ### 4.3 Reflexión del equipo
 

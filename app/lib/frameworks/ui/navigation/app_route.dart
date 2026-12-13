@@ -1,3 +1,5 @@
+import '../../../adapters/presentation/account/account_state.dart';
+
 /// The screens of the app and what each one needs to open (D-149).
 ///
 /// A closed set: the composition root builds each one with an exhaustive
@@ -31,13 +33,22 @@ final class HomeRoute extends AppRoute {
 final class GameRoute extends AppRoute {
   /// A new game of [gameId], on [levelId] if it is played by levels, or the
   /// saved one with [resume].
-  const GameRoute(this.gameId, {this.levelId, this.resume = false});
+  const GameRoute(
+    this.gameId, {
+    this.levelId,
+    this.resume = false,
+    this.hasLevelSelection = false,
+  });
 
   /// The `gameId` of the contract.
   final String gameId;
 
-  /// The chosen level, or `null` for a game without levels.
+  /// The chosen level, absent for saved games and games without levels.
   final String? levelId;
+
+  /// Whether the level selection is under this game, including after
+  /// replacing it to replay or advance (D-228).
+  final bool hasLevelSelection;
 
   /// Whether the saved game is continued.
   final bool resume;
@@ -47,10 +58,11 @@ final class GameRoute extends AppRoute {
       other is GameRoute &&
       other.gameId == gameId &&
       other.levelId == levelId &&
-      other.resume == resume;
+      other.resume == resume &&
+      other.hasLevelSelection == hasLevelSelection;
 
   @override
-  int get hashCode => Object.hash(gameId, levelId, resume);
+  int get hashCode => Object.hash(gameId, levelId, resume, hasLevelSelection);
 }
 
 /// The level selection of [gameId], for a game with levels (RN-COM-02).
@@ -69,8 +81,8 @@ final class LevelSelectRoute extends AppRoute {
   int get hashCode => gameId.hashCode;
 }
 
-/// The settings: the language (NAV-03); sound and the account arrive with
-/// NAV-02 and NAV-06.
+/// The settings: sound (NAV-02), language (NAV-03), cell shape (NAV-08) and
+/// account (NAV-06).
 final class SettingsRoute extends AppRoute {
   /// The settings.
   const SettingsRoute();
@@ -113,12 +125,15 @@ final class ShopRoute extends AppRoute {
 
 /// The account screen: sign in (API-02) or create an account (API-01).
 final class AccountRoute extends AppRoute {
-  /// The account screen.
-  const AccountRoute();
+  /// The account screen, open on the tab [mode].
+  const AccountRoute({this.mode = AccountMode.signIn});
+
+  /// The tab it opens on.
+  final AccountMode mode;
 
   @override
-  bool operator ==(Object other) => other is AccountRoute;
+  bool operator ==(Object other) => other is AccountRoute && other.mode == mode;
 
   @override
-  int get hashCode => (AccountRoute).hashCode;
+  int get hashCode => Object.hash(AccountRoute, mode);
 }

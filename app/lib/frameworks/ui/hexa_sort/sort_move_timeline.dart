@@ -152,7 +152,9 @@ final class SortMoveTimeline<C extends Coord>
           first: board.cell(second),
           second: board.cell(first),
         }),
-        StackOffered<C>() || SortCountdownChanged<C>() => board,
+        StackOffered<C>() ||
+        StackDiscarded<C>() ||
+        SortCountdownChanged<C>() => board,
       };
       if (before == null) return null;
       board = before;
@@ -210,7 +212,10 @@ final class SortMoveTimeline<C extends Coord>
               duration: AppMotion.sortModifierNotice,
             ),
           );
-        case StackOffered<C>() || StackRemoved<C>() || StacksSwapped<C>():
+        case StackOffered<C>() ||
+            StackDiscarded<C>() ||
+            StackRemoved<C>() ||
+            StacksSwapped<C>():
           break;
       }
     }

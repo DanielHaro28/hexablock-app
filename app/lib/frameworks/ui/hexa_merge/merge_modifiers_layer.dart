@@ -8,6 +8,7 @@ import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
+import '../../theme/ink_mapper.dart';
 import '../board/board_geometry.dart';
 import 'merge_keys.dart';
 
@@ -121,7 +122,13 @@ final class MergeModifiersLayer<C extends Coord> extends StatelessWidget {
       top: center.dy - size / 2,
       width: size,
       height: size,
-      child: SvgPicture.asset(asset, key: key),
+      child: Builder(
+        builder: (context) => SvgPicture.asset(
+          asset,
+          key: key,
+          colorMapper: inkMapperOf(context),
+        ),
+      ),
     );
   }
 }
@@ -203,6 +210,7 @@ final class MergeModifiersStatus<C extends Coord> extends StatelessWidget {
                           asset,
                           width: iconSize,
                           height: iconSize,
+                          colorMapper: inkMapperOf(context),
                         ),
                         const SizedBox(width: HexaSpacing.s4),
                         Text(text, style: HexaTypography.bodyStrong),

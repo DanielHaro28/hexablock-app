@@ -9,15 +9,21 @@ import 'hexa_typography.dart';
 /// The Material theme of the app, built from the design system tokens
 /// (D-148, D-152). The components read the tokens from its extensions.
 abstract final class HexaTheme {
-  /// The «Crema» theme, the only one: the design has no dark mode.
-  static ThemeData crema() {
-    const colors = HexaColors.crema;
+  /// The «Crema» theme, the default one.
+  static ThemeData crema() => of(null);
+
+  /// The theme of the look [look] of the shop, or «Crema» (RN-TND-20). Each
+  /// one is another set of color tokens (D-152).
+  static ThemeData of(String? look) {
+    final colors = HexaColors.ofLook(look);
+    final brightness = ThemeData.estimateBrightnessForColor(colors.bg);
     return ThemeData(
-      brightness: Brightness.light,
+      brightness: brightness,
       scaffoldBackgroundColor: colors.bg,
       canvasColor: colors.bg,
       fontFamily: HexaTypography.textFamily,
-      colorScheme: ColorScheme.light(
+      colorScheme: ColorScheme(
+        brightness: brightness,
         primary: colors.primary,
         onPrimary: colors.ink,
         secondary: colors.secondary,
@@ -48,11 +54,7 @@ abstract final class HexaTheme {
         labelSmall: HexaTypography.label,
       ).apply(bodyColor: colors.ink, displayColor: colors.ink),
       iconTheme: IconThemeData(color: colors.ink, size: HexaSizes.icon),
-      extensions: const [
-        HexaColors.crema,
-        HexaRadii.standard,
-        HexaShadows.standard,
-      ],
+      extensions: [colors, HexaRadii.standard, HexaShadows.standard],
     );
   }
 }

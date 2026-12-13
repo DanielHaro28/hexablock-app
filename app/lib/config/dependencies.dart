@@ -21,9 +21,11 @@ import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/gateways/http_wallet_gateway.dart';
 import '../adapters/mappers/fit_config_mapper.dart';
 import '../adapters/metrics/log_metrics.dart';
+import '../adapters/presentation/avatar/avatar_cubit.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
+import '../adapters/presentation/theme/theme_cubit.dart';
 import '../adapters/presentation/wallet/wallet_cubit.dart';
 import '../frameworks/audio/app_sounds.dart';
 import '../frameworks/audio/audio_device.dart';
@@ -50,6 +52,7 @@ import '../frameworks/persistence/saved_game_store.dart';
 import '../frameworks/platform/connectivity_adapter.dart';
 import '../frameworks/platform/platform_logger.dart';
 import '../frameworks/platform/prefs_settings_repository.dart';
+import '../frameworks/platform/prefs_theme_repository.dart';
 import '../frameworks/platform/secure_session_store.dart';
 import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
@@ -163,9 +166,11 @@ Future<void> registerDependencies(
   final IProfileRepository profiles = DriftProfileRepository(database);
   final IProgressRepository progress = DriftProgressRepository(database);
   final IUnitOfWork unitOfWork = DriftUnitOfWork(database);
+  final devicePreferences = preferences ?? SharedPreferencesAsync();
   final ISettingsRepository settings = PrefsSettingsRepository(
-    preferences ?? SharedPreferencesAsync(),
+    devicePreferences,
   );
+  final IThemeRepository themeChoices = PrefsThemeRepository(devicePreferences);
   final ILevelRepository appLevels =
       levels ??
       DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
@@ -191,7 +196,42 @@ Future<void> registerDependencies(
     shop,
   );
   final wallet = WalletCubit(chain.wrap(getWallet, name: 'GetWallet'));
-  void reloadWallet() => unawaited(wallet.load());
+  // The theme of the active profile (RN-TND-20): what the profile owns comes
+  // with its wallet, so it is read again with the counter.
+  final themes = ThemeCubit(
+    getTheme: chain.wrap(
+      GetThemeUseCase(profiles, getWallet, shop, themeChoices),
+      name: 'GetTheme',
+    ),
+    selectTheme: chain.wrap(
+      SelectThemeUseCase(profiles, getWallet, shop, themeChoices),
+      name: 'SelectTheme',
+    ),
+  );
+  // Its avatar, the same way (RN-TND-21).
+  final avatars = AvatarCubit(
+    getAvatar: chain.wrap(
+      GetAvatarUseCase(profiles, getWallet, shop),
+      name: 'GetAvatar',
+    ),
+    selectAvatar: chain.wrap(
+      SelectAvatarUseCase(profiles, getWallet, shop),
+      name: 'SelectAvatar',
+    ),
+  );
+  void reloadWallet() {
+    unawaited(wallet.load());
+    unawaited(themes.load());
+    unawaited(avatars.load());
+  }
+
+  // Another profile plays: what the one before chose does not stay while
+  // its own is read (RN-ECO-36).
+  void forgetCosmetics() {
+    unawaited(themes.profileChanged());
+    unawaited(avatars.profileChanged());
+  }
+
   final seeds = newSeed ?? _secureSeed;
   final topologies = TopologyRegistry()
     ..add(const TopologyEntry(HexTopology(), HexLayout(), _hexCoord, _hexCell));
@@ -223,6 +263,8 @@ Future<void> registerDependencies(
     // A game that ended sends its progress (RF-72, D-223).
     afterSavingProgress: () => unawaited(sync.sync()),
   );
+  // Every module takes the same limit of powers per game (RN-POD-10).
+  final powersPerGame = (await economy.read()).powersPerGame;
   // The modules come first: each needs only its configuration, its levels
   // and the wiring. Those played by levels give the validator of their
   // levels (D-205) and the rule of their best attempt (D-213), so a variant
@@ -231,12 +273,12 @@ Future<void> registerDependencies(
   final levelValidators = LevelValidatorRegistry();
   final bestAttempts = ProgressModelRegistry();
   for (final module in [
-    HexaLinesModule(linesConfig, wiring),
+    HexaLinesModule(linesConfig, wiring, maxPowers: powersPerGame),
     HexaFitModule(
       appLevels,
       wiring,
       topologies,
-      maxPowers: (await economy.read()).powersPerGame,
+      maxPowers: powersPerGame,
       hourglassDuration: const FitConfigMapper().hourglassDurationOf(fitConfig),
     ),
     HexaSortModule(
@@ -244,13 +286,9 @@ Future<void> registerDependencies(
       appLevels,
       wiring,
       topologies,
-      maxPowers: (await economy.read()).powersPerGame,
+      maxPowers: powersPerGame,
     ),
-    HexaMergeModule(
-      mergeConfig,
-      wiring,
-      maxPowers: (await economy.read()).powersPerGame,
-    ),
+    HexaMergeModule(mergeConfig, wiring, maxPowers: powersPerGame),
   ]) {
     variants.add(module);
     if (module case final LevelVariantModule levelModule) {
@@ -393,7 +431,10 @@ Future<void> registerDependencies(
             ),
             reloadWallet,
           ),
-          () => unawaited(sync.sync()),
+          () {
+            forgetCosmetics();
+            unawaited(sync.sync());
+          },
         ),
         signedInAccount,
       ),
@@ -415,7 +456,10 @@ Future<void> registerDependencies(
             ),
             reloadWallet,
           ),
-          () => unawaited(sync.pullAfterSignIn()),
+          () {
+            forgetCosmetics();
+            unawaited(sync.pullAfterSignIn());
+          },
         ),
         signedInAccount,
       ),
@@ -441,6 +485,7 @@ Future<void> registerDependencies(
         ),
         () {
           signedInAccount.value = null;
+          forgetCosmetics();
           // The guest has its own games (RN-TOP-31).
           unawaited(settingsCubit.loadCellShape());
         },
@@ -448,6 +493,8 @@ Future<void> registerDependencies(
     )
     ..registerSingleton<IConnectivity>(network)
     ..registerSingleton(settingsCubit, dispose: (cubit) => cubit.close())
+    ..registerSingleton(themes, dispose: (cubit) => cubit.close())
+    ..registerSingleton(avatars, dispose: (cubit) => cubit.close())
     ..registerSingleton(activeCellShape)
     ..registerSingleton(
       AudioFacade(audioDevice ?? AudioplayersDevice(), appLogger),

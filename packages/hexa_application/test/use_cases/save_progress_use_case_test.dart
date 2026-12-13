@@ -2,6 +2,28 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
 void main() {
+  group('D-243', () {
+    test('should_credit_the_starting_guest_when_the_active_profile_changes_before_a_score', () async {
+      // Arrange
+      final progress = ProgressTestApi()
+          .givenTheGuestStartedBeforeSwitchingAccount();
+      // Act
+      await progress.whenTheStartedGamesScoreIsSaved(100);
+      // Assert
+      progress.thenOnlyTheGuestHasProgress();
+      await progress.thenOnlyTheStartingGuestEarnedHoney();
+    });
+    test('should_credit_the_starting_guest_when_the_active_profile_changes_before_a_level', () async {
+      // Arrange
+      final progress = ProgressTestApi()
+          .givenTheGuestStartedBeforeSwitchingAccount();
+      // Act
+      await progress.whenTheStartedGamesLevelIsSaved();
+      // Assert
+      progress.thenOnlyTheGuestHasProgress();
+      await progress.thenOnlyTheStartingGuestEarnedHoney();
+    });
+  });
   final earlier = ProgressMother.earlier;
   final now = ProgressMother.now;
 

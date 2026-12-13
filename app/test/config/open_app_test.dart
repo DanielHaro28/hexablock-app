@@ -27,4 +27,21 @@ void main() {
       device.thenTheDatabaseWasNotTouched();
     });
   });
+
+  group('WEB-01 · storage recovery', () {
+    test(
+      'should_open_in_memory_when_retrying_without_saving_after_db_failure',
+      () async {
+        // Arrange
+        final device = await OpenAppTestApi().givenOpeningPreviouslyFailed();
+
+        // Act
+        await device.whenTheAppIsOpenedWithoutSaving();
+
+        // Assert
+        await device.thenTheAppOpens();
+        device.thenTheDatabaseWasNotTouched();
+      },
+    );
+  });
 }

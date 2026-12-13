@@ -40,6 +40,29 @@ final class GameNotStarted<C extends Coord, TMove, TState>
   int get hashCode => failure.hashCode;
 }
 
+/// One-shot turn or UI feedback emitted with a [GameReady] state without
+/// persisting across later refreshes (T-38).
+final class GameTurnNotice<C extends Coord> {
+  /// Creates a one-shot turn notice.
+  const GameTurnNotice({
+    this.events = const [],
+    this.rejection,
+    this.failure,
+  });
+
+  /// Empty notice with no events, rejection, or failure.
+  static const none = GameTurnNotice<Coord>();
+
+  /// Events of the last move, in order, for animations (D-32).
+  final List<GameEvent<C>> events;
+
+  /// Why the last move was rejected, or `null` if it was not (D-95).
+  final RejectionReason? rejection;
+
+  /// What failed in the last action, or `null` (RNF-35).
+  final AppFailure? failure;
+}
+
 /// A game on screen: its [state] and [phase], and what the last call did.
 final class GameReady<C extends Coord, TMove, TState>
     extends GameScreenState<C, TMove, TState> {
@@ -55,6 +78,21 @@ final class GameReady<C extends Coord, TMove, TState>
     this.newRecord = false,
     this.bestAttempt,
   });
+
+  /// Projects a [GameReady] from persistent [snapshot] and [progress] paired
+  /// with one-shot [notice] and optional [preview] (T-38).
+  GameReady.projected(
+    this.snapshot, {
+    required GameProgressState progress,
+    GameTurnNotice<C> notice = const GameTurnNotice(),
+    this.preview,
+  }) : events = notice.events,
+       rejection = notice.rejection,
+       failure = notice.failure,
+       record = progress.record,
+       recordKnown = progress.recordKnown,
+       newRecord = progress.newRecord,
+       bestAttempt = progress.bestAttempt;
 
   /// The state of the game.
   TState get state => snapshot.state;

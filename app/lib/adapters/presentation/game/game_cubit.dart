@@ -7,6 +7,9 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'game_presentation_models.dart';
 import 'game_screen_state.dart';
 
+export 'package:hexa_application/hexa_application.dart'
+    show LevelProgressUseCases, RecordUseCases;
+
 /// Translates a power id and target into the variant's move.
 typedef PowerMoveOf<TMove> = TMove? Function(String powerId, Object? target);
 
@@ -18,53 +21,12 @@ typedef GamePowers = ({
   int max,
 });
 
-/// The use cases of the record of a [game] (RN-HL-70, 71), for a variant
-/// that keeps one (D-142).
-final class RecordUseCases {
-  /// Reads the record of [game] with [getProgress] and keeps a new one with
-  /// [saveProgress].
-  const RecordUseCases({
-    required this.game,
-    required this.getProgress,
-    required this.saveProgress,
-  });
-
-  /// Which variant and cell shape the record belongs to.
-  final GameKey game;
-
-  /// Reads the saved record.
-  final ICommandService<GameKey, VariantProgress?> getProgress;
-
-  /// Keeps the score of a finished game if it beats the record.
-  final ICommandService<GameResult, VariantProgress> saveProgress;
-}
-
-/// The use cases that keep a level as completed when the player wins it
-/// (RN-COM-73, D-195), for a variant played by levels.
-final class LevelProgressUseCases<TState> {
-  /// Builds the result of a won game with [resultOf] and keeps it with
-  /// [saveProgress].
-  const LevelProgressUseCases({
-    required this.resultOf,
-    required this.saveProgress,
-  });
-
-  /// The completed level of the last state of a won game, with the
-  /// `activeTime` it took if the game measures it.
-  final LevelCompletedResult Function(TState won, Duration? activeTime)
-  resultOf;
-
-  /// Keeps the level as completed, with its attempt if it is the best one
-  /// (RN-COM-83).
-  final ICommandService<GameResult, VariantProgress> saveProgress;
-}
-
 /// The presenter of the game screen: one for the four variants
-/// (ARQ-A-08, ARQ-03 §4, T-32).
+/// (ARQ-A-08, ARQ-03 §4, T-32, T-38).
 ///
-/// Layer 2 owns the [ActiveGameSession] and engine lifecycle; this presenter
-/// holds only the latest immutable [GameSnapshot] and projects it to
-/// [GameScreenState].
+/// Layer 2 owns the [ActiveGameSession], [GameProgressConsolidator], and
+/// [GameLifecycleCoordinator]; this presenter coordinates UI interaction and
+/// projects [GameScreenState] from a single emission point.
 final class GameCubit<
   C extends Coord,
   TCell extends Object,
@@ -75,7 +37,7 @@ final class GameCubit<
   /// A presenter that starts the game with `options`.
   GameCubit({
     required this._checkOwner,
-    required this._startGame,
+    required ICommandService<StartOptions, GameSnapshot<C, TState>> startGame,
     required this._options,
     required this._applyMove,
     required this._checkMove,
@@ -86,26 +48,31 @@ final class GameCubit<
     required this._closeGame,
     required this._restartOptions,
     required this._readActiveTime,
-    this._discardGame,
+    ICommandService<(), ()>? discardGame,
     this._usePower,
     this._powerMoveOf,
     this._undoMove,
     this._redoMove,
     this._continuePlaying,
     this._newGameOptions,
-    this._handlesCompletion = false,
+    bool handlesCompletion = false,
     RecordUseCases? record,
     LevelProgressUseCases<TState>? level,
-  }) : assert(
-         record == null || level == null,
-         'A game keeps a record or its levels, not both',
+  }) : _discardGame = discardGame,
+       _handlesCompletion = handlesCompletion,
+       _progress = GameProgressConsolidator<C, TState>(
+         record: record,
+         level: level,
        ),
-       _recordUseCases = record,
-       _levelUseCases = level,
-       super(GameLoading<C, TMove, TState>());
+       super(GameLoading<C, TMove, TState>()) {
+    _lifecycle = GameLifecycleCoordinator<C, TCell, TMove, TState>(
+      startGame: startGame,
+      progress: _progress,
+      handlesCompletion: handlesCompletion,
+    );
+  }
 
   final ICommandService<(), bool> _checkOwner;
-  final ICommandService<StartOptions, GameSnapshot<C, TState>> _startGame;
   final StartOptions _options;
   final ICommandService<TMove, GameTurnOutcome<C, TState>> _applyMove;
   final ICommandService<TMove, RejectionReason?> _checkMove;
@@ -124,8 +91,9 @@ final class GameCubit<
   final ICommandService<(), GameSnapshot<C, TState>>? _continuePlaying;
   final StartOptions Function()? _newGameOptions;
   final bool _handlesCompletion;
-  final RecordUseCases? _recordUseCases;
-  final LevelProgressUseCases<TState>? _levelUseCases;
+
+  final GameProgressConsolidator<C, TState> _progress;
+  late final GameLifecycleCoordinator<C, TCell, TMove, TState> _lifecycle;
 
   GameSnapshot<C, TState>? _snapshot;
   Future<void>? _pendingTurn;
@@ -134,11 +102,6 @@ final class GameCubit<
   bool _pauseAsked = false;
   bool _leaving = false;
   bool _replacing = false;
-  bool _leaveWarned = false;
-  int? _record;
-  bool _recordKnown = true;
-  bool _newRecord = false;
-  LevelAttempt? _bestAttempt;
   bool _undoing = false;
   int _previewVersion = 0;
   bool _startingANewGame = false;
@@ -151,30 +114,17 @@ final class GameCubit<
         _ => false,
       };
 
-  /// Keeps the record of the saved game that a new one is about to replace
-  /// (RN-HL-71, D-221).
-  Future<AppFailure?> _keepSavedRecord() async {
-    if (_options is! StartNew || _recordUseCases == null) return null;
-    switch (await _startGame.execute(const ContinueSaved())) {
-      case Right(value: final snapshot):
-        return _saveRecord(snapshot.state, powersUsed: snapshot.powersUsed);
-      case Left(value: RuleFailure(code: StartGameUseCase.noSavedGame)):
-        return null;
-      case Left(value: final error):
-        return error;
-    }
-  }
-
   /// Starts or continues the game, with its saved record if it keeps one
   /// (RN-HL-70).
   Future<void> start() async {
-    final lost = await _keepSavedRecord();
+    final outcome = await _lifecycle.start(
+      _options,
+      isCancelled: () => isClosed,
+    );
     if (isClosed) return;
-    final result = await _startGame.execute(_options);
-    if (isClosed) return;
-    switch (result) {
-      case Right(value: final snapshot):
-        await _show(snapshot, failure: lost);
+    switch (outcome) {
+      case Right(value: final started):
+        await _show(started.snapshot, failure: started.warningFailure);
       case Left(value: final error):
         emit(GameNotStarted(error));
     }
@@ -206,7 +156,7 @@ final class GameCubit<
   bool get offersNewGame => _newGameOptions != null;
 
   /// Whether the game keeps a record, which leaving it may beat (RN-HL-71).
-  bool get keepsRecord => _recordUseCases != null;
+  bool get keepsRecord => _progress.keepsRecord;
 
   /// Ends this game and starts a new one (RN-HM-51).
   Future<void> newGame() async {
@@ -230,25 +180,23 @@ final class GameCubit<
     _replacing = true;
     try {
       final current = _snapshot;
-      final result = await _startGame.execute(options());
-      _replacing = false;
-      if (isClosed) return true;
-      switch (result) {
-        case Right(value: final next):
-          _leave();
+      final outcome = await _lifecycle.replace(
+        nextOptions: options(),
+        current: current,
+        onAccepted: () {
+          _replacing = false;
+          _clearSessionView();
           emit(GameLoading<C, TMove, TState>());
-          AppFailure? failure;
-          if (current != null && !current.awaitingPayment && !current.isEnded) {
-            failure = await _saveRecord(
-              current.state,
-              powersUsed: current.powersUsed,
-            );
-          }
-          if (isClosed) return true;
-          await _show(next, failure: failure);
+        },
+        isCancelled: () => isClosed,
+      );
+      if (isClosed) return true;
+      switch (outcome) {
+        case GameReplaced(:final snapshot, :final warningFailure):
+          await _show(snapshot, failure: warningFailure);
           return true;
-        case Left(value: final error):
-          _showFailure(error);
+        case GameReplaceFailed(:final failure):
+          _showFailure(failure);
           if (_pauseAsked) {
             _pauseAsked = false;
             await pause();
@@ -287,9 +235,9 @@ final class GameCubit<
     switch (result) {
       case Right(value: final next):
         _snapshot = next;
-        _project();
+        _emitReady();
       case Left(value: final error):
-        _project(failure: error);
+        _emitReady(notice: GameTurnNotice(failure: error));
     }
   }
 
@@ -305,17 +253,17 @@ final class GameCubit<
     final done = Completer<void>();
     _pendingPause = done.future;
     final pending = _pauseGame.execute(());
-    _project(snapshotOverride: current.asPaused());
+    _emitReady(snapshot: current.asPaused());
     try {
       final result = await pending;
       if (isClosed || _snapshot?.token != current.token) return;
       switch (result) {
         case Right(value: final next):
           _snapshot = next;
-          _project();
+          _emitReady();
         case Left(value: final error):
           _snapshot = current.asPaused();
-          _project(failure: error);
+          _emitReady(notice: GameTurnNotice(failure: error));
       }
     } finally {
       done.complete();
@@ -334,15 +282,15 @@ final class GameCubit<
     if (isClosed || _leaving) return;
     final current = _snapshot;
     if (current == null || !current.canResume) return;
-    _leaveWarned = false;
+    _lifecycle.resetLeaveWarning();
     final result = await _resumeGame.execute(());
     if (isClosed || _snapshot?.token != current.token) return;
     switch (result) {
       case Right(value: final next):
         _snapshot = next;
-        _project();
+        _emitReady();
       case Left(value: final error):
-        _project(failure: error);
+        _emitReady(notice: GameTurnNotice(failure: error));
     }
   }
 
@@ -375,36 +323,21 @@ final class GameCubit<
     try {
       if (current.canPause) await pause();
       final active = _snapshot ?? current;
-      if (!_handlesCompletion && !active.isEnded) {
-        final failure = await _saveRecord(
-          active.state,
-          powersUsed: active.powersUsed,
-        );
-        if (isClosed || _snapshot?.token != current.token) return false;
-        if (failure != null && !_leaveWarned) {
-          _leaveWarned = true;
+      final outcome = await _lifecycle.leave(
+        active: active,
+        removeGame: ({bool discard = false}) =>
+            _removeGame(current, discard: discard),
+        isStillActive: () => !isClosed && _snapshot?.token == current.token,
+      );
+      if (isClosed || _snapshot?.token != current.token) return false;
+      switch (outcome) {
+        case GameLeft():
+          _clearSessionView();
+          return true;
+        case GameLeaveBlocked(:final failure):
           _showFailure(failure);
           return false;
-        }
       }
-      if (!active.isEnded || !_handlesCompletion) {
-        var removal = await _removeGame(active);
-        if (isClosed || _snapshot?.token != current.token) return false;
-        if (removal case Left(value: PersistenceFailure())
-            when _leaveWarned &&
-                _discardGame != null &&
-                !active.awaitingPayment) {
-          removal = await _removeGame(active, discard: true);
-        }
-        if (isClosed || _snapshot?.token != current.token) return false;
-        if (removal case Left(value: final failure)) {
-          _leaveWarned = keepsRecord && failure is PersistenceFailure;
-          _showFailure(failure);
-          return false;
-        }
-      }
-      _leave();
-      return true;
     } finally {
       _leaving = false;
     }
@@ -429,20 +362,18 @@ final class GameCubit<
       switch (result) {
         case Right(value: final outcome):
           _snapshot = outcome.snapshot;
-          if (keepsRecord && _recordKnown) {
-            _newRecord = outcome.snapshot.state.score > (_record ?? 0);
-          }
-          _applyProgressReceipt(
-            outcome.progress,
-            outcome.snapshot.state,
-            outcome.completedLevelId,
+          _progress.applyEnding(
+            ending: outcome.snapshot.state,
+            handlesCompletion: true,
+            receipt: outcome.progress,
+            completedLevelId: outcome.completedLevelId,
           );
-          _project();
+          _emitReady();
           if (!_handlesCompletion) {
-            await _keepRecord(current.token, outcome.snapshot);
+            await _refreshRecordAfterEnd(current.token, outcome.snapshot);
           }
         case Left(value: final error):
-          _project(failure: error);
+          _emitReady(notice: GameTurnNotice(failure: error));
       }
     } finally {
       _pendingTurn = null;
@@ -457,28 +388,22 @@ final class GameCubit<
     GameSnapshot<C, TState> snapshot, {
     AppFailure? failure,
   }) async {
-    final readFailure = await _readRecord();
-    if (isClosed) return;
     _snapshot = snapshot;
-    _project(failure: failure ?? readFailure);
+    _emitReady(notice: GameTurnNotice(failure: failure));
     if (_pauseAsked) {
       _pauseAsked = false;
       await pause();
     }
   }
 
-  void _leave() {
+  void _clearSessionView() {
     _snapshot = null;
-    _leaveWarned = false;
-    _newRecord = false;
-    _bestAttempt = null;
     _previewVersion++;
   }
 
   void _showFailure(AppFailure failure) {
-    final screen = state;
-    if (screen is GameReady<C, TMove, TState>) {
-      _project(failure: failure, preview: screen.preview);
+    if (state is GameReady<C, TMove, TState>) {
+      _emitReady(notice: GameTurnNotice(failure: failure), keepPreview: true);
     } else {
       emit(GameNotStarted(failure));
     }
@@ -515,16 +440,23 @@ final class GameCubit<
     }
     final move = _powerMoveOf?.call(powerId, target);
     if (move == null) return;
-    await _runTurn(current, usePower.execute((powerId: powerId, move: move)));
+    await _runTurn(
+      current,
+      usePower.execute((powerId: powerId, move: move)),
+      serialize: true,
+    );
   }
 
   Future<MoveDisposition> _runTurn(
     GameSnapshot<C, TState> current,
-    Future<Either<AppFailure, GameTurnOutcome<C, TState>>> pending,
-  ) async {
+    Future<Either<AppFailure, GameTurnOutcome<C, TState>>> pending, {
+    bool serialize = false,
+  }) async {
     _previewVersion++;
     final turn = _showTurn(current, pending);
-    if (!current.supportsPowers && !_handlesCompletion) return turn;
+    if (!serialize && !current.supportsPowers && !_handlesCompletion) {
+      return turn;
+    }
     _pendingTurn = turn;
     try {
       return await turn;
@@ -557,52 +489,39 @@ final class GameCubit<
           _ => null,
         };
         final failure = ending == null ? null : turn.completionFailure;
-        if (ending != null && keepsRecord) {
-          _newRecord =
-              failure == null && _recordKnown && ending.score > (_record ?? 0);
-        }
-        if (ending != null && _handlesCompletion) {
-          _applyProgressReceipt(turn.progress, ending, turn.completedLevelId);
+        if (ending != null) {
+          _progress.applyEnding(
+            ending: ending,
+            handlesCompletion: _handlesCompletion,
+            completionFailure: failure,
+            receipt: turn.progress,
+            completedLevelId: turn.completedLevelId,
+          );
         }
         switch (turn.move) {
           case AcceptedMove(:final events):
-            _project(events: events, failure: failure);
+            _emitReady(
+              notice: GameTurnNotice(events: events, failure: failure),
+            );
           case RejectedMove(:final reason, :final events):
-            _project(events: events, rejection: reason);
+            _emitReady(
+              notice: GameTurnNotice(events: events, rejection: reason),
+            );
         }
         if (ending != null && !_handlesCompletion) {
-          await _keepRecord(current.token, turn.snapshot);
-        }
-        if (!_handlesCompletion) {
+          await _refreshRecordAfterEnd(current.token, turn.snapshot);
           if (turn.move case AcceptedMove(
             outcome: Victory(canContinue: false),
           )) {
-            await _keepLevel(current.token, turn.snapshot);
+            await _refreshLevelAfterWin(current.token, turn.snapshot);
           }
         }
         return turn.move is RejectedMove
             ? MoveDisposition.rejected
             : MoveDisposition.accepted;
       case Left(value: final error):
-        _project(failure: error);
+        _emitReady(notice: GameTurnNotice(failure: error));
         return MoveDisposition.failed;
-    }
-  }
-
-  void _applyProgressReceipt(
-    VariantProgress? kept,
-    TState ending,
-    String? completedLevelId,
-  ) {
-    switch (kept) {
-      case HighScoreProgress(:final score):
-        _record = score;
-        _recordKnown = true;
-        if (score != ending.score) _newRecord = false;
-      case LevelsProgress(:final levels):
-        _bestAttempt = levels[completedLevelId];
-      case null:
-        break;
     }
   }
 
@@ -631,24 +550,35 @@ final class GameCubit<
     switch (result) {
       case Right(value: final next):
         _snapshot = next;
-        _project();
+        _emitReady();
       case Left(value: final error):
-        _project(failure: error);
+        _emitReady(notice: GameTurnNotice(failure: error));
     }
   }
 
   /// Shows whether [move] would be played, without playing it (D-138).
   Future<void> preview(TMove move) async {
-    if (_snapshot == null || _pendingTurn != null) return;
+    final current = _snapshot;
+    if (current == null ||
+        _pendingTurn != null ||
+        _leaving ||
+        _replacing ||
+        _undoing) {
+      return;
+    }
     final version = ++_previewVersion;
     final result = await _checkMove.execute(move);
-    if (isClosed || version != _previewVersion) return;
+    if (isClosed ||
+        _snapshot?.token != current.token ||
+        version != _previewVersion) {
+      return;
+    }
     if (state is! GameReady<C, TMove, TState>) return;
     switch (result) {
       case Right(value: final rejection):
-        _project(preview: MovePreview(move, rejection: rejection));
+        _emitReady(preview: MovePreview(move, rejection: rejection));
       case Left(value: final error):
-        _project(failure: error);
+        _emitReady(notice: GameTurnNotice(failure: error));
     }
   }
 
@@ -659,108 +589,59 @@ final class GameCubit<
     if (screen is! GameReady<C, TMove, TState> || screen.preview == null) {
       return;
     }
-    _project();
+    _emitReady();
   }
 
-  Future<AppFailure?> _readRecord() async {
-    final useCases = _recordUseCases;
-    if (useCases == null) return null;
-    switch (await useCases.getProgress.execute(useCases.game)) {
-      case Right(value: final progress):
-        _record = _scoreOf(progress);
-        _recordKnown = true;
-        return null;
-      case Left(value: final error):
-        _record = null;
-        _recordKnown = false;
-        return error;
-    }
-  }
-
-  Future<void> _keepRecord(int token, GameSnapshot<C, TState> finished) async {
-    final before = _record;
-    final failure = await _saveRecord(
-      finished.state,
-      powersUsed: finished.powersUsed,
-    );
+  Future<void> _refreshRecordAfterEnd(
+    int token,
+    GameSnapshot<C, TState> finished,
+  ) async {
+    final outcome = await _progress.consolidateRecordAfterEnd(finished);
     if (isClosed || _snapshot?.token != token) return;
-    if (failure != null || _record != finished.state.score) _newRecord = false;
-    final screen = state;
-    if (screen is! GameReady<C, TMove, TState>) return;
-    if (failure == null && _record == before) return;
-    _project(failure: failure, preview: screen.preview);
-  }
-
-  Future<void> _keepLevel(int token, GameSnapshot<C, TState> won) async {
-    final useCases = _levelUseCases;
-    if (useCases == null) return;
-    final completed = useCases
-        .resultOf(won.state, won.activeTime)
-        .withPowersUsed(won.powersUsed);
-    final result = await useCases.saveProgress.execute(completed);
-    if (isClosed || _snapshot?.token != token) return;
-    final screen = state;
-    if (screen is! GameReady<C, TMove, TState>) return;
-    switch (result) {
-      case Right(value: LevelsProgress(:final levels)):
-        _bestAttempt = levels[completed.levelId];
-        _project(preview: screen.preview, events: screen.events);
-      case Right(value: HighScoreProgress()):
-        break;
-      case Left(value: final failure):
-        _project(failure: failure, preview: screen.preview);
-    }
-  }
-
-  Future<AppFailure?> _saveRecord(
-    TState finished, {
-    required int powersUsed,
-  }) async {
-    final useCases = _recordUseCases;
-    if (useCases == null) return null;
-    final result = await useCases.saveProgress.execute(
-      HighScoreResult(useCases.game, finished.score, powersUsed: powersUsed),
+    if (state is! GameReady<C, TMove, TState> || !outcome.changed) return;
+    _emitReady(
+      notice: GameTurnNotice(failure: outcome.failure),
+      keepPreview: true,
     );
-    switch (result) {
-      case Right(value: final progress):
-        _record = _scoreOf(progress);
-        _recordKnown = true;
-        return null;
-      case Left(value: final error):
-        return error;
-    }
   }
 
-  /// Single projection helper (DRY, T-32): combines persistent session fields
-  /// with one-shot turn/UI fields.
-  void _project({
-    List<GameEvent<C>> events = const [],
-    RejectionReason? rejection,
-    AppFailure? failure,
+  Future<void> _refreshLevelAfterWin(
+    int token,
+    GameSnapshot<C, TState> won,
+  ) async {
+    final outcome = await _progress.consolidateLevelAfterWin(won);
+    if (isClosed || _snapshot?.token != token) return;
+    if (state is! GameReady<C, TMove, TState> || !outcome.changed) return;
+    _emitReady(
+      notice: GameTurnNotice(failure: outcome.failure),
+      keepPreview: true,
+    );
+  }
+
+  /// Single state-projection helper (DRY, T-32, T-38): combines persistent
+  /// session and progress state with one-shot turn/UI notices.
+  void _emitReady({
+    GameSnapshot<C, TState>? snapshot,
+    GameTurnNotice<C> notice = const GameTurnNotice(),
+    bool keepPreview = false,
     MovePreview<TMove>? preview,
-    GameSnapshot<C, TState>? snapshotOverride,
   }) {
-    final snapshot = snapshotOverride ?? _snapshot;
-    if (snapshot == null) return;
+    final target = snapshot ?? _snapshot;
+    if (target == null) return;
+    final resolvedPreview = preview ?? switch (state) {
+      GameReady<C, TMove, TState>(preview: final existing) when keepPreview =>
+        existing,
+      _ => null,
+    };
     emit(
-      GameReady(
-        snapshot,
-        events: events,
-        rejection: rejection,
-        failure: failure,
-        preview: preview,
-        record: _record,
-        recordKnown: _recordKnown,
-        newRecord: _newRecord,
-        bestAttempt: _bestAttempt,
+      GameReady.projected(
+        target,
+        progress: _progress.state,
+        notice: notice,
+        preview: resolvedPreview,
       ),
     );
   }
-
-  static int? _scoreOf(VariantProgress? progress) => switch (progress) {
-    HighScoreProgress(:final score) => score,
-    LevelsProgress() || null => null,
-  };
 
   @override
   Future<void> close() async {

@@ -13,4 +13,7 @@ abstract final class BootKeys {
 
   /// «Jugar sin guardar».
   static const playWithoutSaving = ValueKey<String>('boot-without-saving');
+
+  /// The loading screen.
+  static const loading = ValueKey<String>('boot-loading');
 }

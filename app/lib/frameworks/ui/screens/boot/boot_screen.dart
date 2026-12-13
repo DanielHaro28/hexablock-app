@@ -9,12 +9,20 @@ import '../../../l10n/app_localizations.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_typography.dart';
-import '../../components/hexa_abi.dart';
+import '../../components/hexa_abi_sip.dart';
+import '../../components/hexa_blob.dart';
+import '../../components/hexa_entrance.dart';
+import '../../components/hexa_fade_swap.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_pill_button.dart';
 import '../../components/hexa_progress_bar.dart';
 import '../../components/hexa_stat_chip.dart';
 import 'boot_keys.dart';
+
+/// The gaps of `pantalla-carga.md` that are not in the spacing rhythm.
+const double _loadingTop = 152;
+const double _errorTop = 88;
+const double _versionGap = 40;
 
 /// Screen S01 (`pantalla-carga.md`): loading, or the read error with
 /// «Reintentar» and «Jugar sin guardar», as [cubit] says.
@@ -33,8 +41,10 @@ class BootScreen<T extends Object> extends StatelessWidget {
     body: SafeArea(
       child: BlocBuilder<BootCubit<T>, BootState<T>>(
         bloc: cubit,
-        builder: (context, state) => AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
+        builder: (context, state) => HexaFadeSwap(
+          // 220 ms to the error, and 180 ms back to the loading screen.
+          duration: Duration(milliseconds: state is BootFailed<T> ? 220 : 180),
+          curve: state is BootFailed<T> ? Curves.easeInOut : Curves.easeOut,
           child: switch (state) {
             BootFailed() => _ReadError(
               key: BootKeys.error,
@@ -42,11 +52,16 @@ class BootScreen<T extends Object> extends StatelessWidget {
               onWithoutSaving: () => unawaited(cubit.playWithoutSaving()),
             ),
             BootLoading(:final progress) => _Loading(
+              key: BootKeys.loading,
               progress: progress,
               version: version,
             ),
-            // The app replaces this screen as soon as it is ready.
-            BootReady() => _Loading(progress: 1, version: version),
+            // The app fades this screen out as soon as it is ready.
+            BootReady() => _Loading(
+              key: BootKeys.loading,
+              progress: 1,
+              version: version,
+            ),
           },
         ),
       ),
@@ -75,7 +90,7 @@ class _Page extends StatelessWidget {
 }
 
 class _Loading extends StatelessWidget {
-  const _Loading({required this.progress, required this.version});
+  const _Loading({required this.progress, required this.version, super.key});
 
   final double progress;
   final String version;
@@ -87,24 +102,49 @@ class _Loading extends StatelessWidget {
     final status = texts.loadingStatus((progress * 100).round());
     return _Page(
       children: [
-        const Spacer(flex: 2),
-        HexaAbi(pose: AbiPose.wave, label: texts.homeAbiLabel, size: 200),
+        const SizedBox(height: _loadingTop),
+        HexaEntrance(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          scaleFrom: .92,
+          child: HexaBlob(
+            radius: 150,
+            size: const Size(280, 310),
+            child: HexaEntrance(
+              delay: const Duration(milliseconds: 80),
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutBack,
+              rise: 12,
+              child: HexaAbiSip(
+                motion: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                    ? AbiSipMotion.calm
+                    : AbiSipMotion.sipping,
+                label: texts.loadingAbiLabel,
+                size: 200,
+              ),
+            ),
+          ),
+        ),
         const SizedBox(height: HexaSpacing.s24),
-        Semantics(
-          header: true,
-          child: Text(
-            texts.appTitle,
-            textAlign: TextAlign.center,
-            style: HexaTypography.display,
+        _comingText(
+          Semantics(
+            header: true,
+            child: Text(
+              texts.appTitle,
+              textAlign: TextAlign.center,
+              style: HexaTypography.display,
+            ),
           ),
         ),
         const SizedBox(height: HexaSpacing.s8),
-        Text(
-          texts.homeTagline,
-          textAlign: TextAlign.center,
-          style: HexaTypography.body.copyWith(color: soft),
+        _comingText(
+          Text(
+            texts.homeTagline,
+            textAlign: TextAlign.center,
+            style: HexaTypography.body.copyWith(color: soft),
+          ),
         ),
-        const Spacer(flex: 3),
+        const Spacer(),
         HexaProgressBar(key: BootKeys.progress, value: progress, label: status),
         const SizedBox(height: HexaSpacing.s12),
         Semantics(
@@ -115,7 +155,7 @@ class _Loading extends StatelessWidget {
             style: HexaTypography.noteStrong.copyWith(color: soft),
           ),
         ),
-        const SizedBox(height: HexaSpacing.s48),
+        const SizedBox(height: _versionGap),
         Text(
           texts.settingsVersion(version),
           style: HexaTypography.note.copyWith(color: soft),
@@ -124,6 +164,13 @@ class _Loading extends StatelessWidget {
       ],
     );
   }
+
+  static Widget _comingText(Widget child) => HexaEntrance(
+    delay: const Duration(milliseconds: 160),
+    duration: const Duration(milliseconds: 200),
+    rise: 8,
+    child: child,
+  );
 }
 
 class _ReadError extends StatelessWidget {
@@ -142,8 +189,16 @@ class _ReadError extends StatelessWidget {
     final colors = HexaColors.of(context);
     return _Page(
       children: [
-        const Spacer(),
-        HexaAbi(pose: AbiPose.cup, label: texts.pauseAbiLabel, size: 170),
+        const SizedBox(height: _errorTop),
+        HexaBlob(
+          radius: 110,
+          size: const Size(210, 230),
+          child: HexaAbiSip(
+            motion: AbiSipMotion.still,
+            label: texts.loadErrorAbiLabel,
+            size: 170,
+          ),
+        ),
         const SizedBox(height: HexaSpacing.s24),
         Semantics(
           header: true,
@@ -166,9 +221,9 @@ class _ReadError extends StatelessWidget {
           color: colors.success,
           icon: HexaIconName.check,
         ),
-        const Spacer(flex: 2),
-        SizedBox(
-          width: double.infinity,
+        const Spacer(),
+        _comingButton(
+          delay: Duration.zero,
           child: HexaPillButton(
             key: BootKeys.retry,
             text: texts.retryAction,
@@ -177,8 +232,8 @@ class _ReadError extends StatelessWidget {
           ),
         ),
         const SizedBox(height: HexaSpacing.s16),
-        SizedBox(
-          width: double.infinity,
+        _comingButton(
+          delay: const Duration(milliseconds: 40),
           child: HexaPillButton(
             key: BootKeys.playWithoutSaving,
             text: texts.loadErrorPlayWithoutSaving,
@@ -196,4 +251,15 @@ class _ReadError extends StatelessWidget {
       ],
     );
   }
+
+  static Widget _comingButton({
+    required Duration delay,
+    required Widget child,
+  }) => HexaEntrance(
+    delay: delay,
+    duration: const Duration(milliseconds: 220),
+    curve: Curves.easeOutCubic,
+    rise: 16,
+    child: SizedBox(width: double.infinity, child: child),
+  );
 }

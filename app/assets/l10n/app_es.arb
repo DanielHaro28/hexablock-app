@@ -1550,6 +1550,10 @@
     "description": "The Bee Eye marked pieces (RN-HF-91).",
     "placeholders": {"count": {"type": "int"}}
   },
+  "loadingAbiLabel": "Abi, la abejita, tomando su té",
+  "@loadingAbiLabel": {"description": "Abi on the loading screen (PRG-05)."},
+  "loadErrorAbiLabel": "Abi, la abejita, con su taza de té",
+  "@loadErrorAbiLabel": {"description": "Abi on the read error (PRG-05)."},
   "loadingStatus": "Abriendo tu panal… {percent} %",
   "@loadingStatus": {"description": "Status line of the loading screen (PRG-05).", "placeholders": {"percent": {"type": "int"}}},
   "loadErrorTitle": "No pudimos leer tu progreso",

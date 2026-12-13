@@ -370,7 +370,7 @@ void _checkLogger(File file) {
   }
 }
 
-/// D-289: layer 3 cannot import layer 4 or persistence/platform framework
+/// D-291: layer 3 cannot import layer 4 or persistence/platform framework
 /// packages. Drivers that need Drift, shared_preferences, or
 /// flutter_secure_storage live in `app/lib/frameworks/` and implement layer 3
 /// storage interfaces there.
@@ -384,7 +384,7 @@ void _checkAdapterImports(File file) {
       _fail(
         file,
         number,
-        'layer 3 cannot import layer 4 or storage/platform frameworks (D-289)',
+        'layer 3 cannot import layer 4 or storage/platform frameworks (D-291)',
       );
     }
   }

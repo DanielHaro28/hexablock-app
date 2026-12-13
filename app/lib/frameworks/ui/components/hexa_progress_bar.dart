@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_motion.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 
 /// The loading bar (component HoneyProgressBar): a `butter` fill over `track`
 /// with an `ink` border, which is what gives it contrast. Each step moves in
-/// 180 ms.
+/// 180 ms, and jumps with «Reducir movimiento».
 class HexaProgressBar extends StatelessWidget {
   /// A bar filled [value] out of 1, which a screen reader says as [label].
   const HexaProgressBar({required this.value, required this.label, super.key});
@@ -40,7 +41,9 @@ class HexaProgressBar extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: value.clamp(0.0, 1.0)),
-          duration: const Duration(milliseconds: 180),
+          duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+              ? Duration.zero
+              : AppMotion.loadingStep,
           curve: Curves.easeOut,
           builder: (context, filled, _) => FractionallySizedBox(
             widthFactor: filled,

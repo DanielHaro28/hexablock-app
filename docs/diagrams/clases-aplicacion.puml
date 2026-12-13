@@ -1,7 +1,7 @@
 @startuml clases-aplicacion
 ' Diagrama de clases de DETALLE: casos de uso, puertos y aspectos AOP (capa 2),
 ' presentadores, gateways y códecs (capa 3), y repositorios sobre frameworks
-' y composition root (capa 4, D-289).
+' y composition root (capa 4, D-291).
 ' Parte de clases.puml (D-76). Las clases marcadas «motor» están completas en
 ' clases-motor.puml; aquí solo aparece su nombre para mostrar la conexión.
 ' Imagen: abrir este archivo → Ctrl+Shift+P → "PlantUML: Export Current Diagram" → png.

@@ -74,7 +74,7 @@ La transacción es `IUnitOfWork.run` (D-158) y solo se deshace si algo lanza. Si
 
 ## 4. Sincronizar (`SyncProgressUseCase`, RN-COM-86, D-49)
 
-Lo implementan `SyncProgressUseCase` (capa 2), `HttpProgressGateway` (capa 3) y `LocalSyncOutbox` (capa 3) sobre `DriftProgressStorage` (capa 4, D-289), que lee las marcas `pending` y quita cada una con un `UPDATE … WHERE revision = …` (API-03).
+Lo implementan `SyncProgressUseCase` (capa 2), `HttpProgressGateway` (capa 3) y `LocalSyncOutbox` (capa 3) sobre `DriftProgressStorage` (capa 4, D-291), que lee las marcas `pending` y quita cada una con un `UPDATE … WHERE revision = …` (API-03).
 
 1. Por cada `gameId` con filas `pending`, se arma el cuerpo de `PUT /v1/me/progress/{gameId}`. Las filas se agrupan por figura, con la forma de `progressUpdate`: el mapa `levels` lleva **solo** los niveles pendientes.
 2. Con la respuesta se consolida cada fila con lo que devolvió el servidor.
@@ -104,7 +104,7 @@ La lista de una variante y figura es la **unión** de los niveles incluidos y de
 2. Valida cada nivel con el esquema y con el validador de su variante, que lo arma con el *mapper* y el builder del dominio sobre la figura del juego (`SortLevelValidator`, D-205). Si un nivel falla, se descarta solo él, nunca se guarda y se cuenta en el resultado; `LoggingAspect` lo registra en modo desarrollo con `LevelDownloadDescriber` (RN-COM-71, 76, D-200).
 3. Guarda los válidos de cada página y su `nextCursor` en una sola transacción, así una descarga cortada se retoma sin huecos. Se detiene en la primera página que no está llena, en una que devuelve el mismo cursor o a las 20 páginas (D-201).
 
-Lo implementa `LocalLevelRepository` (capa 3, D-202, D-289): los incluidos los lee `AssetLevelSource` (capa 4) y los descargados salen de `DriftDownloadedLevelStorage` (tabla `downloaded_levels`, de la figura de la clave y de `any`, ordenados por `order` e `id`). Una fila que ya no se lee como nivel del contrato se omite, y los demás niveles siguen jugables (SEC-MOB-06); otro error del almacenamiento es una `PersistenceException` (D-39).
+Lo implementa `LocalLevelRepository` (capa 3, D-202, D-291): los incluidos los lee `AssetLevelSource` (capa 4) y los descargados salen de `DriftDownloadedLevelStorage` (tabla `downloaded_levels`, de la figura de la clave y de `any`, ordenados por `order` e `id`). Una fila que ya no se lee como nivel del contrato se omite, y los demás niveles siguen jugables (SEC-MOB-06); otro error del almacenamiento es una `PersistenceException` (D-39).
 
 ## 6. Migraciones
 

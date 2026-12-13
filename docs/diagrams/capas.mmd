@@ -8,7 +8,7 @@ flowchart TB
         subgraph L3["Capa 3 · Adaptadores de interfaz"]
             direction TB
             CUB["GameCubit&lt;C, TCell, TMove, TState&gt;<br/>HomeCubit · LevelSelectCubit · SettingsCubit<br/>AccountCubit · LeaderboardCubit"]
-            ADP["Adaptadores de salida (D-289)<br/>LocalProgressRepository · LocalSavedGameRepository · LocalSyncOutbox<br/>LocalLevelRepository · LocalProfileRepository · LocalSessionStore<br/>ApiClient · HttpLevelGateway · HttpProgressGateway · HttpAuthGateway<br/>IGameStateCodec por variante · mappers DTO"]
+            ADP["Adaptadores de salida (D-291)<br/>LocalProgressRepository · LocalSavedGameRepository · LocalSyncOutbox<br/>LocalLevelRepository · LocalProfileRepository · LocalSessionStore<br/>ApiClient · HttpLevelGateway · HttpProgressGateway · HttpAuthGateway<br/>IGameStateCodec por variante · mappers DTO"]
             subgraph L2["Capa 2 · Casos de uso (hexa_application)"]
                 direction TB
                 UC["ICommandService&lt;TCommand, TResult&gt; → Either&lt;AppFailure, TResult&gt;<br/>StartGame · ApplyMove · Undo · Redo · Pause<br/>SaveProgress · SyncProgress · LoadLevels · DownloadLevels · Login · GetLeaderboard"]

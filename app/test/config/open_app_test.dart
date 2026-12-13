@@ -44,4 +44,46 @@ void main() {
       },
     );
   });
+
+  group('WEB-03 · API wiring', () {
+    test(
+      'should_use_online_api_client_when_api_base_url_is_configured',
+      () async {
+        // Arrange
+        final device = OpenAppTestApi().givenApiBaseUrl(
+          'https://api.example.com',
+        );
+
+        // Act
+        await device.whenTheAppIsOpened();
+
+        // Assert
+        device.thenTheOnlineApiClientIsActive();
+      },
+    );
+
+    test('should_use_offline_api_client_when_api_base_url_is_empty', () async {
+      // Arrange
+      final device = OpenAppTestApi().givenApiBaseUrl('');
+
+      // Act
+      await device.whenTheAppIsOpened();
+
+      // Assert
+      device.thenTheOfflineApiClientIsActive();
+    });
+
+    test('should_use_offline_api_client_when_opened_without_saving_even_with_base_url', () async {
+      // Arrange
+      final device = OpenAppTestApi().givenApiBaseUrl(
+        'https://api.example.com',
+      );
+
+      // Act
+      await device.whenTheAppIsOpenedWithoutSaving();
+
+      // Assert
+      device.thenTheOfflineApiClientIsActive();
+    });
+  });
 }

@@ -3185,6 +3185,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc decidió abrir el PR contra `main` una vez integrado #399. ⚠️ completar la revisión de las pruebas escritas por la IA (D-59). |
 | Lecciones | Antes de la integración de #399, la IA vio que una prueba de Sort fallaba en ese PR porque provocaba el fallo en una segunda lectura del catálogo que ya no ocurría; no tocó la rama de otro integrante y avisó. La prueba pasaba al integrarse. |
 
+### IA-324 · Conectar app web a la API y publicar en GitHub Pages (WEB-03) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Hydrogen Medium), con subagentes de pruebas, revisión de arquitectura y revisión de seguridad |
+| Prompt | «Implementar story WEB-03, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» y «Ok» |
+| Resultado | Issue `#410` asignado, rama `feat/web-03-connect-and-deploy-pages`. Reutilización de `API_BASE_URL`, `DioApiClient`, `OfflineApiClient`, `LocalSessionStore` (WebCrypto AES-GCM en `localStorage` bajo HTTPS/`localhost` vía `FlutterSecureStorage`), `DriftProgressStorage` y `SavedGameStore` aislados por `profileId`. En CI/CD (`.github/workflows/ci.yml`): job `web` (`needs: flutter`) que compila `app/build/web/` con `--base-href /hexablock-app/` y `--dart-define=API_BASE_URL`, más `deploy-pages` solo en `push` a `main` (`environment: github-pages`, `permissions: pages: write, id-token: write`, validación HTTPS estricta de `vars.API_BASE_URL` y `concurrency: pages`), manteniendo intacto `release.yml`. Script sin dependencias `tool/verify_web_bundle.mjs` para servir y comprobar el bundle bajo `/hexablock-app/` (y recarga en navegador headless en CI). Pruebas en `app/test/config/open_app_test.dart` y `app/test/support/open_app_test_api.dart` (`WEB-03 · API wiring`). Documentación en `README.md` (enlace de juego, ejecución local, configuración de Pages y rollback). |
+| Modificaciones del equipo | El usuario aprobó el plan tras revisar el análisis de almacenamiento de sesión y CI/CD, y `@DanielHaro28` revisó las pruebas escritas por la IA (D-59). ⚠️ completar comprobación E2E en vivo en Chrome/Firefox tras el despliegue en GitHub Pages. |
+| Lecciones | Las revisiones de seguridad y arquitectura detectaron una validación de prefijo sin separador en `tool/verify_web_bundle.mjs` (`startsWith(BUNDLE_DIR)`), un nombre de prueba acoplado a `DioApiClient` en `open_app_test.dart` y un resumen de CI desactualizado en `README.md`; todo se corrigió antes de abrir el PR. En el entorno local sin Chrome instalado, `verify_web_bundle.mjs` valida el servido HTTP bajo `/hexablock-app/` y deja la comprobación con `--require-browser` para CI. |
+
 ### IA-325 · Símbolos por color en las fichas de Sort, Fit y Lines (#158) — solo app
 
 | Campo | Contenido |

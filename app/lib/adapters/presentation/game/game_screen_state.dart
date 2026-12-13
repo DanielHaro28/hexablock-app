@@ -44,11 +44,7 @@ final class GameNotStarted<C extends Coord, TMove, TState>
 /// persisting across later refreshes (T-38).
 final class GameTurnNotice<C extends Coord> {
   /// Creates a one-shot turn notice.
-  const GameTurnNotice({
-    this.events = const [],
-    this.rejection,
-    this.failure,
-  });
+  const GameTurnNotice({this.events = const [], this.rejection, this.failure});
 
   /// Empty notice with no events, rejection, or failure.
   static const none = GameTurnNotice<Coord>();

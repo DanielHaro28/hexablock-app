@@ -58,7 +58,7 @@ final class GameCubit<
     bool handlesCompletion = false,
     RecordUseCases? record,
     LevelProgressUseCases<TState>? level,
-  }) : _discardGame = discardGame,
+  }) : _discardGame = discardGame, // ignore: prefer_initializing_formals
        _handlesCompletion = handlesCompletion,
        _progress = GameProgressConsolidator<C, TState>(
          record: record,
@@ -628,11 +628,14 @@ final class GameCubit<
   }) {
     final target = snapshot ?? _snapshot;
     if (target == null) return;
-    final resolvedPreview = preview ?? switch (state) {
-      GameReady<C, TMove, TState>(preview: final existing) when keepPreview =>
-        existing,
-      _ => null,
-    };
+    final resolvedPreview =
+        preview ??
+        switch (state) {
+          GameReady<C, TMove, TState>(preview: final existing)
+              when keepPreview =>
+            existing,
+          _ => null,
+        };
     emit(
       GameReady.projected(
         target,

@@ -4,23 +4,20 @@ import 'package:test/test.dart';
 
 void main() {
   group('T-38 · GameProgressConsolidator', () {
-    test(
-      'should_mark_record_unknown_when_initial_record_read_fails',
-      () async {
-        // Arrange
-        final api = GameProgressConsolidatorTestApi()
-          ..givenARecordGame(record: 100)
-          ..givenReadingProgressFails();
+    test('should_mark_record_unknown_when_initial_record_read_fails', () async {
+      // Arrange
+      final api = GameProgressConsolidatorTestApi()
+        ..givenARecordGame(record: 100)
+        ..givenReadingProgressFails();
 
-        // Act
-        await api.whenReadingInitialRecord();
+      // Act
+      await api.whenReadingInitialRecord();
 
-        // Assert
-        api
-          ..thenProgressStateIs(record: null, recordKnown: false)
-          ..thenLastFailureIs(const PersistenceFailure());
-      },
-    );
+      // Assert
+      api
+        ..thenProgressStateIs(record: null, recordKnown: false)
+        ..thenLastFailureIs(const PersistenceFailure());
+    });
 
     test(
       'should_keep_record_unknown_when_ending_runs_over_unread_record',
@@ -100,30 +97,23 @@ void main() {
       },
     );
 
-    test(
-      'should_clear_new_record_when_post_end_record_save_fails',
-      () async {
-        // Arrange
-        final api = GameProgressConsolidatorTestApi()
-          ..givenARecordGame(record: 20)
-          ..givenHandlesCompletion(false);
-        await api.whenReadingInitialRecord();
-        api.whenApplyingEnding(score: 60);
-        api.givenSavingProgressFails();
+    test('should_clear_new_record_when_post_end_record_save_fails', () async {
+      // Arrange
+      final api = GameProgressConsolidatorTestApi()
+        ..givenARecordGame(record: 20)
+        ..givenHandlesCompletion(false);
+      await api.whenReadingInitialRecord();
+      api.whenApplyingEnding(score: 60);
+      api.givenSavingProgressFails();
 
-        // Act
-        await api.whenConsolidatingRecordAfterEnd(score: 60);
+      // Act
+      await api.whenConsolidatingRecordAfterEnd(score: 60);
 
-        // Assert
-        api
-          ..thenChangedIs(true)
-          ..thenLastFailureIs(const PersistenceFailure())
-          ..thenProgressStateIs(
-            record: 20,
-            recordKnown: true,
-            newRecord: false,
-          );
-      },
-    );
+      // Assert
+      api
+        ..thenChangedIs(true)
+        ..thenLastFailureIs(const PersistenceFailure())
+        ..thenProgressStateIs(record: 20, recordKnown: true, newRecord: false);
+    });
   });
 }

@@ -146,10 +146,7 @@ final class GameProgressConsolidator<
     if (useCases == null) return null;
     switch (await useCases.getProgress.execute(useCases.game)) {
       case Right(value: final progress):
-        _state = _state.copyWith(
-          record: _scoreOf(progress),
-          recordKnown: true,
-        );
+        _state = _state.copyWith(record: _scoreOf(progress), recordKnown: true);
         return null;
       case Left(value: final error):
         _state = _state.copyWith(record: null, recordKnown: false);
@@ -170,10 +167,7 @@ final class GameProgressConsolidator<
     );
     switch (result) {
       case Right(value: final progress):
-        _state = _state.copyWith(
-          record: _scoreOf(progress),
-          recordKnown: true,
-        );
+        _state = _state.copyWith(record: _scoreOf(progress), recordKnown: true);
         return null;
       case Left(value: final error):
         return error;

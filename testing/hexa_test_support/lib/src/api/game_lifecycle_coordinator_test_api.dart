@@ -39,7 +39,8 @@ final class GameLifecycleCoordinatorTestApi {
   int _discardCalls = 0;
 
   late final ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>
-  _activeSession = ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
+  _activeSession =
+      ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
   late final GameOwner _owner = GameOwner(_profiles, _game);
   GameProgressConsolidator<FakeCoord, FakeState>? _consolidator;
   GameLifecycleCoordinator<FakeCoord, FakeCell, FakeMove, FakeState>?
@@ -51,7 +52,7 @@ final class GameLifecycleCoordinatorTestApi {
 
   /// Configures a saved game in storage with [score].
   GameLifecycleCoordinatorTestApi givenASavedGameWith({required int score}) {
-    final key = SavedGameKey(ProfileId.guest, _game);
+    const key = SavedGameKey(ProfileId.guest, _game);
     final base = SnapshotMother.savedGame(played: 1, cells: 3);
     _savedGames.writeImmediately(
       key,
@@ -117,8 +118,8 @@ final class GameLifecycleCoordinatorTestApi {
         ),
         saveProgress: ExceptionAspect(
           _saveRecordFails
-              ? _FailingService<GameResult, VariantProgress>(
-                  const PersistenceException(),
+              ? const _FailingService<GameResult, VariantProgress>(
+                  PersistenceException(),
                 )
               : SaveProgressUseCase(_progress, _owner, _clock, _unit),
           FakeLogger(),
@@ -217,9 +218,7 @@ final class GameLifecycleCoordinatorTestApi {
               ? const Left(PersistenceFailure())
               : const Right(());
         }
-        return _leaveFails
-            ? const Left(PersistenceFailure())
-            : const Right(());
+        return _leaveFails ? const Left(PersistenceFailure()) : const Right(());
       },
     );
   }

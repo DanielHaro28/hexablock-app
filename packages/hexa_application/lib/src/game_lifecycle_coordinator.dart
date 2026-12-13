@@ -84,8 +84,9 @@ final class GameLifecycleCoordinator<
     required ICommandService<StartOptions, GameSnapshot<C, TState>> startGame,
     required GameProgressConsolidator<C, TState> progress,
     required bool handlesCompletion,
-  }) : _startGame = startGame,
-       _progress = progress,
+  }) : _startGame = startGame, // ignore: prefer_initializing_formals
+       _progress = progress, // ignore: prefer_initializing_formals
+       // ignore: prefer_initializing_formals
        _handlesCompletion = handlesCompletion;
 
   final ICommandService<StartOptions, GameSnapshot<C, TState>> _startGame;

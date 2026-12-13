@@ -47,18 +47,15 @@ void main() {
       },
     );
 
-    test(
-      'should_keep_current_game_when_replace_fails',
-      () async {
-        // Arrange
-        final api = GameLifecycleCoordinatorTestApi()..givenStartFails();
+    test('should_keep_current_game_when_replace_fails', () async {
+      // Arrange
+      final api = GameLifecycleCoordinatorTestApi()..givenStartFails();
 
-        // Act
-        await api.whenReplacingWithANewGame(currentScore: 40);
+      // Act
+      await api.whenReplacingWithANewGame(currentScore: 40);
 
-        // Assert
-        api.thenReplaceFailedWith(const PersistenceFailure());
-      },
-    );
+      // Assert
+      api.thenReplaceFailedWith(const PersistenceFailure());
+    });
   });
 }

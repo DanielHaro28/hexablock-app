@@ -1988,28 +1988,25 @@ void main() {
       },
     );
 
-    test(
-      'should_not_replay_events_and_keep_best_attempt_when_level_progress_refreshes',
-      () async {
-        // Arrange
-        final screen = GameCubitTestApi()
-            .givenTheGameIsPlayedByLevels()
-            .givenSavingTheLevelWaits()
-            .givenEveryTurnScores(50)
-            .givenEveryMoveWins()
-            .givenTheGameStarted()
-            .givenThePlayerPlayed(0);
+    test('should_not_replay_events_and_keep_best_attempt_when_level_progress_refreshes', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenSavingTheLevelWaits()
+          .givenEveryTurnScores(50)
+          .givenEveryMoveWins()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
 
-        // Act
-        await screen.whenTheLevelIsSaved();
+      // Act
+      await screen.whenTheLevelIsSaved();
 
-        // Assert
-        screen
-          ..thenTheBestAttemptIs(moves: 1, score: 50)
-          ..thenNoEventIsShown()
-          ..thenEventsWereEmittedAtMostOnce();
-      },
-    );
+      // Assert
+      screen
+        ..thenTheBestAttemptIs(moves: 1, score: 50)
+        ..thenNoEventIsShown()
+        ..thenEventsWereEmittedAtMostOnce();
+    });
 
     test(
       'should_preserve_unknown_record_state_across_later_emissions',
@@ -2050,24 +2047,21 @@ void main() {
       },
     );
 
-    test(
-      'should_ignore_stale_drag_preview_when_a_move_is_played_before_it_answers',
-      () async {
-        // Arrange
-        final screen = GameCubitTestApi()
-            .givenCheckingAMoveWaits()
-            .givenTheGameStarted();
+    test('should_ignore_stale_drag_preview_when_a_move_is_played_before_it_answers', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenCheckingAMoveWaits()
+          .givenTheGameStarted();
 
-        // Act
-        await screen.whenThePlayerPreviewsAndPlaysBeforeItAnswers(1, 0);
+      // Act
+      await screen.whenThePlayerPreviewsAndPlaysBeforeItAnswers(1, 0);
 
-        // Assert
-        screen
-          ..thenNoPreviewWasShown()
-          ..thenThereIsNoPreview()
-          ..thenTheCellIsTaken(0);
-      },
-    );
+      // Assert
+      screen
+        ..thenNoPreviewWasShown()
+        ..thenThereIsNoPreview()
+        ..thenTheCellIsTaken(0);
+    });
 
     test(
       'should_ignore_stale_drag_preview_when_cleared_before_it_answers',

@@ -620,15 +620,14 @@ final class GameCubitTestApi {
   Future<void> whenThePlayerPreviewsAnotherCellBeforeTheFirstAnswers(
     int firstCell,
     int secondCell,
-  ) => _when(
-    'whenThePlayerPreviewsAnotherCellBeforeTheFirstAnswers',
-    (cubit) async {
-      final first = cubit.preview(_on(firstCell));
-      final second = cubit.preview(_on(secondCell));
-      _heldCheckMove?.release();
-      await Future.wait([first, second]);
-    },
-  );
+  ) => _when('whenThePlayerPreviewsAnotherCellBeforeTheFirstAnswers', (
+    cubit,
+  ) async {
+    final first = cubit.preview(_on(firstCell));
+    final second = cubit.preview(_on(secondCell));
+    _heldCheckMove?.release();
+    await Future.wait([first, second]);
+  });
 
   /// The player keeps playing after the victory (RN-COM-31).
   Future<void> whenThePlayerKeepsPlaying() =>

@@ -2961,6 +2961,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta la revisión de las pruebas (D-59) |
 | Lecciones | La revisión de arquitectura encontró que arrastrar una pieza con Derretir marcado gastaba el poder; las pruebas no lo cubrían. Las pruebas de app se quedaban colgadas sin fallar: la billetera leía la base y los assets fuera del reloj de la prueba. Sort ofrece ahora el rescate antes de la derrota y cuatro pruebas antiguas se actualizaron |
 
+### IA-299 · La última fila de Hexa Lines no aceptaba piezas (POD-03) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (claude-sonnet-5-5) |
+| Prompt | «Hay un problema en hexa lines, la ultima linea del panel no deja poner piezas.» |
+| Resultado | El tablero busca la celda ancla de la pieza arrastrada y no el dedo, con su prueba (Issue #315) |
+| Modificaciones del equipo | ⚠️ completar: falta la revisión de la prueba (D-59) |
+| Lecciones | La pieza se dibuja sobre el dedo, así que en las últimas filas el dedo ya estaba fuera del tablero. Las pruebas de arrastre solo soltaban en las filas de arriba y del centro |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -5,6 +5,7 @@
 library;
 
 export 'src/account.dart';
+export 'src/active_game_session.dart';
 export 'src/aspects/aspect.dart';
 export 'src/aspects/aspect_chain.dart';
 export 'src/aspects/command_describer.dart';
@@ -66,8 +67,10 @@ export 'src/shop.dart';
 export 'src/sync.dart';
 export 'src/use_cases/apply_move_use_case.dart';
 export 'src/use_cases/check_move_use_case.dart';
+export 'src/use_cases/close_game_use_case.dart';
 export 'src/use_cases/continue_playing_use_case.dart';
 export 'src/use_cases/download_levels_use_case.dart';
+export 'src/use_cases/end_rescue_use_case.dart';
 export 'src/use_cases/finish_game_use_case.dart';
 export 'src/use_cases/get_avatar_use_case.dart';
 export 'src/use_cases/get_cell_shape_use_case.dart';

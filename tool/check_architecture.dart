@@ -370,17 +370,22 @@ void _checkLogger(File file) {
   }
 }
 
-/// D-156: layer 3 cannot import layer 4. A repository that needs Drift (or
-/// another framework) lives in `app/lib/frameworks/` and implements the
-/// layer 2 port there, so the adapters never see `frameworks/` nor Drift.
+/// T-36: layer 3 cannot import layer 4 or persistence/platform framework
+/// packages. Drivers that need Drift, shared_preferences, or
+/// flutter_secure_storage live in `app/lib/frameworks/` and implement layer 3
+/// storage interfaces there.
 void _checkAdapterImports(File file) {
   final forbidden = RegExp(
     r'''^\s*(import|export)\s+['"]([^'"]*/)?frameworks/|'''
-    r'''^\s*(import|export)\s+['"]package:drift''',
+    r'''^\s*(import|export)\s+['"]package:(drift|shared_preferences|flutter_secure_storage)''',
   );
   for (final (number, line) in _codeLines(file).indexed) {
     if (forbidden.hasMatch(line)) {
-      _fail(file, number, 'layer 3 cannot import layer 4 or Drift (D-156)');
+      _fail(
+        file,
+        number,
+        'layer 3 cannot import layer 4 or storage/platform frameworks (T-36)',
+      );
     }
   }
 }

@@ -642,9 +642,11 @@ String _newSpendId() {
 /// it cannot.
 Future<Settings> _readableSettings(SharedPreferencesAsync? preferences) async {
   try {
+    // Its own limit, well under the one of a whole attempt: preferences that
+    // hang must not leave the player without «Jugar sin guardar».
     return await PrefsSettingsRepository(
       preferences ?? SharedPreferencesAsync(),
-    ).read();
+    ).read().timeout(const Duration(seconds: 1));
   } catch (_) {
     return const Settings();
   }

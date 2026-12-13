@@ -1567,5 +1567,7 @@
   "loadErrorNotSaved": "No se guardará nada hasta que vuelvas a abrir la app.",
   "@loadErrorNotSaved": {"description": "Note under the button to play without saving (RN-COM-114)."},
   "powersWithoutSaving": "Jugando sin guardar no puedes usar poderes.",
-  "@powersWithoutSaving": {"description": "Above the power bar when playing without saving (RN-ECO-37)."}
+  "@powersWithoutSaving": {"description": "Above the power bar when playing without saving (RN-ECO-37)."},
+  "powerBlockedSpoken": "{name}, no disponible al jugar sin guardar",
+  "@powerBlockedSpoken": {"description": "Spoken text of a power while playing without saving (RN-ECO-37).", "placeholders": {"name": {"type": "String"}}}
 }

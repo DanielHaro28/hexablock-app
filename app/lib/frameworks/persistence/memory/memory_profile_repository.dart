@@ -20,7 +20,18 @@ final class MemoryProfileRepository implements IProfileRepository {
 
   @override
   Future<void> activate(Profile profile) async {
-    _profiles[profile.id] = profile;
+    // A profile it already has keeps its kind, its date and its avatar; only
+    // its name changes (RNF-35), as on the device.
+    final old = _profiles[profile.id];
+    _profiles[profile.id] = old == null
+        ? profile
+        : Profile(
+            id: old.id,
+            kind: old.kind,
+            displayName: profile.displayName,
+            avatarId: old.avatarId,
+            createdAt: old.createdAt,
+          );
     _active = profile.id;
   }
 

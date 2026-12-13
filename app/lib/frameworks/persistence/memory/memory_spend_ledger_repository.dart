@@ -38,6 +38,7 @@ final class MemorySpendLedgerRepository implements ISpendLedgerRepository {
   @override
   Future<void> merge(ProfileId profile, List<SpendEntry> entries) async {
     for (final entry in entries) {
+      if (_of(profile).containsKey(entry.id)) continue;
       _of(profile)[entry.id] = entry;
       _sent.add(entry.id);
     }
@@ -46,6 +47,8 @@ final class MemorySpendLedgerRepository implements ISpendLedgerRepository {
   @override
   Future<void> moveTo(ProfileId from, ProfileId to) async {
     final moved = _entries.remove(from);
-    if (moved != null) _of(to).addAll(moved);
+    if (moved == null) return;
+    _of(to).addAll(moved);
+    _sent.removeAll(moved.keys);
   }
 }

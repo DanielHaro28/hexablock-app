@@ -170,6 +170,7 @@ final class _GamePowersHostState<
           units: wallet.units(spec.id),
           price: wallet.priceOfPower(spec.id) ?? 0,
           available: !blocked && wallet.powerCost(spec.id) != null,
+          blocked: blocked,
         ),
     ];
     if (inRescue && marked == null) {

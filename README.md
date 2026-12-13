@@ -67,22 +67,35 @@ Use Flutter **3.50.0** with Dart **3.14.0**, JDK **17**, the Android SDK and an 
 
 ### Run on Flutter Web
 
+Play the published web build at <https://danielharo28.github.io/hexablock-app/>.
+
 The browser target reuses the same engine, use cases, presenters and screens. `app/web/` bundles `sqlite3.wasm` (`3.9.2`) and `drift_worker.js` (`2.35.4`) matching `pubspec.lock`.
 
 ```bash
 # From app/ (offline guest mode, no API)
 flutter run -d chrome
 
+# From app/ (connected to a deployed HTTPS API)
+flutter run -d chrome --dart-define=API_BASE_URL=https://api.example.com
+
 # Production bundle for GitHub Pages subpath
-flutter build web --release --base-href /hexablock-app/
+flutter build web --release --base-href /hexablock-app/ --dart-define=API_BASE_URL=https://api.example.com
 ```
 
 Browser notes and limitations:
 
 - **Audio autoplay:** Browsers block audio before the first user gesture; `AudioScope` retries starting background music on the first pointer interaction without blocking app startup.
 - **Local persistence:** Drift uses OPFS or IndexedDB via `sqlite3.wasm` and `drift_worker.js`. If the browser blocks persistent storage and falls back to in-memory WASM, `openApp` triggers the recovery screen (`Retry` / `Play without saving`), and `HomeScreen` displays a visible notice while in-memory mode is active.
+- **Session storage:** `LocalSessionStore` uses `FlutterSecureStorage` (WebCrypto AES-GCM in `localStorage`, requiring HTTPS or `localhost`). In without-saving mode, `MemorySessionStore` keeps the session only in memory, so reloading asks the player to sign in again.
 - **Networking on Web:** `DioApiClient` isolates `dart:io` (`HttpException`) behind a conditional import, rejects transparent browser redirects (`response.isRedirect`), and treats CORS/connection errors as retryable when `API_BASE_URL` is configured.
 - **Responsive shell:** Desktop viewports wider than `840` dp center the app at `520` dp max width with mouse and trackpad drag-scrolling enabled.
+
+#### GitHub Pages deployment and rollback
+
+1. In GitHub **Settings → Pages**, set **Source** to **GitHub Actions** and ensure the `github-pages` environment is allowed to deploy from `main`.
+2. Set the repository variable `API_BASE_URL` (for example `https://api.example.com`, without a trailing path) in **Settings → Secrets and variables → Actions → Variables**.
+3. On pull requests, the `web` job in `.github/workflows/ci.yml` builds `app/build/web` and verifies it under `/hexablock-app/` without publishing. On `push` to `main`, `deploy-pages` publishes only after `flutter` and `web` pass.
+4. **Rollback / redeploy last valid version:** Open **Actions → ci** for the last known-good commit on `main` and click **Re-run all jobs** (or `git revert` the breaking commit on `main` and push so CI builds and deploys the previous state).
 
 ### Connect to the API
 
@@ -279,7 +292,7 @@ The team uses Claude and Claude Code for planning, implementation and review. Co
 
 ## Continuous integration and releases
 
-[CI](.github/workflows/ci.yml) checks the PR title, formatting, generated code, static analysis, architecture, tests, coverage and a debug APK. [Documentation checks](.github/workflows/docs-check.yml) validate shared documents, examples and contracts.
+[CI](.github/workflows/ci.yml) checks the PR title, formatting, generated code, static analysis, architecture, tests, coverage, a debug APK, and the Flutter Web release bundle under `/hexablock-app/` (deploying to GitHub Pages on `main`). [Documentation checks](.github/workflows/docs-check.yml) validate shared documents, examples and contracts.
 
 A `vX.Y.Z` tag on a commit of `main` triggers the [release workflow](.github/workflows/release.yml). Download signed APKs from [GitHub Releases](https://github.com/DanielHaro28/hexablock-app/releases). For a crash report, include the release version and reproduction steps. See the [testing guide](docs/testing/ESTRATEGIA-PRUEBAS.md) for symbolication.
 

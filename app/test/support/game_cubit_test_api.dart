@@ -53,6 +53,30 @@ final class GameCubitTestApi {
     GameKey('fake-game', 'fake-shape'),
   );
 
+  late final FakeProfileRepository _profiles;
+  bool? _allowedBack;
+
+  /// The original account signs in, possibly renewing an expired session.
+  GameCubitTestApi givenTheOwnerSignsIn() => _step(
+    'givenTheOwnerSignsIn',
+    (_) => _profiles.activate(ProfileMother.account(id: 'owner')),
+  );
+
+  /// The player closes Account and tries to return to the game.
+  Future<void> whenReturningFromAccount() =>
+      _when('whenReturningFromAccount', (cubit) async {
+        _allowedBack = await cubit.canReturnToGame();
+      });
+
+  /// The account check allowed the player back.
+  void thenCanReturn(bool allowed) => expect(_allowedBack, allowed);
+
+  /// A different player signs in over the paused game.
+  GameCubitTestApi givenAnotherPlayerSignsIn() => _step(
+    'givenAnotherPlayerSignsIn',
+    (_) => _profiles.activate(ProfileMother.account()),
+  );
+
   // What the `given…` set before the presenter is built.
   int _pointsPerTurn = 0;
   int _cells = 3;
@@ -976,7 +1000,7 @@ final class GameCubitTestApi {
     final progress = _progress = FakeProgressRepository({
       if (_savedRecord case final record?) (ProfileId.guest, _key.game): record,
     });
-    final profiles = FakeProfileRepository(
+    final profiles = _profiles = FakeProfileRepository(
       guestCreatedAt: ProfileMother.createdAt,
     );
     final rescuePower = FakePower.clear.spec.id;
@@ -996,9 +1020,10 @@ final class GameCubitTestApi {
     final owner = GameOwner(profiles, _key.game);
     ICommandService<GameResult, VariantProgress> saveProgress = _recordIsUnsaved
         ? _Throwing(const PersistenceException())
-        : SaveProgressUseCase(progress, profiles, _clock, FakeUnitOfWork());
+        : SaveProgressUseCase(progress, owner, _clock, FakeUnitOfWork());
     if (_savingWaits) saveProgress = _heldSave = _HeldSave(saveProgress);
     final cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>(
+      checkOwner: CheckGameOwnerUseCase(owner),
       startGame: _guarded(
         _Counted(
           _startFails
@@ -1071,7 +1096,7 @@ final class GameCubitTestApi {
               getProgress: _guarded(
                 _recordIsUnreadable
                     ? _Throwing(const PersistenceException())
-                    : GetProgressUseCase(progress, profiles),
+                    : GetProgressUseCase(progress, profiles, owner: owner),
               ),
               saveProgress: _guarded(saveProgress),
             )
@@ -1087,7 +1112,7 @@ final class GameCubitTestApi {
                 score: won.score,
                 model: _bestAttempt,
               ),
-              saveProgress: _guarded(_levelSave(progress, profiles)),
+              saveProgress: _guarded(_levelSave(progress, owner)),
             )
           : null,
     );
@@ -1104,11 +1129,11 @@ final class GameCubitTestApi {
   /// and waits with [givenSavingTheLevelWaits].
   ICommandService<GameResult, VariantProgress> _levelSave(
     FakeProgressRepository progress,
-    FakeProfileRepository profiles,
+    GameOwner owner,
   ) {
     final ICommandService<GameResult, VariantProgress> save = _levelIsUnsaved
         ? _Throwing(const PersistenceException())
-        : SaveProgressUseCase(progress, profiles, _clock, FakeUnitOfWork());
+        : SaveProgressUseCase(progress, owner, _clock, FakeUnitOfWork());
     if (!_levelSavingWaits) return save;
     if (_heldSave != null) {
       throw StateError('Only one save waits: the record or the level');

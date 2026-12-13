@@ -55,8 +55,14 @@ final class FakeProfileRepository implements IProfileRepository {
         kind: before.kind,
         displayName: profile.displayName,
         createdAt: before.createdAt,
+        avatarId: before.avatarId,
       ),
-      null => profile,
+      null => Profile(
+        id: profile.id,
+        kind: profile.kind,
+        displayName: profile.displayName,
+        createdAt: profile.createdAt,
+      ),
     };
     _profiles[profile.id] = stored;
     _active = stored;
@@ -64,8 +70,28 @@ final class FakeProfileRepository implements IProfileRepository {
 
   /// Makes the guest the active profile again, as after a logout, keeping
   /// the other profiles stored.
-  void activateTheGuest() => _active = _guest;
+  void activateTheGuest() => _active = _profiles[_guest.id]!;
+
+  /// What [chooseAvatar] does, at once, for the `given…` of a test.
+  void wear(ProfileId id, String? avatarId) {
+    final before = _profiles[id]!;
+    final worn = Profile(
+      id: before.id,
+      kind: before.kind,
+      displayName: before.displayName,
+      createdAt: before.createdAt,
+      avatarId: avatarId,
+    );
+    _profiles[id] = worn;
+    if (_active.id == id) _active = worn;
+  }
 
   @override
-  Future<Profile> guest() async => _guest;
+  Future<void> chooseAvatar(ProfileId profile, String? avatarId) async {
+    if (activateFailure case final failure?) throw failure;
+    wear(profile, avatarId);
+  }
+
+  @override
+  Future<Profile> guest() async => _profiles[_guest.id]!;
 }

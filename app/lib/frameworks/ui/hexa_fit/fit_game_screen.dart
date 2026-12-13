@@ -9,6 +9,7 @@ import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
+import '../../theme/hexa_typography.dart';
 import '../board/board_drag_context.dart';
 import '../board/topology_layout.dart';
 import '../components/hexa_icon.dart';
@@ -16,6 +17,7 @@ import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_stat_chip.dart';
 import '../components/time_text.dart';
 import '../game/game_page.dart';
+import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
 import 'fit_animation_painter.dart';
@@ -102,7 +104,7 @@ final class _FitGameScreenState<C extends Coord>
         final themeColors = HexaColors.of(context);
         final cellPainter = FitCellPainter([
           for (final piece in level?.pieces ?? <FitPiece<C>>[]) piece.color,
-        ]);
+        ], themeColors);
         return FitBoardTarget<C>(
           boardKey: _boardKey,
           dragOf: () => _drag,
@@ -110,6 +112,7 @@ final class _FitGameScreenState<C extends Coord>
           onClear: cubit.clearPreview,
           onDrop: cubit.submit,
           child: GamePage<C, PieceId, FitMove<C>, FitState<C>>(
+            powerTexts: _fitPowerTexts,
             titleOf: (texts) => texts.gameTitleHexaFit,
             levelTitleOf: (texts, state) =>
                 texts.gameLevelTitle(texts.gameTitleHexaFit, state.level.order),
@@ -157,6 +160,7 @@ final class _FitGameScreenState<C extends Coord>
             statusOf: (context, state) => _Figures(
               time: () => state.playedTime(cubit.activeTime ?? Duration.zero),
               moves: state.moves,
+              eye: state.eye,
               thresholds: state.level.thresholds,
               modifiers: {
                 for (final piece in state.level.pieces) ...piece.modifiers,
@@ -169,6 +173,11 @@ final class _FitGameScreenState<C extends Coord>
               onDragEnd: cubit.clearPreview,
               selected: _selected,
               onSelect: (piece) => setState(() => _selected = piece),
+              // A marked Melt takes the piece tapped (RN-HF-93).
+              onTarget: switch (PowerTargeting.maybeOf(context)?.onTrayPiece) {
+                final melt? => (piece) => melt(piece.value),
+                null => null,
+              },
             ),
             actionsOf: (context, state) => _Actions<C>(
               onUndo: cubit.undo,
@@ -277,7 +286,11 @@ final class _Figures extends StatelessWidget {
     required this.moves,
     required this.thresholds,
     required this.modifiers,
+    required this.eye,
   });
+
+  /// What the Bee Eye said, or `null` (RN-HF-91).
+  final FitEyeReading? eye;
 
   /// The time played now.
   final Duration Function() time;
@@ -344,7 +357,40 @@ final class _Figures extends StatelessWidget {
           ),
         ),
         if (modifiers.isNotEmpty) FitModifierNotices(modifiers),
+        if (eye case final eye?) ...[
+          const SizedBox(height: HexaSpacing.s8),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              key: FitKeys.eyeVerdict,
+              switch (eye.verdict) {
+                FitEyeVerdict.onTrack => texts.fitEyeOnTrack,
+                FitEyeVerdict.stuck => texts.fitEyeStuck,
+                FitEyeVerdict.marks => texts.fitEyeMarked(eye.marked.length),
+              },
+              textAlign: TextAlign.center,
+              style: HexaTypography.bodyStrong,
+            ),
+          ),
+        ],
       ],
     );
   }
 }
+
+/// What the powers of this game are called (RN-POD-40, 41).
+PowerText _fitPowerTexts(AppLocalizations texts, String id) => switch (id) {
+  'fit-eye' => (
+    name: texts.powerFitEyeName,
+    instruction: texts.powerFitEyeInstruction,
+  ),
+  'fit-hourglass' => (
+    name: texts.powerFitHourglassName,
+    instruction: texts.powerFitHourglassInstruction,
+  ),
+  'fit-melt' => (
+    name: texts.powerFitMeltName,
+    instruction: texts.powerFitMeltInstruction,
+  ),
+  _ => (name: id, instruction: ''),
+};

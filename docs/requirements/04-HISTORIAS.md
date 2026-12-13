@@ -673,6 +673,7 @@ Como jugador, quiero que mis partidas con poderes cuenten para mi progreso pero 
 ### TND-01 · Comprar en la tienda _(nueva, D-269)_
 Como jugador, quiero comprar poderes, paquetes, temas y avatares con mi miel, para ayudarme en las partidas y personalizar la app.
 - Dado que abro la tienda, entonces veo el catálogo incluido en la app, en el orden de `order`, con los nombres en mi idioma y el contador de tarros (RN-TND-01, 02, RN-ECO-40).
+- Dado que estoy en la tienda, entonces veo los artículos separados en «Poderes» (sueltos y paquetes), «Temas» y «Avatares», elijo la categoría con un botón y la tienda se abre en «Poderes» (D-286).
 - Dado que el catálogo no pasa sus validaciones, entonces la app no lo usa (RN-TND-04).
 - Dado que compro, entonces se comprueba el saldo, se escribe el gasto y el artículo entra al inventario en una sola unidad de trabajo (RN-TND-10, E-TND-2).
 - Dado que ya compré un tema o un avatar, entonces la tienda muestra «Usar» o «En uso» y no lo vuelve a vender (RN-TND-12, E-TND-1).
@@ -686,7 +687,7 @@ Como jugador, quiero comprar poderes, paquetes, temas y avatares con mi miel, pa
 Como jugador, quiero elegir un tema y un avatar entre los que compré, para personalizar la app.
 - Dado que estoy en Ajustes, entonces elijo el tema solo entre los del inventario; el tema por defecto siempre está, y la elección se guarda en las preferencias del perfil (RN-TND-20).
 - El tema es otro juego de tokens de la `ThemeExtension` (D-152).
-- Dado que estoy en mi perfil, entonces elijo el avatar entre los del inventario y se guarda en la cuenta; dónde más se ve depende de D-273 (RN-TND-21).
+- Dado que estoy en mi perfil, entonces elijo el avatar entre los del inventario; se elige en Ajustes, sección «Cuenta», y queda en el perfil de este teléfono (D-273, RN-TND-21).
 - Lo comprado no se pierde (RN-TND-13).
 
 **Should** · RF-99 · RN-TND-13, 20, 21

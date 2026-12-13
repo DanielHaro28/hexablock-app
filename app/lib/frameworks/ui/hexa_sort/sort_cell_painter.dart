@@ -57,7 +57,7 @@ final class SortCellPainter extends CellPainter<ColorStack> {
       SortDiscPainter.paintDisc(
         canvas,
         polygon,
-        AppColors.piece(content.tiles[i].name),
+        AppColors.piece(colors, content.tiles[i].name),
         colors,
         thickness: thickness,
         drawShadow: i == 0,
@@ -124,7 +124,7 @@ final class SortCellPainter extends CellPainter<ColorStack> {
     canvas
       ..drawPath(
         outline,
-        Paint()..color = AppColors.piece(content.topColor.name),
+        Paint()..color = AppColors.piece(colors, content.topColor.name),
       )
       ..drawPath(
         outline,

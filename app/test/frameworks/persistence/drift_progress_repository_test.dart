@@ -18,6 +18,64 @@ void main() {
   final date = DateTime.utc(2026, 11, 25, 12, 30, 15, 250);
   final later = DateTime.utc(2026, 11, 25, 13);
 
+  group('D-243', () {
+    test('should_store_and_queue_score_for_the_starting_profile_when_active_changes', () async {
+      // Arrange
+      final persistence = PersistenceTestApi();
+      // Act
+      await persistence.whenTheGameEndsAfterSwitchingProfile(
+        const HighScoreResult(linesHex, 100),
+        account,
+      );
+      // Assert
+      await persistence.thenTheStoredProgressIs(
+        const ProfileId('starter'),
+        linesHex,
+        ProgressMother.record(score: 100, at: ProgressMother.now),
+      );
+      await persistence.thenNothingIsStoredFor(account.id, linesHex);
+      await persistence.thenTheRecordIsPendingAtRevision(
+        const ProfileId('starter'),
+        linesHex,
+        1,
+      );
+    });
+    test('should_store_and_queue_level_for_the_starting_profile_when_active_changes', () async {
+      // Arrange
+      final persistence = PersistenceTestApi();
+      // Act
+      await persistence.whenTheGameEndsAfterSwitchingProfile(
+        LevelCompletedResult(
+          fitHex,
+          levelId: 'level-1',
+          moves: 5,
+          stars: 3,
+          model: ProgressMother.byStarsTimeMoves,
+        ),
+        account,
+      );
+      // Assert
+      await persistence.thenTheStoredProgressIs(
+        const ProfileId('starter'),
+        fitHex,
+        ProgressMother.levels({
+          'level-1': ProgressMother.attempt(
+            moves: 5,
+            stars: 3,
+            at: ProgressMother.now,
+          ),
+        }),
+      );
+      await persistence.thenNothingIsStoredFor(account.id, fitHex);
+      await persistence.thenTheLevelIsAtRevision(
+        'level-1',
+        1,
+        pending: true,
+        profile: const ProfileId('starter'),
+      );
+    });
+  });
+
   group('RN-COM-80', () {
     test('should_return_null_when_nothing_was_saved', () async {
       // Arrange

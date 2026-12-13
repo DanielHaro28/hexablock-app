@@ -1,10 +1,14 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../adapters/presentation/avatar/avatar_cubit.dart';
+import '../../adapters/presentation/cosmetic/cosmetic_state.dart';
 import '../../adapters/presentation/settings/settings_cubit.dart';
 import '../../adapters/presentation/settings/settings_state.dart';
 import '../../adapters/presentation/sync/sync_cubit.dart';
+import '../../adapters/presentation/theme/theme_cubit.dart';
 import '../audio/audio_facade.dart';
 import '../audio/audio_scope.dart';
 import '../l10n/app_localizations.dart';
@@ -30,6 +34,8 @@ class HexaBlockApp extends StatelessWidget {
     this.settings,
     this.audio,
     this.sync,
+    this.themes,
+    this.avatars,
     super.key,
   });
 
@@ -45,6 +51,13 @@ class HexaBlockApp extends StatelessWidget {
 
   /// The sync presenter of the app; without it no sync notice is shown.
   final SyncCubit? sync;
+
+  /// The theme presenter of the app; without it the app is in «Crema».
+  final ThemeCubit? themes;
+
+  /// The avatar presenter of the app; the screens that offer avatars need
+  /// it.
+  final AvatarCubit? avatars;
 
   /// The app's texts and Material's, from `material_ui`: not the legacy
   /// ones that the generated `AppLocalizations.localizationsDelegates`
@@ -64,9 +77,17 @@ class HexaBlockApp extends StatelessWidget {
         child: _localized(context),
       ),
     };
-    return switch (sync) {
+    final synced = switch (sync) {
       null => child,
       final sync => BlocProvider.value(value: sync, child: child),
+    };
+    final themed = switch (themes) {
+      null => synced,
+      final themes => BlocProvider.value(value: themes, child: synced),
+    };
+    return switch (avatars) {
+      null => themed,
+      final avatars => BlocProvider.value(value: avatars, child: themed),
     };
   }
 
@@ -83,7 +104,19 @@ class HexaBlockApp extends StatelessWidget {
     );
   }
 
-  Widget _app(BuildContext context, AppLanguage? chosen) => MaterialApp(
+  Widget _app(BuildContext context, AppLanguage? chosen) {
+    final cubit = themes;
+    if (cubit == null) return _material(chosen, null);
+    return BlocBuilder<ThemeCubit, CosmeticState>(
+      bloc: cubit,
+      buildWhen: (before, after) =>
+          before.choice.selected?.look != after.choice.selected?.look,
+      builder: (context, state) =>
+          _material(chosen, state.choice.selected?.look),
+    );
+  }
+
+  Widget _material(AppLanguage? chosen, String? look) => MaterialApp(
     onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
     localizationsDelegates: localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -93,13 +126,18 @@ class HexaBlockApp extends StatelessWidget {
     // second still gets English.
     localeListResolutionCallback: (locales, supported) =>
         Locale(AppLanguage.ofSystem(locales?.firstOrNull?.languageCode).name),
-    theme: HexaTheme.crema(),
+    theme: HexaTheme.of(look),
     debugShowCheckedModeBanner: false,
     // The Material of every screen, above the Navigator: without it Flutter
     // draws texts in its red, yellow underlined warning style. It gives the
     // theme's text style (`ink`) to the routes and what floats over them.
-    builder: (context, navigator) =>
-        Material(color: HexaColors.of(context).bg, child: navigator),
+    builder: (context, navigator) => AnnotatedRegion<SystemUiOverlayStyle>(
+      // The icons of the status bar stay readable on a dark theme.
+      value: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
+      child: Material(color: HexaColors.of(context).bg, child: navigator),
+    ),
     // A route as home: the Navigator brings the Overlay that a
     // dragged piece floats on (HL-02).
     home: home,

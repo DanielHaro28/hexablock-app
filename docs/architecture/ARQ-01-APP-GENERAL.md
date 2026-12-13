@@ -175,7 +175,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `SyncLeaderboardUseCase` | (nombre del enunciado) Envía resultados que cuentan para el ranking; puede unificarse con `SyncProgressUseCase` | `IProgressGateway` |
 | `UsePowerUseCase` | Cobra el poder (inventario o miel) y juega su movimiento en una sola unidad de trabajo, para todas las variantes (RN-POD-13) | `ISpendLedgerRepository`, `IShopCatalog`, `IUnitOfWork`, `ISavedGameRepository` |
 | `PurchaseItemUseCase` / `GetWalletUseCase` | Compra en la tienda; saldo, miel ganada e inventario (con `RewardPolicy` y `Wallet`, servicios puros) | `ISpendLedgerRepository`, `IWalletSnapshotRepository`, `IShopCatalog`, `IEconomyConfig` |
-| `SelectThemeUseCase` / `SelectAvatarUseCase` | Eligen un tema o un avatar del inventario (RN-TND-20, 21) | `ISettingsRepository`, `IProfileRepository` |
+| `SelectThemeUseCase` / `SelectAvatarUseCase` | Eligen un tema o un avatar del inventario (RN-TND-13, 20, 21) | `IThemeRepository`, `IProfileRepository` y los de `GetWallet` |
 
 **Puertos** (interfaces definidas en `hexa_application`):
 

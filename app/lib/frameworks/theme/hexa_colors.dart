@@ -34,7 +34,7 @@ final class HexaColors extends ThemeExtension<HexaColors> {
     required this.blob,
   });
 
-  /// The only theme of the design system, «Crema».
+  /// The default theme and the only one of the design system, «Crema».
   static const crema = HexaColors(
     bg: Color(0xFFFBF6EE),
     surface: Color(0xFFFFFDF9),
@@ -59,6 +59,97 @@ final class HexaColors extends ThemeExtension<HexaColors> {
     hint: Color.fromRGBO(247, 215, 116, 0.55),
     blob: Color.fromRGBO(74, 59, 71, 0.06),
   );
+
+  /// The «Lavanda» theme of the shop (RN-TND-20, D-285).
+  static const lavanda = HexaColors(
+    bg: Color(0xFFF4F0FB),
+    surface: Color(0xFFFDFCFF),
+    ink: Color(0xFF3F3550),
+    inkSoft: Color(0xFF675C78),
+    rose: Color(0xFFF4B6C2),
+    sky: Color(0xFFA9CDEB),
+    butter: Color(0xFFF7D774),
+    peach: Color(0xFFF2C29B),
+    mint: Color(0xFFB8E0C8),
+    lilac: Color(0xFFD5C8F0),
+    sage: Color(0xFFB5C39B),
+    coral: Color(0xFFEE9B8F),
+    cellEmpty: Color.fromRGBO(63, 53, 80, 0.07),
+    cellLocked: Color.fromRGBO(63, 53, 80, 0.14),
+    track: Color.fromRGBO(63, 53, 80, 0.10),
+    handle: Color.fromRGBO(63, 53, 80, 0.20),
+    tileStroke: Color.fromRGBO(63, 53, 80, 0.18),
+    stackStroke: Color.fromRGBO(63, 53, 80, 0.22),
+    scrim: Color.fromRGBO(63, 53, 80, 0.28),
+    tileHighlight: Color.fromRGBO(255, 253, 249, 0.28),
+    hint: Color.fromRGBO(247, 215, 116, 0.55),
+    blob: Color(0xFFEAE2F8),
+  );
+
+  /// The «Menta» theme of the shop (RN-TND-20, D-285).
+  static const menta = HexaColors(
+    bg: Color(0xFFEDF8F1),
+    surface: Color(0xFFFBFFFC),
+    ink: Color(0xFF2F433B),
+    inkSoft: Color(0xFF4F6A61),
+    rose: Color(0xFFF4B6C2),
+    sky: Color(0xFFA9CDEB),
+    butter: Color(0xFFF7D774),
+    peach: Color(0xFFF2C29B),
+    mint: Color(0xFFB8E0C8),
+    lilac: Color(0xFFD5C8F0),
+    sage: Color(0xFFB5C39B),
+    coral: Color(0xFFEE9B8F),
+    cellEmpty: Color.fromRGBO(47, 67, 59, 0.07),
+    cellLocked: Color.fromRGBO(47, 67, 59, 0.14),
+    track: Color.fromRGBO(47, 67, 59, 0.10),
+    handle: Color.fromRGBO(47, 67, 59, 0.20),
+    tileStroke: Color.fromRGBO(47, 67, 59, 0.18),
+    stackStroke: Color.fromRGBO(47, 67, 59, 0.22),
+    scrim: Color.fromRGBO(47, 67, 59, 0.28),
+    tileHighlight: Color.fromRGBO(255, 253, 249, 0.28),
+    hint: Color.fromRGBO(247, 215, 116, 0.55),
+    blob: Color(0xFFDCEFE3),
+  );
+
+  /// The «Noche» theme of the shop (RN-TND-20, D-285): dark, with deep
+  /// pastels so the light ink reads on them.
+  static const noche = HexaColors(
+    bg: Color(0xFF201B2A),
+    surface: Color(0xFF2E2839),
+    ink: Color(0xFFF8F1F9),
+    inkSoft: Color(0xFFC6BBCF),
+    rose: Color(0xFF8E4A5C),
+    sky: Color(0xFF3F6183),
+    butter: Color(0xFF7A6118),
+    peach: Color(0xFF87532F),
+    mint: Color(0xFF3B6B52),
+    lilac: Color(0xFF5E4D87),
+    sage: Color(0xFF56633A),
+    coral: Color(0xFF8F453B),
+    cellEmpty: Color.fromRGBO(248, 241, 249, 0.09),
+    cellLocked: Color.fromRGBO(248, 241, 249, 0.18),
+    track: Color.fromRGBO(248, 241, 249, 0.14),
+    handle: Color.fromRGBO(248, 241, 249, 0.28),
+    tileStroke: Color.fromRGBO(248, 241, 249, 0.30),
+    stackStroke: Color.fromRGBO(248, 241, 249, 0.34),
+    scrim: Color.fromRGBO(0, 0, 0, 0.55),
+    tileHighlight: Color.fromRGBO(255, 253, 249, 0.14),
+    hint: Color.fromRGBO(214, 176, 66, 0.55),
+    blob: Color(0xFF3A3348),
+  );
+
+  /// The palette of a theme of the shop, or «Crema» for `null` and for a
+  /// look the app does not have (RN-TND-20).
+  static HexaColors ofLook(String? look) => switch (look) {
+    'lavanda' => lavanda,
+    'menta' => menta,
+    'noche' => noche,
+    _ => crema,
+  };
+
+  /// The looks of the themes the app has besides «Crema» (RN-TND-04).
+  static const looks = {'lavanda', 'menta', 'noche'};
 
   /// The palette of the nearest theme.
   static HexaColors of(BuildContext context) =>

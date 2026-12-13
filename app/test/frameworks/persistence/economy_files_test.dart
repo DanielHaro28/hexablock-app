@@ -379,4 +379,20 @@ void main() {
       files.thenTheItemIs('k', price: 5, key: 'pw', units: 3);
     });
   });
+
+  group('RN-POD-42', () {
+    test(
+      'should_have_a_drawing_for_every_power_when_the_catalog_is_read',
+      () async {
+        // Arrange
+        final files = EconomyFilesTestApi();
+
+        // Act
+        await files.whenTheFilesAreRead();
+
+        // Assert
+        await files.thenEveryPowerHasItsIcon();
+      },
+    );
+  });
 }

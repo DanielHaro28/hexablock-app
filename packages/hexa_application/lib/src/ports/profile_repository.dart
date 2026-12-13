@@ -13,6 +13,10 @@ abstract interface class IProfileRepository {
   /// its display name changes.
   Future<void> activate(Profile profile);
 
+  /// Keeps [avatarId] as the avatar of [profile] (RN-TND-21); `null` takes
+  /// it off. [activate] never changes it.
+  Future<void> chooseAvatar(ProfileId profile, String? avatarId);
+
   /// The local guest profile, which always exists (D-05).
   Future<Profile> guest();
 }

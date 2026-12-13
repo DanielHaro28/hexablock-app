@@ -1,14 +1,19 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../adapters/presentation/avatar/avatar_cubit.dart';
+import '../../../../adapters/presentation/cosmetic/cosmetic_state.dart';
 import '../../../../adapters/presentation/shop/shop_cubit.dart';
 import '../../../../adapters/presentation/shop/shop_state.dart';
+import '../../../../adapters/presentation/theme/theme_cubit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_radii.dart';
 import '../../../theme/hexa_typography.dart';
 import '../../components/grouped_number.dart';
+import '../../components/hexa_choice_chips.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_jar_counter.dart';
 import '../../components/hexa_notice_banner.dart';
@@ -21,7 +26,15 @@ import 'shop_keys.dart';
 /// which holds the rules.
 class ShopScreen extends StatelessWidget {
   /// The shop. With [canSpend] false, nothing can be bought (RN-ECO-37).
-  const ShopScreen({required this.onBack, this.canSpend = true, super.key});
+  /// With [cosmeticsOn], a bought theme or avatar can be used from here, and
+  /// a [ThemeCubit] and an [AvatarCubit] must be above the screen
+  /// (RN-TND-12, 20, 21).
+  const ShopScreen({
+    required this.onBack,
+    this.canSpend = true,
+    this.cosmeticsOn = false,
+    super.key,
+  });
 
   /// Leaves the screen.
   final VoidCallback onBack;
@@ -30,17 +43,48 @@ class ShopScreen extends StatelessWidget {
   /// saving (RN-ECO-37).
   final bool canSpend;
 
+  /// Whether a bought theme or avatar can be chosen here.
+  final bool cosmeticsOn;
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ShopCubit>();
     return BlocBuilder<ShopCubit, ShopState>(
-      builder: (context, state) => ShopView(
-        state: state,
-        canSpend: canSpend,
-        onBuy: cubit.buy,
-        onBack: onBack,
-        onRetry: cubit.load,
-      ),
+      builder: (context, state) {
+        ShopView view({
+          Set<String> inUse = const {},
+          void Function(ShopItem item)? onUse,
+          bool useFailed = false,
+        }) => ShopView(
+          state: state,
+          canSpend: canSpend,
+          onBuy: cubit.buy,
+          onBack: onBack,
+          onRetry: cubit.load,
+          inUse: inUse,
+          onUse: onUse,
+          useFailed: useFailed,
+        );
+        if (!cosmeticsOn) return view();
+        return BlocBuilder<ThemeCubit, CosmeticState>(
+          builder: (context, theme) => BlocBuilder<AvatarCubit, CosmeticState>(
+            builder: (context, avatar) => view(
+              inUse: {?theme.choice.selected?.id, ?avatar.choice.selected?.id},
+              onUse: (item) => switch (item.kind) {
+                ShopItemKind.theme => context.read<ThemeCubit>().choose(
+                  item.id,
+                ),
+                ShopItemKind.avatar => context.read<AvatarCubit>().choose(
+                  item.id,
+                ),
+                // Powers are spent in a game, not used from here.
+                ShopItemKind.power || ShopItemKind.pack => null,
+              },
+              useFailed: theme.failed || avatar.failed,
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -55,8 +99,20 @@ class ShopView extends StatelessWidget {
     required this.onBuy,
     required this.onBack,
     required this.onRetry,
+    this.inUse = const {},
+    this.onUse,
+    this.useFailed = false,
     super.key,
   });
+
+  /// The `id` of the theme and of the avatar in use.
+  final Set<String> inUse;
+
+  /// Uses the theme or the avatar; `null` disables «Use».
+  final void Function(ShopItem item)? onUse;
+
+  /// Whether the last «Use» could not be kept.
+  final bool useFailed;
 
   /// What the shop shows.
   final ShopState state;
@@ -99,6 +155,9 @@ class ShopView extends StatelessWidget {
                   ready: ready,
                   canSpend: canSpend,
                   onBuy: onBuy,
+                  inUse: inUse,
+                  onUse: onUse,
+                  useFailed: useFailed,
                 ),
               },
             ),
@@ -134,22 +193,58 @@ final class _Unavailable extends StatelessWidget {
   }
 }
 
-final class _Items extends StatelessWidget {
+/// The categories the shop is split into (D-286).
+enum ShopCategory {
+  /// The powers, one use at a time or in packs.
+  powers,
+
+  /// The themes.
+  themes,
+
+  /// The avatars.
+  avatars;
+
+  /// The category of an item of this [kind].
+  static ShopCategory of(ShopItemKind kind) => switch (kind) {
+    ShopItemKind.power || ShopItemKind.pack => powers,
+    ShopItemKind.theme => themes,
+    ShopItemKind.avatar => avatars,
+  };
+}
+
+final class _Items extends StatefulWidget {
   const _Items({
     required this.ready,
     required this.canSpend,
     required this.onBuy,
+    required this.inUse,
+    required this.onUse,
+    required this.useFailed,
   });
 
   final ShopReady ready;
   final bool canSpend;
   final void Function(String id) onBuy;
+  final Set<String> inUse;
+  final void Function(ShopItem item)? onUse;
+  final bool useFailed;
+
+  @override
+  State<_Items> createState() => _ItemsState();
+}
+
+final class _ItemsState extends State<_Items> {
+  var _category = ShopCategory.powers;
 
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
     final colors = HexaColors.of(context);
-    final notice = !canSpend
+    final ready = widget.ready;
+    final canSpend = widget.canSpend;
+    final notice = widget.useFailed
+        ? texts.settingsSaveFailed
+        : !canSpend
         ? texts.shopWithoutSaving
         : switch (ready.rejected) {
             null => null,
@@ -159,53 +254,104 @@ final class _Items extends StatelessWidget {
             ShopRejection.cannotPay => texts.shopRejectedCannotPay,
             ShopRejection.failed => texts.shopRejectedFailed,
           };
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(
-        HexaSpacing.s16,
-        0,
-        HexaSpacing.s16,
-        HexaSpacing.s24,
-      ),
+    // The counter and the categories stay in place while the items scroll.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: HexaJarCounter(
-            key: ShopKeys.jarCounter,
-            balance: ready.balance,
-            negative: ready.balance < 0,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: HexaSpacing.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: HexaJarCounter(
+                  key: ShopKeys.jarCounter,
+                  balance: ready.balance,
+                  negative: ready.balance < 0,
+                ),
+              ),
+              const SizedBox(height: HexaSpacing.s12),
+              HexaChoiceChips<ShopCategory>(
+                key: ShopKeys.categories,
+                label: texts.shopCategories,
+                wrap: true,
+                options: [
+                  HexaChoice(
+                    value: ShopCategory.powers,
+                    label: texts.shopCategoryPowers,
+                  ),
+                  HexaChoice(
+                    value: ShopCategory.themes,
+                    label: texts.shopCategoryThemes,
+                  ),
+                  HexaChoice(
+                    value: ShopCategory.avatars,
+                    label: texts.shopCategoryAvatars,
+                  ),
+                ],
+                value: _category,
+                onChange: (category) => setState(() => _category = category),
+              ),
+              const SizedBox(height: HexaSpacing.s12),
+            ],
           ),
         ),
-        if (notice != null) ...[
-          const SizedBox(height: HexaSpacing.s12),
-          Semantics(
-            liveRegion: true,
-            child: HexaNoticeBanner(
-              key: ShopKeys.notice,
-              text: notice,
-              borderColor: colors.coral,
+        Expanded(
+          child: ListView(
+            // Each category starts at its first item.
+            key: ValueKey(_category),
+            padding: const EdgeInsets.fromLTRB(
+              HexaSpacing.s16,
+              0,
+              HexaSpacing.s16,
+              HexaSpacing.s24,
             ),
+            children: [
+              if (notice != null) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: HexaNoticeBanner(
+                    key: ShopKeys.notice,
+                    text: notice,
+                    borderColor: colors.coral,
+                  ),
+                ),
+                const SizedBox(height: HexaSpacing.s12),
+              ],
+              for (final entry in ready.entries)
+                if (ShopCategory.of(entry.item.kind) == _category) ...[
+                  _Row(
+                    entry: entry,
+                    enabled: canSpend && entry.affordable,
+                    onBuy: widget.onBuy,
+                    inUse: widget.inUse.contains(entry.item.id),
+                    onUse: widget.onUse,
+                  ),
+                  const SizedBox(height: HexaSpacing.s8),
+                ],
+            ],
           ),
-        ],
-        const SizedBox(height: HexaSpacing.s12),
-        for (final entry in ready.entries) ...[
-          _Row(
-            entry: entry,
-            enabled: canSpend && entry.affordable,
-            onBuy: onBuy,
-          ),
-          const SizedBox(height: HexaSpacing.s8),
-        ],
+        ),
       ],
     );
   }
 }
 
 final class _Row extends StatelessWidget {
-  const _Row({required this.entry, required this.enabled, required this.onBuy});
+  const _Row({
+    required this.entry,
+    required this.enabled,
+    required this.onBuy,
+    required this.inUse,
+    required this.onUse,
+  });
 
   final ShopEntry entry;
   final bool enabled;
   final void Function(String id) onBuy;
+  final bool inUse;
+  final void Function(ShopItem item)? onUse;
 
   @override
   Widget build(BuildContext context) {
@@ -261,14 +407,22 @@ final class _Row extends StatelessWidget {
           ),
           const SizedBox(width: HexaSpacing.s12),
           // A theme or an avatar already bought is not sold again
-          // (RN-TND-12); choosing it is TND-02's, so «Use» waits for it.
+          // (RN-TND-12): it is used from here (RN-TND-20).
           HexaPillButton(
             key: ShopKeys.action(item.id),
-            text: entry.owned ? texts.shopUse : texts.shopBuy,
+            text: !entry.owned
+                ? texts.shopBuy
+                : inUse
+                ? texts.shopInUse
+                : texts.shopUse,
             variant: entry.owned
                 ? HexaPillVariant.secondary
                 : HexaPillVariant.primary,
-            onPressed: entry.owned || !enabled ? null : () => onBuy(item.id),
+            onPressed: switch ((entry.owned, onUse)) {
+              (false, _) => enabled ? () => onBuy(item.id) : null,
+              (true, final use?) when !inUse => () => use(item),
+              _ => null,
+            },
           ),
         ],
       ),

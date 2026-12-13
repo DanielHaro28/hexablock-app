@@ -2,6 +2,25 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
 void main() {
+  group('D-243', () {
+    test('should_refuse_a_power_when_another_profile_takes_over', () async {
+      // Arrange
+      final game = await GameUseCasesTestApi()
+          .givenAGameOf(2)
+          .givenRescuePowers()
+          .givenTheCellIsTaken(0)
+          .givenPowerFunds(units: 1)
+          .givenTheGameStarted();
+      game.givenAnAccountSignsIn();
+
+      // Act
+      await game.whenThePlayerUsesPower();
+
+      // Assert
+      await game.thenNeitherPlayerSpentAPower();
+    });
+  });
+
   group('E-POD-1', () {
     test(
       'should_spend_inventory_then_honey_when_using_the_same_power',

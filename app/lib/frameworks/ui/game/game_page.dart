@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart' show MaterialPageRoute;
 
 import '../../../adapters/presentation/game/game_cubit.dart';
 import '../../../adapters/presentation/game/game_screen_state.dart';
+import '../../../adapters/presentation/wallet/wallet_cubit.dart';
 import '../../audio/audio_scope.dart';
 import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
@@ -31,15 +32,18 @@ import '../components/hexa_round_icon_button.dart';
 import '../components/hexa_sheet_dialog.dart';
 import '../components/sheet_sections.dart';
 import '../navigation/app_route.dart';
-import '../sync/session_expired_notice.dart';
 import 'defeat_sheet.dart';
+import 'game_account_gate.dart';
 import 'game_endings.dart';
 import 'game_exits.dart';
 import 'game_page_keys.dart';
+import 'game_powers.dart';
 import 'how_to_play.dart';
 import 'how_to_play_screen.dart';
 import 'move_animation.dart';
 import 'pause_overlay.dart';
+import 'power_pulse.dart';
+import 'powers_ranking_notice.dart';
 
 /// Builds the variant's own part of a slot from the state of its game.
 typedef SlotBuilder<TState> = Widget Function(
@@ -152,8 +156,13 @@ final class GamePage<
     this.levelTitleOf,
     this.movesOf,
     this.endings,
+    this.powerTexts,
     super.key,
   });
+
+  /// The names of the powers of the variant, or `null` if the screen shows
+  /// no power bar.
+  final PowerTexts? powerTexts;
 
   /// The game's name, in the player's language.
   final String Function(AppLocalizations texts) titleOf;
@@ -244,11 +253,15 @@ final class GamePage<
     final cubit = context.read<GameCubit<C, TCell, TMove, TState>>();
     return PauseOnBackground(
       onBackground: cubit.pause,
-      child:
-          BlocConsumer<
-            GameCubit<C, TCell, TMove, TState>,
-            GameScreenState<C, TMove, TState>
-          >(listener: _leaveIfNothingToContinue, builder: _screen),
+      child: GameAccountGate(
+        pause: cubit.pause,
+        canReturn: cubit.canReturnToGame,
+        child:
+            BlocConsumer<
+              GameCubit<C, TCell, TMove, TState>,
+              GameScreenState<C, TMove, TState>
+            >(listener: _leaveIfNothingToContinue, builder: _screen),
+      ),
     );
   }
 
@@ -278,6 +291,8 @@ final class GamePage<
       GameReady(:final phase) => phase,
       _ => null,
     };
+    final game = _game(context, screen);
+    final forLevel = GameExits.maybeOf(context)?.forLevel;
     return PopScope(
       // Back pauses a game in progress or rescue, or continues a paused one (D-217).
       canPop: phase?.onPause() is! PausedPhase,
@@ -292,7 +307,11 @@ final class GamePage<
       child: Stack(
         fit: StackFit.expand,
         children: [
-          _game(context, screen),
+          if (screen case GameReady(state: ILevelBased(:final levelId))
+              when forLevel != null)
+            forLevel(levelId, game)
+          else
+            game,
           if (screen case GameReady(
             :final state,
             :final record,
@@ -343,6 +362,20 @@ final class GamePage<
     if (!cubit.isClosed) await cubit.resume();
   }
 
+  /// Opens the shop over the game, which waits paused meanwhile; the bar
+  /// reads the wallet again when the player comes back (RN-POD-11).
+  Future<void> _shopDuringTheGame(
+    GameCubit<C, TCell, TMove, TState> cubit,
+    Future<void> Function() toShop,
+    WalletCubit? wallet,
+  ) async {
+    final paused = cubit.pause();
+    await toShop();
+    await paused;
+    await wallet?.load();
+    if (!cubit.isClosed) await cubit.resume();
+  }
+
   /// Ends the game (D-216) and goes back to the menu, the app's first
   /// screen.
   Future<bool> _leave(
@@ -387,217 +420,257 @@ final class GamePage<
             :final newRecord,
             :final bestAttempt,
           ) =>
-            _TrackedMoveAnimation<C, TCell, TState>(
-              state: state,
-              events: events,
-              frames: framesOf?.call(state, events) ?? const [],
-              overlayOf: overlayOf,
-              onShown: (events) => _play(context, events),
-              builder:
-                  (
-                    context,
-                    board, {
-                    required playing,
-                    overlay,
-                    progress = 0,
-                  }) => Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Padding(
-                        padding: _pagePadding,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _TopBar(
-                              title:
-                                  levelTitleOf?.call(texts, state) ??
-                                  titleOf(texts),
-                              accent: accent,
-                              // Only a game in progress can be paused; once
-                              // paused, the button stays, behind the sheet.
-                              onPause: phase.onPause() is PausedPhase
-                                  ? context
-                                        .read<
-                                          GameCubit<C, TCell, TMove, TState>
-                                        >()
-                                        .pause
-                                  : null,
-                              onHelp: switch (phase) {
-                                PlayingPhase() => () => _helpDuringTheGame(
-                                  context,
-                                  context
-                                      .read<
-                                        GameCubit<C, TCell, TMove, TState>
-                                      >(),
-                                ),
-                                // Behind the pause sheet: going back keeps the pause.
-                                PausedPhase() => () => _openHelp(context),
-                                _ => null,
-                              },
-                            ),
-                            if (showsScore ||
-                                showsRecord ||
-                                movesOf != null) ...[
-                              const SizedBox(height: HexaSpacing.s16),
-                              _Markers(
-                                moves: movesOf?.call(state),
-                                score: showsScore ? state.score : null,
-                                // A record that could not be read is
-                                // hidden, not shown as 0 (D-258).
-                                record: showsRecord && recordKnown
-                                    ? record ?? 0
+            GamePowersHost<C, TCell, TMove, TState>(
+              phase: phase,
+              failure: failure,
+              texts: powerTexts,
+              onShop: switch (GameExits.maybeOf(context)?.toShop) {
+                null => null,
+                final toShop => () => _shopDuringTheGame(
+                  context.read<GameCubit<C, TCell, TMove, TState>>(),
+                  toShop,
+                  context.read<WalletCubit?>(),
+                ),
+              },
+              builder: (context, powers) => _TrackedMoveAnimation<C, TCell, TState>(
+                state: state,
+                events: events,
+                frames: framesOf?.call(state, events) ?? const [],
+                overlayOf: overlayOf,
+                onShown: (events) => _play(context, events),
+                builder:
+                    (
+                      context,
+                      board, {
+                      required playing,
+                      overlay,
+                      progress = 0,
+                    }) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Padding(
+                          padding: _pagePadding,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _TopBar(
+                                title:
+                                    levelTitleOf?.call(texts, state) ??
+                                    titleOf(texts),
+                                accent: accent,
+                                // Only a game in progress can be paused; once
+                                // paused, the button stays, behind the sheet.
+                                onPause: phase.onPause() is PausedPhase
+                                    ? context
+                                          .read<
+                                            GameCubit<C, TCell, TMove, TState>
+                                          >()
+                                          .pause
                                     : null,
-                              ),
-                            ],
-                            SessionExpiredNotice(
-                              onSignIn: switch (GameExits.maybeOf(context)
-                                  ?.toSignIn) {
-                                null => null,
-                                final toSignIn => () {
-                                  if (phase is PlayingPhase) {
+                                onHelp: switch (phase) {
+                                  PlayingPhase() => () => _helpDuringTheGame(
+                                    context,
                                     context
                                         .read<
                                           GameCubit<C, TCell, TMove, TState>
-                                        >()
-                                        .pause();
-                                  }
-                                  toSignIn();
+                                        >(),
+                                  ),
+                                  // Behind the pause sheet: going back keeps the pause.
+                                  PausedPhase() => () => _openHelp(context),
+                                  _ => null,
                                 },
-                              },
-                              padding: const EdgeInsets.only(
-                                top: HexaSpacing.s12,
                               ),
-                            ),
-                            if (statusOf case final statusOf?) ...[
-                              const SizedBox(height: HexaSpacing.s12),
-                              statusOf(context, state),
-                            ],
-                            const SizedBox(height: HexaSpacing.s16),
-                            Expanded(
-                              child: Semantics(
-                                label: texts.boardLabel,
-                                child: IgnorePointer(
-                                  ignoring: playing,
-                                  child: _Panel(
-                                    bordered: true,
-                                    child: BoardView<C, TCell>(
-                                      key: GamePageKeys.board,
-                                      board: board,
-                                      layout: layout,
-                                      painter: cellPainter,
-                                      verticalScale: verticalScale,
-                                      hiddenCells:
-                                          overlay?.timeline.hiddenCellsAt(
-                                            progress,
-                                          ) ??
-                                          const {},
-                                      overlayPainter: switch (overlay) {
-                                        null => null,
-                                        final active =>
-                                          (geometry) => active.buildPainter(
-                                            geometry,
-                                            progress,
-                                          ),
-                                      },
-                                      onCellTap: playing || !phase.acceptsMoves
-                                          ? null
-                                          : onCellTap,
-                                      preview: switch ((preview, previewOf)) {
-                                        (final preview?, final previewOf?) =>
-                                          previewOf(state, preview),
-                                        _ => null,
-                                      },
-                                      decorate: switch ((
-                                        overlay?.decorateBoard,
-                                        boardDecoratorOf,
-                                      )) {
-                                        (final animate?, _) =>
-                                          (geometry, board) => animate(
-                                            context,
-                                            geometry,
-                                            board,
-                                            progress,
-                                          ),
-                                        (null, null) => null,
-                                        (null, final decorate?) =>
-                                          (geometry, board) => decorate(
-                                            context,
-                                            state,
-                                            geometry,
-                                            board,
-                                          ),
-                                      },
+                              if (showsScore ||
+                                  showsRecord ||
+                                  movesOf != null) ...[
+                                const SizedBox(height: HexaSpacing.s16),
+                                _Markers(
+                                  moves: movesOf?.call(state),
+                                  score: showsScore ? state.score : null,
+                                  // A record that could not be read is
+                                  // hidden, not shown as 0 (D-258).
+                                  record: showsRecord && recordKnown
+                                      ? record ?? 0
+                                      : null,
+                                ),
+                              ],
+                              if (statusOf case final statusOf?) ...[
+                                const SizedBox(height: HexaSpacing.s12),
+                                statusOf(context, state),
+                              ],
+                              const SizedBox(height: HexaSpacing.s16),
+                              Expanded(
+                                child: Semantics(
+                                  label: texts.boardLabel,
+                                  child: IgnorePointer(
+                                    ignoring: playing,
+                                    child: _Panel(
+                                      bordered: true,
+                                      child: PowerPulse(
+                                        uses:
+                                            context
+                                                .read<
+                                                  GameCubit<
+                                                    C,
+                                                    TCell,
+                                                    TMove,
+                                                    TState
+                                                  >
+                                                >()
+                                                .powers
+                                                ?.used ??
+                                            0,
+                                        child: BoardView<C, TCell>(
+                                          key: GamePageKeys.board,
+                                          board: board,
+                                          layout: layout,
+                                          painter: cellPainter,
+                                          verticalScale: verticalScale,
+                                          hiddenCells:
+                                              overlay?.timeline.hiddenCellsAt(
+                                                progress,
+                                              ) ??
+                                              const {},
+                                          overlayPainter: switch (overlay) {
+                                            null => null,
+                                            final active =>
+                                              (geometry) => active.buildPainter(
+                                                geometry,
+                                                progress,
+                                              ),
+                                          },
+                                          onCellTap: switch (powers.cellTap) {
+                                            _ when playing => null,
+                                            final target? => target,
+                                            null when !phase.acceptsMoves =>
+                                              null,
+                                            null => onCellTap,
+                                          },
+                                          preview: switch ((
+                                            preview,
+                                            previewOf,
+                                          )) {
+                                            (
+                                              final preview?,
+                                              final previewOf?,
+                                            ) =>
+                                              previewOf(state, preview),
+                                            _ => null,
+                                          },
+                                          decorate: switch ((
+                                            overlay?.decorateBoard,
+                                            boardDecoratorOf,
+                                          )) {
+                                            (final animate?, _) =>
+                                              (geometry, board) => animate(
+                                                context,
+                                                geometry,
+                                                board,
+                                                progress,
+                                              ),
+                                            (null, null) => null,
+                                            (null, final decorate?) =>
+                                              (geometry, board) => decorate(
+                                                context,
+                                                state,
+                                                geometry,
+                                                board,
+                                              ),
+                                          },
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                            if (trayOf case final trayOf?
-                                when !_ended(phase, playing: playing)) ...[
-                              const SizedBox(height: HexaSpacing.s16),
-                              Semantics(
-                                label: texts.trayLabel,
-                                child: IgnorePointer(
+                              if (trayOf case final trayOf?
+                                  when !_ended(phase, playing: playing)) ...[
+                                const SizedBox(height: HexaSpacing.s16),
+                                Semantics(
+                                  label: texts.trayLabel,
+                                  child: IgnorePointer(
+                                    ignoring: playing,
+                                    child: _Panel(
+                                      child: PowerTargeting(
+                                        onTrayPiece: powers.trayPiece,
+                                        child: Builder(
+                                          builder: (context) =>
+                                              trayOf(context, state),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                              // The victory sheet offers the choice first; undo
+                              // comes back when the player keeps playing, and
+                              // never after a defeat (RN-HM-83).
+                              if (showsUndoButton &&
+                                  canUndo != null &&
+                                  !_ended(phase, playing: playing)) ...[
+                                const SizedBox(height: HexaSpacing.s16),
+                                // Merge undoes one turn and then disables it;
+                                // a variant that cannot undo shows no button
+                                // (RoundIconButton, D-33).
+                                Center(
+                                  child: HexaRoundIconButton(
+                                    icon: HexaIconName.undo,
+                                    label: texts.undoAction,
+                                    onPressed: !playing && canUndo
+                                        ? context
+                                              .read<
+                                                GameCubit<
+                                                  C,
+                                                  TCell,
+                                                  TMove,
+                                                  TState
+                                                >
+                                              >()
+                                              .undo
+                                        : null,
+                                    key: GamePageKeys.undo,
+                                  ),
+                                ),
+                              ],
+                              if (powers.bar case final bar?) ...[
+                                const SizedBox(height: HexaSpacing.s12),
+                                IgnorePointer(ignoring: playing, child: bar),
+                              ],
+                              if (actionsOf case final actionsOf?) ...[
+                                const SizedBox(height: HexaSpacing.s16),
+                                IgnorePointer(
                                   ignoring: playing,
-                                  child: _Panel(child: trayOf(context, state)),
+                                  child: actionsOf(context, state),
                                 ),
-                              ),
+                              ],
                             ],
-                            // The victory sheet offers the choice first; undo
-                            // comes back when the player keeps playing, and
-                            // never after a defeat (RN-HM-83).
-                            if (showsUndoButton &&
-                                canUndo != null &&
-                                !_ended(phase, playing: playing)) ...[
-                              const SizedBox(height: HexaSpacing.s16),
-                              // Merge undoes one turn and then disables it;
-                              // a variant that cannot undo shows no button
-                              // (RoundIconButton, D-33).
-                              Center(
-                                child: HexaRoundIconButton(
-                                  icon: HexaIconName.undo,
-                                  label: texts.undoAction,
-                                  onPressed: !playing && canUndo
-                                      ? context
-                                            .read<
-                                              GameCubit<C, TCell, TMove, TState>
-                                            >()
-                                            .undo
-                                      : null,
-                                  key: GamePageKeys.undo,
-                                ),
-                              ),
-                            ],
-                            if (actionsOf case final actionsOf?) ...[
-                              const SizedBox(height: HexaSpacing.s16),
-                              IgnorePointer(
-                                ignoring: playing,
-                                child: actionsOf(context, state),
-                              ),
-                            ],
-                          ],
+                          ),
                         ),
-                      ),
-                      // The sheet covers the game, the padding of the page
-                      // included, inside the safe area, and waits for the
-                      // last move to be shown (D-194). It lies inside the
-                      // stack, so all of it takes taps.
-                      if (_endSheet(
-                            context,
-                            state,
-                            phase,
-                            record: recordKnown ? record ?? 0 : null,
-                            newRecord: newRecord,
-                            bestAttempt: bestAttempt,
-                            failure: failure,
-                            playing: playing,
-                          )
-                          case final sheet?)
-                        Positioned.fill(
-                          child: _AnimatedSheetEntrance(child: sheet),
-                        ),
-                    ],
-                  ),
+                        if (powers.rescueSheet case final sheet? when !playing)
+                          Positioned.fill(
+                            child: _AnimatedSheetEntrance(child: sheet),
+                          ),
+                        // The sheet covers the game, the padding of the page
+                        // included, inside the safe area, and waits for the
+                        // last move to be shown (D-194). It lies inside the
+                        // stack, so all of it takes taps.
+                        if (_endSheet(
+                              context,
+                              state,
+                              phase,
+                              record: recordKnown ? record ?? 0 : null,
+                              newRecord: newRecord,
+                              bestAttempt: bestAttempt,
+                              failure: failure,
+                              playing: playing,
+                            )
+                            case final sheet?)
+                          Positioned.fill(
+                            child: _AnimatedSheetEntrance(child: sheet),
+                          ),
+                      ],
+                    ),
+              ),
             ),
         },
       ),
@@ -639,6 +712,10 @@ final class GamePage<
       time: context.read<GameCubit<C, TCell, TMove, TState>>().activeTime,
       bestAttempt: bestAttempt,
     );
+    // A game that used a power does not count for the ranking (RN-POD-31).
+    final used =
+        context.read<GameCubit<C, TCell, TMove, TState>>().powers?.used ?? 0;
+    final ranking = [if (used > 0) powersRankingNotice(texts)];
     if (phase case VictoryPhase(:final canContinue)) {
       // A victory the player can go on from has not saved its record yet,
       // so its sheet says when the score is already above it (D-235).
@@ -649,7 +726,10 @@ final class GamePage<
       return _VictorySheet<C, TCell, TMove, TState>(
         title: endings?.victoryTitleOf?.call(won) ?? texts.victoryTitle,
         canContinue: canContinue,
-        sections: endings?.victorySectionsOf?.call(won) ?? [scoreStatsOf(won)],
+        sections: [
+          ...endings?.victorySectionsOf?.call(won) ?? [scoreStatsOf(won)],
+          ...ranking,
+        ],
       );
     }
     final lost = data(newRecord: newRecord);
@@ -658,9 +738,11 @@ final class GamePage<
       title:
           endings?.defeatTitleOf?.call(lost) ??
           (newRecord ? texts.newRecordChip : texts.gameOverTitle),
-      sections:
-          endings?.defeatSectionsOf?.call(lost) ??
-          [SheetBody(texts.defeatBody), scoreStatsOf(lost)],
+      sections: [
+        ...endings?.defeatSectionsOf?.call(lost) ??
+            [SheetBody(texts.defeatBody), scoreStatsOf(lost)],
+        ...ranking,
+      ],
       retryText: state is ILevelBased ? texts.retryAction : texts.newGameAction,
       onRetry: context.read<GameCubit<C, TCell, TMove, TState>>().restart,
       notice: failure == null ? null : failureText(texts, failure),

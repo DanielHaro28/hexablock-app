@@ -128,6 +128,10 @@ final class Wallet {
 
   final ShopCatalog _catalog;
 
+  /// The price in jars of one use of [power] without inventory, or `null`
+  /// if it is not on sale (RN-POD-40).
+  int? priceOfPower(String power) => _catalog.priceOfPower(power);
+
   /// The jars and inventory delta needed for one use, or `null` when this
   /// power is unaffordable. [after] is a power spend that has been approved
   /// in this turn and is still pending (RN-POD-11, 21).

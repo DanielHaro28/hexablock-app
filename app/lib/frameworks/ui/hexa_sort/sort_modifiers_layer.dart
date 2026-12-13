@@ -8,6 +8,7 @@ import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
+import '../../theme/ink_mapper.dart';
 import '../board/board_geometry.dart';
 
 /// Draws the level's modifiers and the notice of the current cascade step.
@@ -149,7 +150,7 @@ final class SortModifiersLayer<C extends Coord> extends StatelessWidget {
             fit: StackFit.expand,
             clipBehavior: Clip.none,
             children: [
-              SvgPicture.asset(asset),
+              SvgPicture.asset(asset, colorMapper: inkMapperOf(context)),
               if (remaining != null)
                 Align(
                   alignment: Alignment.bottomRight,

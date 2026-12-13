@@ -150,18 +150,19 @@ final class GameProjector<
   /// Projects [events] preserving their exact emission order.
   List<GameEventProjection<TEventData>> projectEvents(
     Iterable<GameEvent<C>> events,
-  ) => List.unmodifiable([
-    for (final event in events) projectEvent(event),
-  ]);
+  ) => List.unmodifiable([for (final event in events) projectEvent(event)]);
 
   /// Projects [outcome] into [GameOutcomeProjection].
-  GameOutcomeProjection projectOutcome(GameOutcome outcome) => switch (outcome) {
-    Ongoing() => const OngoingOutcomeProjection(),
-    Victory(:final canContinue) => VictoryOutcomeProjection(
-      canContinue: canContinue,
-    ),
-    Defeat(:final canRescue) => DefeatOutcomeProjection(canRescue: canRescue),
-  };
+  GameOutcomeProjection projectOutcome(GameOutcome outcome) =>
+      switch (outcome) {
+        Ongoing() => const OngoingOutcomeProjection(),
+        Victory(:final canContinue) => VictoryOutcomeProjection(
+          canContinue: canContinue,
+        ),
+        Defeat(:final canRescue) => DefeatOutcomeProjection(
+          canRescue: canRescue,
+        ),
+      };
 
   /// Projects a move preview ([move] and optional [rejection]).
   MovePreviewProjection<TPreviewData> projectPreview(

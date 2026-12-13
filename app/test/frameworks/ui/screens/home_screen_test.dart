@@ -491,26 +491,20 @@ void main() {
       },
     );
 
-    testWidgets(
-      'should_show_notice_during_game_without_pausing_and_open_sign_in_on_tap',
-      (tester) async {
-        // Arrange
-        final home = HomeScreenDriver(tester)..givenTheSessionExpired();
-        await home.whenThePlayerTapsHexaLines();
-        home.thenAGameIsBeingPlayed();
-        home.thenTheExpiredSessionNoticeSays(
-          'Tu sesión venció. Inicia sesión para sincronizar.',
-        );
+    testWidgets('should_not_show_the_expired_session_notice_during_a_game', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)..givenTheSessionExpired();
 
-        // Act
-        await home.whenThePlayerTapsTheExpiredSessionNotice();
+      // Act
+      await home.whenThePlayerTapsHexaLines();
 
-        // Assert
-        home.thenTheAccountScreenIsShown();
-        await home.whenThePlayerClosesTheAccountScreen();
-        home.thenAPausedGameIsShown();
-      },
-    );
+      // Assert
+      home
+        ..thenAGameIsBeingPlayed()
+        ..thenThereIsNoExpiredSessionNotice();
+    });
   });
 
   group('NAV-06', () {
@@ -539,26 +533,6 @@ void main() {
 
         // Assert
         home.thenTheAccountScreenIsOn(AccountMode.signIn);
-      },
-    );
-
-    testWidgets(
-      'should_return_to_the_paused_game_when_the_same_account_signs_in_again',
-      (tester) async {
-        // Arrange
-        final home = HomeScreenDriver(tester)
-          ..givenTheSessionExpired()
-          ..givenTheApiAcceptsTheSignIn();
-        await home.whenThePlayerTapsHexaLines();
-        await home.whenThePlayerTapsTheExpiredSessionNotice();
-
-        // Act
-        await home.whenThePlayerSignsIn();
-
-        // Assert
-        home.thenTheAccountScreenIsClosed();
-        home.thenAPausedGameIsShown();
-        home.thenTheSessionIsRenewed();
       },
     );
   });

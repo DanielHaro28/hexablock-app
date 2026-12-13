@@ -1,6 +1,6 @@
 # Licencias de Abi y del ícono de la app
 
-Los dibujos de Abi y el ícono de la app, con su origen y su licencia (T-17).
+Los dibujos de Abi y el ícono de la app, con su origen y su licencia (Issue #238).
 
 | Archivo | Uso | Original | Autor | Licencia |
 |---|---|---|---|---|

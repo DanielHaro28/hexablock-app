@@ -1,0 +1,154 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexablock_app/adapters/presentation/boot/boot_cubit.dart';
+import 'package:hexablock_app/frameworks/ui/screens/boot/boot_app.dart';
+import 'package:hexablock_app/frameworks/ui/screens/boot/boot_keys.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The start of the app as the player sees it (D-176, ESTRATEGIA-PRUEBAS
+/// §5.1): the loading screen, the read error and the first screen, which
+/// here is only a text.
+///
+/// `given…` says how each read of the device goes, `when…` starts the app,
+/// lets time pass or taps a button, and `then…` checks what is on the
+/// display. The time is the fake one of the widget tester.
+final class BootAppDriver {
+  /// A driver of the start of the app on the screen of [_tester].
+  BootAppDriver(this._tester);
+
+  final WidgetTester _tester;
+
+  static const _homeKey = ValueKey<String>('first-screen-under-test');
+
+  final _reads = <Future<String> Function(BootReport report)>[];
+  final _discarded = <String>[];
+  final _ready = <String>[];
+  Completer<String>? _pending;
+  int _tries = 0;
+
+  /// The next read ends well after [after], in the language [language].
+  BootAppDriver givenAReadThatEndsAfter(
+    Duration after, {
+    AppLanguage? language,
+  }) {
+    _reads.add((report) async {
+      report(0.5, language);
+      await Future<void>.delayed(after);
+      return 'data';
+    });
+    return this;
+  }
+
+  /// The next read fails, in the language [language].
+  BootAppDriver givenAReadThatFails({AppLanguage? language}) {
+    _reads.add((report) async {
+      report(0.5, language);
+      throw const PersistenceException();
+    });
+    return this;
+  }
+
+  /// The next read ends only when [whenTheSlowReadEnds] says so.
+  BootAppDriver givenAReadThatDoesNotEnd() {
+    _reads.add((report) => (_pending = Completer<String>()).future);
+    return this;
+  }
+
+  /// The device is set to the language [code].
+  BootAppDriver givenTheDeviceLanguageIs(String code) {
+    _tester.platformDispatcher.localesTestValue = [Locale(code)];
+    addTearDown(_tester.platformDispatcher.clearLocalesTestValue);
+    return this;
+  }
+
+  /// The app starts.
+  Future<void> whenTheAppStarts() async {
+    _tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(_tester.view.reset);
+    final cubit = BootCubit<String>(
+      (report) => _reads[_tries++](report),
+      discard: _discarded.add,
+      onReady: _ready.add,
+    );
+    addTearDown(cubit.close);
+    unawaited(cubit.start());
+    await _tester.pumpWidget(
+      BootApp<String>(
+        cubit: cubit,
+        ready: (context, data) =>
+            const MaterialApp(home: Text('Hexa', key: _homeKey)),
+      ),
+    );
+  }
+
+  /// [time] passes.
+  Future<void> whenTimePasses(Duration time) async {
+    await _tester.pump(time);
+    await _tester.pump();
+  }
+
+  /// The player taps «Reintentar».
+  Future<void> whenThePlayerTapsRetry() async {
+    await _tester.tap(find.byKey(BootKeys.retry));
+    await _tester.pump();
+  }
+
+  /// The read that did not end answers now.
+  Future<void> whenTheSlowReadEnds() async {
+    _pending!.complete('late data');
+    await _tester.pump();
+  }
+
+  /// The loading screen is on the display.
+  void thenTheLoadingScreenIsShown() {
+    expect(find.byKey(BootKeys.progress), findsOneWidget);
+    expect(find.byKey(BootKeys.error), findsNothing);
+    expect(find.byKey(_homeKey), findsNothing);
+  }
+
+  /// The status line of the loading screen says [text].
+  void thenTheStatusSays(String text) {
+    expect(find.text(text), findsOneWidget);
+  }
+
+  /// The read error is on the display, with [texts].
+  void thenTheReadErrorIsShown([List<String> texts = const []]) {
+    expect(find.byKey(BootKeys.error), findsOneWidget);
+    expect(find.byKey(BootKeys.retry), findsOneWidget);
+    expect(find.byKey(_homeKey), findsNothing);
+    for (final text in texts) {
+      expect(find.text(text), findsOneWidget);
+    }
+  }
+
+  /// The first screen is on the display.
+  void thenTheFirstScreenIsShown() {
+    expect(find.byKey(_homeKey), findsOneWidget);
+    expect(find.byKey(BootKeys.error), findsNothing);
+  }
+
+  /// The app tried to read [times] times.
+  void thenTheDeviceWasRead({required int times}) {
+    expect(_tries, times);
+  }
+
+  /// What the late read gave was dropped and never used.
+  void thenTheLateDataIsDiscarded() {
+    expect(_discarded, ['late data']);
+    expect(_ready, isNot(contains('late data')));
+  }
+
+  /// The app was told that it is ready [times] times.
+  void thenTheAppIsReady({required int times}) {
+    expect(_ready, hasLength(times));
+  }
+
+  /// Nothing overflows the screen.
+  void thenNothingOverflows() {
+    expect(_tester.takeException(), isNull);
+  }
+}

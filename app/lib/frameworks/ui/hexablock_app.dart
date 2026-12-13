@@ -36,11 +36,16 @@ class HexaBlockApp extends StatelessWidget {
     this.sync,
     this.themes,
     this.avatars,
+    this.language,
     super.key,
   });
 
   /// The first screen.
   final Widget home;
+
+  /// The language to use when no [settings] are given, such as while the app
+  /// is opening; `null` follows the device.
+  final AppLanguage? language;
 
   /// What the player chose in the settings; without it the app follows the
   /// device.
@@ -93,7 +98,7 @@ class HexaBlockApp extends StatelessWidget {
 
   Widget _localized(BuildContext context) {
     final cubit = settings;
-    if (cubit == null) return _app(context, null);
+    if (cubit == null) return _app(context, language);
     return BlocProvider.value(
       value: cubit,
       child: BlocBuilder<SettingsCubit, SettingsState>(

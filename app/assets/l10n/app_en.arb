@@ -508,5 +508,9 @@
   "rescueFinishAction": "End game",
   "powersRankingNotice": "You used powers: this game doesn't count for the ranking",
   "powerSecondTarget": "Now choose the other cell.",
-  "fitEyeMarked": "{count, plural, =1{1 piece in red is in no solution.} other{{count} pieces in red are in no solution.}}"
+  "fitEyeMarked": "{count, plural, =1{1 piece in red is in no solution.} other{{count} pieces in red are in no solution.}}",
+  "loadingStatus": "Opening your hive… {percent}%",
+  "loadErrorTitle": "We couldn’t read your progress",
+  "loadErrorMessage": "We couldn’t open the data saved on this phone. You can try again.",
+  "loadErrorUntouched": "We didn’t touch your progress"
 }

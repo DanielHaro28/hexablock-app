@@ -413,6 +413,7 @@ Future<void> registerDependencies(
     ..registerSingleton<IUnitOfWork>(unitOfWork)
     ..registerSingleton<ISavedGameIndex>(savedGames)
     ..registerSingleton<ISettingsRepository>(settings)
+    ..registerSingleton<IThemeRepository>(themeChoices)
     ..registerSingleton<ISessionStore>(sessionStore)
     ..registerSingleton<IAuthGateway>(auth)
     // The screen of API-01 resolves it by its type (D-184: a timeout is not

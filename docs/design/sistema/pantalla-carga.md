@@ -14,7 +14,7 @@ La primera pantalla: carga normal en máx. 1,5 s y, si la lectura de datos falla
 
 - Arriba 88; mancha 210×230 (R 110) con Abi abrazando la taza 170×170.
 - Título «No pudimos leer tu progreso» en `title`, liveRegion, ancho 342. Mensaje en `body` `ink`, ancho 326.
-- Aviso StatChip borde `success` + icono check: «Tu progreso sigue a salvo».
+- Aviso StatChip borde `success` + icono check: «No tocamos tu progreso» (D-288).
 - Acciones en el tercio inferior: PillButton primario «Reintentar» (icono retry) y secundario «Jugar sin guardar», 342 de ancho, alto mín. 56, texto hasta 2 líneas, separación 16. Nota «No se guardará nada hasta que vuelvas a abrir la app.» en `note`, `ink-soft`.
 
 ## Animación
@@ -32,6 +32,7 @@ La primera pantalla: carga normal en máx. 1,5 s y, si la lectura de datos falla
 | Reintentar | 180 ms · vuelve a la carga con la barra en 0 | easeOut |
 | Reducir movimiento | 180 ms · solo fundidos | linear |
 
-## Pendiente de confirmar
+## Lecturas lentas y aviso (D-288)
 
-- Lecturas de más de 1,5 s: propuesta de pasar a Inicio si solo faltan los puntajes y mostrar error solo si la lectura falla o tarda más de 4 s.
+- El error se muestra si la lectura falla o tarda más de 4 s. Lo que llegue después se descarta.
+- El aviso del error dice «No tocamos tu progreso» (en inglés, «We didn’t touch your progress»).

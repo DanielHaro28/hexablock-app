@@ -1553,5 +1553,13 @@
   "@fitEyeMarked": {
     "description": "The Bee Eye marked pieces (RN-HF-91).",
     "placeholders": {"count": {"type": "int"}}
-  }
+  },
+  "loadingStatus": "Abriendo tu panal… {percent} %",
+  "@loadingStatus": {"description": "Status line of the loading screen (PRG-05).", "placeholders": {"percent": {"type": "int"}}},
+  "loadErrorTitle": "No pudimos leer tu progreso",
+  "@loadErrorTitle": {"description": "Title of the read error (PRG-05, RN-COM-114)."},
+  "loadErrorMessage": "No pudimos abrir los datos guardados en este teléfono. Puedes intentarlo otra vez.",
+  "@loadErrorMessage": {"description": "Message of the read error (PRG-05)."},
+  "loadErrorUntouched": "No tocamos tu progreso",
+  "@loadErrorUntouched": {"description": "Notice that the app did not write over the data (RN-COM-114)."}
 }

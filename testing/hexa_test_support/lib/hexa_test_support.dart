@@ -45,6 +45,7 @@ library;
 export 'src/api/account_test_api.dart';
 export 'src/api/aspects_test_api.dart';
 export 'src/api/avatar_test_api.dart';
+export 'src/api/device_data_test_api.dart';
 export 'src/api/game_engine_test_api.dart';
 export 'src/api/game_lifecycle_coordinator_test_api.dart';
 export 'src/api/game_progress_consolidator_test_api.dart';

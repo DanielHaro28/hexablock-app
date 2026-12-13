@@ -94,6 +94,7 @@ export 'src/use_cases/logout_use_case.dart';
 export 'src/use_cases/pause_game_use_case.dart';
 export 'src/use_cases/pull_progress_use_case.dart';
 export 'src/use_cases/purchase_item_use_case.dart';
+export 'src/use_cases/read_device_data_use_case.dart';
 export 'src/use_cases/redo_move_use_case.dart';
 export 'src/use_cases/register_use_case.dart';
 export 'src/use_cases/resume_game_use_case.dart';

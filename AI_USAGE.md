@@ -2994,6 +2994,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: revisión de las pruebas (D-59). |
 | Lecciones | El cambio deja `GameAccountGate` sin ningún camino que lo abra; se dejó para no chocar más con los refactors abiertos de `GamePage`. |
 
+### IA-305 · PRG-05 1/2: pantalla de carga y error de lectura — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «/implement-story PRG-05», y la aprobación del plan propuesto («Sí, apruebo») |
+| Resultado | Issue #157, PR 1 de 2: `ReadDeviceDataUseCase` y su Testing API; `BootCubit`, `openApp`, pantalla de carga y de error con «Reintentar», barra de progreso, textos es y en, splash con el color de fondo, D-288, ARQ-03 y trazabilidad |
+| Modificaciones del equipo | @dicpc aprobó las tres recomendaciones: error si la lectura falla o tarda más de 4 s; al jugar sin guardar, la cuenta responde como sin conexión; aviso «No tocamos tu progreso». Revisión de las pruebas por una persona (D-59): ⚠️ completar |
+| Lecciones | `FakeProgressRepository.failLoads` no hacía fallar `all`, y la prueba nueva lo detectó. La revisión de seguridad mostró que el límite de 4 s no dejaba rastro en el log, aunque un comentario decía que sí |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

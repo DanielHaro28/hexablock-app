@@ -8,7 +8,7 @@ import '../game_keys.dart';
 import '../game_owner.dart';
 import '../level.dart';
 import '../level_catalog.dart';
-import '../ports/level_repository.dart';
+import '../ports/level_source.dart';
 import '../ports/saved_game_repository.dart';
 
 /// Builds the [VariantFamily] of a level-based variant from the catalog
@@ -59,7 +59,7 @@ final class StartGameUseCase<
     this._savedGames,
     this._owner,
     this._activeSession, {
-    ILevelRepository? levels,
+    ILevelSource? levels,
   }) : _familySource = _FixedFamily(family, levels);
 
   /// Starts games of a level-based variant whose family is built by
@@ -76,7 +76,7 @@ final class StartGameUseCase<
   /// so any previous handoff for the game is cleared.
   StartGameUseCase.forLevels(
     VariantFamilyOfLevels<C, TCell, TMove, TState> familyOf,
-    ILevelRepository levels,
+    ILevelSource levels,
     this._savedGames,
     this._owner,
     this._activeSession, {
@@ -199,7 +199,7 @@ sealed class _FamilySource<
 > {
   const _FamilySource(this.levels);
 
-  final ILevelRepository? levels;
+  final ILevelSource? levels;
 
   Future<
     Either<
@@ -268,11 +268,8 @@ final class _CatalogFamily<
   TState extends GameState<C, TCell>
 >
     extends _FamilySource<C, TCell, TMove, TState> {
-  const _CatalogFamily(
-    this.familyOf,
-    ILevelRepository levels,
-    this.onCatalogLoaded,
-  ) : super(levels);
+  const _CatalogFamily(this.familyOf, ILevelSource levels, this.onCatalogLoaded)
+    : super(levels);
 
   final VariantFamilyOfLevels<C, TCell, TMove, TState> familyOf;
   final void Function(GameKey game, List<LevelDefinition>? catalog)?

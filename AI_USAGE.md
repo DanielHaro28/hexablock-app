@@ -3152,6 +3152,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió Opción A (mover todos los repositorios locales a Capa 3 sobre drivers en Capa 4) en un solo PR tras validar el cumplimiento de la arquitectura de capas, y aprobó el plan. ⚠️ completar revisión humana de las pruebas escritas por la IA (D-59). |
 | Lecciones | Al ampliar `_checkAdapterImports` en `tool/check_architecture.dart` para bloquear Flutter en Capa 3 se detectó que `package:flutter` sin barra final habría bloqueado `package:flutter_bloc` en los Cubits; usar `package:flutter/` evita el falso positivo. La revisión de arquitectura detectó que `LocalWalletSnapshotRepository` dejaba pasar `FormatException` de `jsonDecode` en lugar de `PersistenceException`, y la de pruebas detectó un stub duplicado en `BundledLevelsTestApi` y la ausencia de la guarda `_acted` en `RepositoryContractsTestApi`; los tres puntos se corrigieron antes de cerrar. |
 
+### IA-320 · Separar la lectura de niveles de la descarga (#369) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Continuemos con los issues que estábamos tratando antes, ya Daniel terminó lo que nos bloqueaba, actualiza a la última versión» (#368, #369, #374 y #376, tomados el 13-12 con «recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad») |
+| Resultado | Issue #369, rama `refactor/t-40-level-source`. En la capa 2, el puerto `ILevelSource` (`bundled`, `downloaded`) y `ILevelRepository implements ILevelSource`, que suma `cursor` y `store` solo para `DownloadLevelsUseCase`. `LevelCatalog`, `StartGameUseCase`, `LoadLevelsUseCase`, `ResolveNextLevelUseCase` y `GetWalletUseCase` dependen de `ILevelSource`; en la capa 4, los módulos de Fit y Sort lo reciben y el *composition root* registra la misma instancia como `ILevelSource`. Los dobles del inicio y del siguiente nivel ya no simulan `cursor` ni `store` y leen por clave como dice el puerto. Prueba nueva: el inicio con niveles de otra figura y de otro juego en el dispositivo arma la partida solo con los suyos y los de `any`. ARQ-01 y ARQ-03 al día |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59) |
+| Lecciones | El `_ReadLevels` que señalaba la auditoría ya lo había quitado #366; lo que quedaba era que todo el que leía niveles dependía también de los comandos de descarga, y por eso los dobles del inicio tenían que fingir `cursor` y `store` e ignoraban la clave. La prueba nueva falló con ese doble antes del cambio. Los diagramas D2 todavía nombran `ILevelRepository`; se alinean en #376 junto con el resto de los diagramas |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

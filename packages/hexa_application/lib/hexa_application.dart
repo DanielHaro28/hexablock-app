@@ -45,6 +45,7 @@ export 'src/ports/leaderboard_cache.dart';
 export 'src/ports/leaderboard_gateway.dart';
 export 'src/ports/level_gateway.dart';
 export 'src/ports/level_repository.dart';
+export 'src/ports/level_source.dart';
 export 'src/ports/level_validator.dart';
 export 'src/ports/logger.dart';
 export 'src/ports/metrics.dart';

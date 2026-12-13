@@ -49,7 +49,7 @@ final class HexaFitModule implements LevelVariantModule {
     moves: (attempt) => attempt.moves,
   );
 
-  final ILevelRepository _levels;
+  final ILevelSource _levels;
   final GameWiring _wiring;
   final TopologyRegistry _topologies;
   final void Function(GameKey game, List<LevelDefinition>? catalog)?

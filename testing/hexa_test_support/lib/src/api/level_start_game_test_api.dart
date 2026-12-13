@@ -20,7 +20,7 @@ final class LevelStartGameTestApi {
 
   final _profiles = FakeProfileRepository();
   final _savedGames = FakeSavedGameRepository<FakeState>();
-  final _levels = _RecordingLevelRepository();
+  final _levels = _RecordingLevelSource();
   final _session =
       ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
   final _logger = FakeLogger();
@@ -134,6 +134,12 @@ final class LevelStartGameTestApi {
     expect(level.version, version);
   }
 
+  /// The family was built once, with exactly the levels [levelIds].
+  void thenTheFamilyReceivedOnly(Set<String> levelIds) {
+    expect(_familiesBuilt, hasLength(1));
+    expect({for (final level in _familiesBuilt.single) level.id}, levelIds);
+  }
+
   /// The game started successfully on [levelId].
   void thenTheGameStartedOn(String levelId) {
     expect(
@@ -189,7 +195,9 @@ final class LevelStartGameTestApi {
   Future<void> dispose() => _session.dispose();
 }
 
-final class _RecordingLevelRepository implements ILevelRepository {
+/// Reads the levels it was given the way [ILevelSource] says: only the
+/// ones of the key and of any shape (RN-COM-75).
+final class _RecordingLevelSource implements ILevelSource {
   final List<LevelDefinition> bundledLevels = [];
   final List<LevelDefinition> downloadedLevels = [];
   List<LevelDefinition>? mutateAfterDownloaded;
@@ -201,14 +209,16 @@ final class _RecordingLevelRepository implements ILevelRepository {
   Future<List<LevelDefinition>> bundled(GameKey game) async {
     bundledReads++;
     if (fails) throw const PersistenceException();
-    return List.unmodifiable(bundledLevels);
+    return List.unmodifiable(bundledLevels.where((level) => level.isFor(game)));
   }
 
   @override
   Future<List<LevelDefinition>> downloaded(GameKey game) async {
     downloadedReads++;
     if (fails) throw const PersistenceException();
-    final snapshot = List<LevelDefinition>.unmodifiable(downloadedLevels);
+    final snapshot = List<LevelDefinition>.unmodifiable(
+      downloadedLevels.where((level) => level.isFor(game)),
+    );
     final update = mutateAfterDownloaded;
     if (update != null) {
       downloadedLevels
@@ -218,14 +228,4 @@ final class _RecordingLevelRepository implements ILevelRepository {
     }
     return snapshot;
   }
-
-  @override
-  Future<String?> cursor(GameKey game) async => null;
-
-  @override
-  Future<void> store(
-    GameKey game,
-    List<LevelDefinition> levels, {
-    required String cursor,
-  }) async {}
 }

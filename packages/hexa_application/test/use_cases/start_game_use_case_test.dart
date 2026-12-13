@@ -1,3 +1,4 @@
+import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
 
@@ -284,6 +285,38 @@ void main() {
         ..thenStartingThrewAndClosedDetachedSessionOnce()
         ..thenThePreviousSessionRemainsActive();
     });
+  });
+
+  group('RN-COM-75', () {
+    test(
+      'should_build_the_game_with_only_its_levels_when_the_device_keeps_others',
+      () async {
+        // Arrange: levels of the game's shape and of any shape, plus levels
+        // of another shape and of another game (#369)
+        final api = LevelStartGameTestApi()
+            .givenTheBundledLevels([
+              LevelMother.level(id: 'lvl-001', order: 1),
+              LevelMother.level(id: 'sq-001', order: 1, shape: 'other-shape'),
+            ])
+            .givenTheDownloadedLevels([
+              LevelMother.level(
+                id: 'lvl-002',
+                order: 2,
+                shape: LevelDefinition.anyTopology,
+              ),
+              LevelMother.level(id: 'other-001', order: 1, game: 'other-game'),
+            ]);
+        addTearDown(api.dispose);
+
+        // Act
+        await api.whenStartingLevel('lvl-001');
+
+        // Assert
+        api
+          ..thenTheFamilyReceivedOnly({'lvl-001', 'lvl-002'})
+          ..thenCatalogWasHandedOffWithCount(2);
+      },
+    );
   });
 
   group('T-37 · RN-COM-72 · RN-COM-115', () {

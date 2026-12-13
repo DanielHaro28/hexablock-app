@@ -557,6 +557,8 @@ Future<void> registerDependencies(
       dispose: (audio) => audio.dispose(),
     )
     ..registerSingleton<ILevelRepository>(appLevels)
+    // What only reads levels asks for this one (#369).
+    ..registerSingleton<ILevelSource>(appLevels)
     ..registerSingleton(levelCatalogHandoff)
     ..registerSingleton<ICommandService<NextLevelQuery, NextLevelResolution>>(
       chain.wrap(ResolveNextLevelUseCase(appLevels), name: 'ResolveNextLevel'),

@@ -8,7 +8,7 @@ import 'package:hexa_application/hexa_application.dart';
 ICommandService<GameKey, List<LevelSummary>> loadLevelsOf(GetIt getIt) =>
     getIt<AspectChain>().wrap(
       LoadLevelsUseCase(
-        getIt<ILevelRepository>(),
+        getIt<ILevelSource>(),
         getIt<IProgressRepository>(),
         getIt<IProfileRepository>(),
       ),

@@ -7,17 +7,20 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_screen_state.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_fit/fit_game_presenter.dart';
 import 'package:hexablock_app/adapters/presentation/wallet/wallet_cubit.dart';
 import 'package:hexablock_app/config/game_launcher.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/keyed_topology_layout.dart';
 
 typedef _Cubit =
     GameCubit<HexCoord, PieceId, FitMove<HexCoord>, FitState<HexCoord>>;
@@ -27,6 +30,14 @@ final class FitPowerScreenDriver {
   /// A driver of the screen of [_tester].
   FitPowerScreenDriver(this._tester);
 
+  static final _codec = CoordKeyCodec<HexCoord>(
+    (cell) => HexCoord(cell[0], cell[1]),
+    (coord) => [coord.q, coord.r],
+  );
+  static final _layout = KeyedTopologyLayout<HexCoord>(
+    const HexLayout(),
+    _codec,
+  );
   final WidgetTester _tester;
 
   /// «Ojo de abeja» (RN-HF-90).
@@ -128,6 +139,13 @@ final class FitPowerScreenDriver {
     final wallet = WalletCubit(guarded(getWallet));
     addTearDown(wallet.close);
     final level = _game.level;
+    final activeSession =
+        ActiveGameSession<
+          HexCoord,
+          PieceId,
+          FitMove<HexCoord>,
+          FitState<HexCoord>
+        >();
     _cubit = _Cubit(
       checkOwner: CheckGameOwnerUseCase(owner),
       startGame: StubStartGame(
@@ -138,14 +156,14 @@ final class FitPowerScreenDriver {
           hourglassDuration: const Duration(seconds: 20),
         ).createRules(),
         _game,
+        activeSession,
       ),
       options: StartNew(NewGameOptions(seed: 1, levelId: level.id)),
-      applyMoveFor: (session) =>
-          guarded(ApplyMoveUseCase(session, saved, owner)),
-      checkMoveFor: (session) => guarded(CheckMoveUseCase(session)),
-      usePowerFor: (session) => guarded(
+      applyMove: guarded(ApplyMoveUseCase(activeSession, saved, owner)),
+      checkMove: guarded(CheckMoveUseCase(activeSession)),
+      usePower: guarded(
         UsePowerUseCase(
-          session,
+          activeSession,
           saved,
           owner,
           getWallet,
@@ -160,10 +178,12 @@ final class FitPowerScreenDriver {
         target,
         activeTime: () => Duration.zero,
       ),
-      pauseGameFor: (session) =>
-          guarded(PauseGameUseCase(session, saved, owner)),
-      resumeGameFor: (session) => guarded(ResumeGameUseCase(session)),
-      leaveGameFor: (session) => guarded(LeaveGameUseCase(saved, owner)),
+      pauseGame: guarded(PauseGameUseCase(activeSession, saved, owner)),
+      resumeGame: guarded(ResumeGameUseCase(activeSession)),
+      leaveGame: guarded(LeaveGameUseCase(activeSession, saved, owner)),
+      endRescue: guarded(EndRescueUseCase(activeSession, saved, owner)),
+      closeGame: CloseGameUseCase(activeSession),
+      readActiveTime: () => activeSession.activeTime,
       restartOptions: (_) => StartNew(NewGameOptions(seed: 1)),
     );
     addTearDown(_cubit.close);
@@ -175,8 +195,9 @@ final class FitPowerScreenDriver {
             BlocProvider<_Cubit>.value(value: _cubit),
             BlocProvider<WalletCubit>.value(value: wallet),
           ],
-          child: FitGameScreen<HexCoord>(
-            layout: const HexLayout(),
+          child: FitGameScreen(
+            presenter: FitGamePresenter(cubit: _cubit, codec: _codec),
+            layout: _layout,
             sounds: const FitEventSounds(),
             howToPlay: fitHowToPlay,
           ),

@@ -8,14 +8,16 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_screen_state.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_lines/lines_game_presenter.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import 'package:hexablock_app/adapters/presentation/wallet/wallet_cubit.dart';
 import 'package:hexablock_app/config/game_launcher.dart';
 import 'package:hexablock_app/config/hexa_lines_module.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_jar_counter.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_tappable.dart';
@@ -27,6 +29,8 @@ import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/keyed_topology_layout.dart';
 
 typedef _Cubit =
     GameCubit<HexCoord, PieceColor, LinesMove<HexCoord>, LinesState<HexCoord>>;
@@ -40,6 +44,14 @@ final class PowerScreenDriver {
   /// A driver of the screen of [_tester].
   PowerScreenDriver(this._tester);
 
+  static final _codec = CoordKeyCodec<HexCoord>(
+    (cell) => HexCoord(cell[0], cell[1]),
+    (coord) => [coord.q, coord.r],
+  );
+  static final _layout = KeyedTopologyLayout<HexCoord>(
+    const HexLayout(),
+    _codec,
+  );
   final WidgetTester _tester;
 
   /// The powers of Hexa Lines (RN-HL-90).
@@ -55,7 +67,6 @@ final class PowerScreenDriver {
     ProfileId.guest,
     GameKey(HexaLinesModule.id, defaultTopology),
   );
-  static const _layout = HexLayout();
 
   LinesState<HexCoord> _game = LinesStateMother.state();
   int _jars = 100;
@@ -104,10 +115,12 @@ final class PowerScreenDriver {
     final board = find.byKey(GamePageKeys.board);
     final geometry = BoardGeometry.fit(
       _layout,
-      _tester.widget<BoardView<HexCoord, PieceColor>>(board).board.cells,
+      _tester.widget<BoardView<String, LinesColorVisual>>(board).board.cells,
       _tester.getSize(board),
     );
-    await _tester.tapAt(_tester.getTopLeft(board) + geometry.centerOf(cell));
+    await _tester.tapAt(
+      _tester.getTopLeft(board) + geometry.centerOf(_codec.encode(cell)),
+    );
     await _tester.pumpAndSettle();
   }
 
@@ -117,7 +130,7 @@ final class PowerScreenDriver {
     final board = find.byKey(GamePageKeys.board);
     final geometry = BoardGeometry.fit(
       _layout,
-      _tester.widget<BoardView<HexCoord, PieceColor>>(board).board.cells,
+      _tester.widget<BoardView<String, LinesColorVisual>>(board).board.cells,
       _tester.getSize(board),
     );
     final gesture = await _tester.startGesture(
@@ -127,15 +140,16 @@ final class PowerScreenDriver {
     await _tester.pump();
     // A single cell hangs a little above the finger (D-92), so the finger
     // goes below the cell until the preview is on it.
-    final target = _tester.getTopLeft(board) + geometry.centerOf(at);
+    final target =
+        _tester.getTopLeft(board) + geometry.centerOf(_codec.encode(at));
     for (var lift = 0.0; lift <= 200; lift += 4) {
       await gesture.moveTo(target + Offset(0, lift));
       await _tester.pump();
       await _tester.pump();
       final preview = _tester
-          .widget<BoardView<HexCoord, PieceColor>>(board)
+          .widget<BoardView<String, LinesColorVisual>>(board)
           .preview;
-      if (preview != null && preview.cells.contains(at)) break;
+      if (preview != null && preview.cells.contains(_codec.encode(at))) break;
     }
     await gesture.up();
     await _tester.pumpAndSettle();
@@ -253,17 +267,25 @@ final class PowerScreenDriver {
     final wallet = WalletCubit(guarded(getWallet));
     addTearDown(wallet.close);
     var spends = 0;
+    final activeSession =
+        ActiveGameSession<
+          HexCoord,
+          PieceColor,
+          LinesMove<HexCoord>,
+          LinesState<HexCoord>
+        >();
     _cubit = _Cubit(
       checkOwner: CheckGameOwnerUseCase(owner),
-      startGame: StubStartGame(_rules, _game),
+      startGame: StubStartGame(_rules, _game, activeSession),
       options: StartNew(NewGameOptions(seed: LinesStateMother.seed)),
-      applyMoveFor: (session) =>
-          guarded(ApplyMoveUseCase(session, saved, owner, wallet: getWallet)),
-      checkMoveFor: (session) => guarded(CheckMoveUseCase(session)),
-      usePowerFor: (session) => guarded(
+      applyMove: guarded(
+        ApplyMoveUseCase(activeSession, saved, owner, wallet: getWallet),
+      ),
+      checkMove: guarded(CheckMoveUseCase(activeSession)),
+      usePower: guarded(
         _Reloading(
           UsePowerUseCase(
-            session,
+            activeSession,
             saved,
             owner,
             getWallet,
@@ -277,12 +299,12 @@ final class PowerScreenDriver {
         ),
       ),
       powerMoveOf: linesPowerMoveOf<HexCoord>,
-      pauseGameFor: (session) =>
-          guarded(PauseGameUseCase(session, saved, owner)),
-      resumeGameFor: (session) => guarded(ResumeGameUseCase(session)),
-      leaveGameFor: (session) => guarded(
-        LeaveGameUseCase(saved, owner, endRescue: session.engine.endRescue),
-      ),
+      pauseGame: guarded(PauseGameUseCase(activeSession, saved, owner)),
+      resumeGame: guarded(ResumeGameUseCase(activeSession)),
+      leaveGame: guarded(LeaveGameUseCase(activeSession, saved, owner)),
+      endRescue: guarded(EndRescueUseCase(activeSession, saved, owner)),
+      closeGame: CloseGameUseCase(activeSession),
+      readActiveTime: () => activeSession.activeTime,
       restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
     );
     addTearDown(_cubit.close);
@@ -296,7 +318,8 @@ final class PowerScreenDriver {
           ],
           child: GameExits(
             toShop: () async => _shopVisits++,
-            child: LinesGameScreen<HexCoord>(
+            child: LinesGameScreen(
+              presenter: LinesGamePresenter(cubit: _cubit, codec: _codec),
               layout: _layout,
               sounds: const LinesEventSounds(),
               howToPlay: linesHowToPlay,

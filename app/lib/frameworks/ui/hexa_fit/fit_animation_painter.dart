@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';
@@ -11,8 +9,8 @@ import '../board/cells_painter.dart';
 import 'fit_move_timeline.dart';
 
 /// Paints the animated overlay for [FitMoveTimeline]: placement snap bounce
-/// and the completion shimmer wave sweeping across the finished figure.
-final class FitAnimationPainter<C extends Coord> extends CustomPainter {
+/// and the completion shimmer wave sweeping across the finished figure (T-35).
+final class FitAnimationPainter extends CustomPainter {
   /// Paints [timeline] at normalized [progress] (`0.0` to `1.0`).
   const FitAnimationPainter({
     required this.geometry,
@@ -23,16 +21,16 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
   });
 
   /// Geometry of the figure.
-  final BoardGeometry<C> geometry;
+  final BoardGeometry<String> geometry;
 
   /// Pure temporal timeline of the turn.
-  final FitMoveTimeline<C> timeline;
+  final FitMoveTimeline timeline;
 
   /// Normalized progress (`0.0` to `1.0`).
   final double progress;
 
   /// Painter for individual cells (DIP).
-  final CellPainter<PieceId> cellPainter;
+  final CellPainter<int> cellPainter;
 
   /// Theme colors for shimmer highlights.
   final HexaColors themeColors;
@@ -41,7 +39,7 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
   static const double _waveSpan = 1.5;
   static const double _bandWidth = 0.35;
   static const double _maxShimmerAlpha = 0.55;
-  static final Expando<Map<Coord, double>> _normCache = Expando();
+  static final Expando<Map<String, double>> _normCache = Expando();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -70,7 +68,6 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
     if (cells.isEmpty) return;
 
     final normalized = _normCache[geometry] ??= _computeNormalized(cells);
-    // Sweep front moves from _waveStart so every cell enters and exits cleanly.
     final waveFront = _waveStart + waveT * _waveSpan;
     final shimmerPaint = Paint();
 
@@ -87,10 +84,8 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
     }
   }
 
-  Map<Coord, double> _computeNormalized(Iterable<C> cells) {
-    // Project each cell center onto the top-left -> bottom-right diagonal so
-    // the shimmer wave sweeps smoothly across any N-gon figure shape (RNF-04).
-    final projections = <C, double>{};
+  Map<String, double> _computeNormalized(Iterable<String> cells) {
+    final projections = <String, double>{};
     var minProj = double.infinity;
     var maxProj = double.negativeInfinity;
     for (final cell in cells) {
@@ -108,7 +103,7 @@ final class FitAnimationPainter<C extends Coord> extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(FitAnimationPainter<C> oldDelegate) =>
+  bool shouldRepaint(FitAnimationPainter oldDelegate) =>
       oldDelegate.progress != progress ||
       oldDelegate.timeline != timeline ||
       oldDelegate.geometry != geometry ||

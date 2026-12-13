@@ -85,6 +85,7 @@ El contrato enumera los `gameId` a propósito: el servidor rechaza un `gameId` q
 | `app/lib/adapters/mappers/fill_config_mapper.dart` | Lee `hexa-fill.json` con el `CoordOf` de la figura (`coord_of.dart`), como `lines_config_mapper.dart` (D-132) |
 | `app/lib/adapters/mappers/fill_level_mapper.dart` (si es por niveles) | Lee cada nivel en `FillLevel<C>` para el catálogo de la fábrica (D-125) |
 | El *codec* de su estado | `IGameStateCodec<FillState<C>>`, en `app/lib/adapters/codecs/`, para la partida guardada (D-37, D-156). Escribe las celdas con `CellJson` (D-219), como `lines_state_codec.dart`, y tiene su prueba de ida y vuelta (ARQ-04 §8). El módulo la pasa a `GameWiring.cubitFor` |
+| Proyección y presentación tipada (#362) | Define sus tipos de datos (`TCellData`, `TEventData`, `TPreviewData`, `TExtra`) implementando `IVariantProjectionMapper` para `GameProjector` (capa 2) y sus modelos visuales (`TCellVisual`, `TEventVisual`, `TPreviewVisual`, `TExtraVisual`) implementando `IVariantPresentationMapper` para `GamePresentationAdapter` (capa 3), sin modificar `hexa_engine`, `hexa_application` ni el adaptador común |
 
 | Modificar (si es por niveles) | Qué cambia |
 |---|---|
@@ -179,7 +180,7 @@ En ningún caso se modifica `GameEngine`, `Board` ni un caso de uso.
 | `packages/hexa_topologies/test/<figura>/<figura>_topology_test.dart` | Las pruebas del anexo y, en un `group`, `checkTopologyContract(XTopology(), <tablero por defecto>)` de `hexa_test_support` (igualdad por valor, vecinas, orden de lectura, líneas y direcciones, normalizar, orientaciones y colocar). Las operaciones de la figura son funciones puras: se prueban directo, sin Testing API (excepción de D-176, ESTRATEGIA-PRUEBAS §5.1) |
 | `packages/hexa_topologies/test/support/<figura>_mother.dart` | `XMother`: los tableros y las formas válidas de la figura en un solo lugar, con parámetros por defecto, como `hex_mother.dart`. Si otro paquete lo necesita, pasa a `testing/` (D-177) |
 | `docs/requirements/02-RN-TOPOLOGIAS.md` (anexo nuevo) | Reglas y ejemplos verificados de la figura |
-| `app/lib/frameworks/ui/board/<figura>_layout.dart` | `XLayout implements TopologyLayout<XCoord>`: dónde se dibuja cada celda y qué celda se tocó, como `hex_layout.dart` |
+| `app/lib/frameworks/ui/topologies/<figura>_layout.dart` | `XLayout implements TopologyLayout<XCoord>`: dónde se dibuja cada celda y qué celda se tocó, como `hex_layout.dart` |
 | Catálogos y niveles por figura | Una entrada `"<figura>"` en `topologies` de cada `app/assets/config/<gameId>.json` (catálogos de Lines según D-20, abierta); niveles según D-28: 3 de muestra de Fit por figura nueva; los de Sort con `any` ya sirven |
 
 | Modificar | Cambio |

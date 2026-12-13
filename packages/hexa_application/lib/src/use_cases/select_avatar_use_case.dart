@@ -5,7 +5,7 @@ import '../errors.dart';
 import '../ports/profile_repository.dart';
 import '../ports/shop_catalog.dart';
 import '../shop.dart';
-import 'get_wallet_use_case.dart';
+import '../wallet_reader.dart';
 
 /// The command to wear the avatar [itemId], or none when it is `null`
 /// (RN-TND-21).
@@ -32,7 +32,7 @@ final class SelectAvatarUseCase
   static const avatarNotOwned = 'avatar-not-owned';
 
   final IProfileRepository _profiles;
-  final GetWalletUseCase _wallet;
+  final IWalletReader _wallet;
   final IShopCatalog _catalog;
 
   @override

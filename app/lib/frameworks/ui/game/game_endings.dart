@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../components/grouped_number.dart';
@@ -20,6 +19,7 @@ final class SheetData<TState> {
     required this.context,
     required this.texts,
     required this.state,
+    required this.score,
     required this.accent,
     required this.record,
     this.newRecord = false,
@@ -35,6 +35,9 @@ final class SheetData<TState> {
 
   /// The game as it ended.
   final TState state;
+
+  /// The final score of the game.
+  final int score;
 
   /// The color of the variant.
   final Color accent;
@@ -98,13 +101,13 @@ final class GameEndings<TState> {
 /// The record is the saved one, as the markers show it: it only changes
 /// once the game ends (RN-HL-70, RN-HL-71, RN-HM-70), and the chip says
 /// why the score is above it.
-SheetStats scoreStatsOf(SheetData<GameState<Coord, Object>> data) {
-  final SheetData(:texts, :state, :record, :newRecord) = data;
+SheetStats scoreStatsOf(SheetData<Object?> data) {
+  final SheetData(:texts, :score, :record, :newRecord) = data;
   return SheetStats(
     [
       SheetStat(
         label: texts.scoreLabel,
-        value: scoreText(texts, state.score),
+        value: scoreText(texts, score),
         valueKey: GamePageKeys.sheetScore,
       ),
       if (record != null)

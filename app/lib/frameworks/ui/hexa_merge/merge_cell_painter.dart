@@ -1,38 +1,23 @@
 import 'package:flutter/painting.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_merge/merge_presentation_models.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_typography.dart';
 import '../board/cell_painter.dart';
 
 /// Draws a Hexa Merge cell with the [HexaColors] of the theme: empty, or a
-/// tile with its value (RN-HM-01).
-///
-/// The tile takes the color of its value (`merge-2` … `merge-256`); from
-/// 512 the colors repeat and the tile has an ink ring, so two tiles of the
-/// same color never look alike (design decision 6). The number is always
-/// ink, which reads on every pastel (contraste.md), and smaller with four
-/// digits or more (HexCell).
-final class MergeCellPainter extends CellPainter<Tile> {
+/// tile with its value (RN-HM-01, T-35).
+final class MergeCellPainter extends CellPainter<MergeTileVisual> {
   /// The painter, with the [_colors] of the theme.
   const MergeCellPainter(this._colors);
 
   final HexaColors _colors;
 
-  /// The height of the number, as a part of the height of the cell: 22 on
-  /// a cell of radius 34 (handoff-flutter.md).
   static const numberScale = 22 / 68;
-
-  /// The height of a number of four digits or more: 16 on that cell.
   static const longNumberScale = 16 / 68;
-
-  /// The width of the ring of a tile of 512 or more, as a part of the
-  /// height of the cell: the board border (3) on a cell of radius 34.
   static const ringScale = HexaBorders.board / 68;
 
-  /// The tile colors from 2 up, in order (design decision 6): butter,
-  /// peach, rose, coral, lilac, sky, mint and sage.
   static final List<Color Function(HexaColors colors)> _scale = [
     (colors) => colors.merge2,
     (colors) => colors.merge4,
@@ -44,21 +29,15 @@ final class MergeCellPainter extends CellPainter<Tile> {
     (colors) => colors.merge256,
   ];
 
-  /// The first value whose tile has an ink ring: the one after the last
-  /// color of the scale, where the colors start again (design decision 6).
   static final int ringFrom = 1 << (_scale.length + 1);
 
-  /// Whether a tile of [value] has the ink ring (design decision 6).
   static bool hasRing(int value) => value >= ringFrom;
 
-  /// The color of a tile of [value] in [colors], a power of 2 from 2 up
-  /// (RN-HM-01; `Tile` refuses any other value): 2 takes the first color of
-  /// the scale and each doubling the next one.
   static Color tileColor(HexaColors colors, int value) =>
       _scale[(value.bitLength - 2) % _scale.length](colors);
 
   @override
-  void paintCell(Canvas canvas, Path outline, Tile? content) {
+  void paintCell(Canvas canvas, Path outline, MergeTileVisual? content) {
     if (content == null) {
       canvas.drawPath(outline, Paint()..color = _colors.cellEmpty);
       return;
@@ -70,9 +49,6 @@ final class MergeCellPainter extends CellPainter<Tile> {
     _paintNumber(canvas, bounds, value);
   }
 
-  /// Draws the ring inside the [outline] only: a stroke is centered on its
-  /// path, so it is clipped and drawn twice as wide, and no part of it
-  /// covers a neighbor cell.
   void _paintRing(Canvas canvas, Path outline, double height) {
     canvas
       ..save()

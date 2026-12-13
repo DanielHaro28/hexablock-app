@@ -28,6 +28,7 @@ final class FakeVariantFamily
     this.levels,
     this.undoLimit,
     this.allowsRedo = false,
+    this.clock,
     FakeRules Function()? rules,
   }) : _rules = rules ?? FakeRules.new;
 
@@ -46,7 +47,14 @@ final class FakeVariantFamily
   /// Without [undoLimit] they undo without limit.
   final bool allowsRedo;
 
+  /// Optional monotonic clock for [ActiveTimer] in tests.
+  final IMonotonicClock? clock;
+
   final FakeRules Function() _rules;
+
+  /// Every session created or continued by this family, for lifecycle checks.
+  final List<GameSession<FakeCoord, FakeCell, FakeMove, FakeState>>
+  createdSessions = [];
 
   @override
   FakeRules createRules() => _rules();
@@ -56,9 +64,11 @@ final class FakeVariantFamily
     NewGameOptions options,
   ) {
     final rules = createRules();
-    return _withUndo(
+    final session = _withUndo(
       GameEngine(rules, _initialState(options), powers: rules.powers),
     );
+    createdSessions.add(session);
+    return session;
   }
 
   FakeState _initialState(NewGameOptions options) {
@@ -80,7 +90,7 @@ final class FakeVariantFamily
     SavedGame<FakeState> saved,
   ) {
     final rules = createRules();
-    return _withUndo(
+    final session = _withUndo(
       GameEngine.paused(
         rules,
         saved.state,
@@ -88,23 +98,32 @@ final class FakeVariantFamily
         inRescue: saved.inRescue,
       ),
     );
+    createdSessions.add(session);
+    return session;
   }
 
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _withUndo(
     GameEngine<FakeCoord, FakeCell, FakeMove, FakeState> engine,
-  ) => switch (undoLimit) {
-    null when !allowsRedo => GameSession(engine),
-    final limit => GameSession(
-      engine,
-      undo: UndoHistory(
+  ) {
+    final timer = switch (clock) {
+      final clock? => ActiveTimer(engine, clock),
+      null => null,
+    };
+    return switch (undoLimit) {
+      null when !allowsRedo => GameSession(engine, timer: timer),
+      final limit => GameSession(
         engine,
-        limit: limit,
-        allowsRedo: allowsRedo,
-        carryOver: engine.powers == null
-            ? null
-            : (restored, current) =>
-                  restored.after('undo', powersUsed: current.powersUsed),
+        timer: timer,
+        undo: UndoHistory(
+          engine,
+          limit: limit,
+          allowsRedo: allowsRedo,
+          carryOver: engine.powers == null
+              ? null
+              : (restored, current) =>
+                    restored.after('undo', powersUsed: current.powersUsed),
+        ),
       ),
-    ),
-  };
+    };
+  }
 }

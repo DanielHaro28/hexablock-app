@@ -5,7 +5,7 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexablock_app/adapters/mappers/level_family.dart';
 import 'package:hexablock_app/config/registries.dart';
 import 'package:hexablock_app/config/topology_entry.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 
 /// Tells the coordinate type an entry is visited with.
 final class _CoordType implements TopologyEntryVisitor<Type> {

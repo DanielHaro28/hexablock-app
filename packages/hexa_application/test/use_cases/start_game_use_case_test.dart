@@ -190,4 +190,99 @@ void main() {
       },
     );
   });
+
+  group('T-32 · session lifecycle', () {
+    test(
+      'should_close_replaced_session_once_when_starting_a_new_game',
+      () async {
+        // Arrange
+        final game = await GameUseCasesTestApi().givenANewGameStarted();
+
+        // Act
+        await game.whenANewGameStarts();
+
+        // Assert
+        game.thenThePreviousSessionWasClosedOnce();
+      },
+    );
+
+    test(
+      'should_close_late_session_once_when_disposed_before_start_finishes',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi().givenTheSessionDisposesMidStart();
+
+        // Act
+        await game.whenANewGameStarts();
+
+        // Assert
+        game.thenTheStartedSessionWasRejectedAndClosedOnce();
+      },
+    );
+
+    test('should_keep_previous_session_and_owner_when_restart_fails', () async {
+      // Arrange
+      final game = await GameUseCasesTestApi()
+          .givenTheLevels({'lvl-001': 3, 'lvl-002': 5})
+          .givenANewGameStarted(level: 'lvl-001');
+      game.givenTheLevelIsNoLongerAvailable('lvl-002');
+
+      // Act
+      await game.whenANewGameStarts(level: 'lvl-002');
+
+      // Assert
+      game
+        ..thenTheLevelIsNotFound()
+        ..thenThePreviousSessionRemainsActive();
+    });
+
+    test('should_keep_earlier_saved_game_when_disposed_mid_start', () async {
+      // Arrange
+      final game = GameUseCasesTestApi()
+          .givenTheCellIsTaken(0)
+          .givenAnEarlierSavedGame()
+          .givenTheSessionDisposesMidStart();
+
+      // Act
+      await game.whenANewGameStarts();
+
+      // Assert
+      game
+        ..thenTheStartedSessionWasRejectedAndClosedOnce()
+        ..thenTheSavedGameIsTheEarlierOne();
+    });
+
+    test(
+      'should_keep_earlier_saved_game_when_owner_changes_mid_start',
+      () async {
+        // Arrange
+        final game = GameUseCasesTestApi()
+            .givenTheLevels({'lvl-001': 3})
+            .givenTheCellIsTaken(0)
+            .givenAnEarlierSavedGame()
+            .givenTheOwnerChangesMidStart();
+
+        // Act
+        await game.whenANewGameStarts(level: 'lvl-001');
+
+        // Assert
+        game.thenStartingFailedWithOwnerChanged();
+      },
+    );
+
+    test('should_close_candidate_once_and_keep_previous_session_when_awaiting_payment_throws', () async {
+      // Arrange
+      final game = await GameUseCasesTestApi()
+          .givenAwaitingPaymentThrows()
+          .givenANewGameStarted();
+
+      // Act
+      await game.whenANewGameStarts();
+
+      // Assert
+      game
+        ..thenStartingThrewAndClosedDetachedSessionOnce()
+        ..thenThePreviousSessionRemainsActive();
+    });
+  });
 }

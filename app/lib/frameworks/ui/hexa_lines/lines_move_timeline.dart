@@ -1,13 +1,14 @@
 import 'package:flutter/animation.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/game/game_presentation_models.dart';
+import '../../../adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
+import '../board/board_surface.dart';
 import '../game/move_timeline.dart';
 
-/// A cell popping onto the board during `PiecePlaced`.
-final class PlacingLinesCell<C extends Coord> {
+/// A cell popping onto the board during `LinesPiecePlacedVisual`.
+final class PlacingLinesCell {
   /// Creates a placing cell snapshot.
   const PlacingLinesCell({
     required this.cell,
@@ -15,19 +16,19 @@ final class PlacingLinesCell<C extends Coord> {
     required this.scale,
   });
 
-  /// Cell being placed.
-  final C cell;
+  /// Cell key being placed.
+  final String cell;
 
   /// Piece color, or `null` if the cell was immediately cleared on the same
   /// turn and had no surviving sibling color.
-  final PieceColor? color;
+  final LinesColorVisual? color;
 
-  /// Pop scale (`0.9 -> AppSizes.placePopScale -> 1.0`).
+  /// Pop scale (`0.88 -> AppSizes.placePopScale -> 1.0`).
   final double scale;
 }
 
-/// A cell leaving the board in a staggered wave during `LinesCleared`.
-final class ClearingLinesCell<C extends Coord> {
+/// A cell leaving the board in a staggered wave during `LinesLinesClearedVisual`.
+final class ClearingLinesCell {
   /// Creates a clearing cell snapshot.
   const ClearingLinesCell({
     required this.cell,
@@ -37,11 +38,11 @@ final class ClearingLinesCell<C extends Coord> {
     required this.glowOpacity,
   });
 
-  /// Cell being cleared.
-  final C cell;
+  /// Cell key being cleared.
+  final String cell;
 
   /// Color the cell held before clearing, or `null` for fallback accent.
-  final PieceColor? color;
+  final LinesColorVisual? color;
 
   /// Shrinking scale (`1.0 -> 0.0`).
   final double scale;
@@ -53,13 +54,14 @@ final class ClearingLinesCell<C extends Coord> {
   final double glowOpacity;
 }
 
-/// Pure temporal timeline for a Hexa Lines turn (SRP: no `Canvas`).
-///
-/// Phase 1: Soft pop on [PiecePlaced] ([AppMotion.place]).
-/// Phase 2: Staggered wave clear on [LinesCleared] ([AppMotion.clear]) with
-/// scale-to-zero, fade, glow and streak highlight when `streak > 1`.
-final class LinesMoveTimeline<C extends Coord>
-    implements MoveTimeline<C, PieceColor> {
+/// Pure temporal timeline for a Hexa Lines turn (SRP: no `Canvas`, T-35).
+final class LinesMoveTimeline
+    implements
+        MoveTimeline<
+          String,
+          LinesColorVisual,
+          GameEventViewModel<LinesEventVisual>
+        > {
   LinesMoveTimeline._(
     this._placedCells,
     this._placedColor,
@@ -73,16 +75,29 @@ final class LinesMoveTimeline<C extends Coord>
     required this.streak,
   });
 
-  /// Builds a [LinesMoveTimeline] from [previousBoard], [state] and [events],
-  /// or returns `null` when nothing animates on the board.
-  static LinesMoveTimeline<C>? of<C extends Coord>(
-    Board<C, PieceColor> previousBoard,
-    LinesState<C> state,
-    List<GameEvent<C>> events, {
-    LinesState<C>? previousState,
+  /// Builds a [LinesMoveTimeline] from [previousBoard], [currentBoard], and
+  /// [events], or returns `null` when nothing animates on the board.
+  static LinesMoveTimeline? of(
+    BoardSurface<String, LinesColorVisual> previousBoard,
+    BoardSurface<String, LinesColorVisual> currentBoard,
+    List<GameEventViewModel<LinesEventVisual>> events, {
+    LinesExtraVisual? previousExtra,
   }) {
-    final placed = events.whereType<PiecePlaced<C>>().firstOrNull;
-    final cleared = events.whereType<LinesCleared<C>>().firstOrNull;
+    GameEventViewModel<LinesEventVisual>? placedEvent;
+    LinesPiecePlacedVisual? placed;
+    GameEventViewModel<LinesEventVisual>? clearedEvent;
+    LinesLinesClearedVisual? cleared;
+    for (final event in events) {
+      if (event case VariantEventViewModel(:final visual)) {
+        if (visual is LinesPiecePlacedVisual && placed == null) {
+          placedEvent = event;
+          placed = visual;
+        } else if (visual is LinesLinesClearedVisual && cleared == null) {
+          clearedEvent = event;
+          cleared = visual;
+        }
+      }
+    }
     if (placed == null && cleared == null) return null;
 
     final placeDuration = placed != null ? AppMotion.place : Duration.zero;
@@ -91,29 +106,29 @@ final class LinesMoveTimeline<C extends Coord>
     if (total == Duration.zero) return null;
 
     final placeEnd = placeDuration.inMicroseconds / total.inMicroseconds;
-    final cues = <TimelineCue<C>>[
-      if (placed != null) TimelineCue(at: 0, event: placed),
-      if (cleared != null) TimelineCue(at: placeEnd, event: cleared),
+    final cues = <TimelineCue<GameEventViewModel<LinesEventVisual>>>[
+      if (placedEvent != null) TimelineCue(at: 0, event: placedEvent),
+      if (clearedEvent != null) TimelineCue(at: placeEnd, event: clearedEvent),
     ];
 
-    PieceColor? placedColor;
+    LinesColorVisual? placedColor;
     if (placed != null) {
       for (final cell in placed.cells) {
-        if (state.board.cell(cell) case final color?) {
+        if (currentBoard.cell(cell) case final color?) {
           placedColor = color;
           break;
         }
       }
       if (placedColor == null &&
-          previousState != null &&
+          previousExtra != null &&
           placed.trayIndex >= 0 &&
-          placed.trayIndex < previousState.tray.length) {
-        placedColor = previousState.tray[placed.trayIndex]?.color;
+          placed.trayIndex < previousExtra.tray.length) {
+        placedColor = previousExtra.tray[placed.trayIndex]?.color;
       }
     }
 
-    final clearOrder = <C>[];
-    final seen = <C>{};
+    final clearOrder = <String>[];
+    final seen = <String>{};
     if (cleared != null) {
       for (final line in cleared.lines) {
         for (final cell in line) {
@@ -126,7 +141,7 @@ final class LinesMoveTimeline<C extends Coord>
         if (seen.add(cell)) clearOrder.add(cell);
       }
     }
-    final clearColors = <C, PieceColor?>{
+    final clearColors = <String, LinesColorVisual?>{
       for (final cell in clearOrder)
         cell: placed?.cells.contains(cell) == true
             ? placedColor
@@ -136,22 +151,25 @@ final class LinesMoveTimeline<C extends Coord>
     return LinesMoveTimeline._(
       placed?.cells ?? const {},
       placedColor,
-      List<C>.unmodifiable(clearOrder),
-      Map<C, PieceColor?>.unmodifiable(clearColors),
+      List<String>.unmodifiable(clearOrder),
+      Map<String, LinesColorVisual?>.unmodifiable(clearColors),
       previousBoard: previousBoard,
-      currentBoard: state.board,
+      currentBoard: currentBoard,
       duration: total,
       placeEnd: placeEnd,
-      cues: List<TimelineCue<C>>.unmodifiable(cues),
+      cues:
+          List<TimelineCue<GameEventViewModel<LinesEventVisual>>>.unmodifiable(
+            cues,
+          ),
       streak: cleared?.streak ?? 0,
     );
   }
 
   /// Board state before the turn.
-  final Board<C, PieceColor> previousBoard;
+  final BoardSurface<String, LinesColorVisual> previousBoard;
 
   /// Board state after the turn.
-  final Board<C, PieceColor> currentBoard;
+  final BoardSurface<String, LinesColorVisual> currentBoard;
 
   @override
   final Duration duration;
@@ -160,28 +178,29 @@ final class LinesMoveTimeline<C extends Coord>
   final double placeEnd;
 
   @override
-  final List<TimelineCue<C>> cues;
+  final List<TimelineCue<GameEventViewModel<LinesEventVisual>>> cues;
 
-  /// Streak count reported by [LinesCleared], or `0` if no line was cleared.
+  /// Streak count reported by [LinesLinesClearedVisual], or `0` if no line
+  /// was cleared.
   final int streak;
 
   /// Whether cleared lines should render with enhanced streak highlight.
   bool get hasStreakHighlight => streak > 1;
 
-  final Set<C> _placedCells;
-  final PieceColor? _placedColor;
-  final List<C> _clearOrder;
-  final Map<C, PieceColor?> _clearColors;
+  final Set<String> _placedCells;
+  final LinesColorVisual? _placedColor;
+  final List<String> _clearOrder;
+  final Map<String, LinesColorVisual?> _clearColors;
 
   @override
-  Board<C, PieceColor> boardAt(double t) =>
+  BoardSurface<String, LinesColorVisual> boardAt(double t) =>
       t < placeEnd ? previousBoard : currentBoard;
 
   @override
-  Set<C> hiddenCellsAt(double t) => t < placeEnd ? _placedCells : const {};
+  Set<String> hiddenCellsAt(double t) => t < placeEnd ? _placedCells : const {};
 
   /// Placing cells with soft pop scale during Phase 1.
-  List<PlacingLinesCell<C>> placingCellsAt(double t) {
+  List<PlacingLinesCell> placingCellsAt(double t) {
     if (placeEnd <= 0 || t >= placeEnd || _placedCells.isEmpty) {
       return const [];
     }
@@ -207,7 +226,7 @@ final class LinesMoveTimeline<C extends Coord>
   }
 
   /// Clearing cells in staggered wave order during Phase 2.
-  List<ClearingLinesCell<C>> clearingCellsAt(double t) {
+  List<ClearingLinesCell> clearingCellsAt(double t) {
     if (placeEnd >= 1 || t < placeEnd || _clearOrder.isEmpty) {
       return const [];
     }
@@ -221,8 +240,8 @@ final class LinesMoveTimeline<C extends Coord>
     ];
   }
 
-  ClearingLinesCell<C> _clearingCell(
-    C cell,
+  ClearingLinesCell _clearingCell(
+    String cell,
     int index,
     int count,
     double phaseT,

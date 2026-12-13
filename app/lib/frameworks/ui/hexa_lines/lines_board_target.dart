@@ -1,20 +1,18 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
 import '../board/board_drag_context.dart';
 import '../board/board_geometry.dart';
 import 'lines_drag.dart';
 
+/// Callback for previewing or dropping a Hexa Lines piece at an opaque
+/// `anchorKey` (T-35).
+typedef LinesPieceAnchorCallback = void Function(
+  int trayIndex,
+  String anchorKey,
+);
+
 /// The board of Hexa Lines as the target of a dragged piece (HL-02).
-///
-/// While a piece is over it, the cell under the piece's first cell is the
-/// anchor (D-92): [onPreview] receives the move each time the anchor
-/// changes, and [onClear] when the piece leaves the board. Letting the
-/// piece go plays the move with [onDrop]; whether it fits is for the rules
-/// (RN-HL-31): a rejected move changes nothing and the piece stays in its
-/// slot (RN-HL-32).
-final class LinesBoardTarget<C extends Coord> extends StatefulWidget {
+final class LinesBoardTarget extends StatefulWidget {
   /// The target over [child], the board laid out by [geometry].
   const LinesBoardTarget({
     required this.geometry,
@@ -27,34 +25,33 @@ final class LinesBoardTarget<C extends Coord> extends StatefulWidget {
   });
 
   /// The board as it is laid out.
-  final BoardGeometry<C> geometry;
+  final BoardGeometry<String> geometry;
 
   /// How a dragged piece is drawn.
-  final BoardDragContext<C> drag;
+  final BoardDragContext<String> drag;
 
   /// Shows whether a move would be played.
-  final ValueChanged<PlacePiece<C>> onPreview;
+  final LinesPieceAnchorCallback onPreview;
 
   /// Stops showing a preview.
   final VoidCallback onClear;
 
   /// Plays a move.
-  final ValueChanged<PlacePiece<C>> onDrop;
+  final LinesPieceAnchorCallback onDrop;
 
   /// The drawn board.
   final Widget child;
 
   @override
-  State<LinesBoardTarget<C>> createState() => _LinesBoardTargetState<C>();
+  State<LinesBoardTarget> createState() => _LinesBoardTargetState();
 }
 
-final class _LinesBoardTargetState<C extends Coord>
-    extends State<LinesBoardTarget<C>> {
+final class _LinesBoardTargetState extends State<LinesBoardTarget> {
   /// The last move previewed, so a move inside the same cell asks nothing.
-  PlacePiece<C>? _shown;
+  (int, String)? _shown;
 
   @override
-  Widget build(BuildContext context) => DragTarget<LinesDragged<C>>(
+  Widget build(BuildContext context) => DragTarget<LinesDragged>(
     onMove: (details) => _show(_moveOf(details)),
     onLeave: (_) => _show(null),
     onAcceptWithDetails: (details) {
@@ -63,30 +60,30 @@ final class _LinesBoardTargetState<C extends Coord>
       if (move == null) {
         widget.onClear();
       } else {
-        widget.onDrop(move);
+        widget.onDrop(move.$1, move.$2);
       }
     },
     builder: (context, _, _) => widget.child,
   );
 
-  void _show(PlacePiece<C>? move) {
+  void _show((int, String)? move) {
     if (move == _shown) return;
     _shown = move;
     if (move == null) {
       widget.onClear();
     } else {
-      widget.onPreview(move);
+      widget.onPreview(move.$1, move.$2);
     }
   }
 
   /// The move of the dragged piece with its first cell where it is now, or
   /// `null` if that point is not a cell of the board.
-  PlacePiece<C>? _moveOf(DragTargetDetails<LinesDragged<C>> details) {
+  (int, String)? _moveOf(DragTargetDetails<LinesDragged> details) {
     if (context.findRenderObject() case final RenderBox box) {
-      final drag = widget.drag.dragOf(details.data.piece.shape);
+      final drag = widget.drag.dragOf(details.data.piece.cells);
       final point = box.globalToLocal(details.offset + drag.anchorCenter);
       final anchor = widget.geometry.cellAt(point);
-      if (anchor != null) return PlacePiece(details.data.trayIndex, anchor);
+      if (anchor != null) return (details.data.trayIndex, anchor);
     }
     return null;
   }

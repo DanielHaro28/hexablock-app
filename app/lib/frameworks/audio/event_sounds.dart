@@ -1,30 +1,34 @@
-import 'package:hexa_engine/hexa_engine.dart';
-
+import '../../adapters/presentation/game/game_presentation_models.dart';
 import 'app_sounds.dart';
 import 'sound_id.dart';
 
-/// Which sound each event of a game plays (Strategy, D-166).
+/// Collection of sound assets declared by a variant or shared sound resolver,
+/// so startup can preload all effects without depending on event generics
+/// (D-166, T-35).
+abstract interface class SoundBundle {
+  /// Every sound this bundle can play, to load them beforehand.
+  Iterable<SoundId> get sounds;
+}
+
+/// Which sound each presentation event of a game plays (Strategy, D-166, T-35).
 ///
 /// Each variant has its own, given by its `VariantModule`; the events of
 /// the engine are answered by [CommonEventSounds].
-abstract interface class EventSounds {
+abstract interface class EventSounds<TEventVisual> implements SoundBundle {
   /// The sound of [event], or `null` if it plays none.
-  SoundId? soundOf(GameEvent<Coord> event);
-
-  /// Every sound [soundOf] can answer, to load them beforehand.
-  Iterable<SoundId> get sounds;
+  SoundId? soundOf(GameEventViewModel<TEventVisual> event);
 }
 
 /// The sounds of the events of the engine: the end of a game, won or lost
 /// (D-199). The other events of the engine are silent.
-final class CommonEventSounds implements EventSounds {
+final class CommonEventSounds implements EventSounds<Object?> {
   /// The sounds shared by every variant.
   const CommonEventSounds();
 
   @override
-  SoundId? soundOf(GameEvent<Coord> event) => switch (event) {
-    PhaseChanged(to: VictoryPhase()) => AppSounds.victory,
-    PhaseChanged(to: GameOverPhase()) => AppSounds.defeat,
+  SoundId? soundOf(GameEventViewModel<Object?> event) => switch (event) {
+    PhaseChangedViewModel(to: VictoryViewModel()) => AppSounds.victory,
+    PhaseChangedViewModel(to: GameOverViewModel()) => AppSounds.defeat,
     _ => null,
   };
 

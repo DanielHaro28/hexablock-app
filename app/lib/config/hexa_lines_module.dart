@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
@@ -7,22 +6,25 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../adapters/codecs/cell_json.dart';
 import '../adapters/codecs/lines_state_codec.dart';
 import '../adapters/mappers/lines_config_mapper.dart';
+import '../adapters/presentation/game/coord_key_codec.dart';
+import '../adapters/presentation/hexa_lines/lines_game_presenter.dart';
+import '../adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import '../frameworks/audio/event_sounds.dart';
 import '../frameworks/ui/game/how_to_play.dart';
 import '../frameworks/ui/hexa_lines/lines_event_sounds.dart';
 import '../frameworks/ui/hexa_lines/lines_game_screen.dart';
 import '../frameworks/ui/hexa_lines/lines_how_to_play.dart';
+import '../frameworks/ui/topologies/keyed_topology_layout.dart';
 import 'game_wiring.dart';
+import 'owned_presenter_scope.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
 
 /// Hexa Lines in the app: its configuration, its factory and its screen
-/// (ARQ-02 §3.1). The use cases of the game, with its record (RN-HL-70,
-/// 71), come from the app's [GameWiring].
+/// (ARQ-02 §3.1).
 final class HexaLinesModule implements VariantModule {
   /// The module, with the decoded `assets/config/hexa-lines.json`, whose
   /// games are wired by [_wiring].
-  /// A game allows [maxPowers] powers (RN-POD-10).
   const HexaLinesModule(this._config, this._wiring, {required this.maxPowers});
 
   /// The `gameId` of Hexa Lines in the contract.
@@ -41,7 +43,7 @@ final class HexaLinesModule implements VariantModule {
   String get gameId => id;
 
   @override
-  EventSounds get sounds => const LinesEventSounds();
+  EventSounds<LinesEventVisual> get sounds => const LinesEventSounds();
 
   @override
   HowToPlay get howToPlay => linesHowToPlay;
@@ -54,13 +56,22 @@ final class HexaLinesModule implements VariantModule {
       entry.coordOf,
     );
     final game = GameKey(gameId, entry.topology.id);
-    return BlocProvider(
-      create: (_) =>
+    final coordCodec = CoordKeyCodec<C>(entry.coordOf, entry.cellOf);
+    final keyedLayout = KeyedTopologyLayout<C>(entry.layout, coordCodec);
+    return OwnedPresenterScope<
+      C,
+      PieceColor,
+      LinesMove<C>,
+      LinesState<C>,
+      ILinesGamePresenter
+    >(
+      createCubit: () =>
           _wiring.cubitFor<C, PieceColor, LinesMove<C>, LinesState<C>>(
-            (savedGames, owner) => StartGameUseCase(
+            (savedGames, owner, session) => StartGameUseCase(
               HexaLinesFactory<C>(entry.topology, config, maxPowers: maxPowers),
               savedGames,
               owner,
+              session,
             ),
             game,
             options,
@@ -70,8 +81,11 @@ final class HexaLinesModule implements VariantModule {
             keepsRecord: true,
             powerMoveOf: linesPowerMoveOf<C>,
           )..start(),
-      child: LinesGameScreen<C>(
-        layout: entry.layout,
+      createPresenter: (cubit) =>
+          LinesGamePresenter<C>(cubit: cubit, codec: coordCodec),
+      builder: (context, presenter) => LinesGameScreen(
+        presenter: presenter,
+        layout: keyedLayout,
         sounds: sounds,
         howToPlay: howToPlay,
       ),

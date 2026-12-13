@@ -4,7 +4,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -14,15 +13,18 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/merge_config_mapper.dart';
+import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_merge/merge_game_presenter.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_merge/merge_presentation_models.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_merge_module.dart';
 import 'package:hexablock_app/frameworks/audio/audio_facade.dart';
 import 'package:hexablock_app/frameworks/audio/sound_id.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_event_sounds.dart';
@@ -30,6 +32,8 @@ import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/keyed_topology_layout.dart';
 
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -41,7 +45,7 @@ import 'screen_over_menu.dart';
 
 typedef _Cubit =
     GameCubit<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>;
-typedef _Board = BoardView<HexCoord, Tile>;
+typedef _Board = BoardView<String, MergeTileVisual>;
 
 /// The Hexa Merge screen as the player uses it (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1).
@@ -82,7 +86,13 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   );
 
   /// The board as the player's first swipe left it, new tile included.
-  Board<HexCoord, Tile>? _afterTheFirstSwipe;
+  static final _codec = CoordKeyCodec<HexCoord>(
+    (cell) => HexCoord(cell[0], cell[1]),
+    (coord) => [coord.q, coord.r],
+  );
+  static final _keyedLayout = KeyedTopologyLayout<HexCoord>(_layout, _codec);
+
+  BoardSurface<String, MergeTileVisual>? _afterTheFirstSwipe;
   FakeProgressRepository _progress = FakeProgressRepository();
   bool _newGamesFail = false;
   bool _open = false;
@@ -330,12 +340,12 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   }
 
   void _thenTheMarksAre(
-    ValueKey<String> Function(Coord cell) keyOf,
+    ValueKey<String> Function(String cellKey) keyOf,
     Set<HexCoord> cells,
   ) {
     for (final cell in _game.board.cells) {
       expect(
-        find.byKey(keyOf(cell)),
+        find.byKey(keyOf(_codec.encode(cell))),
         cells.contains(cell) ? findsOneWidget : findsNothing,
         reason: '$cell',
       );
@@ -451,12 +461,15 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
 
   /// The board shows a tile of [value] on [cell].
   void thenTheCellShows(HexCoord cell, int value) {
-    expect(_boardView.board.cell(cell), Tile(value));
+    expect(_boardView.board.cell(_codec.encode(cell)), MergeTileVisual(value));
   }
 
   /// The board has [count] tiles.
   void thenTheNumberOfTilesIs(int count) {
-    expect(_boardView.board.contents, hasLength(count));
+    expect(
+      _boardView.board.cells.where((c) => _boardView.board.cell(c) != null),
+      hasLength(count),
+    );
   }
 
   /// The board has [count] cells in all.
@@ -475,7 +488,16 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
 
   /// The board shows the given game, unchanged.
   void thenTheBoardIsUnchanged() {
-    expect(_boardView.board, _game.board);
+    expect(
+      _boardView.board,
+      BoardSurface<String, MergeTileVisual>.fromEntries(
+        [for (final cell in _game.board.cells) _codec.encode(cell)],
+        (key) {
+          final tile = _game.board.cell(_codec.decode(key));
+          return tile == null ? null : MergeTileVisual(tile.value);
+        },
+      ),
+    );
   }
 
   /// The score marker reads [score].
@@ -536,47 +558,62 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     final profiles = FakeProfileRepository();
     final owner = GameOwner(profiles, _key.game);
     await owner.resolve();
+    final activeSession =
+        ActiveGameSession<
+          HexCoord,
+          Tile,
+          MergeMove<HexCoord>,
+          MergeState<HexCoord>
+        >();
+    addTearDown(activeSession.dispose);
     final cubit = _Cubit(
       // One undo, as the factory of Hexa Merge composes it (RN-HM-80).
       checkOwner: CheckGameOwnerUseCase(owner),
       startGame: _OnlyTheFirstStart(
-        StubStartGame(_rules, _game, undoLimit: 1),
+        StubStartGame(_rules, _game, activeSession, undoLimit: 1),
         othersFail: _newGamesFail,
       ),
       options: StartNew(NewGameOptions(seed: MergeStateMother.seed)),
-      applyMoveFor: (session) => ExceptionAspect(
-        ApplyMoveUseCase(session, _saved, owner),
+      applyMove: ExceptionAspect(
+        ApplyMoveUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
-      checkMoveFor: (session) => ExceptionAspect(
-        CheckMoveUseCase(session),
+      checkMove: ExceptionAspect(
+        CheckMoveUseCase(activeSession),
         FakeLogger(),
         name: 'test',
       ),
-      pauseGameFor: (session) => ExceptionAspect(
-        PauseGameUseCase(session, _saved, owner),
+      pauseGame: ExceptionAspect(
+        PauseGameUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
-      resumeGameFor: (session) => ExceptionAspect(
-        ResumeGameUseCase(session),
+      resumeGame: ExceptionAspect(
+        ResumeGameUseCase(activeSession),
         FakeLogger(),
         name: 'test',
       ),
-      leaveGameFor: (session) => ExceptionAspect(
-        LeaveGameUseCase(_saved, owner),
+      leaveGame: ExceptionAspect(
+        LeaveGameUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
+      endRescue: ExceptionAspect(
+        EndRescueUseCase(activeSession, _saved, owner),
+        FakeLogger(),
+        name: 'test',
+      ),
+      closeGame: CloseGameUseCase(activeSession),
+      readActiveTime: () => activeSession.activeTime,
       restartOptions: (_) => StartNew(NewGameOptions(seed: 2)),
-      undoMoveFor: (session) => ExceptionAspect(
-        UndoMoveUseCase(session, _saved, owner),
+      undoMove: ExceptionAspect(
+        UndoMoveUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
-      continuePlayingFor: (session) => ExceptionAspect(
-        ContinuePlayingUseCase(session, _saved, owner),
+      continuePlaying: ExceptionAspect(
+        ContinuePlayingUseCase(activeSession, _saved, owner),
         FakeLogger(),
         name: 'test',
       ),
@@ -601,18 +638,17 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     await cubit.start();
     final audio = AudioFacade(_device, FakeLogger());
     await audio.apply(soundEffectsOn: true, musicOn: false);
+    final presenter = MergeGamePresenter<HexCoord>(cubit: cubit, codec: _codec);
     await openOverTheMenu(
       _tester,
       audio: audio,
       settings: await _settingsCubit(),
-      BlocProvider.value(
-        value: cubit,
-        child: MergeGameScreen<HexCoord>(
-          layout: _layout,
-          sounds: const MergeEventSounds(),
-          howToPlay: mergeHowToPlay(target: 2048),
-          modifiers: _modifiers,
-        ),
+      MergeGameScreen(
+        presenter: presenter,
+        layout: _keyedLayout,
+        sounds: const MergeEventSounds(),
+        howToPlay: mergeHowToPlay(target: 2048),
+        flowerMultiplier: _modifiers?.flowerMultiplier,
       ),
     );
   }
@@ -653,13 +689,13 @@ final class _OnlyTheFirstStart
     implements
         ICommandService<
           StartOptions,
-          GameSession<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>
+          GameSnapshot<HexCoord, MergeState<HexCoord>>
         > {
   _OnlyTheFirstStart(this._start, {required this.othersFail});
 
   final ICommandService<
     StartOptions,
-    GameSession<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>
+    GameSnapshot<HexCoord, MergeState<HexCoord>>
   >
   _start;
 
@@ -667,12 +703,7 @@ final class _OnlyTheFirstStart
   int _started = 0;
 
   @override
-  Future<
-    Either<
-      AppFailure,
-      GameSession<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>
-    >
-  >
+  Future<Either<AppFailure, GameSnapshot<HexCoord, MergeState<HexCoord>>>>
   execute(StartOptions command) async {
     if (command is StartNew && othersFail && _started++ > 0) {
       return const Left(PersistenceFailure());

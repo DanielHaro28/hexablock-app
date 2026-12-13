@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 
 import 'board_geometry.dart';
 import 'board_preview.dart';
+import 'board_surface.dart';
 import 'cell_painter.dart';
 import 'cells_painter.dart';
 import 'topology_layout.dart';
@@ -10,14 +10,14 @@ import 'topology_layout.dart';
 /// Wraps the drawn board, once it is laid out, with what a variant needs on
 /// top of it, such as the target of a drag (HL-02). [geometry] turns a point
 /// of [board] into a cell.
-typedef BoardDecorator<C extends Coord> = Widget Function(
+typedef BoardDecorator<C extends Object> = Widget Function(
   BoardGeometry<C> geometry,
   Widget board,
 );
 
 /// Builds a [CustomPainter] drawn over the cells of the board using its
 /// laid-out [geometry], or `null` when nothing is overlaid.
-typedef BoardOverlayPainterBuilder<C extends Coord> = CustomPainter? Function(
+typedef BoardOverlayPainterBuilder<C extends Object> = CustomPainter? Function(
   BoardGeometry<C> geometry,
 );
 
@@ -29,7 +29,7 @@ typedef BoardOverlayPainterBuilder<C extends Coord> = CustomPainter? Function(
 /// ignored. A [preview] is drawn over the cells, [hiddenCells] are temporarily
 /// drawn as empty while animated by [overlayPainter], and [decorate] wraps the
 /// drawn board.
-final class BoardView<C extends Coord, TCell extends Object>
+final class BoardView<C extends Object, TCell extends Object>
     extends StatelessWidget {
   /// The view of [board].
   const BoardView({
@@ -46,7 +46,7 @@ final class BoardView<C extends Coord, TCell extends Object>
   });
 
   /// The board to draw.
-  final Board<C, TCell> board;
+  final BoardSurface<C, TCell> board;
 
   /// Where the topology draws each cell.
   final TopologyLayout<C> layout;

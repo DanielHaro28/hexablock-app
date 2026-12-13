@@ -1788,4 +1788,177 @@ void main() {
       game.thenTheSavedGameStillHas(250);
     });
   });
+
+  group('T-32 · encapsulated session lifecycle', () {
+    test('should_close_replaced_session_once_when_restarting', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerRestarts();
+
+      // Assert
+      screen
+        ..thenOnlyOneNewGameWasStarted()
+        ..thenEachReplacedSessionWasClosedOnce();
+    });
+
+    test('should_pause_after_pending_turn_when_paused_mid_turn', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenRescuePowers()
+          .givenMovesAnswerLate()
+          .givenTheGameStarted()
+          .givenAMoveIsOnItsWay(0);
+
+      // Act
+      await screen.whenThePlayerPausesWhileMoveIsOnItsWay();
+
+      // Assert
+      screen.thenTheGameIsPaused();
+    });
+
+    test('should_keep_session_and_owner_when_restart_fails', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheRecord(100)
+          .givenNewGamesCannotStart()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerRestarts();
+
+      // Assert
+      screen
+        ..thenTheRestartFailed()
+        ..thenTheCellIsTaken(0)
+        ..thenTheGameGoesOn()
+        ..thenTheScreenCanStillPause(true);
+    });
+
+    test('should_end_rescue_via_use_case_and_close_once_when_leaving_during_rescue', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerEndsRescueAndLeaves();
+
+      // Assert
+      screen
+        ..thenTheScreenCanBeLeft()
+        ..thenEachReplacedSessionWasClosedOnce();
+    });
+
+    test(
+      'should_not_replay_events_when_progress_receipt_updates_screen',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheRecord(10)
+            .givenSavingTheRecordWaits()
+            .givenEveryTurnScores(50)
+            .givenEveryMoveWins(canKeepPlaying: false)
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert
+        screen.thenEventsWereEmittedAtMostOnce();
+      },
+    );
+
+    test(
+      'should_keep_undo_disabled_when_pause_succeeds_after_playing',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheGameCanUndoOneTurn()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(1);
+
+        // Act
+        await screen.whenThePlayerPauses();
+
+        // Assert
+        screen
+          ..thenTheGameIsPaused()
+          ..thenUndoIsDisabled();
+      },
+    );
+
+    test(
+      'should_resume_after_pending_pause_finishes_when_resumed_mid_pause',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenPauseWaits()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPausesAndResumesWhileSaving();
+
+        // Assert
+        screen.thenTheGameGoesOn();
+      },
+    );
+
+    test('should_resume_paused_game_after_pause_write_failure', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheSavedGameCannotBeWritten()
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPausesThenResumes();
+
+      // Assert
+      screen.thenTheGameGoesOn();
+    });
+
+    test('should_resume_paused_rescue_after_pause_write_failure', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenRescuePowers()
+          .givenTheSavedGameCannotBeWritten()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenThePlayerPausesThenResumes();
+
+      // Assert
+      screen.thenTheGameOffersRescue();
+    });
+
+    test(
+      'should_wait_for_pending_end_rescue_and_close_once_when_leaving_early',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenAGameOf(1)
+            .givenRescuePowers()
+            .givenEndRescueWaits()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await screen.whenThePlayerEndsRescueAndLeavesWhilePending();
+
+        // Assert
+        screen
+          ..thenTheScreenCanBeLeft()
+          ..thenCloseWasCalledOnce()
+          ..thenEachReplacedSessionWasClosedOnce();
+      },
+    );
+  });
 }

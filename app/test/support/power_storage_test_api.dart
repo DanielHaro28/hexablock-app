@@ -30,6 +30,8 @@ final class PowerStorageTestApi {
     rules: () => FakeRules(powers: const FakePowers()),
   );
   late final _session = _family.createSession(NewGameOptions(seed: 1));
+  late final _activeSession =
+      ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
   Either<AppFailure, MoveResult<FakeCoord, FakeState>>? _result;
 
   Future<PowerStorageTestApi> givenASavedBoardAndAnOwnedPower() =>
@@ -40,7 +42,8 @@ final class PowerStorageTestApi {
 
   Future<PowerStorageTestApi> _givenSavedBoardAndPower(FakePower power) async {
     addTearDown(_db.close);
-    addTearDown(_session.engine.close);
+    addTearDown(_activeSession.dispose);
+    await _activeSession.install(_session);
     await _profiles.activate(ProfileMother.guest());
     await _owner.resolve();
     await _ledger.append(
@@ -48,7 +51,7 @@ final class PowerStorageTestApi {
       SpendEntryMother.purchase(power.spec.id, jars: 0),
     );
     await ApplyMoveUseCase(
-      _session,
+      _activeSession,
       _games,
       _owner,
     ).execute(const FakeMove(_target));
@@ -69,33 +72,27 @@ final class PowerStorageTestApi {
   Future<void> whenThePlayerUsesTheNonBoardPower() => _usePower(FakePower.wait);
 
   Future<void> _usePower(FakePower power) async {
-    final wallet = GetWalletUseCase(
-      _profiles,
-      FakeProgressRepository(),
-      FakeLevelRepository(),
-      _ledger,
-      FakeWalletSnapshotRepository(),
-      FakeEconomyConfig(EconomyMother.config()),
-      FakeShopCatalog(ShopCatalog([])),
-    );
+    // The spends Drift keeps are the whole balance of a power (#370).
+    final wallet = FakeWalletReader(_ledger, ShopCatalog([]));
     _result =
-        await ExceptionAspect(
-          UsePowerUseCase(
-            _session,
-            _games,
-            _owner,
-            wallet,
-            _ledger,
-            DriftUnitOfWork(_db),
-            _clock,
-            () => 'power-spend',
-          ),
-          FakeLogger(),
-          name: 'UsePower',
-        ).execute((
-          powerId: power.spec.id,
-          move: FakeMove.usePower(power, _target),
-        ));
+        (await ExceptionAspect(
+              UsePowerUseCase(
+                _activeSession,
+                _games,
+                _owner,
+                wallet,
+                _ledger,
+                DriftUnitOfWork(_db),
+                _clock,
+                () => 'power-spend',
+              ),
+              FakeLogger(),
+              name: 'UsePower',
+            ).execute((
+              powerId: power.spec.id,
+              move: FakeMove.usePower(power, _target),
+            )))
+            .map((turn) => turn.move);
   }
 
   Future<void> thenTheSpendAndSavedMoveWereCommitted() async {

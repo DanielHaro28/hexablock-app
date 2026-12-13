@@ -1,8 +1,7 @@
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
+import '../../../adapters/presentation/hexa_lines/lines_presentation_models.dart';
 
 /// What a tray slot gives the board while its piece is dragged.
-final class LinesDragged<C extends Coord> {
+final class LinesDragged {
   /// The piece of slot [trayIndex].
   const LinesDragged(this.trayIndex, this.piece);
 
@@ -10,5 +9,5 @@ final class LinesDragged<C extends Coord> {
   final int trayIndex;
 
   /// The dragged piece.
-  final LinesPiece<C> piece;
+  final LinesPieceVisual piece;
 }

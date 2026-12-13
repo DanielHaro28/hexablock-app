@@ -99,6 +99,7 @@ final class GameCubitPresenter<
       GameNotStarted(:final failure) =>
         GameViewNotStarted<TCell, TMove, GameEvent<C>, TState>(failure),
       GameReady(
+        :final snapshot,
         :final state,
         :final phase,
         :final events,
@@ -115,6 +116,7 @@ final class GameCubitPresenter<
         :final bestAttempt,
       ) =>
         _adaptReady(
+          real: snapshot,
           state: state,
           phase: phase,
           events: events,
@@ -137,6 +139,7 @@ final class GameCubitPresenter<
   }
 
   GameViewReady<TCell, TMove, GameEvent<C>, TState> _adaptReady({
+    required GameSnapshot<C, TState> real,
     required TState state,
     required GamePhase phase,
     required List<GameEvent<C>> events,
@@ -156,8 +159,7 @@ final class GameCubitPresenter<
       _eventBatchId++;
       _lastEvents = events;
     }
-    final real = _cubit.currentSnapshot;
-    final powers = real?.powers;
+    final powers = real.powers;
     return GameViewReady<TCell, TMove, GameEvent<C>, TState>(
       board: BoardViewModel<TCell>([
         for (final coord in state.board.cells)
@@ -170,17 +172,15 @@ final class GameCubitPresenter<
       phase: adaptGamePhaseViewModel(phase),
       actions: GameActionsViewModel(
         canPause: canPause,
-        canResume: real?.canResume ?? (phase is PausedPhase),
-        canContinue:
-            real?.canContinue ?? (phase is VictoryPhase && phase.canContinue),
-        canEndRescue: real?.canEndRescue ?? (phase is RescuePhase),
-        isEnded:
-            real?.isEnded ?? (phase is VictoryPhase || phase is GameOverPhase),
+        canResume: real.canResume,
+        canContinue: real.canContinue,
+        canEndRescue: real.canEndRescue,
+        isEnded: real.isEnded,
         canUndo: canUndo,
         canRedo: canRedo,
         undoSteps: undoSteps,
-        supportsPowers: real?.supportsPowers ?? false,
-        awaitingPayment: real?.awaitingPayment ?? false,
+        supportsPowers: real.supportsPowers,
+        awaitingPayment: real.awaitingPayment,
       ),
       extra: state,
       events: [for (final event in events) adaptGameEventViewModel(event)],
@@ -200,7 +200,7 @@ final class GameCubitPresenter<
         ),
         null => null,
       },
-      powersUsed: real?.powersUsed ?? 0,
+      powersUsed: real.powersUsed,
       powers: powers == null
           ? null
           : GamePowersViewModel(

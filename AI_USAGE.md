@@ -2983,7 +2983,18 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc pidió las categorías y eligió los botones sobre una sola lista con títulos. ⚠️ completar: probar la tienda en un teléfono y la revisión de las pruebas escritas por la IA por una persona (D-59). |
 | Lecciones | Una prueba comparaba un tema con un poder en la misma lista y dejó de tener sentido al separarlos; se cambió por el paquete frente al poder suelto, que prueba la misma regla (RN-ECO-22). |
 
-### IA-303 · Encapsular la sesión y el ciclo de vida del motor en aplicación (#361) — solo app
+### IA-303 · Quitar el aviso de sesión vencida de las partidas — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code con Claude Sonnet 5.5 |
+| Prompt | «El mensaje "tu sesion vencio. inicia sesion para sincronizar" quitemoslo de los juegos, ocupa mucho espacio en la pantalla.» |
+| Resultado | Las pantallas de juego ya no muestran el aviso; el inicio y la selección de niveles sí. Pruebas de `home_screen_test` actualizadas, D-287, diseño y trazabilidad al día. Sin Issue. |
+| Modificaciones del equipo | ⚠️ completar: revisión de las pruebas (D-59). |
+| Lecciones | El cambio deja `GameAccountGate` sin ningún camino que lo abra; se dejó para no chocar más con los refactors abiertos de `GamePage`. |
+
+### IA-304 · Encapsular la sesión y el ciclo de vida del motor en aplicación (#361) — solo app
 
 | Campo | Contenido |
 |---|---|
@@ -2992,9 +3003,10 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Prompt | «Implementar story (issue #361), como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen.» y «asigname esa issue, y ok esto cumple que DRY, SOLID y reglas de negocio y el documento?» (con el informe de auditoría adjunto). |
 | Resultado | Issue #361, rama `refactor/t-32-encapsulate-game-session`. En `hexa_application`: `ActiveGameSession`, `GameSnapshot`, `GameTurnOutcome`, `EndRescueOutcome`, `EndRescueUseCase`, `CloseGameUseCase`, y actualización de los casos de uso de partida y `MoveDescriber`. En `app`: `GameScreenState.canPause`, `GameCubit` desacoplado de `GameSession`/`engine.close`/`phase.onPause`/`AcceptedMove`, `GameWiring`, `LevelCatalogStartGame`, módulos de las cuatro variantes y `GamePage`. Pruebas en `packages/hexa_application/test/` y `app/test/` mediante `GameUseCasesTestApi` y `GameCubitTestApi`, más actualización de `ARQ-03-APP-DETALLE.md`. |
 | Modificaciones del equipo | El usuario asignó el Issue #361 y aprobó el diseño tras confirmar su alineación con DRY, SOLID, reglas de negocio y la auditoría (H05 y §8). @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Integración de #395 y conciliación de los identificadores de IA. |
 | Lecciones | Las revisiones detectaron `!` tras `await` en `PauseGameUseCase` y `ContinuePlayingUseCase` (riesgo si `dispose()` ocurre en paralelo), además de una colisión de nombre con `TurnResult` de `hexa_engine` (renombrado a `GameTurnOutcome`); se corrigieron todos los `!` en casos de uso devolviendo `Left(RuleFailure(ActiveGameSession.noActiveSession))`. |
 
-### IA-304 · Definir entradas y respuestas de partida independientes del motor (#362) — solo app
+### IA-305 · Definir entradas y respuestas de partida independientes del motor (#362) — solo app
 
 | Campo | Contenido |
 |---|---|
@@ -3003,17 +3015,19 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Prompt | «Implementar story #362, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» y «Apila y Acepto esa recomendacion, deja los comentarios en #363 y #364 para que se sepa que usar.» |
 | Resultado | Issue #362, rama `refactor/t-33-game-projections` (apilada sobre `refactor/t-32-encapsulate-game-session`, #361). En `hexa_application`: `game_projections.dart` (`GameStateProjection`, `BoardProjection`, `BoardCellProjection`, `GamePhaseProjection`, `GameActionsProjection`, `RejectionProjection`, `GameEventProjection`, `GameOutcomeProjection`, `MovePreviewProjection`, `TurnOutcomeProjection`, `EndRescueOutcomeProjection`) y `game_projector.dart` (`IVariantProjectionMapper`, `GameProjector`). En `app/lib/adapters/presentation/game/`: `game_presentation_models.dart` (`GameViewState`, `BoardViewModel`, `GamePhaseViewModel`, `GameActionsViewModel`, `RejectionViewModel`, `MovePreviewViewModel`, `GameEventViewModel`) y `game_presentation_adapter.dart` (`IVariantPresentationMapper`, `GamePresentationAdapter`). Pruebas en `hexa_application/test/game_projector_test.dart` (`GameProjectionTestApi` y `FakeVariantFamily` con reloj en `hexa_test_support`) y `app/test/adapters/presentation/game_presentation_adapter_test.dart` (`GamePresentationTestApi`). Actualización de `ARQ-03-APP-DETALLE.md` y `EXTENSIBILITY.md`, y comentarios guía en #363 y #364. |
 | Modificaciones del equipo | El usuario asignó #362, aprobó apilar la rama sobre la de #361 y mantener `GameCubit`/widgets intactos hasta #363 y #364. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Verificación de cobertura y actualización de la base de #362. |
 | Lecciones | Las revisiones detectaron doble iteración de `Iterable` en constructores de tablero y tres bloqueantes en pruebas iniciales (múltiples Act/Assert por prueba, uso de `when…` en `// Arrange` y falta de cableado de `FakeClock` a `ActiveTimer` para verificar `activeTime`), todos corregidos antes de abrir el PR. |
 
-### IA-301 · Desacoplar GamePage y el tablero común del dominio (#363) — solo app
+### IA-306 · Desacoplar GamePage y el tablero común del dominio (#363) — solo app
 
 | Campo | Contenido |
 |---|---|
 | Fecha | 12-12-2026 |
 | Herramienta | Antigravity (Gemini 4 Neon Medium), con los subagentes de revisión de arquitectura, seguridad y pruebas |
-| Prompt | «Implementar story T-34, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» |
+| Prompt | «Implementar story #363, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» |
 | Resultado | Issue #363, rama `refactor/t-34-decouple-game-page-board` (apilada sobre `refactor/t-33-game-projections`, #362). En Capa 3 (`app/lib/adapters/presentation/game/`): `IGamePresenter` (`game_presenter.dart`), `GameCubitPresenter` (`game_cubit_presenter.dart`), `acceptsMoves` y `eventBatchId` en `game_presentation_models.dart`. En Capa 4: `BoardSurface` (`board_surface.dart`), desacoplamiento completo de `app/lib/frameworks/ui/board/` y `app/lib/frameworks/ui/game/` (0 imports de `hexa_engine`, `hexa_topologies` o `hexa_variants`), reubicación de `hex_layout.dart` a `app/lib/frameworks/ui/topologies/hex_layout.dart`, puente transitorio `app/lib/frameworks/ui/game_cubit_bridge.dart` (hasta #364), coordinación de las 4 pantallas (`hexa_lines`, `hexa_fit`, `hexa_sort`, `hexa_merge`), guarda en `tool/check_architecture.dart` y actualización de `docs/EXTENSIBILITY.md`. Pruebas nuevas en `app/test/frameworks/ui/board/board_view_decoupled_test.dart` (`DecoupledBoardDriver`), `app/test/frameworks/ui/game/game_page_refresh_test.dart` (`GamePageDriver`) y `move_animation_timeline_test.dart`. |
 | Modificaciones del equipo | El usuario asignó #363 y aprobó el plan de implementación y la rama apilada. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Integración de poderes, rescate y animaciones con el presentador común. |
 | Lecciones | `StreamBuilder(initialData: presenter.viewState)` en `GamePage` perdía la actualización a `PausedViewModel` al remontarse tras cerrar `GameAccountGate`; se reemplazó por `_PresenterBuilder` que lee `presenter.viewState` en `initState`. La revisión de pruebas detectó uso de `when…` en `// Arrange` y construcción directa de modelos de presentación en `game_page_refresh_test.dart`, corregido moviendo los constructores a `GamePageDriver` y `MoveAnimationDriver`. |
 
 ## 4. Evaluación crítica

@@ -188,9 +188,6 @@ final class GameCubit<
     return _readActiveTime() ?? snapshot.activeTime;
   }
 
-  /// Current immutable session snapshot, or `null` when no game is active.
-  GameSnapshot<C, TState>? get currentSnapshot => _snapshot;
-
   /// The powers of the game on screen, or `null` if there is no game or it
   /// plays without them (RN-POD-10, 40).
   GamePowers? get powers {
@@ -735,18 +732,13 @@ final class GameCubit<
     if (snapshot == null) return;
     emit(
       GameReady(
-        snapshot.state,
-        snapshot.phase,
+        snapshot,
         events: events,
         rejection: rejection,
         failure: failure,
         preview: preview,
         record: _record,
         recordKnown: _recordKnown,
-        canPause: snapshot.canPause,
-        canUndo: snapshot.canUndo,
-        canRedo: snapshot.canRedo,
-        undoSteps: snapshot.undoSteps,
         newRecord: _newRecord,
         bestAttempt: _bestAttempt,
       ),

@@ -125,4 +125,65 @@ void main() {
       },
     );
   });
+
+  group('WEB-01 · audio unlock after user interaction', () {
+    test(
+      'should_retry_starting_music_when_unlock_is_called_after_autoplay_block',
+      () async {
+        // Arrange
+        final api = AudioFacadeTestApi().givenStartMusicFailsOnce();
+        await api.whenThePlayerChooses();
+
+        // Act
+        await api.whenUnlockingAudio();
+
+        // Assert
+        api.thenTheMusicDid(['start']);
+      },
+    );
+
+    test('should_not_start_music_on_unlock_when_music_is_off', () async {
+      // Arrange
+      final api = AudioFacadeTestApi();
+      await api.whenThePlayerChooses(music: false);
+
+      // Act
+      await api.whenUnlockingAudio();
+
+      // Assert
+      api.thenTheMusicDid([]);
+    });
+
+    test(
+      'should_not_start_music_on_unlock_when_app_is_in_background',
+      () async {
+        // Arrange
+        final api = AudioFacadeTestApi().givenStartMusicFailsOnce();
+        await api.whenThePlayerChooses();
+        await api.whenTheAppIsHidden();
+
+        // Act
+        await api.whenUnlockingAudio();
+
+        // Assert
+        api.thenTheMusicDid([]);
+      },
+    );
+
+    test(
+      'should_not_start_music_on_unlock_when_app_is_in_background',
+      () async {
+        // Arrange
+        final api = AudioFacadeTestApi().givenStartMusicFailsOnce();
+        await api.whenThePlayerChooses();
+        await api.whenTheAppIsHidden();
+
+        // Act
+        await api.whenUnlockingAudio();
+
+        // Assert
+        api.thenTheMusicDid([]);
+      },
+    );
+  });
 }

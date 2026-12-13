@@ -11,15 +11,18 @@ typedef BootReport = void Function(double progress, [AppLanguage? language]);
 
 /// The presenter of the start of the app (PRG-05, `pantalla-carga.md`).
 ///
-/// Each [start] is one attempt to open it. The loading screen stays at least
+/// Each [start] is one attempt to open it, and [playWithoutSaving] one
+/// without what is on the device (RN-COM-114). The loading screen stays at least
 /// [minimum], so it does not flash, and an attempt that fails or takes longer
 /// than [timeout] shows the read error, so the player is never stuck. An
 /// attempt that ends after that is not used: it goes to `discard`.
 final class BootCubit<T extends Object> extends Cubit<BootState<T>> {
-  /// Opens the app with [_attempt]. `onReady` runs once per successful
-  /// start, before the app shows.
+  /// Opens the app with [_attempt], or with `withoutSaving` if the player
+  /// chooses so. `onReady` runs once per successful start, before the app
+  /// shows.
   BootCubit(
     this._attempt, {
+    required this._withoutSaving,
     this._discard,
     this._onReady,
     this._onTimeout,
@@ -28,6 +31,7 @@ final class BootCubit<T extends Object> extends Cubit<BootState<T>> {
   }) : super(BootLoading<T>());
 
   final Future<T> Function(BootReport report) _attempt;
+  final Future<T> Function(BootReport report) _withoutSaving;
   final void Function(T value)? _discard;
   final void Function(T value)? _onReady;
   final void Function()? _onTimeout;
@@ -42,7 +46,12 @@ final class BootCubit<T extends Object> extends Cubit<BootState<T>> {
   int _current = 0;
 
   /// Reads the device again, from the start of the loading screen.
-  Future<void> start() async {
+  Future<void> start() => _open(_attempt);
+
+  /// Opens the app without reading nor writing what is on the device.
+  Future<void> playWithoutSaving() => _open(_withoutSaving);
+
+  Future<void> _open(Future<T> Function(BootReport report) attempt) async {
     final number = ++_current;
     var language = state.language;
     var over = false;
@@ -50,7 +59,7 @@ final class BootCubit<T extends Object> extends Cubit<BootState<T>> {
     final shortest = Future<void>.delayed(minimum);
     T? value;
     try {
-      final running = _attempt((progress, [chosen]) {
+      final running = attempt((progress, [chosen]) {
         if (over || number != _current || isClosed) return;
         language = chosen ?? language;
         emit(BootLoading<T>(progress: progress, language: language));

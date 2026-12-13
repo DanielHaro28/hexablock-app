@@ -75,6 +75,8 @@ void main() {
         'No pudimos leer tu progreso',
         'No tocamos tu progreso',
         'Reintentar',
+        'Jugar sin guardar',
+        'No se guardará nada hasta que vuelvas a abrir la app.',
       ]);
       app.thenNothingOverflows();
     });
@@ -96,6 +98,7 @@ void main() {
         'We couldn’t read your progress',
         'We didn’t touch your progress',
         'Try again',
+        'Play without saving',
       ]);
     });
 
@@ -144,6 +147,45 @@ void main() {
         // Assert
         app.thenTheReadErrorIsShown();
         app.thenTheLateDataIsDiscarded();
+      },
+    );
+  });
+
+  group('RN-COM-114', () {
+    testWidgets('should_open_without_saving_when_the_player_chooses_it', (
+      tester,
+    ) async {
+      // Arrange
+      final app = BootAppDriver(tester).givenAReadThatFails();
+      await app.whenTheAppStarts();
+      await app.whenTimePasses(_minimum);
+      await app.whenThePlayerTapsPlayWithoutSaving();
+
+      // Act
+      await app.whenTimePasses(_minimum);
+
+      // Assert
+      app.thenTheFirstScreenIsShown();
+      app.thenTheAppOpenedWith('memory');
+      app.thenTheDeviceWasRead(times: 1);
+    });
+
+    testWidgets(
+      'should_show_the_error_again_when_opening_without_saving_fails',
+      (tester) async {
+        // Arrange
+        final app = BootAppDriver(tester)
+            .givenAReadThatFails()
+            .givenOpeningWithoutSavingFails();
+        await app.whenTheAppStarts();
+        await app.whenTimePasses(_minimum);
+        await app.whenThePlayerTapsPlayWithoutSaving();
+
+        // Act
+        await app.whenTimePasses(_minimum);
+
+        // Assert
+        app.thenTheReadErrorIsShown();
       },
     );
   });

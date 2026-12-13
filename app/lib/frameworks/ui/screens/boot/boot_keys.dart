@@ -10,4 +10,7 @@ abstract final class BootKeys {
 
   /// «Reintentar».
   static const retry = ValueKey<String>('boot-retry');
+
+  /// «Jugar sin guardar».
+  static const playWithoutSaving = ValueKey<String>('boot-without-saving');
 }

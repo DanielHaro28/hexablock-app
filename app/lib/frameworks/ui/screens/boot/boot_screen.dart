@@ -17,7 +17,7 @@ import '../../components/hexa_stat_chip.dart';
 import 'boot_keys.dart';
 
 /// Screen S01 (`pantalla-carga.md`): loading, or the read error with
-/// «Reintentar», as [cubit] says.
+/// «Reintentar» and «Jugar sin guardar», as [cubit] says.
 class BootScreen<T extends Object> extends StatelessWidget {
   /// The screen of [cubit], which says it is [version] of the app.
   const BootScreen({required this.cubit, required this.version, super.key});
@@ -39,6 +39,7 @@ class BootScreen<T extends Object> extends StatelessWidget {
             BootFailed() => _ReadError(
               key: BootKeys.error,
               onRetry: () => unawaited(cubit.start()),
+              onWithoutSaving: () => unawaited(cubit.playWithoutSaving()),
             ),
             BootLoading(:final progress) => _Loading(
               progress: progress,
@@ -126,9 +127,14 @@ class _Loading extends StatelessWidget {
 }
 
 class _ReadError extends StatelessWidget {
-  const _ReadError({required this.onRetry, super.key});
+  const _ReadError({
+    required this.onRetry,
+    required this.onWithoutSaving,
+    super.key,
+  });
 
   final VoidCallback onRetry;
+  final VoidCallback onWithoutSaving;
 
   @override
   Widget build(BuildContext context) {
@@ -169,6 +175,22 @@ class _ReadError extends StatelessWidget {
             icon: HexaIconName.retry,
             onPressed: onRetry,
           ),
+        ),
+        const SizedBox(height: HexaSpacing.s16),
+        SizedBox(
+          width: double.infinity,
+          child: HexaPillButton(
+            key: BootKeys.playWithoutSaving,
+            text: texts.loadErrorPlayWithoutSaving,
+            variant: HexaPillVariant.secondary,
+            onPressed: onWithoutSaving,
+          ),
+        ),
+        const SizedBox(height: HexaSpacing.s12),
+        Text(
+          texts.loadErrorNotSaved,
+          textAlign: TextAlign.center,
+          style: HexaTypography.note.copyWith(color: colors.inkSoft),
         ),
         const SizedBox(height: HexaSpacing.s32),
       ],

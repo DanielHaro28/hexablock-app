@@ -1561,5 +1561,11 @@
   "loadErrorMessage": "No pudimos abrir los datos guardados en este teléfono. Puedes intentarlo otra vez.",
   "@loadErrorMessage": {"description": "Message of the read error (PRG-05)."},
   "loadErrorUntouched": "No tocamos tu progreso",
-  "@loadErrorUntouched": {"description": "Notice that the app did not write over the data (RN-COM-114)."}
+  "@loadErrorUntouched": {"description": "Notice that the app did not write over the data (RN-COM-114)."},
+  "loadErrorPlayWithoutSaving": "Jugar sin guardar",
+  "@loadErrorPlayWithoutSaving": {"description": "Button of the read error (PRG-05, RN-COM-114)."},
+  "loadErrorNotSaved": "No se guardará nada hasta que vuelvas a abrir la app.",
+  "@loadErrorNotSaved": {"description": "Note under the button to play without saving (RN-COM-114)."},
+  "powersWithoutSaving": "Jugando sin guardar no puedes usar poderes.",
+  "@powersWithoutSaving": {"description": "Above the power bar when playing without saving (RN-ECO-37)."}
 }

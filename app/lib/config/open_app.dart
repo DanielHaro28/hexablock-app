@@ -28,11 +28,17 @@ Future<GetIt> openApp(
   required ILogger logger,
   required BootReport report,
   AppRegistration? register,
+  bool withoutSaving = false,
 }) async {
   final getIt = GetIt.asNewInstance();
   try {
     await (register?.call(getIt, bundle) ??
-        registerDependencies(getIt, bundle, logger: logger));
+        registerDependencies(
+          getIt,
+          bundle,
+          logger: logger,
+          withoutSaving: withoutSaving,
+        ));
     report(0.4);
     final read = getIt<AspectChain>().wrap(
       ReadDeviceDataUseCase(

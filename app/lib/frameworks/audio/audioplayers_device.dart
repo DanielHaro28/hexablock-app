@@ -1,6 +1,7 @@
 import 'dart:collection';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'audio_device.dart';
 import 'sound_id.dart';
@@ -30,12 +31,16 @@ final class AudioplayersDevice implements AudioDevice {
 
   /// The sound of the game mixes with the one of other apps, so it does not
   /// cut their music (D-150). A failure is not kept: the next call retries.
-  Future<void> _configured() => _context ??= _forgettingFailure(
-    AudioPlayer.global.setAudioContext(
-      AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build(),
-    ),
-    () => _context = null,
-  );
+  Future<void> _configured() {
+    if (kIsWeb) return Future.value();
+    return _context ??= _forgettingFailure(
+      AudioPlayer.global.setAudioContext(
+        AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers)
+            .build(),
+      ),
+      () => _context = null,
+    );
+  }
 
   Future<AudioPool> _poolOf(SoundId sound) => _pools[sound] ??=
       _forgettingFailure(_newPool(sound), () => _pools.remove(sound));
@@ -45,7 +50,7 @@ final class AudioplayersDevice implements AudioDevice {
     return AudioPool.create(
       source: _sourceOf(sound),
       maxPlayers: _voices,
-      playerMode: PlayerMode.lowLatency,
+      playerMode: kIsWeb ? PlayerMode.mediaPlayer : PlayerMode.lowLatency,
     );
   }
 

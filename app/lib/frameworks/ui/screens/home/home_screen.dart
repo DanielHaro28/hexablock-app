@@ -14,6 +14,7 @@ import '../../components/hexa_abi.dart';
 import '../../components/hexa_icon.dart';
 import '../../components/hexa_jar_counter.dart';
 import '../../components/hexa_menu.dart';
+import '../../components/hexa_notice_banner.dart';
 import '../../components/hexa_pill_button.dart';
 import '../../components/hexa_stat_chip.dart';
 import '../../components/hexa_top_bar.dart';
@@ -21,6 +22,7 @@ import '../../components/hexa_variant_card.dart';
 import '../../navigation/app_navigator.dart';
 import '../../navigation/app_route.dart';
 import '../../sync/session_expired_notice.dart';
+import '../../without_saving.dart';
 import 'home_game.dart';
 import 'home_keys.dart';
 
@@ -158,6 +160,11 @@ class HomeView extends StatelessWidget {
   /// Whether to say that a saved game could not be opened (D-222).
   final bool showsUnreadableSave;
 
+  static const _noticePadding = EdgeInsets.symmetric(
+    horizontal: HexaSpacing.s16,
+    vertical: HexaSpacing.s8,
+  );
+
   @override
   Widget build(BuildContext context) {
     final texts = AppLocalizations.of(context);
@@ -213,19 +220,22 @@ class HomeView extends StatelessWidget {
                   ),
                 ),
             ],
-            SessionExpiredNotice(
-              onSignIn: onSignIn,
-              padding: const EdgeInsets.symmetric(
-                horizontal: HexaSpacing.s16,
-                vertical: HexaSpacing.s8,
+            SessionExpiredNotice(onSignIn: onSignIn, padding: _noticePadding),
+            if (WithoutSaving.of(context))
+              Padding(
+                padding: _noticePadding,
+                child: Semantics(
+                  liveRegion: true,
+                  child: HexaNoticeBanner(
+                    key: HomeKeys.withoutSavingNotice,
+                    text: texts.loadErrorNotSaved,
+                    borderColor: colors.coral,
+                  ),
+                ),
               ),
-            ),
             if (showsUnreadableSave)
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: HexaSpacing.s16,
-                  vertical: HexaSpacing.s8,
-                ),
+                padding: _noticePadding,
                 child: Center(
                   child: Semantics(
                     key: HomeKeys.unreadableSave,

@@ -114,4 +114,12 @@ abstract final class AppSizes {
 
   /// Base opacity of the ground shadow beneath 3D stacks and flying discs.
   static const double sortShadowOpacity = 0.14;
+
+  /// Viewport width above which the app centers itself inside [maxAppWidth]
+  /// (WEB-01), keeping mobile and tablet layouts full-bleed.
+  static const double desktopShellBreakpoint = 840;
+
+  /// Maximum width of the centered app shell on wide desktop/browser viewports
+  /// (WEB-01), preserving mobile proportions without duplicating screens.
+  static const double maxAppWidth = 520;
 }

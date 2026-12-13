@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -12,6 +13,7 @@ import '../../adapters/presentation/theme/theme_cubit.dart';
 import '../audio/audio_facade.dart';
 import '../audio/audio_scope.dart';
 import '../l10n/app_localizations.dart';
+import '../theme/app_sizes.dart';
 import '../theme/hexa_colors.dart';
 import '../theme/hexa_theme.dart';
 import 'without_saving.dart';
@@ -141,6 +143,7 @@ class HexaBlockApp extends StatelessWidget {
     localeListResolutionCallback: (locales, supported) =>
         Locale(AppLanguage.ofSystem(locales?.firstOrNull?.languageCode).name),
     theme: HexaTheme.of(look),
+    scrollBehavior: const _HexaScrollBehavior(),
     debugShowCheckedModeBanner: false,
     // The Material of every screen, above the Navigator: without it Flutter
     // draws texts in its red, yellow underlined warning style. It gives the
@@ -150,10 +153,41 @@ class HexaBlockApp extends StatelessWidget {
       value: Theme.of(context).brightness == Brightness.dark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
-      child: Material(color: HexaColors.of(context).bg, child: navigator),
+      child: Material(
+        color: HexaColors.of(context).bg,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final child = navigator ?? const SizedBox.shrink();
+            if (constraints.maxWidth <= AppSizes.desktopShellBreakpoint) {
+              return child;
+            }
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSizes.maxAppWidth,
+                ),
+                child: child,
+              ),
+            );
+          },
+        ),
+      ),
     ),
     // A route as home: the Navigator brings the Overlay that a
     // dragged piece floats on (HL-02).
     home: home,
   );
+}
+
+/// Enables drag-to-scroll with mouse and trackpad as well as touch (WEB-01).
+final class _HexaScrollBehavior extends MaterialScrollBehavior {
+  const _HexaScrollBehavior();
+
+  @override
+  Set<PointerDeviceKind> get dragDevices => const {
+    PointerDeviceKind.touch,
+    PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
+    PointerDeviceKind.stylus,
+  };
 }

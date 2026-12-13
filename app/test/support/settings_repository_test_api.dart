@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexablock_app/frameworks/platform/prefs_settings_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_settings_repository.dart';
+import 'package:hexablock_app/frameworks/platform/prefs_key_value_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -25,7 +26,7 @@ final class SettingsRepositoryTestApi {
   SettingsRepositoryTestApi givenTheStoredLanguageIs(String code) {
     _use(
       InMemorySharedPreferencesAsync.withData({
-        PrefsSettingsRepository.languageKey: code,
+        LocalSettingsRepository.languageKey: code,
       }),
     );
     return this;
@@ -64,8 +65,8 @@ final class SettingsRepositoryTestApi {
     expect(_error, isA<PersistenceException>());
   }
 
-  PrefsSettingsRepository _repository() =>
-      PrefsSettingsRepository(SharedPreferencesAsync());
+  LocalSettingsRepository _repository() =>
+      LocalSettingsRepository(PrefsKeyValueStore(SharedPreferencesAsync()));
 
   void _use(SharedPreferencesAsyncPlatform platform) {
     final previous = SharedPreferencesAsyncPlatform.instance;

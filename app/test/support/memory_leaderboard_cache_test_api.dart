@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
-import 'package:hexablock_app/frameworks/persistence/memory_leaderboard_cache.dart';
+import 'package:hexablock_app/adapters/repositories/memory_leaderboard_cache.dart';
 
 /// The last ranking pages the app keeps in memory, as a test sees them
 /// (D-176, D-212, ESTRATEGIA-PRUEBAS §5.1).

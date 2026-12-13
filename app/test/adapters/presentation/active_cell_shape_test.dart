@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../support/active_cell_shape_test_api.dart';
+import '../../support/active_cell_shape_test_api.dart';
 
 void main() {
   group('RN-TOP-30', () {
@@ -63,6 +63,25 @@ void main() {
 
         // Assert
         shape.thenTheShapeIs('square');
+      },
+    );
+  });
+
+  group('T-37', () {
+    test(
+      'should_keep_latest_shape_when_an_earlier_refresh_finishes_later',
+      () async {
+        // Arrange
+        final shape = ActiveCellShapeTestApi();
+
+        // Act
+        await shape.whenAnEarlierRefreshFinishesAfter(
+          earlier: 'square',
+          latest: 'hex',
+        );
+
+        // Assert
+        shape.thenTheShapeIs('hex');
       },
     );
   });

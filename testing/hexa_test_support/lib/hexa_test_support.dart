@@ -5,7 +5,9 @@
 /// `given…`, `when…` and `then…`: `GameEngineTestApi` for the engine and
 /// its rules, `GameUseCasesTestApi` for the game use cases,
 /// `GuestModeTestApi` for playing and keeping progress without a session,
-/// `LevelsTestApi` for the level selection, `LevelDownloadTestApi` for
+/// `LevelsTestApi` for the level selection, `NextLevelTestApi` for resolving
+/// the next level, `LevelStartGameTestApi` for starting level-based games,
+/// `LevelDownloadTestApi` for
 /// downloading new levels, `ProgressTestApi` for reading and saving the progress,
 /// `UnitOfWorkTestApi` for a unit whose work returns an `Either`,
 /// `UndoTestApi` for undo and redo, `TimerTestApi` for the active time,
@@ -53,7 +55,9 @@ export 'src/api/guest_mode_test_api.dart';
 export 'src/api/leaderboard_cache_test_api.dart';
 export 'src/api/leaderboard_test_api.dart';
 export 'src/api/level_download_test_api.dart';
+export 'src/api/level_start_game_test_api.dart';
 export 'src/api/levels_test_api.dart';
+export 'src/api/next_level_test_api.dart';
 export 'src/api/progress_test_api.dart';
 export 'src/api/purchase_test_api.dart';
 export 'src/api/session_test_api.dart';

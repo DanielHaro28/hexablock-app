@@ -285,4 +285,110 @@ void main() {
         ..thenThePreviousSessionRemainsActive();
     });
   });
+
+  group('T-37 · RN-COM-72 · RN-COM-115', () {
+    test(
+      'should_read_catalog_once_and_pass_same_version_to_family_when_starting_level',
+      () async {
+        // Arrange
+        final api = LevelStartGameTestApi()
+            .givenTheBundledLevels([
+              LevelMother.level(id: 'lvl-001', order: 1, version: 1),
+            ])
+            .givenTheDownloadedLevels([
+              LevelMother.level(id: 'lvl-001', order: 1, version: 3),
+            ]);
+        addTearDown(api.dispose);
+
+        // Act
+        await api.whenStartingLevel('lvl-001');
+
+        // Assert
+        api
+          ..thenEachSourceWasRead(1)
+          ..thenTheFamilyReceivedLevel('lvl-001', version: 3)
+          ..thenTheGameStartedOn('lvl-001');
+      },
+    );
+
+    test(
+      'should_not_mix_catalogs_when_levels_update_between_read_and_start',
+      () async {
+        // Arrange
+        final api = LevelStartGameTestApi()
+            .givenTheBundledLevels([
+              LevelMother.level(id: 'lvl-001', order: 1, version: 1),
+            ])
+            .givenTheDownloadedLevels([
+              LevelMother.level(id: 'lvl-001', order: 1, version: 2),
+            ])
+            .givenAnUpdateAfterCatalogRead([
+              LevelMother.level(id: 'lvl-001', order: 1, version: 9),
+            ]);
+        addTearDown(api.dispose);
+
+        // Act
+        await api.whenStartingLevel('lvl-001');
+
+        // Assert
+        api
+          ..thenEachSourceWasRead(1)
+          ..thenTheFamilyReceivedLevel('lvl-001', version: 2);
+      },
+    );
+
+    test(
+      'should_preserve_saved_level_version_and_skip_catalog_read_when_continuing_saved_game',
+      () async {
+        // Arrange: catalog fails, yet continuing saved game does not read it.
+        final api = LevelStartGameTestApi()
+            .givenASavedGameForLevel('lvl-001')
+            .givenTheCatalogFails();
+        addTearDown(api.dispose);
+
+        // Act
+        await api.whenContinuingSavedGame();
+
+        // Assert
+        api
+          ..thenEachSourceWasRead(0)
+          ..thenTheGameStartedOn('lvl-001');
+      },
+    );
+
+    test('should_keep_aop_aspects_when_starting_level_game', () async {
+      // Arrange
+      final api = LevelStartGameTestApi()
+          .givenWrappedInAspects()
+          .givenTheBundledLevels([
+            LevelMother.level(id: 'lvl-001', order: 1, version: 1),
+          ]);
+      addTearDown(api.dispose);
+
+      // Act
+      await api.whenStartingLevel('lvl-001');
+
+      // Assert
+      api
+        ..thenTheGameStartedOn('lvl-001')
+        ..thenMetricsRecordedStart();
+    });
+
+    test(
+      'should_convert_exception_and_log_under_aspects_when_catalog_fails',
+      () async {
+        // Arrange
+        final api = LevelStartGameTestApi()
+            .givenWrappedInAspects()
+            .givenTheCatalogFails();
+        addTearDown(api.dispose);
+
+        // Act
+        await api.whenStartingLevel('lvl-001');
+
+        // Assert
+        api.thenStartingFailedUnderAspects();
+      },
+    );
+  });
 }

@@ -65,6 +65,25 @@ Use Flutter **3.50.0** with Dart **3.14.0**, JDK **17**, the Android SDK and an 
    flutter run
    ```
 
+### Run on Flutter Web
+
+The browser target reuses the same engine, use cases, presenters and screens. `app/web/` bundles `sqlite3.wasm` (`3.9.2`) and `drift_worker.js` (`2.35.4`) matching `pubspec.lock`.
+
+```bash
+# From app/ (offline guest mode, no API)
+flutter run -d chrome
+
+# Production bundle for GitHub Pages subpath
+flutter build web --release --base-href /hexablock-app/
+```
+
+Browser notes and limitations:
+
+- **Audio autoplay:** Browsers block audio before the first user gesture; `AudioScope` retries starting background music on the first pointer interaction without blocking app startup.
+- **Local persistence:** Drift uses OPFS or IndexedDB via `sqlite3.wasm` and `drift_worker.js`. If the browser blocks persistent storage and falls back to in-memory WASM, `openApp` triggers the recovery screen (`Retry` / `Play without saving`), and `HomeScreen` displays a visible notice while in-memory mode is active.
+- **Networking on Web:** `DioApiClient` isolates `dart:io` (`HttpException`) behind a conditional import, rejects transparent browser redirects (`response.isRedirect`), and treats CORS/connection errors as retryable when `API_BASE_URL` is configured.
+- **Responsive shell:** Desktop viewports wider than `840` dp center the app at `520` dp max width with mouse and trackpad drag-scrolling enabled.
+
 ### Connect to the API
 
 With no URL, the app selects `OfflineApiClient` and opens no network connections to the backend. To enable online services, supply the HTTPS origin of your deployed API at build time. Replace the example host and omit the path.

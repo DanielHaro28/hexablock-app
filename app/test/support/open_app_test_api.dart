@@ -41,10 +41,24 @@ final class OpenAppTestApi {
     return this;
   }
 
+  /// Opening the app already failed because the database is damaged.
+  Future<OpenAppTestApi> givenOpeningPreviouslyFailed() async {
+    givenTheDatabaseIsDamaged();
+    await whenTheAppIsOpened();
+    thenItCannotReadTheDevice();
+    return this;
+  }
+
   /// The app is opened.
-  Future<void> whenTheAppIsOpened() async {
+  Future<void> whenTheAppIsOpened() => _open(withoutSaving: false);
+
+  /// The player retries opening the app in without-saving mode.
+  Future<void> whenTheAppIsOpenedWithoutSaving() => _open(withoutSaving: true);
+
+  Future<void> _open({required bool withoutSaving}) async {
     _app = null;
     _error = null;
+    _progress.clear();
     try {
       final app = await openApp(
         rootBundle,
@@ -58,6 +72,7 @@ final class OpenAppTestApi {
           sessions: InMemorySessionStore(),
           connectivity: FakeConnectivity(),
           baseUrl: '',
+          withoutSaving: withoutSaving,
         ),
       );
       _app = app;

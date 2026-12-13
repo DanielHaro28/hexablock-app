@@ -9,6 +9,7 @@ import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_game.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_screen.dart';
+import 'package:hexablock_app/frameworks/ui/without_saving.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'home_game_mother.dart';
@@ -34,7 +35,14 @@ final class HomeViewDriver {
   List<HomeGame> _games = gameCatalog;
   WalletState _wallet = const WalletLoading();
   final _actions = <String>[];
+  bool _withoutSaving = false;
   bool _shown = false;
+
+  /// The app opened in without-saving (in-memory) mode.
+  HomeViewDriver givenWithoutSaving() {
+    _withoutSaving = true;
+    return this;
+  }
 
   /// The device is set to the language [code].
   HomeViewDriver givenTheDeviceLanguageIs(String code) {
@@ -201,6 +209,23 @@ final class HomeViewDriver {
     expect(_actions, actions);
   }
 
+  /// The home screen shows a visible notice that progress is not being saved.
+  void thenTheWithoutSavingNoticeIsShown() {
+    final banner = find.byKey(HomeKeys.withoutSavingNotice);
+    expect(banner, findsOneWidget);
+    final element = _tester.element(banner);
+    final expected = AppLocalizations.of(element).loadErrorNotSaved;
+    expect(
+      find.descendant(of: banner, matching: find.text(expected)),
+      findsOneWidget,
+    );
+  }
+
+  /// The home screen hides the without-saving notice when saving is active.
+  void thenTheWithoutSavingNoticeIsHidden() {
+    expect(find.byKey(HomeKeys.withoutSavingNotice), findsNothing);
+  }
+
   Future<void> _show() async {
     if (_shown) return;
     _shown = true;
@@ -214,16 +239,19 @@ final class HomeViewDriver {
         locale: _locale,
         localizationsDelegates: HexaBlockApp.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: HomeView(
-          games: _games,
-          state: _state,
-          wallet: _wallet,
-          onSettings: () {},
-          onLeaderboard: () {},
-          onShop: () => _actions.add('shop'),
-          onPlay: (HomeGame game) => _actions.add('new ${game.gameId}'),
-          onContinue: (HomeGame game) =>
-              _actions.add('continue ${game.gameId}'),
+        home: WithoutSaving(
+          active: _withoutSaving,
+          child: HomeView(
+            games: _games,
+            state: _state,
+            wallet: _wallet,
+            onSettings: () {},
+            onLeaderboard: () {},
+            onShop: () => _actions.add('shop'),
+            onPlay: (HomeGame game) => _actions.add('new ${game.gameId}'),
+            onContinue: (HomeGame game) =>
+                _actions.add('continue ${game.gameId}'),
+          ),
         ),
       ),
     );

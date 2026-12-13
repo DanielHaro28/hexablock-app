@@ -71,9 +71,6 @@ final class HexaMergeModule implements VariantModule {
         // Keep playing or a new game after the victory (RN-HM-51).
         offersNewGame: true,
         powerMoveOf: MergePowers.moveOf<C>,
-        // POD-03 supplies the dialog that can use or decline a rescue: until
-        // then a lost game ends as before (RN-POD-22).
-        offersPowerRescue: false,
       )..start(),
       child: MergeGameScreen<C>(
         layout: entry.layout,

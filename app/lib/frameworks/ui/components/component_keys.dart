@@ -19,6 +19,13 @@ abstract final class ComponentKeys {
   /// The painted hexagon of a level bubble.
   static const hexagon = ValueKey<String>('hexa-hexagon');
 
+  /// The button of the power [id] in the bar.
+  static ValueKey<String> powerButton(String id) =>
+      ValueKey<String>('hexa-power-$id');
+
+  /// The way to the shop of the power bar.
+  static const powerShop = ValueKey<String>('hexa-power-shop');
+
   /// The count badge of a round button.
   static const badge = ValueKey<String>('hexa-badge');
 

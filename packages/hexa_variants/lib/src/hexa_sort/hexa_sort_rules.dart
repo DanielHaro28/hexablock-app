@@ -120,7 +120,7 @@ final class HexaSortRules<C extends Coord>
         [StackRemoved(cell)],
       ),
       final SortSwap<C> swap => _swap(used, swap),
-      SortReroll() => _offerStack(used),
+      SortReroll() => _offerStack(used, after: const [StackDiscarded()]),
       final PlaceStack<C> placement => _place(state, placement),
     };
   }
@@ -275,9 +275,13 @@ final class HexaSortRules<C extends Coord>
   Step<C, SortState<C>> afterResolve(SortState<C> state) =>
       state.turnMove is PlaceStack<C> ? _offerStack(state) : Step(state);
 
-  Step<C, SortState<C>> _offerStack(SortState<C> state) {
+  Step<C, SortState<C>> _offerStack(
+    SortState<C> state, {
+    List<SortEvent<C>> after = const [],
+  }) {
     final (stack, random) = _stacksOf(state.level).next(state.random);
     return _scored(state.copyWith(tray: stack, random: random), [
+      ...after,
       StackOffered(stack),
     ]);
   }

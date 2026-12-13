@@ -62,6 +62,22 @@ void main() {
       screen.thenThePreviewDoesNotFit({const HexCoord(4, -4)});
     });
 
+    testWidgets('should_place_the_piece_on_the_last_row_of_the_board', (
+      tester,
+    ) async {
+      // Arrange
+      final screen = example(tester);
+
+      // Act: the finger, below the piece, is under the board by then.
+      await screen.whenThePlayerPlaces(0, at: const HexCoord(-2, 4));
+
+      // Assert
+      screen
+        ..thenTheCellShows(const HexCoord(-2, 4), domino.color)
+        ..thenTheCellShows(const HexCoord(-1, 4), domino.color)
+        ..thenTheTrayHasPieces(2);
+    });
+
     testWidgets('should_remove_the_preview_when_the_piece_leaves_the_board', (
       tester,
     ) async {

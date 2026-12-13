@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
@@ -28,6 +29,8 @@ import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/settings/settings_screen.dart';
+import 'package:hexablock_app/frameworks/ui/screens/shop/shop_keys.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -72,8 +75,16 @@ final class HomeScreenDriver {
   FakeServer? _server;
   GetIt? _getIt;
   bool _opened = false;
+  bool _withoutSaving = false;
+  File? _databaseFile;
 
   /// The device is set to the language [code].
+  /// The app plays without saving (RN-COM-114).
+  HomeScreenDriver givenTheAppDoesNotSave() {
+    _withoutSaving = true;
+    return this;
+  }
+
   HomeScreenDriver givenTheDeviceLanguageIs(String code) {
     _locale = Locale(code);
     return this;
@@ -449,6 +460,57 @@ final class HomeScreenDriver {
     await whenThePlayerGoesBack();
   }
 
+  /// The player opens the shop from the top bar.
+  Future<void> whenThePlayerOpensTheShop() async {
+    await _open();
+    await _tester.tap(find.byKey(ComponentKeys.topBarLeading));
+    await _settle();
+  }
+
+  /// The player opens a game of Hexa Lines, leaves the app for a while,
+  /// comes back to the pause sheet and goes to the menu.
+  Future<void> whenThePlayerPlaysLeavesTheAppAndGoesBack() async {
+    await _open();
+    await _tap(HomeKeys.card(_lines));
+    for (final state in const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      _tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await _settle();
+    await _tester.tap(find.byKey(GamePageKeys.backToMenu));
+    await _settle();
+    await _tester.tap(find.byKey(GamePageKeys.leave));
+    await _settle();
+  }
+
+  /// The shop says it cannot sell while the app does not save.
+  void thenTheShopSaysItCannotBuy() {
+    expect(
+      _textOf(
+        find.descendant(
+          of: find.byKey(ShopKeys.notice),
+          matching: find.byWidgetPredicate((widget) => widget is Text),
+        ),
+      ),
+      'Jugando sin guardar no puedes comprar: no se puede escribir el gasto.',
+    );
+  }
+
+  /// Neither the database, the preferences nor the secure storage have
+  /// anything.
+  Future<void> thenNothingWasKeptOnTheDevice() async {
+    final keys = await _tester.runAsync(SharedPreferencesAsync().getKeys);
+    expect(keys, isEmpty);
+    expect(await _sessions.read(), isNull);
+    expect(_databaseFile?.existsSync(), isFalse);
+  }
+
   /// The player scrolls to the end of the home screen.
   Future<void> whenThePlayerScrollsToTheEnd() async {
     await _open();
@@ -572,12 +634,21 @@ final class HomeScreenDriver {
     rootBundle.clear();
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    if (_withoutSaving) {
+      final folder = Directory.systemTemp.createTempSync('home_memory_');
+      addTearDown(() => folder.deleteSync(recursive: true));
+      _databaseFile = File('${folder.path}/hexablock.sqlite');
+    }
     await _tester.runAsync(() async {
       await registerDependencies(
         getIt,
         rootBundle,
         newSeed: () => 1,
-        databaseExecutor: NativeDatabase.memory(),
+        withoutSaving: _withoutSaving,
+        databaseExecutor: switch (_databaseFile) {
+          final file? => NativeDatabase(file),
+          null => NativeDatabase.memory(),
+        },
         clock: _clock,
         logger: FakeLogger(),
         sessions: _sessions,
@@ -601,6 +672,7 @@ final class HomeScreenDriver {
     addTearDown(_tester.view.reset);
     await _tester.pumpWidget(
       HexaBlockApp(
+        withoutSaving: _withoutSaving,
         settings: getIt<SettingsCubit>(),
         sync: getIt<SyncCubit>(),
         themes: getIt<ThemeCubit>(),

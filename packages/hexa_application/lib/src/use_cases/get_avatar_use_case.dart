@@ -5,7 +5,7 @@ import '../errors.dart';
 import '../ports/profile_repository.dart';
 import '../ports/shop_catalog.dart';
 import '../shop.dart';
-import 'get_wallet_use_case.dart';
+import '../wallet_reader.dart';
 
 /// The avatar of the active profile and the ones it can choose (RN-TND-13,
 /// 21).
@@ -18,7 +18,7 @@ final class GetAvatarUseCase implements ICommandService<(), CosmeticChoice> {
   GetAvatarUseCase(this._profiles, this._wallet, this._catalog);
 
   final IProfileRepository _profiles;
-  final GetWalletUseCase _wallet;
+  final IWalletReader _wallet;
   final IShopCatalog _catalog;
 
   @override

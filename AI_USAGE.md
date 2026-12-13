@@ -2895,6 +2895,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió, entre tres opciones, que la tienda se abra con un botón nuevo «Tienda» en la barra superior de Inicio (en lugar de tocar el contador de tarros o entrar por Ajustes), aunque cambia el diseño de Inicio; y eligió dejar RN-ECO-37 como un parámetro `canSpend` de la ruta, siempre verdadero hasta que exista «Jugar sin guardar» (en lugar de dejar el criterio fuera del PR). ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62), el ajuste del diseño de Inicio con el botón nuevo (D-66) y el registro de estas dos decisiones en `docs/DECISIONES.md`. |
 | Lecciones | El subagente no encontró bloqueantes y señaló que la pantalla decidía si el saldo alcanza (una regla en la capa 4); la IA lo movió al presentador. La IA dejó fuera tres sugerencias menores: un indicador de carga accesible, la constante del idioma de respaldo y el punto final de un aviso. Límite: no hay diseño de la tienda en `docs/design`, así que la maqueta es la de los componentes existentes. «Usar» queda inactivo hasta TND-02. |
 
+### IA-290 · Lector de billetera por perfil para los casos de uso de partida (#370) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Daniel montó unos issues nuevos a arreglar. Vamos a agarrar algunos», y el equipo eligió #370, #372 y #373. Con la indicación permanente de respetar las capas, seguir las reglas del repo y no dejar deuda técnica. |
+| Resultado | Issue #370. Capa 2: la interfaz `IWalletReader` (`forProfile`), que implementa `GetWalletUseCase`; `ApplyMoveUseCase` y `UsePowerUseCase` dependen solo de ella (DIP, ISP), y también `PurchaseItemUseCase` (TND-01) y los de tema y avatar (`GetThemeUseCase`, `SelectThemeUseCase`, `GetAvatarUseCase`, `SelectAvatarUseCase`, TND-02), que entraron a `main` mientras el PR estaba abierto y leían la billetera con el caso de uso concreto. `GameWiring` la recibe; `dependencies.dart` sigue pasando el mismo `GetWalletUseCase` del contador, así que el saldo de la consulta, del rescate y del cobro es uno solo, y esa lectura interna no pasa otra vez por los aspectos. Pruebas: `FakeWalletReader` (la miel ganada por perfil más el historial de gastos, con `Wallet.of`) reemplaza al `GetWalletUseCase` y sus siete puertos en `GameUseCasesTestApi`, `GameCubitTestApi` y `PowerStorageTestApi` (con el historial de Drift); una prueba nueva (D-243) comprueba que el rescate se ofrece con la billetera del perfil que empezó la partida. ARQ-01, ARQ-03 (§3.1 y §8) y la regla de agentes de poderes al día. |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | Una revisión de arquitectura con un subagente encontró dos Testing API de la app que seguían armando `GetWalletUseCase` para los casos de partida, el nombre de la prueba nueva sin `_when_` y la fila de ARQ-01 sin `IClock`; se corrigieron. El PR #377 (#357) hace que un poder se rechace si otro perfil tomó la partida, así que la prueba del cobro con otro perfil activo se quitó: ese caso es de #357. Las tareas de la auditoría del 12-12 solo existen como Issues, sin ID en los documentos, así que estos citan el número del Issue. |
+
 ### IA-293 · «Crear cuenta» en Ajustes (NAV-06) — solo app
 
 | Campo | Contenido |

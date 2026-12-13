@@ -5,7 +5,6 @@ import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
 
 import '../application/either_values.dart';
-import '../application/fake_economy_files.dart';
 import '../application/fake_level_repository.dart';
 import '../application/fake_logger.dart';
 import '../application/fake_profile_repository.dart';
@@ -13,13 +12,12 @@ import '../application/fake_progress_repository.dart';
 import '../application/fake_saved_game_repository.dart';
 import '../application/fake_spend_ledger_repository.dart';
 import '../application/fake_unit_of_work.dart';
-import '../application/fake_wallet_snapshot_repository.dart';
+import '../application/fake_wallet_reader.dart';
 import '../engine/fake_cell.dart';
 import '../engine/fake_clock.dart';
 import '../engine/fake_coord.dart';
 import '../engine/fake_rules.dart';
 import '../engine/fake_variant_family.dart';
-import '../mothers/economy_mother.dart';
 import '../mothers/level_mother.dart';
 import '../mothers/profile_mother.dart';
 import '../mothers/spend_entry_mother.dart';
@@ -83,35 +81,31 @@ final class GameUseCasesTestApi {
   final _spends = FakeSpendLedgerRepository();
   final _powerUnit = FakeUnitOfWork();
   var _spendSequence = 0;
-  var _jars = 0;
   bool _saves = true;
   Either<AppFailure, MoveResult<FakeCoord, FakeState>>? _powerResult;
   final List<int> _balances = [];
 
-  late final _wallet = GetWalletUseCase(
-    _profiles,
-    FakeProgressRepository(),
-    FakeLevelRepository(),
+  // Only the balance matters to a game, so the use cases read a double of
+  // the wallet, not `GetWalletUseCase` and its ports (#370).
+  late final _wallet = FakeWalletReader(
     _spends,
-    FakeWalletSnapshotRepository(),
-    FakeEconomyConfig(EconomyMother.config(startingGift: _jars)),
-    FakeShopCatalog(
-      ShopCatalog([
-        for (final power in [FakePower.clear, FakePower.wait])
-          ShopItem(
-            id: power.spec.id,
-            power: power.spec.id,
-            kind: ShopItemKind.power,
-            price: 35,
-            order: 1,
-            name: const {'en': 'Power', 'es': 'Poder'},
-          ),
-      ]),
-    ),
+    ShopCatalog([
+      for (final power in [FakePower.clear, FakePower.wait])
+        ShopItem(
+          id: power.spec.id,
+          power: power.spec.id,
+          kind: ShopItemKind.power,
+          price: 35,
+          order: 1,
+          name: const {'en': 'Power', 'es': 'Poder'},
+        ),
+    ]),
   );
 
+  /// The active profile earned [jars] of honey and bought [units] uses of
+  /// the power that clears a cell.
   GameUseCasesTestApi givenPowerFunds({int jars = 0, int units = 0}) {
-    _jars = jars;
+    _wallet.earn(_active, jars);
     if (units > 0) {
       _spends.keep(_active, [
         SpendEntryMother.purchase(
@@ -302,6 +296,18 @@ final class GameUseCasesTestApi {
       ),
     );
     await thenThePowerDidNotCommit();
+  }
+
+  /// The guest, who started the game, can pay a rescue, so its game waits
+  /// in rescue though the account active now cannot pay (RN-POD-20, D-243).
+  void thenTheGuestIsOfferedRescue() {
+    expect(_game.engine.phase, const RescuePhase());
+    expect(
+      _savedGames
+          .savedAt(const SavedGameKey(ProfileId.guest, _gameKey))
+          ?.inRescue,
+      isTrue,
+    );
   }
 
   /// The game is a row of [cells] empty cells (3 if no test says otherwise).

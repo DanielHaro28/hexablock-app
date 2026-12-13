@@ -11,7 +11,7 @@ import '../ports/spend_ledger_repository.dart';
 import '../ports/unit_of_work.dart';
 import '../progress.dart';
 import '../wallet.dart';
-import 'get_wallet_use_case.dart';
+import '../wallet_reader.dart';
 
 /// A power selected in the presenter and the move built by its variant.
 typedef UsePower<TMove> = ({String powerId, TMove move});
@@ -43,7 +43,7 @@ final class UsePowerUseCase<
   final ActiveGameSession<C, TCell, TMove, TState> _activeSession;
   final ISavedGameRepository<TState> _savedGames;
   final GameOwner _owner;
-  final GetWalletUseCase _wallet;
+  final IWalletReader _wallet;
   final ISpendLedgerRepository _ledger;
   final IUnitOfWork _unitOfWork;
   final IClock _clock;

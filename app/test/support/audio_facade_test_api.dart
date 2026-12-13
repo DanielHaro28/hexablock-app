@@ -19,6 +19,12 @@ final class AudioFacadeTestApi {
     return this;
   }
 
+  /// The next `startMusic` call fails (simulating browser autoplay block).
+  AudioFacadeTestApi givenStartMusicFailsOnce() {
+    _device.failNextStartMusic = true;
+    return this;
+  }
+
   /// The player has the effects and the music on or off.
   Future<void> whenThePlayerChooses({bool effects = true, bool music = true}) =>
       _audio.apply(soundEffectsOn: effects, musicOn: music);
@@ -30,6 +36,9 @@ final class AudioFacadeTestApi {
   /// The app comes back to the front.
   Future<void> whenTheAppComesBack() =>
       _audio.setForeground(inForeground: true);
+
+  /// A user interaction tries to unlock blocked audio.
+  Future<void> whenUnlockingAudio() => _audio.unlock();
 
   /// [sound] happens.
   Future<void> whenPlaying(SoundId sound) async {

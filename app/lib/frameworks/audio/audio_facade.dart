@@ -57,6 +57,15 @@ final class AudioFacade {
     return _syncMusic();
   }
 
+  /// Retries starting the music after a user interaction when a browser
+  /// autoplay policy blocked the initial start (WEB-01).
+  Future<void> unlock() {
+    if (!_musicOn || !_inForeground || _musicPlaying) {
+      return Future.value();
+    }
+    return _syncMusic();
+  }
+
   /// Frees the device.
   Future<void> dispose() => _safely(_device.dispose);
 

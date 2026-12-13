@@ -26,6 +26,8 @@ final class FlutterSecureKeyValueStore implements SecureKeyValueStore {
       return await action();
     } on Exception {
       throw const PersistenceException();
+    } on UnsupportedError {
+      throw const PersistenceException();
     }
   }
 }

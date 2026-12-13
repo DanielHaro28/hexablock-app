@@ -27,15 +27,18 @@ enum AppLanguage {
 /// can keep following the device until then. The cell shape stays `null`
 /// too, and the app plays with its default one (RN-TOP-30). The sound
 /// effects and the music are on until the player turns them off
-/// (RN-COM-111).
+/// (RN-COM-111), and the tiles carry their symbol until the player hides it
+/// (RN-COM-117).
 final class Settings {
   /// The settings with the language [language] and the cell shape
-  /// [cellShape] chosen, if any, and the sounds the player hears.
+  /// [cellShape] chosen, if any, the sounds the player hears and whether the
+  /// tiles carry a symbol.
   const Settings({
     this.language,
     this.cellShape,
     this.soundEffectsOn = true,
     this.musicOn = true,
+    this.tileSymbolsOn = true,
   });
 
   /// The language the player chose, or `null` if they never did.
@@ -51,17 +54,22 @@ final class Settings {
   /// Whether the player hears the music.
   final bool musicOn;
 
+  /// Whether each tile color also shows its symbol (RNF-51).
+  final bool tileSymbolsOn;
+
   /// These settings with the values given, and the rest as they are.
   Settings copyWith({
     AppLanguage? language,
     String? cellShape,
     bool? soundEffectsOn,
     bool? musicOn,
+    bool? tileSymbolsOn,
   }) => Settings(
     language: language ?? this.language,
     cellShape: cellShape ?? this.cellShape,
     soundEffectsOn: soundEffectsOn ?? this.soundEffectsOn,
     musicOn: musicOn ?? this.musicOn,
+    tileSymbolsOn: tileSymbolsOn ?? this.tileSymbolsOn,
   );
 
   /// The language the app shows on a device whose language code is
@@ -75,15 +83,18 @@ final class Settings {
       other.language == language &&
       other.cellShape == cellShape &&
       other.soundEffectsOn == soundEffectsOn &&
-      other.musicOn == musicOn;
+      other.musicOn == musicOn &&
+      other.tileSymbolsOn == tileSymbolsOn;
 
   @override
-  int get hashCode => Object.hash(language, cellShape, soundEffectsOn, musicOn);
+  int get hashCode =>
+      Object.hash(language, cellShape, soundEffectsOn, musicOn, tileSymbolsOn);
 
   @override
   String toString() =>
       'Settings(language: $language, cellShape: $cellShape, '
-      'soundEffectsOn: $soundEffectsOn, musicOn: $musicOn)';
+      'soundEffectsOn: $soundEffectsOn, musicOn: $musicOn, '
+      'tileSymbolsOn: $tileSymbolsOn)';
 }
 
 /// The cell shape to play with, and whether the player can change it now.
@@ -170,6 +181,25 @@ final class MusicChange extends SettingsChange {
 
   @override
   int get hashCode => Object.hash(MusicChange, on);
+}
+
+/// The player shows the symbols on the tiles or hides them (RN-COM-117).
+final class TileSymbolsChange extends SettingsChange {
+  /// A change that leaves the symbols [on] or off.
+  const TileSymbolsChange({required this.on});
+
+  /// Whether they are drawn after the change.
+  final bool on;
+
+  @override
+  Settings applyTo(Settings settings) => settings.copyWith(tileSymbolsOn: on);
+
+  @override
+  bool operator ==(Object other) =>
+      other is TileSymbolsChange && other.on == on;
+
+  @override
+  int get hashCode => Object.hash(TileSymbolsChange, on);
 }
 
 /// The player chooses the cell shape [shape] (RN-TOP-30).

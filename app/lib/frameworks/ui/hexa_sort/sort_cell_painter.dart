@@ -12,10 +12,13 @@ import 'sort_disc_painter.dart';
 /// Draws a Hexa Sort cell on an inclined 2.5D board (RN-HS-01, RNF-04, T-35).
 final class SortCellPainter extends CellPainter<SortStackVisual> {
   /// Paints cells using the active theme [colors].
-  const SortCellPainter(this.colors);
+  const SortCellPainter(this.colors, this.symbols);
 
   /// Active theme palette.
   final HexaColors colors;
+
+  /// The symbol of each tile color.
+  final TileSymbolPainter symbols;
 
   static const double _emptyStrokeFactor = 0.75;
   static const double _emptyStrokeAlpha = 0.35;
@@ -77,7 +80,14 @@ final class SortCellPainter extends CellPainter<SortStackVisual> {
     double cellHeight,
     SortStackVisual content,
   ) {
-    paintSymbol(canvas, center, cellHeight, content.topColor.name, colors);
+    paintSymbol(
+      canvas,
+      center,
+      cellHeight,
+      content.topColor.name,
+      colors,
+      symbols,
+    );
     paintHeightLabel(
       canvas,
       center + Offset(0, cellHeight * AppSizes.sortHeightDropShare),
@@ -94,9 +104,10 @@ final class SortCellPainter extends CellPainter<SortStackVisual> {
     Offset center,
     double cellHeight,
     String colorName,
-    HexaColors colors, {
+    HexaColors colors,
+    TileSymbolPainter symbols, {
     double scale = 1,
-  }) => TileSymbolPainter.paint(
+  }) => symbols.paint(
     canvas,
     center:
         center - Offset(0, cellHeight * AppSizes.sortSymbolRiseShare * scale),

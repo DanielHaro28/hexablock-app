@@ -151,4 +151,19 @@ void main() {
       );
     });
   });
+
+  group('RN-COM-117', () {
+    test('should_keep_the_symbols_hidden_when_the_app_opens_again', () async {
+      // Arrange
+      final preferences = SettingsRepositoryTestApi();
+
+      // Act
+      await preferences.whenTheSettingsAreSavedAndReadAgain(
+        SettingsMother.withTileSymbols(),
+      );
+
+      // Assert
+      preferences.thenTheSettingsReadAre(SettingsMother.withTileSymbols());
+    });
+  });
 }

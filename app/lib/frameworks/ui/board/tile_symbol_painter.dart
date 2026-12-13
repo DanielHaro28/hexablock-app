@@ -8,8 +8,16 @@ import '../../theme/app_sizes.dart';
 enum TileSymbol { circle, drop, star, triangle, leaf, rhombus, square, flower }
 
 /// Draws the symbol of a tile color, shared by every variant that draws
-/// colored tiles so a new one does not have to draw its own (RNF-03).
-abstract final class TileSymbolPainter {
+/// colored tiles so a new one does not have to draw its own (RNF-03). A
+/// screen gets it from `TileSymbolScope`, which knows whether the player hid
+/// the symbols (RN-COM-117).
+final class TileSymbolPainter {
+  /// A painter that draws the symbols, or nothing if not [visible].
+  const TileSymbolPainter({this.visible = true});
+
+  /// Whether the symbols are drawn.
+  final bool visible;
+
   static const double _starInner = 0.45;
   static const int _points = 5;
   static const double _petalOrbit = 0.56;
@@ -42,7 +50,7 @@ abstract final class TileSymbolPainter {
 
   /// Draws the symbol of [colorName] in a square of [size] pixels around
   /// [center], in a faded [ink]. A color with no symbol draws nothing.
-  static void paint(
+  void paint(
     Canvas canvas, {
     required Offset center,
     required double size,
@@ -50,7 +58,7 @@ abstract final class TileSymbolPainter {
     required Color ink,
   }) {
     final symbol = symbolOf(colorName);
-    if (symbol == null || size <= 0) return;
+    if (!visible || symbol == null || size <= 0) return;
     canvas.drawPath(
       _pathOf(symbol, center, size / 2),
       Paint()..color = ink.withValues(alpha: AppSizes.tileSymbolOpacity),
@@ -59,7 +67,7 @@ abstract final class TileSymbolPainter {
 
   /// Draws the symbol of [colorName] at [center] of the cell with [outline],
   /// sized to the cell.
-  static void paintOnCell(
+  void paintOnCell(
     Canvas canvas,
     Path outline, {
     required Offset center,
@@ -72,6 +80,13 @@ abstract final class TileSymbolPainter {
     colorName: colorName,
     ink: ink,
   );
+
+  @override
+  bool operator ==(Object other) =>
+      other is TileSymbolPainter && other.visible == visible;
+
+  @override
+  int get hashCode => visible.hashCode;
 
   static Path _pathOf(TileSymbol symbol, Offset c, double r) {
     Offset at(double x, double y) => c + Offset(x * r, y * r);

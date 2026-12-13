@@ -155,4 +155,30 @@ void main() {
         ..thenAStorageFailureIsShown();
     });
   });
+
+  group('RN-COM-117', () {
+    test('should_show_the_symbols_hidden_when_the_player_hides_them', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi();
+
+      // Act
+      await settings.whenTheTileSymbolsAreChosen(on: false);
+
+      // Assert
+      settings.thenTheScreenShows(SettingsMother.withTileSymbols());
+    });
+
+    test('should_keep_showing_the_symbols_when_saving_fails', () async {
+      // Arrange
+      final settings = SettingsCubitTestApi().givenTheStorageFails();
+
+      // Act
+      await settings.whenTheTileSymbolsAreChosen(on: false);
+
+      // Assert
+      settings
+        ..thenTheScreenShows(SettingsMother.untouched())
+        ..thenAStorageFailureIsShown();
+    });
+  });
 }

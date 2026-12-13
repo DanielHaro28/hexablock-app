@@ -631,6 +631,26 @@ void main() {
         ..thenTheSessionIsForgotten();
     });
 
+    test('should_keep_the_session_of_another_account_when_the_rejection_of_an_older_session_arrives', () async {
+      // Arrange: a request of the first account waits for its answer
+      final first = SessionMother.of(accessToken: 'test-first-token');
+      final other = SessionMother.of(accessToken: 'test-other-token');
+      final api = ApiClientTestApi()
+          .givenTheSession(first)
+          .givenTheServerAnswersLate(401, ProblemJsonMother.unauthorized());
+
+      // Act
+      await api.whenAnotherAccountSignsInWhileARequestWaits(
+        '/v1/me/progress',
+        other,
+      );
+
+      // Assert: the 401 was about the first session, not the one kept
+      api
+        ..thenItFailsWithAnExpiredSession()
+        ..thenTheSessionIsStill(other);
+    });
+
     test('should_keep_the_session_when_the_login_is_wrong', () async {
       // Arrange: the 401 is about the credentials, not about the token
       final api = ApiClientTestApi()

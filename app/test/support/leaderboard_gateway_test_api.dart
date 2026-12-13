@@ -52,7 +52,7 @@ final class LeaderboardGatewayTestApi {
     final client = DioApiClient(
       _baseUrl,
       adapter: _server,
-      sessions: _sessions,
+      sessions: GuardedSessionStore(_sessions),
     );
     addTearDown(client.close);
     addTearDown(_noErrorWasMissed);

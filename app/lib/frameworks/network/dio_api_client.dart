@@ -21,10 +21,11 @@ import '../../adapters/gateways/api_client.dart';
 /// lists (ARQ-03 §2, D-204); the text of a Problem Details is never read,
 /// only its `code` and `errors` (D-51).
 ///
-/// It sends the token of the account session in [ISessionStore], if there
-/// is one, as a bearer token, and only with a request that is
+/// It sends the token of the account session in [GuardedSessionStore], if
+/// there is one, as a bearer token, and only with a request that is
 /// `authenticated` (SEC-MOB-01, #283), and forgets that session when
-/// the API rejects it with a 401 (SEC-MOB-04). It does not check whether
+/// the API rejects it with a 401 (SEC-MOB-04), unless another session was
+/// kept meanwhile, as when another account signed in (#371). It does not check whether
 /// the session expired: `SessionAspect` does that on the device (D-174).
 final class DioApiClient implements ApiClient {
   /// A client of the API at [baseUrl], an absolute `https` URL without user,
@@ -35,7 +36,7 @@ final class DioApiClient implements ApiClient {
   DioApiClient(
     String baseUrl, {
     HttpClientAdapter? adapter,
-    ISessionStore? this._sessions,
+    GuardedSessionStore? this._sessions,
     this.deadline = maxDuration,
   }) : _dio = Dio(
          BaseOptions(
@@ -77,7 +78,7 @@ final class DioApiClient implements ApiClient {
   static const maxRetryAfter = Duration(days: 1);
 
   final Dio _dio;
-  final ISessionStore? _sessions;
+  final GuardedSessionStore? _sessions;
 
   /// The header that carries the token of the session (RFC 6750).
   static const authorization = 'authorization';
@@ -174,7 +175,7 @@ final class DioApiClient implements ApiClient {
       throw NetworkException(timeout: _wentOut(error));
     } on SessionExpiredException {
       // The API rejected the token it got: it is no use any more.
-      if (session != null) await _forgetTheSession();
+      if (session != null) await _forget(session);
       rethrow;
     } on AppException {
       rethrow;
@@ -198,11 +199,12 @@ final class DioApiClient implements ApiClient {
     _ => true,
   };
 
-  /// Forgets the session the API rejected. If the device cannot forget it,
-  /// the 401 still comes out: the next request is rejected the same way.
-  Future<void> _forgetTheSession() async {
+  /// Forgets [rejected], the session the API rejected, if it is still the
+  /// one kept. If the device cannot forget it, the 401 still comes out: the
+  /// next request is rejected the same way.
+  Future<void> _forget(Session rejected) async {
     try {
-      await _sessions?.clear();
+      await _sessions?.forgetRejected(rejected);
     } on PersistenceException {
       // Nothing more to do here: the screen asks to sign in again.
     }

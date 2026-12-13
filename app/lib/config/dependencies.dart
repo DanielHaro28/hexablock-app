@@ -152,8 +152,11 @@ Future<void> registerDependencies(
   final IClock appClock = clock ?? SystemClock();
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
-  final ISessionStore sessionStore =
-      sessions ?? SecureSessionStore(const FlutterSecureStorage());
+  // One store for the whole app, so a late 401 never forgets the session
+  // of the account that signed in meanwhile (#371).
+  final sessionStore = GuardedSessionStore(
+    sessions ?? SecureSessionStore(const FlutterSecureStorage()),
+  );
   final IDelay appDelay = delay ?? const SystemDelay();
   final chain = AspectChain(
     appLogger,

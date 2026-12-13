@@ -101,10 +101,11 @@ final class HexaFitModule implements LevelVariantModule {
         // (RN-HF-92), which only the cubit can read.
         late final GameCubit<C, PieceId, FitMove<C>, FitState<C>> cubit;
         cubit = _wiring.cubitFor<C, PieceId, FitMove<C>, FitState<C>>(
-          (savedGames, owner) => LevelCatalogStartGame(
+          (savedGames, owner, session) => LevelCatalogStartGame(
             _levels,
             savedGames,
             owner,
+            session,
             (levels) => HexaFitFactory<C>(
               {
                 for (final level in levels)

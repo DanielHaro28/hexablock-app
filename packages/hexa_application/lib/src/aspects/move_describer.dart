@@ -1,5 +1,6 @@
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../active_game_session.dart';
 import '../use_cases/use_power_use_case.dart';
 import 'command_describer.dart';
 
@@ -16,28 +17,32 @@ final class MoveDescriber<
   TMove,
   TState extends GameState<C, TCell>
 >
-    implements CommandDescriber<TMove, MoveResult<C, TState>> {
-  /// Describes the moves of [_session], reading the board before each one.
-  const MoveDescriber(this._session);
+    implements CommandDescriber<TMove, GameTurnOutcome<C, TState>> {
+  /// Describes the moves of [_activeSession], reading the board before each one.
+  const MoveDescriber(this._activeSession);
 
-  final GameSession<C, TCell, TMove, TState> _session;
+  final ActiveGameSession<C, TCell, TMove, TState> _activeSession;
 
   @override
   Map<String, Object?> command(TMove command) => {
     'move': '$command',
-    'board': '${_session.engine.state.board.contents}',
+    'board': '${_activeSession.snapshot?.state.board.contents}',
   };
 
   @override
-  Map<String, Object?> result(MoveResult<C, TState> result) => switch (result) {
-    AcceptedMove(:final state, :final events, :final outcome) => {
-      'outcome': 'accepted $outcome',
-      'board': '${state.board.contents}',
-      'score': state.score,
-      'events': [for (final event in events) '$event'],
-    },
-    RejectedMove(:final reason) => {'outcome': 'rejected', 'reason': '$reason'},
-  };
+  Map<String, Object?> result(GameTurnOutcome<C, TState> result) =>
+      switch (result.move) {
+        AcceptedMove(:final state, :final events, :final outcome) => {
+          'outcome': 'accepted $outcome',
+          'board': '${state.board.contents}',
+          'score': state.score,
+          'events': [for (final event in events) '$event'],
+        },
+        RejectedMove(:final reason) => {
+          'outcome': 'rejected',
+          'reason': '$reason',
+        },
+      };
 }
 
 /// Describes a paid move just like a normal turn, with its power id.
@@ -47,9 +52,9 @@ final class PowerMoveDescriber<
   TMove,
   TState extends GameState<C, TCell>
 >
-    implements CommandDescriber<UsePower<TMove>, MoveResult<C, TState>> {
-  PowerMoveDescriber(GameSession<C, TCell, TMove, TState> session)
-    : _move = MoveDescriber(session);
+    implements CommandDescriber<UsePower<TMove>, GameTurnOutcome<C, TState>> {
+  PowerMoveDescriber(ActiveGameSession<C, TCell, TMove, TState> activeSession)
+    : _move = MoveDescriber(activeSession);
 
   final MoveDescriber<C, TCell, TMove, TState> _move;
 
@@ -60,6 +65,6 @@ final class PowerMoveDescriber<
   };
 
   @override
-  Map<String, Object?> result(MoveResult<C, TState> result) =>
+  Map<String, Object?> result(GameTurnOutcome<C, TState> result) =>
       _move.result(result);
 }

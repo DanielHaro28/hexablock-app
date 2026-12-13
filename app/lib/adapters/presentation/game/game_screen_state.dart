@@ -53,6 +53,7 @@ final class GameReady<C extends Coord, TMove, TState>
     this.preview,
     this.record,
     this.recordKnown = true,
+    this.canPause = false,
     this.canUndo,
     this.canRedo,
     this.undoSteps = 0,
@@ -89,6 +90,9 @@ final class GameReady<C extends Coord, TMove, TState>
   /// hides the record and promises no new one.
   final bool recordKnown;
 
+  /// Whether the game can be paused in its current phase (RN-COM-31, T-32).
+  final bool canPause;
+
   /// Whether the last turn can be undone now, or `null` if the game cannot
   /// undo at all: then the screen shows no undo button (D-33, RN-COM-60).
   final bool? canUndo;
@@ -116,6 +120,7 @@ final class GameReady<C extends Coord, TMove, TState>
       other is GameReady<C, TMove, TState> &&
       other.newRecord == newRecord &&
       other.bestAttempt == bestAttempt &&
+      other.canPause == canPause &&
       other.canUndo == canUndo &&
       other.canRedo == canRedo &&
       other.undoSteps == undoSteps &&
@@ -145,6 +150,7 @@ final class GameReady<C extends Coord, TMove, TState>
     preview,
     record,
     recordKnown,
+    canPause,
     canUndo,
     canRedo,
     undoSteps,
@@ -157,7 +163,7 @@ final class GameReady<C extends Coord, TMove, TState>
   String toString() =>
       'GameReady($phase, rejection: $rejection, failure: $failure, '
       'preview: $preview, record: $record, recordKnown: $recordKnown, newRecord: $newRecord, '
-      'bestAttempt: $bestAttempt, '
+      'bestAttempt: $bestAttempt, canPause: $canPause, '
       'canUndo: $canUndo, canRedo: $canRedo, undoSteps: $undoSteps, $state)';
 }
 

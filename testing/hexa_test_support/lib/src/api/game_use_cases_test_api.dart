@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:test/test.dart';
@@ -55,18 +57,25 @@ final class GameUseCasesTestApi {
   final Set<String> _withdrawn = {};
   final Set<String> _downloadedOnly = {};
   bool _newGamesFail = false;
-  GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _session;
+  ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _activeSession;
+  GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _previousSession;
+  GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _detachedSession;
+  GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? _lastSession;
+  bool _disposeMidStart = false;
+  bool _ownerChangesMidStart = false;
+  bool _awaitingPaymentThrows = false;
+  Completer<void>? _pendingTurnCompleter;
+  Either<AppFailure, EndRescueOutcome<FakeCoord, FakeState>>? _endRescue;
   SavedGame<FakeState>? _earlierSave;
   MoveResult<FakeCoord, FakeState>? _result;
   RejectionReason? _reason;
   FakeState? _stateBeforeTheCheck;
-  Either<AppFailure, GameSession<FakeCoord, FakeCell, FakeMove, FakeState>>?
-  _start;
+  Either<AppFailure, GameSnapshot<FakeCoord, FakeState>>? _start;
   Object? _error;
-  Either<AppFailure, FakeState>? _undo;
-  Either<AppFailure, FakeState>? _redo;
-  Either<AppFailure, GamePhase>? _continued;
-  Either<AppFailure, GamePhase>? _phaseChange;
+  Either<AppFailure, GameSnapshot<FakeCoord, FakeState>>? _undo;
+  Either<AppFailure, GameSnapshot<FakeCoord, FakeState>>? _redo;
+  Either<AppFailure, GameSnapshot<FakeCoord, FakeState>>? _continued;
+  Either<AppFailure, GameSnapshot<FakeCoord, FakeState>>? _phaseChange;
   final _clock = FakeClock();
   bool _timed = false;
   bool? _hasSavedGame;
@@ -158,24 +167,26 @@ final class GameUseCasesTestApi {
   Future<void> whenThePlayerUsesTheLastRescue() => _usePower(FakePower.wait, 0);
 
   Future<void> _usePower(FakePower power, int cell) async {
+    _ensureActive();
     final owner = await _ownerOfTheGame();
     _powerResult =
-        await _guard(
-          UsePowerUseCase(
-            _game,
-            _savedGames,
-            owner,
-            _wallet,
-            _spends,
-            _powerUnit,
-            _clock,
-            () => 'power-${++_spendSequence}',
-            saves: _saves,
-          ),
-        ).execute((
-          powerId: power.spec.id,
-          move: FakeMove.usePower(power, _cellAt(cell)),
-        ));
+        (await _guard(
+              UsePowerUseCase(
+                _holder,
+                _savedGames,
+                owner,
+                _wallet,
+                _spends,
+                _powerUnit,
+                _clock,
+                () => 'power-${++_spendSequence}',
+                saves: _saves,
+              ),
+            ).execute((
+              powerId: power.spec.id,
+              move: FakeMove.usePower(power, _cellAt(cell)),
+            )))
+            .map((turn) => turn.move);
   }
 
   Future<void> whenThePlayerTriesThreePowers() async {
@@ -242,7 +253,7 @@ final class GameUseCasesTestApi {
   }
 
   void thenTheRescueEnded() {
-    expect(_game.engine.phase, const GameOverPhase());
+    expect((_lastSession ?? _game).engine.phase, const GameOverPhase());
   }
 
   Future<void> thenTheInvalidPowerWasFree() async {
@@ -440,22 +451,56 @@ final class GameUseCasesTestApi {
     return this;
   }
 
+  Future<GameUseCasesTestApi> givenANewGameStarted({String? level}) async {
+    await whenANewGameStarts(level: level);
+    return this;
+  }
+
+  GameUseCasesTestApi givenTheSessionDisposesMidStart() {
+    _disposeMidStart = true;
+    return this;
+  }
+
+  GameUseCasesTestApi givenTheOwnerChangesMidStart() {
+    _ownerChangesMidStart = true;
+    return this;
+  }
+
+  GameUseCasesTestApi givenAwaitingPaymentThrows() {
+    _awaitingPaymentThrows = true;
+    return this;
+  }
+
+  GameUseCasesTestApi givenATurnIsPending() {
+    _ensureActive();
+    final completer = _pendingTurnCompleter = Completer<void>();
+    unawaited(_holder.runTurn(() => completer.future));
+    return this;
+  }
+
+  Future<GameUseCasesTestApi> givenThePlayerReachedRescue() async {
+    await whenThePlayerPlays(0);
+    return this;
+  }
+
   /// The player puts a piece on [cell].
   Future<void> whenThePlayerPlays(int cell) async {
+    _ensureActive();
     final applyMove = ApplyMoveUseCase(
-      _game,
+      _holder,
       _savedGames,
       await _ownerOfTheGame(),
       wallet: _wallet,
       saves: _saves,
     );
-    _result = await applyMove.execute(_moveOn(cell)).right;
+    _result = (await applyMove.execute(_moveOn(cell)).right).move;
   }
 
   /// The player chooses to keep playing after the victory (RN-COM-31).
   Future<void> whenThePlayerKeepsPlaying() async {
+    _ensureActive();
     _continued = await ContinuePlayingUseCase(
-      _game,
+      _holder,
       _savedGames,
       await _ownerOfTheGame(),
     ).execute(());
@@ -463,23 +508,45 @@ final class GameUseCasesTestApi {
 
   /// The player pauses, or the app goes to the background (RN-COM-32).
   Future<void> whenThePlayerPauses() async {
+    _ensureActive();
     _phaseChange = await _guard(
-      PauseGameUseCase(_game, _savedGames, await _ownerOfTheGame()),
+      PauseGameUseCase(_holder, _savedGames, await _ownerOfTheGame()),
     ).execute(());
+  }
+
+  Future<void> whenThePlayerPausesWhileTurnIsPending() async {
+    _ensureActive();
+    final pause = _guard(
+      PauseGameUseCase(_holder, _savedGames, await _ownerOfTheGame()),
+    ).execute(());
+    _pendingTurnCompleter?.complete();
+    _phaseChange = await pause;
   }
 
   /// The player resumes the paused game.
   Future<void> whenThePlayerResumes() async {
-    _phaseChange = await ResumeGameUseCase(_game).execute(());
+    _ensureActive();
+    _phaseChange = await ResumeGameUseCase(_holder).execute(());
   }
 
   /// The player leaves the game for good (RN-COM-35).
   Future<void> whenThePlayerLeaves() async {
+    _ensureActive();
+    _lastSession = _holder.currentSession;
     await LeaveGameUseCase(
+      _holder,
       _savedGames,
       await _ownerOfTheGame(),
-      endRescue: _game.engine.endRescue,
     ).execute(()).right;
+  }
+
+  Future<void> whenThePlayerEndsRescue() async {
+    _ensureActive();
+    _endRescue = await EndRescueUseCase(
+      _holder,
+      _savedGames,
+      await _ownerOfTheGame(),
+    ).execute(());
   }
 
   /// The home asks whether there is a game to continue (D-218).
@@ -501,8 +568,9 @@ final class GameUseCasesTestApi {
 
   /// The player redoes the last undone turn.
   Future<void> whenThePlayerRedoes() async {
+    _ensureActive();
     _redo = await RedoMoveUseCase(
-      _game,
+      _holder,
       _savedGames,
       await _ownerOfTheGame(),
     ).execute(());
@@ -510,8 +578,9 @@ final class GameUseCasesTestApi {
 
   /// The player undoes the last turn.
   Future<void> whenThePlayerUndoes() async {
+    _ensureActive();
     _undo = await UndoMoveUseCase(
-      _game,
+      _holder,
       _savedGames,
       await _ownerOfTheGame(),
     ).execute(());
@@ -520,8 +589,9 @@ final class GameUseCasesTestApi {
   /// The screen asks whether a piece could go on [cell], without playing it
   /// (D-138).
   Future<void> whenThePlayerChecks(int cell) async {
+    _ensureActive();
     _stateBeforeTheCheck = _game.engine.state;
-    _reason = await CheckMoveUseCase(_game).execute(_moveOn(cell)).right;
+    _reason = await CheckMoveUseCase(_holder).execute(_moveOn(cell)).right;
   }
 
   /// The player starts a new game, on [level] if the game is played by
@@ -535,19 +605,40 @@ final class GameUseCasesTestApi {
 
   /// The game is paused and the use case answered so (RN-COM-31).
   void thenThePauseIsAnswered() {
-    expect(_phaseChange, const Right<AppFailure, GamePhase>(PausedPhase()));
+    expect(
+      _phaseChange,
+      isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>().having(
+        (r) => r.value.phase,
+        'phase',
+        const PausedPhase(),
+      ),
+    );
     expect(_game.engine.phase, const PausedPhase());
   }
 
   /// The game is being played again, and the use case answered so.
   void thenTheResumeIsAnswered() {
-    expect(_phaseChange, const Right<AppFailure, GamePhase>(PlayingPhase()));
+    expect(
+      _phaseChange,
+      isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>().having(
+        (r) => r.value.phase,
+        'phase',
+        const PlayingPhase(),
+      ),
+    );
     expect(_game.engine.phase, const PlayingPhase());
   }
 
   /// The game stayed in [phase], which cannot be paused.
   void thenTheGameStaysIn(GamePhase phase) {
-    expect(_phaseChange, Right<AppFailure, GamePhase>(phase));
+    expect(
+      _phaseChange,
+      isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>().having(
+        (r) => r.value.phase,
+        'phase',
+        phase,
+      ),
+    );
     expect(_game.engine.phase, phase);
   }
 
@@ -556,7 +647,9 @@ final class GameUseCasesTestApi {
   void thenThePauseFailsToSave() {
     expect(
       _phaseChange,
-      const Left<AppFailure, GamePhase>(PersistenceFailure()),
+      const Left<AppFailure, GameSnapshot<FakeCoord, FakeState>>(
+        PersistenceFailure(),
+      ),
     );
     expect(_game.engine.phase, const PausedPhase());
   }
@@ -616,16 +709,27 @@ final class GameUseCasesTestApi {
   /// again (RN-COM-61).
   void thenTheCellIsEmptyAgain(int cell) {
     final undone = _undo;
-    expect(undone, isA<Right<AppFailure, FakeState>>(), reason: 'not undone');
+    expect(
+      undone,
+      isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>(),
+      reason: 'not undone',
+    );
     if (undone case Right(:final value)) {
-      expect(value, _game.engine.state);
-      expect(value.board.cell(_cellAt(cell)), isNull);
+      expect(value.state, _game.engine.state);
+      expect(value.state.board.cell(_cellAt(cell)), isNull);
     }
   }
 
   /// The game is being played again after the victory.
   void thenTheGameGoesOnAfterTheVictory() {
-    expect(_continued, const Right<AppFailure, GamePhase>(PlayingPhase()));
+    expect(
+      _continued,
+      isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>().having(
+        (r) => r.value.phase,
+        'phase',
+        const PlayingPhase(),
+      ),
+    );
     expect(_game.engine.phase, const PlayingPhase());
   }
 
@@ -634,7 +738,7 @@ final class GameUseCasesTestApi {
   void thenThePlayerCannotKeepPlaying() {
     expect(
       _continued,
-      isA<Left<AppFailure, GamePhase>>().having(
+      isA<Left<AppFailure, GameSnapshot<FakeCoord, FakeState>>>().having(
         (left) => left.value,
         'failure',
         const RuleFailure(ContinuePlayingUseCase.cannotContinue),
@@ -647,7 +751,7 @@ final class GameUseCasesTestApi {
   void thenThereIsNothingToUndo() {
     expect(
       _undo,
-      isA<Left<AppFailure, FakeState>>().having(
+      isA<Left<AppFailure, GameSnapshot<FakeCoord, FakeState>>>().having(
         (left) => left.value,
         'failure',
         const RuleFailure(UndoMoveUseCase.nothingToUndo),
@@ -659,10 +763,14 @@ final class GameUseCasesTestApi {
   /// piece again (RN-COM-61).
   void thenTheCellIsTakenAgain(int cell) {
     final redone = _redo;
-    expect(redone, isA<Right<AppFailure, FakeState>>(), reason: 'not redone');
+    expect(
+      redone,
+      isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>(),
+      reason: 'not redone',
+    );
     if (redone case Right(:final value)) {
-      expect(value, _game.engine.state);
-      expect(value.board.cell(_cellAt(cell)), isNotNull);
+      expect(value.state, _game.engine.state);
+      expect(value.state.board.cell(_cellAt(cell)), isNotNull);
     }
   }
 
@@ -670,7 +778,7 @@ final class GameUseCasesTestApi {
   void thenThereIsNothingToRedo() {
     expect(
       _redo,
-      isA<Left<AppFailure, FakeState>>().having(
+      isA<Left<AppFailure, GameSnapshot<FakeCoord, FakeState>>>().having(
         (left) => left.value,
         'failure',
         const RuleFailure(RedoMoveUseCase.nothingToRedo),
@@ -696,19 +804,19 @@ final class GameUseCasesTestApi {
 
   /// The game that was started or continued is in play.
   void thenTheGameIsBeingPlayed() {
-    expect(_startedGame?.engine.phase, isA<PlayingPhase>());
+    expect(_startedGame?.phase, isA<PlayingPhase>());
   }
 
   /// The game that was continued is paused, waiting for the player to resume
   /// it (D-111).
   void thenTheGameIsPaused() {
-    expect(_startedGame?.engine.phase, isA<PausedPhase>());
+    expect(_startedGame?.phase, isA<PausedPhase>());
   }
 
   /// The game that was started is on the board of [level] (D-125).
   void thenTheGameIsAtLevel(String level) {
     expect(
-      _startedGame?.engine.state,
+      _startedGame?.state,
       isA<FakeLevelState>().having((s) => s.levelId, 'levelId', level),
     );
   }
@@ -718,7 +826,65 @@ final class GameUseCasesTestApi {
   void thenTheGameGoesOnFromTheSavedOne() {
     final earlier = _earlierSave;
     expect(earlier, isNotNull, reason: 'no earlier saved game was given');
-    expect(_startedGame?.engine.state, earlier?.state);
+    expect(_startedGame?.state, earlier?.state);
+  }
+
+  void thenThePreviousSessionWasClosedOnce() {
+    final prev = _previousSession;
+    expect(prev, isNotNull);
+    expect(prev!.engine.isClosed, isTrue);
+    expect(_holder.currentSession, isNot(same(prev)));
+  }
+
+  void thenTheStartedSessionWasRejectedAndClosedOnce() {
+    expect(
+      _start,
+      const Left<AppFailure, GameSnapshot<FakeCoord, FakeState>>(
+        RuleFailure(ActiveGameSession.noActiveSession),
+      ),
+    );
+    expect(_holder.hasSession, isFalse);
+    if (_detachedSession != null) {
+      expect(_detachedSession?.engine.isClosed, isTrue);
+    }
+  }
+
+  void thenStartingFailedWithOwnerChanged() {
+    expect(
+      _start,
+      const Left<AppFailure, GameSnapshot<FakeCoord, FakeState>>(
+        RuleFailure(GameOwner.changed),
+      ),
+    );
+    expect(
+      _savedGames.savedAt(const SavedGameKey(ProfileId.guest, _gameKey))?.state,
+      _earlierSave?.state,
+    );
+  }
+
+  void thenStartingThrewAndClosedDetachedSessionOnce() {
+    expect(_error, isNotNull);
+    expect(_detachedSession, isNotNull);
+    expect(_detachedSession!.engine.isClosed, isTrue);
+  }
+
+  void thenThePreviousSessionRemainsActive() {
+    expect(_holder.hasSession, isTrue);
+    expect(_holder.currentSession?.engine.isClosed, isFalse);
+    expect(_owner.key.profile, _active);
+  }
+
+  void thenTheRescueEndedInGameOver() {
+    expect(
+      _endRescue,
+      isA<Right<AppFailure, EndRescueOutcome<FakeCoord, FakeState>>>().having(
+        (r) => r.value.snapshot.phase,
+        'phase',
+        const GameOverPhase(),
+      ),
+    );
+    expect(_game.engine.phase, const GameOverPhase());
+    expect(_savedGames.savedAt(_key), isNull);
   }
 
   /// Starting the game failed because its board could not be built: no game
@@ -777,21 +943,28 @@ final class GameUseCasesTestApi {
   /// The game was redone and the save is still waiting: the answer did not
   /// wait for it (D-37).
   void thenTheRedoAnsweredBeforeTheSave() {
-    expect(_redo, isA<Right<AppFailure, FakeState>>());
+    expect(_redo, isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>());
     expect(_savedGames.savedAt(_key)?.state, isNot(_game.engine.state));
   }
 
   /// The game was undone and the save is still waiting: the answer did not
   /// wait for it (D-37).
   void thenTheUndoAnsweredBeforeTheSave() {
-    expect(_undo, isA<Right<AppFailure, FakeState>>());
+    expect(_undo, isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>());
     expect(_savedGames.savedAt(_key)?.state, isNot(_game.engine.state));
   }
 
   /// The game went on after the victory and its save is still waiting:
   /// the answer did not wait for it (D-37).
   void thenTheGameWentOnBeforeTheSave() {
-    expect(_continued, const Right<AppFailure, GamePhase>(PlayingPhase()));
+    expect(
+      _continued,
+      isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>().having(
+        (r) => r.value.phase,
+        'phase',
+        const PlayingPhase(),
+      ),
+    );
     expect(_savedGames.savedAt(_key), isNull);
   }
 
@@ -837,19 +1010,58 @@ final class GameUseCasesTestApi {
     expect(_savedGames.savedAt(_key)?.state, earlier?.state);
   }
 
+  ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState> get _holder {
+    final existing = _activeSession;
+    if (existing != null) return existing;
+    final created = ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>(
+      completionFor: _awaitingPaymentThrows
+          ? (session) {
+              final completion = GameCompletion<FakeState>(
+                _savedGames,
+                _key,
+                FakeUnitOfWork(),
+                SaveProgressUseCase(
+                  FakeProgressRepository(),
+                  _owner,
+                  _clock,
+                  FakeUnitOfWork(),
+                ),
+                (_, _, _) => null,
+                () {},
+                () {},
+                _NoopFinishCommand(),
+              );
+              completion.deferPayment(
+                () async => throw StateError('queue failed'),
+              );
+              return completion;
+            }
+          : null,
+    );
+    _activeSession = created;
+    addTearDown(created.dispose);
+    return created;
+  }
+
+  void _ensureActive() {
+    if (_holder.hasSession) return;
+    final session = _withTimer(
+      FakeVariantFamily(
+        width: _cells,
+        undoLimit: _undoLimit,
+        allowsRedo: _allowsRedo,
+        rules: () => _rules,
+      ).createSession(NewGameOptions(seed: 1)),
+    );
+    unawaited(_holder.install(session));
+  }
+
   /// The game in play: the one a use case started, or else a new row of
   /// [_cells] cells, whatever the `given…` say about the next new games.
-  GameSession<FakeCoord, FakeCell, FakeMove, FakeState> get _game =>
-      _session ??= _track(
-        _withTimer(
-          FakeVariantFamily(
-            width: _cells,
-            undoLimit: _undoLimit,
-            allowsRedo: _allowsRedo,
-            rules: () => _rules,
-          ).createSession(NewGameOptions(seed: 1)),
-        ),
-      );
+  GameSession<FakeCoord, FakeCell, FakeMove, FakeState> get _game {
+    _ensureActive();
+    return _holder.currentSession!;
+  }
 
   /// [session] with a timer over the clock of the test, if the game is
   /// timed. A timed game of this API cannot undo.
@@ -866,6 +1078,7 @@ final class GameUseCasesTestApi {
   ) => ExceptionAspect(useCase, FakeLogger(), name: 'game-use-cases-test');
 
   Future<void> _startWith(StartOptions options) async {
+    _previousSession = _holder.currentSession;
     final family = FakeVariantFamily(
       width: _newGamesFail ? 0 : _cells,
       levels: _levels,
@@ -875,14 +1088,31 @@ final class GameUseCasesTestApi {
       family,
       _savedGames,
       _owner,
+      _holder,
       levels: _levelRepository(),
     );
     try {
+      if (_disposeMidStart) {
+        final pending = startGame.execute(options);
+        await _holder.dispose();
+        final start = await pending;
+        _start = start;
+        _detachedSession = family.createdSessions.lastOrNull;
+        return;
+      }
+      if (_ownerChangesMidStart) {
+        final pending = startGame.execute(options);
+        givenAnAccountSignsIn();
+        _start = await pending;
+        _detachedSession = family.createdSessions.lastOrNull;
+        return;
+      }
       final start = await startGame.execute(options);
       _start = start;
-      if (start case Right(:final value)) _session = _track(value);
+      _detachedSession = family.createdSessions.lastOrNull;
     } on Object catch (error) {
       _error = error;
+      _detachedSession = family.createdSessions.lastOrNull;
     }
   }
 
@@ -908,9 +1138,9 @@ final class GameUseCasesTestApi {
     );
   }
 
-  /// The session the last start or continue returned; the test fails if it
+  /// The snapshot the last start or continue returned; the test fails if it
   /// threw or returned a failure.
-  GameSession<FakeCoord, FakeCell, FakeMove, FakeState>? get _startedGame {
+  GameSnapshot<FakeCoord, FakeState>? get _startedGame {
     expect(_error, isNull, reason: 'starting the game threw $_error');
     final start = _start;
     expect(start, isA<Right<AppFailure, Object?>>(), reason: 'no game started');
@@ -934,15 +1164,8 @@ final class GameUseCasesTestApi {
     }
   }
 
-  static GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _track(
-    GameSession<FakeCoord, FakeCell, FakeMove, FakeState> session,
-  ) {
-    addTearDown(session.engine.close);
-    return session;
-  }
-
   void _beforeTheGameStarts(String given) {
-    if (_session != null) {
+    if (_holder.hasSession) {
       throw StateError('$given must come before the game starts');
     }
   }
@@ -950,4 +1173,12 @@ final class GameUseCasesTestApi {
   static FakeCoord _cellAt(int cell) => FakeCoord(cell, 0);
 
   static FakeMove _moveOn(int cell) => FakeMove(_cellAt(cell));
+}
+
+final class _NoopFinishCommand
+    implements ICommandService<GameResult?, VariantProgress?> {
+  @override
+  Future<Either<AppFailure, VariantProgress?>> execute(
+    GameResult? command,
+  ) async => const Right(null);
 }

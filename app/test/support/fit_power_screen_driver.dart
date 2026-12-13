@@ -128,6 +128,13 @@ final class FitPowerScreenDriver {
     final wallet = WalletCubit(guarded(getWallet));
     addTearDown(wallet.close);
     final level = _game.level;
+    final activeSession =
+        ActiveGameSession<
+          HexCoord,
+          PieceId,
+          FitMove<HexCoord>,
+          FitState<HexCoord>
+        >();
     _cubit = _Cubit(
       checkOwner: CheckGameOwnerUseCase(owner),
       startGame: StubStartGame(
@@ -138,14 +145,14 @@ final class FitPowerScreenDriver {
           hourglassDuration: const Duration(seconds: 20),
         ).createRules(),
         _game,
+        activeSession,
       ),
       options: StartNew(NewGameOptions(seed: 1, levelId: level.id)),
-      applyMoveFor: (session) =>
-          guarded(ApplyMoveUseCase(session, saved, owner)),
-      checkMoveFor: (session) => guarded(CheckMoveUseCase(session)),
-      usePowerFor: (session) => guarded(
+      applyMove: guarded(ApplyMoveUseCase(activeSession, saved, owner)),
+      checkMove: guarded(CheckMoveUseCase(activeSession)),
+      usePower: guarded(
         UsePowerUseCase(
-          session,
+          activeSession,
           saved,
           owner,
           getWallet,
@@ -160,10 +167,12 @@ final class FitPowerScreenDriver {
         target,
         activeTime: () => Duration.zero,
       ),
-      pauseGameFor: (session) =>
-          guarded(PauseGameUseCase(session, saved, owner)),
-      resumeGameFor: (session) => guarded(ResumeGameUseCase(session)),
-      leaveGameFor: (session) => guarded(LeaveGameUseCase(saved, owner)),
+      pauseGame: guarded(PauseGameUseCase(activeSession, saved, owner)),
+      resumeGame: guarded(ResumeGameUseCase(activeSession)),
+      leaveGame: guarded(LeaveGameUseCase(activeSession, saved, owner)),
+      endRescue: guarded(EndRescueUseCase(activeSession, saved, owner)),
+      closeGame: CloseGameUseCase(activeSession),
+      readActiveTime: () => activeSession.activeTime,
       restartOptions: (_) => StartNew(NewGameOptions(seed: 1)),
     );
     addTearDown(_cubit.close);

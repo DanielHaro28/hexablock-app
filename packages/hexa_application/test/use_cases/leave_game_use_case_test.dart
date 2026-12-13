@@ -51,4 +51,24 @@ void main() {
       },
     );
   });
+
+  group('T-32 · rescue exit', () {
+    test(
+      'should_end_rescue_without_fabricating_a_move_when_leaving_from_rescue',
+      () async {
+        // Arrange
+        final game = await GameUseCasesTestApi()
+            .givenAGameOf(1)
+            .givenRescuePowers()
+            .givenPowerFunds(jars: 100)
+            .givenThePlayerReachedRescue();
+
+        // Act
+        await game.whenThePlayerEndsRescue();
+
+        // Assert
+        game.thenTheRescueEndedInGameOver();
+      },
+    );
+  });
 }

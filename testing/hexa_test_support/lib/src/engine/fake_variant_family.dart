@@ -48,6 +48,10 @@ final class FakeVariantFamily
 
   final FakeRules Function() _rules;
 
+  /// Every session created or continued by this family, for lifecycle checks.
+  final List<GameSession<FakeCoord, FakeCell, FakeMove, FakeState>>
+  createdSessions = [];
+
   @override
   FakeRules createRules() => _rules();
 
@@ -56,9 +60,11 @@ final class FakeVariantFamily
     NewGameOptions options,
   ) {
     final rules = createRules();
-    return _withUndo(
+    final session = _withUndo(
       GameEngine(rules, _initialState(options), powers: rules.powers),
     );
+    createdSessions.add(session);
+    return session;
   }
 
   FakeState _initialState(NewGameOptions options) {
@@ -80,7 +86,7 @@ final class FakeVariantFamily
     SavedGame<FakeState> saved,
   ) {
     final rules = createRules();
-    return _withUndo(
+    final session = _withUndo(
       GameEngine.paused(
         rules,
         saved.state,
@@ -88,6 +94,8 @@ final class FakeVariantFamily
         inRescue: saved.inRescue,
       ),
     );
+    createdSessions.add(session);
+    return session;
   }
 
   GameSession<FakeCoord, FakeCell, FakeMove, FakeState> _withUndo(

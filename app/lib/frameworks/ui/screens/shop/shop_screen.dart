@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,10 +9,12 @@ import '../../../../adapters/presentation/shop/shop_cubit.dart';
 import '../../../../adapters/presentation/shop/shop_state.dart';
 import '../../../../adapters/presentation/theme/theme_cubit.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../theme/avatar_drawings.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_radii.dart';
 import '../../../theme/hexa_typography.dart';
+import '../../../theme/ink_mapper.dart';
 import '../../components/grouped_number.dart';
 import '../../components/hexa_choice_chips.dart';
 import '../../components/hexa_icon.dart';
@@ -371,6 +374,14 @@ final class _Row extends StatelessWidget {
       ),
       child: Row(
         children: [
+          if (_Thumbnail.assetOf(item) case final asset?) ...[
+            _Thumbnail(
+              key: ShopKeys.thumbnail(item.id),
+              asset: asset,
+              inked: item.kind != ShopItemKind.avatar,
+            ),
+            const SizedBox(width: HexaSpacing.s12),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,7 +402,9 @@ final class _Row extends StatelessWidget {
                         size: HexaSizes.chipIcon,
                       ),
                       const SizedBox(width: HexaSpacing.s4),
-                      Text(price, style: HexaTypography.numberSm),
+                      Flexible(
+                        child: Text(price, style: HexaTypography.numberSm),
+                      ),
                     ],
                   ),
                 ),
@@ -428,4 +441,35 @@ final class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The drawing beside an item: the icon of the power of a power or a pack,
+/// or the avatar (D-291). A theme has none. It adds nothing to what a screen
+/// reader says, since the name is beside it.
+final class _Thumbnail extends StatelessWidget {
+  const _Thumbnail({required this.asset, required this.inked, super.key});
+
+  static const _size = 48.0;
+
+  final String asset;
+
+  /// Whether its lines follow the ink of the theme, as the icons do. An
+  /// avatar is never recoloured.
+  final bool inked;
+
+  static String? assetOf(ShopItem item) => switch (item.kind) {
+    ShopItemKind.power ||
+    ShopItemKind.pack => 'assets/powers/${item.power}.svg',
+    ShopItemKind.avatar => avatarAssets[item.look],
+    ShopItemKind.theme => null,
+  };
+
+  @override
+  Widget build(BuildContext context) => SvgPicture(
+    SvgAssetLoader(asset, colorMapper: inked ? inkMapperOf(context) : null),
+    width: _size,
+    height: _size,
+    excludeFromSemantics: true,
+    errorBuilder: (_, _, _) => const SizedBox.square(dimension: _size),
+  );
 }

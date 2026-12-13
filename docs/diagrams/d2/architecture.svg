@@ -33,18 +33,19 @@
 <text x="0" y="-845.2" font-size="20" font-weight="400" fill="#172e49">FitStateCodec</text>
 <text x="0" y="-821.2" font-size="20" font-weight="400" fill="#172e49">SortStateCodec</text>
 <text x="0" y="-797.2" font-size="20" font-weight="400" fill="#172e49">MergeStateCodec</text>
-<rect x="-150.0" y="-602.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="0" y="-569.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="0" y="-537.2" font-size="20" font-weight="400" fill="#172e49">StartGame · ApplyMove</text>
-<text x="0" y="-513.2" font-size="20" font-weight="400" fill="#172e49">CheckMove · PauseGame</text>
-<text x="0" y="-489.2" font-size="20" font-weight="400" fill="#172e49">ResumeGame · LeaveGame</text>
-<text x="0" y="-465.88" font-size="18" font-weight="400" fill="#172e49">ContinuePlaying · UndoMove</text>
-<text x="0" y="-441.2" font-size="20" font-weight="400" fill="#172e49">RedoMove · UsePower</text>
-<text x="0" y="-418.22" font-size="17" font-weight="400" fill="#172e49">FinishGame · CheckGameOwner</text>
-<text x="0" y="-393.2" font-size="20" font-weight="400" fill="#172e49">ISavedGameRepository</text>
+<rect x="-150.0" y="-614.0" width="300" height="248" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
+<text x="0" y="-581.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
+<text x="0" y="-549.2" font-size="20" font-weight="400" fill="#172e49">StartGame · ApplyMove</text>
+<text x="0" y="-525.2" font-size="20" font-weight="400" fill="#172e49">CheckMove · PauseGame</text>
+<text x="0" y="-501.2" font-size="20" font-weight="400" fill="#172e49">ResumeGame · LeaveGame</text>
+<text x="0" y="-477.88" font-size="18" font-weight="400" fill="#172e49">ContinuePlaying · UndoMove</text>
+<text x="0" y="-453.2" font-size="20" font-weight="400" fill="#172e49">RedoMove · UsePower</text>
+<text x="0" y="-430.22" font-size="17" font-weight="400" fill="#172e49">FinishGame · CheckGameOwner</text>
+<text x="0" y="-405.2" font-size="20" font-weight="400" fill="#172e49">EndRescue · CloseGame</text>
+<text x="0" y="-381.2" font-size="20" font-weight="400" fill="#172e49">ISavedGameRepository</text>
 <path d="M0 -1159 L0 -962" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M0 -782 L0 -606" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M0 -378 L0 -242" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M0 -782 L0 -618" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M0 -366 L0 -242" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M0 -1311 L0 -1477" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="997.5" y="-1189.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="1160" y="-1152.52" font-size="22" font-weight="700" fill="white">Level assets</text>
@@ -61,15 +62,16 @@
 <text x="615" y="-590.2" font-size="20" font-weight="400" fill="#172e49">LevelMapper</text>
 <text x="615" y="-566.2" font-size="20" font-weight="400" fill="#172e49">FitLevelMapper</text>
 <text x="615" y="-542.2" font-size="20" font-weight="400" fill="#172e49">SortLevelMapper</text>
-<rect x="196.0" y="-434.0" width="300" height="176" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="346" y="-401.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="346" y="-369.2" font-size="20" font-weight="400" fill="#172e49">LoadLevels</text>
-<text x="346" y="-345.2" font-size="20" font-weight="400" fill="#172e49">DownloadLevels</text>
-<text x="346" y="-321.2" font-size="20" font-weight="400" fill="#172e49">ILevelRepository</text>
-<text x="346" y="-297.2" font-size="20" font-weight="400" fill="#172e49">ILevelGateway</text>
-<text x="346" y="-273.2" font-size="20" font-weight="400" fill="#172e49">ILevelValidator</text>
+<rect x="196.0" y="-446.0" width="300" height="200" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
+<text x="346" y="-413.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
+<text x="346" y="-381.2" font-size="20" font-weight="400" fill="#172e49">LoadLevels</text>
+<text x="346" y="-357.2" font-size="20" font-weight="400" fill="#172e49">DownloadLevels</text>
+<text x="346" y="-333.2" font-size="20" font-weight="400" fill="#172e49">ResolveNextLevel</text>
+<text x="346" y="-309.2" font-size="20" font-weight="400" fill="#172e49">ILevelRepository</text>
+<text x="346" y="-285.2" font-size="20" font-weight="400" fill="#172e49">ILevelGateway</text>
+<text x="346" y="-261.2" font-size="20" font-weight="400" fill="#172e49">ILevelValidator</text>
 <path d="M797 -797 L706 -706" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M527 -527 L437 -437" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M527 -527 L449 -449" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M949 -949 L1128 -1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="1417.5" y="-29.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="1580" y="7.48" font-size="22" font-weight="700" fill="white">Connectivity Plus</text>
@@ -157,19 +159,21 @@
 <text x="-615" y="615.8" font-size="20" font-weight="400" fill="#172e49">AccountCubit</text>
 <text x="-615" y="639.8" font-size="20" font-weight="400" fill="#172e49">SignOutCubit</text>
 <text x="-615" y="663.8" font-size="20" font-weight="400" fill="#172e49">HttpAuthGateway</text>
-<rect x="-496.0" y="210.0" width="300" height="272" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="-346" y="242.14" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="-346" y="274.8" font-size="20" font-weight="400" fill="#172e49">Login</text>
-<text x="-346" y="298.8" font-size="20" font-weight="400" fill="#172e49">Register</text>
-<text x="-346" y="322.8" font-size="20" font-weight="400" fill="#172e49">Logout</text>
-<text x="-346" y="346.8" font-size="20" font-weight="400" fill="#172e49">GetSignedInAccount</text>
-<text x="-346" y="370.8" font-size="20" font-weight="400" fill="#172e49">HasGuestProgress</text>
-<text x="-346" y="394.8" font-size="20" font-weight="400" fill="#172e49">ImportGuestProgress</text>
-<text x="-346" y="418.8" font-size="20" font-weight="400" fill="#172e49">IAuthGateway</text>
-<text x="-346" y="442.8" font-size="20" font-weight="400" fill="#172e49">ISessionStore</text>
-<text x="-346" y="466.8" font-size="20" font-weight="400" fill="#172e49">IProfileRepository</text>
+<rect x="-496.0" y="186.0" width="300" height="320" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
+<text x="-346" y="218.14" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
+<text x="-346" y="250.8" font-size="20" font-weight="400" fill="#172e49">Login</text>
+<text x="-346" y="274.8" font-size="20" font-weight="400" fill="#172e49">Register</text>
+<text x="-346" y="298.8" font-size="20" font-weight="400" fill="#172e49">Logout</text>
+<text x="-346" y="322.8" font-size="20" font-weight="400" fill="#172e49">GetSignedInAccount</text>
+<text x="-346" y="346.8" font-size="20" font-weight="400" fill="#172e49">HasGuestProgress</text>
+<text x="-346" y="370.8" font-size="20" font-weight="400" fill="#172e49">ImportGuestProgress</text>
+<text x="-346" y="394.8" font-size="20" font-weight="400" fill="#172e49">GetAvatar</text>
+<text x="-346" y="418.8" font-size="20" font-weight="400" fill="#172e49">SelectAvatar</text>
+<text x="-346" y="442.8" font-size="20" font-weight="400" fill="#172e49">IAuthGateway</text>
+<text x="-346" y="466.8" font-size="20" font-weight="400" fill="#172e49">ISessionStore</text>
+<text x="-346" y="490.8" font-size="20" font-weight="400" fill="#172e49">IProfileRepository</text>
 <path d="M-809 809 L-682 682" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-551 551 L-485 485" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M-551 551 L-499 499" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M-937 937 L-1128 1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="-1742.5" y="-29.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="-1580" y="7.48" font-size="22" font-weight="700" fill="white">Shared preferences</text>
@@ -181,13 +185,15 @@
 <rect x="-1029.0" y="-40.0" width="318" height="80" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
 <text x="-870" y="-7.859999999999999" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
 <text x="-870" y="24.8" font-size="20" font-weight="400" fill="#172e49">SettingsCubit</text>
-<rect x="-640.0" y="-88.0" width="300" height="176" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="-490" y="-55.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="-490" y="-23.2" font-size="20" font-weight="400" fill="#172e49">GetSettings</text>
-<text x="-490" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">UpdateSettings</text>
-<text x="-490" y="24.8" font-size="20" font-weight="400" fill="#172e49">GetCellShape</text>
-<text x="-490" y="48.8" font-size="20" font-weight="400" fill="#172e49">ISettingsRepository</text>
-<text x="-490" y="72.8" font-size="20" font-weight="400" fill="#172e49">ISavedGameIndex</text>
+<rect x="-640.0" y="-112.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
+<text x="-490" y="-79.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
+<text x="-490" y="-47.2" font-size="20" font-weight="400" fill="#172e49">GetSettings</text>
+<text x="-490" y="-23.2" font-size="20" font-weight="400" fill="#172e49">UpdateSettings</text>
+<text x="-490" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">GetCellShape</text>
+<text x="-490" y="24.8" font-size="20" font-weight="400" fill="#172e49">GetTheme</text>
+<text x="-490" y="48.8" font-size="20" font-weight="400" fill="#172e49">SelectTheme</text>
+<text x="-490" y="72.8" font-size="20" font-weight="400" fill="#172e49">ISettingsRepository</text>
+<text x="-490" y="96.8" font-size="20" font-weight="400" fill="#172e49">ISavedGameIndex</text>
 <path d="M-1076 0 L-1033 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M-711 0 L-644 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M-1394 0 L-1414 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
@@ -203,17 +209,18 @@
 <rect x="-774.0" y="-655.0" width="318" height="80" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
 <text x="-615" y="-622.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
 <text x="-615" y="-590.2" font-size="20" font-weight="400" fill="#172e49">HomeCubit</text>
-<rect x="-496.0" y="-446.0" width="300" height="200" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="-346" y="-413.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="-346" y="-381.2" font-size="20" font-weight="400" fill="#172e49">GetProgress</text>
-<text x="-346" y="-357.2" font-size="20" font-weight="400" fill="#172e49">SaveProgress</text>
-<text x="-346" y="-333.2" font-size="20" font-weight="400" fill="#172e49">HasSavedGame</text>
-<text x="-346" y="-309.2" font-size="20" font-weight="400" fill="#172e49">IProgressRepository</text>
-<text x="-346" y="-285.2" font-size="20" font-weight="400" fill="#172e49">ISavedGameRepository</text>
-<text x="-346" y="-261.2" font-size="20" font-weight="400" fill="#172e49">IUnitOfWork</text>
+<rect x="-496.0" y="-458.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
+<text x="-346" y="-425.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
+<text x="-346" y="-393.2" font-size="20" font-weight="400" fill="#172e49">GetProgress</text>
+<text x="-346" y="-369.2" font-size="20" font-weight="400" fill="#172e49">SaveProgress</text>
+<text x="-346" y="-345.2" font-size="20" font-weight="400" fill="#172e49">HasSavedGame</text>
+<text x="-346" y="-321.2" font-size="20" font-weight="400" fill="#172e49">ReadDeviceData</text>
+<text x="-346" y="-297.2" font-size="20" font-weight="400" fill="#172e49">IProgressRepository</text>
+<text x="-346" y="-273.2" font-size="20" font-weight="400" fill="#172e49">ISavedGameRepository</text>
+<text x="-346" y="-249.2" font-size="20" font-weight="400" fill="#172e49">IUnitOfWork</text>
 <path d="M-785 -785 L-658 -658" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-575 -575 L-449 -449" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-246 -246 L-171 -171" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M-575 -575 L-461 -461" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M-234 -234 L-171 -171" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M-961 -961 L-1128 -1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="-1645.0" y="-1414.0" width="390" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
 <text x="-1450" y="-1381.86" font-size="21" font-weight="700" fill="#125e59">Composition</text>

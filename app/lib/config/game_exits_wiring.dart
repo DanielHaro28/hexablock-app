@@ -37,7 +37,7 @@ Widget gameWithExits(
           resolveNextLevel: resolveNextLevel,
           game: gameKey,
           levelId: levelId,
-          initialCatalog: route.resume ? null : handoff?.take(gameKey),
+          initialCatalog: handoff?.take(gameKey),
         )..load(),
         child: LevelExitsScope(
           navigator: navigator,

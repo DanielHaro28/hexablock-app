@@ -371,6 +371,23 @@ void main() {
       },
     );
 
+    test('should_clear_catalog_handoff_when_continuing_saved_game', () async {
+      // Arrange
+      final api = LevelStartGameTestApi().givenASavedGameForLevel(
+        'lvl-001',
+        width: 4,
+      );
+      addTearDown(api.dispose);
+
+      // Act
+      await api.whenContinuingSavedGame();
+
+      // Assert
+      api
+        ..thenEachSourceWasRead(0)
+        ..thenCatalogHandoffWasCleared();
+    });
+
     test('should_keep_aop_aspects_when_starting_level_game', () async {
       // Arrange
       final api = LevelStartGameTestApi()

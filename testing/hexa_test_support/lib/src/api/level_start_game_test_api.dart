@@ -29,6 +29,7 @@ final class LevelStartGameTestApi {
   final List<List<LevelDefinition>> _familiesBuilt = [];
   Either<AppFailure, GameSnapshot<FakeCoord, FakeState>>? _result;
   List<LevelDefinition>? _handedOffCatalog;
+  bool _catalogHandoffNotified = false;
   bool _withAspects = false;
 
   /// The app bundles [levels].
@@ -101,7 +102,10 @@ final class LevelStartGameTestApi {
           _savedGames,
           owner,
           _session,
-          onCatalogLoaded: (_, catalog) => _handedOffCatalog = catalog,
+          onCatalogLoaded: (_, catalog) {
+            _catalogHandoffNotified = true;
+            _handedOffCatalog = catalog;
+          },
         );
     final clock = FakeClock();
     final ICommandService<StartOptions, GameSnapshot<FakeCoord, FakeState>>
@@ -154,6 +158,12 @@ final class LevelStartGameTestApi {
   /// The catalog snapshot of [count] levels was handed off for exits.
   void thenCatalogWasHandedOffWithCount(int count) {
     expect(_handedOffCatalog, hasLength(count));
+  }
+
+  /// Continuing a saved game cleared any previous catalog handoff.
+  void thenCatalogHandoffWasCleared() {
+    expect(_catalogHandoffNotified, isTrue);
+    expect(_handedOffCatalog, isNull);
   }
 
   /// Starting failed with persistence failure and AOP recorded log & metric.

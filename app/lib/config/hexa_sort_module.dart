@@ -50,7 +50,7 @@ final class HexaSortModule implements LevelVariantModule {
   final GameWiring _wiring;
   final TopologyRegistry _topologies;
   final int maxPowers;
-  final void Function(GameKey game, List<LevelDefinition> catalog)?
+  final void Function(GameKey game, List<LevelDefinition>? catalog)?
   _onCatalogLoaded;
 
   /// The levels of Hexa Sort: `sort-<topology>-<nnn>`, also for `any`

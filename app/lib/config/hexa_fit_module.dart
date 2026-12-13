@@ -52,7 +52,7 @@ final class HexaFitModule implements LevelVariantModule {
   final ILevelRepository _levels;
   final GameWiring _wiring;
   final TopologyRegistry _topologies;
-  final void Function(GameKey game, List<LevelDefinition> catalog)?
+  final void Function(GameKey game, List<LevelDefinition>? catalog)?
   _onCatalogLoaded;
 
   /// The levels of Hexa Fit: `fit-<topology>-<nnn>`, each for one cell

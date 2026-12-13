@@ -72,14 +72,16 @@ final class StartGameUseCase<
   ///
   /// When [onCatalogLoaded] is provided, it receives the loaded catalog once a
   /// [StartNew] session is installed so downstream exits do not re-read
-  /// [levels] (D-228).
+  /// [levels] (D-228), or `null` when a [ContinueSaved] session is installed
+  /// so any previous handoff for the game is cleared.
   StartGameUseCase.forLevels(
     VariantFamilyOfLevels<C, TCell, TMove, TState> familyOf,
     ILevelRepository levels,
     this._savedGames,
     this._owner,
     this._activeSession, {
-    void Function(GameKey game, List<LevelDefinition> catalog)? onCatalogLoaded,
+    void Function(GameKey game, List<LevelDefinition>? catalog)?
+    onCatalogLoaded,
   }) : _familySource = _CatalogFamily(familyOf, levels, onCatalogLoaded);
 
   /// The [RuleFailure] code when there is no saved game to continue.
@@ -178,6 +180,7 @@ final class StartGameUseCase<
             return const Left(RuleFailure(ActiveGameSession.noActiveSession));
           }
           installed = true;
+          _familySource.notifyCatalog(key.game, null);
           return Right(snapshot);
         } finally {
           if (!installed) {
@@ -238,7 +241,7 @@ sealed class _FamilySource<
   VariantFamily<C, TCell, TMove, TState> continueFamily() =>
       buildFamily(const []);
 
-  void notifyCatalog(GameKey game, List<LevelDefinition> catalog) {}
+  void notifyCatalog(GameKey game, List<LevelDefinition>? catalog) {}
 }
 
 final class _FixedFamily<
@@ -272,7 +275,7 @@ final class _CatalogFamily<
   ) : super(levels);
 
   final VariantFamilyOfLevels<C, TCell, TMove, TState> familyOf;
-  final void Function(GameKey game, List<LevelDefinition> catalog)?
+  final void Function(GameKey game, List<LevelDefinition>? catalog)?
   onCatalogLoaded;
 
   @override
@@ -281,7 +284,7 @@ final class _CatalogFamily<
   ) => familyOf(catalog);
 
   @override
-  void notifyCatalog(GameKey game, List<LevelDefinition> catalog) {
+  void notifyCatalog(GameKey game, List<LevelDefinition>? catalog) {
     onCatalogLoaded?.call(game, catalog);
   }
 }

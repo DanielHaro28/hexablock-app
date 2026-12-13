@@ -103,14 +103,6 @@ capa4: "Capa 4 · Configuración y Frameworks (app/lib/config + frameworks)" {
       "+howToPlay": "HowToPlay"
       "+open<C extends Coord>(entry, options)": "Widget"
     }
-    LevelCatalogStartGame: "LevelCatalogStartGame<C, TCell, TMove, TState>" {
-      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "-_levels": "ILevelRepository"
-      "-_savedGames": "ISavedGameRepository<TState>"
-      "-_owner": "GameOwner"
-      "-_familyOf": "FamilyOfLevels<C, TCell, TMove, TState>"
-      "+execute(StartOptions command,)": "Future<Either<AppFailure, GameSession<C, TCell, TMove, TState>>>"
-    }
     LevelValidatorRegistry: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_validators": "Map<String, ILevelValidator>"
@@ -208,7 +200,6 @@ capa4: "Capa 4 · Configuración y Frameworks (app/lib/config + frameworks)" {
       "+contains(String gameId)": "bool"
     }
     in_asocia_capa4_config_GameWiring: "" { width: 1; height: 1; style.opacity: 0 }
-    in_depende_capa4_config_LevelCatalogStartGame: "" { width: 1; height: 1; style.opacity: 0 }
     in_realiza_capa4_config_LevelVariantModule: "" { width: 1; height: 1; style.opacity: 0 }
     in_asocia_capa4_config_TopologyRegistry: "" { width: 1; height: 1; style.opacity: 0 }
     in_realiza_capa4_config_VariantModule: "" { width: 1; height: 1; style.opacity: 0 }
@@ -1242,7 +1233,6 @@ capa4.ui_base.MoveAnimation <-> capa4.ui_base.BoardFrame: { style.stroke: "#3333
 capa4.ui_base.MoveOverlay <-> capa4.ui_base.MoveTimeline: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa4.ui_base.PieceDrag <-> capa4.ui_base.BoardGeometry: { style.stroke: "#333333"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa4.config.in_asocia_capa4_config_GameWiring -> capa4.config.GameWiring: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
-capa4.config.in_depende_capa4_config_LevelCatalogStartGame -> capa4.config.LevelCatalogStartGame: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa4.config.in_realiza_capa4_config_LevelVariantModule -> capa4.config.LevelVariantModule: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
 capa4.config.in_asocia_capa4_config_TopologyRegistry -> capa4.config.TopologyRegistry: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
 capa4.config.in_realiza_capa4_config_VariantModule -> capa4.config.VariantModule: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
@@ -1269,7 +1259,6 @@ capa4.config.out_asocia_HexaFitModule_to_capa4_config -- capa4.config.in_asocia_
 capa4.config.out_asocia_HexaFitModule_to_capa4_config -- capa4.config.in_asocia_capa4_config_TopologyRegistry: { style.stroke: "#333333" }
 capa4.config.HexaFitModule -- capa4.config.out_depende_HexaFitModule_to_capa4_config: { style: { stroke: "#555555"; stroke-dash: 5 } }
 capa4.config.out_depende_HexaFitModule_to_capa4_config -> capa4.config.FitLevelValidator: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
-capa4.config.out_depende_HexaFitModule_to_capa4_config -- capa4.config.in_depende_capa4_config_LevelCatalogStartGame: { style: { stroke: "#555555"; stroke-dash: 5 } }
 capa4.config.HexaFitModule -- capa4.config.in_realiza_capa4_config_LevelVariantModule: { style: { stroke: "#333333"; stroke-dash: 5 } }
 capa4.config.HexaFitModule -> capa4.ui_variantes.FitGameScreen: «abre» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa4.config.HexaLinesModule -- capa4.config.in_asocia_capa4_config_GameWiring: { style.stroke: "#333333" }
@@ -1282,7 +1271,6 @@ capa4.config.HexaSortModule -- capa4.config.out_asocia_HexaSortModule_to_capa4_c
 capa4.config.out_asocia_HexaSortModule_to_capa4_config -- capa4.config.in_asocia_capa4_config_GameWiring: { style.stroke: "#333333" }
 capa4.config.out_asocia_HexaSortModule_to_capa4_config -- capa4.config.in_asocia_capa4_config_TopologyRegistry: { style.stroke: "#333333" }
 capa4.config.HexaSortModule -- capa4.config.out_depende_HexaSortModule_to_capa4_config: { style: { stroke: "#555555"; stroke-dash: 5 } }
-capa4.config.out_depende_HexaSortModule_to_capa4_config -- capa4.config.in_depende_capa4_config_LevelCatalogStartGame: { style: { stroke: "#555555"; stroke-dash: 5 } }
 capa4.config.out_depende_HexaSortModule_to_capa4_config -> capa4.config.SortLevelValidator: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa4.config.HexaSortModule -- capa4.config.in_realiza_capa4_config_LevelVariantModule: { style: { stroke: "#333333"; stroke-dash: 5 } }
 capa4.config.HexaSortModule -> capa4.ui_variantes.SortGameScreen: «abre» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }

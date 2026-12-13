@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/swipe_direction.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 
 /// `SwipeDirection` turns a swipe into the nearest direction of the
 /// topology (HM-01). It is a pure function of the swipe, so it is built

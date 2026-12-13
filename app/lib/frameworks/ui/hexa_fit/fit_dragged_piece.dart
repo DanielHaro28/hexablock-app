@@ -32,7 +32,7 @@ final class FitDraggedPiece<C extends Coord> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dragged = drag.dragOf(shape);
+    final dragged = drag.dragOf(shape.cells);
     return CustomPaint(
       size: dragged.size,
       painter: CellsPainter<C, PieceId>(

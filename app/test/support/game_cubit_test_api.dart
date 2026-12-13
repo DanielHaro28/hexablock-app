@@ -761,10 +761,15 @@ final class GameCubitTestApi {
   /// The screen shows a new game and nothing else: an empty board being
   /// played, with no events, preview, failure or record.
   void thenTheNewGameIsShown() {
-    expect(
-      _screen,
-      _Ready(FakeState(_emptyBoard), const PlayingPhase(), canPause: true),
-    );
+    thenAFreshGameIsPlayed();
+    expect(_ready.canPause, isTrue);
+    expect(_ready.events, isEmpty);
+    expect(_ready.preview, isNull);
+    expect(_ready.failure, isNull);
+    expect(_ready.rejection, isNull);
+    expect(_ready.record, isNull);
+    expect(_ready.bestAttempt, isNull);
+    expect(_ready.newRecord, isFalse);
   }
 
   /// The game on screen is a fresh one, not the saved one: it is being

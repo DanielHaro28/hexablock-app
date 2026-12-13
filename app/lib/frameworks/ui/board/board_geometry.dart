@@ -1,8 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:hexa_engine/hexa_engine.dart';
-
 import 'topology_layout.dart';
 
 /// A set of cells laid out on a rectangle of the screen: the board or a
@@ -13,7 +11,7 @@ import 'topology_layout.dart';
 /// while keeping [cellAt] synchronized with drawing. It turns a cell into a
 /// screen position and back, so a tap or a drop becomes a typed cell `C` and
 /// never a loose index (ARQ-02 §3.2).
-final class BoardGeometry<C extends Coord> {
+final class BoardGeometry<C extends Object> {
   BoardGeometry._(
     this._layout,
     this._cells,
@@ -182,7 +180,7 @@ final class BoardGeometry<C extends Coord> {
     _origin.dy + point.dy * scale * verticalScale,
   );
 
-  static Rect _extentOf<C extends Coord>(
+  static Rect _extentOf<C extends Object>(
     TopologyLayout<C> layout,
     Set<C> cells,
   ) {

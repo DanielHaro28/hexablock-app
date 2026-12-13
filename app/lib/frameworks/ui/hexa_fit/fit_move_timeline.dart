@@ -4,6 +4,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
+import '../board/board_surface.dart';
 import '../game/move_timeline.dart';
 
 /// A cell snapping onto the Hexa Fit figure with a light bounce.
@@ -31,7 +32,7 @@ final class SnappingFitCell<C extends Coord> {
 /// Phase 2 (on completion): Shimmer wave sweeping across the completed figure
 /// ([AppMotion.victoryWave]) before the victory sheet appears (D-194).
 final class FitMoveTimeline<C extends Coord>
-    implements MoveTimeline<C, PieceId> {
+    implements MoveTimeline<C, PieceId, GameEvent<C>> {
   FitMoveTimeline._(
     this._placedPiece,
     this._placedCells, {
@@ -45,7 +46,7 @@ final class FitMoveTimeline<C extends Coord>
   /// Builds a [FitMoveTimeline] from [previousBoard], [state] and [events],
   /// or returns `null` when no piece was placed or moved.
   static FitMoveTimeline<C>? of<C extends Coord>(
-    Board<C, PieceId> previousBoard,
+    BoardSurface<C, PieceId> previousBoard,
     FitState<C> state,
     List<GameEvent<C>> events,
   ) {
@@ -75,7 +76,7 @@ final class FitMoveTimeline<C extends Coord>
     final total = placeDuration + waveDuration;
     final placeEnd = placeDuration.inMicroseconds / total.inMicroseconds;
 
-    final cues = <TimelineCue<C>>[
+    final cues = <TimelineCue<GameEvent<C>>>[
       TimelineCue(at: 0, event: primaryEvent),
       if (won != null) TimelineCue(at: placeEnd, event: won),
     ];
@@ -83,16 +84,19 @@ final class FitMoveTimeline<C extends Coord>
     return FitMoveTimeline._(
       piece,
       cells,
-      currentBoard: state.board,
+      currentBoard: BoardSurface.fromEntries(
+        state.board.cells,
+        state.board.cell,
+      ),
       duration: total,
       placeEnd: placeEnd,
       hasVictoryWave: hasWave,
-      cues: List<TimelineCue<C>>.unmodifiable(cues),
+      cues: List<TimelineCue<GameEvent<C>>>.unmodifiable(cues),
     );
   }
 
   /// Board state after the turn.
-  final Board<C, PieceId> currentBoard;
+  final BoardSurface<C, PieceId> currentBoard;
 
   @override
   final Duration duration;
@@ -104,13 +108,13 @@ final class FitMoveTimeline<C extends Coord>
   final bool hasVictoryWave;
 
   @override
-  final List<TimelineCue<C>> cues;
+  final List<TimelineCue<GameEvent<C>>> cues;
 
   final PieceId _placedPiece;
   final Set<C> _placedCells;
 
   @override
-  Board<C, PieceId> boardAt(double t) => currentBoard;
+  BoardSurface<C, PieceId> boardAt(double t) => currentBoard;
 
   @override
   Set<C> hiddenCellsAt(double t) => t < placeEnd ? _placedCells : const {};

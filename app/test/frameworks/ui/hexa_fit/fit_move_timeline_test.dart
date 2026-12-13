@@ -4,6 +4,7 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
+import 'package:hexablock_app/frameworks/ui/game_cubit_bridge.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_move_timeline.dart';
 
 void main() {
@@ -14,7 +15,7 @@ void main() {
 
       // Act
       final timeline = FitMoveTimeline.of(
-        state.board,
+        boardSurfaceOfBoard(state.board),
         state,
         const <GameEvent<HexCoord>>[],
       );
@@ -33,7 +34,11 @@ void main() {
       );
 
       // Act
-      final timeline = FitMoveTimeline.of(before.board, after, [placed]);
+      final timeline = FitMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed],
+      );
 
       // Assert
       expect(timeline, isNotNull);
@@ -69,7 +74,11 @@ void main() {
       );
 
       // Act
-      final timeline = FitMoveTimeline.of(before.board, after, [placed, won]);
+      final timeline = FitMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed, won],
+      );
 
       // Assert
       expect(timeline, isNotNull);
@@ -105,7 +114,11 @@ void main() {
       );
 
       // Act
-      final timeline = FitMoveTimeline.of(before.board, after, [moved, won]);
+      final timeline = FitMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [moved, won],
+      );
 
       // Assert
       expect(timeline, isNotNull);

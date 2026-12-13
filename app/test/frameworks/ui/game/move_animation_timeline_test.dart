@@ -151,5 +151,31 @@ void main() {
           ..thenDrawnBoardHas(9);
       },
     );
+
+    testWidgets(
+      'should_not_replay_events_when_refreshed_with_same_event_batch_id',
+      (tester) async {
+        // Arrange
+        final driver = MoveAnimationDriver(tester);
+        await driver.givenAContinuousMoveFinished(
+          [_slide],
+          cellValue: 2,
+          eventBatchId: 1,
+        );
+
+        // Act
+        await driver.whenAContinuousMoveArrives(
+          const [ScoreChanged(0, 1)],
+          cellValue: 2,
+          eventBatchId: 1,
+          duration: const Duration(milliseconds: 200),
+        );
+
+        // Assert
+        driver
+          ..thenPlayingIs(false)
+          ..thenTheEventsShownAre([_slide]);
+      },
+    );
   });
 }

@@ -13,13 +13,13 @@ import 'package:hexablock_app/adapters/presentation/wallet/wallet_cubit.dart';
 import 'package:hexablock_app/config/game_launcher.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 
 typedef _Cubit =
     GameCubit<HexCoord, ColorStack, SortMove<HexCoord>, SortState<HexCoord>>;

@@ -1,7 +1,7 @@
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 
-import '../../../adapters/presentation/game/game_screen_state.dart';
+import '../../../adapters/presentation/game/game_presentation_models.dart';
 import '../board/board_preview.dart';
 
 /// The cells the board draws for the preview of a Hexa Fit move (HF-02): the
@@ -15,7 +15,7 @@ import '../board/board_preview.dart';
 /// preview.
 BoardPreview<C, PieceId>? fitPreviewOf<C extends Coord>(
   FitState<C> state,
-  MovePreview<FitMove<C>> preview,
+  MovePreviewViewModel<FitMove<C>> preview,
 ) {
   final FitMove<C> move = preview.move;
   switch (move) {

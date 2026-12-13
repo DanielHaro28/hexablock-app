@@ -1,14 +1,12 @@
 import 'dart:ui';
 
-import 'package:hexa_engine/hexa_engine.dart';
-
 /// Where a topology draws each cell (ARQ-A-06, ARQ-02 §3.1): one layout per
 /// cell shape, registered with its topology in a `TopologyEntry`.
 ///
 /// It works in layout units, where a cell's corners are one unit from its
 /// center; `BoardGeometry` scales them to the screen. It knows nothing
 /// about what is inside a cell: the variant's `CellPainter` draws that.
-abstract interface class TopologyLayout<C extends Coord> {
+abstract interface class TopologyLayout<C extends Object> {
   /// The center of [cell].
   Offset centerOf(C cell);
 

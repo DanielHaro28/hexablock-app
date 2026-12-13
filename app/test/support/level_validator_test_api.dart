@@ -7,7 +7,7 @@ import 'package:hexablock_app/config/hexa_sort_module.dart';
 import 'package:hexablock_app/config/registries.dart';
 import 'package:hexablock_app/config/sort_level_validator.dart';
 import 'package:hexablock_app/config/topology_entry.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 
 import 'lines_config_json_mother.dart';
 import 'sort_config_json_mother.dart';

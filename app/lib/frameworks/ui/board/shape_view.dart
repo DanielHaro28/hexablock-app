@@ -1,18 +1,17 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 
 import 'board_geometry.dart';
 import 'cell_painter.dart';
 import 'cells_painter.dart';
 import 'topology_layout.dart';
 
-/// A piece drawn on its own, as large as it fits: every cell of [shape]
+/// A piece drawn on its own, as large as it fits: every cell of [cells]
 /// holds [content] (for example, a piece of the tray).
-final class ShapeView<C extends Coord, TCell extends Object>
+final class ShapeView<C extends Object, TCell extends Object>
     extends StatelessWidget {
-  /// The view of [shape] filled with [content].
+  /// The view of [cells] filled with [content].
   const ShapeView({
-    required this.shape,
+    required this.cells,
     required this.content,
     required this.layout,
     required this.painter,
@@ -21,7 +20,7 @@ final class ShapeView<C extends Coord, TCell extends Object>
   });
 
   /// The cells of the piece.
-  final Shape<C> shape;
+  final Iterable<C> cells;
 
   /// What each cell holds.
   final TCell content;
@@ -42,10 +41,10 @@ final class ShapeView<C extends Coord, TCell extends Object>
       return CustomPaint(
         size: size,
         painter: CellsPainter<C, TCell>(
-          cells: shape.cells,
+          cells: cells,
           geometry: BoardGeometry.fit(
             layout,
-            shape.cells,
+            cells,
             size,
             verticalScale: verticalScale,
           ),

@@ -35,9 +35,10 @@ abstract final class TileSymbolPainter {
 
   /// The average of the vertices of [polygon]: where the symbol of a cell of
   /// any shape goes (RNF-04).
-  static Offset centroidOf(List<Offset> polygon) =>
-      polygon.fold(Offset.zero, (sum, point) => sum + point) /
-      polygon.length.toDouble();
+  static Offset centroidOf(List<Offset> polygon) => polygon.isEmpty
+      ? Offset.zero
+      : polygon.fold(Offset.zero, (sum, point) => sum + point) /
+            polygon.length.toDouble();
 
   /// Draws the symbol of [colorName] in a square of [size] pixels around
   /// [center], in a faded [ink]. A color with no symbol draws nothing.

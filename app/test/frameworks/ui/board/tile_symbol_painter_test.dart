@@ -36,6 +36,17 @@ void main() {
         ..thenTheSymbolIs('red', TileSymbol.flower);
     });
 
+    test('should_have_a_symbol_for_every_color_a_level_may_name', () {
+      // Arrange
+      final api = TileSymbolTestApi();
+
+      // Act
+      api.whenAskingTheSymbolsOfTheContractColors();
+
+      // Assert
+      api.thenEveryColorHasItsOwnSymbol();
+    });
+
     test('should_draw_eight_different_shapes_when_the_colors_differ', () async {
       // Arrange
       final api = TileSymbolTestApi();

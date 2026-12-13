@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexablock_app/adapters/mappers/contract_values.dart';
 import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_presentation_models.dart';
 import 'package:hexablock_app/adapters/presentation/hexa_lines/lines_presentation_models.dart';
@@ -56,6 +57,10 @@ final class TileSymbolTestApi {
       _symbols[name] = TileSymbolPainter.symbolOf(name);
     }
   }
+
+  /// Asks which symbol each color a level may name has.
+  void whenAskingTheSymbolsOfTheContractColors() =>
+      whenAskingTheSymbolsOf(contractColors.toList());
 
   /// Draws alone the symbol of each of [colorNames].
   Future<void> whenDrawingTheSymbolsOf(List<String> colorNames) async {
@@ -159,6 +164,12 @@ final class TileSymbolTestApi {
   /// [colorName] has [symbol], or none if `null`.
   void thenTheSymbolIs(String colorName, TileSymbol? symbol) {
     expect(_symbols[colorName], symbol, reason: colorName);
+  }
+
+  /// Every color asked about has a symbol and no two share it.
+  void thenEveryColorHasItsOwnSymbol() {
+    expect(_symbols.values, isNot(contains(null)));
+    expect(_symbols.values.toSet(), hasLength(_symbols.length));
   }
 
   /// Every picture drawn has something and no two are the same.

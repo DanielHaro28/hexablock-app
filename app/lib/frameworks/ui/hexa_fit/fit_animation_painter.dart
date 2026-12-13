@@ -56,7 +56,12 @@ final class FitAnimationPainter extends CustomPainter {
         ..translate(center.dx, center.dy)
         ..scale(snapping.scale)
         ..translate(-center.dx, -center.dy);
-      cellPainter.paintCell(canvas, outline, snapping.piece);
+      cellPainter.paintPolygon(
+        canvas,
+        geometry.polygonOf(snapping.cell, gap: CellsPainter.gap),
+        outline,
+        snapping.piece,
+      );
       canvas.restore();
     }
   }

@@ -34,13 +34,13 @@ package "Capa 4 · Frameworks (app/lib/frameworks, config)" {
   class Injection <<Singleton via get_it>> {
     + registerAll(): void
   }
-  class DriftSavedGameRepository<TState> <<Adapter>> {
-    - store: SavedGameStore
-    + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
-  }
-  class DriftProgressRepository <<Adapter>> {
+  class DriftProgressStorage <<Driver>> {
     - db: AppDatabase
-    + save(p: ProfileId, k: GameKey, v: VariantProgress): Future<void>
+    + readRecord(p: String, k: GameKey): Future<StoredRecord?>
+  }
+  class SavedGameStore <<Driver>> {
+    - db: AppDatabase
+    + save(k: SavedGameKey, encode: String Function(), v: int): void
   }
 }
 
@@ -49,8 +49,16 @@ package "Capa 3 · Adaptadores (app/lib/adapters)" {
     - applyMove: ICommandService<TMove, MoveResult>
     + onMove(m: TMove): void
   }
+  class LocalSavedGameRepository<TState> <<Adapter>> {
+    - store: SavedGameStorage
+    + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
+  }
+  class LocalProgressRepository <<Adapter>> {
+    - storage: ProgressStorage
+    + save(p: ProfileId, k: GameKey, v: VariantProgress): Future<void>
+  }
   class HttpProgressGateway <<Adapter>> {
-    - http: Dio
+    - api: ApiClient
     + push(k: GameKey, v: VariantProgress): Future<VariantProgress>
   }
 }
@@ -148,8 +156,10 @@ GameWiring ..> LoggingAspect : envuelve los casos de uso
 
 ' ===== Capa 3 → capa 2 =====
 GameCubit --> ICommandService : usa
-DriftSavedGameRepository ..|> ISavedGameRepository
-DriftProgressRepository ..|> IProgressRepository
+LocalSavedGameRepository ..|> ISavedGameRepository
+LocalProgressRepository ..|> IProgressRepository
+SavedGameStore ..|> SavedGameStorage
+DriftProgressStorage ..|> ProgressStorage
 HttpProgressGateway ..|> IProgressGateway
 
 ' ===== Capa 2 =====

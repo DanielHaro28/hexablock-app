@@ -1,7 +1,7 @@
 @startuml clases-aplicacion
 ' Diagrama de clases de DETALLE: casos de uso, puertos y aspectos AOP (capa 2),
 ' presentadores, gateways y códecs (capa 3), y repositorios sobre frameworks
-' y composition root (capa 4, D-156).
+' y composition root (capa 4, D-289).
 ' Parte de clases.puml (D-76). Las clases marcadas «motor» están completas en
 ' clases-motor.puml; aquí solo aparece su nombre para mostrar la conexión.
 ' Imagen: abrir este archivo → Ctrl+Shift+P → "PlantUML: Export Current Diagram" → png.
@@ -46,40 +46,50 @@ package "Capa 4 · Frameworks (app/lib/frameworks, config)" {
   class AudioFacade <<Facade>> {
     + onEvent(e: GameEvent): void
   }
-  class SavedGameStore {
+  class SavedGameStore <<Driver>> {
     - db: AppDatabase
     + save(k: SavedGameKey, encode: String Function(), version: int): void
     + delete(k: SavedGameKey): void
     + flush(): Future<void>
   }
-  class DriftSavedGameRepository<TState> <<Adapter>> {
-    - store: SavedGameStore
-    - codec: IGameStateCodec<TState>
-    + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
-    + flush(): Future<void>
-  }
-  class DriftProgressRepository <<Adapter>> {
+  class DriftProgressStorage <<Driver>> {
     - db: AppDatabase
-    + load(p: ProfileId, k: GameKey): Future<VariantProgress?>
-    + save(p: ProfileId, k: GameKey, v: VariantProgress): Future<void>
+    + readRecord(p: String, k: GameKey): Future<StoredRecord?>
   }
-  class DriftSyncOutbox <<Adapter>> {
-    - db: AppDatabase
-    + pending(p: ProfileId): Future<List<ResultKey>>
-  }
-  class SecureSessionStore <<Adapter>> {
+  class FlutterSecureKeyValueStore <<Driver>> {
     - storage: FlutterSecureStorage
-    + read(): Future<Session?>
-    + write(s: Session): Future<void>
-    + clear(): Future<void>
+    + read(k: String): Future<String?>
+    + write(k: String, v: String): Future<void>
+    + delete(k: String): Future<void>
   }
-  class DriftUnitOfWork <<Adapter>> {
+  class DriftUnitOfWork <<Driver>> {
     - db: AppDatabase
     + run<T>(work: Future<T> Function()): Future<T>
   }
 }
 
 package "Capa 3 · Adaptadores (app/lib/adapters)" {
+  class LocalSavedGameRepository<TState> <<Adapter>> {
+    - store: SavedGameStorage
+    - codec: IGameStateCodec<TState>
+    + scheduleSave(k: SavedGameKey, g: SavedGame<TState>): void
+    + flush(): Future<void>
+  }
+  class LocalProgressRepository <<Adapter>> {
+    - storage: ProgressStorage
+    + load(p: ProfileId, k: GameKey): Future<VariantProgress?>
+    + save(p: ProfileId, k: GameKey, v: VariantProgress): Future<void>
+  }
+  class LocalSyncOutbox <<Adapter>> {
+    - storage: ProgressStorage
+    + pending(p: ProfileId): Future<List<ResultKey>>
+  }
+  class LocalSessionStore <<Adapter>> {
+    - storage: SecureKeyValueStore
+    + read(): Future<Session?>
+    + write(s: Session): Future<void>
+    + clear(): Future<void>
+  }
   class GameCubit<C extends Coord, TCell extends Object, TMove, TState extends GameState> <<Observer>> {
     - applyMove: ICommandService<TMove, MoveResult>
     - undo: ICommandService<(), TState>
@@ -262,16 +272,22 @@ AudioFacade ..> GameEvent : escucha
 ' ===== Capa 3 → capa 2 =====
 GameCubit --> ICommandService : casos de uso envueltos
 SavedGameStore ..|> ISavedGameIndex
-DriftSavedGameRepository ..|> ISavedGameRepository
-DriftSavedGameRepository --> IGameStateCodec
-DriftSavedGameRepository --> SavedGameStore
+SavedGameStore ..|> SavedGameStorage
+DriftProgressStorage ..|> ProgressStorage
+FlutterSecureKeyValueStore ..|> SecureKeyValueStore
+LocalSavedGameRepository ..|> ISavedGameRepository
+LocalSavedGameRepository --> IGameStateCodec
+LocalSavedGameRepository --> SavedGameStorage
 LinesStateCodec ..|> IGameStateCodec : «bind» TState = LinesState
-DriftProgressRepository ..|> IProgressRepository
-DriftSyncOutbox ..|> ISyncOutbox
+LocalProgressRepository ..|> IProgressRepository
+LocalProgressRepository --> ProgressStorage
+LocalSyncOutbox ..|> ISyncOutbox
+LocalSyncOutbox --> ProgressStorage
 DriftUnitOfWork ..|> IUnitOfWork
 HttpProgressGateway ..|> IProgressGateway
 HttpAuthGateway ..|> IAuthGateway
-SecureSessionStore ..|> ISessionStore
+LocalSessionStore ..|> ISessionStore
+LocalSessionStore --> SecureKeyValueStore
 PlatformLogger ..|> ILogger
 LogMetrics ..|> IMetrics
 LogMetrics --> ILogger

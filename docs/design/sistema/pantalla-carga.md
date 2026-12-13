@@ -6,7 +6,7 @@ La primera pantalla: carga normal en máx. 1,5 s y, si la lectura de datos falla
 
 - Scaffold + SafeArea, Column centrada, padding h 24, arriba 152, fondo `bg` (splash nativo con `bg`: sin destello blanco).
 - Mancha hexagonal 280×310 (R 150, esquinas 20% de R) en `blob`; Abi tomando su té 200×200 centrada, animada (ver «Sorbo de Abi»). Componente `Splash`.
-- Nombre «HexaBlock Suite» en `display`, margen arriba 24, `Semantics(header: true)`. Lema «Rompecabezas para una tarde tranquila» en `body`, `ink-soft`, ancho máx. 320.
+- Nombre «Honeycomb Buzzle» (D-293) en `display`, margen arriba 24, `Semantics(header: true)`. Lema «Rompecabezas para una tarde tranquila» en `body`, `ink-soft`, ancho máx. 320.
 - HoneyProgressBar 200×8, margen abajo 12; estado «Abriendo tu panal… 68 %» en `note-strong`, `ink-soft`, liveRegion. Versión en `note`, margen 40 / 32.
 - Sin botones: no hay nada que tocar en 1,5 s. Tiempo mínimo visible 800 ms.
 

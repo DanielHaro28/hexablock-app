@@ -1,4 +1,4 @@
-# HexaBlock Suite · Flutter app
+# Honeycomb Buzzle · Flutter app
 
 [![CI](https://github.com/DanielHaro28/hexablock-app/actions/workflows/ci.yml/badge.svg)](https://github.com/DanielHaro28/hexablock-app/actions/workflows/ci.yml)
 [![Release](https://github.com/DanielHaro28/hexablock-app/actions/workflows/release.yml/badge.svg)](https://github.com/DanielHaro28/hexablock-app/actions/workflows/release.yml)
@@ -7,7 +7,7 @@
 [![Tests](https://img.shields.io/badge/tests-unit%20%C2%B7%20contract%20%C2%B7%20widget-116267)](#running-tests)
 [![License](https://img.shields.io/badge/license-MIT-58419A)](LICENSE)
 
-Four puzzle games share one Dart engine. Play locally on Android or connect to [hexablock-api](https://github.com/DanielHaro28/hexablock-api) for accounts, level downloads, progress sync and leaderboards.
+Honeycomb Buzzle (formerly HexaBlock Suite) is a set of four puzzle games that share one Dart engine. The repositories and packages keep the `hexablock` name. Play locally on Android or connect to [hexablock-api](https://github.com/DanielHaro28/hexablock-api) for accounts, level downloads, progress sync and leaderboards.
 
 [Demo](#demo) · [Getting started](#getting-started) · [Architecture](#architecture) · [Generic engine](#generic-engine) · [Design patterns](#design-patterns) · [Tests](#running-tests)
 

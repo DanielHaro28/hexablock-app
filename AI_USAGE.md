@@ -3130,6 +3130,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario asignó #367 y aprobó el plan de implementación. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Lecciones | La prueba escrita primero en `game_cubit_test.dart` detectó que `GameCubit._keepLevel` reenviaba `events: screen.events` al refrescar `bestAttempt`. La revisión de arquitectura señaló dos parámetros de tipo sin usar en `GameLifecycleCoordinator` y casts `as` con `_sentinel` en `GameProgressState.copyWith`, corregidos simplificando los genéricos a `<C, TState>` y usando callbacks tipados sin `as`. |
 
+### IA-318 · Nombre de la app: Honeycomb Buzzle — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Queremos buscar un nombre que tenga más identidad con nosotros… abejas, panales, hexágonos, pero no es solo hexágonos… dame opciones»; después, «Lo llamaremos Honeycomb Buzzle», «Se llamará así en español y en inglés» y «Sí, abre el PR» |
+| Resultado | La IA propuso nombres agrupados por concepto (apicultura, comportamiento de las abejas, panal y miel) y el equipo eligió «Honeycomb Buzzle» (D-293). Cambian `appTitle` en los ARB de español e inglés, la etiqueta de Android, el README, la descripción del `pubspec`, dos textos del sistema de diseño y la prueba de la pantalla de carga que buscaba el nombre; DIS-34 lo registra en la revisión del diseño |
+| Modificaciones del equipo | El nombre lo eligió el equipo, combinando dos de las opciones propuestas. ⚠️ completar: verlo en un teléfono angosto (la cabecera de Inicio y la pantalla de carga) |
+| Lecciones | Solo cambia el nombre visible: renombrar los paquetes, las clases o el id de Android no se ve en la app, obliga a reinstalarla y habría chocado con los PR abiertos justo antes de la entrega |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

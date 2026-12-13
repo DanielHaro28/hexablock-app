@@ -150,4 +150,4 @@ Las mismas piezas para los cuatro juegos; ningún juego necesita un widget propi
 - Iconos de línea propios en una retícula de 24, trazo 2,2 redondeado, en `ink` (grupo Iconos; componente `Icon`). `ink-soft` solo en desactivados.
 - Símbolos de ficha: círculo, gota, estrella, triángulo, hoja, rombo, cuadro y flor, en `ink` al 50% (grupo Símbolos).
 - Abi, la abejita, es la mascota: cuerpo `butter`, dos rayas `ink`, alas `surface` con brillo `sky`, antenas con puntas `rose`, trazo de 4 px (`stroke-illustration`), sin aguijón, sobre una mancha hexagonal. Saludando (inicio, `sky`), celebrando (victoria, `lilac`), abrazando una taza (derrota y pausa, `mint`). Usa los SVG del grupo Mascota o el componente `Abi`; no la redibujes.
-- No hay logotipo: el nombre «HexaBlock Suite» se escribe en `display` y va acompañado de Abi. Nada copia una referencia: sin animales, globos, logos ni textos de los juegos de referencia.
+- No hay logotipo: el nombre «Honeycomb Buzzle» (antes «HexaBlock Suite», D-293) se escribe en `display` y va acompañado de Abi. Nada copia una referencia: sin animales, globos, logos ni textos de los juegos de referencia.

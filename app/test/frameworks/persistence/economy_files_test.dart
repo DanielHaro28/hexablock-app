@@ -246,6 +246,13 @@ void main() {
           key: 'avatar-abi-celebrando',
         )
         ..thenTheItemIs('avatar-avispa', price: 60, key: 'avatar-avispa')
+        ..thenTheItemIs('avatar-flor', price: 40, key: 'avatar-flor')
+        ..thenTheItemIs('avatar-tarro', price: 40, key: 'avatar-tarro')
+        ..thenTheItemIs('avatar-panal', price: 40, key: 'avatar-panal')
+        ..thenTheItemIs('avatar-mariquita', price: 60, key: 'avatar-mariquita')
+        ..thenTheItemIs('avatar-caracol', price: 60, key: 'avatar-caracol')
+        ..thenTheItemIs('avatar-oruga', price: 60, key: 'avatar-oruga')
+        ..thenTheItemIs('avatar-mariposa', price: 60, key: 'avatar-mariposa')
         ..thenEveryItemHasItsNames();
     });
   });

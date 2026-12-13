@@ -83,6 +83,70 @@ void main() {
     });
   });
 
+  group('D-291', () {
+    testWidgets('should_draw_the_avatar_beside_it_when_avatars_is_chosen', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300)
+          .givenThePlayerLooksAt(ShopCategory.avatars);
+
+      // Act
+      await shop.whenItIsShown();
+
+      // Assert
+      shop.thenTheThumbnailOfIs(
+        ShopMother.avatar,
+        'assets/avatars/abi-taza.svg',
+      );
+    });
+
+    testWidgets('should_draw_the_power_beside_it_when_the_shop_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester).givenTheShopShows(balance: 300);
+
+      // Act
+      await shop.whenItIsShown();
+
+      // Assert
+      shop.thenTheThumbnailOfIs(ShopMother.hammer, 'assets/powers/hammer.svg');
+    });
+
+    testWidgets('should_draw_the_power_of_the_pack_when_the_shop_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester).givenTheShopShows(balance: 300);
+
+      // Act
+      await shop.whenItIsShown();
+
+      // Assert
+      shop.thenTheThumbnailOfIs(
+        ShopMother.hammerPack,
+        'assets/powers/hammer.svg',
+      );
+    });
+
+    testWidgets('should_draw_nothing_beside_a_theme_when_themes_is_chosen', (
+      tester,
+    ) async {
+      // Arrange
+      final shop = ShopViewDriver(tester)
+          .givenTheShopShows(balance: 300)
+          .givenThePlayerLooksAt(ShopCategory.themes);
+
+      // Act
+      await shop.whenItIsShown();
+
+      // Assert
+      shop.thenTheThumbnailOfIs(ShopMother.theme, null);
+    });
+  });
+
   group('RN-ECO-40', () {
     testWidgets('should_show_the_jar_counter_when_the_shop_opens', (
       tester,

@@ -15,7 +15,6 @@ import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_fit_module.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
@@ -27,6 +26,7 @@ import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/levels/level_select_keys.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -183,15 +183,17 @@ final class HexaFitScreenDriver {
     }
   }
 
-  Shape<HexCoord> _shapeInTheTray(int slot) => _tester
-      .widget<ShapeView<HexCoord, PieceId>>(
-        find.descendant(
-          of: find.byKey(FitKeys.piece(slot), skipOffstage: false),
-          matching: find.byType(ShapeView<HexCoord, PieceId>),
-          skipOffstage: false,
-        ),
-      )
-      .shape;
+  Shape<HexCoord> _shapeInTheTray(int slot) => Shape.fromCells(
+    _tester
+        .widget<ShapeView<HexCoord, PieceId>>(
+          find.descendant(
+            of: find.byKey(FitKeys.piece(slot), skipOffstage: false),
+            matching: find.byType(ShapeView<HexCoord, PieceId>),
+            skipOffstage: false,
+          ),
+        )
+        .cells,
+  );
 
   /// The player drags a finger from the cell [from] of the figure to the
   /// cell [to], on the level that is open.
@@ -391,8 +393,8 @@ final class HexaFitScreenDriver {
     final geometry = _geometry;
     final drag = PieceDrag(
       _layout,
-      FitStateMother.start().board.topology,
-      shape,
+      shape.cells,
+      FitStateMother.start().board.topology.inReadingOrder(shape.cells).first,
       geometry.scale,
     );
     final target =
@@ -494,8 +496,8 @@ final class HexaFitScreenDriver {
   /// The board shows [piece] on every one of [cells], and nothing else.
   void thenThePieceCovers(PieceId piece, Set<HexCoord> cells) {
     expect({
-      for (final MapEntry(:key, :value) in _boardView.board.contents.entries)
-        if (value == piece) key,
+      for (final cell in _boardView.board.cells)
+        if (_boardView.board.cell(cell) == piece) cell,
     }, cells);
   }
 
@@ -507,7 +509,7 @@ final class HexaFitScreenDriver {
         matching: find.byType(ShapeView<HexCoord, PieceId>),
       ),
     );
-    expect(view.shape.cells, cells);
+    expect(view.cells, cells);
   }
 
   /// Only the piece of [slot] is marked as selected (HF-03).
@@ -601,7 +603,10 @@ final class HexaFitScreenDriver {
 
   /// The board covers [count] cells in all.
   void thenTheCoveredCellsAre(int count) {
-    expect(_boardView.board.contents, hasLength(count));
+    expect(
+      _boardView.board.cells.where((c) => _boardView.board.cell(c) != null),
+      hasLength(count),
+    );
   }
 
   /// The board previews [cells] as a move that fits (HF-02).
@@ -655,7 +660,7 @@ final class HexaFitScreenDriver {
       find.byKey(GamePageKeys.board),
     );
     expect(view.board.cells, hasLength(cells));
-    expect(view.board.contents, isEmpty);
+    expect(view.board.cells.where((c) => view.board.cell(c) != null), isEmpty);
   }
 
   /// The tray shows [pieces] pieces, every one of the level (DIS-14).

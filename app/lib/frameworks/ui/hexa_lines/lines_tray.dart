@@ -119,13 +119,13 @@ final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
               AnchoredDraggable<LinesDragged<C>>(
                 key: LinesKeys.piece(index),
                 data: LinesDragged(index, piece),
-                dragOf: () => widget.drag.dragOf(piece.shape),
+                dragOf: () => widget.drag.dragOf(piece.shape.cells),
                 feedback: _Dragged(piece: piece, drag: widget.drag),
                 childWhenDragging: const _Slot(dashed: true),
                 onDragEnd: (_) => widget.onDragEnd(),
                 child: _Slot(
                   child: ShapeView<C, PieceColor>(
-                    shape: piece.shape,
+                    cells: piece.shape.cells,
                     content: piece.color,
                     layout: widget.drag.layout,
                     painter: LinesCellPainter(HexaColors.of(context)),
@@ -187,7 +187,7 @@ final class _Dragged<C extends Coord> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dragged = drag.dragOf(piece.shape);
+    final dragged = drag.dragOf(piece.shape.cells);
     return CustomPaint(
       size: dragged.size,
       painter: CellsPainter<C, PieceColor>(

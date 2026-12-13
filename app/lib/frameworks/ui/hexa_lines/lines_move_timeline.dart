@@ -4,6 +4,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
+import '../board/board_surface.dart';
 import '../game/move_timeline.dart';
 
 /// A cell popping onto the board during `PiecePlaced`.
@@ -59,7 +60,7 @@ final class ClearingLinesCell<C extends Coord> {
 /// Phase 2: Staggered wave clear on [LinesCleared] ([AppMotion.clear]) with
 /// scale-to-zero, fade, glow and streak highlight when `streak > 1`.
 final class LinesMoveTimeline<C extends Coord>
-    implements MoveTimeline<C, PieceColor> {
+    implements MoveTimeline<C, PieceColor, GameEvent<C>> {
   LinesMoveTimeline._(
     this._placedCells,
     this._placedColor,
@@ -76,7 +77,7 @@ final class LinesMoveTimeline<C extends Coord>
   /// Builds a [LinesMoveTimeline] from [previousBoard], [state] and [events],
   /// or returns `null` when nothing animates on the board.
   static LinesMoveTimeline<C>? of<C extends Coord>(
-    Board<C, PieceColor> previousBoard,
+    BoardSurface<C, PieceColor> previousBoard,
     LinesState<C> state,
     List<GameEvent<C>> events, {
     LinesState<C>? previousState,
@@ -91,7 +92,7 @@ final class LinesMoveTimeline<C extends Coord>
     if (total == Duration.zero) return null;
 
     final placeEnd = placeDuration.inMicroseconds / total.inMicroseconds;
-    final cues = <TimelineCue<C>>[
+    final cues = <TimelineCue<GameEvent<C>>>[
       if (placed != null) TimelineCue(at: 0, event: placed),
       if (cleared != null) TimelineCue(at: placeEnd, event: cleared),
     ];
@@ -139,19 +140,22 @@ final class LinesMoveTimeline<C extends Coord>
       List<C>.unmodifiable(clearOrder),
       Map<C, PieceColor?>.unmodifiable(clearColors),
       previousBoard: previousBoard,
-      currentBoard: state.board,
+      currentBoard: BoardSurface.fromEntries(
+        state.board.cells,
+        state.board.cell,
+      ),
       duration: total,
       placeEnd: placeEnd,
-      cues: List<TimelineCue<C>>.unmodifiable(cues),
+      cues: List<TimelineCue<GameEvent<C>>>.unmodifiable(cues),
       streak: cleared?.streak ?? 0,
     );
   }
 
   /// Board state before the turn.
-  final Board<C, PieceColor> previousBoard;
+  final BoardSurface<C, PieceColor> previousBoard;
 
   /// Board state after the turn.
-  final Board<C, PieceColor> currentBoard;
+  final BoardSurface<C, PieceColor> currentBoard;
 
   @override
   final Duration duration;
@@ -160,7 +164,7 @@ final class LinesMoveTimeline<C extends Coord>
   final double placeEnd;
 
   @override
-  final List<TimelineCue<C>> cues;
+  final List<TimelineCue<GameEvent<C>>> cues;
 
   /// Streak count reported by [LinesCleared], or `0` if no line was cleared.
   final int streak;
@@ -174,7 +178,7 @@ final class LinesMoveTimeline<C extends Coord>
   final Map<C, PieceColor?> _clearColors;
 
   @override
-  Board<C, PieceColor> boardAt(double t) =>
+  BoardSurface<C, PieceColor> boardAt(double t) =>
       t < placeEnd ? previousBoard : currentBoard;
 
   @override

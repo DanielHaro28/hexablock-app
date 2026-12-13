@@ -202,7 +202,7 @@ final class _Slot<C extends Coord> extends StatelessWidget {
 
   Widget _draggable() => Draggable<FitDragged<C>>(
     data: FitDragged(piece, shape),
-    dragAnchorStrategy: (_, _, _) => drag.dragOf(shape).grip,
+    dragAnchorStrategy: (_, _, _) => drag.dragOf(shape.cells).grip,
     feedback: FitDraggedPiece(
       shape: shape,
       piece: piece,
@@ -219,7 +219,7 @@ final class _Slot<C extends Coord> extends StatelessWidget {
         widthFactor: AppSizes.fitPieceShare,
         heightFactor: AppSizes.fitPieceShare,
         child: ShapeView<C, PieceId>(
-          shape: shape,
+          cells: shape.cells,
           content: piece,
           layout: layout,
           painter: painter,

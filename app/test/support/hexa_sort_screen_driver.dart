@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
@@ -17,6 +16,7 @@ import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
 import 'package:hexablock_app/frameworks/theme/app_sizes.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
@@ -67,7 +67,7 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   final _bestBefore = <String, LevelAttempt>{};
 
   /// The boards drawn while the player watched (RN-HS-45).
-  final List<Board<HexCoord, ColorStack>> _drawn = [];
+  final List<BoardSurface<HexCoord, ColorStack>> _drawn = [];
 
   bool _reduceAnimations = false;
 
@@ -533,7 +533,7 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
 
   /// [count] cells of the board are empty.
   void thenTheNumberOfEmptyCellsIs(int count) {
-    expect(_board.emptyCells, hasLength(count));
+    expect(_board.cells.where((c) => _board.cell(c) == null), hasLength(count));
   }
 
   /// The board shows [stack] on [cell].
@@ -584,7 +584,7 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// fails the test instead of hanging it.
   static const _maxFrames = 2000;
 
-  Board<HexCoord, ColorStack> get _board =>
+  BoardSurface<HexCoord, ColorStack> get _board =>
       _tester.widget<_Board>(find.byKey(GamePageKeys.board)).board;
 
   /// The Hexa Sort levels the app ships on hexagons, read before the screen

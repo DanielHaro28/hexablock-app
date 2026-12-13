@@ -4,6 +4,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
+import '../board/board_surface.dart';
 import '../game/move_timeline.dart';
 
 /// A tile sliding from [from] to [to] at eased [progress] (`0.0` to `1.0`).
@@ -110,7 +111,7 @@ final class VanishingTile<C extends Coord> {
 /// 2. Merge pop ([TilesMerged], [AppMotion.mergePop], [Curves.easeOutBack]).
 /// 3. Spawn ([TileSpawned], [AppMotion.spawn], scale + fade-in).
 final class MergeMoveTimeline<C extends Coord>
-    implements MoveTimeline<C, Tile> {
+    implements MoveTimeline<C, Tile, GameEvent<C>> {
   MergeMoveTimeline._({
     required this.previousBoard,
     required this.currentBoard,
@@ -133,7 +134,7 @@ final class MergeMoveTimeline<C extends Coord>
   /// Builds a [MergeMoveTimeline] from [previousBoard], [state] and [events],
   /// or returns `null` when no tile moved, merged, spawned or vanished.
   static MergeMoveTimeline<C>? of<C extends Coord>(
-    Board<C, Tile> previousBoard,
+    BoardSurface<C, Tile> previousBoard,
     MergeState<C> state,
     List<GameEvent<C>> events,
   ) {
@@ -184,7 +185,7 @@ final class MergeMoveTimeline<C extends Coord>
     final slideEnd = slideDuration.inMicroseconds / totalUs;
     final mergeEnd = (slideDuration + mergeDuration).inMicroseconds / totalUs;
 
-    final cues = <TimelineCue<C>>[
+    final cues = <TimelineCue<GameEvent<C>>>[
       if (slid != null) TimelineCue(at: 0, event: slid),
       for (final power in powers) TimelineCue(at: 0, event: power),
       for (final merge in merges) TimelineCue(at: slideEnd, event: merge),
@@ -193,11 +194,14 @@ final class MergeMoveTimeline<C extends Coord>
 
     return MergeMoveTimeline._(
       previousBoard: previousBoard,
-      currentBoard: state.board,
+      currentBoard: BoardSurface.fromEntries(
+        state.board.cells,
+        state.board.cell,
+      ),
       duration: total,
       slideEnd: slideEnd,
       mergeEnd: mergeEnd,
-      cues: List<TimelineCue<C>>.unmodifiable(cues),
+      cues: List<TimelineCue<GameEvent<C>>>.unmodifiable(cues),
       moves: moves,
       merges: merges,
       spawns: spawns,
@@ -206,10 +210,10 @@ final class MergeMoveTimeline<C extends Coord>
   }
 
   /// Board state before the move.
-  final Board<C, Tile> previousBoard;
+  final BoardSurface<C, Tile> previousBoard;
 
   /// Board state after the move.
-  final Board<C, Tile> currentBoard;
+  final BoardSurface<C, Tile> currentBoard;
 
   @override
   final Duration duration;
@@ -221,7 +225,7 @@ final class MergeMoveTimeline<C extends Coord>
   final double mergeEnd;
 
   @override
-  final List<TimelineCue<C>> cues;
+  final List<TimelineCue<GameEvent<C>>> cues;
 
   final Map<C, C> _moves;
   final List<TilesMerged<C>> _merges;
@@ -232,7 +236,7 @@ final class MergeMoveTimeline<C extends Coord>
   final Set<C> _spawnedCells;
 
   @override
-  Board<C, Tile> boardAt(double t) =>
+  BoardSurface<C, Tile> boardAt(double t) =>
       t < slideEnd ? previousBoard : currentBoard;
 
   @override

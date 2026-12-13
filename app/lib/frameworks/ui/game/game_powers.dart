@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 
-import '../../../adapters/presentation/game/game_cubit.dart';
+import '../../../adapters/presentation/game/game_presentation_models.dart';
+import '../../../adapters/presentation/game/game_presenter.dart';
 import '../../../adapters/presentation/wallet/wallet_cubit.dart';
 import '../../../adapters/presentation/wallet/wallet_state.dart';
 import '../../l10n/app_localizations.dart';
@@ -43,7 +43,7 @@ final class PowerTargeting extends InheritedWidget {
 }
 
 /// What the game screen draws for the powers of the game.
-final class PowerUi<C extends Coord> {
+final class PowerUi<C> {
   /// The parts to draw; all `null` in a game without powers.
   const PowerUi({this.bar, this.rescueSheet, this.cellTap, this.trayPiece});
 
@@ -64,31 +64,33 @@ final class PowerUi<C extends Coord> {
 /// The powers of a game on screen: which one is marked, its targets and the
 /// rescue (RN-POD-20, 40, 41). The rules of the variant decide what each
 /// target does; it only passes what the player tapped.
-final class GamePowersHost<
-  C extends Coord,
-  TCell extends Object,
-  TMove,
-  TState extends GameState<C, TCell>
->
-    extends StatefulWidget {
+final class GamePowersHost<C> extends StatefulWidget {
   /// The host of a game in [phase], whose powers are named by [texts].
   const GamePowersHost({
     required this.phase,
+    required this.powers,
     required this.failure,
     required this.texts,
+    required this.powerPresenter,
     required this.onShop,
     required this.builder,
     super.key,
   });
 
   /// The phase of the game on screen.
-  final GamePhase phase;
+  final GamePhaseViewModel phase;
+
+  /// The powers available on the active game, or `null` when absent.
+  final GamePowersViewModel? powers;
 
   /// Why the last action failed, or `null` (RNF-35).
   final AppFailure? failure;
 
   /// The names of the powers, or `null` for a game without them.
   final PowerTexts? texts;
+
+  /// Capability presenter executing powers and ending rescue.
+  final IPowerGamePresenter<C>? powerPresenter;
 
   /// Opens the shop, or `null` if it cannot be opened from here.
   final VoidCallback? onShop;
@@ -97,17 +99,10 @@ final class GamePowersHost<
   final Widget Function(BuildContext context, PowerUi<C> powers) builder;
 
   @override
-  State<GamePowersHost<C, TCell, TMove, TState>> createState() =>
-      _GamePowersHostState<C, TCell, TMove, TState>();
+  State<GamePowersHost<C>> createState() => _GamePowersHostState<C>();
 }
 
-final class _GamePowersHostState<
-  C extends Coord,
-  TCell extends Object,
-  TMove,
-  TState extends GameState<C, TCell>
->
-    extends State<GamePowersHost<C, TCell, TMove, TState>> {
+final class _GamePowersHostState<C> extends State<GamePowersHost<C>> {
   /// The marked power, and the uses the game had when it was marked: once a
   /// use is spent, the mark is gone.
   String? _marked;
@@ -126,9 +121,6 @@ final class _GamePowersHostState<
     _wallet?.load();
   }
 
-  GameCubit<C, TCell, TMove, TState> get _cubit =>
-      context.read<GameCubit<C, TCell, TMove, TState>>();
-
   @override
   Widget build(BuildContext context) {
     final wallet = _wallet;
@@ -140,12 +132,14 @@ final class _GamePowersHostState<
   }
 
   PowerUi<C> _ui(BuildContext context, WalletState state) {
-    final powers = _cubit.powers;
+    final powers = widget.powers;
+    final powerPresenter = widget.powerPresenter;
     final names = widget.texts;
-    final inRescue = widget.phase is RescuePhase;
+    final inRescue = widget.phase is RescueViewModel;
     if (powers == null ||
+        powerPresenter == null ||
         names == null ||
-        (widget.phase is! PlayingPhase && !inRescue)) {
+        (widget.phase is! PlayingViewModel && !inRescue)) {
       return PowerUi<C>();
     }
     final texts = AppLocalizations.of(context);
@@ -153,7 +147,9 @@ final class _GamePowersHostState<
     if (wallet == null) {
       // Without a wallet nothing can be paid, but a rescue can still end.
       return PowerUi<C>(
-        rescueSheet: inRescue ? _sheet(context, const [], powers, null) : null,
+        rescueSheet: inRescue
+            ? _sheet(context, const [], powers, powerPresenter, null)
+            : null,
       );
     }
     // The spend could not be written, so nothing is offered (RN-ECO-37).
@@ -175,7 +171,13 @@ final class _GamePowersHostState<
     ];
     if (inRescue && marked == null) {
       return PowerUi<C>(
-        rescueSheet: _sheet(context, choices, powers, wallet.balance),
+        rescueSheet: _sheet(
+          context,
+          choices,
+          powers,
+          powerPresenter,
+          wallet.balance,
+        ),
       );
     }
     final failure = widget.failure;
@@ -190,31 +192,29 @@ final class _GamePowersHostState<
           _ when blocked => texts.powersWithoutSaving,
           (_, final failure?) => failureText(texts, failure),
           (null, null) => null,
-          (final spec?, null) when spec.target == PowerTarget.twoCells =>
+          (final spec?, null)
+              when spec.target == PowerTargetViewModel.twoCells =>
             _first == null
                 ? names(texts, spec.id).instruction
                 : texts.powerSecondTarget,
           (final spec?, null) => names(texts, spec.id).instruction,
         },
-        onPower: (id) => _choose(specs, id, powers.used),
+        onPower: (id) => _choose(specs, id, powers.used, powerPresenter),
         onShop: blocked ? null : widget.onShop,
         compact:
             MediaQuery.sizeOf(context).height < AppSizes.powerBarShortScreen,
       ),
       cellTap: switch (marked) {
-        PowerSpec(:final id, target: PowerTarget.cell) => (
+        PowerSpecViewModel(:final id, target: PowerTargetViewModel.cell) => (
           cell,
-        ) => _cubit.usePower(id, cell),
-        PowerSpec(:final id, target: PowerTarget.twoCells) => (cell) => _pick(
-          id,
-          cell,
-        ),
+        ) => powerPresenter.usePower(id, CellPowerTarget(cell)),
+        PowerSpecViewModel(:final id, target: PowerTargetViewModel.twoCells) =>
+          (cell) => _pick(id, cell, powerPresenter),
         _ => null,
       },
       trayPiece: switch (marked) {
-        PowerSpec(:final id, target: PowerTarget.trayPiece) => (
-          piece,
-        ) => _cubit.usePower(id, piece),
+        PowerSpecViewModel(:final id, target: PowerTargetViewModel.trayPiece) =>
+          (piece) => powerPresenter.usePower(id, TrayPiecePowerTarget(piece)),
         _ => null,
       },
     );
@@ -223,7 +223,8 @@ final class _GamePowersHostState<
   Widget _sheet(
     BuildContext context,
     List<PowerChoice> choices,
-    GamePowers powers,
+    GamePowersViewModel powers,
+    IPowerGamePresenter<C> powerPresenter,
     int? balance,
   ) {
     final failure = widget.failure;
@@ -235,19 +236,24 @@ final class _GamePowersHostState<
       notice: failure == null
           ? null
           : failureText(AppLocalizations.of(context), failure),
-      onPower: (id) => _choose(powers.rescue, id, powers.used),
-      onFinish: _cubit.endRescue,
+      onPower: (id) => _choose(powers.rescue, id, powers.used, powerPresenter),
+      onFinish: powerPresenter.endRescue,
       onShop: widget.onShop,
     );
   }
 
   /// A power without a target is used at once; one with a target is marked,
   /// and tapping it again cancels it without charging (RN-POD-41).
-  void _choose(List<PowerSpec> specs, String id, int used) {
+  void _choose(
+    List<PowerSpecViewModel> specs,
+    String id,
+    int used,
+    IPowerGamePresenter<C> powerPresenter,
+  ) {
     final spec = specs.where((spec) => spec.id == id).firstOrNull;
     if (spec == null) return;
-    if (spec.target == PowerTarget.none) {
-      _cubit.usePower(id);
+    if (spec.target == PowerTargetViewModel.none) {
+      powerPresenter.usePower(id);
       return;
     }
     setState(() {
@@ -259,13 +265,13 @@ final class _GamePowersHostState<
   }
 
   /// The first cell is kept; tapping it again lets it go.
-  void _pick(String id, C cell) {
+  void _pick(String id, C cell, IPowerGamePresenter<C> powerPresenter) {
     final first = _first;
     if (first == null || first == cell) {
       setState(() => _first = first == null ? cell : null);
       return;
     }
     setState(() => _first = null);
-    _cubit.usePower(id, (first, cell));
+    powerPresenter.usePower(id, TwoCellsPowerTarget(first, cell));
   }
 }

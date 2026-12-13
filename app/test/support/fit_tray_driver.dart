@@ -4,10 +4,10 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_drag_context.dart';
-import 'package:hexablock_app/frameworks/ui/board/hex_layout.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_tray.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 
 /// The tray of Hexa Fit on its own, as the player touches it (D-176).
 final class FitTrayDriver {
@@ -58,7 +58,11 @@ final class FitTrayDriver {
           child: FitTray<HexCoord>(
             state: state,
             layout: layout,
-            drag: BoardDragContext(layout, state.board.topology),
+            drag: BoardDragContext(
+              layout,
+              anchorOf: (cells) =>
+                  state.board.topology.inReadingOrder(cells).first,
+            ),
             onDragEnd: () {},
             selected: null,
             onSelect: _selected.add,

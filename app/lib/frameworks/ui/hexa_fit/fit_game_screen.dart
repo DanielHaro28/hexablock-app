@@ -20,6 +20,7 @@ import '../game/game_page.dart';
 import '../game/game_powers.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
+import '../game_cubit_bridge.dart';
 import 'fit_animation_painter.dart';
 import 'fit_board_target.dart';
 import 'fit_cell_painter.dart';
@@ -77,8 +78,10 @@ final class _FitGameScreenState<C extends Coord>
   /// The drawn board, to find where it is on the screen.
   final _boardKey = GlobalKey();
 
-  BoardDragContext<C> _dragOn(FitState<C> state) =>
-      _drag ??= BoardDragContext(widget.layout, state.board.topology);
+  BoardDragContext<C> _dragOn(FitState<C> state) => _drag ??= BoardDragContext(
+    widget.layout,
+    anchorOf: (cells) => state.board.topology.inReadingOrder(cells).first,
+  );
 
   @override
   void didUpdateWidget(FitGameScreen<C> oldWidget) {
@@ -111,94 +114,112 @@ final class _FitGameScreenState<C extends Coord>
           onPreview: cubit.preview,
           onClear: cubit.clearPreview,
           onDrop: cubit.submit,
-          child: GamePage<C, PieceId, FitMove<C>, FitState<C>>(
-            powerTexts: _fitPowerTexts,
-            titleOf: (texts) => texts.gameTitleHexaFit,
-            levelTitleOf: (texts, state) =>
-                texts.gameLevelTitle(texts.gameTitleHexaFit, state.level.order),
-            accent: themeColors.gameFit,
-            layout: widget.layout,
-            sounds: widget.sounds,
-            howToPlay: widget.howToPlay,
-            showsScore: false,
-            endings: fitEndings<C>(),
-            // «Deshacer» and «Rehacer» are in the bottom bar with «Rotar».
-            showsUndoButton: false,
-            cellPainter: cellPainter,
-            overlayOf: (previousBoard, _, state, events) {
-              final timeline = FitMoveTimeline.of(previousBoard, state, events);
-              if (timeline == null) return null;
-              return MoveOverlay<C, PieceId>(
-                timeline: timeline,
-                buildPainter: (geometry, progress) => FitAnimationPainter<C>(
-                  geometry: geometry,
-                  timeline: timeline,
-                  progress: progress,
-                  cellPainter: cellPainter,
-                  themeColors: themeColors,
-                ),
-              );
-            },
-            previewOf: fitPreviewOf,
-            boardDecoratorOf: (context, state, geometry, board) {
-              // The target is the whole screen: the board only says where
-              // its cells are.
-              _dragOn(state).board = geometry;
-              // The placed pieces are dragged from the figure (HF-04).
-              return KeyedSubtree(
-                key: _boardKey,
-                child: FitPlacedPieces<C>(
-                  state: state,
-                  geometry: geometry,
-                  drag: _dragOn(state),
-                  onDragEnd: cubit.clearPreview,
-                  painter: cellPainter,
-                  board: board,
-                ),
-              );
-            },
-            statusOf: (context, state) => _Figures(
-              time: () => state.playedTime(cubit.activeTime ?? Duration.zero),
-              moves: state.moves,
-              eye: state.eye,
-              thresholds: state.level.thresholds,
-              modifiers: {
-                for (final piece in state.level.pieces) ...piece.modifiers,
-              },
-            ),
-            trayOf: (context, state) => FitTray<C>(
-              state: state,
-              layout: widget.layout,
-              drag: _dragOn(state),
-              onDragEnd: cubit.clearPreview,
-              selected: _selected,
-              onSelect: (piece) => setState(() => _selected = piece),
-              // A marked Melt takes the piece tapped (RN-HF-93).
-              onTarget: switch (PowerTargeting.maybeOf(context)?.onTrayPiece) {
-                final melt? => (piece) => melt(piece.value),
-                null => null,
-              },
-            ),
-            actionsOf: (context, state) => _Actions<C>(
-              onUndo: cubit.undo,
-              onRedo: cubit.redo,
-              // A piece that is no longer in the tray cannot be turned,
-              // nor one the level does not let turn (RN-HF-102).
-              onRotate: switch (_selected) {
-                final piece?
-                    when state.tray.contains(piece) &&
-                        state.pieces[piece.value].canRotate =>
-                  () => cubit.submit(
-                    RotateFitPiece<C>(
-                      piece,
-                      // The only rotation in 2D (D-250); the axis of a 3D board
-                      // is still to be decided (D-251).
-                      state.board.topology.basicRotations.first,
-                    ),
+          child: GameCubitPresenterScope<C, PieceId, FitMove<C>, FitState<C>>(
+            builder: (context, presenter) =>
+                GamePage<C, PieceId, FitMove<C>, GameEvent<C>, FitState<C>>(
+                  presenter: presenter,
+                  powerTexts: _fitPowerTexts,
+                  titleOf: (texts) => texts.gameTitleHexaFit,
+                  levelTitleOf: (texts, state) => texts.gameLevelTitle(
+                    texts.gameTitleHexaFit,
+                    state.level.order,
                   ),
-                _ => null,
-              },
-            ),
+                  accent: themeColors.gameFit,
+                  layout: widget.layout,
+                  boardSurfaceOf: (_, state) =>
+                      boardSurfaceOfBoard(state.board),
+                  soundOf: eventSoundResolverOf(widget.sounds),
+                  howToPlay: widget.howToPlay,
+                  showsScore: false,
+                  endings: fitEndings<C>(),
+                  // «Deshacer» and «Rehacer» are in the bottom bar with «Rotar».
+                  showsUndoButton: false,
+                  cellPainter: cellPainter,
+                  overlayOf: (previousBoard, _, _, state, events) {
+                    final timeline = FitMoveTimeline.of(
+                      previousBoard,
+                      state,
+                      domainEventsOf(events),
+                    );
+                    if (timeline == null) return null;
+                    return adaptMoveOverlay(
+                      MoveOverlay<C, PieceId, GameEvent<C>>(
+                        timeline: timeline,
+                        buildPainter: (geometry, progress) =>
+                            FitAnimationPainter<C>(
+                              geometry: geometry,
+                              timeline: timeline,
+                              progress: progress,
+                              cellPainter: cellPainter,
+                              themeColors: themeColors,
+                            ),
+                      ),
+                    );
+                  },
+                  previewOf: fitPreviewOf,
+                  boardDecoratorOf: (context, state, geometry, board) {
+                    // The target is the whole screen: the board only says where
+                    // its cells are.
+                    _dragOn(state).board = geometry;
+                    // The placed pieces are dragged from the figure (HF-04).
+                    return KeyedSubtree(
+                      key: _boardKey,
+                      child: FitPlacedPieces<C>(
+                        state: state,
+                        geometry: geometry,
+                        drag: _dragOn(state),
+                        onDragEnd: cubit.clearPreview,
+                        painter: cellPainter,
+                        board: board,
+                      ),
+                    );
+                  },
+                  statusOf: (context, state) => _Figures(
+                    time: () =>
+                        state.playedTime(cubit.activeTime ?? Duration.zero),
+                    moves: state.moves,
+                    eye: state.eye,
+                    thresholds: state.level.thresholds,
+                    modifiers: {
+                      for (final piece in state.level.pieces)
+                        ...piece.modifiers,
+                    },
+                  ),
+                  trayOf: (context, state) => FitTray<C>(
+                    state: state,
+                    layout: widget.layout,
+                    drag: _dragOn(state),
+                    onDragEnd: cubit.clearPreview,
+                    selected: _selected,
+                    onSelect: (piece) => setState(() => _selected = piece),
+                    // A marked Melt takes the piece tapped (RN-HF-93).
+                    onTarget: switch (PowerTargeting.maybeOf(context)
+                        ?.onTrayPiece) {
+                      final melt? => (piece) => melt(piece.value),
+                      null => null,
+                    },
+                  ),
+                  actionsOf: (context, state) => _Actions<C>(
+                    onUndo: cubit.undo,
+                    onRedo: cubit.redo,
+                    // A piece that is no longer in the tray cannot be turned,
+                    // nor one the level does not let turn (RN-HF-102).
+                    onRotate: switch (_selected) {
+                      final piece?
+                          when state.tray.contains(piece) &&
+                              state.pieces[piece.value].canRotate =>
+                        () => cubit.submit(
+                          RotateFitPiece<C>(
+                            piece,
+                            // The only rotation in 2D (D-250); the axis of a 3D board
+                            // is still to be decided (D-251).
+                            state.board.topology.basicRotations.first,
+                          ),
+                        ),
+                      _ => null,
+                    },
+                  ),
+                ),
           ),
         );
       },

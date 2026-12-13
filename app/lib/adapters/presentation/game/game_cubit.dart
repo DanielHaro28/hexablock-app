@@ -732,18 +732,13 @@ final class GameCubit<
     if (snapshot == null) return;
     emit(
       GameReady(
-        snapshot.state,
-        snapshot.phase,
+        snapshot,
         events: events,
         rejection: rejection,
         failure: failure,
         preview: preview,
         record: _record,
         recordKnown: _recordKnown,
-        canPause: snapshot.canPause,
-        canUndo: snapshot.canUndo,
-        canRedo: snapshot.canRedo,
-        undoSteps: snapshot.undoSteps,
         newRecord: _newRecord,
         bestAttempt: _bestAttempt,
       ),

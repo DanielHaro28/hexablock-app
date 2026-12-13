@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 
 import '../../theme/app_colors.dart';
 import 'board_geometry.dart';
@@ -12,7 +11,7 @@ import 'cells_painter.dart';
 ///
 /// The variant builds it from the `MovePreview` of the game screen; the
 /// board only draws it.
-final class BoardPreview<C extends Coord, TCell extends Object> {
+final class BoardPreview<C extends Object, TCell extends Object> {
   /// A preview of [content] on [cells], [valid] or not.
   BoardPreview({
     required Iterable<C> cells,
@@ -44,7 +43,7 @@ final class BoardPreview<C extends Coord, TCell extends Object> {
 
 /// Paints a [BoardPreview] over the board: the piece, lighter, where it
 /// fits; the error color where it does not.
-final class PreviewPainter<C extends Coord, TCell extends Object>
+final class PreviewPainter<C extends Object, TCell extends Object>
     extends CustomPainter {
   /// Paints [preview] laid out by [geometry] with the variant's [painter].
   PreviewPainter({

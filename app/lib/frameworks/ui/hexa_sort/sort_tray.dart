@@ -47,7 +47,7 @@ final class SortTray<C extends Coord> extends StatelessWidget {
         ),
         child: ShapeView<C, ColorStack>(
           key: SortKeys.tray,
-          shape: Shape.fromCells([cell]),
+          cells: [cell],
           content: stack,
           layout: layout,
           verticalScale: AppSizes.sortVerticalScale,

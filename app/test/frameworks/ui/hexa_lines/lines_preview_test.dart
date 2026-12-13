@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
-import 'package:hexablock_app/adapters/presentation/game/game_screen_state.dart';
+import 'package:hexablock_app/adapters/presentation/game/game_presentation_models.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_preview.dart';
 
 /// What the board draws for the preview of a move is a pure function of the
@@ -16,7 +15,7 @@ void main() {
     test('should_take_the_cells_and_color_of_the_piece_when_it_is_valid', () {
       // Arrange
       final state = LinesStateMother.state(tray: [domino, null, null]);
-      const preview = MovePreview(PlacePiece(0, HexCoord(0, 0)));
+      const preview = MovePreviewViewModel(move: PlacePiece(0, HexCoord(0, 0)));
 
       // Act
       final drawn = linesPreviewOf(state, preview);
@@ -30,9 +29,9 @@ void main() {
     test('should_be_invalid_when_the_check_gives_a_reason', () {
       // Arrange
       final state = LinesStateMother.state(tray: [domino, null, null]);
-      const preview = MovePreview(
-        PlacePiece(0, HexCoord(0, 0)),
-        rejection: InvalidMove(),
+      final preview = MovePreviewViewModel(
+        move: const PlacePiece(0, HexCoord(0, 0)),
+        rejection: RejectionViewModel('invalid'),
       );
 
       // Act
@@ -45,7 +44,7 @@ void main() {
     test('should_draw_nothing_when_the_slot_is_empty', () {
       // Arrange
       final state = LinesStateMother.state(tray: [null, domino, null]);
-      const preview = MovePreview(PlacePiece(0, HexCoord(0, 0)));
+      const preview = MovePreviewViewModel(move: PlacePiece(0, HexCoord(0, 0)));
 
       // Act
       final drawn = linesPreviewOf(state, preview);
@@ -57,7 +56,7 @@ void main() {
     test('should_draw_nothing_when_the_slot_does_not_exist', () {
       // Arrange
       final state = LinesStateMother.state(tray: [domino, null, null]);
-      const preview = MovePreview(PlacePiece(3, HexCoord(0, 0)));
+      const preview = MovePreviewViewModel(move: PlacePiece(3, HexCoord(0, 0)));
 
       // Act
       final drawn = linesPreviewOf(state, preview);
@@ -69,7 +68,7 @@ void main() {
     test('should_draw_nothing_when_no_cell_is_on_the_board', () {
       // Arrange
       final state = LinesStateMother.state(tray: [domino, null, null]);
-      const preview = MovePreview(PlacePiece(0, HexCoord(5, 0)));
+      const preview = MovePreviewViewModel(move: PlacePiece(0, HexCoord(5, 0)));
 
       // Act
       final drawn = linesPreviewOf(state, preview);

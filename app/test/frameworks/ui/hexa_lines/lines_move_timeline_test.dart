@@ -4,6 +4,7 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
+import 'package:hexablock_app/frameworks/ui/game_cubit_bridge.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_move_timeline.dart';
 
 void main() {
@@ -14,7 +15,7 @@ void main() {
 
       // Act
       final timeline = LinesMoveTimeline.of(
-        state.board,
+        boardSurfaceOfBoard(state.board),
         state,
         const <GameEvent<HexCoord>>[],
       );
@@ -31,7 +32,11 @@ void main() {
       final placed = PiecePlaced<HexCoord>(0, {placedCell});
 
       // Act
-      final timeline = LinesMoveTimeline.of(before.board, after, [placed]);
+      final timeline = LinesMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed],
+      );
 
       // Assert
       expect(timeline, isNotNull);
@@ -59,10 +64,11 @@ void main() {
       final cleared = LinesCleared<HexCoord>([line], line.toSet(), streak: 2);
 
       // Act
-      final timeline = LinesMoveTimeline.of(before.board, after, [
-        placed,
-        cleared,
-      ])!;
+      final timeline = LinesMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [placed, cleared],
+      )!;
       final earlyClear = timeline.placeEnd + (1 - timeline.placeEnd) * 0.25;
       final clearing = timeline.clearingCellsAt(earlyClear);
 
@@ -94,10 +100,15 @@ void main() {
       );
 
       // Act
-      final timeline = LinesMoveTimeline.of(before.board, after, [
-        PiecePlaced<HexCoord>(0, {placed}),
-        line,
-      ], previousState: before)!;
+      final timeline = LinesMoveTimeline.of(
+        boardSurfaceOfBoard(before.board),
+        after,
+        [
+          PiecePlaced<HexCoord>(0, {placed}),
+          line,
+        ],
+        previousState: before,
+      )!;
 
       // Assert
       expect(
@@ -124,10 +135,12 @@ void main() {
         final expectedColor = before.tray[0]!.color;
 
         // Act
-        final timeline = LinesMoveTimeline.of(before.board, after, [
-          placed,
-          cleared,
-        ], previousState: before)!;
+        final timeline = LinesMoveTimeline.of(
+          boardSurfaceOfBoard(before.board),
+          after,
+          [placed, cleared],
+          previousState: before,
+        )!;
 
         // Assert
         expect(timeline.placingCellsAt(0.2).first.color, expectedColor);

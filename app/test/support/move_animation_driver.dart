@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/game/move_animation.dart';
 import 'package:hexablock_app/frameworks/ui/game/move_timeline.dart';
 
@@ -15,8 +16,8 @@ final class MoveAnimationDriver {
   final List<GameEvent<HexCoord>> _shown = [];
   bool _playing = false;
   double _progress = 0;
-  Board<HexCoord, int>? _capturedPreviousBoard;
-  Board<HexCoord, int>? _drawnBoard;
+  BoardSurface<HexCoord, int>? _capturedPreviousBoard;
+  BoardSurface<HexCoord, int>? _drawnBoard;
   bool _disableAnimations = false;
 
   static const _frame = Duration(milliseconds: 100);
@@ -33,12 +34,12 @@ final class MoveAnimationDriver {
     List<GameEvent<HexCoord>> events, {
     List<GameEvent<HexCoord>> framed = const [],
   }) {
-    final board = Board<HexCoord, int>(const HexTopology(), [
-      const HexCoord(0, 0),
-    ]);
+    final board = BoardSurface<HexCoord, int>.fromEntries(const [
+      HexCoord(0, 0),
+    ], (_) => null);
     return _tester.pumpWidget(
       _wrap(
-        MoveAnimation<HexCoord, int>(
+        MoveAnimation<HexCoord, int, GameEvent<HexCoord>>(
           events: events,
           frames: [
             for (final event in framed) BoardFrame(board, _frame, event: event),
@@ -56,29 +57,49 @@ final class MoveAnimationDriver {
     );
   }
 
+  /// Plays a continuous move with [events] and [eventBatchId] to completion.
+  Future<void> givenAContinuousMoveFinished(
+    List<GameEvent<HexCoord>> events, {
+    int? cellValue,
+    required int eventBatchId,
+    Duration duration = const Duration(milliseconds: 200),
+  }) async {
+    await whenAContinuousMoveArrives(
+      const [],
+      cellValue: 1,
+      eventBatchId: eventBatchId - 1,
+    );
+    await whenAContinuousMoveArrives(
+      events,
+      cellValue: cellValue,
+      eventBatchId: eventBatchId,
+      duration: duration,
+    );
+    await whenTheAnimationEnds();
+  }
+
   /// A move with [events] arrives on a board with cell `(0, 0)` set to
   /// [cellValue], animated by a continuous timeline of [duration] and [cues].
   Future<void> whenAContinuousMoveArrives(
     List<GameEvent<HexCoord>> events, {
     int? cellValue,
+    int? eventBatchId,
     Duration duration = const Duration(milliseconds: 400),
-    List<TimelineCue<HexCoord>> cues = const [],
+    List<TimelineCue<GameEvent<HexCoord>>> cues = const [],
   }) {
-    final base = Board<HexCoord, int>(const HexTopology(), [
-      const HexCoord(0, 0),
-    ]);
-    final board = cellValue == null
-        ? base
-        : base.withCells({const HexCoord(0, 0): cellValue});
+    final board = BoardSurface<HexCoord, int>.fromEntries(const [
+      HexCoord(0, 0),
+    ], (_) => cellValue);
     return _tester.pumpWidget(
       _wrap(
-        MoveAnimation<HexCoord, int>(
+        MoveAnimation<HexCoord, int, GameEvent<HexCoord>>(
           events: events,
+          eventBatchId: eventBatchId,
           board: board,
           overlayOf: (previousBoard, currentBoard, incomingEvents) {
             _capturedPreviousBoard = previousBoard;
             if (duration == Duration.zero) return null;
-            return MoveOverlay<HexCoord, int>(
+            return MoveOverlay<HexCoord, int, GameEvent<HexCoord>>(
               timeline: _StubTimeline(
                 duration: duration,
                 cues: cues,
@@ -134,7 +155,8 @@ final class MoveAnimationDriver {
   );
 }
 
-final class _StubTimeline implements MoveTimeline<HexCoord, int> {
+final class _StubTimeline
+    implements MoveTimeline<HexCoord, int, GameEvent<HexCoord>> {
   const _StubTimeline({
     required this.duration,
     required this.cues,
@@ -146,13 +168,13 @@ final class _StubTimeline implements MoveTimeline<HexCoord, int> {
   final Duration duration;
 
   @override
-  final List<TimelineCue<HexCoord>> cues;
+  final List<TimelineCue<GameEvent<HexCoord>>> cues;
 
-  final Board<HexCoord, int> previousBoard;
-  final Board<HexCoord, int> currentBoard;
+  final BoardSurface<HexCoord, int> previousBoard;
+  final BoardSurface<HexCoord, int> currentBoard;
 
   @override
-  Board<HexCoord, int> boardAt(double t) =>
+  BoardSurface<HexCoord, int> boardAt(double t) =>
       t < 0.5 ? previousBoard : currentBoard;
 
   @override

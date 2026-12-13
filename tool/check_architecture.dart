@@ -207,6 +207,9 @@ void main() {
     }
     for (final file in _dartFiles(dir)) {
       _checkIdentifiers(file, _variantIds, 'RNF-03');
+      if (dir != 'app/lib/adapters/presentation/game') {
+        _checkCommonUiDomainImports(file);
+      }
     }
   }
   for (final path in [
@@ -245,6 +248,74 @@ void main() {
     stderr.writeln('ERROR: $failure');
   }
   exitCode = 1;
+}
+
+/// Follow only public re-exports of an imported facade. An adapter may
+/// privately import the engine without exposing it to its consumers.
+final _libraryDirective = RegExp(
+  r'''^[ \t]*(import|export)\s+([^;]+);''',
+  multiLine: true,
+);
+final _libraryUri = RegExp(r'''['"]([^'"]+)['"]''');
+final _appLibrary = Directory('app/lib').absolute.uri;
+final _publicDirectives = <Uri, List<String>>{};
+
+Iterable<String> _uris(String directive) =>
+    _libraryUri.allMatches(directive).map((m) => m.group(1)!);
+
+String? _exposedDomain(Uri from, String name, Set<Uri> seen) {
+  final uri = Uri.parse(name);
+  if (uri.scheme == 'package') {
+    final package = uri.pathSegments.first;
+    if (const {
+      'hexa_engine',
+      'hexa_topologies',
+      'hexa_variants',
+    }.contains(package)) {
+      return package;
+    }
+    if (package != 'hexablock_app') return null;
+  } else if (uri.hasScheme) {
+    return null;
+  }
+  final local = uri.hasScheme
+      ? _appLibrary.resolve(uri.pathSegments.skip(1).join('/'))
+      : from.resolveUri(uri);
+  if (!local.toString().startsWith(_appLibrary.toString()) ||
+      !seen.add(local)) {
+    return null;
+  }
+  final exports = _publicDirectives.putIfAbsent(local, () {
+    final file = File.fromUri(local);
+    if (!file.existsSync()) return const [];
+    return [
+      for (final match in _libraryDirective.allMatches(
+        _codeLines(file).join('\n'),
+      ))
+        if (match.group(1) == 'export') ..._uris(match.group(2)!),
+    ];
+  });
+  for (final next in exports) {
+    final domain = _exposedDomain(local, next, seen);
+    if (domain != null) return domain;
+  }
+  return null;
+}
+
+void _checkCommonUiDomainImports(File file) {
+  final source = _codeLines(file).join('\n');
+  for (final directive in _libraryDirective.allMatches(source)) {
+    for (final name in _uris(directive.group(2)!)) {
+      final domain = _exposedDomain(file.absolute.uri, name, {});
+      if (domain == null) continue;
+      final line = '\n'.allMatches(source.substring(0, directive.start)).length;
+      _fail(
+        file,
+        line,
+        'UI cannot import or re-export package:$domain through $name (T-34, RNF-06)',
+      );
+    }
+  }
 }
 
 void _checkIdentifiers(File file, List<String> ids, String rule) {

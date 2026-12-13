@@ -189,4 +189,23 @@ void main() {
       },
     );
   });
+
+  group('RN-COM-114 slow read', () {
+    testWidgets('should_stop_the_slow_read_when_it_was_abandoned', (
+      tester,
+    ) async {
+      // Arrange
+      final app = BootAppDriver(tester)
+          .givenAReadWithAnotherStepThatDoesNotEnd();
+      await app.whenTheAppStarts();
+      await app.whenTimePasses(const Duration(seconds: 4));
+
+      // Act
+      await app.whenTheSlowReadEnds();
+
+      // Assert
+      app.thenTheSlowReadStopped();
+      app.thenTheReadErrorIsShown();
+    });
+  });
 }

@@ -27,6 +27,7 @@ final class BootAppDriver {
   final _ready = <String>[];
   Completer<String>? _pending;
   bool _withoutSavingFails = false;
+  bool _wentOn = false;
   int _tries = 0;
 
   /// The next read ends well after [after], in the language [language].
@@ -54,6 +55,18 @@ final class BootAppDriver {
   /// The next read ends only when [whenTheSlowReadEnds] says so.
   BootAppDriver givenAReadThatDoesNotEnd() {
     _reads.add((report) => (_pending = Completer<String>()).future);
+    return this;
+  }
+
+  /// The next read reports its next step only when [whenTheSlowReadEnds]
+  /// says so, and goes on after it.
+  BootAppDriver givenAReadWithAnotherStepThatDoesNotEnd() {
+    _reads.add((report) async {
+      await (_pending = Completer<String>()).future;
+      report(0.9);
+      _wentOn = true;
+      return 'late data';
+    });
     return this;
   }
 
@@ -152,6 +165,11 @@ final class BootAppDriver {
   /// The app opened with what [data] stands for.
   void thenTheAppOpenedWith(String data) {
     expect(_ready, [data]);
+  }
+
+  /// The abandoned read stopped before its next step.
+  void thenTheSlowReadStopped() {
+    expect(_wentOn, isFalse);
   }
 
   /// The app tried to read [times] times.

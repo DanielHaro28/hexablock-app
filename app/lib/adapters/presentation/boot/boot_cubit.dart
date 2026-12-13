@@ -6,7 +6,8 @@ import 'package:hexa_application/hexa_application.dart';
 import 'boot_state.dart';
 
 /// How an attempt to open the app says how far it is, and the language it
-/// found.
+/// found. It throws once the attempt is not wanted any more, so the attempt
+/// stops before its next step.
 typedef BootReport = void Function(double progress, [AppLanguage? language]);
 
 /// The presenter of the start of the app (PRG-05, `pantalla-carga.md`).
@@ -60,7 +61,11 @@ final class BootCubit<T extends Object> extends Cubit<BootState<T>> {
     T? value;
     try {
       final running = attempt((progress, [chosen]) {
-        if (over || number != _current || isClosed) return;
+        // A slow read must not go on behind the read error, since the player
+        // may be playing without saving by then (RN-COM-114).
+        if (over || number != _current || isClosed) {
+          throw StateError('This attempt was abandoned');
+        }
         language = chosen ?? language;
         emit(BootLoading<T>(progress: progress, language: language));
       });

@@ -138,6 +138,8 @@
 
 **Historias sin RF (solo RNF):** TEC-02 (RNF-03, 04, 61: `docs/EXTENSIBILITY.md`, `docs/diagrams/extensibilidad.mmd` con exportación de `extensibilidad.png` en R-04, `tools/variants.json` y `tool/check_architecture.dart` sobre motor, casos de uso, partes genéricas de la app y registro de variantes), TEC-03 (RNF-10: aspectos de registro, métricas y excepciones y su orden, `hexa_application/test/aspects/` (`logging_aspect_test`, `metrics_aspect_test`, `exception_aspect_test`, `aspect_chain_test`, `aspect_test`, `move_describer_test`); el aspecto de sesión de T-10, D-40, D-174 y D-175: `aspects/session_aspect_test`, `session_test` y `aspect_chain_test`; y la búsqueda de `ILogger` e `IMetrics` fuera de los aspectos en `tool/check_architecture.dart`; SEC-WEB-06: `aspects/redactor_test` y `logging_aspect_test`; registro de la plataforma, métricas y errores fuera de los casos de uso, D-163: `app/test/frameworks/platform/`, `app/test/adapters/metrics/log_metrics_test`), TEC-04 (RNF-24, 26, 52: `ci.yml`; `release.yml`, que comprueba la firma del APK; RNF-52 con `minSdk` 26 en `app/android/app/build.gradle.kts` y orientación vertical en `AndroidManifest.xml`, comprobados a mano con `aapt2 dump` sobre un APK de release local), TEC-06 a TEC-09 (RNF-04).
 
+**RNF-51, símbolo por color (D-147, #158):** el pintor común y su forma por color (grupo RNF-51), y el símbolo en las celdas de Lines y Fit y en las pilas de Sort, en reposo y en movimiento: `app/test/frameworks/ui/board/tile_symbol_painter_test` (`TileSymbolTestApi`). Merge no lo lleva porque cada ficha muestra su número.
+
 **RF solo de servidor** (en `hexablock-api`): RF-81, RF-90 a 93.
 
 ---

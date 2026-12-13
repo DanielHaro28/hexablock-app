@@ -19,10 +19,12 @@ import 'api_client.dart';
 /// as after a change in how it writes them) is asked again as the first
 /// page, once, so the device never stays stuck on it (D-204).
 final class HttpLevelGateway implements ILevelGateway {
-  /// The levels published on the API that [_api] reaches.
-  const HttpLevelGateway(this._api);
+  /// The levels published on the API that [_api] reaches, read with
+  /// [_levels].
+  const HttpLevelGateway(this._api, this._levels);
 
   final ApiClient _api;
+  final LevelMapper _levels;
 
   /// The path of the levels in the contract.
   static const path = '/v1/levels';
@@ -31,8 +33,6 @@ final class HttpLevelGateway implements ILevelGateway {
   static const cursorField = '/cursor';
 
   static final _cursor = RegExp(r'^[A-Za-z0-9_-]+$');
-
-  static const _levels = LevelMapper();
 
   @override
   Future<LevelPage> fetchPublished(GameKey game, {String? since}) async {
@@ -79,7 +79,7 @@ final class HttpLevelGateway implements ILevelGateway {
   static bool _isCursor(String cursor) =>
       cursor.length <= LevelPage.maxCursorLength && _cursor.hasMatch(cursor);
 
-  static LevelPage _page(List<Object?> items, String nextCursor) {
+  LevelPage _page(List<Object?> items, String nextCursor) {
     final levels = <LevelDefinition>[];
     var rejected = 0;
     for (final item in items) {
@@ -96,7 +96,7 @@ final class HttpLevelGateway implements ILevelGateway {
     );
   }
 
-  static LevelDefinition? _read(Object? item) {
+  LevelDefinition? _read(Object? item) {
     if (item is! Map<String, Object?>) return null;
     try {
       return _levels.fromJson(item);

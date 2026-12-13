@@ -3,9 +3,9 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/fit_level_mapper.dart';
-import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 
 import '../../support/level_json_mother.dart';
+import '../../support/level_mapper_mother.dart';
 import '../../support/lines_config_json_mother.dart';
 
 const _null = LevelJsonMother.explicitNull;
@@ -16,7 +16,7 @@ const _null = LevelJsonMother.explicitNull;
 void main() {
   FitLevel<HexCoord> read(Map<String, Object?> json) =>
       const FitLevelMapper().fromDefinition(
-        const LevelMapper().fromJson(json),
+        LevelMapperMother.ofTheApp().fromJson(json),
         FitLevelMother.topology,
         LinesConfigJsonMother.hexCell,
       );

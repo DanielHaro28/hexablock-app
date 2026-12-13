@@ -15,7 +15,7 @@ import 'json_asset.dart';
 /// first (`levelcheck.py`, D-19).
 final class AssetLevelReader {
   /// The levels of [_bundle], read with [_mapper].
-  AssetLevelReader(this._bundle, [this._mapper = const LevelMapper()]);
+  AssetLevelReader(this._bundle, this._mapper);
 
   /// The folder of the levels of every game.
   static const folder = 'assets/levels';

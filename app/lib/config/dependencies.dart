@@ -20,6 +20,7 @@ import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/gateways/http_wallet_gateway.dart';
 import '../adapters/mappers/fit_config_mapper.dart';
+import '../adapters/mappers/level_mapper.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/avatar/avatar_cubit.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
@@ -170,10 +171,21 @@ Future<void> registerDependencies(
   final ISettingsRepository settings = PrefsSettingsRepository(
     devicePreferences,
   );
+  // What the contract says about the levels of each game played by levels:
+  // filled below from the registered modules and sealed before any level is
+  // read, so the bundled, kept and downloaded levels are read the same way
+  // (D-282).
+  final levelFamilies = LevelFamilyRegistry();
+  final levelMapper = LevelMapper(levelFamilies.of);
   final IThemeRepository themeChoices = PrefsThemeRepository(devicePreferences);
   final ILevelRepository appLevels =
       levels ??
-      DriftLevelRepository(database, AssetLevelReader(bundle), appClock);
+      DriftLevelRepository(
+        database,
+        AssetLevelReader(bundle, levelMapper),
+        appClock,
+        levelMapper,
+      );
   // The honey of each profile (ECO-01): the economy and the shop are files
   // of the app, and the spend history and the last wallet of the server
   // live in the database (D-263).
@@ -238,7 +250,7 @@ Future<void> registerDependencies(
   final ApiClient api = baseUrl.isEmpty
       ? const OfflineApiClient()
       : DioApiClient(baseUrl, adapter: httpAdapter, sessions: sessionStore);
-  final ILevelGateway levelGateway = HttpLevelGateway(api);
+  final ILevelGateway levelGateway = HttpLevelGateway(api, levelMapper);
   final IAuthGateway auth = HttpAuthGateway(api, appClock);
   // One queue for every game (D-172).
   final savedGames = SavedGameStore(database, appClock, appLogger);
@@ -266,9 +278,10 @@ Future<void> registerDependencies(
   // Every module takes the same limit of powers per game (RN-POD-10).
   final powersPerGame = (await economy.read()).powersPerGame;
   // The modules come first: each needs only its configuration, its levels
-  // and the wiring. Those played by levels give the validator of their
-  // levels (D-205) and the rule of their best attempt (D-213), so a variant
-  // is registered in one place (D-232).
+  // and the wiring. Those played by levels give what the contract says
+  // about their levels (D-282), the validator of their levels (D-205) and
+  // the rule of their best attempt (D-213), so a variant is registered in
+  // one place (D-232).
   final variants = VariantRegistry();
   final levelValidators = LevelValidatorRegistry();
   final bestAttempts = ProgressModelRegistry();
@@ -292,10 +305,12 @@ Future<void> registerDependencies(
   ]) {
     variants.add(module);
     if (module case final LevelVariantModule levelModule) {
+      levelFamilies.add(levelModule.gameId, levelModule.levelFamily);
       levelValidators.add(levelModule.gameId, levelModule.levelValidator);
       bestAttempts.add(levelModule.gameId, levelModule.bestAttempt);
     }
   }
+  levelFamilies.seal();
   final IConnectivity network =
       connectivity ?? ConnectivityAdapter(Connectivity());
   final IProgressGateway progressGateway = HttpProgressGateway(api);

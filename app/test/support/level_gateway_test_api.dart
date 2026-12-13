@@ -5,6 +5,7 @@ import 'package:hexablock_app/adapters/gateways/http_level_gateway.dart';
 import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
 
 import 'fake_server.dart';
+import 'level_mapper_mother.dart';
 import 'problem_json_mother.dart';
 
 /// The levels the server publishes, as a test sees them through
@@ -100,8 +101,10 @@ final class LevelGatewayTestApi {
     );
     addTearDown(client.close);
     try {
-      _page = await HttpLevelGateway(client)
-          .fetchPublished(GameKey(gameId, topologyId), since: since);
+      _page = await HttpLevelGateway(
+        client,
+        LevelMapperMother.ofTheApp(),
+      ).fetchPublished(GameKey(gameId, topologyId), since: since);
     } on AppException catch (error) {
       _error = error;
     }

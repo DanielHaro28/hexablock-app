@@ -1,6 +1,7 @@
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../adapters/mappers/level_family.dart';
 import 'topology_entry.dart';
 import 'variant_module.dart';
 
@@ -89,6 +90,56 @@ final class LevelValidatorRegistry implements ILevelValidator {
   @override
   bool accepts(LevelDefinition level, GameKey game) =>
       _validators[game.gameId]?.accepts(level, game) ?? false;
+}
+
+/// What the contract says about the levels of each variant played by
+/// levels, by `gameId` (D-282): [of] is the [LevelFamilyOf] the one
+/// `LevelMapper` of the app reads every level with, bundled, kept or
+/// downloaded.
+///
+/// `registerDependencies` builds it before the levels, fills it from the
+/// registered `LevelVariantModule`s, as the validators (D-205), so a
+/// variant played by levels is registered in one place (D-232), and then
+/// [seal]s it. Reading it before, or adding to it after, is a mistake of
+/// the wiring and throws a [StateError], so no level is ever read with the
+/// families of only some games.
+final class LevelFamilyRegistry {
+  final Map<String, LevelFamily> _families = {};
+  bool _sealed = false;
+
+  static final _prefix = RegExp(r'^[a-z]+$');
+
+  /// Registers [family] for the levels of [gameId].
+  ///
+  /// Throws an [ArgumentError] if its prefix is not lowercase letters, as
+  /// `levelId` writes it, and a [StateError] if [gameId] already has one,
+  /// another game has its prefix (two games would read each other's ids)
+  /// or the registry is sealed.
+  void add(String gameId, LevelFamily family) {
+    if (_sealed) throw StateError('the level families are sealed');
+    if (!_prefix.hasMatch(family.idPrefix)) {
+      throw ArgumentError.value(family.idPrefix, 'idPrefix');
+    }
+    if (_families.containsKey(gameId)) {
+      throw StateError('variant $gameId already has a level family');
+    }
+    if (_families.values.any((other) => other.idPrefix == family.idPrefix)) {
+      throw StateError('level prefix ${family.idPrefix} is already taken');
+    }
+    _families[gameId] = family;
+  }
+
+  /// Every game played by levels registered its family: from now on it
+  /// can be read and nothing more can be added.
+  void seal() => _sealed = true;
+
+  /// The family of the levels of [gameId], or `null` if it is not a game
+  /// played by levels.
+  ///
+  /// Throws a [StateError] if the registry is not sealed yet.
+  LevelFamily? of(String gameId) => _sealed
+      ? _families[gameId]
+      : throw StateError('level families read before every module registered');
 }
 
 /// The rule of the best attempt of each variant played by levels, by

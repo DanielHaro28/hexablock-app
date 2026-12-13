@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexablock_app/adapters/mappers/level_family.dart';
 import 'package:hexablock_app/config/registries.dart';
 import 'package:hexablock_app/config/topology_entry.dart';
 import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
@@ -119,6 +120,93 @@ void main() {
 
       // Assert
       expect(rule, isNull);
+    });
+  });
+
+  group('D-232', () {
+    test('should_throw_a_state_error_when_a_level_family_is_added_twice', () {
+      // Arrange
+      final registry = LevelFamilyRegistry()
+        ..add('hexa-sort', const LevelFamily('sort', anyTopology: true));
+
+      // Act
+      void addAgain() => registry.add(
+        'hexa-sort',
+        const LevelFamily('sorts', anyTopology: true),
+      );
+
+      // Assert
+      expect(addAgain, throwsStateError);
+    });
+
+    test('should_throw_a_state_error_when_two_games_share_a_prefix', () {
+      // Arrange
+      final registry = LevelFamilyRegistry()
+        ..add('hexa-sort', const LevelFamily('sort', anyTopology: true));
+
+      // Act
+      void addAnother() => registry.add(
+        'hexa-fill',
+        const LevelFamily('sort', anyTopology: true),
+      );
+
+      // Assert
+      expect(addAnother, throwsStateError);
+    });
+
+    test('should_throw_an_argument_error_when_the_prefix_is_not_letters', () {
+      // Arrange
+      final registry = LevelFamilyRegistry();
+
+      // Act
+      void add() => registry.add(
+        'hexa-fill',
+        const LevelFamily('fill-', anyTopology: true),
+      );
+
+      // Assert
+      expect(add, throwsArgumentError);
+    });
+
+    test('should_have_no_family_when_the_game_is_not_played_by_levels', () {
+      // Arrange
+      final registry = LevelFamilyRegistry()
+        ..add('hexa-sort', const LevelFamily('sort', anyTopology: true))
+        ..seal();
+
+      // Act
+      final family = registry.of('hexa-lines');
+
+      // Assert
+      expect(family, isNull);
+    });
+  });
+
+  group('D-282', () {
+    test('should_throw_a_state_error_when_read_before_it_is_sealed', () {
+      // Arrange
+      final registry = LevelFamilyRegistry()
+        ..add('hexa-sort', const LevelFamily('sort', anyTopology: true));
+
+      // Act
+      void read() => registry.of('hexa-sort');
+
+      // Assert
+      expect(read, throwsStateError);
+    });
+
+    test('should_throw_a_state_error_when_a_family_is_added_after_sealing', () {
+      // Arrange
+      final registry = LevelFamilyRegistry()..seal();
+
+      // Act
+      void add() => registry.add(
+        'hexa-fill',
+        const LevelFamily('fill', anyTopology: true),
+      );
+
+      // Assert
+      expect(add, throwsStateError);
     });
   });
 }

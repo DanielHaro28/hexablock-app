@@ -9,6 +9,8 @@ import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_level_repository.dart';
 
+import 'level_mapper_mother.dart';
+
 /// The levels a device keeps, as a test sees them (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1): what `DriftLevelRepository` gives and keeps (ARQ-04 §5, D-201,
 /// D-202, RN-COM-72, 75, 77).
@@ -264,8 +266,9 @@ final class DownloadedLevelsTestApi {
     _db = db;
     _repository = DriftLevelRepository(
       db,
-      AssetLevelReader(rootBundle),
+      AssetLevelReader(rootBundle, LevelMapperMother.ofTheApp()),
       _clock,
+      LevelMapperMother.ofTheApp(),
     );
   }
 

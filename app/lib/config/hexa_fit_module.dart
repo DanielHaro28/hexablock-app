@@ -6,6 +6,7 @@ import 'package:hexa_variants/hexa_variants.dart';
 import '../adapters/codecs/cell_json.dart';
 import '../adapters/codecs/fit_state_codec.dart';
 import '../adapters/mappers/fit_level_mapper.dart';
+import '../adapters/mappers/level_family.dart';
 import '../adapters/presentation/game/coord_key_codec.dart';
 import '../adapters/presentation/game/game_cubit.dart';
 import '../adapters/presentation/hexa_fit/fit_game_presenter.dart';
@@ -51,6 +52,13 @@ final class HexaFitModule implements LevelVariantModule {
   final ILevelRepository _levels;
   final GameWiring _wiring;
   final TopologyRegistry _topologies;
+
+  /// The levels of Hexa Fit: `fit-<topology>-<nnn>`, each for one cell
+  /// shape, because its figure is drawn in cells (RN-COM-75).
+  static const family = LevelFamily('fit', anyTopology: false);
+
+  @override
+  LevelFamily get levelFamily => family;
 
   @override
   IProgressModel<LevelAttempt> get bestAttempt => _bestAttempt;

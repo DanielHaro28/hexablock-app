@@ -7,7 +7,6 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
-import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
 import 'package:hexablock_app/adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import 'package:hexablock_app/config/dependencies.dart';
@@ -33,6 +32,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'defeat_sheet_steps.dart';
+import 'level_mapper_mother.dart';
 import 'screen_over_menu.dart';
 
 typedef _Board = BoardView<String, SortStackVisual>;
@@ -194,12 +194,15 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
     bool continueFromHome = false,
   }) async {
     final levels = await _tester.runAsync(() async {
-      final shipped = await AssetLevelReader(PlatformAssetBundle())
-          .bundled(_game);
+      final shipped = await AssetLevelReader(
+        PlatformAssetBundle(),
+        LevelMapperMother.ofTheApp(),
+      ).bundled(_game);
       return FakeLevelRepository(bundled: shipped);
     });
     levels!.download([
-      for (final json in _downloadedLater) const LevelMapper().fromJson(json),
+      for (final json in _downloadedLater)
+        LevelMapperMother.ofTheApp().fromJson(json),
     ]);
     final getIt = await _tester.runAsync(() async {
       final getIt = await _appDependencies(levels);
@@ -626,12 +629,15 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
   /// downloaded later and the levels completed before.
   Future<GetIt> _startTheApp() async {
     return (await _tester.runAsync(() async {
-      final shipped = await AssetLevelReader(PlatformAssetBundle())
-          .bundled(_game);
+      final shipped = await AssetLevelReader(
+        PlatformAssetBundle(),
+        LevelMapperMother.ofTheApp(),
+      ).bundled(_game);
       final levels = FakeLevelRepository(bundled: shipped);
       final getIt = await _appDependencies(levels);
       levels.download([
-        for (final json in _downloadedLater) const LevelMapper().fromJson(json),
+        for (final json in _downloadedLater)
+          LevelMapperMother.ofTheApp().fromJson(json),
       ]);
       if (_completedBefore > 0 || _bestBefore.isNotEmpty) {
         final inOrder = [...shipped]

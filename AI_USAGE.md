@@ -2906,6 +2906,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
 | Lecciones | Una revisión de arquitectura con un subagente encontró dos Testing API de la app que seguían armando `GetWalletUseCase` para los casos de partida, el nombre de la prueba nueva sin `_when_` y la fila de ARQ-01 sin `IClock`; se corrigieron. El PR #377 (#357) hace que un poder se rechace si otro perfil tomó la partida, así que la prueba del cobro con otro perfil activo se quitó: ese caso es de #357. Las tareas de la auditoría del 12-12 solo existen como Issues, sin ID en los documentos, así que estos citan el número del Issue. |
 
+### IA-291 · Las familias de niveles las declara cada módulo (#372) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Daniel montó unos issues nuevos a arreglar. Vamos a agarrar algunos», y el equipo eligió #370, #372 y #373. Con la indicación permanente de respetar las capas, seguir las reglas del repo y no dejar deuda técnica. |
+| Resultado | Issue #372. `LevelMapper` (capa 3) ya no tiene `_games` ni `_noAnyTopology`: recibe un `LevelFamilyOf` y cada juego por niveles declara su `LevelFamily` (prefijo de los ids y si admite `any`) en su `LevelVariantModule` (`HexaFitModule.levels`, `HexaSortModule.levels`). `LevelFamilyRegistry` (capa 4, junto a los otros registros) se llena en el mismo bucle de los módulos, y un solo `LevelMapper` lee los niveles incluidos, los guardados y los descargados. La capa 3 no importa `config/`. Rechaza un `gameId` sin familia, un prefijo repetido o que no sea de letras. Pruebas: una quinta familia ficticia se lee al registrarla, sin tocar el *mapper*; ids que solo empiezan como su juego, juego ausente o sin registrar; las del registro. `EXTENSIBILITY.md` al día. |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | Los módulos necesitan los niveles para construirse y los niveles necesitan las familias de los módulos: el registro se arma antes, se llena con los módulos, como el de los validadores (D-205), y se sella; leerlo antes falla. Una revisión de arquitectura con un subagente pidió registrar la elección (D-282, abierta y cerrada el mismo día con la opción recomendada, por autorización de @DavidCR20, que precisa D-232), sellar el registro, renombrar `levels` a `family` en los módulos y hacer obligatorio `anyTopology`; se hizo. El contrato sigue enumerando los `gameId` por niveles (SEC-API-06): eso no cambia sin `/paired-change`. |
+
 ### IA-293 · «Crear cuenta» en Ajustes (NAV-06) — solo app
 
 | Campo | Contenido |

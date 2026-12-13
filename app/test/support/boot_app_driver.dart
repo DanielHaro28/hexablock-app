@@ -203,7 +203,7 @@ final class BootAppDriver {
 
   double? _firstNameTop;
 
-  double _nameTop() => _tester.getTopLeft(find.text('HexaBlock Suite')).dy;
+  double _nameTop() => _tester.getTopLeft(find.text('Honeycomb Buzzle')).dy;
 
   AbiSipPose _abi(AbiSipPart part) =>
       _tester.widget<AbiSipLayer>(find.byKey(AbiSipLayer.keyOf(part))).pose;

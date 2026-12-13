@@ -3,7 +3,7 @@
          so no usesCleartextTraffic (SEC-MOB-03). -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="HexaBlock"
+        android:label="Honeycomb Buzzle"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

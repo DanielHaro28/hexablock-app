@@ -3075,6 +3075,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Migración de poderes, estado de partida y animaciones en las cuatro variantes. |
 | Lecciones | `BoardDragContext<String>` toma `cells.first` como ancla, por lo que `LinesProjectionMapper` y `FitProjectionMapper` deben proyectar las celdas de cada pieza en `topology.inReadingOrder(...)` para que coincida el arrastre y la detección de victoria en Fit. La revisión de pruebas detectó nombres sin `_when_` y múltiples `// Act`/`// Assert` en `variant_presenters_test.dart`, corregidos antes de abrir el PR. |
 
+### IA-315 · Estado del catálogo de niveles según P-14 (#376, parte 1 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Agarra las issues [#368 a #376] que están libres. Actualiza a la última versión y empieza a trabajar en esos issues; recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad» |
+| Resultado | Issue #376, parte 1 de 2. La plantilla de `levelcheck.py` ya no dice que los niveles esperan la respuesta del profesor: cita la respuesta a P-14 y remite la revisión del equipo a R-05 (#78), sin afirmar que se jugaron. El catálogo se regeneró y una segunda corrida no lo cambia. El README ya incrusta la arquitectura, los cuatro paneles de clases y la extensibilidad (#355), así que no cambió |
+| Modificaciones del equipo | ⚠️ completar: el equipo tiene que dejar en #78 qué niveles jugó, ajustó y aprobó (R-05); la IA no encontró ese registro |
+| Lecciones | R-05 se cerró el 10-12 como completada, sin comentarios. El texto del catálogo no puede afirmar una revisión humana que no tiene evidencia, así que solo dice lo que el script comprueba y dónde se registra lo demás |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

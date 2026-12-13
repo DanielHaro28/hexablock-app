@@ -6,11 +6,14 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
+import 'package:hexablock_app/adapters/repositories/local_profile_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_progress_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_spend_ledger_repository.dart';
 import 'package:hexablock_app/config/game_wiring.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_profile_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_progress_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_profile_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_progress_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_storage.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_unit_of_work.dart';
 import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
 
@@ -37,14 +40,14 @@ final class GameEndTestApi {
       await _db.close();
       await folder.delete(recursive: true);
     });
-    final profiles = DriftProfileRepository(_db);
+    final profiles = LocalProfileRepository(DriftProfileStorage(_db));
     await profiles.activate(ProfileMother.guest());
-    final ledger = DriftSpendLedgerRepository(_db);
+    final ledger = LocalSpendLedgerRepository(DriftSpendLedgerStorage(_db));
     await ledger.append(
       ProfileId.guest,
       SpendEntryMother.purchase(FakePower.clear.spec.id, jars: 0),
     );
-    final progress = DriftProgressRepository(_db);
+    final progress = LocalProgressRepository(DriftProgressStorage(_db));
     final logger = FakeLogger();
     _store = SavedGameStore(_db, _clock, logger);
     final family = FakeVariantFamily(
@@ -158,7 +161,8 @@ final class GameEndTestApi {
 
   Future<void> whenSwitchingBeforePayment({required bool keepPlaying}) async {
     await _screen.usePower(FakePower.clear.spec.id);
-    await DriftProfileRepository(_db).activate(ProfileMother.account());
+    await LocalProfileRepository(DriftProfileStorage(_db))
+        .activate(ProfileMother.account());
     await _chooseAndReopen(keepPlaying);
   }
 
@@ -194,11 +198,15 @@ final class GameEndTestApi {
       contains('"score":10'),
     );
     expect(
-      await DriftProgressRepository(_db).load(ProfileId.guest, _game),
+      await LocalProgressRepository(DriftProgressStorage(_db))
+          .load(ProfileId.guest, _game),
       isNull,
     );
     expect(
-      (await DriftSpendLedgerRepository(_db).all(ProfileId.guest)).single.kind,
+      (await LocalSpendLedgerRepository(DriftSpendLedgerStorage(_db))
+              .all(ProfileId.guest))
+          .single
+          .kind,
       SpendKind.purchase,
     );
     expect(_saves, 0);
@@ -211,7 +219,8 @@ final class GameEndTestApi {
     );
     expect(await _db.select(_db.records).get(), isEmpty);
     expect(
-      (await DriftSpendLedgerRepository(_db).all(ProfileId.guest))
+      (await LocalSpendLedgerRepository(DriftSpendLedgerStorage(_db))
+              .all(ProfileId.guest))
           .where((e) => e.kind == SpendKind.power),
       hasLength(1),
     );
@@ -228,7 +237,8 @@ final class GameEndTestApi {
     expect((await _db.select(_db.records).getSingle()).score, 20);
     expect(_saves, 1);
     expect(
-      (await DriftSpendLedgerRepository(_db).all(ProfileId.guest))
+      (await LocalSpendLedgerRepository(DriftSpendLedgerStorage(_db))
+              .all(ProfileId.guest))
           .where((e) => e.kind == SpendKind.power),
       hasLength(1),
     );

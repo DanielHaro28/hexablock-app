@@ -2,7 +2,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexablock_app/frameworks/platform/secure_session_store.dart';
+import 'package:hexablock_app/adapters/repositories/local_session_store.dart';
+import 'package:hexablock_app/frameworks/platform/flutter_secure_key_value_store.dart';
 
 /// The account session in the secure storage of the device, as a test sees
 /// it (D-176, ESTRATEGIA-PRUEBAS §5.1).
@@ -27,7 +28,7 @@ final class SessionStoreTestApi {
   /// The storage holds [value] as the session, as written by another
   /// version of the app or damaged.
   SessionStoreTestApi givenTheStoredValueIs(String value) {
-    _storage.data[SecureSessionStore.sessionKey] = value;
+    _storage.data[LocalSessionStore.sessionKey] = value;
     return this;
   }
 
@@ -88,12 +89,12 @@ final class SessionStoreTestApi {
 
   /// The storage no longer holds a session.
   void thenTheStorageHoldsNoSession() {
-    expect(_storage.data, isNot(contains(SecureSessionStore.sessionKey)));
+    expect(_storage.data, isNot(contains(LocalSessionStore.sessionKey)));
   }
 
   /// The storage still holds [value] as the session.
   void thenTheStorageStillHolds(String value) {
-    expect(_storage.data[SecureSessionStore.sessionKey], value);
+    expect(_storage.data[LocalSessionStore.sessionKey], value);
   }
 
   /// The store threw a [PersistenceException] (D-39).
@@ -101,8 +102,9 @@ final class SessionStoreTestApi {
     expect(_error, isA<PersistenceException>());
   }
 
-  SecureSessionStore _store() =>
-      SecureSessionStore(const FlutterSecureStorage());
+  LocalSessionStore _store() => const LocalSessionStore(
+    FlutterSecureKeyValueStore(FlutterSecureStorage()),
+  );
 
   Future<void> _run(Future<void> Function() action) async {
     try {

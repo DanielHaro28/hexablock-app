@@ -2,8 +2,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
 import '../adapters/presentation/game/game_cubit.dart';
-import '../frameworks/persistence/drift_saved_game_repository.dart';
-import '../frameworks/persistence/saved_game_store.dart';
+import '../frameworks/persistence/saved_game_storage.dart';
 import 'game_launcher.dart' show SeedSource;
 import 'sync_after_save.dart';
 
@@ -39,6 +38,7 @@ final class GameWiring {
     required this.newSpendId,
     required this.afterSpending,
     this.afterSavingProgress = _nothing,
+    this.canSpend = true,
   });
 
   final IProgressRepository progress;
@@ -47,7 +47,11 @@ final class GameWiring {
   final IUnitOfWork unitOfWork;
   final AspectChain chain;
   final SeedSource newSeed;
-  final SavedGameStore savedGames;
+  final SavedGameRepositoryFactory savedGames;
+
+  /// Whether honey and powers can be spent: not while playing without
+  /// saving (RN-ECO-37).
+  final bool canSpend;
 
   /// Reads the wallet of the owner of a game, to offer a rescue and to
   /// charge a power (RN-POD-11, 20): the app passes the `GetWalletUseCase`
@@ -87,7 +91,7 @@ final class GameWiring {
           chain.wrap(writer, name: 'SaveProgress'),
           afterSavingProgress,
         );
-    final savedGames = DriftSavedGameRepository<TState>(this.savedGames, codec);
+    final savedGames = this.savedGames.repositoryFor<TState>(codec);
     GameCompletion<TState> completionFor(
       GameSession<C, TCell, TMove, TState> session,
     ) => GameCompletion(
@@ -130,7 +134,7 @@ final class GameWiring {
           activeSession,
           savedGames,
           owner,
-          wallet: offersPowerRescue ? wallet : null,
+          wallet: offersPowerRescue && canSpend ? wallet : null,
           saves: saves,
         ),
         name: 'ApplyMove',

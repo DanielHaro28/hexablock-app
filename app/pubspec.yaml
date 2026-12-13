@@ -58,6 +58,7 @@ flutter:
     - assets/config/
     - assets/economy/
     - assets/shop/
+    - assets/avatars/
     - assets/levels/hexa-fit/
     - assets/levels/hexa-sort/
     # Design system SVGs (D-151), copied from the design system.
@@ -67,6 +68,7 @@ flutter:
     - assets/modifiers/
     - assets/games/
     - assets/mascot/
+    - assets/mascot/sip/
     # The modifiers of the levels, from the prototype (D-270).
     - assets/modifiers/
     # Music and effects (D-199), with their licenses in LICENSES.md.

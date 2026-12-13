@@ -3,6 +3,7 @@ import '../either.dart';
 import '../errors.dart';
 import '../game_keys.dart';
 import '../level.dart';
+import '../level_catalog.dart';
 import '../ports/level_repository.dart';
 import '../ports/profile_repository.dart';
 import '../ports/progress_repository.dart';
@@ -34,10 +35,7 @@ final class LoadLevelsUseCase
   Future<Either<AppFailure, List<LevelSummary>>> execute(
     GameKey command,
   ) async {
-    final levels = joinLevels(
-      await _levels.bundled(command),
-      await _levels.downloaded(command),
-    );
+    final levels = await LevelCatalog(_levels).load(command);
     final profile = await _profiles.active();
     final completed = switch (await _progress.load(profile.id, command)) {
       LevelsProgress(:final levels) => levels,

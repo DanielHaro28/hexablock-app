@@ -7,9 +7,10 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/progress_mapper.dart';
 import 'package:hexablock_app/adapters/presentation/sync/sync_cubit.dart';
+import 'package:hexablock_app/adapters/repositories/local_sync_outbox.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_sync_outbox.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_progress_storage.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -258,7 +259,7 @@ final class SyncWiringTestApi {
     for (final (game, progress) in _saved) {
       await getIt<IProgressRepository>().save(_account.id, game, progress);
     }
-    final outbox = DriftSyncOutbox(getIt<AppDatabase>());
+    final outbox = LocalSyncOutbox(DriftProgressStorage(getIt<AppDatabase>()));
     for (final (game, progress) in _confirmed) {
       await outbox.keepConfirmed(_account.id, game, progress);
     }
@@ -302,8 +303,9 @@ final class SyncWiringTestApi {
 
   /// What the account saved in [game] is still in the queue (RN-COM-87).
   Future<void> thenTheQueueStillHas(GameKey game) async {
-    final pending = await DriftSyncOutbox(_theGetIt<AppDatabase>())
-        .pending(_account.id);
+    final pending = await LocalSyncOutbox(
+      DriftProgressStorage(_theGetIt<AppDatabase>()),
+    ).pending(_account.id);
     expect(pending.map((entry) => entry.game), contains(game));
   }
 
@@ -318,7 +320,8 @@ final class SyncWiringTestApi {
   /// Nothing of the account is waiting in the queue.
   Future<void> thenTheQueueIsEmpty() async {
     expect(
-      await DriftSyncOutbox(_theGetIt<AppDatabase>()).pending(_account.id),
+      await LocalSyncOutbox(DriftProgressStorage(_theGetIt<AppDatabase>()))
+          .pending(_account.id),
       isEmpty,
     );
   }

@@ -11,6 +11,7 @@ import '../adapters/presentation/account/sign_out_cubit.dart';
 import '../adapters/presentation/home/home_cubit.dart';
 import '../adapters/presentation/leaderboard/leaderboard_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
+import '../adapters/presentation/settings/active_cell_shape.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/wallet/wallet_cubit.dart';
@@ -24,13 +25,13 @@ import '../frameworks/ui/screens/leaderboard/leaderboard_screen.dart';
 import '../frameworks/ui/screens/levels/level_select_screen.dart';
 import '../frameworks/ui/screens/settings/settings_screen.dart';
 import '../frameworks/ui/screens/shop/shop_screen.dart';
-import 'active_cell_shape.dart';
 import 'app_version.dart';
 import 'game_catalog.dart';
 import 'game_exits_wiring.dart';
 import 'game_launcher.dart';
 import 'load_levels.dart';
 import 'registries.dart';
+import 'save_mode.dart';
 import 'signed_in_account.dart';
 
 /// Builds the screen of each [route] (D-149): one exhaustive `switch`, so a
@@ -74,11 +75,21 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       ],
       child: HomeScreen(games: gameCatalog, navigator: navigator),
     ),
-    GameRoute(:final gameId, :final levelId, :final resume) => gameWithExits(
-      getIt,
-      route,
-      openGame(getIt, gameId, levelId: levelId, resume: resume),
-    ),
+    GameRoute(:final gameId, :final levelId, :final resume) => () {
+      final shape = getIt<ActiveCellShape>().id;
+      return gameWithExits(
+        getIt,
+        route,
+        openGame(
+          getIt,
+          gameId,
+          levelId: levelId,
+          resume: resume,
+          topologyId: shape,
+        ),
+        topologyId: shape,
+      );
+    }(),
     LevelSelectRoute(:final gameId) => BlocProvider(
       create: (_) => LevelSelectCubit(
         game: GameKey(gameId, getIt<ActiveCellShape>().id),
@@ -165,7 +176,8 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       create: (_) => getIt<ShopCubit>()..load(),
       child: Builder(
         builder: (context) => ShopScreen(
-          canSpend: canSpend,
+          // Nothing can be bought without saving (RN-ECO-37).
+          canSpend: canSpend && getIt<SaveMode>() == SaveMode.saving,
           cosmeticsOn: true,
           onBack: () => navigator.back(context),
         ),

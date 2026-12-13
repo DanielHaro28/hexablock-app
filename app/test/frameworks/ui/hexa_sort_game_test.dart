@@ -205,7 +205,10 @@ void main() {
             LevelJsonMother.sortHex902OneGoal(),
           )
           .givenTheLevelsCannotBeRead()
-          .givenTheLevelIsOpenFromTheLevelSelection('sort-hex-902');
+          .givenTheLevelIsOpenFromTheLevelSelection(
+            'sort-hex-902',
+            continueFromHome: true,
+          );
 
       // Act
       await app.whenThePlayerTaps(const HexCoord(1, -1));

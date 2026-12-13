@@ -10,6 +10,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/app_sizes.dart';
 import '../components/failure_text.dart';
 import '../components/hexa_power_bar.dart';
+import '../without_saving.dart';
 import 'rescue_sheet.dart';
 
 /// The name of a power and what to tap once it is marked.
@@ -151,6 +152,8 @@ final class _GamePowersHostState<C> extends State<GamePowersHost<C>> {
             : null,
       );
     }
+    // The spend could not be written, so nothing is offered (RN-ECO-37).
+    final blocked = WithoutSaving.of(context);
     final specs = inRescue ? powers.rescue : powers.available;
     final marked = _markedAt == powers.used
         ? specs.where((spec) => spec.id == _marked).firstOrNull
@@ -162,7 +165,8 @@ final class _GamePowersHostState<C> extends State<GamePowersHost<C>> {
           name: names(texts, spec.id).name,
           units: wallet.units(spec.id),
           price: wallet.priceOfPower(spec.id) ?? 0,
-          available: wallet.powerCost(spec.id) != null,
+          available: !blocked && wallet.powerCost(spec.id) != null,
+          blocked: blocked,
         ),
     ];
     if (inRescue && marked == null) {
@@ -185,6 +189,7 @@ final class _GamePowersHostState<C> extends State<GamePowersHost<C>> {
         balance: wallet.balance,
         selectedId: marked?.id,
         instruction: switch ((marked, failure)) {
+          _ when blocked => texts.powersWithoutSaving,
           (_, final failure?) => failureText(texts, failure),
           (null, null) => null,
           (final spec?, null)
@@ -195,7 +200,7 @@ final class _GamePowersHostState<C> extends State<GamePowersHost<C>> {
           (final spec?, null) => names(texts, spec.id).instruction,
         },
         onPower: (id) => _choose(specs, id, powers.used, powerPresenter),
-        onShop: widget.onShop,
+        onShop: blocked ? null : widget.onShop,
         compact:
             MediaQuery.sizeOf(context).height < AppSizes.powerBarShortScreen,
       ),

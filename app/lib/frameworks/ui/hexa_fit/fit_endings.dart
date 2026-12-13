@@ -12,7 +12,7 @@ import 'fit_keys.dart';
 GameEndings<FitExtraVisual> fitEndings() => GameEndings(
   victoryTitleOf: (data) {
     final exits = GameExits.maybeOf(data.context);
-    final isLast = exits?.toLevels != null && exits?.toNextLevel == null;
+    final isLast = exits?.isLastLevel ?? false;
     return isLast
         ? data.texts.fitAllLevelsClearedTitle(data.state.levelOrder)
         : data.texts.levelClearedTitle;

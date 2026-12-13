@@ -74,9 +74,7 @@ final class GameLeaveBlocked extends GameLeaveOutcome {
 /// (D-216, D-221, D-259, T-38).
 final class GameLifecycleCoordinator<
   C extends Coord,
-  TCell extends Object,
-  TMove,
-  TState extends GameState<C, TCell>
+  TState extends GameState<C, Object>
 > {
   /// Creates a lifecycle coordinator backed by [startGame], [progress], and
   /// [handlesCompletion].

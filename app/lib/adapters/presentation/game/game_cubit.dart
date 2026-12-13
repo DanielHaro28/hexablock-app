@@ -65,7 +65,7 @@ final class GameCubit<
          level: level,
        ),
        super(GameLoading<C, TMove, TState>()) {
-    _lifecycle = GameLifecycleCoordinator<C, TCell, TMove, TState>(
+    _lifecycle = GameLifecycleCoordinator<C, TState>(
       startGame: startGame,
       progress: _progress,
       handlesCompletion: handlesCompletion,
@@ -93,7 +93,7 @@ final class GameCubit<
   final bool _handlesCompletion;
 
   final GameProgressConsolidator<C, TState> _progress;
-  late final GameLifecycleCoordinator<C, TCell, TMove, TState> _lifecycle;
+  late final GameLifecycleCoordinator<C, TState> _lifecycle;
 
   GameSnapshot<C, TState>? _snapshot;
   Future<void>? _pendingTurn;

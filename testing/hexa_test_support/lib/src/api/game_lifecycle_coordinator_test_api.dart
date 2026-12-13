@@ -43,8 +43,7 @@ final class GameLifecycleCoordinatorTestApi {
       ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
   late final GameOwner _owner = GameOwner(_profiles, _game);
   GameProgressConsolidator<FakeCoord, FakeState>? _consolidator;
-  GameLifecycleCoordinator<FakeCoord, FakeCell, FakeMove, FakeState>?
-  _coordinator;
+  GameLifecycleCoordinator<FakeCoord, FakeState>? _coordinator;
 
   Either<AppFailure, GameStartOutcome<FakeCoord, FakeState>>? _startOutcome;
   GameReplaceOutcome<FakeCoord, FakeState>? _replaceOutcome;
@@ -129,7 +128,7 @@ final class GameLifecycleCoordinatorTestApi {
     );
   }
 
-  GameLifecycleCoordinator<FakeCoord, FakeCell, FakeMove, FakeState> _build() {
+  GameLifecycleCoordinator<FakeCoord, FakeState> _build() {
     if (_coordinator != null) return _coordinator!;
     final family = FakeVariantFamily(width: 4);
     final startUseCase = StartGameUseCase(
@@ -138,16 +137,15 @@ final class GameLifecycleCoordinatorTestApi {
       _owner,
       _activeSession,
     );
-    return _coordinator =
-        GameLifecycleCoordinator<FakeCoord, FakeCell, FakeMove, FakeState>(
-          startGame: ExceptionAspect(
-            _startFails ? _FailingStartOnNew(startUseCase) : startUseCase,
-            FakeLogger(),
-            name: 'lifecycle-start',
-          ),
-          progress: _progressConsolidator,
-          handlesCompletion: _handlesCompletion,
-        );
+    return _coordinator = GameLifecycleCoordinator<FakeCoord, FakeState>(
+      startGame: ExceptionAspect(
+        _startFails ? _FailingStartOnNew(startUseCase) : startUseCase,
+        FakeLogger(),
+        name: 'lifecycle-start',
+      ),
+      progress: _progressConsolidator,
+      handlesCompletion: _handlesCompletion,
+    );
   }
 
   /// Starts a new game through the coordinator.

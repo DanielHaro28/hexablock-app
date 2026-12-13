@@ -75,20 +75,16 @@ final class GameProgressState {
 
   /// Returns a copy of this state with the given fields updated.
   GameProgressState copyWith({
-    Object? record = _sentinel,
+    int? Function()? record,
     bool? recordKnown,
     bool? newRecord,
-    Object? bestAttempt = _sentinel,
+    LevelAttempt? Function()? bestAttempt,
   }) => GameProgressState(
-    record: identical(record, _sentinel) ? this.record : record as int?,
+    record: record != null ? record() : this.record,
     recordKnown: recordKnown ?? this.recordKnown,
     newRecord: newRecord ?? this.newRecord,
-    bestAttempt: identical(bestAttempt, _sentinel)
-        ? this.bestAttempt
-        : bestAttempt as LevelAttempt?,
+    bestAttempt: bestAttempt != null ? bestAttempt() : this.bestAttempt,
   );
-
-  static const _sentinel = Object();
 
   @override
   bool operator ==(Object other) =>
@@ -137,7 +133,7 @@ final class GameProgressConsolidator<
 
   /// Clears per-game ending markers while preserving the last known record.
   void resetSessionProgress() {
-    _state = _state.copyWith(newRecord: false, bestAttempt: null);
+    _state = _state.copyWith(newRecord: false, bestAttempt: () => null);
   }
 
   /// Reads the saved record before showing a game (RN-HL-70, D-258).
@@ -146,10 +142,13 @@ final class GameProgressConsolidator<
     if (useCases == null) return null;
     switch (await useCases.getProgress.execute(useCases.game)) {
       case Right(value: final progress):
-        _state = _state.copyWith(record: _scoreOf(progress), recordKnown: true);
+        _state = _state.copyWith(
+          record: () => _scoreOf(progress),
+          recordKnown: true,
+        );
         return null;
       case Left(value: final error):
-        _state = _state.copyWith(record: null, recordKnown: false);
+        _state = _state.copyWith(record: () => null, recordKnown: false);
         return error;
     }
   }
@@ -167,7 +166,10 @@ final class GameProgressConsolidator<
     );
     switch (result) {
       case Right(value: final progress):
-        _state = _state.copyWith(record: _scoreOf(progress), recordKnown: true);
+        _state = _state.copyWith(
+          record: () => _scoreOf(progress),
+          recordKnown: true,
+        );
         return null;
       case Left(value: final error):
         return error;
@@ -202,12 +204,12 @@ final class GameProgressConsolidator<
     switch (kept) {
       case HighScoreProgress(:final score):
         _state = _state.copyWith(
-          record: score,
+          record: () => score,
           recordKnown: true,
           newRecord: score == ending.score ? _state.newRecord : false,
         );
       case LevelsProgress(:final levels):
-        _state = _state.copyWith(bestAttempt: levels[completedLevelId]);
+        _state = _state.copyWith(bestAttempt: () => levels[completedLevelId]);
       case null:
         break;
     }
@@ -247,7 +249,7 @@ final class GameProgressConsolidator<
     final result = await useCases.saveProgress.execute(completed);
     switch (result) {
       case Right(value: LevelsProgress(:final levels)):
-        _state = _state.copyWith(bestAttempt: levels[completed.levelId]);
+        _state = _state.copyWith(bestAttempt: () => levels[completed.levelId]);
         return (changed: true, failure: null);
       case Right(value: HighScoreProgress()):
         return (changed: false, failure: null);

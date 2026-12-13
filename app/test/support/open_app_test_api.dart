@@ -6,8 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/gateways/api_client.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/open_app.dart';
+import 'package:hexablock_app/frameworks/network/dio_api_client.dart';
+import 'package:hexablock_app/frameworks/network/offline_api_client.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -32,8 +35,15 @@ final class OpenAppTestApi {
 
   late final File _file;
   final _progress = <double>[];
+  String _baseUrl = '';
   GetIt? _app;
   Object? _error;
+
+  /// Configures the API base URL used when opening the app.
+  OpenAppTestApi givenApiBaseUrl(String baseUrl) {
+    _baseUrl = baseUrl;
+    return this;
+  }
 
   /// The database of the device is not a database any more.
   OpenAppTestApi givenTheDatabaseIsDamaged() {
@@ -71,7 +81,7 @@ final class OpenAppTestApi {
           logger: FakeLogger(),
           sessions: InMemorySessionStore(),
           connectivity: FakeConnectivity(),
-          baseUrl: '',
+          baseUrl: _baseUrl,
           withoutSaving: withoutSaving,
         ),
       );
@@ -101,5 +111,18 @@ final class OpenAppTestApi {
   /// The damaged file is exactly as it was: nothing wrote over it.
   void thenTheDatabaseWasNotTouched() {
     expect(_file.readAsBytesSync(), List.filled(4096, 7));
+  }
+
+  /// The app wired the online [DioApiClient] for network requests.
+  void thenTheOnlineApiClientIsActive() => _expectApiClient<DioApiClient>();
+
+  /// The app wired the [OfflineApiClient] so no network requests are sent.
+  void thenTheOfflineApiClientIsActive() =>
+      _expectApiClient<OfflineApiClient>();
+
+  void _expectApiClient<T extends ApiClient>() {
+    expect(_error, isNull);
+    final app = _app ?? fail('The app did not open');
+    expect(app<ApiClient>(), isA<T>());
   }
 }

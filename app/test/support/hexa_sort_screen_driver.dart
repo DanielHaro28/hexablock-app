@@ -674,8 +674,6 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
     }
   }
 
-  /// The database of [getIt] loses the table of the results of the levels,
-  /// so the levels with their status cannot be read.
   /// The dependencies of the app, as `main` registers them, with [levels].
   Future<GetIt> _appDependencies(ILevelRepository levels) async {
     final getIt = GetIt.asNewInstance();

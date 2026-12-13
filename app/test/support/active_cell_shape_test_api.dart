@@ -48,6 +48,9 @@ final class ActiveCellShapeTestApi {
     return this;
   }
 
+  String? _firstResult;
+  String? _secondResult;
+
   /// The app asks which shape to play with.
   Future<void> whenTheShapeIsRead() => _shape.refresh();
 
@@ -62,19 +65,41 @@ final class ActiveCellShapeTestApi {
     final firstRefresh = _shape.refresh();
     final secondRefresh = _shape.refresh();
     second.complete(Right(CellShapeChoice(latest, locked: false)));
-    await secondRefresh;
+    _secondResult = await secondRefresh;
     first.complete(Right(CellShapeChoice(earlier, locked: false)));
-    await firstRefresh;
+    _firstResult = await firstRefresh;
   }
 
-  /// New games are played with [shape].
+  /// Two refreshes overlap and the earlier one completes before the newer one.
+  Future<void> whenAnEarlierRefreshFinishesFirst({
+    required String earlier,
+    required String latest,
+  }) async {
+    final first = Completer<Either<AppFailure, CellShapeChoice>>();
+    final second = Completer<Either<AppFailure, CellShapeChoice>>();
+    _queued.addAll([first, second]);
+    final firstRefresh = _shape.refresh();
+    final secondRefresh = _shape.refresh();
+    first.complete(Right(CellShapeChoice(earlier, locked: false)));
+    await Future<void>.delayed(Duration.zero);
+    second.complete(Right(CellShapeChoice(latest, locked: false)));
+    _secondResult = await secondRefresh;
+    _firstResult = await firstRefresh;
+  }
+
+  /// New games are played with [shape], and displaced callers receive it too.
   void thenTheShapeIs(String shape) {
     expect(_shape.id, shape);
   }
+
+  /// Both overlapping callers observed [shape] as their returned value.
+  void thenBothCallersReceived(String shape) {
+    expect(_firstResult, shape);
+    expect(_secondResult, shape);
+  }
 }
 
-final class _QueuedCellShape
-    implements ICommandService<(), CellShapeChoice> {
+final class _QueuedCellShape implements ICommandService<(), CellShapeChoice> {
   _QueuedCellShape(this._queued);
 
   final List<Completer<Either<AppFailure, CellShapeChoice>>> _queued;

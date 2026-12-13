@@ -75,11 +75,21 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       ],
       child: HomeScreen(games: gameCatalog, navigator: navigator),
     ),
-    GameRoute(:final gameId, :final levelId, :final resume) => gameWithExits(
-      getIt,
-      route,
-      openGame(getIt, gameId, levelId: levelId, resume: resume),
-    ),
+    GameRoute(:final gameId, :final levelId, :final resume) => () {
+      final shape = getIt<ActiveCellShape>().id;
+      return gameWithExits(
+        getIt,
+        route,
+        openGame(
+          getIt,
+          gameId,
+          levelId: levelId,
+          resume: resume,
+          topologyId: shape,
+        ),
+        topologyId: shape,
+      );
+    }(),
     LevelSelectRoute(:final gameId) => BlocProvider(
       create: (_) => LevelSelectCubit(
         game: GameKey(gameId, getIt<ActiveCellShape>().id),

@@ -29,8 +29,10 @@ Widget openGame(
   String gameId, {
   String? levelId,
   bool resume = false,
+  String? topologyId,
 }) {
-  final entry = getIt<TopologyRegistry>()[getIt<ActiveCellShape>().id];
+  final entry =
+      getIt<TopologyRegistry>()[topologyId ?? getIt<ActiveCellShape>().id];
   final module = getIt<VariantRegistry>()[gameId];
   final options = resume
       ? const ContinueSaved()

@@ -2,6 +2,7 @@ import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
 import '../game_keys.dart';
+import '../level.dart';
 import '../level_catalog.dart';
 import '../ports/level_repository.dart';
 
@@ -59,18 +60,24 @@ final class ResolveNextLevelUseCase
 
   final ILevelRepository _levels;
 
+  /// Resolves the level after [currentLevelId] from an already-loaded [catalog].
+  static NextLevelResolution resolve(
+    List<LevelDefinition> catalog,
+    String currentLevelId,
+  ) {
+    final index = catalog.indexWhere((level) => level.id == currentLevelId);
+    if (index < 0) return const CurrentLevelMissing();
+    if (index + 1 < catalog.length) {
+      return NextLevelAvailable(catalog[index + 1].id);
+    }
+    return const LastLevelReached();
+  }
+
   @override
   Future<Either<AppFailure, NextLevelResolution>> execute(
     NextLevelQuery command,
   ) async {
     final catalog = await LevelCatalog(_levels).load(command.game);
-    final index = catalog.indexWhere(
-      (level) => level.id == command.currentLevelId,
-    );
-    if (index < 0) return const Right(CurrentLevelMissing());
-    if (index + 1 < catalog.length) {
-      return Right(NextLevelAvailable(catalog[index + 1].id));
-    }
-    return const Right(LastLevelReached());
+    return Right(resolve(catalog, command.currentLevelId));
   }
 }

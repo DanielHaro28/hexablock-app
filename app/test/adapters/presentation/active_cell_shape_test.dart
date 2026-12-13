@@ -81,7 +81,28 @@ void main() {
         );
 
         // Assert
-        shape.thenTheShapeIs('hex');
+        shape
+          ..thenTheShapeIs('hex')
+          ..thenBothCallersReceived('hex');
+      },
+    );
+
+    test(
+      'should_return_latest_shape_to_displaced_caller_when_it_finishes_first',
+      () async {
+        // Arrange
+        final shape = ActiveCellShapeTestApi();
+
+        // Act
+        await shape.whenAnEarlierRefreshFinishesFirst(
+          earlier: 'hex',
+          latest: 'square',
+        );
+
+        // Assert
+        shape
+          ..thenTheShapeIs('square')
+          ..thenBothCallersReceived('square');
       },
     );
   });

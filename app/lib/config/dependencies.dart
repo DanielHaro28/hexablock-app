@@ -23,6 +23,7 @@ import '../adapters/mappers/fit_config_mapper.dart';
 import '../adapters/mappers/level_mapper.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/avatar/avatar_cubit.dart';
+import '../adapters/presentation/game/level_catalog_handoff.dart';
 import '../adapters/presentation/settings/active_cell_shape.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/shop/shop_cubit.dart';
@@ -301,6 +302,7 @@ Future<void> registerDependencies(
   final variants = VariantRegistry();
   final levelValidators = LevelValidatorRegistry();
   final bestAttempts = ProgressModelRegistry();
+  final levelCatalogHandoff = LevelCatalogHandoff();
   for (final module in [
     HexaLinesModule(linesConfig, wiring, maxPowers: powersPerGame),
     HexaFitModule(
@@ -309,6 +311,7 @@ Future<void> registerDependencies(
       topologies,
       maxPowers: powersPerGame,
       hourglassDuration: const FitConfigMapper().hourglassDurationOf(fitConfig),
+      onCatalogLoaded: levelCatalogHandoff.record,
     ),
     HexaSortModule(
       sortConfig,
@@ -316,6 +319,7 @@ Future<void> registerDependencies(
       wiring,
       topologies,
       maxPowers: powersPerGame,
+      onCatalogLoaded: levelCatalogHandoff.record,
     ),
     HexaMergeModule(mergeConfig, wiring, maxPowers: powersPerGame),
   ]) {
@@ -547,6 +551,7 @@ Future<void> registerDependencies(
       dispose: (audio) => audio.dispose(),
     )
     ..registerSingleton<ILevelRepository>(appLevels)
+    ..registerSingleton(levelCatalogHandoff)
     ..registerSingleton<ICommandService<NextLevelQuery, NextLevelResolution>>(
       chain.wrap(ResolveNextLevelUseCase(appLevels), name: 'ResolveNextLevel'),
     )

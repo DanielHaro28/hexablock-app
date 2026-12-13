@@ -287,29 +287,26 @@ void main() {
   });
 
   group('T-37 · RN-COM-72 · RN-COM-115', () {
-    test(
-      'should_read_catalog_once_and_pass_same_version_to_family_when_starting_level',
-      () async {
-        // Arrange
-        final api = LevelStartGameTestApi()
-            .givenTheBundledLevels([
-              LevelMother.level(id: 'lvl-001', order: 1, version: 1),
-            ])
-            .givenTheDownloadedLevels([
-              LevelMother.level(id: 'lvl-001', order: 1, version: 3),
-            ]);
-        addTearDown(api.dispose);
+    test('should_read_catalog_once_and_pass_same_version_to_family_when_starting_level', () async {
+      // Arrange
+      final api = LevelStartGameTestApi()
+          .givenTheBundledLevels([
+            LevelMother.level(id: 'lvl-001', order: 1, version: 1),
+          ])
+          .givenTheDownloadedLevels([
+            LevelMother.level(id: 'lvl-001', order: 1, version: 3),
+          ]);
+      addTearDown(api.dispose);
 
-        // Act
-        await api.whenStartingLevel('lvl-001');
+      // Act
+      await api.whenStartingLevel('lvl-001');
 
-        // Assert
-        api
-          ..thenEachSourceWasRead(1)
-          ..thenTheFamilyReceivedLevel('lvl-001', version: 3)
-          ..thenTheGameStartedOn('lvl-001');
-      },
-    );
+      // Assert
+      api
+        ..thenEachSourceWasRead(1)
+        ..thenTheFamilyReceivedLevel('lvl-001', version: 3)
+        ..thenTheGameStartedOn('lvl-001');
+    });
 
     test(
       'should_not_mix_catalogs_when_levels_update_between_read_and_start',
@@ -337,22 +334,40 @@ void main() {
       },
     );
 
+    test('should_preserve_saved_level_version_and_skip_catalog_read_when_continuing_saved_game', () async {
+      // Arrange: catalog fails and uses width 3, yet saved game keeps width 4.
+      final api = LevelStartGameTestApi()
+          .givenASavedGameForLevel('lvl-001', width: 4)
+          .givenTheCatalogFails();
+      addTearDown(api.dispose);
+
+      // Act
+      await api.whenContinuingSavedGame();
+
+      // Assert
+      api
+        ..thenEachSourceWasRead(0)
+        ..thenTheGameStartedOn('lvl-001')
+        ..thenTheBoardWidthIs(4);
+    });
+
     test(
-      'should_preserve_saved_level_version_and_skip_catalog_read_when_continuing_saved_game',
+      'should_hand_off_loaded_catalog_once_when_starting_new_level_game',
       () async {
-        // Arrange: catalog fails, yet continuing saved game does not read it.
-        final api = LevelStartGameTestApi()
-            .givenASavedGameForLevel('lvl-001')
-            .givenTheCatalogFails();
+        // Arrange
+        final api = LevelStartGameTestApi().givenTheBundledLevels([
+          LevelMother.level(id: 'lvl-001', order: 1, version: 1),
+          LevelMother.level(id: 'lvl-002', order: 2, version: 1),
+        ]);
         addTearDown(api.dispose);
 
         // Act
-        await api.whenContinuingSavedGame();
+        await api.whenStartingLevel('lvl-001');
 
         // Assert
         api
-          ..thenEachSourceWasRead(0)
-          ..thenTheGameStartedOn('lvl-001');
+          ..thenEachSourceWasRead(1)
+          ..thenCatalogWasHandedOffWithCount(2);
       },
     );
 

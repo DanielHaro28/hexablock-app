@@ -34,6 +34,7 @@ final class HexaSortModule implements LevelVariantModule {
     this._wiring,
     this._topologies, {
     required this.maxPowers,
+    this._onCatalogLoaded,
   });
 
   static const id = 'hexa-sort';
@@ -49,6 +50,8 @@ final class HexaSortModule implements LevelVariantModule {
   final GameWiring _wiring;
   final TopologyRegistry _topologies;
   final int maxPowers;
+  final void Function(GameKey game, List<LevelDefinition> catalog)?
+  _onCatalogLoaded;
 
   /// The levels of Hexa Sort: `sort-<topology>-<nnn>`, also for `any`
   /// cell shape when they have no stacks to start with (RN-COM-75).
@@ -107,6 +110,7 @@ final class HexaSortModule implements LevelVariantModule {
               savedGames,
               owner,
               session,
+              onCatalogLoaded: _onCatalogLoaded,
             ),
             game,
             options,

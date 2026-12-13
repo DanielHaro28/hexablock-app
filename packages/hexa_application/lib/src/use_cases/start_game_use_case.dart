@@ -4,6 +4,7 @@ import '../active_game_session.dart';
 import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
+import '../game_keys.dart';
 import '../game_owner.dart';
 import '../level.dart';
 import '../level_catalog.dart';
@@ -65,15 +66,21 @@ final class StartGameUseCase<
   /// [familyOf] from a single snapshot of [levels] read on [StartNew]
   /// (D-188, RN-COM-72).
   ///
-  /// Continuing a saved game ([ContinueSaved]) does not read [levels] and
-  /// preserves the level version stored in the saved state (RN-COM-115).
+  /// Continuing a saved game ([ContinueSaved]) does not read [levels];
+  /// [familyOf] receives `const []` and preserves the level version stored in
+  /// the saved state (RN-COM-115).
+  ///
+  /// When [onCatalogLoaded] is provided, it receives the loaded catalog once a
+  /// [StartNew] session is installed so downstream exits do not re-read
+  /// [levels] (D-228).
   StartGameUseCase.forLevels(
     VariantFamilyOfLevels<C, TCell, TMove, TState> familyOf,
     ILevelRepository levels,
     this._savedGames,
     this._owner,
-    this._activeSession,
-  ) : _familySource = _CatalogFamily(familyOf, levels);
+    this._activeSession, {
+    void Function(GameKey game, List<LevelDefinition> catalog)? onCatalogLoaded,
+  }) : _familySource = _CatalogFamily(familyOf, levels, onCatalogLoaded);
 
   /// The [RuleFailure] code when there is no saved game to continue.
   static const noSavedGame = 'no-saved-game';
@@ -100,35 +107,24 @@ final class StartGameUseCase<
     }
     switch (command) {
       case StartNew(:final newGame):
-        final VariantFamily<C, TCell, TMove, TState>? family;
-        switch (_familySource) {
-          case _CatalogFamily(:final familyOf, :final levels):
-            final catalog = await LevelCatalog(levels).load(_owner.game);
-            if (newGame.levelId case final levelId?
-                when !catalog.any((level) => level.id == levelId)) {
-              return const Left(RuleFailure(levelNotFound));
-            }
-            if (await _owner.resolve() != key) {
-              return const Left(RuleFailure(GameOwner.changed));
-            }
-            if (_activeSession.isDisposed) {
-              return const Left(RuleFailure(ActiveGameSession.noActiveSession));
-            }
-            family = familyOf(catalog);
-          case _FixedFamily(family: final fixed, :final levels):
-            if (newGame.levelId case final levelId?
-                when !await _levelExists(levels, levelId)) {
-              return const Left(RuleFailure(levelNotFound));
-            }
-            if (newGame.levelId != null && await _owner.resolve() != key) {
-              return const Left(RuleFailure(GameOwner.changed));
-            }
-            if (_activeSession.isDisposed) {
-              return const Left(RuleFailure(ActiveGameSession.noActiveSession));
-            }
-            family = fixed;
+        final prepared = await _familySource.prepare(
+          _owner,
+          _activeSession,
+          key,
+          newGame.levelId,
+        );
+        final ({
+          VariantFamily<C, TCell, TMove, TState> family,
+          List<LevelDefinition>? catalog,
+        })
+        loaded;
+        switch (prepared) {
+          case Right(value: final value):
+            loaded = value;
+          case Left(value: final failure):
+            return Left(failure);
         }
-        final session = family.createSession(newGame);
+        final session = loaded.family.createSession(newGame);
         var installed = false;
         try {
           // Settle an outstanding victory choice only after the replacement exists.
@@ -158,6 +154,9 @@ final class StartGameUseCase<
             return const Left(RuleFailure(ActiveGameSession.noActiveSession));
           }
           installed = true;
+          if (loaded.catalog case final catalog?) {
+            _familySource.notifyCatalog(key.game, catalog);
+          }
           return Right(snapshot);
         } finally {
           if (!installed) {
@@ -170,10 +169,7 @@ final class StartGameUseCase<
         if (_activeSession.isDisposed) {
           return const Left(RuleFailure(ActiveGameSession.noActiveSession));
         }
-        final family = switch (_familySource) {
-          _FixedFamily(:final family) => family,
-          _CatalogFamily(:final familyOf) => familyOf(const []),
-        };
+        final family = _familySource.continueFamily();
         final session = family.continueSession(saved);
         var installed = false;
         try {
@@ -190,13 +186,6 @@ final class StartGameUseCase<
         }
     }
   }
-
-  /// Whether [levelId] is still among the levels of the game.
-  Future<bool> _levelExists(ILevelRepository? levels, String levelId) async {
-    if (levels == null) return true;
-    final all = await LevelCatalog(levels).load(_owner.game);
-    return all.any((level) => level.id == levelId);
-  }
 }
 
 sealed class _FamilySource<
@@ -205,7 +194,51 @@ sealed class _FamilySource<
   TMove,
   TState extends GameState<C, TCell>
 > {
-  const _FamilySource();
+  const _FamilySource(this.levels);
+
+  final ILevelRepository? levels;
+
+  Future<
+    Either<
+      AppFailure,
+      ({
+        VariantFamily<C, TCell, TMove, TState> family,
+        List<LevelDefinition>? catalog,
+      })
+    >
+  >
+  prepare(
+    GameOwner owner,
+    ActiveGameSession<C, TCell, TMove, TState> activeSession,
+    SavedGameKey key,
+    String? levelId,
+  ) async {
+    final repo = levels;
+    final catalog = repo == null
+        ? null
+        : await LevelCatalog(repo).load(owner.game);
+    if (levelId != null &&
+        catalog != null &&
+        !catalog.any((level) => level.id == levelId)) {
+      return const Left(RuleFailure(StartGameUseCase.levelNotFound));
+    }
+    if (catalog != null && await owner.resolve() != key) {
+      return const Left(RuleFailure(GameOwner.changed));
+    }
+    if (activeSession.isDisposed) {
+      return const Left(RuleFailure(ActiveGameSession.noActiveSession));
+    }
+    return Right((family: buildFamily(catalog ?? const []), catalog: catalog));
+  }
+
+  VariantFamily<C, TCell, TMove, TState> buildFamily(
+    List<LevelDefinition> catalog,
+  );
+
+  VariantFamily<C, TCell, TMove, TState> continueFamily() =>
+      buildFamily(const []);
+
+  void notifyCatalog(GameKey game, List<LevelDefinition> catalog) {}
 }
 
 final class _FixedFamily<
@@ -213,11 +246,16 @@ final class _FixedFamily<
   TCell extends Object,
   TMove,
   TState extends GameState<C, TCell>
-> extends _FamilySource<C, TCell, TMove, TState> {
-  const _FixedFamily(this.family, this.levels);
+>
+    extends _FamilySource<C, TCell, TMove, TState> {
+  const _FixedFamily(this.family, super.levels);
 
   final VariantFamily<C, TCell, TMove, TState> family;
-  final ILevelRepository? levels;
+
+  @override
+  VariantFamily<C, TCell, TMove, TState> buildFamily(
+    List<LevelDefinition> catalog,
+  ) => family;
 }
 
 final class _CatalogFamily<
@@ -225,9 +263,25 @@ final class _CatalogFamily<
   TCell extends Object,
   TMove,
   TState extends GameState<C, TCell>
-> extends _FamilySource<C, TCell, TMove, TState> {
-  const _CatalogFamily(this.familyOf, this.levels);
+>
+    extends _FamilySource<C, TCell, TMove, TState> {
+  const _CatalogFamily(
+    this.familyOf,
+    ILevelRepository levels,
+    this.onCatalogLoaded,
+  ) : super(levels);
 
   final VariantFamilyOfLevels<C, TCell, TMove, TState> familyOf;
-  final ILevelRepository levels;
+  final void Function(GameKey game, List<LevelDefinition> catalog)?
+  onCatalogLoaded;
+
+  @override
+  VariantFamily<C, TCell, TMove, TState> buildFamily(
+    List<LevelDefinition> catalog,
+  ) => familyOf(catalog);
+
+  @override
+  void notifyCatalog(GameKey game, List<LevelDefinition> catalog) {
+    onCatalogLoaded?.call(game, catalog);
+  }
 }

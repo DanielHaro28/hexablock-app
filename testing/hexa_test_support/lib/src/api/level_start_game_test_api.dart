@@ -28,6 +28,7 @@ final class LevelStartGameTestApi {
 
   final List<List<LevelDefinition>> _familiesBuilt = [];
   Either<AppFailure, GameSnapshot<FakeCoord, FakeState>>? _result;
+  List<LevelDefinition>? _handedOffCatalog;
   bool _withAspects = false;
 
   /// The app bundles [levels].
@@ -52,10 +53,15 @@ final class LevelStartGameTestApi {
   }
 
   /// A game for [levelId] is already saved for the guest profile.
-  LevelStartGameTestApi givenASavedGameForLevel(String levelId) {
+  LevelStartGameTestApi givenASavedGameForLevel(
+    String levelId, {
+    int width = 4,
+  }) {
     _savedGames.scheduleSave(
       const SavedGameKey(ProfileId.guest, _gameKey),
-      SavedGame(FakeLevelState(BoardMother.empty(), levelId: levelId)),
+      SavedGame(
+        FakeLevelState(BoardMother.empty(width: width), levelId: levelId),
+      ),
     );
     return this;
   }
@@ -95,6 +101,7 @@ final class LevelStartGameTestApi {
           _savedGames,
           owner,
           _session,
+          onCatalogLoaded: (_, catalog) => _handedOffCatalog = catalog,
         );
     final clock = FakeClock();
     final ICommandService<StartOptions, GameSnapshot<FakeCoord, FakeState>>
@@ -125,11 +132,28 @@ final class LevelStartGameTestApi {
 
   /// The game started successfully on [levelId].
   void thenTheGameStartedOn(String levelId) {
-    expect(_result, isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>());
-    final snapshot = (_result! as Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>)
-        .value;
+    expect(
+      _result,
+      isA<Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>>(),
+    );
+    final snapshot =
+        (_result! as Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>)
+            .value;
     expect(snapshot.state, isA<FakeLevelState>());
     expect((snapshot.state as FakeLevelState).levelId, levelId);
+  }
+
+  /// The started game kept [width] cells on its board (e.g. saved version).
+  void thenTheBoardWidthIs(int width) {
+    final snapshot =
+        (_result! as Right<AppFailure, GameSnapshot<FakeCoord, FakeState>>)
+            .value;
+    expect(snapshot.state.board.cells, hasLength(width));
+  }
+
+  /// The catalog snapshot of [count] levels was handed off for exits.
+  void thenCatalogWasHandedOffWithCount(int count) {
+    expect(_handedOffCatalog, hasLength(count));
   }
 
   /// Starting failed with persistence failure and AOP recorded log & metric.

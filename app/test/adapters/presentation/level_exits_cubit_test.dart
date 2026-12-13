@@ -79,5 +79,39 @@ void main() {
         exits.thenNoStateWasEmitted();
       },
     );
+
+    test('should_read_catalog_once_when_opening_new_game_and_repository_fails_later', () async {
+      // Arrange
+      final exits = LevelExitsTestApi()
+          .givenCatalogMutatesOrFailsAfterFirstRead();
+      addTearDown(exits.dispose);
+
+      // Act
+      await exits.whenOpeningNewGameFlow();
+
+      // Assert
+      exits
+        ..thenGameStartSucceeded()
+        ..thenRepositoryReadCountIs(1)
+        ..thenStateIs(const LevelExitsNextAvailable('fit-hex-002'));
+    });
+
+    test(
+      'should_restore_saved_game_even_when_independent_exits_catalog_fails',
+      () async {
+        // Arrange
+        final exits = LevelExitsTestApi().givenSavedGameWithFailingCatalog();
+        addTearDown(exits.dispose);
+
+        // Act
+        await exits.whenContinuingSavedGameFlow();
+
+        // Assert
+        exits
+          ..thenGameStartSucceeded()
+          ..thenRepositoryReadCountIs(1)
+          ..thenStateIs(const LevelExitsCatalogError());
+      },
+    );
   });
 }

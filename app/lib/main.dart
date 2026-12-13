@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get_it/get_it.dart';
+import 'package:hexa_application/hexa_application.dart';
 
 import 'adapters/presentation/avatar/avatar_cubit.dart';
 import 'adapters/presentation/boot/boot_cubit.dart';
 import 'adapters/presentation/settings/settings_cubit.dart';
 import 'adapters/presentation/sync/sync_cubit.dart';
 import 'adapters/presentation/theme/theme_cubit.dart';
+import 'config/app_version.dart';
 import 'config/dependencies.dart';
 import 'config/open_app.dart';
 import 'frameworks/audio/audio_facade.dart';
@@ -34,7 +36,10 @@ Future<void> main() async {
   installErrorHandlers(logger, binding.platformDispatcher, verbose: kDebugMode);
   final boot = BootCubit<GetIt>(
     (report) => openApp(rootBundle, logger: logger, report: report),
-    discard: (getIt) => unawaited(getIt.reset()),
+    // A late attempt is closed; a failure to close it only matters to it.
+    discard: (getIt) => unawaited(getIt.reset().catchError((Object _) {})),
+    onTimeout: () =>
+        logger.log(const LogEntry.warning('The device took too long to read')),
     onReady: (getIt) {
       // Not awaited: the first screen does not wait for the sounds.
       unawaited(getIt<AudioFacade>().preload(effectsOf(getIt)));
@@ -45,6 +50,7 @@ Future<void> main() async {
   runApp(
     BootApp<GetIt>(
       cubit: boot,
+      version: appVersion,
       ready: (context, getIt) => HexaBlockApp(
         settings: getIt<SettingsCubit>(),
         audio: getIt<AudioFacade>(),

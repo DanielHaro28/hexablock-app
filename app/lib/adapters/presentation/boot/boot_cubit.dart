@@ -22,6 +22,7 @@ final class BootCubit<T extends Object> extends Cubit<BootState<T>> {
     this._attempt, {
     this._discard,
     this._onReady,
+    this._onTimeout,
     this.minimum = const Duration(milliseconds: 800),
     this.timeout = const Duration(seconds: 4),
   }) : super(BootLoading<T>());
@@ -29,6 +30,7 @@ final class BootCubit<T extends Object> extends Cubit<BootState<T>> {
   final Future<T> Function(BootReport report) _attempt;
   final void Function(T value)? _discard;
   final void Function(T value)? _onReady;
+  final void Function()? _onTimeout;
 
   /// The shortest time the loading screen shows.
   final Duration minimum;
@@ -57,11 +59,13 @@ final class BootCubit<T extends Object> extends Cubit<BootState<T>> {
         timeout,
         onTimeout: () {
           unawaited(running.then(_drop, onError: (Object _) {}));
+          _onTimeout?.call();
           throw TimeoutException('The device took too long', timeout);
         },
       );
     } catch (_) {
-      // Whatever went wrong, the player can try again. The attempt logs it.
+      // Whatever went wrong, the player can try again. A failed attempt logs
+      // itself, and a slow one is told to `onTimeout`.
       value = null;
     }
     over = true;

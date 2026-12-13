@@ -61,11 +61,15 @@ Future<GetIt> openApp(
     await getIt<SignedInAccount>().load();
     report(1);
     return getIt;
-  } catch (error) {
+  } catch (error, stackTrace) {
     logger.log(
-      LogEntry.warning('The app could not open', {
-        'errorType': '${error.runtimeType}',
-      }),
+      LogEntry(
+        LogLevel.warning,
+        'The app could not open',
+        {'errorType': '${error.runtimeType}'},
+        error,
+        stackTrace,
+      ),
     );
     // Not awaited: closing a database that did not open must not delay the
     // read error.

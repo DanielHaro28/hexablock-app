@@ -11,10 +11,18 @@ import 'boot_screen.dart';
 /// builds.
 class BootApp<T extends Object> extends StatelessWidget {
   /// Shows [cubit] and then [ready].
-  const BootApp({required this.cubit, required this.ready, super.key});
+  const BootApp({
+    required this.cubit,
+    required this.version,
+    required this.ready,
+    super.key,
+  });
 
   /// The presenter of the start of the app.
   final BootCubit<T> cubit;
+
+  /// The version of the app that the loading screen shows.
+  final String version;
 
   /// The app, once it can open.
   final Widget Function(BuildContext context, T value) ready;
@@ -32,7 +40,7 @@ class BootApp<T extends Object> extends StatelessWidget {
       BootReady(:final value) => ready(context, value),
       _ => HexaBlockApp(
         language: state.language,
-        home: BootScreen<T>(cubit: cubit),
+        home: BootScreen<T>(cubit: cubit, version: version),
       ),
     },
   );

@@ -79,6 +79,7 @@ final class BootAppDriver {
     await _tester.pumpWidget(
       BootApp<String>(
         cubit: cubit,
+        version: '1.0.0',
         ready: (context, data) =>
             const MaterialApp(home: Text('Hexa', key: _homeKey)),
       ),

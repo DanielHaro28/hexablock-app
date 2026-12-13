@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../adapters/presentation/boot/boot_cubit.dart';
 import '../../../../adapters/presentation/boot/boot_state.dart';
-import '../../../../config/app_version.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
@@ -20,11 +19,14 @@ import 'boot_keys.dart';
 /// Screen S01 (`pantalla-carga.md`): loading, or the read error with
 /// «Reintentar», as [cubit] says.
 class BootScreen<T extends Object> extends StatelessWidget {
-  /// The screen of [cubit].
-  const BootScreen({required this.cubit, super.key});
+  /// The screen of [cubit], which says it is [version] of the app.
+  const BootScreen({required this.cubit, required this.version, super.key});
 
   /// The presenter of the start of the app.
   final BootCubit<T> cubit;
+
+  /// The version of the app.
+  final String version;
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -38,9 +40,12 @@ class BootScreen<T extends Object> extends StatelessWidget {
               key: BootKeys.error,
               onRetry: () => unawaited(cubit.start()),
             ),
-            BootLoading(:final progress) => _Loading(progress: progress),
+            BootLoading(:final progress) => _Loading(
+              progress: progress,
+              version: version,
+            ),
             // The app replaces this screen as soon as it is ready.
-            BootReady() => const _Loading(progress: 1),
+            BootReady() => _Loading(progress: 1, version: version),
           },
         ),
       ),
@@ -69,9 +74,10 @@ class _Page extends StatelessWidget {
 }
 
 class _Loading extends StatelessWidget {
-  const _Loading({required this.progress});
+  const _Loading({required this.progress, required this.version});
 
   final double progress;
+  final String version;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +116,7 @@ class _Loading extends StatelessWidget {
         ),
         const SizedBox(height: HexaSpacing.s48),
         Text(
-          texts.settingsVersion(appVersion),
+          texts.settingsVersion(version),
           style: HexaTypography.note.copyWith(color: soft),
         ),
         const SizedBox(height: HexaSpacing.s32),

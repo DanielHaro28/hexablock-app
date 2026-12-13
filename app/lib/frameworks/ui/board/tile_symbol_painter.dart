@@ -13,7 +13,7 @@ enum TileSymbol { circle, drop, star, triangle, leaf, rhombus, square, flower }
 /// the symbols (RN-COM-117).
 final class TileSymbolPainter {
   /// A painter that draws the symbols, or nothing if not [visible].
-  const TileSymbolPainter({this.visible = true});
+  const TileSymbolPainter({required this.visible});
 
   /// Whether the symbols are drawn.
   final bool visible;

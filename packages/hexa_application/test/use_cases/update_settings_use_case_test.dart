@@ -126,7 +126,7 @@ void main() {
       await settings.whenTheTileSymbolsAreTurned(on: false);
 
       // Assert
-      settings.thenTheSavedSettingsAre(SettingsMother.withTileSymbols());
+      settings.thenTheSavedSettingsAre(SettingsMother.withHiddenTileSymbols());
     });
 
     test('should_keep_the_language_when_the_symbols_are_hidden', () async {

@@ -159,11 +159,13 @@ void main() {
 
       // Act
       await preferences.whenTheSettingsAreSavedAndReadAgain(
-        SettingsMother.withTileSymbols(),
+        SettingsMother.withHiddenTileSymbols(),
       );
 
       // Assert
-      preferences.thenTheSettingsReadAre(SettingsMother.withTileSymbols());
+      preferences.thenTheSettingsReadAre(
+        SettingsMother.withHiddenTileSymbols(),
+      );
     });
   });
 }

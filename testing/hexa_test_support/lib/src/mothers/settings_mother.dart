@@ -25,8 +25,7 @@ abstract final class SettingsMother {
     musicOn: musicOn,
   );
 
-  /// A player who chose to see the symbols on the tiles, or not (hidden by
-  /// default, since shown is what an untouched player has).
-  static Settings withTileSymbols({bool on = false}) =>
-      Settings(tileSymbolsOn: on);
+  /// A player who hid the symbols on the tiles.
+  static Settings withHiddenTileSymbols() =>
+      const Settings(tileSymbolsOn: false);
 }

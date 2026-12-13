@@ -192,7 +192,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `ILeaderboardGateway` | Consultar el ranking | `HttpLeaderboardGateway` (capa 3) → `DioApiClient` (+ `MemoryLeaderboardCache`) |
 | `IAuthGateway` | Registro e inicio de sesión | `HttpAuthGateway` (capa 3) → `DioApiClient` (capa 4) |
 | `ISessionStore` | Guardar y borrar el JWT | `LocalSessionStore` (capa 3) → `FlutterSecureKeyValueStore` (capa 4) |
-| `ISettingsRepository` | Idioma, audio y figura de las celdas (D-25) | `LocalSettingsRepository` (capa 3) → `PrefsKeyValueStore` (capa 4) |
+| `ISettingsRepository` | Idioma, audio, figura de las celdas (D-25) y símbolos de las fichas (D-295) | `LocalSettingsRepository` (capa 3) → `PrefsKeyValueStore` (capa 4) |
 | `IClock` | Hora actual y tiempo activo | `SystemClock` (capa 4; en pruebas: `FakeClock`) |
 | `IConnectivity` | Saber si hay red | `ConnectivityAdapter` (capa 4) |
 | `ILogger` | Registro estructurado (lo usan los aspectos, no los casos de uso) | `PlatformLogger` (capa 4) |

@@ -165,7 +165,7 @@ void main() {
       await settings.whenTheTileSymbolsAreChosen(on: false);
 
       // Assert
-      settings.thenTheScreenShows(SettingsMother.withTileSymbols());
+      settings.thenTheScreenShows(SettingsMother.withHiddenTileSymbols());
     });
 
     test('should_keep_showing_the_symbols_when_saving_fails', () async {

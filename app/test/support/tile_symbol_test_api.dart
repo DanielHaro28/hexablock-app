@@ -45,7 +45,7 @@ final class TileSymbolTestApi {
     (coord) => [coord.q, coord.r],
   );
 
-  TileSymbolPainter _symbolPainter = const TileSymbolPainter();
+  TileSymbolPainter _symbolPainter = const TileSymbolPainter(visible: true);
   Uint32List? _picture;
   Offset _animatedCenter = Offset.zero;
   double _animatedCellHeight = 0;

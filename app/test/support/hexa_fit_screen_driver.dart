@@ -19,10 +19,12 @@ import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
+import 'package:hexablock_app/frameworks/ui/board/tile_symbol_scope.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_round_icon_button.dart';
 import 'package:hexablock_app/frameworks/ui/components/sheet_sections.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_cell_painter.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
@@ -41,6 +43,40 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 /// found by its keys. The board and the tray are painted on a canvas, so
 /// what they show is what the screen asks them to paint.
 final class HexaFitScreenDriver {
+  bool _symbolsHidden = false;
+
+  /// The player chose to hide the symbols on the tiles (RN-COM-117).
+  HexaFitScreenDriver givenTheSymbolsAreHidden() {
+    _symbolsHidden = true;
+    return this;
+  }
+
+  /// Every board and tray piece on screen is painted without symbols.
+  void thenNoTileShowsASymbol() {
+    final painters = [
+      for (final widget in _tester.widgetList(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BoardView<String, int> ||
+              widget is ShapeView<String, int>,
+        ),
+      ))
+        switch (widget) {
+          BoardView<String, int>(:final painter) => painter,
+          ShapeView<String, int>(:final painter) => painter,
+          _ => null,
+        },
+    ];
+    expect(painters, hasLength(greaterThan(1)));
+    for (final painter in painters) {
+      expect((painter! as FitCellPainter).symbols.visible, isFalse);
+    }
+  }
+
+  /// [app] under what the player chose about the symbols.
+  Widget _withSymbols(Widget app) =>
+      _symbolsHidden ? TileSymbolScope(visible: false, child: app) : app;
+
   /// A driver of the app on the screen of [_tester].
   HexaFitScreenDriver(this._tester);
 
@@ -114,7 +150,9 @@ final class HexaFitScreenDriver {
     await whenThePlayerPlaysTheLevelOffered();
     await _tap(GamePageKeys.pause);
     await _tester.pumpWidget(const SizedBox.shrink());
-    await _tester.pumpWidget(HexaBlockApp(home: _getIt<AppNavigator>().home));
+    await _tester.pumpWidget(
+      _withSymbols(HexaBlockApp(home: _getIt<AppNavigator>().home)),
+    );
     await _settle();
     await _tap(HomeKeys.card(HexaFitModule.id));
     await whenThePlayerResumes();
@@ -786,7 +824,9 @@ final class HexaFitScreenDriver {
       ..physicalSize = _size
       ..devicePixelRatio = 1;
     addTearDown(_tester.view.reset);
-    await _tester.pumpWidget(HexaBlockApp(home: _getIt<AppNavigator>().home));
+    await _tester.pumpWidget(
+      _withSymbols(HexaBlockApp(home: _getIt<AppNavigator>().home)),
+    );
     await _settle();
     await _tap(HomeKeys.card(HexaFitModule.id));
   }

@@ -673,6 +673,7 @@ Como jugador, quiero que mis partidas con poderes cuenten para mi progreso pero 
 ### TND-01 · Comprar en la tienda _(nueva, D-269)_
 Como jugador, quiero comprar poderes, paquetes, temas y avatares con mi miel, para ayudarme en las partidas y personalizar la app.
 - Dado que abro la tienda, entonces veo el catálogo incluido en la app, en el orden de `order`, con los nombres en mi idioma y el contador de tarros (RN-TND-01, 02, RN-ECO-40).
+- Dado que estoy en la tienda, entonces veo los artículos separados en «Poderes» (sueltos y paquetes), «Temas» y «Avatares», elijo la categoría con un botón y la tienda se abre en «Poderes» (D-286).
 - Dado que el catálogo no pasa sus validaciones, entonces la app no lo usa (RN-TND-04).
 - Dado que compro, entonces se comprueba el saldo, se escribe el gasto y el artículo entra al inventario en una sola unidad de trabajo (RN-TND-10, E-TND-2).
 - Dado que ya compré un tema o un avatar, entonces la tienda muestra «Usar» o «En uso» y no lo vuelve a vender (RN-TND-12, E-TND-1).

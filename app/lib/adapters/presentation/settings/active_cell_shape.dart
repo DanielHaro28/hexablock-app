@@ -23,10 +23,31 @@ final class ActiveCellShape {
   String get id => _id;
   String _id;
 
+  /// Generation counter so an older [refresh] finishing late never overwrites
+  /// a newer one.
+  int _generation = 0;
+  Future<String>? _pending;
+
   /// Reads the shape again and returns its id. A shape the app does not offer
   /// reads as the default one; if it cannot be read, it stays as it was.
-  Future<String> refresh() async {
-    if (await _getCellShape.execute(()) case Right(:final value)) {
+  ///
+  /// When a newer [refresh] supersedes this call, it awaits and returns the
+  /// newer result so displaced callers do not act on a stale shape.
+  Future<String> refresh() {
+    final token = ++_generation;
+    final run = _refreshRun(token);
+    _pending = run;
+    return run;
+  }
+
+  Future<String> _refreshRun(int token) async {
+    final result = await _getCellShape.execute(());
+    if (token != _generation) {
+      final latest = _pending;
+      if (latest != null) return latest;
+      return _id;
+    }
+    if (result case Right(:final value)) {
       final chosen = value.id;
       _id = chosen != null && _available().contains(chosen)
           ? chosen

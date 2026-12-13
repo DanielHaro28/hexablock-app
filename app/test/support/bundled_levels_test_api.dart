@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/sort_level_mapper.dart';
-import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 
+import 'bundled_level_test_helper.dart';
 import 'fake_asset_bundle.dart';
 import 'level_json_mother.dart';
 import 'level_mapper_mother.dart';
@@ -42,10 +42,11 @@ final class BundledLevelsTestApi {
   ) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     try {
-      _read = await AssetLevelReader(
+      _read = await readBundledLevels(
         _bundle ?? rootBundle,
         LevelMapperMother.ofTheApp(),
-      ).bundled(GameKey(gameId, topologyId));
+        GameKey(gameId, topologyId),
+      );
     } on FormatException catch (error) {
       _error = error;
     }

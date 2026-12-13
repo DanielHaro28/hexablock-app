@@ -23,11 +23,16 @@ import '../adapters/mappers/fit_config_mapper.dart';
 import '../adapters/mappers/level_mapper.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/avatar/avatar_cubit.dart';
+import '../adapters/presentation/game/level_catalog_handoff.dart';
+import '../adapters/presentation/settings/active_cell_shape.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
 import '../adapters/presentation/theme/theme_cubit.dart';
 import '../adapters/presentation/wallet/wallet_cubit.dart';
+import '../adapters/repositories/local_session_store.dart';
+import '../adapters/repositories/local_settings_repository.dart';
+import '../adapters/repositories/memory_leaderboard_cache.dart';
 import '../frameworks/audio/app_sounds.dart';
 import '../frameworks/audio/audio_device.dart';
 import '../frameworks/audio/audio_facade.dart';
@@ -40,17 +45,15 @@ import '../frameworks/persistence/app_database.dart';
 import '../frameworks/persistence/asset_economy_config.dart';
 import '../frameworks/persistence/asset_shop_catalog.dart';
 import '../frameworks/persistence/json_asset.dart';
-import '../frameworks/persistence/memory_leaderboard_cache.dart';
 import '../frameworks/platform/connectivity_adapter.dart';
+import '../frameworks/platform/flutter_secure_key_value_store.dart';
 import '../frameworks/platform/offline_connectivity.dart';
 import '../frameworks/platform/platform_logger.dart';
-import '../frameworks/platform/prefs_settings_repository.dart';
-import '../frameworks/platform/secure_session_store.dart';
+import '../frameworks/platform/prefs_key_value_store.dart';
 import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/topologies/hex_layout.dart';
-import 'active_cell_shape.dart';
 import 'api_config.dart';
 import 'app_pages.dart';
 import 'device_storage.dart';
@@ -177,7 +180,11 @@ Future<void> registerDependencies(
     storage = DeviceStorage.onDevice(
       database: opened,
       preferences: devicePreferences,
-      sessions: sessions ?? SecureSessionStore(const FlutterSecureStorage()),
+      sessions:
+          sessions ??
+          const LocalSessionStore(
+            FlutterSecureKeyValueStore(FlutterSecureStorage()),
+          ),
       bundle: bundle,
       clock: appClock,
       logger: appLogger,
@@ -301,6 +308,7 @@ Future<void> registerDependencies(
   final variants = VariantRegistry();
   final levelValidators = LevelValidatorRegistry();
   final bestAttempts = ProgressModelRegistry();
+  final levelCatalogHandoff = LevelCatalogHandoff();
   for (final module in [
     HexaLinesModule(linesConfig, wiring, maxPowers: powersPerGame),
     HexaFitModule(
@@ -309,6 +317,7 @@ Future<void> registerDependencies(
       topologies,
       maxPowers: powersPerGame,
       hourglassDuration: const FitConfigMapper().hourglassDurationOf(fitConfig),
+      onCatalogLoaded: levelCatalogHandoff.record,
     ),
     HexaSortModule(
       sortConfig,
@@ -316,6 +325,7 @@ Future<void> registerDependencies(
       wiring,
       topologies,
       maxPowers: powersPerGame,
+      onCatalogLoaded: levelCatalogHandoff.record,
     ),
     HexaMergeModule(mergeConfig, wiring, maxPowers: powersPerGame),
   ]) {
@@ -547,6 +557,10 @@ Future<void> registerDependencies(
       dispose: (audio) => audio.dispose(),
     )
     ..registerSingleton<ILevelRepository>(appLevels)
+    ..registerSingleton(levelCatalogHandoff)
+    ..registerSingleton<ICommandService<NextLevelQuery, NextLevelResolution>>(
+      chain.wrap(ResolveNextLevelUseCase(appLevels), name: 'ResolveNextLevel'),
+    )
     ..registerSingleton<IEconomyConfig>(economy)
     ..registerSingleton<IShopCatalog>(shop)
     ..registerSingleton<ISpendLedgerRepository>(spends)
@@ -666,8 +680,8 @@ Future<Settings> _readableSettings(SharedPreferencesAsync? preferences) async {
   try {
     // Its own limit, well under the one of a whole attempt: preferences that
     // hang must not leave the player without «Jugar sin guardar».
-    return await PrefsSettingsRepository(
-      preferences ?? SharedPreferencesAsync(),
+    return await LocalSettingsRepository(
+      PrefsKeyValueStore(preferences ?? SharedPreferencesAsync()),
     ).read().timeout(const Duration(seconds: 1));
   } catch (_) {
     return const Settings();

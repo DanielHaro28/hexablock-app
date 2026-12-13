@@ -230,7 +230,7 @@ final class HexaLinesModule implements VariantModule {
 }
 ```
 
-`cubitFor` recibe una función que arma el caso de uso de inicio sobre la partida guardada que crea `GameWiring`: una variante sin niveles pasa `StartGameUseCase` con su fábrica (Lines, Merge), y una por niveles pasa `LevelCatalogStartGame`, que arma la fábrica con los niveles leídos al empezar cada partida (D-188, Sort). `keepsRecord: false` deja el `GameCubit` sin récord cuando la pantalla de la variante no lo muestra (Sort, DIS-09).
+`cubitFor` recibe una función que arma el caso de uso de inicio sobre la partida guardada que crea `GameWiring`: una variante sin niveles pasa `StartGameUseCase` con su fábrica (Lines, Merge), y una por niveles pasa `StartGameUseCase.forLevels`, que arma la fábrica con los niveles leídos al empezar cada partida (D-188, Sort). `keepsRecord: false` deja el `GameCubit` sin récord cuando la pantalla de la variante no lo muestra (Sort, DIS-09).
 
 ### 3.2 Hasta qué capa llega `TCoord`
 

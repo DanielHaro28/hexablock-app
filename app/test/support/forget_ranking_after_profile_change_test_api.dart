@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/repositories/memory_leaderboard_cache.dart';
 import 'package:hexablock_app/config/forget_ranking_after_profile_change.dart';
-import 'package:hexablock_app/frameworks/persistence/memory_leaderboard_cache.dart';
 
 /// A change of the active profile that forgets the ranking kept for offline
 /// use, as a test sees it (D-176, ESTRATEGIA-PRUEBAS §5.1, H-04, D-246).

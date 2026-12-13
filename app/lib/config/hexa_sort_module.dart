@@ -19,7 +19,6 @@ import '../frameworks/ui/hexa_sort/sort_game_screen.dart';
 import '../frameworks/ui/hexa_sort/sort_how_to_play.dart';
 import '../frameworks/ui/topologies/keyed_topology_layout.dart';
 import 'game_wiring.dart';
-import 'level_catalog_start_game.dart';
 import 'owned_presenter_scope.dart';
 import 'registries.dart';
 import 'sort_level_validator.dart';
@@ -35,6 +34,7 @@ final class HexaSortModule implements LevelVariantModule {
     this._wiring,
     this._topologies, {
     required this.maxPowers,
+    this._onCatalogLoaded,
   });
 
   static const id = 'hexa-sort';
@@ -50,6 +50,8 @@ final class HexaSortModule implements LevelVariantModule {
   final GameWiring _wiring;
   final TopologyRegistry _topologies;
   final int maxPowers;
+  final void Function(GameKey game, List<LevelDefinition>? catalog)?
+  _onCatalogLoaded;
 
   /// The levels of Hexa Sort: `sort-<topology>-<nnn>`, also for `any`
   /// cell shape when they have no stacks to start with (RN-COM-75).
@@ -90,11 +92,7 @@ final class HexaSortModule implements LevelVariantModule {
     >(
       createCubit: () =>
           _wiring.cubitFor<C, ColorStack, SortMove<C>, SortState<C>>(
-            (savedGames, owner, session) => LevelCatalogStartGame(
-              _levels,
-              savedGames,
-              owner,
-              session,
+            (savedGames, owner, session) => StartGameUseCase.forLevels(
               (levels) => HexaSortFactory<C>(
                 {
                   for (final level in levels)
@@ -108,6 +106,11 @@ final class HexaSortModule implements LevelVariantModule {
                 scoring,
                 maxPowers: maxPowers,
               ),
+              _levels,
+              savedGames,
+              owner,
+              session,
+              onCatalogLoaded: _onCatalogLoaded,
             ),
             game,
             options,

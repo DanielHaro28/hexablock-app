@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/repositories/local_profile_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_saved_game_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_spend_ledger_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_profile_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_saved_game_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_profile_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_storage.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_unit_of_work.dart';
 import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
 
@@ -18,10 +20,10 @@ final class PowerStorageTestApi {
 
   final _clock = FakeClock(startDate: ProgressMother.now);
   late final _db = AppDatabase(NativeDatabase.memory(), clock: _clock);
-  late final _ledger = DriftSpendLedgerRepository(_db);
-  late final _profiles = DriftProfileRepository(_db);
+  late final _ledger = LocalSpendLedgerRepository(DriftSpendLedgerStorage(_db));
+  late final _profiles = LocalProfileRepository(DriftProfileStorage(_db));
   late final _owner = GameOwner(_profiles, _game);
-  late final _games = DriftSavedGameRepository(
+  late final _games = LocalSavedGameRepository(
     SavedGameStore(_db, _clock, FakeLogger()),
     _Codec(),
   );

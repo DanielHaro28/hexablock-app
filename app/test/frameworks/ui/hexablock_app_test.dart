@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/hexablock_app_driver.dart';
@@ -71,6 +72,53 @@ void main() {
 
       // Assert
       app.thenTheTextIsInkWithoutUnderline();
+    });
+  });
+
+  group('WEB-01 · responsive shell and mouse scrolling', () {
+    testWidgets(
+      'should_constrain_app_width_when_viewport_is_desktop_1366x768',
+      (tester) async {
+        // Arrange
+        final app = HexaBlockAppDriver(tester)
+          ..givenTheViewportIs(const Size(1366, 768));
+
+        // Act
+        await app.whenTheAppStarts();
+
+        // Assert
+        app.thenTheContentWidthMatchesDesktopShell();
+      },
+    );
+
+    testWidgets('should_fill_full_width_when_viewport_is_mobile_360x800', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaBlockAppDriver(tester)
+        ..givenTheViewportIs(const Size(360, 800));
+
+      // Act
+      await app.whenTheAppStarts();
+
+      // Assert
+      app.thenTheContentWidthIs(360);
+    });
+
+    testWidgets('should_scroll_list_when_dragged_with_mouse_pointer', (
+      tester,
+    ) async {
+      // Arrange
+      final app = HexaBlockAppDriver(tester)
+        ..givenTheViewportIs(const Size(1366, 768))
+        ..givenAScrollableList();
+      await app.whenTheAppStarts();
+
+      // Act
+      await app.whenThePlayerDragsWithMouse();
+
+      // Assert
+      app.thenTheListScrolled();
     });
   });
 }

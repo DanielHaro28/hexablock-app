@@ -3075,6 +3075,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Migración de poderes, estado de partida y animaciones en las cuatro variantes. |
 | Lecciones | `BoardDragContext<String>` toma `cells.first` como ancla, por lo que `LinesProjectionMapper` y `FitProjectionMapper` deben proyectar las celdas de cada pieza en `topology.inReadingOrder(...)` para que coincida el arrastre y la detección de victoria en Fit. La revisión de pruebas detectó nombres sin `_when_` y múltiples `// Act`/`// Assert` en `variant_presenters_test.dart`, corregidos antes de abrir el PR. |
 
+### IA-312 · Separar responsabilidades de GameCubit y unificar emisión de estados (#367) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con subagentes de pruebas, revisión de arquitectura y revisión de seguridad |
+| Prompt | «Implementar story #367, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» |
+| Resultado | Issue #367, rama `refactor/t-38-split-game-cubit`. En Capa 2 (`packages/hexa_application`): `GameProgressConsolidator`, `GameProgressState`, `RecordUseCases` y `LevelProgressUseCases` (`game_progress_consolidator.dart`), `GameLifecycleCoordinator` y resultados sellados (`game_lifecycle_coordinator.dart`), más Testing APIs (`GameProgressConsolidatorTestApi`, `GameLifecycleCoordinatorTestApi` en `testing/hexa_test_support`) y sus pruebas (`game_progress_consolidator_test.dart`, `game_lifecycle_coordinator_test.dart`). En Capa 3 (`app/lib/adapters/presentation/game/`): `GameTurnNotice` y `GameReady.projected` (`game_screen_state.dart`), refactorización de `GameCubit` (`game_cubit.dart`) con punto único de emisión `_emitReady`, serialización de `usePower` y corrección de refresco de nivel/récord sin reemitir `events`. Pruebas conductuales nuevas en `app/test/adapters/presentation/game_cubit_test.dart` y `app/test/support/game_cubit_test_api.dart`. |
+| Modificaciones del equipo | El usuario asignó #367 y aprobó el plan de implementación. ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59). |
+| Lecciones | La prueba escrita primero en `game_cubit_test.dart` detectó que `GameCubit._keepLevel` reenviaba `events: screen.events` al refrescar `bestAttempt`. La revisión de arquitectura señaló dos parámetros de tipo sin usar en `GameLifecycleCoordinator` y casts `as` con `_sentinel` en `GameProgressState.copyWith`, corregidos simplificando los genéricos a `<C, TState>` y usando callbacks tipados sin `as`. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -437,7 +437,33 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+name": "String"
     }
+    FitEye: "FitEye<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    FitEyeReading: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+verdict": "FitEyeVerdict"
+      "+marked": "Set<PieceId>"
+    }
+    FitEyeVerdict: "«enum»\nFitEyeVerdict" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "marks, onTrack, stuck"
+    }
     FitEvent: "«sealed»\nFitEvent<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    FitFreeze: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_closed": "Duration"
+      "-_startedAt": "Duration?"
+      "-_length": "Duration"
+      "+startedAt": "Duration?"
+      "+length": "Duration"
+      "+closed": "Duration"
+      "+isRunningAt(Duration activeTime)": "bool"
+      "+startedAtTime(Duration activeTime, Duration length)": "FitFreeze"
+      "+taken(Duration activeTime)": "Duration"
+    }
+    FitHourglass: "FitHourglass<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+at": "Duration"
+    }
     FitLevel: "FitLevel<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+id": "String"
@@ -457,12 +483,12 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "-_order": "int?"
       "-_figure": "Set<C>?"
       "-_thresholds": "StarThresholds?"
-      "-_pieces": "List<(String, Set<C>, FitColor)>"
+      "-_pieces": "List<(String, Set<C>, FitColor, Set<FitModifier>)>"
       "-_solution": "Map<String, Set<C>>"
       "+withId(String id)": "FitLevelBuilder<C>"
       "+withOrder(int order)": "FitLevelBuilder<C>"
       "+withFigure(Iterable<C> cells)": "FitLevelBuilder<C>"
-      "+withPiece(name, cells, color)": "FitLevelBuilder<C>"
+      "+withPiece(name, cells, color, modifiers)": "FitLevelBuilder<C>"
       "+withSolution(String name, Iterable<C> cells)": "FitLevelBuilder<C>"
       "+withStarThresholds(StarThresholds thresholds)": "FitLevelBuilder<C>"
       "+build()": "FitLevel<C>"
@@ -472,7 +498,15 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
     }
     FitLevelProblem: "«enum»\nFitLevelProblem" {
       shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
-      "values": "incomplete, figure, area, pieceSize, pieceNotConnected, repeatedPiece, solutionPieces, solutionOutsideFigure, solutionOverlap, solutionSize, solutionShape, starThresholds"
+      "values": "incomplete, figure, area, pieceSize, pieceNotConnected, repeatedPiece, solutionPieces, solutionOutsideFigure, solutionOverlap, solutionSize, solutionShape, starThresholds, anchoredSpare, solutionRotated, nothingToPlace"
+    }
+    FitMelt: "FitMelt<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+piece": "PieceId"
+    }
+    FitModifier: "«enum»\nFitModifier" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "anchored, spare, noRotate"
     }
     FitMove: "«sealed»\nFitMove<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
     FitPiece: "FitPiece<C>" {
@@ -480,6 +514,10 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+name": "String"
       "+shape": "Shape<C>"
       "+color": "FitColor"
+      "+modifiers": "Set<FitModifier>"
+      "+isAnchored": "bool"
+      "+isSpare": "bool"
+      "+canRotate": "bool"
     }
     FitPieceMoved: "FitPieceMoved<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
@@ -502,6 +540,19 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+piece": "PieceId"
       "+shape": "Shape<C>"
     }
+    FitPowerApplied: "FitPowerApplied<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+power": "PowerSpec"
+      "+eye": "FitEyeReading?"
+      "+singles": "List<PieceId>"
+    }
+    FitPowerSpecs: "«abstract»\nFitPowerSpecs" {
+      shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true }
+      "+eye$": "PowerSpec"
+      "+hourglass$": "PowerSpec"
+      "+melt$": "PowerSpec"
+      "+all$": "List<PowerSpec>"
+    }
     FitStars: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+forMoves": "bool"
@@ -515,25 +566,49 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+board": "Board<C, PieceId>"
       "+shapes": "List<Shape<C>>"
       "+moves": "int"
+      "+powersUsed": "int"
+      "+eye": "FitEyeReading?"
+      "+freeze": "FitFreeze"
+      "+singles": "List<FitPiece<C>>"
+      "+melted": "Set<PieceId>"
+      "+pieces": "List<FitPiece<C>>"
+      "+playedTime(Duration activeTime)": "Duration"
       "+score": "int"
       "+levelId": "String"
       "+tray": "List<PieceId>"
+      "-_sameSingles(List<FitPiece<C>> others)": "bool"
       "-_sameShapes(List<Shape<C>> others)": "bool"
     }
     HexaFitFactory: "HexaFitFactory<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_catalog": "Map<String, FitLevel<C>>"
       "-_clock": "IMonotonicClock"
+      "+maxPowers": "int"
+      "+hourglassDuration": "Duration"
       "+createRules()": "HexaFitRules<C>"
       "+createSession(NewGameOptions options,)": "GameSession<C, PieceId, FitMove<C>, FitState<C>>"
       "+continueSession(SavedGame<FitState<C>> saved,)": "GameSession<C, PieceId, FitMove<C>, FitState<C>>"
+      "-_sessionOf(engine, from, elapsed)": "GameSession<C, PieceId, FitMove<C>, FitState<C>>"
     }
     HexaFitRules: "HexaFitRules<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_maxPowers": "int"
+      "-_hourglassDuration": "Duration"
+      "+availablePowers(FitState<C> state)": "List<PowerSpec>"
+      "+maxPowers(FitState<C> state)": "int"
+      "+powersUsed(FitState<C> state)": "int"
+      "+rescuePowers(FitState<C> state)": "List<PowerSpec>"
+      "+powerOf(FitMove<C> move)": "PowerSpec?"
+      "+validMoves(FitState<C> state)": "Iterable<FitMove<C>>"
       "+rejectionOf(FitState<C> state, FitMove<C> move,)": "RejectionReason?"
       "+apply(FitState<C> state, FitMove<C> move)": "Step<C, FitState<C>>"
       "+evaluate(FitState<C> state)": "GameOutcome"
+      "-_hasFreePlacedPiece(FitState<C> state)": "bool"
+      "-_canMelt(FitState<C> state, PieceId piece)": "bool"
+      "-_melt(FitState<C> state, PieceId piece)": "Step<C, FitState<C>>"
+      "-_applyBoardMove(FitState<C> state, FitMove<C> move)": "Step<C, FitState<C>>"
       "-_turnedOf(state, piece, rotation)": "Shape<C>?"
+      "-_isAnchored(FitState<C> state, PieceId piece)": "bool"
       "-_placedCellsOf(FitState<C> state, PieceId piece)": "Set<C>"
       "-_movedCellsOf(FitState<C> state, PieceId piece, C anchor)": "Set<C>?"
       "-_cellsOf(FitState<C> state, PieceId piece, C anchor)": "Set<C>?"
@@ -587,8 +662,17 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_scoring": "IScoringPolicy<LinesState<C>, LinesEvent<C>>"
       "-_source": "IPieceSource<LinesPiece<C>>"
-      "+rejectionOf(LinesState<C> state, PlacePiece<C> move)": "RejectionReason?"
-      "+apply(LinesState<C> state, PlacePiece<C> move)": "Step<C, LinesState<C>>"
+      "-_monoColor": "PieceColor"
+      "-_maxPowers": "int"
+      "-_modifiers": "LinesModifiers?"
+      "+availablePowers(LinesState<C> state)": "List<PowerSpec>"
+      "+maxPowers(LinesState<C> state)": "int"
+      "+powersUsed(LinesState<C> state)": "int"
+      "+rescuePowers(LinesState<C> state)": "List<PowerSpec>"
+      "+powerOf(LinesMove<C> move)": "PowerSpec?"
+      "+validMoves(LinesState<C> state)": "Iterable<PlacePiece<C>>"
+      "+rejectionOf(LinesState<C> state, LinesMove<C> move)": "RejectionReason?"
+      "+apply(LinesState<C> state, LinesMove<C> move)": "Step<C, LinesState<C>>"
       "+resolve(LinesState<C> state)": "Step<C, LinesState<C>>"
       "+afterResolve(LinesState<C> state)": "Step<C, LinesState<C>>"
       "-_scored(state, events)": "Step<C, LinesState<C>>"
@@ -716,9 +800,17 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
     HexaMergeRules: "HexaMergeRules<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+target": "int"
+      "+modifiers": "MergeModifiers?"
+      "-_maxPowers": "int"
       "-_scoring": "IScoringPolicy<MergeState<C>, MergeEvent<C>>"
       "-_source": "IPieceSource<Tile>"
       "-_resolver": "SlideMergeResolver<C, Tile>"
+      "+availablePowers(MergeState<C> state)": "List<PowerSpec>"
+      "+maxPowers(MergeState<C> state)": "int"
+      "+powersUsed(MergeState<C> state)": "int"
+      "+rescuePowers(MergeState<C> state)": "List<PowerSpec>"
+      "+powerOf(MergeMove<C> move)": "PowerSpec?"
+      "+validMoves(MergeState<C> state)": "Iterable<MergeMove<C>>"
       "+rejectionOf(MergeState<C> state, MergeMove<C> move)": "RejectionReason?"
       "+apply(MergeState<C> state, MergeMove<C> move)": "Step<C, MergeState<C>>"
       "+afterResolve(MergeState<C> state)": "Step<C, MergeState<C>>"
@@ -751,9 +843,9 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+percentOfFours": "int"
       "+next(Xorshift32 random)": "(Tile piece, Xorshift32 after)"
     }
-    MergeMove: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
-    MergeHammerMove: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
-    MergeSwapMove: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MergeMove: "«sealed»\nMergeMove<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    MergeHammerMove: "MergeHammerMove<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
+    MergeSwapMove: "MergeSwapMove<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     MergeBroomMove: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     MergePowers: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     CellHammered: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
@@ -800,6 +892,7 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+moves": "Map<C, C>"
     }
     in_hereda_capa1_merge_MergeEvent: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_merge_MergeMove: "" { width: 1; height: 1; style.opacity: 0 }
     out_depende_HexaMergeFactory_to_capa1_merge: "" { width: 1; height: 1; style.opacity: 0 }
     out_asocia_HexaMergeRules_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
     out_realiza_MergeState_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
@@ -826,22 +919,33 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_catalog": "Map<String, SortLevel<C>>"
       "-_scoring": "IScoringPolicy<SortState<C>, SortEvent<C>>"
+      "-_maxPowers": "int"
       "-_createScoring<C extends Coord>(SortScoringConfig values)$": "IScoringPolicy<SortState<C>, SortEvent<C>>"
       "+createRules()": "HexaSortRules<C>"
       "-_stacksOf(SortLevel<C> level)": "IPieceSource<ColorStack>"
-      "+createSession(NewGameOptions options,)": "GameSession<C, ColorStack, PlaceStack<C>, SortState<C>>"
-      "+continueSession(SavedGame<SortState<C>> saved,)": "GameSession<C, ColorStack, PlaceStack<C>, SortState<C>>"
+      "+createSession(NewGameOptions options,)": "GameSession<C, ColorStack, SortMove<C>, SortState<C>>"
+      "+continueSession(SavedGame<SortState<C>> saved,)": "GameSession<C, ColorStack, SortMove<C>, SortState<C>>"
     }
     HexaSortRules: "HexaSortRules<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_stacksOf": "StackSourceOf<C>"
       "-_scoring": "IScoringPolicy<SortState<C>, SortEvent<C>>"
+      "-_maxPowers": "int"
+      "+availablePowers(SortState<C> state)": "List<PowerSpec>"
+      "+maxPowers(SortState<C> state)": "int"
+      "+powersUsed(SortState<C> state)": "int"
+      "+rescuePowers(SortState<C> state)": "List<PowerSpec>"
+      "+powerOf(SortMove<C> move)": "PowerSpec?"
       "+validMoves(SortState<C> state)": "Iterable<PlaceStack<C>>"
-      "+rejectionOf(SortState<C> state, PlaceStack<C> move)": "RejectionReason?"
-      "+apply(SortState<C> state, PlaceStack<C> move)": "Step<C, SortState<C>>"
+      "+rejectionOf(SortState<C> state, SortMove<C> move)": "RejectionReason?"
+      "-_targetableStackAt(SortState<C> state, C cell)": "ColorStack?"
+      "+apply(SortState<C> state, SortMove<C> move)": "Step<C, SortState<C>>"
+      "-_place(SortState<C> state, PlaceStack<C> move)": "Step<C, SortState<C>>"
+      "-_swap(SortState<C> state, SortSwap<C> move)": "Step<C, SortState<C>>"
       "+resolve(SortState<C> state)": "Step<C, SortState<C>>"
       "-_destinationOf(List<(C, ColorStack)> group)": "(C, ColorStack)"
       "+afterResolve(SortState<C> state)": "Step<C, SortState<C>>"
+      "-_offerStack(state, after)": "Step<C, SortState<C>>"
       "+evaluate(SortState<C> state)": "GameOutcome"
       "-_scored(state, events)": "Step<C, SortState<C>>"
     }
@@ -860,12 +964,28 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+generation": "SortGeneration"
       "+next(Xorshift32 random)": "(ColorStack piece, Xorshift32 after)"
     }
+    SortCountdownChanged: "SortCountdownChanged<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+      "+kind": "SortCountdownKind"
+      "+remaining": "int"
+    }
+    SortCountdownKind: "«enum»\nSortCountdownKind" {
+      shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
+      "values": "wasp, coveredComb"
+    }
     SortEvent: "«sealed»\nSortEvent<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
     SortGeneration: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+minHeight": "int"
       "+maxHeight": "int"
       "+maxBlocks": "int"
+    }
+    SortHammer: "SortHammer<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id$": "String"
+      "+spec$": "PowerSpec"
+      "+cell": "C"
     }
     SortLevel: "SortLevel<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
@@ -875,11 +995,17 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+seed": "int"
       "+generation": "SortGeneration"
       "+board": "Board<C, ColorStack>"
+      "+wasps": "Map<C, int>"
+      "+honeyCells": "Set<C>"
+      "+covered": "Map<C, int>"
       "-_samePalette(List<TileColor> others)": "bool"
     }
     SortLevelBuilder: "SortLevelBuilder<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+minPalette$": "var"
+      "+maxPalette$": "var"
+      "+minModifierGoals$": "var"
+      "+maxModifierGoals$": "var"
       "-_topology": "GridTopology<C>"
       "-_id": "String?"
       "-_goals": "int?"
@@ -888,6 +1014,9 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "-_generation": "SortGeneration?"
       "-_boardCells": "List<C>?"
       "-_stacks": "List<(C, ColorStack)>"
+      "-_wasps": "List<(C, int)>"
+      "-_honeyCells": "List<C>"
+      "-_covered": "List<(C, int)>"
       "+withId(String id)": "SortLevelBuilder<C>"
       "+withGoals(int goals)": "SortLevelBuilder<C>"
       "+withPalette(List<TileColor> palette)": "SortLevelBuilder<C>"
@@ -896,14 +1025,23 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+withBoardShape(ShapeSpec spec)": "SortLevelBuilder<C>"
       "+withBoardCells(Iterable<C> cells)": "SortLevelBuilder<C>"
       "+withInitialStack(C cell, ColorStack stack)": "SortLevelBuilder<C>"
+      "+withWasp(C cell, int goals)": "SortLevelBuilder<C>"
+      "+withHoneyCell(C cell)": "SortLevelBuilder<C>"
+      "+withCoveredComb(C cell, int goals)": "SortLevelBuilder<C>"
       "+build()": "SortLevel<C>"
       "-_coherent(SortGeneration generation)$": "bool"
-      "-_initialStacks(id, Board<C, board, palette)": "Map<C, ColorStack>"
+      "-_initialStacks(id, board, palette)": "Map<C, ColorStack>"
       "-_check(id, holds, problem)$": "void"
     }
     SortLevelProblem: "«enum»\nSortLevelProblem" {
       shape: class; style: { fill: "#8A5A00"; stroke: "#FFFDF5" }
-      "values": "incomplete, goals, palette, seed, generation, board, stackOutsideBoard, repeatedStackCell, stackColor, stackTopBlock, noEmptyCell"
+      "values": "incomplete, goals, palette, seed, generation, board, stackOutsideBoard, repeatedStackCell, stackColor, stackTopBlock, modifier, noEmptyCell"
+    }
+    SortMove: "«sealed»\nSortMove<C>" { shape: class; style: { fill: "#4A2D73"; stroke: "#F8F5FC"; italic: true } }
+    SortReroll: "SortReroll<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id$": "String"
+      "+spec$": "PowerSpec"
     }
     SortScoring: "SortScoring<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
@@ -914,6 +1052,15 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+pointsPerTile": "int"
       "+pointsPerGoal": "int"
+      "+defaultPointsPerHoneyGoal$": "int"
+      "+pointsPerHoneyGoal": "int"
+    }
+    SortSwap: "SortSwap<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+id$": "String"
+      "+spec$": "PowerSpec"
+      "+first": "C"
+      "+second": "C"
     }
     SortState: "SortState<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
@@ -925,10 +1072,16 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+score": "int"
       "+moves": "int"
       "+lastPlaced": "C?"
+      "+powersUsed": "int"
+      "+turnMove": "SortMove<C>?"
+      "+wasps": "Map<C, int>"
+      "+covered": "Map<C, int>"
       "+goals": "int"
       "+seed": "int"
       "+levelId": "String"
+      "-_checkCountdowns(countdowns, initial, occupied)": "void"
     }
+    StackDiscarded: "StackDiscarded<C>" { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     StackOffered: "StackOffered<C>" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+stack": "ColorStack"
@@ -945,11 +1098,21 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+color": "TileColor"
       "+count": "int"
     }
+    StackRemoved: "StackRemoved<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+cell": "C"
+    }
+    StacksSwapped: "StacksSwapped<C>" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+first": "C"
+      "+second": "C"
+    }
     TileColor: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+name": "String"
     }
     in_hereda_capa1_sort_SortEvent: "" { width: 1; height: 1; style.opacity: 0 }
+    in_hereda_capa1_sort_SortMove: "" { width: 1; height: 1; style.opacity: 0 }
     out_depende_HexaSortFactory_to_capa1_sort: "" { width: 1; height: 1; style.opacity: 0 }
     out_realiza_SortState_to_capa1_hexa_engine: "" { width: 1; height: 1; style.opacity: 0 }
   }
@@ -995,6 +1158,18 @@ capa1.fit.FitPieceMoved -- capa1.fit.in_hereda_capa1_fit_FitEvent: { style.strok
 capa1.fit.FitPiecePlaced -- capa1.fit.in_hereda_capa1_fit_FitEvent: { style.stroke: "#333333" }
 capa1.fit.FitPieceRemoved -- capa1.fit.in_hereda_capa1_fit_FitEvent: { style.stroke: "#333333" }
 capa1.fit.FitPieceRotated -- capa1.fit.in_hereda_capa1_fit_FitEvent: { style.stroke: "#333333" }
+capa1.fit.FitPowerApplied -- capa1.fit.in_hereda_capa1_fit_FitEvent: { style.stroke: "#333333" }
+capa1.fit.FitPowerApplied -> capa1.fit.FitEyeReading: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.fit.FitEye -- capa1.fit.in_hereda_capa1_fit_FitMove: { style.stroke: "#333333" }
+capa1.fit.FitHourglass -- capa1.fit.in_hereda_capa1_fit_FitMove: { style.stroke: "#333333" }
+capa1.fit.FitMelt -- capa1.fit.in_hereda_capa1_fit_FitMove: { style.stroke: "#333333" }
+capa1.fit.FitEyeReading -> capa1.fit.FitEyeVerdict: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.fit.FitPiece -> capa1.fit.FitModifier: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }
+capa1.fit.FitState -> capa1.fit.FitEyeReading: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.fit.FitState -> capa1.fit.FitFreeze: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.fit.FitPowerSpecs -> capa1.hexa_engine.PowerSpec: «define» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.fit.HexaFitRules -> capa1.fit.FitPowerSpecs: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.fit.HexaFitRules -> capa1.hexa_engine.IPowerCapable: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
 capa1.fit.FitState -> capa1.fit.FitLevel: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa1.fit.FitState -> capa1.fit.FitStars: «calcula» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa1.fit.FitState -- capa1.fit.out_realiza_FitState_to_capa1_hexa_engine: { style: { stroke: "#333333"; stroke-dash: 5 } }
@@ -1138,7 +1313,7 @@ capa1.sort.out_depende_HexaSortFactory_to_capa1_sort -> capa1.sort.HexaSortRules
 capa1.sort.out_depende_HexaSortFactory_to_capa1_sort -> capa1.sort.SortScoringConfig: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa1.sort.HexaSortRules -> capa1.hexa_engine.IScoringPolicy: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
 capa1.sort.HexaSortRules -> capa1.hexa_engine.GameRules: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
-capa1.sort.HexaSortRules -> capa1.sort.PlaceStack: «aplica» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.sort.HexaSortRules -> capa1.sort.SortMove: «aplica» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa1.sort.InvalidSortLevel -> capa1.sort.SortLevelProblem: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa1.sort.RandomStackSource -> capa1.hexa_engine.IPieceSource: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
 capa1.sort.SortEvent -> capa1.hexa_engine.GameEvent: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
@@ -1151,10 +1326,25 @@ capa1.sort.out_realiza_SortState_to_capa1_hexa_engine -> capa1.hexa_engine.IRand
 capa1.sort.StackOffered -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
 capa1.sort.StackPlaced -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
 capa1.sort.StackTransferred -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
-capa1.merge.CellHammered -- capa1.merge.in_hereda_capa1_merge_MergeEvent
-capa1.merge.TilesSwapped -- capa1.merge.in_hereda_capa1_merge_MergeEvent
-capa1.merge.TilesSwept -- capa1.merge.in_hereda_capa1_merge_MergeEvent
-capa1.merge.Slide -> capa1.merge.MergeMove: { target-arrowhead: { shape: triangle; style.filled: false } }
-capa1.merge.MergeHammerMove -> capa1.merge.MergeMove: { target-arrowhead: { shape: triangle; style.filled: false } }
-capa1.merge.MergeSwapMove -> capa1.merge.MergeMove: { target-arrowhead: { shape: triangle; style.filled: false } }
-capa1.merge.MergeBroomMove -> capa1.merge.MergeMove: { target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.StackDiscarded -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
+capa1.sort.StackRemoved -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
+capa1.sort.StacksSwapped -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
+capa1.sort.SortCountdownChanged -- capa1.sort.in_hereda_capa1_sort_SortEvent: { style.stroke: "#333333" }
+capa1.sort.SortCountdownChanged -> capa1.sort.SortCountdownKind: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.sort.in_hereda_capa1_sort_SortMove -> capa1.sort.SortMove: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.sort.PlaceStack -- capa1.sort.in_hereda_capa1_sort_SortMove: { style.stroke: "#333333" }
+capa1.sort.SortHammer -- capa1.sort.in_hereda_capa1_sort_SortMove: { style.stroke: "#333333" }
+capa1.sort.SortSwap -- capa1.sort.in_hereda_capa1_sort_SortMove: { style.stroke: "#333333" }
+capa1.sort.SortReroll -- capa1.sort.in_hereda_capa1_sort_SortMove: { style.stroke: "#333333" }
+capa1.sort.SortState -> capa1.sort.SortMove: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..1" }
+capa1.sort.HexaSortRules -> capa1.hexa_engine.IPowerCapable: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.CellHammered -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.TilesSwapped -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.TilesSwept -- capa1.merge.in_hereda_capa1_merge_MergeEvent: { style.stroke: "#333333" }
+capa1.merge.in_hereda_capa1_merge_MergeMove -> capa1.merge.MergeMove: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa1.merge.Slide -- capa1.merge.in_hereda_capa1_merge_MergeMove: { style.stroke: "#333333" }
+capa1.merge.MergeHammerMove -- capa1.merge.in_hereda_capa1_merge_MergeMove: { style.stroke: "#333333" }
+capa1.merge.MergeSwapMove -- capa1.merge.in_hereda_capa1_merge_MergeMove: { style.stroke: "#333333" }
+capa1.merge.MergeBroomMove -- capa1.merge.in_hereda_capa1_merge_MergeMove: { style.stroke: "#333333" }
+capa1.merge.HexaMergeRules -> capa1.merge.MergeMove: «aplica» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.merge.HexaMergeRules -> capa1.hexa_engine.IPowerCapable: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }

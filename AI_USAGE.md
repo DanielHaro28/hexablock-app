@@ -3196,6 +3196,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aprobó el plan tras revisar el análisis de almacenamiento de sesión y CI/CD, y `@DanielHaro28` revisó las pruebas escritas por la IA (D-59). ⚠️ completar comprobación E2E en vivo en Chrome/Firefox tras el despliegue en GitHub Pages. |
 | Lecciones | Las revisiones de seguridad y arquitectura detectaron una validación de prefijo sin separador en `tool/verify_web_bundle.mjs` (`startsWith(BUNDLE_DIR)`), un nombre de prueba acoplado a `DioApiClient` en `open_app_test.dart` y un resumen de CI desactualizado en `README.md`; todo se corrigió antes de abrir el PR. En el entorno local sin Chrome instalado, `verify_web_bundle.mjs` valida el servido HTTP bajo `/hexablock-app/` y deja la comprobación con `--require-browser` para CI. |
 
+### IA-327 · Arquitectura y diagramas de clases al día con el código integrado (#376, parte 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5), con cuatro subagentes, uno por diagrama de capa |
+| Prompt | «Continuemos con los issues que estabamos tratando antes, ya daniel termino lo que nos bloqueaba, actuaiza a la ultima version» y, ante la pregunta de instalar D2 0.11.0 para regenerar los diagramas, «Si» |
+| Resultado | Se descargó D2 0.11.0 de los releases oficiales y se verificó con su `SHA256SUMS`; el render de las fuentes de `main` dio SVG idénticos a los del repo, así que los cambios de imagen son solo de contenido. Un script comparó los tipos declarados en cada capa con los nodos de su diagrama: faltaban 19 tipos en la capa 1, 71 en la 2, 146 en la 3 y los repositorios en memoria y los drivers nuevos en la 4 (después de #398, #399, #400, HF-07 y TND-02). Los cuatro diagramas (`docs/diagrams/d2/01..04`) se completaron y se corrigieron los miembros que ya no existen; ahora cada clase o enum público tiene su nodo (la capa 4 sigue sin los componentes del sistema de diseño, las clases de claves de prueba ni las tablas generadas de Drift), y la implementación de un puerto de otra capa se marca con `«implementa X»`. El README explica esa marca y describe lo nuevo de cada capa. `boundaries.dart` falla en Windows porque mezcla separadores en las rutas; ahora le pasa al analizador rutas de la plataforma y compara con `/`, y `dependencies.md` se regeneró (tres filas del guard web de #411). ARQ-01 distingue dependencia de llamada, explica la excepción de composición y agrega la partida activa, los presentadores, los repositorios locales y los puertos que faltaban; ARQ-03 documenta `ResolveNextLevelUseCase`, `LevelCatalog`, `GameLifecycleCoordinator`, `GameProgressConsolidator`, `LevelExitsCubit`, `ThemeCubit`, `AvatarCubit` y `LevelFamily`; ARQ-02 y ARQ-03 dejan de nombrar `WeightedRandomPieceSource` y `SecureSessionStore` |
+| Modificaciones del equipo | ⚠️ pendiente: revisar que los diagramas y las filas nuevas de ARQ-01 y ARQ-03 describen bien el refactor de `@DanielHaro28` |
+| Lecciones | Los diagramas de clases se escriben a mano y nada en el CI los compara con el código, así que cada refactor los deja atrás; el chequeo de `dependencies.md` tampoco corre en el CI. Comparar los nombres declarados con los nodos encuentra lo que falta en segundos, pero los miembros solo se pueden revisar leyendo cada clase |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -130,7 +130,7 @@ Arriba del tablero, cada juego muestra solo lo que define su progreso. Los valor
   - Nombre en uso: «Ese nombre ya lo usa otra persona.» / «Someone else is already using that name.»
 - Iniciar sesión: un solo mensaje para credenciales incorrectas, sin decir cuál falló: «El correo o la contraseña no coinciden.» / «The email or password doesn't match.»
 - Después de iniciar sesión, si hay progreso de invitado, un SheetDialog con Abi saludando: «Tienes progreso como invitado. ¿Lo pasamos a tu cuenta?» / «You have progress as a guest. Shall we move it to your account?». Acciones: «Sí, pasarlo» / «Yes, move it» y «Ahora no» / «Not now». Si dice que no, el progreso de invitado queda intacto.
-- Sesión vencida: un aviso discreto que no corta el juego, un StatChip bajo la TopBar: «Tu sesión venció. Inicia sesión para sincronizar.» / «Your session expired. Sign in to sync.» Al tocarlo se abre el inicio de sesión; la partida sigue.
+- Sesión vencida: un aviso discreto que no corta el juego, un StatChip bajo la TopBar en el inicio y en la selección de niveles (no en las partidas, D-287): «Tu sesión venció. Inicia sesión para sincronizar.» / «Your session expired. Sign in to sync.» Al tocarlo se abre el inicio de sesión.
 - Componente: TextField, con la pista (`hint`) o el error (`error`) junto al campo.
 
 ## Tamaños de pantalla

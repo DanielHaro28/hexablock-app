@@ -2983,6 +2983,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc pidió las categorías y eligió los botones sobre una sola lista con títulos. ⚠️ completar: probar la tienda en un teléfono y la revisión de las pruebas escritas por la IA por una persona (D-59). |
 | Lecciones | Una prueba comparaba un tema con un poder en la misma lista y dejó de tener sentido al separarlos; se cambió por el paquete frente al poder suelto, que prueba la misma regla (RN-ECO-22). |
 
+### IA-303 · Quitar el aviso de sesión vencida de las partidas — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code con Claude Sonnet 5.5 |
+| Prompt | «El mensaje "tu sesion vencio. inicia sesion para sincronizar" quitemoslo de los juegos, ocupa mucho espacio en la pantalla.» |
+| Resultado | Las pantallas de juego ya no muestran el aviso; el inicio y la selección de niveles sí. Pruebas de `home_screen_test` actualizadas, D-287, diseño y trazabilidad al día. Sin Issue. |
+| Modificaciones del equipo | ⚠️ completar: revisión de las pruebas (D-59). |
+| Lecciones | El cambio deja `GameAccountGate` sin ningún camino que lo abra; se dejó para no chocar más con los refactors abiertos de `GamePage`. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

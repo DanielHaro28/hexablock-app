@@ -124,8 +124,7 @@ final class GameActionsViewModel {
 sealed class GamePhaseViewModel {
   const GamePhaseViewModel();
 
-  bool get acceptsMoves =>
-      this is PlayingViewModel || this is RescueViewModel;
+  bool get acceptsMoves => this is PlayingViewModel || this is RescueViewModel;
 
   @override
   bool operator ==(Object other) => other.runtimeType == runtimeType;

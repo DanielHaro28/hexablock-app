@@ -11,9 +11,7 @@ abstract interface class IGamePresenter<
   GameViewState<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
   get viewState;
 
-  Stream<
-    GameViewState<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
-  >
+  Stream<GameViewState<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>>
   get viewStream;
 
   bool get isClosed;
@@ -35,6 +33,8 @@ abstract interface class IGamePresenter<
   Future<bool> leave();
 
   Future<void> undo();
+
+  Future<void> redo();
 
   Future<void> newGame();
 

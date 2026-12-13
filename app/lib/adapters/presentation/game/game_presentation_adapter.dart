@@ -55,6 +55,7 @@ final class GamePresentationAdapter<
   fromState(
     GameStateProjection<TCellData, TExtra> state, {
     List<GameEventViewModel<TEventVisual>> events = const [],
+    int eventBatchId = 0,
     RejectionViewModel? rejection,
     AppFailure? failure,
     MovePreviewViewModel<TPreviewVisual>? preview,
@@ -69,6 +70,7 @@ final class GamePresentationAdapter<
     actions: _adaptActions(state.actions),
     extra: _mapper.extraVisual(state.extra),
     events: events,
+    eventBatchId: eventBatchId,
     rejection: rejection,
     failure: failure,
     preview: preview,

@@ -74,8 +74,11 @@ class _AudioScopeState extends State<AudioScope> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _Audio(audio: widget.audio, child: widget.child);
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (_) => unawaited(widget.audio.unlock()),
+    child: _Audio(audio: widget.audio, child: widget.child),
+  );
 }
 
 class _Audio extends InheritedWidget {

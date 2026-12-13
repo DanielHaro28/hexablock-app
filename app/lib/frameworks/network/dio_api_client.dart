@@ -1,12 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show HttpException;
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:hexa_application/hexa_application.dart';
 
 import '../../adapters/gateways/api_client.dart';
+import 'http_connection_error.dart';
 
 /// The [ApiClient] of the app: dio wrapped in an Adapter (ADR-001, D-203),
 /// so no gateway knows dio.
@@ -167,6 +167,9 @@ final class DioApiClient implements ApiClient {
       final response = await send(cancel, {
         if (session != null) authorization: 'Bearer ${session.accessToken}',
       });
+      if (response.isRedirect) {
+        throw const NetworkException(timeout: true);
+      }
       final body = response.data;
       final bytes = body == null ? Uint8List(0) : await _read(body);
       return _answer(response.statusCode ?? 0, response.headers, bytes);
@@ -194,7 +197,7 @@ final class DioApiClient implements ApiClient {
     DioExceptionType.connectionTimeout ||
     DioExceptionType.badCertificate ||
     DioExceptionType.cancel => false,
-    DioExceptionType.connectionError => error.error is HttpException,
+    DioExceptionType.connectionError => isHttpConnectionError(error.error),
     _ => true,
   };
 

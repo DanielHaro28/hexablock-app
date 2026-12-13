@@ -90,6 +90,9 @@ final class LevelValidatorRegistry implements ILevelValidator {
   @override
   bool accepts(LevelDefinition level, GameKey game) =>
       _validators[game.gameId]?.accepts(level, game) ?? false;
+
+  /// Whether [gameId] has a validator.
+  bool contains(String gameId) => _validators.containsKey(gameId);
 }
 
 /// What the contract says about the levels of each variant played by

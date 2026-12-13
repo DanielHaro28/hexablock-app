@@ -1961,4 +1961,169 @@ void main() {
       },
     );
   });
+
+  group('T-38', () {
+    test(
+      'should_not_replay_events_or_notice_when_record_refreshes_after_game_end',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenAGameOf(1)
+            .givenTheRecord(10)
+            .givenSavingTheRecordWaits()
+            .givenEveryTurnScores(50)
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await screen.whenTheRecordIsSaved();
+
+        // Assert
+        screen
+          ..thenTheRecordShownIs(50)
+          ..thenNoEventIsShown()
+          ..thenNoFailureIsShown()
+          ..thenNoRejectionIsShown()
+          ..thenEventsWereEmittedAtMostOnce();
+      },
+    );
+
+    test(
+      'should_not_replay_events_and_keep_best_attempt_when_level_progress_refreshes',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheGameIsPlayedByLevels()
+            .givenSavingTheLevelWaits()
+            .givenEveryTurnScores(50)
+            .givenEveryMoveWins()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await screen.whenTheLevelIsSaved();
+
+        // Assert
+        screen
+          ..thenTheBestAttemptIs(moves: 1, score: 50)
+          ..thenNoEventIsShown()
+          ..thenEventsWereEmittedAtMostOnce();
+      },
+    );
+
+    test(
+      'should_preserve_unknown_record_state_across_later_emissions',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenTheRecordCannotBeRead()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPlays(0);
+
+        // Assert
+        screen
+          ..thenTheRecordIsUnknown()
+          ..thenNoRecordIsShown();
+      },
+    );
+
+    test(
+      'should_ignore_stale_drag_preview_when_check_move_answers_late',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenCheckingAMoveWaits()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPreviewsAnotherCellBeforeTheFirstAnswers(
+          0,
+          1,
+        );
+
+        // Assert
+        screen
+          ..thenOnlyThePreviewOfWasShown(1)
+          ..thenThePreviewIsOf(1);
+      },
+    );
+
+    test(
+      'should_ignore_stale_drag_preview_when_a_move_is_played_before_it_answers',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenCheckingAMoveWaits()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPreviewsAndPlaysBeforeItAnswers(1, 0);
+
+        // Assert
+        screen
+          ..thenNoPreviewWasShown()
+          ..thenThereIsNoPreview()
+          ..thenTheCellIsTaken(0);
+      },
+    );
+
+    test(
+      'should_ignore_stale_drag_preview_when_cleared_before_it_answers',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenCheckingAMoveWaits()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerPreviewsAndClearsBeforeItAnswers(0);
+
+        // Assert
+        screen
+          ..thenNoPreviewWasShown()
+          ..thenThereIsNoPreview();
+      },
+    );
+
+    test(
+      'should_defer_pause_until_power_finishes_when_paused_during_a_power',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenAGameOf(1)
+            .givenRescuePowers()
+            .givenUsingAPowerWaits()
+            .givenTheGameStarted()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await screen.whenThePlayerPausesWhileUsingTheRescuePower(0);
+
+        // Assert
+        screen
+          ..thenTheRescuePowerWasAppliedTo(0)
+          ..thenTheGameIsPaused();
+      },
+    );
+
+    test(
+      'should_not_replace_session_when_restarted_while_leaving_in_flight',
+      () async {
+        // Arrange
+        final screen = GameCubitTestApi()
+            .givenLeavingWaits()
+            .givenTheGameStarted();
+
+        // Act
+        await screen.whenThePlayerRestartsWhileLeavingIsInFlight();
+
+        // Assert
+        screen
+          ..thenTheGameWasNotReplaced()
+          ..thenTheScreenCanBeLeft();
+      },
+    );
+  });
 }

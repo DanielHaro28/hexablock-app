@@ -106,6 +106,13 @@ final class GameCubitTestApi {
   _HeldCommand<(), EndRescueOutcome<FakeCoord, FakeState>>? _heldEndRescue;
   bool _pauseWaits = false;
   _HeldCommand<(), GameSnapshot<FakeCoord, FakeState>>? _heldPause;
+  bool _checkMoveWaits = false;
+  _HeldCommand<FakeMove, RejectionReason?>? _heldCheckMove;
+  bool _usePowerWaits = false;
+  _HeldCommand<UsePower<FakeMove>, GameTurnOutcome<FakeCoord, FakeState>>?
+  _heldUsePower;
+  bool _leaveWaits = false;
+  _HeldCommand<(), ()>? _heldLeave;
   int _gamesStarted = 0;
   int _closeCalls = 0;
   bool _writingFails = false;
@@ -468,6 +475,27 @@ final class GameCubitTestApi {
     return this;
   }
 
+  /// Checking a drag preview waits until the test releases it.
+  GameCubitTestApi givenCheckingAMoveWaits() {
+    _beforeTheWhen('givenCheckingAMoveWaits');
+    _checkMoveWaits = true;
+    return this;
+  }
+
+  /// Using a power waits until the test releases it.
+  GameCubitTestApi givenUsingAPowerWaits() {
+    _beforeTheWhen('givenUsingAPowerWaits');
+    _usePowerWaits = true;
+    return this;
+  }
+
+  /// Leaving the game waits until the test releases it.
+  GameCubitTestApi givenLeavingWaits() {
+    _beforeTheWhen('givenLeavingWaits');
+    _leaveWaits = true;
+    return this;
+  }
+
   Future<void> whenThePlayerEndsRescueAndLeaves() =>
       _when('whenThePlayerEndsRescueAndLeaves', (cubit) async {
         await cubit.endRescue();
@@ -500,6 +528,30 @@ final class GameCubitTestApi {
         _heldPause?.release();
         await pauseFuture;
         await resumeFuture;
+      });
+
+  /// Starts using the rescue power on [cell], asks to pause while it is in
+  /// flight, and then lets the power finish.
+  Future<void> whenThePlayerPausesWhileUsingTheRescuePower(int cell) =>
+      _when('whenThePlayerPausesWhileUsingTheRescuePower', (cubit) async {
+        final powerFuture = cubit.usePower(
+          FakePower.clear.spec.id,
+          _on(cell).cell,
+        );
+        await cubit.pause();
+        expect(_ready.phase, isNot(isA<PausedPhase>()));
+        _heldUsePower?.release();
+        await powerFuture;
+      });
+
+  /// Starts leaving the game, tries to restart while leaving is in flight,
+  /// and then lets leaving finish.
+  Future<void> whenThePlayerRestartsWhileLeavingIsInFlight() =>
+      _when('whenThePlayerRestartsWhileLeavingIsInFlight', (cubit) async {
+        final leaveFuture = cubit.leave();
+        _restarted = await cubit.restart();
+        _heldLeave?.release();
+        _left = await leaveFuture;
       });
 
   void thenEachReplacedSessionWasClosedOnce() {
@@ -540,6 +592,43 @@ final class GameCubitTestApi {
   /// The player drags a piece over [cell], without letting it go (D-138).
   Future<void> whenThePlayerPreviews(int cell) =>
       _when('whenThePlayerPreviews', (cubit) => cubit.preview(_on(cell)));
+
+  /// Starts previewing [previewCell], plays [playCell] before the check
+  /// answers, and then lets the check answer.
+  Future<void> whenThePlayerPreviewsAndPlaysBeforeItAnswers(
+    int previewCell,
+    int playCell,
+  ) => _when('whenThePlayerPreviewsAndPlaysBeforeItAnswers', (cubit) async {
+    final previewFuture = cubit.preview(_on(previewCell));
+    await cubit.submit(_on(playCell));
+    _heldCheckMove?.release();
+    await previewFuture;
+  });
+
+  /// Starts previewing [cell], clears the preview before the check answers,
+  /// and then lets the check answer.
+  Future<void> whenThePlayerPreviewsAndClearsBeforeItAnswers(int cell) =>
+      _when('whenThePlayerPreviewsAndClearsBeforeItAnswers', (cubit) async {
+        final previewFuture = cubit.preview(_on(cell));
+        cubit.clearPreview();
+        _heldCheckMove?.release();
+        await previewFuture;
+      });
+
+  /// Starts previewing [firstCell], starts previewing [secondCell] before the
+  /// first check answers, and then lets the checks answer.
+  Future<void> whenThePlayerPreviewsAnotherCellBeforeTheFirstAnswers(
+    int firstCell,
+    int secondCell,
+  ) => _when(
+    'whenThePlayerPreviewsAnotherCellBeforeTheFirstAnswers',
+    (cubit) async {
+      final first = cubit.preview(_on(firstCell));
+      final second = cubit.preview(_on(secondCell));
+      _heldCheckMove?.release();
+      await Future.wait([first, second]);
+    },
+  );
 
   /// The player keeps playing after the victory (RN-COM-31).
   Future<void> whenThePlayerKeepsPlaying() =>
@@ -592,6 +681,13 @@ final class GameCubitTestApi {
   Future<void> whenTheRecordIsSaved() => _when('whenTheRecordIsSaved', (_) {
     final save =
         _heldSave ?? fail('No save is waiting: use givenSavingTheRecordWaits');
+    save.release();
+  });
+
+  /// The level progress that [givenSavingTheLevelWaits] held is saved.
+  Future<void> whenTheLevelIsSaved() => _when('whenTheLevelIsSaved', (_) {
+    final save =
+        _heldSave ?? fail('No save is waiting: use givenSavingTheLevelWaits');
     save.release();
   });
 
@@ -896,6 +992,16 @@ final class GameCubitTestApi {
     expect(_ready.newRecord, isFalse);
   }
 
+  /// The screen shows [moves] and [score] as the best attempt on the level.
+  void thenTheBestAttemptIs({required int moves, required int score}) {
+    expect(
+      _ready.bestAttempt,
+      isA<LevelAttempt>()
+          .having((attempt) => attempt.moves, 'moves', moves)
+          .having((attempt) => attempt.score, 'score', score),
+    );
+  }
+
   /// The screen shows no record.
   void thenNoRecordIsShown() {
     expect(_ready.record, isNull);
@@ -1127,6 +1233,34 @@ final class GameCubitTestApi {
     if (_endRescueWaits && _heldEndRescue == null) {
       endRescue = _heldEndRescue = _HeldCommand(endRescue);
     }
+    ICommandService<FakeMove, RejectionReason?> checkMove = _checksFail
+        ? _Throwing(StateError('broken'))
+        : CheckMoveUseCase(activeSession);
+    if (_checkMoveWaits && _heldCheckMove == null) {
+      checkMove = _heldCheckMove = _HeldCommand(checkMove);
+    }
+    ICommandService<UsePower<FakeMove>, GameTurnOutcome<FakeCoord, FakeState>>
+    usePower = UsePowerUseCase(
+      activeSession,
+      savedGames,
+      owner,
+      wallet,
+      spends,
+      FakeUnitOfWork(),
+      _clock,
+      () => 'rescue-spend',
+    );
+    if (_usePowerWaits && _heldUsePower == null) {
+      usePower = _heldUsePower = _HeldCommand(usePower);
+    }
+    ICommandService<(), ()> leaveGame = LeaveGameUseCase(
+      activeSession,
+      savedGames,
+      owner,
+    );
+    if (_leaveWaits && _heldLeave == null) {
+      leaveGame = _heldLeave = _HeldCommand(leaveGame);
+    }
     final cubit = GameCubit<FakeCoord, FakeCell, FakeMove, FakeState>(
       checkOwner: CheckGameOwnerUseCase(owner),
       startGame: _guarded(
@@ -1145,23 +1279,8 @@ final class GameCubitTestApi {
           ? const ContinueSaved()
           : StartNew(NewGameOptions(seed: 1, levelId: _level)),
       applyMove: _guarded(move),
-      checkMove: _guarded<FakeMove, RejectionReason?>(
-        _checksFail
-            ? _Throwing(StateError('broken'))
-            : CheckMoveUseCase(activeSession),
-      ),
-      usePower: _guarded(
-        UsePowerUseCase(
-          activeSession,
-          savedGames,
-          owner,
-          wallet,
-          spends,
-          FakeUnitOfWork(),
-          _clock,
-          () => 'rescue-spend',
-        ),
-      ),
+      checkMove: _guarded<FakeMove, RejectionReason?>(checkMove),
+      usePower: _guarded(usePower),
       powerMoveOf: (id, target) => id == rescuePower && target is FakeCoord
           ? FakeMove.usePower(FakePower.clear, target)
           : null,
@@ -1172,7 +1291,7 @@ final class GameCubitTestApi {
       ),
       pauseGame: _guarded(pauseGame),
       resumeGame: _guarded(ResumeGameUseCase(activeSession)),
-      leaveGame: _guarded(LeaveGameUseCase(activeSession, savedGames, owner)),
+      leaveGame: _guarded(leaveGame),
       endRescue: _guarded(endRescue),
       closeGame: _Counted(
         CloseGameUseCase(activeSession),
@@ -1212,6 +1331,11 @@ final class GameCubitTestApi {
     );
     addTearDown(() async {
       _heldSave?.release();
+      _heldCheckMove?.release();
+      _heldUsePower?.release();
+      _heldLeave?.release();
+      _heldPause?.release();
+      _heldEndRescue?.release();
       await Future.wait(_inFlight);
       await _watching?.cancel();
       await cubit.close();

@@ -3097,6 +3097,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc aprobó el plan y las recomendaciones (D-288) y D-283 en TND-01. Revisión de las pruebas por una persona (D-59): ⚠️ completar |
 | Lecciones | La revisión encontró que un intento de arranque abandonado a los 4 s seguía corriendo y podía escribir en el dispositivo, y que dos adaptadores en memoria no cumplían el contrato de su puerto |
 
+### IA-316 · PRG-05: Abi toma su té en la carga e ícono de la app — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | «/implement-story PRG-05» con contexto extra: seguir la versión nueva de la pantalla S01 del sistema de diseño, proponer 2 o 3 formas de animar a Abi y esperar la respuesta, y pruebas de widget. Después: «Apruebo A» (con la carpeta `Splash` del sistema), «Aun veo el icono de flutter al inciar la app», «Sí, pon a Abi» y «Sí, ábrelo» |
+| Resultado | Issue #404, PR #405: Abi en capas SVG con el sorbo de seis cuadros, entradas, fundido a Inicio, «Reducir movimiento», Abi quieta en el error, ícono de la app con Abi en lugar del de Flutter, pruebas, D-289, D-290, `pantalla-carga.md`, `componentes/Splash.md`, `REVISION-DISENO.md` y trazabilidad |
+| Modificaciones del equipo | @dicpc eligió la opción A (capas movidas con Flutter) frente a seis SVG o `CustomPainter`; entregó la carpeta del diseño nuevo cuando la IA avisó que la ruta indicada tenía la versión anterior; vio que el arranque seguía mostrando el ícono de Flutter y eligió a Abi como ícono. Revisión de las pruebas por una persona (D-59): ⚠️ completar |
+| Lecciones | La historia ya estaba integrada (app#396): la IA lo comprobó antes de escribir e hizo solo lo que faltaba. Las pruebas y las capturas de widget no muestran el arranque nativo: el ícono de Flutter lo vio una persona en el emulador |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -3311,6 +3322,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 
 ⚠️ Completar por el equipo: impacto de la IA en la productividad y en la calidad, qué funcionó y qué no.
 | Una prueba del `GameCubit` esperaba que Hexa Merge no tuviera botón de rehacer (`canRedo` nulo), pero el cubit no puede saber si una variante admite rehacer: `IUndoable` no lo dice | La prueba falló al correrla (IA-238) | Se quitó la prueba y se documentó que `canRedo` es `false` en Merge, cuya pantalla no dibuja el botón |
+| La primera versión del fundido a Inicio dejaba que un toque llegara a la pantalla que todavía no se veía, y «Reintentar» repetía las animaciones de entrada (IA-316) | Revisión del subagente `architecture-reviewer` | La carga que se va absorbe los toques y la pantalla recuerda que ya hubo un error; dos pruebas cubren las entradas. |
+| La IA dio por resuelto el arranque sin revisar el ícono de la app, que Android 12 o posterior muestra antes de la primera pantalla y seguía siendo el de Flutter (IA-316) | Lo vio @dicpc al abrir la app | Ícono adaptable con Abi (D-290), comprobado con capturas en un emulador con Android 16. |
 
 ## 5. Fuentes de algoritmos y referencias sugeridos por la IA
 

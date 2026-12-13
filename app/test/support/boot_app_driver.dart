@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexablock_app/adapters/presentation/boot/boot_cubit.dart';
+import 'package:hexablock_app/frameworks/ui/components/abi_sip_timeline.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_abi_sip.dart';
 import 'package:hexablock_app/frameworks/ui/screens/boot/boot_app.dart';
 import 'package:hexablock_app/frameworks/ui/screens/boot/boot_keys.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,6 +85,14 @@ final class BootAppDriver {
     return this;
   }
 
+  /// The player asked the device to reduce motion.
+  BootAppDriver givenTheDeviceReducesMotion() {
+    _tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(_tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    return this;
+  }
+
   /// The app starts.
   Future<void> whenTheAppStarts() async {
     _tester.view
@@ -108,6 +118,7 @@ final class BootAppDriver {
             const MaterialApp(home: Text('Hexa', key: _homeKey)),
       ),
     );
+    _firstNameTop = _nameTop();
   }
 
   /// [time] passes.
@@ -128,6 +139,10 @@ final class BootAppDriver {
     await _tester.pump();
   }
 
+  /// Lets a read that never ends run out of time, so no timer is left when
+  /// the test ends.
+  Future<void> letTheReadTimeOut() => _tester.pump(const Duration(seconds: 5));
+
   /// The read that did not end answers now.
   Future<void> whenTheSlowReadEnds() async {
     _pending!.complete('late data');
@@ -140,6 +155,58 @@ final class BootAppDriver {
     expect(find.byKey(BootKeys.error), findsNothing);
     expect(find.byKey(_homeKey), findsNothing);
   }
+
+  /// Abi's cup is tilted: she is taking a sip.
+  void thenAbiIsSipping() {
+    expect(_abi(AbiSipPart.cup).degrees, lessThan(-5));
+  }
+
+  /// Abi does not move and has no steam.
+  void thenAbiIsStillWithoutSteam() {
+    expect(_abi(AbiSipPart.cup), const AbiSipPose());
+    expect(_abi(AbiSipPart.steamLeft).opacity, 0);
+    expect(_abi(AbiSipPart.spark).opacity, 0);
+  }
+
+  /// Abi does not move and her steam can be seen.
+  void thenAbiIsStillWithSteam() {
+    expect(_abi(AbiSipPart.cup), const AbiSipPose());
+    expect(_abi(AbiSipPart.steamLeft).opacity, 1);
+  }
+
+  /// A screen reader calls Abi [label].
+  void thenAbiIsCalled(String label) {
+    expect(find.bySemanticsLabel(label), findsOneWidget);
+  }
+
+  /// The loading screen is fading out over the first screen.
+  void thenTheLoadingScreenIsFadingOut() {
+    expect(find.byKey(_homeKey), findsOneWidget);
+    expect(find.byKey(BootKeys.progress), findsOneWidget);
+  }
+
+  /// Only the first screen is left.
+  void thenTheLoadingScreenIsGone() {
+    expect(find.byKey(_homeKey), findsOneWidget);
+    expect(find.byKey(BootKeys.progress), findsNothing);
+  }
+
+  /// The name of the suite has not moved since the app started.
+  void thenTheNameDidNotMove() {
+    expect(_nameTop(), _firstNameTop);
+  }
+
+  /// The name of the suite slid up since the app started.
+  void thenTheNameSlidUp() {
+    expect(_nameTop(), lessThan(_firstNameTop!));
+  }
+
+  double? _firstNameTop;
+
+  double _nameTop() => _tester.getTopLeft(find.text('HexaBlock Suite')).dy;
+
+  AbiSipPose _abi(AbiSipPart part) =>
+      _tester.widget<AbiSipLayer>(find.byKey(AbiSipLayer.keyOf(part))).pose;
 
   /// The status line of the loading screen says [text].
   void thenTheStatusSays(String text) {

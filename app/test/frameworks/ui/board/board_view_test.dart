@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 
@@ -86,5 +87,24 @@ void main() {
       // Assert
       board.thenTheReportedCellsAre(const [HexCoord(-1, 2)]);
     });
+  });
+
+  group('WEB-01 · pointer-to-cell mapping on resize and mouse', () {
+    testWidgets(
+      'should_report_clicked_cell_when_board_is_resized_and_clicked_with_mouse',
+      (tester) async {
+        // Arrange
+        final board = await BoardViewDriver(tester).givenTheBoardIsShown();
+
+        // Act
+        await board.whenResizedAndClickedWithMouse(
+          const Size(520, 560),
+          const HexCoord(2, -1),
+        );
+
+        // Assert
+        board.thenTheReportedCellsAre(const [HexCoord(2, -1)]);
+      },
+    );
   });
 }

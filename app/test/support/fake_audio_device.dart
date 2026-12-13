@@ -10,6 +10,9 @@ final class FakeAudioDevice implements AudioDevice {
   /// The sounds whose calls throw.
   final Set<SoundId> broken = {};
 
+  /// Whether the next `startMusic` call throws (e.g. browser autoplay block).
+  bool failNextStartMusic = false;
+
   /// The effects played so far.
   List<SoundId> get effects => [
     for (final call in calls)
@@ -29,7 +32,13 @@ final class FakeAudioDevice implements AudioDevice {
   Future<void> playEffect(SoundId sound) => _call('effect', sound);
 
   @override
-  Future<void> startMusic(SoundId music) async => calls.add('music start');
+  Future<void> startMusic(SoundId music) async {
+    if (failNextStartMusic) {
+      failNextStartMusic = false;
+      throw StateError('autoplay blocked');
+    }
+    calls.add('music start');
+  }
 
   @override
   Future<void> pauseMusic() async => calls.add('music pause');

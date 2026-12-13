@@ -4,6 +4,7 @@ import 'package:hexa_application/hexa_application.dart';
 
 import '../platform/system_clock.dart';
 import 'app_database.steps.dart';
+import 'web_database_guard.dart';
 
 part 'app_database.g.dart';
 
@@ -279,7 +280,7 @@ class AppDatabase extends _$AppDatabase {
   /// Opens the default persistent SQLite database on the device.
   AppDatabase.open({IClock? clock})
     : _clock = clock ?? SystemClock(),
-      super(driftDatabase(name: 'hexablock'));
+      super(driftDatabase(name: 'hexablock', web: webDatabaseOptions()));
 
   final IClock _clock;
 

@@ -8,6 +8,8 @@ import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/cell_painter.dart';
 import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
 
+import 'mouse_gestures.dart';
+
 /// The board of any game as the player touches it (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1; #174, H6): the generic `BoardView`, with no variant.
 ///
@@ -24,7 +26,7 @@ final class BoardViewDriver {
 
   static const _key = ValueKey<String>('board-under-test');
   static const _layout = HexLayout();
-  static const _size = Size(360, 400);
+  Size _size = const Size(360, 400);
 
   final _board = Board<HexCoord, String>.of(
     const HexTopology(),
@@ -56,6 +58,14 @@ final class BoardViewDriver {
     return this;
   }
 
+  /// Renders the board on screen as a precondition.
+  Future<BoardViewDriver> givenTheBoardIsShown({
+    Map<HexCoord, String> cells = const {},
+  }) async {
+    await _show(cells: cells);
+    return this;
+  }
+
   /// Renders the board on screen.
   Future<void> whenTheBoardIsShown({Map<HexCoord, String> cells = const {}}) =>
       _show(cells: cells);
@@ -63,13 +73,17 @@ final class BoardViewDriver {
   /// The player taps the center of [cell].
   Future<void> whenThePlayerTaps(HexCoord cell) async {
     await _show();
-    final geometry = BoardGeometry.fit(
-      _layout,
-      _board.cells,
-      _size,
-      verticalScale: _verticalScale,
+    await _tester.tapAt(_origin + _geometry(_board.cells).centerOf(cell));
+  }
+
+  /// The board resizes to [size] and the player clicks [cell] with a mouse.
+  Future<void> whenResizedAndClickedWithMouse(Size size, HexCoord cell) async {
+    _size = size;
+    _shown = false;
+    await _show();
+    await _tester.clickWithMouse(
+      _origin + _geometry(_board.cells).centerOf(cell),
     );
-    await _tester.tapAt(_origin + geometry.centerOf(cell));
   }
 
   /// The player taps a corner of the board's rectangle, where no cell is.
@@ -115,6 +129,9 @@ final class BoardViewDriver {
   void thenTheOverlayWasPainted() {
     expect(_overlayPainted, isTrue);
   }
+
+  BoardGeometry<HexCoord> _geometry(Iterable<HexCoord> cells) =>
+      BoardGeometry.fit(_layout, cells, _size, verticalScale: _verticalScale);
 
   Offset get _origin => _tester.getTopLeft(find.byKey(_key));
 

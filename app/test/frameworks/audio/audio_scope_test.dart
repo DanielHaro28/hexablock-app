@@ -55,4 +55,21 @@ void main() {
       driver.thenTheMusicDid(['start', 'pause', 'resume']);
     });
   });
+
+  group('WEB-01 · audio unlock on interaction', () {
+    testWidgets(
+      'should_start_music_on_first_pointer_down_when_initial_start_failed',
+      (tester) async {
+        // Arrange
+        final driver = AudioScopeDriver(tester).givenStartMusicFailsOnce();
+        await driver.whenTheAppStarts();
+
+        // Act
+        await driver.whenThePlayerClicksWithMouse();
+
+        // Assert
+        driver.thenTheMusicDid(['start']);
+      },
+    );
+  });
 }

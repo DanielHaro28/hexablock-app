@@ -1,8 +1,9 @@
 # Rule examples (E-*) whose test does not exist yet (ESTRATEGIA-PRUEBAS §6).
-# Remove an ID in the same PR that adds its test. Must be empty at delivery.
-E-COM-3
-E-CUB-1
+# Remove an ID in the same PR that adds its test. Must be empty at delivery,
+# except the examples of a story closed as not planned, each under its decision.
+# Squares and triangles: TEC-07 (#68)
 E-SQR-1
 E-TRI-1
 E-TRI-2
-# Poderes, miel, tienda y modificadores (D-271): each Issue removes its own IDs
+# Out of scope for the delivery: TEC-08 (#69) was closed as not planned (D-289)
+E-CUB-1

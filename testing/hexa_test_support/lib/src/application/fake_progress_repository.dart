@@ -45,10 +45,13 @@ final class FakeProgressRepository implements IProgressRepository {
   }
 
   @override
-  Future<Map<GameKey, VariantProgress>> all(ProfileId profile) async => {
-    for (final MapEntry(key: (owner, game), :value) in _saved.entries)
-      if (owner == profile) game: value,
-  };
+  Future<Map<GameKey, VariantProgress>> all(ProfileId profile) async {
+    if (_loadsFail) throw const PersistenceException();
+    return {
+      for (final MapEntry(key: (owner, game), :value) in _saved.entries)
+        if (owner == profile) game: value,
+    };
+  }
 
   @override
   Future<void> save(

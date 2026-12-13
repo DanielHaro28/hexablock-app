@@ -19,6 +19,10 @@ abstract final class ShopKeys {
   /// The row of the item [id].
   static ValueKey<String> item(String id) => ValueKey<String>('shop-item-$id');
 
+  /// The drawing beside the item [id] (D-291).
+  static ValueKey<String> thumbnail(String id) =>
+      ValueKey<String>('shop-thumbnail-$id');
+
   /// The button of the item [id]: «Buy» or «Use».
   static ValueKey<String> action(String id) =>
       ValueKey<String>('shop-action-$id');

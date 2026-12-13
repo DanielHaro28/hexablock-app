@@ -3108,6 +3108,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió la opción A (capas movidas con Flutter) frente a seis SVG o `CustomPainter`; entregó la carpeta del diseño nuevo cuando la IA avisó que la ruta indicada tenía la versión anterior; vio que el arranque seguía mostrando el ícono de Flutter y eligió a Abi como ícono. Revisión de las pruebas por una persona (D-59): ⚠️ completar |
 | Lecciones | La historia ya estaba integrada (app#396): la IA lo comprobó antes de escribir e hizo solo lo que faltaba. Las pruebas y las capturas de widget no muestran el arranque nativo: el ícono de Flutter lo vio una persona en el emulador |
 
+### IA-317 · Siete avatares más y miniaturas en la tienda — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | «Agregue los svg de los avatars y nuevos avatars. Los avatars deberian mostrarse en miniatura al lado izquierdo de cada tarjeta en la tienda, Al igual que los iconos de los poderes», con la carpeta de los diez SVG. Después, «40 y 60» y «Sí, los dos repos» como respuesta a las preguntas. |
+| Resultado | Sin Issue propio: es un cambio sobre TND-01 y TND-02. En la app, los diez dibujos en `app/assets/avatars/`, siete artículos nuevos en el catálogo, la miniatura de avatares, poderes y paquetes en la tienda y sus pruebas. En la API, la copia del catálogo. D-291 y RN-TND-02 en los dos repos. |
+| Modificaciones del equipo | @dicpc entregó los dibujos, pidió las miniaturas y eligió los precios. ⚠️ completar: verlo en un teléfono y la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | Con la miniatura, el precio se salía de la tarjeta en un ancho angosto; las pruebas de la pantalla lo detectaron y se corrigió. El avatar de Ajustes se recoloreaba con el tema Noche y el diseño pide no hacerlo: se quitó. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

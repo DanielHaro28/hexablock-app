@@ -155,7 +155,7 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-TRI-1 | RN-TOPOLOGIAS | Tablero de triángulos de lado 2 (24 celdas, líneas 5-7-7-5) | Dominio | ⏳ Pendiente: TEC-07 ([#68](https://github.com/DanielHaro28/hexablock-app/issues/68)) |
 | E-TRI-2 | RN-TOPOLOGIAS | Giro de triángulos y conservación de vecindades | Dominio | ⏳ Pendiente: TEC-07 ([#68](https://github.com/DanielHaro28/hexablock-app/issues/68)) |
 | E-SQR-1 | RN-TOPOLOGIAS | Giro de 90° de la L de 3 | Dominio | ⏳ Pendiente: TEC-07 ([#68](https://github.com/DanielHaro28/hexablock-app/issues/68)) |
-| E-CUB-1 | RN-TOPOLOGIAS | 24 orientaciones del cubo | Dominio | Fuera del alcance de la entrega: TEC-08 ([#69](https://github.com/DanielHaro28/hexablock-app/issues/69)) se cerró como *not planned* (D-292) |
+| E-CUB-1 | RN-TOPOLOGIAS | 24 orientaciones del cubo | Dominio | Fuera del alcance de la entrega: TEC-08 ([#69](https://github.com/DanielHaro28/hexablock-app/issues/69)) se cerró como *not planned* (D-294) |
 | E-HL-1 | RN-HEXA-LINES | Una línea, 27 puntos | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_clear_test.dart` |
 | E-HL-2 | RN-HEXA-LINES | Dos líneas cruzadas, celda compartida, 101 / 151 puntos | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_clear_test.dart` |
 | E-HL-3 | RN-HEXA-LINES | Colocaciones inválidas | Dominio y widget | `hexa_variants/test/hexa_lines/hexa_lines_rules_test.dart`; al soltar la pieza: `app/test/frameworks/ui/hexa_lines/lines_drag_test.dart` |
@@ -231,5 +231,5 @@ Cada corrección de la auditoría trae la prueba que habría detectado el error.
 | Cada historia tiene un RF o un RNF | ✅ |
 | Cada variante tiene sus reglas con ejemplos | ✅ (Lines 8, Fit 8, Sort 13, Merge 10; poderes 4, economía 5, tienda 3) |
 | Cada topología tiene ejemplos | ✅ (hexágonos 1, triángulos 2, cuadrados 1, cubos 1) |
-| Cada ejemplo tiene una prueba | 🟡 54 de 58, comprobado por `tool/check_examples_covered.dart` (13-12). Faltan E-SQR-1, E-TRI-1 y E-TRI-2 (TEC-07, #68); E-CUB-1 queda fuera del alcance (D-292) |
+| Cada ejemplo tiene una prueba | 🟡 54 de 58, comprobado por `tool/check_examples_covered.dart` (13-12). Faltan E-SQR-1, E-TRI-1 y E-TRI-2 (TEC-07, #68); E-CUB-1 queda fuera del alcance (D-294) |
 | Decisiones abiertas que afectan reglas | ⚠️ D-20 (catálogos de piezas de cuadrados, triángulos y cubos) |

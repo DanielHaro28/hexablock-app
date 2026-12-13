@@ -5,5 +5,5 @@
 E-SQR-1
 E-TRI-1
 E-TRI-2
-# Out of scope for the delivery: TEC-08 (#69) was closed as not planned (D-292)
+# Out of scope for the delivery: TEC-08 (#69) was closed as not planned (D-294)
 E-CUB-1

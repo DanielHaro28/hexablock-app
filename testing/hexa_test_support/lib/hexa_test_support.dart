@@ -85,6 +85,7 @@ export 'src/application/fake_spend_ledger_repository.dart';
 export 'src/application/fake_sync_outbox.dart';
 export 'src/application/fake_unit_of_work.dart';
 export 'src/application/fake_wallet_gateway.dart';
+export 'src/application/fake_wallet_reader.dart';
 export 'src/application/fake_wallet_snapshot_repository.dart';
 export 'src/application/in_memory_session_store.dart';
 export 'src/application/in_memory_settings_repository.dart';

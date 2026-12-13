@@ -7,7 +7,7 @@ import '../ports/shop_catalog.dart';
 import '../ports/spend_ledger_repository.dart';
 import '../ports/unit_of_work.dart';
 import '../wallet.dart';
-import 'get_wallet_use_case.dart';
+import '../wallet_reader.dart';
 
 /// The command to buy the shop item [itemId] (RN-TND-10).
 final class PurchaseItem {
@@ -58,7 +58,7 @@ final class PurchaseItemUseCase
   static const cannotPay = 'cannot-pay';
 
   final IProfileRepository _profiles;
-  final GetWalletUseCase _wallet;
+  final IWalletReader _wallet;
   final IShopCatalog _catalog;
   final ISpendLedgerRepository _ledger;
   final IUnitOfWork _unitOfWork;

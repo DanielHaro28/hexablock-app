@@ -1,5 +1,8 @@
 import 'package:hexa_application/hexa_application.dart';
 
+/// Result of a single input, independent of any later screen refresh.
+enum MoveDisposition { accepted, rejected, ignored, failed }
+
 /// Immutable presentation model of a single board cell (T-33).
 ///
 /// Contains no `hexa_engine`, `hexa_topologies`, `hexa_variants`, or Flutter

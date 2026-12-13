@@ -21,6 +21,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'fake_server.dart';
+import 'level_mapper_mother.dart';
 
 /// The base size of the design system.
 const _base = Size(390, 844);
@@ -389,7 +390,10 @@ final class LevelSelectScreenDriver {
     await _tester.runAsync(() async {
       // A bundle of its own, since `rootBundle` keeps what an earlier test
       // read under its own fake clock.
-      _shipped = await AssetLevelReader(PlatformAssetBundle()).bundled(_game);
+      _shipped = await AssetLevelReader(
+        PlatformAssetBundle(),
+        LevelMapperMother.ofTheApp(),
+      ).bundled(_game);
       _levels = FakeLevelRepository(bundled: _shipped);
       SharedPreferencesAsyncPlatform.instance =
           InMemorySharedPreferencesAsync.empty();

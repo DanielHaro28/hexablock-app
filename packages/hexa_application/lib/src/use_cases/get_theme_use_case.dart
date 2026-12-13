@@ -6,7 +6,7 @@ import '../ports/profile_repository.dart';
 import '../ports/shop_catalog.dart';
 import '../ports/theme_repository.dart';
 import '../shop.dart';
-import 'get_wallet_use_case.dart';
+import '../wallet_reader.dart';
 
 /// The theme of the active profile and the ones it can choose (RN-TND-13,
 /// 20).
@@ -21,7 +21,7 @@ final class GetThemeUseCase implements ICommandService<(), CosmeticChoice> {
   GetThemeUseCase(this._profiles, this._wallet, this._catalog, this._themes);
 
   final IProfileRepository _profiles;
-  final GetWalletUseCase _wallet;
+  final IWalletReader _wallet;
   final IShopCatalog _catalog;
   final IThemeRepository _themes;
 

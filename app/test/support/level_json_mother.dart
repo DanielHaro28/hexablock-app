@@ -2,7 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
+
+import 'level_mapper_mother.dart';
 
 /// Levels as the contract writes them, built in one place (D-176;
 /// Khorikov, p. 45): the examples of `docs/contracts/examples/` (D-23) and
@@ -29,7 +30,7 @@ abstract final class LevelJsonMother {
   /// [sortHex007] read as a level, with its names and its variant section,
   /// as a download keeps it (D-202).
   static LevelDefinition sortHex007Level() =>
-      const LevelMapper().fromJson(sortHex007());
+      LevelMapperMother.ofTheApp().fromJson(sortHex007());
 
   /// [sortHex007] as `sort-hex-901`, with a green under seven yellows on
   /// (2,-2) instead of its two initial stacks: the GGGYYY it offers first
@@ -228,6 +229,11 @@ abstract final class LevelJsonMother {
   /// contract forbids (`allOf` of `level.schema.json`).
   static Map<String, Object?> fitAny() =>
       sortAny001()..addAll({'id': 'fit-any-001', 'gameId': 'hexa-fit'});
+
+  /// [sortAny001] declared as `fill-any-001`, a level of a game played by
+  /// levels that the app does not have (`LevelMapperMother.fillGameId`).
+  static Map<String, Object?> fillAny001() =>
+      sortAny001()..addAll({'id': 'fill-any-001', 'gameId': 'hexa-fill'});
 
   /// [sortAny001] whose variant section has [key] set to [value] (removed
   /// when [value] is `null`; written as `null` with [explicitNull]).

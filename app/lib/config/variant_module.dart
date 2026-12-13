@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import '../adapters/mappers/level_family.dart';
 import '../frameworks/audio/event_sounds.dart';
 import '../frameworks/ui/game/how_to_play.dart';
 import 'topology_entry.dart';
@@ -20,7 +21,7 @@ abstract interface class VariantModule {
   String get gameId;
 
   /// What each event of this variant sounds like (D-166).
-  EventSounds get sounds;
+  SoundBundle get sounds;
 
   /// What "How to play" says about this variant (NAV-05).
   HowToPlay get howToPlay;
@@ -31,16 +32,20 @@ abstract interface class VariantModule {
 }
 
 /// The module of a variant played by levels (D-232): besides its game, it
-/// gives the rule of the best attempt of a level and the validator of the
-/// levels it downloads.
+/// gives what the contract says about its levels, the rule of the best
+/// attempt of a level and the validator of the levels it downloads.
 ///
-/// `registerDependencies` builds the `LevelValidatorRegistry` (D-205) and
-/// the `ProgressModelRegistry` (D-213) from the registered modules of this
-/// type, so a variant played by levels is registered in one place. Neither
-/// member has a default: a module that forgets one does not compile, where
-/// a missing rule used to make the download of the progress drop its
-/// levels silently.
+/// `registerDependencies` builds the `LevelFamilyRegistry` (D-282), the
+/// `LevelValidatorRegistry` (D-205) and the `ProgressModelRegistry`
+/// (D-213) from the registered modules of this type, so a variant played
+/// by levels is registered in one place. No member has a default: a module
+/// that forgets one does not compile, where a missing rule used to make the
+/// download of the progress drop its levels silently.
 abstract interface class LevelVariantModule implements VariantModule {
+  /// The prefix of the ids of its levels and whether they may be for any
+  /// cell shape (RN-COM-70, 75): how `LevelMapper` reads them (D-282).
+  LevelFamily get levelFamily;
+
   /// The best attempt of a level over the attempts the app keeps, as the
   /// variant's domain declares it (D-230): what a won level is compared
   /// with, and what the progress of the account is consolidated with.

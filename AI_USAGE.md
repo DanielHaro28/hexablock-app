@@ -2895,6 +2895,39 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc eligió, entre tres opciones, que la tienda se abra con un botón nuevo «Tienda» en la barra superior de Inicio (en lugar de tocar el contador de tarros o entrar por Ajustes), aunque cambia el diseño de Inicio; y eligió dejar RN-ECO-37 como un parámetro `canSpend` de la ruta, siempre verdadero hasta que exista «Jugar sin guardar» (en lugar de dejar el criterio fuera del PR). ⚠️ completar: la revisión de las pruebas escritas por la IA por una persona de otra área (D-59, D-62), el ajuste del diseño de Inicio con el botón nuevo (D-66) y el registro de estas dos decisiones en `docs/DECISIONES.md`. |
 | Lecciones | El subagente no encontró bloqueantes y señaló que la pantalla decidía si el saldo alcanza (una regla en la capa 4); la IA lo movió al presentador. La IA dejó fuera tres sugerencias menores: un indicador de carga accesible, la constante del idioma de respaldo y el punto final de un aviso. Límite: no hay diseño de la tienda en `docs/design`, así que la maqueta es la de los componentes existentes. «Usar» queda inactivo hasta TND-02. |
 
+### IA-290 · Lector de billetera por perfil para los casos de uso de partida (#370) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Daniel montó unos issues nuevos a arreglar. Vamos a agarrar algunos», y el equipo eligió #370, #372 y #373. Con la indicación permanente de respetar las capas, seguir las reglas del repo y no dejar deuda técnica. |
+| Resultado | Issue #370. Capa 2: la interfaz `IWalletReader` (`forProfile`), que implementa `GetWalletUseCase`; `ApplyMoveUseCase` y `UsePowerUseCase` dependen solo de ella (DIP, ISP), y también `PurchaseItemUseCase` (TND-01) y los de tema y avatar (`GetThemeUseCase`, `SelectThemeUseCase`, `GetAvatarUseCase`, `SelectAvatarUseCase`, TND-02), que entraron a `main` mientras el PR estaba abierto y leían la billetera con el caso de uso concreto. `GameWiring` la recibe; `dependencies.dart` sigue pasando el mismo `GetWalletUseCase` del contador, así que el saldo de la consulta, del rescate y del cobro es uno solo, y esa lectura interna no pasa otra vez por los aspectos. Pruebas: `FakeWalletReader` (la miel ganada por perfil más el historial de gastos, con `Wallet.of`) reemplaza al `GetWalletUseCase` y sus siete puertos en `GameUseCasesTestApi`, `GameCubitTestApi` y `PowerStorageTestApi` (con el historial de Drift); una prueba nueva (D-243) comprueba que el rescate se ofrece con la billetera del perfil que empezó la partida. ARQ-01, ARQ-03 (§3.1 y §8) y la regla de agentes de poderes al día. |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | Una revisión de arquitectura con un subagente encontró dos Testing API de la app que seguían armando `GetWalletUseCase` para los casos de partida, el nombre de la prueba nueva sin `_when_` y la fila de ARQ-01 sin `IClock`; se corrigieron. El PR #377 (#357) hace que un poder se rechace si otro perfil tomó la partida, así que la prueba del cobro con otro perfil activo se quitó: ese caso es de #357. Las tareas de la auditoría del 12-12 solo existen como Issues, sin ID en los documentos, así que estos citan el número del Issue. |
+
+### IA-291 · Las familias de niveles las declara cada módulo (#372) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Daniel montó unos issues nuevos a arreglar. Vamos a agarrar algunos», y el equipo eligió #370, #372 y #373. Con la indicación permanente de respetar las capas, seguir las reglas del repo y no dejar deuda técnica. |
+| Resultado | Issue #372. `LevelMapper` (capa 3) ya no tiene `_games` ni `_noAnyTopology`: recibe un `LevelFamilyOf` y cada juego por niveles declara su `LevelFamily` (prefijo de los ids y si admite `any`) en su `LevelVariantModule` (`HexaFitModule.levels`, `HexaSortModule.levels`). `LevelFamilyRegistry` (capa 4, junto a los otros registros) se llena en el mismo bucle de los módulos, y un solo `LevelMapper` lee los niveles incluidos, los guardados y los descargados. La capa 3 no importa `config/`. Rechaza un `gameId` sin familia, un prefijo repetido o que no sea de letras. Pruebas: una quinta familia ficticia se lee al registrarla, sin tocar el *mapper*; ids que solo empiezan como su juego, juego ausente o sin registrar; las del registro. `EXTENSIBILITY.md` al día. |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | Los módulos necesitan los niveles para construirse y los niveles necesitan las familias de los módulos: el registro se arma antes, se llena con los módulos, como el de los validadores (D-205), y se sella; leerlo antes falla. Una revisión de arquitectura con un subagente pidió registrar la elección (D-282, abierta y cerrada el mismo día con la opción recomendada, por autorización de @DavidCR20, que precisa D-232), sellar el registro, renombrar `levels` a `family` en los módulos y hacer obligatorio `anyTopology`; se hizo. El contrato sigue enumerando los `gameId` por niveles (SEC-API-06): eso no cambia sin `/paired-change`. |
+
+### IA-292 · Tarjetas de Inicio y módulos registrados, comprobados al arrancar (#373) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Daniel montó unos issues nuevos a arreglar. Vamos a agarrar algunos», y el equipo eligió #370, #372 y #373. Con la indicación permanente de respetar las capas, seguir las reglas del repo y no dejar deuda técnica. |
+| Resultado | Issue #373, apilado sobre #372. `game_catalog.dart` usa `HexaMergeModule.id` y ya no tiene comentarios provisionales. `checkGameCatalog` (capa 4) compara las tarjetas de Inicio con el `VariantRegistry` y los registros de niveles: tarjeta sin módulo, módulo sin tarjeta, `gameId` repetido, tarjeta por niveles cuyo módulo no es `LevelVariantModule` o le falta su familia, su validador o su mejor intento. `registerDependencies` la llama después del bucle de los módulos, así que un descuido detiene la app al arrancar y cada prueba que registra las dependencias. `LevelValidatorRegistry.contains`. Pruebas con `GameCatalogTestApi` y `FakeVariantModule`/`FakeLevelVariantModule`: cada desacuerdo y una quinta variante, con o sin niveles, que aparece como última tarjeta y se abre por su módulo sin tocar el motor, el Cubit ni la navegación. `EXTENSIBILITY.md` al día. |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59). |
+| Lecciones | El Issue proponía comprobar la correspondencia, no mover la tarjeta al módulo: se siguió esa propuesta, que no cambia `HomeGame` ni las pantallas. Las pruebas de Inicio que ya existían cubren el orden, los nombres y los recursos de los cuatro juegos. Una revisión de arquitectura con un subagente señaló que, con la comprobación al arrancar, la pantalla provisional (`PlaceholderScreen`, la rama `_Placeholder` de `pageFor` y el texto `placeholderComingSoon`) ya no se alcanzaba: se quitó. También pidió que la prueba del quinto juego usara el `openGame` real en lugar de copiarlo, una prueba de la vista de Inicio que muestre y abra la quinta tarjeta (RNF-03), la prueba del desacuerdo inverso (módulo por niveles con tarjeta que no lo es) y la fila del control en ARQ-01 §8; se hizo. |
+
 ### IA-293 · «Crear cuenta» en Ajustes (NAV-06) — solo app
 
 | Campo | Contenido |
@@ -3029,6 +3062,18 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario asignó #363 y aprobó el plan de implementación y la rama apilada. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
 | Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Integración de poderes, rescate y animaciones con el presentador común. |
 | Lecciones | `StreamBuilder(initialData: presenter.viewState)` en `GamePage` perdía la actualización a `PausedViewModel` al remontarse tras cerrar `GameAccountGate`; se reemplazó por `_PresenterBuilder` que lee `presenter.viewState` en `initState`. La revisión de pruebas detectó uso de `when…` en `// Arrange` y construcción directa de modelos de presentación en `game_page_refresh_test.dart`, corregido moviendo los constructores a `GamePageDriver` y `MoveAnimationDriver`. |
+
+### IA-307 · Migrar las cuatro pantallas de juego a modelos de presentación (#364) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con los subagentes de revisión de arquitectura, seguridad y pruebas |
+| Prompt | «Implementar la historia de migración de las cuatro pantallas de juego a modelos de presentación (#364), como el skill, los subagentes de seguridad y arquitectura, también el de las pruebas, me asignas el issue. Recuerda DRY, SOLID.» |
+| Resultado | Issue #364, rama `refactor/t-35-migrate-variant-screens` (apilada sobre `refactor/t-34-decouple-game-page-board`, #363). Base común: `CoordKeyCodec` (`coord_key_codec.dart`), `KeyedTopologyLayout` (`keyed_topology_layout.dart`), `ProjectedGamePresenter` (`projected_game_presenter.dart`), `OwnedPresenterScope` (`owned_presenter_scope.dart`), `IGamePresenter.redo()`, `SoundBundle`/`EventSounds<TEventVisual>` (`event_sounds.dart`). Por variante en Capa 3 (`app/lib/adapters/presentation/hexa_{lines,fit,sort,merge}/`): modelos visuales, `IVariantProjectionMapper`, `IVariantPresentationMapper` y presentadores (`ILinesGamePresenter`, `IFitGamePresenter`, `ISortGamePresenter`, `IMergeGamePresenter`). Migración completa de las cuatro carpetas de UI en `app/lib/frameworks/ui/hexa_*` y sus módulos en `app/lib/config/hexa_*_module.dart` con cero imports de Capa 1, eliminación de los puentes transitorios (`game_cubit_bridge.dart`, `game_cubit_presenter.dart`), extensión de `tool/check_architecture.dart` a las carpetas de UI de variantes y pruebas nuevas/actualizadas (`variant_presenters_test.dart`, `VariantPresentersTestApi`, drivers y timelines). |
+| Modificaciones del equipo | El usuario asignó #364, eligió Opción B (un solo PR sobre la rama de #363) y aprobó el plan. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Migración de poderes, estado de partida y animaciones en las cuatro variantes. |
+| Lecciones | `BoardDragContext<String>` toma `cells.first` como ancla, por lo que `LinesProjectionMapper` y `FitProjectionMapper` deben proyectar las celdas de cada pieza en `topology.inReadingOrder(...)` para que coincida el arrastre y la detección de victoria en Fit. La revisión de pruebas detectó nombres sin `_when_` y múltiples `// Act`/`// Assert` en `variant_presenters_test.dart`, corregidos antes de abrir el PR. |
 
 ### IA-308 · PRG-05 1/2: pantalla de carga y error de lectura — solo app
 

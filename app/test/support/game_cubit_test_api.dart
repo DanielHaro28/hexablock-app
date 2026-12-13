@@ -1100,15 +1100,8 @@ final class GameCubitTestApi {
       if (_powers != null)
         _key.profile: [SpendEntryMother.purchase(rescuePower, jars: 0)],
     });
-    final wallet = GetWalletUseCase(
-      profiles,
-      progress,
-      FakeLevelRepository(),
-      spends,
-      FakeWalletSnapshotRepository(),
-      FakeEconomyConfig(EconomyMother.config()),
-      FakeShopCatalog(ShopCatalog([])),
-    );
+    // Only the balance of the owner matters to a game (#370).
+    final wallet = FakeWalletReader(spends, ShopCatalog([]));
     final activeSession = _activeSession =
         ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>();
     _family = family;

@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import '../../theme/app_motion.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
@@ -16,15 +15,8 @@ import 'lines_drag.dart';
 import 'lines_keys.dart';
 
 /// The tray of Hexa Lines: three fixed slots (RN-HL-20, D-133) plus any
-/// extra slots from a rescue drop. A slot stays empty after placement, so the
-/// other pieces do not move.
-///
-/// Each piece can be dragged to the board (HL-02): it follows the finger,
-/// as large as the board's cells and a little above it, and its slot shows
-/// a dashed outline meanwhile. If the move is not played, the piece is
-/// back in its slot, because the slot is drawn from the state. [onDragEnd]
-/// is called when the player lets go, wherever that is.
-final class LinesTray<C extends Coord> extends StatefulWidget {
+/// extra slots from a rescue drop.
+final class LinesTray extends StatefulWidget {
   /// The view of [tray].
   const LinesTray({
     required this.tray,
@@ -34,19 +26,19 @@ final class LinesTray<C extends Coord> extends StatefulWidget {
   });
 
   /// The slots, `null` where a piece was placed.
-  final List<LinesPiece<C>?> tray;
+  final List<LinesPieceVisual?> tray;
 
   /// How a dragged piece is drawn.
-  final BoardDragContext<C> drag;
+  final BoardDragContext<String> drag;
 
   /// Called when a drag ends.
   final VoidCallback onDragEnd;
 
   @override
-  State<LinesTray<C>> createState() => _LinesTrayState<C>();
+  State<LinesTray> createState() => _LinesTrayState();
 }
 
-final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
+final class _LinesTrayState extends State<LinesTray>
     with SingleTickerProviderStateMixin {
   late final AnimationController _refillController = AnimationController(
     vsync: this,
@@ -54,7 +46,7 @@ final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
   );
 
   @override
-  void didUpdateWidget(LinesTray<C> oldWidget) {
+  void didUpdateWidget(LinesTray oldWidget) {
     super.didUpdateWidget(oldWidget);
     final oldFilled = oldWidget.tray.where((p) => p != null).length;
     final newFilled = widget.tray.where((p) => p != null).length;
@@ -116,16 +108,16 @@ final class _LinesTrayState<C extends Coord> extends State<LinesTray<C>>
             null => const _Slot(),
             final piece => _staggeredSlot(
               index,
-              AnchoredDraggable<LinesDragged<C>>(
+              AnchoredDraggable<LinesDragged>(
                 key: LinesKeys.piece(index),
                 data: LinesDragged(index, piece),
-                dragOf: () => widget.drag.dragOf(piece.shape.cells),
+                dragOf: () => widget.drag.dragOf(piece.cells),
                 feedback: _Dragged(piece: piece, drag: widget.drag),
                 childWhenDragging: const _Slot(dashed: true),
                 onDragEnd: (_) => widget.onDragEnd(),
                 child: _Slot(
-                  child: ShapeView<C, PieceColor>(
-                    cells: piece.shape.cells,
+                  child: ShapeView<String, LinesColorVisual>(
+                    cells: piece.cells,
                     content: piece.color,
                     layout: widget.drag.layout,
                     painter: LinesCellPainter(HexaColors.of(context)),
@@ -146,7 +138,6 @@ final class _Slot extends StatelessWidget {
   final Widget? child;
   final bool dashed;
 
-  /// How much of a slot a piece may take, so a line of five still has room.
   static const double _fill = 0.7;
 
   @override
@@ -178,20 +169,19 @@ final class _Slot extends StatelessWidget {
   }
 }
 
-/// The piece that follows the finger, as large as the board's cells.
-final class _Dragged<C extends Coord> extends StatelessWidget {
+final class _Dragged extends StatelessWidget {
   const _Dragged({required this.piece, required this.drag});
 
-  final LinesPiece<C> piece;
-  final BoardDragContext<C> drag;
+  final LinesPieceVisual piece;
+  final BoardDragContext<String> drag;
 
   @override
   Widget build(BuildContext context) {
-    final dragged = drag.dragOf(piece.shape.cells);
+    final dragged = drag.dragOf(piece.cells);
     return CustomPaint(
       size: dragged.size,
-      painter: CellsPainter<C, PieceColor>(
-        cells: piece.shape.cells,
+      painter: CellsPainter<String, LinesColorVisual>(
+        cells: piece.cells,
         geometry: dragged.geometry,
         contentOf: (_) => piece.color,
         painter: LinesCellPainter(HexaColors.of(context)),
@@ -200,15 +190,10 @@ final class _Dragged<C extends Coord> extends StatelessWidget {
   }
 }
 
-/// The dashed outline of a slot whose piece is being dragged (page 24 of
-/// the design).
 final class _DashedOutline extends CustomPainter {
   const _DashedOutline({required this.color, required this.radius});
 
-  /// The color of the dashes.
   final Color color;
-
-  /// The radius of the slot's corners.
   final double radius;
 
   @override

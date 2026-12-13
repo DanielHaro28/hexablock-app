@@ -20,13 +20,9 @@ import 'drift_error.dart';
 /// other levels, the bundled ones included, stay playable (SEC-MOB-06).
 /// Any other storage error is a [PersistenceException] (D-39).
 final class DriftLevelRepository implements ILevelRepository {
-  /// The levels of [_assets] and of [_db], dated by [_clock] when stored.
-  DriftLevelRepository(
-    this._db,
-    this._assets,
-    this._clock, [
-    this._mapper = const LevelMapper(),
-  ]);
+  /// The levels of [_assets] and of [_db], dated by [_clock] when stored
+  /// and read with [_mapper], the same one as [_assets].
+  DriftLevelRepository(this._db, this._assets, this._clock, this._mapper);
 
   final AppDatabase _db;
   final AssetLevelReader _assets;

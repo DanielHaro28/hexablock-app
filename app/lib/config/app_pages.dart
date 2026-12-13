@@ -14,7 +14,6 @@ import '../adapters/presentation/levels/level_select_cubit.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
 import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/wallet/wallet_cubit.dart';
-import '../frameworks/l10n/app_localizations.dart';
 import '../frameworks/ui/components/cell_shape_name.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
 import '../frameworks/ui/navigation/app_route.dart';
@@ -23,7 +22,6 @@ import '../frameworks/ui/screens/home/home_game.dart';
 import '../frameworks/ui/screens/home/home_screen.dart';
 import '../frameworks/ui/screens/leaderboard/leaderboard_screen.dart';
 import '../frameworks/ui/screens/levels/level_select_screen.dart';
-import '../frameworks/ui/screens/placeholder/placeholder_screen.dart';
 import '../frameworks/ui/screens/settings/settings_screen.dart';
 import '../frameworks/ui/screens/shop/shop_screen.dart';
 import 'active_cell_shape.dart';
@@ -39,8 +37,9 @@ import 'signed_in_account.dart';
 /// Builds the screen of each [route] (D-149): one exhaustive `switch`, so a
 /// new route that is not built here does not compile.
 ///
-/// Until their stories arrive, the level selection of Hexa Fit (HF-01) and
-/// a game whose module is not registered open a [PlaceholderScreen].
+/// A game or a level selection is only reached from a home card, and every
+/// card has its registered module: `registerDependencies` checks it at
+/// startup (`checkGameCatalog`, #373).
 Widget pageFor(GetIt getIt, AppRoute route) {
   final navigator = getIt<AppNavigator>();
   return switch (route) {
@@ -76,31 +75,23 @@ Widget pageFor(GetIt getIt, AppRoute route) {
       ],
       child: HomeScreen(games: gameCatalog, navigator: navigator),
     ),
-    GameRoute(:final gameId, :final levelId, :final resume)
-        when getIt<VariantRegistry>().contains(gameId) =>
-      gameWithExits(
-        getIt,
-        route,
-        openGame(getIt, gameId, levelId: levelId, resume: resume),
+    GameRoute(:final gameId, :final levelId, :final resume) => gameWithExits(
+      getIt,
+      route,
+      openGame(getIt, gameId, levelId: levelId, resume: resume),
+    ),
+    LevelSelectRoute(:final gameId) => BlocProvider(
+      create: (_) => LevelSelectCubit(
+        game: GameKey(gameId, getIt<ActiveCellShape>().id),
+        loadLevels: loadLevelsOf(getIt),
+        // The new levels of the game, checked by the validator its
+        // module registered (LVL-01, D-205, D-206).
+        downloadLevels: getIt<ICommandService<GameKey, LevelDownload>>(),
+      )..load(),
+      child: LevelSelectScreen(
+        game: _catalogEntry(gameId),
+        navigator: navigator,
       ),
-    LevelSelectRoute(:final gameId)
-        when getIt<VariantRegistry>().contains(gameId) =>
-      BlocProvider(
-        create: (_) => LevelSelectCubit(
-          game: GameKey(gameId, getIt<ActiveCellShape>().id),
-          loadLevels: loadLevelsOf(getIt),
-          // The new levels of the game, checked by the validator its
-          // module registered (LVL-01, D-205, D-206).
-          downloadLevels: getIt<ICommandService<GameKey, LevelDownload>>(),
-        )..load(),
-        child: LevelSelectScreen(
-          game: _catalogEntry(gameId),
-          navigator: navigator,
-        ),
-      ),
-    GameRoute(:final gameId) || LevelSelectRoute(:final gameId) => _Placeholder(
-      titleOf: _catalogEntry(gameId).titleOf,
-      navigator: navigator,
     ),
     // Its presenter lives above the app (`main`), since the language it
     // holds is the one of the whole app (RN-COM-110).
@@ -220,17 +211,3 @@ Future<void> _openAccount(
 
 HomeGame _catalogEntry(String gameId) =>
     gameCatalog.firstWhere((game) => game.gameId == gameId);
-
-/// A [PlaceholderScreen] with its localized title.
-final class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.titleOf, required this.navigator});
-
-  final GameText titleOf;
-  final AppNavigator navigator;
-
-  @override
-  Widget build(BuildContext context) => PlaceholderScreen(
-    title: titleOf(AppLocalizations.of(context)),
-    onBack: () => navigator.back(context),
-  );
-}

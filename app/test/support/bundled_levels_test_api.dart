@@ -9,6 +9,7 @@ import 'package:hexablock_app/frameworks/persistence/asset_level_reader.dart';
 
 import 'fake_asset_bundle.dart';
 import 'level_json_mother.dart';
+import 'level_mapper_mother.dart';
 import 'lines_config_json_mother.dart';
 
 /// The levels the app ships, as a test sees them (D-176, ESTRATEGIA-PRUEBAS
@@ -41,8 +42,10 @@ final class BundledLevelsTestApi {
   ) async {
     TestWidgetsFlutterBinding.ensureInitialized();
     try {
-      _read = await AssetLevelReader(_bundle ?? rootBundle)
-          .bundled(GameKey(gameId, topologyId));
+      _read = await AssetLevelReader(
+        _bundle ?? rootBundle,
+        LevelMapperMother.ofTheApp(),
+      ).bundled(GameKey(gameId, topologyId));
     } on FormatException catch (error) {
       _error = error;
     }

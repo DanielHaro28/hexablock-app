@@ -13,6 +13,7 @@ import '../ports/wallet_snapshot_repository.dart';
 import '../progress.dart';
 import '../reward_policy.dart';
 import '../wallet.dart';
+import '../wallet_reader.dart';
 
 /// The wallet of the active profile: its balance, earned and spent honey
 /// and its inventory, for the jar counter, the power bar and the shop
@@ -30,7 +31,8 @@ import '../wallet.dart';
 ///
 /// It knows no game: which games pay, and how, is in the configuration
 /// (RNF-07, D-274).
-final class GetWalletUseCase implements ICommandService<(), Wallet> {
+final class GetWalletUseCase
+    implements ICommandService<(), Wallet>, IWalletReader {
   /// Reads the wallet of the active profile of [_profiles] from its
   /// [_progress], the [_levels] of the device, its [_ledger] and the last
   /// wallet of the server in [_snapshots], with the [_economy]
@@ -58,6 +60,7 @@ final class GetWalletUseCase implements ICommandService<(), Wallet> {
       Right(await forProfile((await _profiles.active()).id));
 
   /// Reads the wallet of a specific profile, such as the owner of a game.
+  @override
   Future<Wallet> forProfile(ProfileId profile) async {
     final progress = await _progress.all(profile);
     final levels = [

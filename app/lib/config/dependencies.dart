@@ -20,6 +20,7 @@ import '../adapters/gateways/http_level_gateway.dart';
 import '../adapters/gateways/http_progress_gateway.dart';
 import '../adapters/gateways/http_wallet_gateway.dart';
 import '../adapters/mappers/fit_config_mapper.dart';
+import '../adapters/mappers/level_mapper.dart';
 import '../adapters/metrics/log_metrics.dart';
 import '../adapters/presentation/avatar/avatar_cubit.dart';
 import '../adapters/presentation/settings/settings_cubit.dart';
@@ -55,6 +56,8 @@ import 'app_pages.dart';
 import 'device_storage.dart';
 import 'forget_account_after_logout.dart';
 import 'forget_ranking_after_profile_change.dart';
+import 'game_catalog.dart';
+import 'game_catalog_check.dart';
 import 'game_launcher.dart';
 import 'game_wiring.dart';
 import 'hexa_fit_module.dart';
@@ -152,12 +155,19 @@ Future<void> registerDependencies(
       ? null
       : preferences ?? SharedPreferencesAsync();
   AppDatabase? database;
+  // What the contract says about the levels of each game played by levels:
+  // filled below from the registered modules and sealed before any level is
+  // read, so the bundled, kept and downloaded levels are read the same way
+  // (D-282).
+  final levelFamilies = LevelFamilyRegistry();
+  final levelMapper = LevelMapper(levelFamilies.of);
   final DeviceStorage storage;
   if (devicePreferences == null) {
     storage = DeviceStorage.inMemory(
       settings: await _readableSettings(preferences),
       bundle: bundle,
       clock: appClock,
+      levelMapper: levelMapper,
       levels: levels,
     );
   } else {
@@ -171,6 +181,7 @@ Future<void> registerDependencies(
       bundle: bundle,
       clock: appClock,
       logger: appLogger,
+      levelMapper: levelMapper,
       levels: levels,
     );
   }
@@ -254,7 +265,7 @@ Future<void> registerDependencies(
   final ApiClient api = withoutSaving || baseUrl.isEmpty
       ? const OfflineApiClient()
       : DioApiClient(baseUrl, adapter: httpAdapter, sessions: sessionStore);
-  final ILevelGateway levelGateway = HttpLevelGateway(api);
+  final ILevelGateway levelGateway = HttpLevelGateway(api, levelMapper);
   final IAuthGateway auth = HttpAuthGateway(api, appClock);
   // One queue for every game (D-172).
   final savedGames = storage.savedGames;
@@ -283,9 +294,10 @@ Future<void> registerDependencies(
   // Every module takes the same limit of powers per game (RN-POD-10).
   final powersPerGame = (await economy.read()).powersPerGame;
   // The modules come first: each needs only its configuration, its levels
-  // and the wiring. Those played by levels give the validator of their
-  // levels (D-205) and the rule of their best attempt (D-213), so a variant
-  // is registered in one place (D-232).
+  // and the wiring. Those played by levels give what the contract says
+  // about their levels (D-282), the validator of their levels (D-205) and
+  // the rule of their best attempt (D-213), so a variant is registered in
+  // one place (D-232).
   final variants = VariantRegistry();
   final levelValidators = LevelValidatorRegistry();
   final bestAttempts = ProgressModelRegistry();
@@ -309,10 +321,20 @@ Future<void> registerDependencies(
   ]) {
     variants.add(module);
     if (module case final LevelVariantModule levelModule) {
+      levelFamilies.add(levelModule.gameId, levelModule.levelFamily);
       levelValidators.add(levelModule.gameId, levelModule.levelValidator);
       bestAttempts.add(levelModule.gameId, levelModule.bestAttempt);
     }
   }
+  levelFamilies.seal();
+  // The home cards open the registered modules (#373).
+  checkGameCatalog(
+    gameCatalog,
+    variants: variants,
+    families: levelFamilies,
+    validators: levelValidators,
+    bestAttempts: bestAttempts,
+  );
   final IConnectivity network = withoutSaving
       ? const OfflineConnectivity()
       : connectivity ?? ConnectivityAdapter(Connectivity());

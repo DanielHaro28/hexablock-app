@@ -5,16 +5,19 @@ import '../frameworks/l10n/app_localizations.dart';
 import '../frameworks/ui/screens/home/home_game.dart';
 import 'hexa_fit_module.dart';
 import 'hexa_lines_module.dart';
+import 'hexa_merge_module.dart';
 import 'hexa_sort_module.dart';
 
 /// The four games of the suite, in the order of their home cards
 /// (RN-COM-01), and whether each is played by levels (RN-COM-02).
 ///
 /// The home screen only walks this list: a fifth variant is one more entry
-/// here and its module in `registerDependencies` (EXTENSIBILITY.md). A game
-/// whose module is not registered yet opens a temporary screen (`pageFor`).
-/// Until then its `gameId` is written here; when its module arrives, the
-/// entry uses the module's `id`, as Hexa Lines does.
+/// here, with the `id` of its module, and its module in
+/// `registerDependencies` (EXTENSIBILITY.md). `registerDependencies` checks
+/// that both agree with `checkGameCatalog` (#373): a card without a module,
+/// a module without a card, a repeated `gameId` or a game played by levels
+/// without its level support stops the app at startup, instead of a card
+/// that opens nothing or a game no card opens.
 final List<HomeGame> gameCatalog = List.unmodifiable([
   HomeGame(
     gameId: HexaLinesModule.id,
@@ -46,7 +49,7 @@ final List<HomeGame> gameCatalog = List.unmodifiable([
     levelChipOf: _sortGoals,
   ),
   HomeGame(
-    gameId: 'hexa-merge',
+    gameId: HexaMergeModule.id,
     byLevels: false,
     artwork: 'assets/games/hexa-merge.svg',
     titleOf: (texts) => texts.gameTitleHexaMerge,

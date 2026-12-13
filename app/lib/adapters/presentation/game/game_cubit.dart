@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
+import 'game_presentation_models.dart';
 import 'game_screen_state.dart';
 
 /// Translates a power id and target into the variant's move.
@@ -485,14 +486,19 @@ final class GameCubit<
 
   /// Plays [move]. Does nothing before the game started.
   Future<void> submit(TMove move) async {
+    await submitWithResult(move);
+  }
+
+  /// Reports only this input, even if the next gesture arrives immediately.
+  Future<MoveDisposition> submitWithResult(TMove move) async {
     final current = _snapshot;
     if (current == null ||
         _pendingTurn != null ||
         ((current.supportsPowers || _handlesCompletion) &&
             (_leaving || _replacing || _undoing))) {
-      return;
+      return MoveDisposition.ignored;
     }
-    await _runTurn(current, _applyMove.execute(move));
+    return _runTurn(current, _applyMove.execute(move));
   }
 
   /// Plays the paid move built by this variant for [powerId] and [target].
@@ -512,7 +518,7 @@ final class GameCubit<
     await _runTurn(current, usePower.execute((powerId: powerId, move: move)));
   }
 
-  Future<void> _runTurn(
+  Future<MoveDisposition> _runTurn(
     GameSnapshot<C, TState> current,
     Future<Either<AppFailure, GameTurnOutcome<C, TState>>> pending,
   ) async {
@@ -521,7 +527,7 @@ final class GameCubit<
     if (!current.supportsPowers && !_handlesCompletion) return turn;
     _pendingTurn = turn;
     try {
-      await turn;
+      return await turn;
     } finally {
       _pendingTurn = null;
       if (_pauseAsked && !isClosed && _snapshot?.token == current.token) {
@@ -531,12 +537,14 @@ final class GameCubit<
     }
   }
 
-  Future<void> _showTurn(
+  Future<MoveDisposition> _showTurn(
     GameSnapshot<C, TState> current,
     Future<Either<AppFailure, GameTurnOutcome<C, TState>>> pending,
   ) async {
     final result = await pending;
-    if (isClosed || _snapshot?.token != current.token) return;
+    if (isClosed || _snapshot?.token != current.token) {
+      return MoveDisposition.ignored;
+    }
     switch (result) {
       case Right(value: final turn):
         _snapshot = turn.snapshot;
@@ -572,8 +580,12 @@ final class GameCubit<
             await _keepLevel(current.token, turn.snapshot);
           }
         }
+        return turn.move is RejectedMove
+            ? MoveDisposition.rejected
+            : MoveDisposition.accepted;
       case Left(value: final error):
         _project(failure: error);
+        return MoveDisposition.failed;
     }
   }
 

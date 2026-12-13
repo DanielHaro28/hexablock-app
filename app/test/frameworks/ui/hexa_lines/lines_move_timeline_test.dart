@@ -1,23 +1,28 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_topologies/hexa_topologies.dart';
-import 'package:hexa_variants/hexa_variants.dart';
-import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/game/game_presentation_models.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
-import 'package:hexablock_app/frameworks/ui/game_cubit_bridge.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_move_timeline.dart';
 
 void main() {
+  const red = LinesColorVisual('red');
+  const blue = LinesColorVisual('blue');
+
+  BoardSurface<String, LinesColorVisual> surface(
+    Map<String, LinesColorVisual?> entries,
+  ) => BoardSurface.fromEntries(entries.keys, (k) => entries[k]);
+
   group('T-26 · LinesMoveTimeline', () {
     test('should_return_null_when_no_lines_events_occurred', () {
       // Arrange
-      final state = LinesStateMother.state();
+      final board = surface({'[0,0]': null});
 
       // Act
       final timeline = LinesMoveTimeline.of(
-        boardSurfaceOfBoard(state.board),
-        state,
-        const <GameEvent<HexCoord>>[],
+        board,
+        board,
+        const <GameEventViewModel<LinesEventVisual>>[],
       );
 
       // Assert
@@ -26,17 +31,15 @@ void main() {
 
     test('should_animate_piece_pop_when_only_piece_placed', () {
       // Arrange
-      final before = LinesStateMother.state();
-      const placedCell = HexCoord(0, 0);
-      final after = LinesStateMother.state(occupied: const [placedCell]);
-      final placed = PiecePlaced<HexCoord>(0, {placedCell});
+      const placedCell = '[0,0]';
+      final before = surface({placedCell: null});
+      final after = surface({placedCell: red});
+      final placed = VariantEventViewModel<LinesEventVisual>(
+        LinesPiecePlacedVisual(0, {placedCell}),
+      );
 
       // Act
-      final timeline = LinesMoveTimeline.of(
-        boardSurfaceOfBoard(before.board),
-        after,
-        [placed],
-      );
+      final timeline = LinesMoveTimeline.of(before, after, [placed]);
 
       // Assert
       expect(timeline, isNotNull);
@@ -51,24 +54,21 @@ void main() {
 
     test('should_stagger_cleared_cells_and_flag_streak_when_lines_cleared', () {
       // Arrange
-      final before = LinesStateMother.exampleHl1(streak: 1);
-      final after = LinesStateMother.state(streak: 2);
-      const placedCell = HexCoord(3, -4);
-      final line = const [
-        HexCoord(0, -4),
-        HexCoord(1, -4),
-        HexCoord(2, -4),
-        placedCell,
-      ];
-      final placed = PiecePlaced<HexCoord>(0, {placedCell});
-      final cleared = LinesCleared<HexCoord>([line], line.toSet(), streak: 2);
+      const placedCell = '[3,-4]';
+      const line = ['[0,-4]', '[1,-4]', '[2,-4]', placedCell];
+      final before = surface({
+        for (final c in line) c: c == placedCell ? null : blue,
+      });
+      final after = surface({for (final c in line) c: null});
+      final placed = VariantEventViewModel<LinesEventVisual>(
+        LinesPiecePlacedVisual(0, {placedCell}),
+      );
+      final cleared = VariantEventViewModel<LinesEventVisual>(
+        LinesLinesClearedVisual([line], line.toSet(), streak: 2),
+      );
 
       // Act
-      final timeline = LinesMoveTimeline.of(
-        boardSurfaceOfBoard(before.board),
-        after,
-        [placed, cleared],
-      )!;
+      final timeline = LinesMoveTimeline.of(before, after, [placed, cleared])!;
       final earlyClear = timeline.placeEnd + (1 - timeline.placeEnd) * 0.25;
       final clearing = timeline.clearingCellsAt(earlyClear);
 
@@ -78,74 +78,71 @@ void main() {
       expect(timeline.streak, 2);
       expect(timeline.hasStreakHighlight, isTrue);
       expect(clearing, hasLength(line.length));
-      // Wave order: first cell shrinks/fades earlier than last cell.
       expect(clearing.first.scale, lessThan(clearing.last.scale));
       expect(clearing.first.opacity, lessThan(clearing.last.opacity));
     });
 
     test('should_animate_only_cells_that_empty_when_ice_breaks', () {
       // Arrange
-      const ice = HexCoord(1, -4);
-      const wax = HexCoord(2, -4);
-      const placed = HexCoord(3, -4);
-      final before = LinesStateMother.state(occupied: const [ice])
-          .copyWith(ice: {ice}, wax: {wax});
-      final after = LinesStateMother.state(occupied: const [ice]);
-      final line = LinesCleared<HexCoord>(
-        const [
-          [ice, wax, placed],
-        ],
-        {wax, placed},
-        streak: 1,
+      const ice = '[1,-4]';
+      const wax = '[2,-4]';
+      const placed = '[3,-4]';
+      final before = surface({ice: red, wax: null, placed: null});
+      final after = surface({ice: red, wax: null, placed: null});
+      final cleared = VariantEventViewModel<LinesEventVisual>(
+        LinesLinesClearedVisual(
+          const [
+            [ice, wax, placed],
+          ],
+          {wax, placed},
+          streak: 1,
+        ),
       );
 
       // Act
-      final timeline = LinesMoveTimeline.of(
-        boardSurfaceOfBoard(before.board),
-        after,
-        [
-          PiecePlaced<HexCoord>(0, {placed}),
-          line,
-        ],
-        previousState: before,
-      )!;
+      final timeline = LinesMoveTimeline.of(before, after, [
+        VariantEventViewModel<LinesEventVisual>(
+          LinesPiecePlacedVisual(0, {placed}),
+        ),
+        cleared,
+      ])!;
+      final clearing = timeline.clearingCellsAt(timeline.placeEnd + 0.01);
 
       // Assert
-      expect(
-        timeline.clearingCellsAt(0.8).map((cell) => (cell.cell, cell.color)),
-        [(wax, null), (placed, before.tray[0]!.color)],
-      );
+      expect(clearing.map((c) => c.cell), [wax, placed]);
+      expect(clearing.map((c) => c.cell), isNot(contains(ice)));
     });
 
-    test(
-      'should_recover_placed_piece_color_from_previousState_when_fully_cleared',
-      () {
-        // Arrange
-        final before = LinesStateMother.exampleHl1(streak: 1);
-        final after = LinesStateMother.state(streak: 2);
-        const placedCell = HexCoord(3, -4);
-        final line = const [
-          HexCoord(0, -4),
-          HexCoord(1, -4),
-          HexCoord(2, -4),
-          placedCell,
-        ];
-        final placed = PiecePlaced<HexCoord>(0, {placedCell});
-        final cleared = LinesCleared<HexCoord>([line], line.toSet(), streak: 2);
-        final expectedColor = before.tray[0]!.color;
+    test('should_keep_placed_cell_color_when_piece_is_immediately_cleared', () {
+      // Arrange
+      const placedCell = '[0,0]';
+      const line = [placedCell, '[1,0]'];
+      final before = surface({placedCell: null, '[1,0]': blue});
+      final after = surface({placedCell: null, '[1,0]': null});
+      final previousExtra = LinesExtraVisual(
+        tray: [
+          LinesPieceVisual(cells: const ['[0,0]'], color: red),
+          null,
+          null,
+        ],
+        flowers: const {},
+        wax: const {},
+        ice: const {},
+      );
 
-        // Act
-        final timeline = LinesMoveTimeline.of(
-          boardSurfaceOfBoard(before.board),
-          after,
-          [placed, cleared],
-          previousState: before,
-        )!;
+      // Act
+      final timeline = LinesMoveTimeline.of(before, after, [
+        VariantEventViewModel<LinesEventVisual>(
+          LinesPiecePlacedVisual(0, {placedCell}),
+        ),
+        VariantEventViewModel<LinesEventVisual>(
+          LinesLinesClearedVisual([line], line.toSet(), streak: 1),
+        ),
+      ], previousExtra: previousExtra)!;
+      final popping = timeline.placingCellsAt(timeline.placeEnd * 0.5);
 
-        // Assert
-        expect(timeline.placingCellsAt(0.2).first.color, expectedColor);
-        expect(timeline.clearingCellsAt(0.8).last.color, expectedColor);
-      },
-    );
+      // Assert
+      expect(popping.single.color, red);
+    });
   });
 }

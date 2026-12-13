@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../adapters/mappers/level_mapper.dart';
 import '../frameworks/persistence/app_database.dart';
 import '../frameworks/persistence/asset_level_reader.dart';
 import '../frameworks/persistence/drift_level_repository.dart';
@@ -55,6 +56,7 @@ final class DeviceStorage {
     required ISessionStore sessions,
     required AssetBundle bundle,
     required IClock clock,
+    required LevelMapper levelMapper,
     required ILogger logger,
     ILevelRepository? levels,
   }) => DeviceStorage._(
@@ -67,7 +69,12 @@ final class DeviceStorage {
     savedGames: SavedGameStore(database, clock, logger),
     levels:
         levels ??
-        DriftLevelRepository(database, AssetLevelReader(bundle), clock),
+        DriftLevelRepository(
+          database,
+          AssetLevelReader(bundle, levelMapper),
+          clock,
+          levelMapper,
+        ),
     spends: DriftSpendLedgerRepository(database),
     walletSnapshots: DriftWalletSnapshotRepository(database),
     outbox: DriftSyncOutbox(database),
@@ -79,6 +86,7 @@ final class DeviceStorage {
     required Settings settings,
     required AssetBundle bundle,
     required IClock clock,
+    required LevelMapper levelMapper,
     ILevelRepository? levels,
   }) => DeviceStorage._(
     profiles: MemoryProfileRepository(clock),
@@ -88,7 +96,8 @@ final class DeviceStorage {
     themes: MemoryThemeRepository(),
     sessions: MemorySessionStore(),
     savedGames: MemorySavedGames(),
-    levels: levels ?? BundledLevelRepository(AssetLevelReader(bundle)),
+    levels:
+        levels ?? BundledLevelRepository(AssetLevelReader(bundle, levelMapper)),
     spends: MemorySpendLedgerRepository(),
     walletSnapshots: MemoryWalletSnapshotRepository(),
     outbox: MemorySyncOutbox(),

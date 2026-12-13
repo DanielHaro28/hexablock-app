@@ -98,10 +98,10 @@ final class GamePresentationAdapter<
     LevelAttempt? bestAttempt,
   }) => fromState(
     outcome.state,
-    events: [for (final event in outcome.events) _adaptEvent(event)],
+    events: [for (final event in outcome.events) adaptEvent(event)],
     eventBatchId: eventBatchId,
     rejection: switch (outcome.rejection) {
-      final r? => _adaptRejection(r),
+      final r? => adaptRejection(r),
       null => null,
     },
     failure: failure ?? outcome.completionFailure,
@@ -131,7 +131,7 @@ final class GamePresentationAdapter<
   ) => MovePreviewViewModel<TPreviewVisual>(
     move: _mapper.previewVisual(preview.move),
     rejection: switch (preview.rejection) {
-      final r? => _adaptRejection(r),
+      final r? => adaptRejection(r),
       null => null,
     },
   );
@@ -194,10 +194,10 @@ final class GamePresentationAdapter<
         },
       );
 
-  RejectionViewModel _adaptRejection(RejectionProjection rejection) =>
+  RejectionViewModel adaptRejection(RejectionProjection rejection) =>
       RejectionViewModel(rejection.code, details: rejection.details);
 
-  GameEventViewModel<TEventVisual> _adaptEvent(
+  GameEventViewModel<TEventVisual> adaptEvent(
     GameEventProjection<TEventData> event,
   ) => switch (event) {
     PhaseChangedEventProjection(:final from, :final to) =>
@@ -206,7 +206,7 @@ final class GamePresentationAdapter<
       ScoreChangedViewModel(from, to),
     StateRestoredEventProjection() => const StateRestoredViewModel(),
     MoveRejectedEventProjection(:final rejection) => MoveRejectedViewModel(
-      _adaptRejection(rejection),
+      adaptRejection(rejection),
     ),
     VariantEventProjection(:final data) => VariantEventViewModel(
       _mapper.eventVisual(data),

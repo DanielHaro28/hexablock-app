@@ -5,7 +5,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -14,8 +13,11 @@ import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_screen_state.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_lines/lines_game_presenter.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_lines/lines_presentation_models.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_lines_module.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
@@ -29,6 +31,7 @@ import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/keyed_topology_layout.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -36,7 +39,7 @@ import 'defeat_sheet_steps.dart';
 
 typedef _Cubit =
     GameCubit<HexCoord, PieceColor, LinesMove<HexCoord>, LinesState<HexCoord>>;
-typedef _Board = BoardView<HexCoord, PieceColor>;
+typedef _Board = BoardView<String, LinesColorVisual>;
 
 /// What the screen shows: a given game, or the app as `main` opens it.
 enum _Mode { game, app }
@@ -67,6 +70,11 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
   WidgetTester get sheetTester => _tester;
 
   static const _layout = HexLayout();
+  static final _codec = CoordKeyCodec<HexCoord>(
+    (cell) => HexCoord(cell[0], cell[1]),
+    (coord) => [coord.q, coord.r],
+  );
+  static final _keyedLayout = KeyedTopologyLayout<HexCoord>(_layout, _codec);
   static const _key = SavedGameKey(
     ProfileId.guest,
     GameKey(HexaLinesModule.id, defaultTopology),
@@ -197,20 +205,25 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
     await _openTheScreen();
     final board = find.byKey(GamePageKeys.board);
     final geometry = BoardGeometry.fit(
-      _layout,
+      _keyedLayout,
       _boardView.board.cells,
       _tester.getSize(board),
     );
     final piece = _shown.tray[slot] ?? fail('Slot $slot has no piece');
+    final pieceCells = [
+      for (final cell in piece.shape.cells) _codec.encode(cell),
+    ];
     final drag = PieceDrag(
-      _layout,
-      piece.shape.cells,
-      LinesPieceMother.topology.inReadingOrder(piece.shape.cells).first,
+      _keyedLayout,
+      pieceCells,
+      _codec.encode(
+        LinesPieceMother.topology.inReadingOrder(piece.shape.cells).first,
+      ),
       geometry.scale,
     );
     final target =
         _tester.getTopLeft(board) +
-        geometry.centerOf(over) -
+        geometry.centerOf(_codec.encode(over)) -
         drag.anchorCenter +
         drag.grip;
     final gesture = await _tester.startGesture(
@@ -239,12 +252,25 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
   }
 
   void thenTheModifierIsVisible(LinesModifier modifier, HexCoord cell) {
-    expect(find.byKey(ValueKey((modifier, cell))), findsOneWidget);
+    expect(
+      find.byKey(ValueKey((_modifierVisual(modifier), _codec.encode(cell)))),
+      findsOneWidget,
+    );
   }
 
   void thenTheModifierIsGone(LinesModifier modifier, HexCoord cell) {
-    expect(find.byKey(ValueKey((modifier, cell))), findsNothing);
+    expect(
+      find.byKey(ValueKey((_modifierVisual(modifier), _codec.encode(cell)))),
+      findsNothing,
+    );
   }
+
+  static LinesModifierVisual _modifierVisual(LinesModifier modifier) =>
+      switch (modifier) {
+        LinesModifier.flower => LinesModifierVisual.flower,
+        LinesModifier.wax => LinesModifierVisual.wax,
+        LinesModifier.ice => LinesModifierVisual.ice,
+      };
 
   /// The board has [count] cells in all.
   void thenTheBoardHasCells(int count) {
@@ -261,29 +287,38 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
 
   /// The board shows [color] on [cell].
   void thenTheCellShows(HexCoord cell, PieceColor color) {
-    expect(_boardView.board.cell(cell), color);
+    expect(
+      _boardView.board.cell(_codec.encode(cell)),
+      LinesColorVisual(color.name),
+    );
   }
 
   /// The board shows the given game, unchanged.
   void thenTheBoardIsUnchanged() {
     expect(
       _boardView.board,
-      BoardSurface.fromEntries(_game.board.cells, _game.board.cell),
+      BoardSurface<String, LinesColorVisual>.fromEntries(
+        [for (final cell in _game.board.cells) _codec.encode(cell)],
+        (key) {
+          final color = _game.board.cell(_codec.decode(key));
+          return color == null ? null : LinesColorVisual(color.name);
+        },
+      ),
     );
   }
 
   /// The board previews [cells] in [color], as a move that fits (HL-02).
   void thenThePreviewFits(Set<HexCoord> cells, PieceColor color) {
     final preview = _boardView.preview;
-    expect(preview?.cells, cells);
-    expect(preview?.content, color);
+    expect(preview?.cells.toSet(), {for (final c in cells) _codec.encode(c)});
+    expect(preview?.content, LinesColorVisual(color.name));
     expect(preview?.valid, isTrue);
   }
 
   /// The board previews [cells] as a move that does not fit (HL-02).
   void thenThePreviewDoesNotFit(Set<HexCoord> cells) {
     final preview = _boardView.preview;
-    expect(preview?.cells, cells);
+    expect(preview?.cells.toSet(), {for (final c in cells) _codec.encode(c)});
     expect(preview?.valid, isFalse);
   }
 
@@ -458,15 +493,14 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
     _cubit = cubit;
     addTearDown(cubit.close);
     await cubit.start();
+    final presenter = LinesGamePresenter<HexCoord>(cubit: cubit, codec: _codec);
     await _tester.pumpWidget(
       HexaBlockApp(
-        home: BlocProvider.value(
-          value: cubit,
-          child: LinesGameScreen<HexCoord>(
-            layout: _layout,
-            sounds: const LinesEventSounds(),
-            howToPlay: linesHowToPlay,
-          ),
+        home: LinesGameScreen(
+          presenter: presenter,
+          layout: _keyedLayout,
+          sounds: const LinesEventSounds(),
+          howToPlay: linesHowToPlay,
         ),
       ),
     );

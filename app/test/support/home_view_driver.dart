@@ -11,6 +11,8 @@ import 'package:hexablock_app/frameworks/ui/screens/home/home_keys.dart';
 import 'package:hexablock_app/frameworks/ui/screens/home/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'home_game_mother.dart';
+
 /// The home view in a given state, as the player sees and touches it (D-176,
 /// ESTRATEGIA-PRUEBAS §5.1; NAV-01, DIS-11): the screen without its
 /// presenter, so each state of the cards can be shown on its own.
@@ -29,6 +31,7 @@ final class HomeViewDriver {
 
   Locale _locale = const Locale('es');
   HomeState _state = const HomeLoading();
+  List<HomeGame> _games = gameCatalog;
   WalletState _wallet = const WalletLoading();
   final _actions = <String>[];
   bool _shown = false;
@@ -69,6 +72,14 @@ final class HomeViewDriver {
     return this;
   }
 
+  /// A fifth game is registered with its card after the four games, and
+  /// the cards were read: it was never played (RNF-03, #373).
+  HomeViewDriver givenAFifthGame() {
+    _games = [...gameCatalog, HomeGameMother.fifth()];
+    _state = const HomeReady({});
+    return this;
+  }
+
   /// The view is on the display.
   Future<void> whenItIsShown() => _show();
 
@@ -76,6 +87,16 @@ final class HomeViewDriver {
   Future<void> whenThePlayerTapsTheCard() async {
     await _show();
     await _tester.tap(find.byKey(HomeKeys.card(_lines)));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The player taps the card of the fifth game.
+  Future<void> whenThePlayerTapsTheFifthCard() async {
+    await _show();
+    final card = find.byKey(HomeKeys.card(HomeGameMother.fifthGameId));
+    await _tester.ensureVisible(card);
+    await _tester.pumpAndSettle();
+    await _tester.tap(card);
     await _tester.pumpAndSettle();
   }
 
@@ -194,7 +215,7 @@ final class HomeViewDriver {
         localizationsDelegates: HexaBlockApp.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: HomeView(
-          games: gameCatalog,
+          games: _games,
           state: _state,
           wallet: _wallet,
           onSettings: () {},

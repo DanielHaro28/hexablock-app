@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexablock_app/adapters/mappers/level_mapper.dart';
 
 import '../../support/level_json_mother.dart';
+import '../../support/level_mapper_mother.dart';
 
 /// `LevelMapper.fromJson` reads the common part of a level of the contract:
 /// a pure function, so it is called directly with the examples of its
 /// Mother (D-176, D-23).
 void main() {
-  const mapper = LevelMapper();
+  final mapper = LevelMapperMother.ofTheApp();
 
   group('RN-COM-70', () {
     test('should_read_the_common_part_when_the_level_is_the_example', () {
@@ -57,8 +57,13 @@ void main() {
           LevelJsonMother.sortAny001With('id', 'sort-any-1'),
       'the id is not of its game': () =>
           LevelJsonMother.sortAny001With('id', 'fit-any-001'),
+      'the id only starts like its game': () =>
+          LevelJsonMother.sortAny001With('id', 'sorts-any-001'),
       'the game is not played by levels': () =>
           LevelJsonMother.sortAny001With('gameId', 'hexa-lines'),
+      'the game is missing': () =>
+          LevelJsonMother.sortAny001With('gameId', null),
+      'the game did not register its levels': LevelJsonMother.fillAny001,
       'a fit level is for any shape': LevelJsonMother.fitAny,
       'the topology is unknown': () =>
           LevelJsonMother.sortAny001With('topology', 'circle'),
@@ -93,5 +98,21 @@ void main() {
         },
       );
     }
+  });
+
+  group('D-232', () {
+    test('should_read_the_level_when_a_fifth_game_registered_its_family', () {
+      // Arrange: no game list of the mapper changes (#372)
+      final fifth = LevelMapperMother.withAFifthGame();
+      final json = LevelJsonMother.fillAny001();
+
+      // Act
+      final level = fifth.fromJson(json);
+
+      // Assert
+      expect(level.id, 'fill-any-001');
+      expect(level.gameId, LevelMapperMother.fillGameId);
+      expect(level.topology, 'any');
+    });
   });
 }

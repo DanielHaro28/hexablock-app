@@ -6,7 +6,7 @@ import '../either.dart';
 import '../errors.dart';
 import '../game_owner.dart';
 import '../ports/saved_game_repository.dart';
-import 'get_wallet_use_case.dart';
+import '../wallet_reader.dart';
 import 'use_power_use_case.dart';
 
 /// Plays a move of any variant and keeps the saved game up to date
@@ -31,7 +31,7 @@ final class ApplyMoveUseCase<
   final ActiveGameSession<C, TCell, TMove, TState> _activeSession;
   final ISavedGameRepository<TState> _savedGames;
   final GameOwner _owner;
-  final GetWalletUseCase? _wallet;
+  final IWalletReader? _wallet;
   final bool _saves;
 
   @override

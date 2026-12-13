@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
@@ -8,10 +8,8 @@ import '../../theme/hexa_typography.dart';
 import '../board/cell_painter.dart';
 import 'sort_disc_painter.dart';
 
-/// Draws a Hexa Sort cell on an inclined 2.5D board: empty cell outline, or
-/// all layers of [ColorStack.tiles] extruded as 3D N-gon discs from bottom to
-/// top with the stack height centered on the top face (RN-HS-01, RNF-04).
-final class SortCellPainter extends CellPainter<ColorStack> {
+/// Draws a Hexa Sort cell on an inclined 2.5D board (RN-HS-01, RNF-04, T-35).
+final class SortCellPainter extends CellPainter<SortStackVisual> {
   /// Paints cells using the active theme [colors].
   const SortCellPainter(this.colors);
 
@@ -28,7 +26,7 @@ final class SortCellPainter extends CellPainter<ColorStack> {
     Canvas canvas,
     List<Offset> polygon,
     Path outline,
-    ColorStack? content,
+    SortStackVisual? content,
   ) {
     if (polygon.length < 3) return;
     if (content == null) {
@@ -116,7 +114,7 @@ final class SortCellPainter extends CellPainter<ColorStack> {
   }
 
   @override
-  void paintCell(Canvas canvas, Path outline, ColorStack? content) {
+  void paintCell(Canvas canvas, Path outline, SortStackVisual? content) {
     if (content == null) {
       canvas.drawPath(outline, Paint()..color = colors.cellEmpty);
       return;

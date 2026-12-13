@@ -173,9 +173,9 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `ImportGuestProgressUseCase` | Consolida el progreso de invitado en la cuenta | `IProgressRepository`, `IProfileRepository` |
 | `GetLeaderboardUseCase` | Consulta el ranking | `ILeaderboardGateway` |
 | `SyncLeaderboardUseCase` | (nombre del enunciado) Envía resultados que cuentan para el ranking; puede unificarse con `SyncProgressUseCase` | `IProgressGateway` |
-| `UsePowerUseCase` | Cobra el poder (inventario o miel) y juega su movimiento en una sola unidad de trabajo, para todas las variantes (RN-POD-13) | `ISpendLedgerRepository`, `IShopCatalog`, `IUnitOfWork`, `ISavedGameRepository` |
-| `PurchaseItemUseCase` / `GetWalletUseCase` | Compra en la tienda; saldo, miel ganada e inventario (con `RewardPolicy` y `Wallet`, servicios puros) | `ISpendLedgerRepository`, `IWalletSnapshotRepository`, `IShopCatalog`, `IEconomyConfig` |
-| `SelectThemeUseCase` / `SelectAvatarUseCase` | Eligen un tema o un avatar del inventario (RN-TND-13, 20, 21) | `IThemeRepository`, `IProfileRepository` y los de `GetWallet` |
+| `UsePowerUseCase` | Cobra el poder (inventario o miel) y juega su movimiento en una sola unidad de trabajo, para todas las variantes (RN-POD-13) | `IWalletReader` (el saldo, #370), `ISpendLedgerRepository`, `IUnitOfWork`, `ISavedGameRepository`, `IClock` |
+| `PurchaseItemUseCase` / `GetWalletUseCase` | Compra en la tienda; saldo, miel ganada e inventario (con `RewardPolicy` y `Wallet`, servicios puros) | `PurchaseItemUseCase`: `IWalletReader` (#370), `IShopCatalog`, `ISpendLedgerRepository`; `GetWalletUseCase`: `ISpendLedgerRepository`, `IWalletSnapshotRepository`, `IShopCatalog`, `IEconomyConfig` |
+| `SelectThemeUseCase` / `SelectAvatarUseCase` | Eligen un tema o un avatar del inventario (RN-TND-13, 20, 21) | `IThemeRepository`, `IProfileRepository`, `IShopCatalog` e `IWalletReader` (#370) |
 
 **Puertos** (interfaces definidas en `hexa_application`):
 
@@ -287,6 +287,7 @@ El dominio **no lanza excepciones de infraestructura** porque no la conoce. Los 
 | El motor no ve las figuras | `hexa_engine` no depende de `hexa_topologies`; además, el mismo script falla si aparece un identificador de figura: `HexCoord`, `HexTopology`, `SquareCoord`, `TriCoord`, `CubeCoord`, `HexBoard` o `hexa_topologies` | RNF-04 |
 | Las partes genéricas de la app no ven las variantes | El mismo script falla si `app/lib/adapters/presentation/game/`, `app/lib/frameworks/ui/board/`, `app/lib/frameworks/ui/game/`, `app/lib/config/registries.dart` o `variant_module.dart` nombran una variante de `tools/variants.json` | RNF-03 |
 | Registro único de variantes | `_checkVariantRegistry` comprueba que las carpetas de `packages/hexa_variants/lib/src/`, las de `app/assets/levels/` y los `enum` `gameId` y `levelGameId` de `docs/contracts/schemas/common.schema.json` coinciden con `tools/variants.json` | D-130, SEC-API-06 |
+| Las tarjetas de Inicio abren variantes registradas | `registerDependencies` llama a `checkGameCatalog`, que lanza `StateError` al arrancar si una tarjeta no tiene módulo, un módulo no tiene tarjeta, un `gameId` se repite o una tarjeta por niveles no coincide con su `LevelVariantModule` y sus registros; `game_catalog_check_test.dart` lo prueba en el job `flutter` (#373) | RNF-03 |
 | Los casos de uso no ven las variantes | `hexa_application` no depende de `hexa_variants` | RNF-07 |
 | Ningún caso de uso llama al logger | Script que busca usos de `ILogger` fuera de `aspects/` | RNF-10 |
 | Los adaptadores no ven la capa 4 | El mismo script falla si un archivo de `app/lib/adapters/` importa algo de `frameworks/` o `package:drift` | D-156 |

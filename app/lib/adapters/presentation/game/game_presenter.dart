@@ -34,6 +34,8 @@ abstract interface class IGamePresenter<
 
   Future<void> undo();
 
+  Future<void> redo();
+
   Future<void> newGame();
 
   Future<void> continuePlaying();

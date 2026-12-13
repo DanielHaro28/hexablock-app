@@ -272,6 +272,9 @@ final class _FakeGamePresenter
   Future<void> undo() async {}
 
   @override
+  Future<void> redo() async {}
+
+  @override
   Future<void> newGame() async {}
 
   @override

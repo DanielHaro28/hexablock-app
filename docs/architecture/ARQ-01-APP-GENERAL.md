@@ -61,7 +61,7 @@ Las dependencias apuntan **siempre hacia adentro**: la capa 4 conoce a la 3, la 
 | **1. Entidades** | Motor genérico (tablero, ciclo de turno, estados, historial, eventos de dominio); abstracciones de topología, fuente de piezas, puntuación, progreso y azar (xorshift32); topologías concretas (hexágonos, cuadrados, triángulos, cubos); reglas, puntuación, fuentes y criterios de mejor intento de las 4 variantes; validadores de niveles; consolidación del progreso | Flutter, Drift, dio, `dart:io`, reloj del sistema, cualquier paquete de terceros |
 | **2. Casos de uso** | Casos de uso **genéricos** (iniciar partida, aplicar movimiento, deshacer, rehacer, pausar, guardar progreso, sincronizar, cargar niveles, iniciar y cerrar sesión, importar progreso de invitado, consultar ranking); **puertos** (interfaces) que necesitan; **aspectos** como decoradores que solo dependen de puertos | Implementaciones concretas, Flutter, cualquier nombre de variante |
 | **3. Adaptadores** | Cubits (uno por tipo de pantalla, genéricos sobre la variante); gateways; mappers dominio ↔ DTO y la serialización del estado de cada variante | Widgets, consultas SQL, detalles HTTP, imports de `app/lib/frameworks/` |
-| **4. Frameworks** | Widgets, `CustomPainter` por topología y por contenido de celda, base de datos Drift y sus drivers `Drift*Storage` / `SavedGameStore` / `DriftUnitOfWork`, cliente dio (`DioApiClient`), audio, lectores de assets, almacenamiento seguro (`FlutterSecureKeyValueStore`), preferencias (`PrefsKeyValueStore`), i18n (ARB), `main.dart` y el *composition root* (D-291) | Reglas de juego |
+| **4. Frameworks** | Widgets, `CustomPainter` por topología y por contenido de celda, base de datos Drift y sus drivers `Drift*Storage` / `SavedGameStore` / `DriftUnitOfWork`, cliente dio (`DioApiClient`), audio, lectores de assets, almacenamiento seguro (`FlutterSecureKeyValueStore`), preferencias (`PrefsKeyValueStore`), i18n (ARB), `main.dart` y el *composition root* (D-292) | Reglas de juego |
 
 ## 3. Paquetes del repositorio (pub workspace)
 
@@ -83,12 +83,12 @@ hexablock-app/
 │   ├── lib/
 │   │   ├── adapters/            # Capa 3
 │   │   │   ├── presentation/    #   cubits por tipo de pantalla
-│   │   │   ├── repositories/    #   repositorios locales sobre puertos de almacenamiento (D-291)
+│   │   │   ├── repositories/    #   repositorios locales sobre puertos de almacenamiento (D-292)
 │   │   │   ├── gateways/        #   implementaciones de los puertos remotos
 │   │   │   └── mappers/         #   DTO ↔ dominio, serialización por variante
 │   │   ├── frameworks/          # Capa 4
 │   │   │   ├── ui/              #   pantallas, widgets, painters (topología × contenido)
-│   │   │   ├── persistence/     #   Drift (tablas, migraciones) y drivers de almacenamiento (D-291)
+│   │   │   ├── persistence/     #   Drift (tablas, migraciones) y drivers de almacenamiento (D-292)
 │   │   │   ├── network/         #   dio, interceptores
 │   │   │   └── platform/        #   audio, almacenamiento seguro, preferencias y sus repositorios, logger
 │   │   ├── config/              #   registro de variantes y topologías
@@ -179,7 +179,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 
 **Puertos** (interfaces definidas en `hexa_application`):
 
-| Puerto | Responsabilidad | Implementación (capa 3 sobre driver de capa 4, D-291) |
+| Puerto | Responsabilidad | Implementación (capa 3 sobre driver de capa 4, D-292) |
 |---|---|---|
 | `IProgressRepository` | Progreso por perfil, `gameId` y figura (D-27) | `LocalProgressRepository` (capa 3) → `DriftProgressStorage` (capa 4) |
 | `IProfileRepository` | Perfil activo (invitado o cuenta) | `LocalProfileRepository` (capa 3) → `DriftProfileStorage` (capa 4) |
@@ -208,7 +208,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 |---|---|
 | **Cubits** por tipo de pantalla | `GameCubit` (genérico: sirve para las 4 variantes, con una sola acción `usePower`), `LevelSelectCubit`, `HomeCubit`, `SettingsCubit`, `AccountCubit`, `LeaderboardCubit`, `WalletCubit` (contador de tarros) y `ShopCubit` (tienda). Escuchan los eventos de dominio y exponen un estado listo para dibujar |
 | **Gateways** | Implementan los puertos remotos sobre dio; traducen errores HTTP a errores de aplicación |
-| **Mappers** | Dominio ↔ DTO de la API; **serialización del estado de cada variante** (para pausar y guardar); traducción dominio ↔ registros planos en los repositorios locales de capa 3 (D-291) |
+| **Mappers** | Dominio ↔ DTO de la API; **serialización del estado de cada variante** (para pausar y guardar); traducción dominio ↔ registros planos en los repositorios locales de capa 3 (D-292) |
 
 ### 4.4 Capa 4 — frameworks
 
@@ -216,9 +216,9 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 |---|---|
 | **UI** | Pantallas y widgets. El tablero se dibuja combinando dos estrategias: el **layout de la topología** (dónde está cada celda y en qué celda cayó el toque) y el **pintor del contenido** de cada variante (color, pila, número, pieza). La barra de poderes y el diálogo de rescate se arman solos con `availablePowers`; el contador de tarros, la tienda, los temas (otro juego de tokens de la `ThemeExtension`, D-152) y los avatares son comunes a todas las variantes. Íconos en `app/assets/powers/` y `app/assets/modifiers/` |
 | **Audio** | Fachada (`AudioFacade`, con `audioplayers`, D-150) que recibe un `SoundId`: no hay audio en los casos de uso. La pantalla toca el sonido de cada evento al animarlo, y el `EventSounds` de cada variante, entregado por su `VariantModule`, dice cuál es (D-166) |
-| **Persistencia** | Drift: tablas `profiles`, `level_results`, `records`, `downloaded_levels`, `level_sync_cursors`, `saved_games`, `spend_entries` y `wallet_snapshot` (D-37, D-48, D-49, D-263; columnas en `ARQ-04-APP-DATOS.md`), y los drivers sin reglas de negocio: `DriftProfileStorage`, `DriftProgressStorage`, `DriftUnitOfWork`, `SavedGameStore`, `DriftDownloadedLevelStorage`, `DriftSpendLedgerStorage`, `DriftWalletSnapshotStorage`, `AssetLevelSource`, `AssetEconomyConfig` y `AssetShopCatalog` (D-158, D-291) |
+| **Persistencia** | Drift: tablas `profiles`, `level_results`, `records`, `downloaded_levels`, `level_sync_cursors`, `saved_games`, `spend_entries` y `wallet_snapshot` (D-37, D-48, D-49, D-263; columnas en `ARQ-04-APP-DATOS.md`), y los drivers sin reglas de negocio: `DriftProfileStorage`, `DriftProgressStorage`, `DriftUnitOfWork`, `SavedGameStore`, `DriftDownloadedLevelStorage`, `DriftSpendLedgerStorage`, `DriftWalletSnapshotStorage`, `AssetLevelSource`, `AssetEconomyConfig` y `AssetShopCatalog` (D-158, D-292) |
 | **Red** | dio con interceptores: token JWT, tiempo de espera, traducción de errores |
-| **Plataforma** | `flutter_secure_storage` (`FlutterSecureKeyValueStore`), `shared_preferences` (`PrefsKeyValueStore`), `connectivity_plus` (`ConnectivityAdapter`), `PlatformLogger`, `SystemClock` y `SystemDelay` (D-291) |
+| **Plataforma** | `flutter_secure_storage` (`FlutterSecureKeyValueStore`), `shared_preferences` (`PrefsKeyValueStore`), `connectivity_plus` (`ConnectivityAdapter`), `PlatformLogger`, `SystemClock` y `SystemDelay` (D-292) |
 | **Composition root** | `main.dart` + `get_it`: crea las implementaciones, aplica los decoradores y registra variantes y topologías |
 
 ## 5. Configuración: variantes y topologías
@@ -290,7 +290,7 @@ El dominio **no lanza excepciones de infraestructura** porque no la conoce. Los 
 | Las tarjetas de Inicio abren variantes registradas | `registerDependencies` llama a `checkGameCatalog`, que lanza `StateError` al arrancar si una tarjeta no tiene módulo, un módulo no tiene tarjeta, un `gameId` se repite o una tarjeta por niveles no coincide con su `LevelVariantModule` y sus registros; `game_catalog_check_test.dart` lo prueba en el job `flutter` (#373) | RNF-03 |
 | Los casos de uso no ven las variantes | `hexa_application` no depende de `hexa_variants` | RNF-07 |
 | Ningún caso de uso llama al logger | Script que busca usos de `ILogger` fuera de `aspects/` | RNF-10 |
-| Los adaptadores no ven la capa 4 | El mismo script falla si un archivo de `app/lib/adapters/` importa algo de `frameworks/`, `package:drift`, `package:shared_preferences`, `package:flutter_secure_storage` o `package:flutter/` | D-291 |
+| Los adaptadores no ven la capa 4 | El mismo script falla si un archivo de `app/lib/adapters/` importa algo de `frameworks/`, `package:drift`, `package:shared_preferences`, `package:flutter_secure_storage` o `package:flutter/` | D-292 |
 | El código generado está al día | El job `flutter` corre `build_runner` en `app/` y falla si algún `*.g.dart` cambia o aparece sin subir (#149) | ARQ-04 §6 |
 | Niveles incluidos válidos | Validador de niveles sobre `assets/levels/` | RF-83 |
 | Paridad de idiomas | Script que compara las claves de los ARB y falla si un ARB repite una clave (#284) | RNF-50 |

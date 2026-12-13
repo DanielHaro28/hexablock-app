@@ -17,7 +17,6 @@ import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_radii.dart';
 import '../../../theme/hexa_shadows.dart';
 import '../../../theme/hexa_typography.dart';
-import '../../../theme/ink_mapper.dart';
 import '../../components/cell_shape_name.dart';
 import '../../components/failure_text.dart';
 import '../../components/hexa_choice_chips.dart';
@@ -333,7 +332,6 @@ class _AvatarChips extends StatelessWidget {
                   key: SettingsKeys.avatar,
                   width: _drawing,
                   height: _drawing,
-                  colorMapper: inkMapperOf(context),
                   semanticsLabel:
                       selected.name[language] ?? selected.name['en'],
                 ),

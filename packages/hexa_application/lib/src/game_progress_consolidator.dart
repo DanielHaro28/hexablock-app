@@ -124,6 +124,7 @@ final class GameProgressConsolidator<
   final LevelProgressUseCases<TState>? _levelUseCases;
 
   GameProgressState _state = GameProgressState.empty;
+  int _generation = 0;
 
   /// Current consolidated progress state.
   GameProgressState get state => _state;
@@ -133,14 +134,23 @@ final class GameProgressConsolidator<
 
   /// Clears per-game ending markers while preserving the last known record.
   void resetSessionProgress() {
+    _generation++;
     _state = _state.copyWith(newRecord: false, bestAttempt: () => null);
   }
 
+  bool _isStale(int generation, bool Function()? isStillCurrent) =>
+      generation != _generation || !(isStillCurrent?.call() ?? true);
+
   /// Reads the saved record before showing a game (RN-HL-70, D-258).
-  Future<AppFailure?> readInitialRecord() async {
+  Future<AppFailure?> readInitialRecord({
+    bool Function()? isStillCurrent,
+  }) async {
     final useCases = _recordUseCases;
     if (useCases == null) return null;
-    switch (await useCases.getProgress.execute(useCases.game)) {
+    final generation = _generation;
+    final result = await useCases.getProgress.execute(useCases.game);
+    if (_isStale(generation, isStillCurrent)) return null;
+    switch (result) {
       case Right(value: final progress):
         _state = _state.copyWith(
           record: () => _scoreOf(progress),
@@ -158,12 +168,15 @@ final class GameProgressConsolidator<
   Future<AppFailure?> saveRecord(
     TState finished, {
     required int powersUsed,
+    bool Function()? isStillCurrent,
   }) async {
     final useCases = _recordUseCases;
     if (useCases == null) return null;
+    final generation = _generation;
     final result = await useCases.saveProgress.execute(
       HighScoreResult(useCases.game, finished.score, powersUsed: powersUsed),
     );
+    if (_isStale(generation, isStillCurrent)) return null;
     switch (result) {
       case Right(value: final progress):
         _state = _state.copyWith(
@@ -179,7 +192,6 @@ final class GameProgressConsolidator<
   /// Updates progress flags and receipts when a turn or rescue ends the game.
   void applyEnding({
     required TState ending,
-    required bool handlesCompletion,
     AppFailure? completionFailure,
     VariantProgress? receipt,
     String? completedLevelId,
@@ -191,9 +203,7 @@ final class GameProgressConsolidator<
           ending.score > (_state.record ?? 0);
       _state = _state.copyWith(newRecord: isNewRecord);
     }
-    if (handlesCompletion) {
-      _applyReceipt(receipt, ending, completedLevelId);
-    }
+    _applyReceipt(receipt, ending, completedLevelId);
   }
 
   void _applyReceipt(
@@ -218,14 +228,20 @@ final class GameProgressConsolidator<
   /// Consolidates a high-score record after a game ends outside
   /// `ActiveGameSession` completion (legacy `!handlesCompletion` flow).
   Future<({bool changed, AppFailure? failure})> consolidateRecordAfterEnd(
-    GameSnapshot<C, TState> finished,
-  ) async {
+    GameSnapshot<C, TState> finished, {
+    bool Function()? isStillCurrent,
+  }) async {
+    final generation = _generation;
     final beforeRecord = _state.record;
     final beforeNewRecord = _state.newRecord;
     final failure = await saveRecord(
       finished.state,
       powersUsed: finished.powersUsed,
+      isStillCurrent: isStillCurrent,
     );
+    if (_isStale(generation, isStillCurrent)) {
+      return (changed: false, failure: null);
+    }
     if (failure != null || _state.record != finished.state.score) {
       _state = _state.copyWith(newRecord: false);
     }
@@ -239,14 +255,19 @@ final class GameProgressConsolidator<
   /// Consolidates a won level after a game ends outside `ActiveGameSession`
   /// completion (legacy `!handlesCompletion` flow).
   Future<({bool changed, AppFailure? failure})> consolidateLevelAfterWin(
-    GameSnapshot<C, TState> won,
-  ) async {
+    GameSnapshot<C, TState> won, {
+    bool Function()? isStillCurrent,
+  }) async {
     final useCases = _levelUseCases;
     if (useCases == null) return (changed: false, failure: null);
+    final generation = _generation;
     final completed = useCases
         .resultOf(won.state, won.activeTime)
         .withPowersUsed(won.powersUsed);
     final result = await useCases.saveProgress.execute(completed);
+    if (_isStale(generation, isStillCurrent)) {
+      return (changed: false, failure: null);
+    }
     switch (result) {
       case Right(value: LevelsProgress(:final levels)):
         _state = _state.copyWith(bestAttempt: () => levels[completed.levelId]);

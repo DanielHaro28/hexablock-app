@@ -27,9 +27,11 @@ final class GameProgressConsolidatorTestApi {
 
   bool _keepsRecord = true;
   bool _playedByLevels = false;
-  bool _handlesCompletion = true;
   String _levelId = 'level-1';
   int _moves = 1;
+  bool _readInitialFirst = false;
+  ({int score, VariantProgress? receipt, String? completedLevelId})?
+  _priorEnding;
 
   GameProgressConsolidator<FakeCoord, FakeState>? _consolidator;
   AppFailure? _lastFailure;
@@ -62,12 +64,6 @@ final class GameProgressConsolidatorTestApi {
     return this;
   }
 
-  /// Configures whether `ActiveGameSession` handles completion directly.
-  GameProgressConsolidatorTestApi givenHandlesCompletion(bool value) {
-    _handlesCompletion = value;
-    return this;
-  }
-
   /// Makes reading progress fail with [PersistenceException].
   GameProgressConsolidatorTestApi givenReadingProgressFails() {
     _progress.failLoads();
@@ -77,6 +73,26 @@ final class GameProgressConsolidatorTestApi {
   /// Makes saving progress fail with [PersistenceException].
   GameProgressConsolidatorTestApi givenSavingProgressFails() {
     _progress.failSaves();
+    return this;
+  }
+
+  /// Reads the initial record before the `when*` action runs.
+  GameProgressConsolidatorTestApi givenInitialRecordWasRead() {
+    _readInitialFirst = true;
+    return this;
+  }
+
+  /// Applies an ending before the `when*` action runs.
+  GameProgressConsolidatorTestApi givenEndingWasApplied({
+    required int score,
+    VariantProgress? receipt,
+    String? completedLevelId,
+  }) {
+    _priorEnding = (
+      score: score,
+      receipt: receipt,
+      completedLevelId: completedLevelId,
+    );
     return this;
   }
 
@@ -115,6 +131,21 @@ final class GameProgressConsolidatorTestApi {
     );
   }
 
+  Future<void> _preparePriors() async {
+    final consolidator = _build();
+    if (_readInitialFirst) {
+      await _owner.resolve();
+      await consolidator.readInitialRecord();
+    }
+    if (_priorEnding case final ending?) {
+      consolidator.applyEnding(
+        ending: FakeState(BoardMother.empty(width: 2), score: ending.score),
+        receipt: ending.receipt,
+        completedLevelId: ending.completedLevelId,
+      );
+    }
+  }
+
   /// Reads the initial record.
   Future<void> whenReadingInitialRecord() async {
     await _owner.resolve();
@@ -122,15 +153,15 @@ final class GameProgressConsolidatorTestApi {
   }
 
   /// Applies an ending score with optional [completionFailure] and [receipt].
-  void whenApplyingEnding({
+  Future<void> whenApplyingEnding({
     required int score,
     AppFailure? completionFailure,
     VariantProgress? receipt,
     String? completedLevelId,
-  }) {
+  }) async {
+    await _preparePriors();
     _build().applyEnding(
       ending: FakeState(BoardMother.empty(width: 2), score: score),
-      handlesCompletion: _handlesCompletion,
       completionFailure: completionFailure,
       receipt: receipt,
       completedLevelId: completedLevelId,
@@ -142,6 +173,7 @@ final class GameProgressConsolidatorTestApi {
     required int score,
     int powersUsed = 0,
   }) async {
+    await _preparePriors();
     await _owner.resolve();
     final snapshot = _snapshotWith(score: score, powersUsed: powersUsed);
     final outcome = await _build().consolidateRecordAfterEnd(snapshot);
@@ -154,6 +186,7 @@ final class GameProgressConsolidatorTestApi {
     required int score,
     int powersUsed = 0,
   }) async {
+    await _preparePriors();
     await _owner.resolve();
     final snapshot = _snapshotWith(score: score, powersUsed: powersUsed);
     final outcome = await _build().consolidateLevelAfterWin(snapshot);
@@ -162,7 +195,8 @@ final class GameProgressConsolidatorTestApi {
   }
 
   /// Resets per-session progress markers.
-  void whenResettingSessionProgress() {
+  Future<void> whenResettingSessionProgress() async {
+    await _preparePriors();
     _build().resetSessionProgress();
   }
 

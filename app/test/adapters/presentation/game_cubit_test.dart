@@ -1963,6 +1963,20 @@ void main() {
   });
 
   group('T-38', () {
+    test('should_emit_events_when_a_move_is_played', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(2)
+          .givenEveryTurnScores(50)
+          .givenTheGameStarted();
+
+      // Act
+      await screen.whenThePlayerPlays(0);
+
+      // Assert
+      screen.thenEventsWereEmitted();
+    });
+
     test(
       'should_not_replay_events_or_notice_when_record_refreshes_after_game_end',
       () async {
@@ -1984,7 +1998,7 @@ void main() {
           ..thenNoEventIsShown()
           ..thenNoFailureIsShown()
           ..thenNoRejectionIsShown()
-          ..thenEventsWereEmittedAtMostOnce();
+          ..thenNoEventsWereEmittedDuringWhen();
       },
     );
 
@@ -2005,11 +2019,45 @@ void main() {
       screen
         ..thenTheBestAttemptIs(moves: 1, score: 50)
         ..thenNoEventIsShown()
-        ..thenEventsWereEmittedAtMostOnce();
+        ..thenNoEventsWereEmittedDuringWhen();
+    });
+
+    test('should_not_leak_previous_best_attempt_when_late_level_save_completes_after_new_game', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenTheGameIsPlayedByLevels()
+          .givenSavingTheLevelWaits()
+          .givenEveryTurnScores(50)
+          .givenEveryMoveWins()
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenANewGameOpensAndPreviousSaveCompletesBeforePauseResume();
+
+      // Assert
+      screen.thenThereIsNoBestAttempt();
+    });
+
+    test('should_not_leak_previous_record_when_late_record_save_completes_after_new_game', () async {
+      // Arrange
+      final screen = GameCubitTestApi()
+          .givenAGameOf(1)
+          .givenTheRecord(10)
+          .givenSavingTheRecordWaits()
+          .givenEveryTurnScores(50)
+          .givenTheGameStarted()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await screen.whenANewGameOpensAndPreviousSaveCompletesBeforePauseResume();
+
+      // Assert
+      screen.thenTheRecordShownIs(10);
     });
 
     test(
-      'should_preserve_unknown_record_state_across_later_emissions',
+      'should_preserve_unknown_record_state_when_later_emissions_occur',
       () async {
         // Arrange
         final screen = GameCubitTestApi()

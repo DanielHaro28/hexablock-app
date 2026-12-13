@@ -580,6 +580,22 @@ final class GameCubitTestApi {
     expect(withEvents.length, lessThanOrEqualTo(1));
   }
 
+  /// No emission recorded since the `when…` carried turn events.
+  void thenNoEventsWereEmittedDuringWhen() {
+    final withEvents = _shown.whereType<_Ready>().where(
+      (screen) => screen.events.isNotEmpty,
+    );
+    expect(withEvents, isEmpty);
+  }
+
+  /// At least one emission recorded since the `when…` carried turn events.
+  void thenEventsWereEmitted() {
+    final withEvents = _shown.whereType<_Ready>().where(
+      (screen) => screen.events.isNotEmpty,
+    );
+    expect(withEvents, isNotEmpty);
+  }
+
   void thenTheRescuePowerWasAppliedTo(int cell) {
     expect(_ready.state.board.cell(_on(cell).cell), isNull);
     expect(_ready.state.powersUsed, 1);
@@ -730,6 +746,23 @@ final class GameCubitTestApi {
       _when('whenThePlayerStartsANewGameBeforeTheLevelIsSaved', (cubit) async {
         await cubit.newGame();
         (_heldSave ?? fail('Use givenSavingTheLevelWaits')).release();
+      });
+
+  /// A new game starts, the held save from the previous game completes, and
+  /// the new game is paused and resumed (T-38 regression).
+  Future<void> whenANewGameOpensAndPreviousSaveCompletesBeforePauseResume() =>
+      _when('whenANewGameOpensAndPreviousSaveCompletesBeforePauseResume', (
+        cubit,
+      ) async {
+        await cubit.newGame();
+        (_heldSave ??
+                fail(
+                  'Use givenSavingTheLevelWaits or givenSavingTheRecordWaits',
+                ))
+            .release();
+        await Future<void>.delayed(Duration.zero);
+        await cubit.pause();
+        await cubit.resume();
       });
 
   /// The screen closes and only then the won level is saved
@@ -999,6 +1032,11 @@ final class GameCubitTestApi {
           .having((attempt) => attempt.moves, 'moves', moves)
           .having((attempt) => attempt.score, 'score', score),
     );
+  }
+
+  /// The screen shows no best attempt (e.g. a new session was not polluted).
+  void thenThereIsNoBestAttempt() {
+    expect(_ready.bestAttempt, isNull);
   }
 
   /// The screen shows no record.

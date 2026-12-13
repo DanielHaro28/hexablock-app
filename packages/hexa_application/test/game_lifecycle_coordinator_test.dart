@@ -20,42 +20,74 @@ void main() {
       },
     );
 
+    test('should_warn_once_without_discard_when_first_leave_fails', () async {
+      // Arrange
+      final api = GameLifecycleCoordinatorTestApi()
+        ..givenTheRecord(50)
+        ..givenSavingRecordFails()
+        ..givenLeaveFails();
+
+      // Act
+      await api.whenLeaving(activeScore: 90);
+
+      // Assert
+      api
+        ..thenLeaveWasBlockedBy(const PersistenceFailure())
+        ..thenDiscardWasCalled(0);
+    });
+
+    test('should_discard_on_retry_when_leave_fails_after_warning', () async {
+      // Arrange
+      final api = GameLifecycleCoordinatorTestApi()
+        ..givenTheRecord(50)
+        ..givenSavingRecordFails()
+        ..givenLeaveFails()
+        ..givenLeaveWarnedOnce(activeScore: 90);
+
+      // Act
+      await api.whenLeaving(activeScore: 90);
+
+      // Assert
+      api
+        ..thenLeaveSucceeded()
+        ..thenDiscardWasCalled(1);
+    });
+
     test(
-      'should_warn_once_then_discard_on_retry_when_leave_fails_twice',
+      'should_preserve_failure_on_retry_when_discard_command_is_absent',
       () async {
         // Arrange
         final api = GameLifecycleCoordinatorTestApi()
           ..givenTheRecord(50)
           ..givenSavingRecordFails()
-          ..givenLeaveFails();
+          ..givenLeaveFails()
+          ..givenNoDiscardCommand()
+          ..givenLeaveWarnedOnce(activeScore: 90);
 
-        // Act 1: first leave fails on saving record -> warn once
+        // Act
         await api.whenLeaving(activeScore: 90);
 
-        // Assert 1
+        // Assert
         api
           ..thenLeaveWasBlockedBy(const PersistenceFailure())
+          ..thenLeaveWasCalled(1)
           ..thenDiscardWasCalled(0);
-
-        // Act 2: retry leave -> normal removal fails, discard succeeds
-        await api.whenLeaving(activeScore: 90);
-
-        // Assert 2
-        api
-          ..thenLeaveSucceeded()
-          ..thenDiscardWasCalled(1);
       },
     );
 
     test('should_keep_current_game_when_replace_fails', () async {
       // Arrange
-      final api = GameLifecycleCoordinatorTestApi()..givenStartFails();
+      final api = GameLifecycleCoordinatorTestApi()
+        ..givenAnActiveGame()
+        ..givenStartFails();
 
       // Act
       await api.whenReplacingWithANewGame(currentScore: 40);
 
       // Assert
-      api.thenReplaceFailedWith(const PersistenceFailure());
+      api
+        ..thenReplaceFailedWith(const PersistenceFailure())
+        ..thenCurrentGameRemainedPlayable();
     });
   });
 }

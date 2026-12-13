@@ -48,7 +48,7 @@ final class GameCubit<
     required this._closeGame,
     required this._restartOptions,
     required this._readActiveTime,
-    ICommandService<(), ()>? discardGame,
+    this._discardGame,
     this._usePower,
     this._powerMoveOf,
     this._undoMove,
@@ -58,8 +58,7 @@ final class GameCubit<
     bool handlesCompletion = false,
     RecordUseCases? record,
     LevelProgressUseCases<TState>? level,
-  }) : _discardGame = discardGame, // ignore: prefer_initializing_formals
-       _handlesCompletion = handlesCompletion,
+  }) : _handlesCompletion = handlesCompletion,
        _progress = GameProgressConsolidator<C, TState>(
          record: record,
          level: level,
@@ -123,10 +122,12 @@ final class GameCubit<
     );
     if (isClosed) return;
     switch (outcome) {
-      case Right(value: final started):
-        await _show(started.snapshot, failure: started.warningFailure);
-      case Left(value: final error):
-        emit(GameNotStarted(error));
+      case GameStarted(:final snapshot, :final warningFailure):
+        await _show(snapshot, failure: warningFailure);
+      case GameStartFailed(:final failure):
+        emit(GameNotStarted(failure));
+      case GameStartCancelled():
+        break;
     }
   }
 
@@ -202,6 +203,8 @@ final class GameCubit<
             await pause();
           }
           return false;
+        case GameReplaceCancelled():
+          return true;
       }
     } finally {
       _replacing = false;
@@ -294,14 +297,9 @@ final class GameCubit<
     }
   }
 
-  Future<Either<AppFailure, ()>> _removeGame(
-    GameSnapshot<C, TState> current, {
-    bool discard = false,
-  }) async {
-    if (isClosed || _snapshot?.token != current.token) {
-      return const Left(RuleFailure('game-closed'));
-    }
-    final command = discard ? (_discardGame ?? _leaveGame) : _leaveGame;
+  Future<Either<AppFailure, ()>> _runRemove(
+    ICommandService<(), ()> command,
+  ) async {
     final removal = command.execute(());
     _pendingTurn = removal.then<void>((_) {});
     try {
@@ -323,10 +321,11 @@ final class GameCubit<
     try {
       if (current.canPause) await pause();
       final active = _snapshot ?? current;
+      final discard = _discardGame;
       final outcome = await _lifecycle.leave(
         active: active,
-        removeGame: ({bool discard = false}) =>
-            _removeGame(current, discard: discard),
+        leaveGame: () => _runRemove(_leaveGame),
+        discardGame: discard == null ? null : () => _runRemove(discard),
         isStillActive: () => !isClosed && _snapshot?.token == current.token,
       );
       if (isClosed || _snapshot?.token != current.token) return false;
@@ -336,6 +335,8 @@ final class GameCubit<
           return true;
         case GameLeaveBlocked(:final failure):
           _showFailure(failure);
+          return false;
+        case GameLeaveCancelled():
           return false;
       }
     } finally {
@@ -364,7 +365,6 @@ final class GameCubit<
           _snapshot = outcome.snapshot;
           _progress.applyEnding(
             ending: outcome.snapshot.state,
-            handlesCompletion: true,
             receipt: outcome.progress,
             completedLevelId: outcome.completedLevelId,
           );
@@ -492,7 +492,6 @@ final class GameCubit<
         if (ending != null) {
           _progress.applyEnding(
             ending: ending,
-            handlesCompletion: _handlesCompletion,
             completionFailure: failure,
             receipt: turn.progress,
             completedLevelId: turn.completedLevelId,
@@ -596,7 +595,10 @@ final class GameCubit<
     int token,
     GameSnapshot<C, TState> finished,
   ) async {
-    final outcome = await _progress.consolidateRecordAfterEnd(finished);
+    final outcome = await _progress.consolidateRecordAfterEnd(
+      finished,
+      isStillCurrent: () => !isClosed && _snapshot?.token == token,
+    );
     if (isClosed || _snapshot?.token != token) return;
     if (state is! GameReady<C, TMove, TState> || !outcome.changed) return;
     _emitReady(
@@ -609,7 +611,10 @@ final class GameCubit<
     int token,
     GameSnapshot<C, TState> won,
   ) async {
-    final outcome = await _progress.consolidateLevelAfterWin(won);
+    final outcome = await _progress.consolidateLevelAfterWin(
+      won,
+      isStillCurrent: () => !isClosed && _snapshot?.token == token,
+    );
     if (isClosed || _snapshot?.token != token) return;
     if (state is! GameReady<C, TMove, TState> || !outcome.changed) return;
     _emitReady(

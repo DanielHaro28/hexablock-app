@@ -25,11 +25,11 @@ void main() {
         // Arrange
         final api = GameProgressConsolidatorTestApi()
           ..givenARecordGame()
-          ..givenReadingProgressFails();
-        await api.whenReadingInitialRecord();
+          ..givenReadingProgressFails()
+          ..givenInitialRecordWasRead();
 
         // Act
-        api.whenApplyingEnding(score: 500);
+        await api.whenApplyingEnding(score: 500);
 
         // Assert
         api.thenProgressStateIs(
@@ -41,12 +41,11 @@ void main() {
     );
 
     test(
-      'should_apply_level_receipt_and_reset_session_markers_on_new_game',
+      'should_apply_level_receipt_when_ending_has_levels_progress',
       () async {
         // Arrange
         final api = GameProgressConsolidatorTestApi()
-          ..givenALevelGame(levelId: 'level-1', moves: 3)
-          ..givenHandlesCompletion(true);
+          ..givenALevelGame(levelId: 'level-1', moves: 3);
         final attempt = LevelAttempt(
           stars: 3,
           moves: 3,
@@ -55,7 +54,7 @@ void main() {
         );
 
         // Act
-        api.whenApplyingEnding(
+        await api.whenApplyingEnding(
           score: 120,
           receipt: LevelsProgress({'level-1': attempt}),
           completedLevelId: 'level-1',
@@ -63,9 +62,29 @@ void main() {
 
         // Assert
         api.thenProgressStateIs(bestAttempt: attempt);
+      },
+    );
 
-        // Act: reset for next session
-        api.whenResettingSessionProgress();
+    test(
+      'should_reset_session_markers_when_resetting_session_progress',
+      () async {
+        // Arrange
+        final attempt = LevelAttempt(
+          stars: 3,
+          moves: 3,
+          score: 120,
+          achievedAt: ProgressMother.now,
+        );
+        final api = GameProgressConsolidatorTestApi()
+          ..givenALevelGame(levelId: 'level-1', moves: 3)
+          ..givenEndingWasApplied(
+            score: 120,
+            receipt: LevelsProgress({'level-1': attempt}),
+            completedLevelId: 'level-1',
+          );
+
+        // Act
+        await api.whenResettingSessionProgress();
 
         // Assert
         api.thenProgressStateIs(bestAttempt: null);
@@ -77,8 +96,7 @@ void main() {
       () async {
         // Arrange
         final api = GameProgressConsolidatorTestApi()
-          ..givenALevelGame(levelId: 'level-1', moves: 2)
-          ..givenHandlesCompletion(false);
+          ..givenALevelGame(levelId: 'level-1', moves: 2);
 
         // Act
         await api.whenConsolidatingLevelAfterWin(score: 80);
@@ -101,10 +119,9 @@ void main() {
       // Arrange
       final api = GameProgressConsolidatorTestApi()
         ..givenARecordGame(record: 20)
-        ..givenHandlesCompletion(false);
-      await api.whenReadingInitialRecord();
-      api.whenApplyingEnding(score: 60);
-      api.givenSavingProgressFails();
+        ..givenInitialRecordWasRead()
+        ..givenEndingWasApplied(score: 60)
+        ..givenSavingProgressFails();
 
       // Act
       await api.whenConsolidatingRecordAfterEnd(score: 60);

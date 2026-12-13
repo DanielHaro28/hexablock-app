@@ -7,10 +7,16 @@ import 'errors.dart';
 import 'game_progress_consolidator.dart';
 import 'use_cases/start_game_use_case.dart';
 
-/// Result of starting an initial game session and loading its record (D-221).
-final class GameStartOutcome<C extends Coord, TState> {
+/// Outcome of starting an initial game session and loading its record (D-221).
+sealed class GameStartOutcome<C extends Coord, TState> {
+  const GameStartOutcome();
+}
+
+/// The initial game started and became active.
+final class GameStarted<C extends Coord, TState>
+    extends GameStartOutcome<C, TState> {
   /// Creates a start outcome with [snapshot] and an optional [warningFailure].
-  const GameStartOutcome({required this.snapshot, this.warningFailure});
+  const GameStarted({required this.snapshot, this.warningFailure});
 
   /// Initial immutable snapshot of the started game.
   final GameSnapshot<C, TState> snapshot;
@@ -18,6 +24,23 @@ final class GameStartOutcome<C extends Coord, TState> {
   /// Non-fatal failure while preserving a replaced record or reading the
   /// initial record.
   final AppFailure? warningFailure;
+}
+
+/// Starting the initial game failed with [failure].
+final class GameStartFailed<C extends Coord, TState>
+    extends GameStartOutcome<C, TState> {
+  /// Creates a failed start outcome with [failure].
+  const GameStartFailed(this.failure);
+
+  /// Why the game could not start.
+  final AppFailure failure;
+}
+
+/// Starting the initial game was cancelled before completion.
+final class GameStartCancelled<C extends Coord, TState>
+    extends GameStartOutcome<C, TState> {
+  /// Creates a cancelled start outcome.
+  const GameStartCancelled();
 }
 
 /// Outcome of replacing the active game with a new or restarted one (D-259).
@@ -50,6 +73,13 @@ final class GameReplaceFailed<C extends Coord, TState>
   final AppFailure failure;
 }
 
+/// Replacing the active game was cancelled before completion.
+final class GameReplaceCancelled<C extends Coord, TState>
+    extends GameReplaceOutcome<C, TState> {
+  /// Creates a cancelled replacement outcome.
+  const GameReplaceCancelled();
+}
+
 /// Outcome of attempting to leave the active game (D-216).
 sealed class GameLeaveOutcome {
   const GameLeaveOutcome();
@@ -70,22 +100,25 @@ final class GameLeaveBlocked extends GameLeaveOutcome {
   final AppFailure failure;
 }
 
+/// Leaving was cancelled because the active session closed or changed.
+final class GameLeaveCancelled extends GameLeaveOutcome {
+  /// Creates a cancelled leave outcome.
+  const GameLeaveCancelled();
+}
+
 /// Coordinates start, replacement, and leave lifecycle policies in Layer 2
 /// (D-216, D-221, D-259, T-38).
 final class GameLifecycleCoordinator<
   C extends Coord,
   TState extends GameState<C, Object>
 > {
-  /// Creates a lifecycle coordinator backed by [startGame], [progress], and
-  /// [handlesCompletion].
+  /// Creates a lifecycle coordinator backed by [_startGame], [_progress], and
+  /// [_handlesCompletion].
   GameLifecycleCoordinator({
-    required ICommandService<StartOptions, GameSnapshot<C, TState>> startGame,
-    required GameProgressConsolidator<C, TState> progress,
-    required bool handlesCompletion,
-  }) : _startGame = startGame, // ignore: prefer_initializing_formals
-       _progress = progress, // ignore: prefer_initializing_formals
-       // ignore: prefer_initializing_formals
-       _handlesCompletion = handlesCompletion;
+    required this._startGame,
+    required this._progress,
+    required this._handlesCompletion,
+  });
 
   final ICommandService<StartOptions, GameSnapshot<C, TState>> _startGame;
   final GameProgressConsolidator<C, TState> _progress;
@@ -100,41 +133,48 @@ final class GameLifecycleCoordinator<
 
   /// Starts the game for [options], preserving any replaced saved record first
   /// (D-221) and reading the initial record.
-  Future<Either<AppFailure, GameStartOutcome<C, TState>>> start(
+  Future<GameStartOutcome<C, TState>> start(
     StartOptions options, {
     bool Function()? isCancelled,
   }) async {
-    final lost = await _keepSavedRecord(options);
+    final lost = await _keepSavedRecord(options, isCancelled: isCancelled);
     if (isCancelled?.call() ?? false) {
-      return const Left(RuleFailure('cancelled'));
+      return const GameStartCancelled();
     }
     final result = await _startGame.execute(options);
     if (isCancelled?.call() ?? false) {
-      return const Left(RuleFailure('cancelled'));
+      return const GameStartCancelled();
     }
     switch (result) {
       case Right(value: final snapshot):
-        final readFailure = await _progress.readInitialRecord();
-        return Right(
-          GameStartOutcome(
-            snapshot: snapshot,
-            warningFailure: lost ?? readFailure,
-          ),
+        final readFailure = await _progress.readInitialRecord(
+          isStillCurrent: () => !(isCancelled?.call() ?? false),
+        );
+        if (isCancelled?.call() ?? false) {
+          return const GameStartCancelled();
+        }
+        return GameStarted(
+          snapshot: snapshot,
+          warningFailure: lost ?? readFailure,
         );
       case Left(value: final error):
-        return Left(error);
+        return GameStartFailed(error);
     }
   }
 
   /// Keeps the record of the saved game that a new one is about to replace
   /// (RN-HL-71, D-221).
-  Future<AppFailure?> _keepSavedRecord(StartOptions options) async {
+  Future<AppFailure?> _keepSavedRecord(
+    StartOptions options, {
+    bool Function()? isCancelled,
+  }) async {
     if (options is! StartNew || !_progress.keepsRecord) return null;
     switch (await _startGame.execute(const ContinueSaved())) {
       case Right(value: final snapshot):
         return _progress.saveRecord(
           snapshot.state,
           powersUsed: snapshot.powersUsed,
+          isStillCurrent: () => !(isCancelled?.call() ?? false),
         );
       case Left(value: RuleFailure(code: StartGameUseCase.noSavedGame)):
         return null;
@@ -153,7 +193,7 @@ final class GameLifecycleCoordinator<
   }) async {
     final result = await _startGame.execute(nextOptions);
     if (isCancelled?.call() ?? false) {
-      return const GameReplaceFailed(RuleFailure('cancelled'));
+      return const GameReplaceCancelled();
     }
     switch (result) {
       case Right(value: final next):
@@ -165,12 +205,18 @@ final class GameLifecycleCoordinator<
           failure = await _progress.saveRecord(
             current.state,
             powersUsed: current.powersUsed,
+            isStillCurrent: () => !(isCancelled?.call() ?? false),
           );
         }
         if (isCancelled?.call() ?? false) {
-          return const GameReplaceFailed(RuleFailure('cancelled'));
+          return const GameReplaceCancelled();
         }
-        final readFailure = await _progress.readInitialRecord();
+        final readFailure = await _progress.readInitialRecord(
+          isStillCurrent: () => !(isCancelled?.call() ?? false),
+        );
+        if (isCancelled?.call() ?? false) {
+          return const GameReplaceCancelled();
+        }
         return GameReplaced(
           snapshot: next,
           warningFailure: failure ?? readFailure,
@@ -184,16 +230,18 @@ final class GameLifecycleCoordinator<
   /// once on persistence failure before allowing discard on retry (D-216).
   Future<GameLeaveOutcome> leave({
     required GameSnapshot<C, TState> active,
-    required Future<Either<AppFailure, ()>> Function({bool discard}) removeGame,
+    required Future<Either<AppFailure, ()>> Function() leaveGame,
+    Future<Either<AppFailure, ()>> Function()? discardGame,
     bool Function()? isStillActive,
   }) async {
     if (!_handlesCompletion && !active.isEnded) {
       final failure = await _progress.saveRecord(
         active.state,
         powersUsed: active.powersUsed,
+        isStillCurrent: isStillActive,
       );
       if (!(isStillActive?.call() ?? true)) {
-        return const GameLeaveBlocked(RuleFailure('game-closed'));
+        return const GameLeaveCancelled();
       }
       if (failure != null && !_leaveWarned) {
         _leaveWarned = true;
@@ -201,16 +249,16 @@ final class GameLifecycleCoordinator<
       }
     }
     if (!active.isEnded || !_handlesCompletion) {
-      var removal = await removeGame(discard: false);
+      var removal = await leaveGame();
       if (!(isStillActive?.call() ?? true)) {
-        return const GameLeaveBlocked(RuleFailure('game-closed'));
+        return const GameLeaveCancelled();
       }
       if (removal case Left(value: PersistenceFailure())
-          when _leaveWarned && !active.awaitingPayment) {
-        removal = await removeGame(discard: true);
+          when _leaveWarned && !active.awaitingPayment && discardGame != null) {
+        removal = await discardGame();
       }
       if (!(isStillActive?.call() ?? true)) {
-        return const GameLeaveBlocked(RuleFailure('game-closed'));
+        return const GameLeaveCancelled();
       }
       if (removal case Left(value: final failure)) {
         _leaveWarned = _progress.keepsRecord && failure is PersistenceFailure;

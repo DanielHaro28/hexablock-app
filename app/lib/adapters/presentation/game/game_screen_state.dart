@@ -46,9 +46,6 @@ final class GameTurnNotice<C extends Coord> {
   /// Creates a one-shot turn notice.
   const GameTurnNotice({this.events = const [], this.rejection, this.failure});
 
-  /// Empty notice with no events, rejection, or failure.
-  static const none = GameTurnNotice<Coord>();
-
   /// Events of the last move, in order, for animations (D-32).
   final List<GameEvent<C>> events;
 

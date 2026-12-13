@@ -35,8 +35,12 @@ final class GameLifecycleCoordinatorTestApi {
   bool _saveRecordFails = false;
   bool _leaveFails = false;
   bool _discardFails = false;
+  bool _hasDiscardCommand = true;
   int _seed = 1;
+  int _leaveCalls = 0;
   int _discardCalls = 0;
+  bool _hasActiveGame = false;
+  int? _leaveWarnedScore;
 
   late final ActiveGameSession<FakeCoord, FakeCell, FakeMove, FakeState>
   _activeSession =
@@ -45,9 +49,10 @@ final class GameLifecycleCoordinatorTestApi {
   GameProgressConsolidator<FakeCoord, FakeState>? _consolidator;
   GameLifecycleCoordinator<FakeCoord, FakeState>? _coordinator;
 
-  Either<AppFailure, GameStartOutcome<FakeCoord, FakeState>>? _startOutcome;
+  GameStartOutcome<FakeCoord, FakeState>? _startOutcome;
   GameReplaceOutcome<FakeCoord, FakeState>? _replaceOutcome;
   GameLeaveOutcome? _leaveOutcome;
+  Either<AppFailure, GameTurnOutcome<FakeCoord, FakeState>>? _followUpMove;
 
   /// Configures a saved game in storage with [score].
   GameLifecycleCoordinatorTestApi givenASavedGameWith({required int score}) {
@@ -105,6 +110,24 @@ final class GameLifecycleCoordinatorTestApi {
     return this;
   }
 
+  /// Omits the optional discard command when calling `leave`.
+  GameLifecycleCoordinatorTestApi givenNoDiscardCommand() {
+    _hasDiscardCommand = false;
+    return this;
+  }
+
+  /// Prepares an active game session before `whenReplacingWithANewGame`.
+  GameLifecycleCoordinatorTestApi givenAnActiveGame() {
+    _hasActiveGame = true;
+    return this;
+  }
+
+  /// Records a prior failed leave attempt so the next `whenLeaving` is a retry.
+  GameLifecycleCoordinatorTestApi givenLeaveWarnedOnce({int activeScore = 0}) {
+    _leaveWarnedScore = activeScore;
+    return this;
+  }
+
   GameProgressConsolidator<FakeCoord, FakeState> get _progressConsolidator {
     if (_consolidator != null) return _consolidator!;
     return _consolidator = GameProgressConsolidator<FakeCoord, FakeState>(
@@ -155,13 +178,22 @@ final class GameLifecycleCoordinatorTestApi {
     );
   }
 
+  Future<void> _ensureActiveGame() async {
+    if (!_hasActiveGame || _activeSession.snapshot != null) return;
+    await _owner.resolve();
+    final family = FakeVariantFamily(width: 4);
+    final start = StartGameUseCase(family, _savedGames, _owner, _activeSession);
+    await start.execute(StartNew(NewGameOptions(seed: _seed++)));
+  }
+
   /// Replaces the active game with a new one.
   Future<void> whenReplacingWithANewGame({required int currentScore}) async {
+    await _ensureActiveGame();
     final current = _activeSession.snapshot;
     final active = current == null
         ? null
         : GameSnapshot<FakeCoord, FakeState>(
-            state: FakeState(BoardMother.empty(width: 4), score: currentScore),
+            state: FakeState(current.state.board, score: currentScore),
             phase: current.phase,
             canPause: current.canPause,
             canResume: current.canResume,
@@ -183,14 +215,54 @@ final class GameLifecycleCoordinatorTestApi {
       current: active,
       onAccepted: () {},
     );
+    if (_activeSession.currentSession != null) {
+      final apply = ApplyMoveUseCase(_activeSession, _savedGames, _owner);
+      _followUpMove = await apply.execute(const FakeMove(FakeCoord(0, 0)));
+    }
   }
 
   /// Attempts to leave the active game.
   Future<void> whenLeaving({int activeScore = 0, bool isEnded = false}) async {
     await _owner.resolve();
+    final coordinator = _build();
+    if (_leaveWarnedScore case final warnedScore?) {
+      await coordinator.leave(
+        active: _snapshotWith(score: warnedScore, isEnded: isEnded),
+        leaveGame: () async =>
+            _leaveFails ? const Left(PersistenceFailure()) : const Right(()),
+        discardGame: _hasDiscardCommand
+            ? () async => _discardFails
+                  ? const Left(PersistenceFailure())
+                  : const Right(())
+            : null,
+      );
+      _leaveCalls = 0;
+      _discardCalls = 0;
+    }
+    _leaveOutcome = await coordinator.leave(
+      active: _snapshotWith(score: activeScore, isEnded: isEnded),
+      leaveGame: () async {
+        _leaveCalls++;
+        return _leaveFails ? const Left(PersistenceFailure()) : const Right(());
+      },
+      discardGame: _hasDiscardCommand
+          ? () async {
+              _discardCalls++;
+              return _discardFails
+                  ? const Left(PersistenceFailure())
+                  : const Right(());
+            }
+          : null,
+    );
+  }
+
+  GameSnapshot<FakeCoord, FakeState> _snapshotWith({
+    required int score,
+    required bool isEnded,
+  }) {
     final snapshot = _activeSession.snapshot;
-    final active = GameSnapshot<FakeCoord, FakeState>(
-      state: FakeState(BoardMother.empty(width: 4), score: activeScore),
+    return GameSnapshot<FakeCoord, FakeState>(
+      state: FakeState(BoardMother.empty(width: 4), score: score),
       phase: snapshot?.phase ?? const PlayingPhase(),
       canPause: snapshot?.canPause ?? true,
       canResume: snapshot?.canResume ?? false,
@@ -207,18 +279,6 @@ final class GameLifecycleCoordinatorTestApi {
       activeTime: snapshot?.activeTime,
       token: snapshot?.token ?? 1,
     );
-    _leaveOutcome = await _build().leave(
-      active: active,
-      removeGame: ({bool discard = false}) async {
-        if (discard) {
-          _discardCalls++;
-          return _discardFails
-              ? const Left(PersistenceFailure())
-              : const Right(());
-        }
-        return _leaveFails ? const Left(PersistenceFailure()) : const Right(());
-      },
-    );
   }
 
   /// Resets the warn-once flag as on resume.
@@ -228,10 +288,7 @@ final class GameLifecycleCoordinatorTestApi {
 
   /// Asserts that start succeeded and the saved record was updated to [score].
   void thenStartSucceededAndSavedRecordIs(int score) {
-    expect(
-      _startOutcome,
-      isA<Right<AppFailure, GameStartOutcome<FakeCoord, FakeState>>>(),
-    );
+    expect(_startOutcome, isA<GameStarted<FakeCoord, FakeState>>());
     expect(
       _progress.savedAt(ProfileId.guest, _game),
       ProgressMother.record(score: score, at: _clock.now()),
@@ -255,6 +312,15 @@ final class GameLifecycleCoordinatorTestApi {
     );
   }
 
+  /// Asserts that the active session remained intact and accepted a follow-up move.
+  void thenCurrentGameRemainedPlayable() {
+    expect(_activeSession.snapshot, isNotNull);
+    expect(
+      _followUpMove,
+      isA<Right<AppFailure, GameTurnOutcome<FakeCoord, FakeState>>>(),
+    );
+  }
+
   /// Asserts that leaving succeeded.
   void thenLeaveSucceeded() {
     expect(_leaveOutcome, isA<GameLeft>());
@@ -266,6 +332,11 @@ final class GameLifecycleCoordinatorTestApi {
       _leaveOutcome,
       isA<GameLeaveBlocked>().having((e) => e.failure, 'failure', failure),
     );
+  }
+
+  /// Asserts how many times `leaveGame` was invoked.
+  void thenLeaveWasCalled(int count) {
+    expect(_leaveCalls, count);
   }
 
   /// Asserts how many times discard was invoked.

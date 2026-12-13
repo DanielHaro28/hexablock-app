@@ -3075,6 +3075,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Migración de poderes, estado de partida y animaciones en las cuatro variantes. |
 | Lecciones | `BoardDragContext<String>` toma `cells.first` como ancla, por lo que `LinesProjectionMapper` y `FitProjectionMapper` deben proyectar las celdas de cada pieza en `topology.inReadingOrder(...)` para que coincida el arrastre y la detección de victoria en Fit. La revisión de pruebas detectó nombres sin `_when_` y múltiples `// Act`/`// Assert` en `variant_presenters_test.dart`, corregidos antes de abrir el PR. |
 
+### IA-311 · Sacar del Composition Root la lectura del catálogo y las decisiones de navegación (#366) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con subagentes de revisión de arquitectura, seguridad y pruebas |
+| Prompt | «Implementar la historia #366, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» y «Ok pues deja en comentario en 359 lo que hay que hacer.» |
+| Resultado | Issue #366 asignado, comentario de coordinación en #359, rama `refactor/t-37-catalog-and-navigation-out-of-config`. Capa 2: `LevelCatalog` (`packages/hexa_application/lib/src/level_catalog.dart`), `ResolveNextLevelUseCase` (`resolve_next_level_use_case.dart`), `StartGameUseCase.forLevels` (`start_game_use_case.dart`) con `_FamilySource` sellado, y reutilización de `LevelCatalog` en `LoadLevelsUseCase` y `GetWalletUseCase`. Capa 3: `LevelExitsCubit`/`LevelExitsState` (`app/lib/adapters/presentation/game/`) y traslado de `ActiveCellShape` a `app/lib/adapters/presentation/settings/active_cell_shape.dart` con guarda de generación en `refresh()`. Capa 4: `LevelExitsScope` (`app/lib/frameworks/ui/game/level_exits_scope.dart`), `GameExits.isLastLevel`, actualización de `fit_endings.dart`, simplificación de `game_exits_wiring.dart`, registro de `ResolveNextLevelUseCase` en `dependencies.dart`, uso de `StartGameUseCase.forLevels` en `hexa_fit_module.dart` y `hexa_sort_module.dart`, y eliminación de `level_catalog_start_game.dart`. Pruebas y Testing APIs nuevas: `NextLevelTestApi`, `LevelStartGameTestApi`, `LevelExitsTestApi`, `LevelExitsScopeDriver`, `resolve_next_level_use_case_test.dart`, `level_exits_cubit_test.dart`, `level_exits_scope_test.dart`, `start_game_use_case_test.dart` y `active_cell_shape_test.dart`. |
+| Modificaciones del equipo | El usuario pidió asignar #366, dejar comentario de coordinación en #359 y aprobó el plan. Revisión de pruebas por persona pendiente (⚠️ completar, D-59). |
+| Lecciones | `HexaSortScreenDriver.givenTheLevelsCannotBeRead()` tiraba la tabla de progreso (`level_results`) porque antes el cableado llamaba a `LoadLevelsUseCase`; al mover la resolución a `ResolveNextLevelUseCase` (que solo lee `ILevelRepository`), el driver se actualizó para hacer fallar `ILevelRepository` tras el inicio de partida. Las revisiones de arquitectura y pruebas detectaron operadores `!` evitables en `StartGameUseCase`, comprobaciones `is` sobre `LevelExitsState` en lugar de `switch` exhaustivo en `LevelExitsScope`, y un caso de prueba donde `order` e `id` coincidían, todo corregido antes de abrir el PR. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

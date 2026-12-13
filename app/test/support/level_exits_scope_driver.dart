@@ -26,6 +26,7 @@ final class LevelExitsScopeDriver {
   bool _hasLevelSelection = true;
   bool _mountDirectlyAsRoot = false;
   Locale _locale = const Locale('es');
+  int _levelOrder = 1;
   String? _fitVictoryTitle;
   late LevelExitsCubit _cubit;
 
@@ -58,6 +59,12 @@ final class LevelExitsScopeDriver {
   /// Uses [locale] for localized widgets such as Fit victory titles.
   LevelExitsScopeDriver givenLocale(Locale locale) {
     _locale = locale;
+    return this;
+  }
+
+  /// The finished level is number [order] of the collection.
+  LevelExitsScopeDriver givenLevelOrder(int order) {
+    _levelOrder = order;
     return this;
   }
 
@@ -105,7 +112,7 @@ final class LevelExitsScopeDriver {
                 accent: const Color(0xFF000000),
                 record: null,
                 state: FitExtraVisual(
-                  levelOrder: 1,
+                  levelOrder: _levelOrder,
                   playedTime: const Duration(seconds: 10),
                   moves: 3,
                   thresholdsMoves: 5,

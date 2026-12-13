@@ -3174,6 +3174,39 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aprobó el plan (incluido el PR pareado en `hexablock-app` para `SECURITY-BASELINE.md`). @DanielHaro28 revisó las pruebas escritas por la IA (D-59). Queda verificar el preflight en vivo tras desplegar en EC2. |
 | Lecciones | Las pruebas unitarias detectaron que el mensaje de error de `CORS_ALLOWED_ORIGINS` contenía el ejemplo literal `http://localhost`, haciendo fallar la aserción de no reflejar el valor inválido (CWE-209); se reescribió en términos genéricos. La revisión de arquitectura señaló el alias duplicado `RuntimeEnv` / `NodeEnv`, que se unificó en `app-config.ts`. |
 
+### IA-323 · Pruebas del título de victoria de Hexa Fit (#359) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+| Prompt | «Arreglemos el issue 359», «El 399 ya se integro puedes revisar» y «Sí, abre el PR» |
+| Resultado | Issue #359, PR #415, rama `test/fit-collection-title-main`. La IA encontró que la corrección ya venía en el PR #399 junto con las pruebas del título ante error de catálogo, carga en curso e ID ausente, así que solo agregó las que faltaban en es y en: el título de colección completa con el último nivel confirmado y el título normal con un nivel siguiente (`level_exits_scope_test.dart` y `givenLevelOrder` en `level_exits_scope_driver.dart`). Sin cambios en código de producción. |
+| Modificaciones del equipo | @dicpc decidió abrir el PR contra `main` una vez integrado #399. ⚠️ completar la revisión de las pruebas escritas por la IA (D-59). |
+| Lecciones | Antes de la integración de #399, la IA vio que una prueba de Sort fallaba en ese PR porque provocaba el fallo en una segunda lectura del catálogo que ya no ocurría; no tocó la rama de otro integrante y avisó. La prueba pasaba al integrarse. |
+
+### IA-324 · Conectar app web a la API y publicar en GitHub Pages (WEB-03) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Hydrogen Medium), con subagentes de pruebas, revisión de arquitectura y revisión de seguridad |
+| Prompt | «Implementar story WEB-03, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» y «Ok» |
+| Resultado | Issue `#410` asignado, rama `feat/web-03-connect-and-deploy-pages`. Reutilización de `API_BASE_URL`, `DioApiClient`, `OfflineApiClient`, `LocalSessionStore` (WebCrypto AES-GCM en `localStorage` bajo HTTPS/`localhost` vía `FlutterSecureStorage`), `DriftProgressStorage` y `SavedGameStore` aislados por `profileId`. En CI/CD (`.github/workflows/ci.yml`): job `web` (`needs: flutter`) que compila `app/build/web/` con `--base-href /hexablock-app/` y `--dart-define=API_BASE_URL`, más `deploy-pages` solo en `push` a `main` (`environment: github-pages`, `permissions: pages: write, id-token: write`, validación HTTPS estricta de `vars.API_BASE_URL` y `concurrency: pages`), manteniendo intacto `release.yml`. Script sin dependencias `tool/verify_web_bundle.mjs` para servir y comprobar el bundle bajo `/hexablock-app/` (y recarga en navegador headless en CI). Pruebas en `app/test/config/open_app_test.dart` y `app/test/support/open_app_test_api.dart` (`WEB-03 · API wiring`). Documentación en `README.md` (enlace de juego, ejecución local, configuración de Pages y rollback). |
+| Modificaciones del equipo | El usuario aprobó el plan tras revisar el análisis de almacenamiento de sesión y CI/CD, y `@DanielHaro28` revisó las pruebas escritas por la IA (D-59). ⚠️ completar comprobación E2E en vivo en Chrome/Firefox tras el despliegue en GitHub Pages. |
+| Lecciones | Las revisiones de seguridad y arquitectura detectaron una validación de prefijo sin separador en `tool/verify_web_bundle.mjs` (`startsWith(BUNDLE_DIR)`), un nombre de prueba acoplado a `DioApiClient` en `open_app_test.dart` y un resumen de CI desactualizado en `README.md`; todo se corrigió antes de abrir el PR. En el entorno local sin Chrome instalado, `verify_web_bundle.mjs` valida el servido HTTP bajo `/hexablock-app/` y deja la comprobación con `--require-browser` para CI. |
+
+### IA-325 · Símbolos por color en las fichas de Sort, Fit y Lines (#158) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+| Prompt | «/implement-story D-147», «Los simbolos no serian en todos los juegos?» y «Sí, en los tres» |
+| Resultado | Issue #158 (`Refs`, sigue abierto), rama `feat/d-147-tile-symbols`. Al revisar el código, la IA encontró que D-147 daba por hecho unos símbolos que nunca se habían dibujado. Agregó `TileSymbolPainter` y lo usó en las celdas de Lines y Fit y en las pilas de Sort, en reposo, en la bandeja y en las animaciones, con pruebas de píxeles (`tile_symbol_painter_test.dart`, `TileSymbolTestApi`), la trazabilidad de RNF-51 y dos notas en `EXTENSIBILITY.md` y `ESTRATEGIA-PRUEBAS.md`. |
+| Modificaciones del equipo | @dicpc extendió el alcance de Sort a Sort, Fit y Lines, y dejó fuera el ajuste para ocultarlos (#158) y Merge, cuyas fichas muestran un número. ⚠️ completar la revisión de las pruebas escritas por la IA (D-59). |
+| Lecciones | Un documento puede afirmar que algo existe sin que exista: hay que comprobarlo en el código antes de construir encima. La revisión de arquitectura encontró que las animaciones de Lines y Fit centraban el símbolo distinto que la celda en reposo (solo se notaría con celdas que no sean hexágonos); se corrigió. |
+
 ### IA-321 · Matriz de roles en el control de arquitectura (#374) — solo app
 
 | Campo | Contenido |
@@ -3394,6 +3427,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | El repositorio de perfiles falso conservaba el `avatarId` que llegaba en `activate` de un perfil nuevo y el de Drift lo descarta, así que una prueba con el falso podía pasar y fallar en el teléfono (IA-296) | Revisión de arquitectura | El falso descarta el avatar en `activate` y hay una prueba de Drift que comprueba que el avatar de una cuenta no llega al invitado |
 | La prueba de Fit esperaba «Nivel 18 de 18» al completar todos los niveles (IA-287) | La selección ya mostraba las 54 estrellas y el mensaje de finalización | Se verifican «¡Todo completado!» y «Estrellas 54/54». |
 | Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
+| La IA propuso dibujar los símbolos solo en Sort, porque RNF-51 solo lo nombra, aunque el sistema de diseño dice que cada color de ficha lleva uno (IA-325) | @dicpc preguntó si no eran en todos los juegos | Se extendió a Sort, Fit y Lines antes de escribir código. |
 
 ### 4.3 Reflexión del equipo
 

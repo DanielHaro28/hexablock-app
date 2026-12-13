@@ -3152,6 +3152,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario eligió Opción A (mover todos los repositorios locales a Capa 3 sobre drivers en Capa 4) en un solo PR tras validar el cumplimiento de la arquitectura de capas, y aprobó el plan. ⚠️ completar revisión humana de las pruebas escritas por la IA (D-59). |
 | Lecciones | Al ampliar `_checkAdapterImports` en `tool/check_architecture.dart` para bloquear Flutter en Capa 3 se detectó que `package:flutter` sin barra final habría bloqueado `package:flutter_bloc` en los Cubits; usar `package:flutter/` evita el falso positivo. La revisión de arquitectura detectó que `LocalWalletSnapshotRepository` dejaba pasar `FormatException` de `jsonDecode` en lugar de `PersistenceException`, y la de pruebas detectó un stub duplicado en `BundledLevelsTestApi` y la ausencia de la guarda `_acted` en `RepositoryContractsTestApi`; los tres puntos se corrigieron antes de cerrar. |
 
+### IA-319 · CORS configurable para Flutter Web (WEB-02) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con subagentes de pruebas, revisión de arquitectura y revisión de seguridad |
+| Prompt | «Implementar story WEB-02 en API, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» y «Ok vamos» |
+| Resultado | Issue `hexablock-api#116` asignado, ramas `feat/web-02-cors-origins` en ambos repos. En `hexablock-api`: módulo puro `src/common/config/cors-config.ts` (`parseCorsAllowedOrigins`, `buildCorsOptions`), integración en `src/common/config/app-config.ts` (`corsAllowedOrigins`) y `src/app.setup.ts` (`app.enableCors` solo si hay orígenes configurados, métodos `GET, POST, PUT`, cabeceras `Authorization, Content-Type`, `exposedHeaders: ['Retry-After']`, `credentials: false`, `OPTIONS` sin token), documentación en `.env.example`, `ops/docker-compose.yml` (`CORS_ALLOWED_ORIGINS`), `docs/ops/DEPLOY.md`, `docs/requirements/05-TRAZABILIDAD.md` (`RF-91`) y `docs/security/SECURITY-BASELINE.md` (`SEC-API-08`). Pruebas TDD: `test/unit/common/config/app-config.spec.ts`, `test/unit/ops/deploy-config.spec.ts`, `test/support/api/cors-http.test-api.ts` y `test/e2e/cors.spec.ts` (19 pruebas E2E cubriendo preflight, 200, 401, 429 con `Retry-After`, orígenes rechazados, lista vacía, sin `Origin` y `ConfigError`). En `hexablock-app`: actualización pareada de `docs/security/SECURITY-BASELINE.md` (`SEC-API-08`). |
+| Modificaciones del equipo | El usuario aprobó el plan (incluido el PR pareado en `hexablock-app` para `SECURITY-BASELINE.md`). ⚠️ completar: falta que una persona revise las pruebas escritas por la IA (D-59) y verificar el preflight en vivo tras desplegar en EC2. |
+| Lecciones | Las pruebas unitarias detectaron que el mensaje de error de `CORS_ALLOWED_ORIGINS` contenía el ejemplo literal `http://localhost`, haciendo fallar la aserción de no reflejar el valor inválido (CWE-209); se reescribió en términos genéricos. La revisión de arquitectura señaló el alias duplicado `RuntimeEnv` / `NodeEnv`, que se unificó en `app-config.ts`. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

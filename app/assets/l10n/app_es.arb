@@ -1400,6 +1400,22 @@
   "@shopTitle": {
     "description": "Title of the shop screen (TND-01)."
   },
+  "shopCategories": "Categoría",
+  "@shopCategories": {
+    "description": "Name of the chips that choose what the shop lists, for a screen reader (D-286)."
+  },
+  "shopCategoryPowers": "Poderes",
+  "@shopCategoryPowers": {
+    "description": "Shop category with the powers, loose and in packs (D-286)."
+  },
+  "shopCategoryThemes": "Temas",
+  "@shopCategoryThemes": {
+    "description": "Shop category with the themes (D-286)."
+  },
+  "shopCategoryAvatars": "Avatares",
+  "@shopCategoryAvatars": {
+    "description": "Shop category with the avatars (D-286)."
+  },
   "shopBuy": "Comprar",
   "@shopBuy": {
     "description": "Button of a shop item that can be bought (RN-TND-10)."

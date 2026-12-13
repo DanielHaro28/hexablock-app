@@ -2972,6 +2972,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: falta la revisión de la prueba (D-59) |
 | Lecciones | La pieza se dibuja sobre el dedo, así que en las últimas filas el dedo ya estaba fuera del tablero. Las pruebas de arrastre solo soltaban en las filas de arriba y del centro |
 
+### IA-302 · La tienda separada por categorías — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | «Podemos separar la tienda por categorias? Poderes, temas y avatars», y «Sí, con botones» como respuesta a la propuesta. |
+| Resultado | Sin Issue propio: es un cambio sobre TND-01 (#319). Botones «Poderes», «Temas» y «Avatares» en `ShopView`, con el contador de tarros fijo, textos en es y en, pruebas del grupo D-286, D-286, la historia TND-01 y la trazabilidad de RF-98. |
+| Modificaciones del equipo | @dicpc pidió las categorías y eligió los botones sobre una sola lista con títulos. ⚠️ completar: probar la tienda en un teléfono y la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | Una prueba comparaba un tema con un poder en la misma lista y dejó de tener sentido al separarlos; se cambió por el paquete frente al poder suelto, que prueba la misma regla (RN-ECO-22). |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

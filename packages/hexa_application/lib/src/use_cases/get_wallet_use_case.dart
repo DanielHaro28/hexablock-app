@@ -2,7 +2,7 @@ import '../command_service.dart';
 import '../either.dart';
 import '../errors.dart';
 import '../game_keys.dart';
-import '../level.dart';
+import '../level_catalog.dart';
 import '../ports/economy_config.dart';
 import '../ports/level_repository.dart';
 import '../ports/profile_repository.dart';
@@ -66,10 +66,7 @@ final class GetWalletUseCase
     final levels = [
       for (final MapEntry(key: game, value: played) in progress.entries)
         if (played case LevelsProgress())
-          ...joinLevels(
-            await _levels.bundled(game),
-            await _levels.downloaded(game),
-          ),
+          ...await LevelCatalog(_levels).load(game),
     ];
     final local = RewardPolicy.of(
       progress,

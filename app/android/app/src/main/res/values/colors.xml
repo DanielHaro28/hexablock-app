@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- `bg` of the Crema theme, so no white screen flashes before the app. -->
+    <color name="launch_bg">#FBF6EE</color>
+</resources>

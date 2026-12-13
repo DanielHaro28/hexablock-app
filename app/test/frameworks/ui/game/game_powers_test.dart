@@ -263,4 +263,22 @@ void main() {
         ..thenThePowersUsedAre(0);
     });
   });
+
+  group('RN-ECO-37', () {
+    testWidgets('should_disable_every_power_when_playing_without_saving', (
+      tester,
+    ) async {
+      // Arrange
+      final game = screen(tester)
+          .givenAUnitOf(PowerScreenDriver.drop)
+          .givenTheAppDoesNotSave();
+
+      // Act
+      await game.whenTheScreenOpens();
+
+      // Assert
+      game.thenEveryPowerIsDisabled();
+      game.thenItShows('Jugando sin guardar no puedes usar poderes.');
+    });
+  });
 }

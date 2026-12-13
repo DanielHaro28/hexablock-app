@@ -2,10 +2,13 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/repositories/local_profile_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_spend_ledger_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_wallet_snapshot_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_profile_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_wallet_snapshot_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_profile_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_spend_ledger_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_wallet_snapshot_storage.dart';
 
 /// The honey the device keeps, as a test sees it (D-176,
 /// ESTRATEGIA-PRUEBAS §5.1): the spend history of
@@ -28,11 +31,15 @@ final class WalletStorageTestApi {
     NativeDatabase.memory(),
     clock: FakeClock(startDate: ProgressMother.now),
   );
-  late final _ledger = DriftSpendLedgerRepository(_db);
-  late final _snapshots = DriftWalletSnapshotRepository(_db);
+  late final _ledger = LocalSpendLedgerRepository(DriftSpendLedgerStorage(_db));
+  late final _snapshots = LocalWalletSnapshotRepository(
+    DriftWalletSnapshotStorage(_db),
+  );
 
   late final _steps = <Future<void> Function()>[
-    () => DriftProfileRepository(_db).activate(ProfileMother.account()),
+    () =>
+        LocalProfileRepository(DriftProfileStorage(_db))
+            .activate(ProfileMother.account()),
   ];
   bool _acted = false;
   Object? _error;

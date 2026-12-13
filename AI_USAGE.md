@@ -3075,6 +3075,83 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Seguimiento | Codex (GPT-6), 12-12-2026. El usuario pidió terminar la revisión y actualizar las ramas. Migración de poderes, estado de partida y animaciones en las cuatro variantes. |
 | Lecciones | `BoardDragContext<String>` toma `cells.first` como ancla, por lo que `LinesProjectionMapper` y `FitProjectionMapper` deben proyectar las celdas de cada pieza en `topology.inReadingOrder(...)` para que coincida el arrastre y la detección de victoria en Fit. La revisión de pruebas detectó nombres sin `_when_` y múltiples `// Act`/`// Assert` en `variant_presenters_test.dart`, corregidos antes de abrir el PR. |
 
+### IA-308 · PRG-05 1/2: pantalla de carga y error de lectura — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «/implement-story PRG-05», y la aprobación del plan propuesto («Sí, apruebo») |
+| Resultado | Issue #157, PR 1 de 2: `ReadDeviceDataUseCase` y su Testing API; `BootCubit`, `openApp`, pantalla de carga y de error con «Reintentar», barra de progreso, textos es y en, splash con el color de fondo, D-288, ARQ-03 y trazabilidad |
+| Modificaciones del equipo | @dicpc aprobó las tres recomendaciones: error si la lectura falla o tarda más de 4 s; al jugar sin guardar, la cuenta responde como sin conexión; aviso «No tocamos tu progreso». Revisión de las pruebas por una persona (D-59): ⚠️ completar |
+| Lecciones | `FakeProgressRepository.failLoads` no hacía fallar `all`, y la prueba nueva lo detectó. La revisión de seguridad mostró que el límite de 4 s no dejaba rastro en el log, aunque un comentario decía que sí |
+
+### IA-309 · PRG-05 2/2: jugar sin guardar — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 12-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «/implement-story PRG-05», y la aprobación del plan propuesto («Sí, apruebo») |
+| Resultado | Issue #157, PR 2 de 2: `DeviceStorage`, adaptadores en memoria, botón «Jugar sin guardar», tienda y barra de poderes deshabilitadas, pruebas, D-283 cerrada, ARQ-03 y trazabilidad |
+| Modificaciones del equipo | @dicpc aprobó el plan y las recomendaciones (D-288) y D-283 en TND-01. Revisión de las pruebas por una persona (D-59): ⚠️ completar |
+| Lecciones | La revisión encontró que un intento de arranque abandonado a los 4 s seguía corriendo y podía escribir en el dispositivo, y que dos adaptadores en memoria no cumplían el contrato de su puerto |
+
+### IA-316 · PRG-05: Abi toma su té en la carga e ícono de la app — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`), con el subagente `architecture-reviewer` |
+| Prompt | «/implement-story PRG-05» con contexto extra: seguir la versión nueva de la pantalla S01 del sistema de diseño, proponer 2 o 3 formas de animar a Abi y esperar la respuesta, y pruebas de widget. Después: «Apruebo A» (con la carpeta `Splash` del sistema), «Aun veo el icono de flutter al inciar la app», «Sí, pon a Abi» y «Sí, ábrelo» |
+| Resultado | Issue #404, PR #405: Abi en capas SVG con el sorbo de seis cuadros, entradas, fundido a Inicio, «Reducir movimiento», Abi quieta en el error, ícono de la app con Abi en lugar del de Flutter, pruebas, D-289, D-290, `pantalla-carga.md`, `componentes/Splash.md`, `REVISION-DISENO.md` y trazabilidad |
+| Modificaciones del equipo | @dicpc eligió la opción A (capas movidas con Flutter) frente a seis SVG o `CustomPainter`; entregó la carpeta del diseño nuevo cuando la IA avisó que la ruta indicada tenía la versión anterior; vio que el arranque seguía mostrando el ícono de Flutter y eligió a Abi como ícono. Revisión de las pruebas por una persona (D-59): ⚠️ completar |
+| Lecciones | La historia ya estaba integrada (app#396): la IA lo comprobó antes de escribir e hizo solo lo que faltaba. Las pruebas y las capturas de widget no muestran el arranque nativo: el ícono de Flutter lo vio una persona en el emulador |
+
+### IA-317 · Siete avatares más y miniaturas en la tienda — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code, Claude Sonnet 5.5 (`claude-sonnet-5-5`) |
+| Prompt | «Agregue los svg de los avatars y nuevos avatars. Los avatars deberian mostrarse en miniatura al lado izquierdo de cada tarjeta en la tienda, Al igual que los iconos de los poderes», con la carpeta de los diez SVG. Después, «40 y 60» y «Sí, los dos repos» como respuesta a las preguntas. |
+| Resultado | Sin Issue propio: es un cambio sobre TND-01 y TND-02. En la app, los diez dibujos en `app/assets/avatars/`, siete artículos nuevos en el catálogo, la miniatura de avatares, poderes y paquetes en la tienda y sus pruebas. En la API, la copia del catálogo. D-291 y RN-TND-02 en los dos repos. |
+| Modificaciones del equipo | @dicpc entregó los dibujos, pidió las miniaturas y eligió los precios. ⚠️ completar: verlo en un teléfono y la revisión de las pruebas escritas por la IA por una persona (D-59). |
+| Lecciones | Con la miniatura, el precio se salía de la tarjeta en un ancho angosto; las pruebas de la pantalla lo detectaron y se corrigió. El avatar de Ajustes se recoloreaba con el tema Noche y el diseño pide no hacerlo: se quitó. |
+
+### IA-312 · Separar responsabilidades de GameCubit y unificar emisión de estados (#367) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con subagentes de pruebas, revisión de arquitectura y revisión de seguridad |
+| Prompt | «Implementar story #367, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» |
+| Resultado | Issue #367, rama `refactor/t-38-split-game-cubit`. En Capa 2 (`packages/hexa_application`): `GameProgressConsolidator`, `GameProgressState`, `RecordUseCases` y `LevelProgressUseCases` (`game_progress_consolidator.dart`), `GameLifecycleCoordinator` y resultados sellados (`game_lifecycle_coordinator.dart`), más Testing APIs (`GameProgressConsolidatorTestApi`, `GameLifecycleCoordinatorTestApi` en `testing/hexa_test_support`) y sus pruebas (`game_progress_consolidator_test.dart`, `game_lifecycle_coordinator_test.dart`). En Capa 3 (`app/lib/adapters/presentation/game/`): `GameTurnNotice` y `GameReady.projected` (`game_screen_state.dart`), refactorización de `GameCubit` (`game_cubit.dart`) con punto único de emisión `_emitReady`, serialización de `usePower` y corrección de refresco de nivel/récord sin reemitir `events`. Pruebas conductuales nuevas en `app/test/adapters/presentation/game_cubit_test.dart` y `app/test/support/game_cubit_test_api.dart`. |
+| Modificaciones del equipo | El usuario asignó #367 y aprobó el plan de implementación. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Lecciones | La prueba escrita primero en `game_cubit_test.dart` detectó que `GameCubit._keepLevel` reenviaba `events: screen.events` al refrescar `bestAttempt`. La revisión de arquitectura señaló dos parámetros de tipo sin usar en `GameLifecycleCoordinator` y casts `as` con `_sentinel` en `GameProgressState.copyWith`, corregidos simplificando los genéricos a `<C, TState>` y usando callbacks tipados sin `as`. |
+
+### IA-311 · Sacar del Composition Root la lectura del catálogo y las decisiones de navegación (#366) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con subagentes de revisión de arquitectura, seguridad y pruebas |
+| Prompt | «Implementar la historia #366, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» y «Ok pues deja en comentario en 359 lo que hay que hacer.» |
+| Resultado | Issue #366 asignado, comentario de coordinación en #359, rama `refactor/t-37-catalog-and-navigation-out-of-config`. Capa 2: `LevelCatalog` (`packages/hexa_application/lib/src/level_catalog.dart`), `ResolveNextLevelUseCase` (`resolve_next_level_use_case.dart`), `StartGameUseCase.forLevels` (`start_game_use_case.dart`) con `_FamilySource` sellado, y reutilización de `LevelCatalog` en `LoadLevelsUseCase` y `GetWalletUseCase`. Capa 3: `LevelExitsCubit`/`LevelExitsState` (`app/lib/adapters/presentation/game/`) y traslado de `ActiveCellShape` a `app/lib/adapters/presentation/settings/active_cell_shape.dart` con guarda de generación en `refresh()`. Capa 4: `LevelExitsScope` (`app/lib/frameworks/ui/game/level_exits_scope.dart`), `GameExits.isLastLevel`, actualización de `fit_endings.dart`, simplificación de `game_exits_wiring.dart`, registro de `ResolveNextLevelUseCase` en `dependencies.dart`, uso de `StartGameUseCase.forLevels` en `hexa_fit_module.dart` y `hexa_sort_module.dart`, y eliminación de `level_catalog_start_game.dart`. Pruebas y Testing APIs nuevas: `NextLevelTestApi`, `LevelStartGameTestApi`, `LevelExitsTestApi`, `LevelExitsScopeDriver`, `resolve_next_level_use_case_test.dart`, `level_exits_cubit_test.dart`, `level_exits_scope_test.dart`, `start_game_use_case_test.dart` y `active_cell_shape_test.dart`. |
+| Modificaciones del equipo | El usuario pidió asignar #366, dejar comentario de coordinación en #359 y aprobó el plan. @DanielHaro28 revisó las pruebas escritas por la IA (D-59). |
+| Lecciones | `HexaSortScreenDriver.givenTheLevelsCannotBeRead()` tiraba la tabla de progreso (`level_results`) porque antes el cableado llamaba a `LoadLevelsUseCase`; al mover la resolución a `ResolveNextLevelUseCase` (que solo lee `ILevelRepository`), el driver se actualizó para hacer fallar `ILevelRepository` tras el inicio de partida. Las revisiones de arquitectura y pruebas detectaron operadores `!` evitables en `StartGameUseCase`, comprobaciones `is` sobre `LevelExitsState` en lugar de `switch` exhaustivo en `LevelExitsScope`, y un caso de prueba donde `order` e `id` coincidían, todo corregido antes de abrir el PR. |
+
+### IA-310 · Separar los repositorios de los drivers locales y revisar D-156 (#365) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con los subagentes de revisión de arquitectura, seguridad y pruebas |
+| Prompt | «Implementar story #365, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» |
+| Resultado | Issue #365, rama `refactor/t-36-separate-local-repositories`, decisión `D-292` (reemplaza el punto 4 de `D-156`). En Capa 3 (`app/lib/adapters/repositories/`): interfaces de almacenamiento (`stores/key_value_store.dart`, `secure_key_value_store.dart`, `progress_storage.dart`, `saved_game_storage.dart`, `level_storage.dart`, `profile_storage.dart`, `spend_ledger_storage.dart`, `wallet_snapshot_storage.dart`), `progress_record_mapper.dart` compartido (DRY), `LocalProgressRepository`, `LocalSyncOutbox`, `LocalSavedGameRepository`, `LocalLevelRepository`, `LocalProfileRepository`, `LocalSpendLedgerRepository`, `LocalWalletSnapshotRepository`, `LocalSettingsRepository`, `LocalThemeRepository`, `LocalSessionStore` y `MemoryLeaderboardCache`. En Capa 4 (`app/lib/frameworks/`): drivers delgados `Drift*Storage`, `PrefsKeyValueStore`, `FlutterSecureKeyValueStore`, `AssetLevelSource` y `SavedGameStore` implementando `SavedGameStorage` (manteniendo transacciones de `DriftUnitOfWork` y cola/log `D-172`). Actualización de `dependencies.dart`, `game_wiring.dart`, `tool/check_architecture.dart` (prohíbe `frameworks/`, `drift`, `shared_preferences`, `flutter_secure_storage` y `flutter/` en Capa 3), Testing APIs (`app/test/support/`), pruebas de contrato en memoria + Drift y reapertura real de SQLite (`local_repositories_contract_test.dart`, `repository_contracts_test_api.dart`), `ARQ-01/03/04`, `.claude/rules/` y diagramas (`capas.mmd`, `clases.puml`, `clases-aplicacion.puml`). |
+| Modificaciones del equipo | El usuario eligió Opción A (mover todos los repositorios locales a Capa 3 sobre drivers en Capa 4) en un solo PR tras validar el cumplimiento de la arquitectura de capas, y aprobó el plan. ⚠️ completar revisión humana de las pruebas escritas por la IA (D-59). |
+| Lecciones | Al ampliar `_checkAdapterImports` en `tool/check_architecture.dart` para bloquear Flutter en Capa 3 se detectó que `package:flutter` sin barra final habría bloqueado `package:flutter_bloc` en los Cubits; usar `package:flutter/` evita el falso positivo. La revisión de arquitectura detectó que `LocalWalletSnapshotRepository` dejaba pasar `FormatException` de `jsonDecode` en lugar de `PersistenceException`, y la de pruebas detectó un stub duplicado en `BundledLevelsTestApi` y la ausencia de la guarda `_acted` en `RepositoryContractsTestApi`; los tres puntos se corrigieron antes de cerrar. |
+
 ### IA-315 · Estado del catálogo de niveles según P-14 (#376, parte 1 de 2) — solo app
 
 | Campo | Contenido |
@@ -3300,6 +3377,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 
 ⚠️ Completar por el equipo: impacto de la IA en la productividad y en la calidad, qué funcionó y qué no.
 | Una prueba del `GameCubit` esperaba que Hexa Merge no tuviera botón de rehacer (`canRedo` nulo), pero el cubit no puede saber si una variante admite rehacer: `IUndoable` no lo dice | La prueba falló al correrla (IA-238) | Se quitó la prueba y se documentó que `canRedo` es `false` en Merge, cuya pantalla no dibuja el botón |
+| La primera versión del fundido a Inicio dejaba que un toque llegara a la pantalla que todavía no se veía, y «Reintentar» repetía las animaciones de entrada (IA-316) | Revisión del subagente `architecture-reviewer` | La carga que se va absorbe los toques y la pantalla recuerda que ya hubo un error; dos pruebas cubren las entradas. |
+| La IA dio por resuelto el arranque sin revisar el ícono de la app, que Android 12 o posterior muestra antes de la primera pantalla y seguía siendo el de Flutter (IA-316) | Lo vio @dicpc al abrir la app | Ícono adaptable con Abi (D-290), comprobado con capturas en un emulador con Android 16. |
 
 ## 5. Fuentes de algoritmos y referencias sugeridos por la IA
 

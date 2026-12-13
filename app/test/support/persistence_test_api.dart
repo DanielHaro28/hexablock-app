@@ -7,10 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
+import 'package:hexablock_app/adapters/repositories/local_profile_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_progress_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_saved_game_repository.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_profile_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_progress_repository.dart';
-import 'package:hexablock_app/frameworks/persistence/drift_saved_game_repository.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_profile_storage.dart';
+import 'package:hexablock_app/frameworks/persistence/drift_progress_storage.dart';
 import 'package:hexablock_app/frameworks/persistence/drift_unit_of_work.dart';
 import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
 
@@ -58,10 +60,10 @@ final class PersistenceTestApi {
 
   bool _acted = false;
   AppDatabase? _db;
-  DriftProfileRepository? _profiles;
-  DriftProgressRepository? _progress;
+  LocalProfileRepository? _profiles;
+  LocalProgressRepository? _progress;
   DriftUnitOfWork? _unitOfWork;
-  DriftSavedGameRepository<String>? _savedGameRepository;
+  LocalSavedGameRepository<String>? _savedGameRepository;
   _TextCodec _savedGameCodec = const _TextCodec();
 
   Profile? _profileRead;
@@ -740,12 +742,12 @@ final class PersistenceTestApi {
       clock: _clock,
     );
     _db = db;
-    _savedGameRepository = DriftSavedGameRepository(
+    _savedGameRepository = LocalSavedGameRepository(
       SavedGameStore(db, _clock, _logger),
       _savedGameCodec,
     );
-    _profiles = DriftProfileRepository(db);
-    _progress = DriftProgressRepository(db);
+    _profiles = LocalProfileRepository(DriftProfileStorage(db));
+    _progress = LocalProgressRepository(DriftProgressStorage(db));
     _unitOfWork = DriftUnitOfWork(db);
   }
 
@@ -789,16 +791,16 @@ final class PersistenceTestApi {
 
   AppDatabase get _theDb => _db ?? fail('No when… built the database');
 
-  DriftProfileRepository get _theProfiles =>
+  LocalProfileRepository get _theProfiles =>
       _profiles ?? fail('No when… built the database');
 
-  DriftProgressRepository get _theProgress =>
+  LocalProgressRepository get _theProgress =>
       _progress ?? fail('No when… built the database');
 
   DriftUnitOfWork get _theUnitOfWork =>
       _unitOfWork ?? fail('No when… built the database');
 
-  DriftSavedGameRepository<String> get _savedGames =>
+  LocalSavedGameRepository<String> get _savedGames =>
       _savedGameRepository ?? fail('No when… built the database');
 }
 

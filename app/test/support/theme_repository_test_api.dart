@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexablock_app/frameworks/platform/prefs_theme_repository.dart';
+import 'package:hexablock_app/adapters/repositories/local_theme_repository.dart';
+import 'package:hexablock_app/frameworks/platform/prefs_key_value_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -51,8 +52,8 @@ final class ThemeRepositoryTestApi {
     expect(_error, isA<PersistenceException>());
   }
 
-  PrefsThemeRepository _repository() =>
-      PrefsThemeRepository(SharedPreferencesAsync());
+  LocalThemeRepository _repository() =>
+      LocalThemeRepository(PrefsKeyValueStore(SharedPreferencesAsync()));
 
   void _use(SharedPreferencesAsyncPlatform platform) {
     final previous = SharedPreferencesAsyncPlatform.instance;

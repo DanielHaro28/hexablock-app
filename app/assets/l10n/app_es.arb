@@ -1549,5 +1549,25 @@
   "@fitEyeMarked": {
     "description": "The Bee Eye marked pieces (RN-HF-91).",
     "placeholders": {"count": {"type": "int"}}
-  }
+  },
+  "loadingAbiLabel": "Abi, la abejita, tomando su té",
+  "@loadingAbiLabel": {"description": "Abi on the loading screen (PRG-05)."},
+  "loadErrorAbiLabel": "Abi, la abejita, con su taza de té",
+  "@loadErrorAbiLabel": {"description": "Abi on the read error (PRG-05)."},
+  "loadingStatus": "Abriendo tu panal… {percent} %",
+  "@loadingStatus": {"description": "Status line of the loading screen (PRG-05).", "placeholders": {"percent": {"type": "int"}}},
+  "loadErrorTitle": "No pudimos leer tu progreso",
+  "@loadErrorTitle": {"description": "Title of the read error (PRG-05, RN-COM-114)."},
+  "loadErrorMessage": "No pudimos abrir los datos guardados en este teléfono. Puedes intentarlo otra vez.",
+  "@loadErrorMessage": {"description": "Message of the read error (PRG-05)."},
+  "loadErrorUntouched": "No tocamos tu progreso",
+  "@loadErrorUntouched": {"description": "Notice that the app did not write over the data (RN-COM-114)."},
+  "loadErrorPlayWithoutSaving": "Jugar sin guardar",
+  "@loadErrorPlayWithoutSaving": {"description": "Button of the read error (PRG-05, RN-COM-114)."},
+  "loadErrorNotSaved": "No se guardará nada hasta que vuelvas a abrir la app.",
+  "@loadErrorNotSaved": {"description": "Note under the button to play without saving (RN-COM-114)."},
+  "powersWithoutSaving": "Jugando sin guardar no puedes usar poderes.",
+  "@powersWithoutSaving": {"description": "Above the power bar when playing without saving (RN-ECO-37)."},
+  "powerBlockedSpoken": "{name}, no disponible al jugar sin guardar",
+  "@powerBlockedSpoken": {"description": "Spoken text of a power while playing without saving (RN-ECO-37).", "placeholders": {"name": {"type": "String"}}}
 }

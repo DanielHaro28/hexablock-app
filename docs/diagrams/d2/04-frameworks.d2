@@ -46,7 +46,7 @@ capa4: "Capa 4 · Configuración y Frameworks (app/lib/config + frameworks)" {
       "+unitOfWork": "IUnitOfWork"
       "+chain": "AspectChain"
       "+newSeed": "SeedSource"
-      "+savedGames": "SavedGameStore"
+      "+savedGames": "SavedGameRepositoryFactory"
       "+afterSavingProgress": "void Function()"
       "-_nothing()$": "void"
     }
@@ -251,92 +251,44 @@ capa4: "Capa 4 · Configuración y Frameworks (app/lib/config + frameworks)" {
       "+migration": "MigrationStrategy"
     }
     AssetEconomyConfig: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
-    AssetLevelReader: {
+    AssetLevelSource: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+folder$": "var"
       "-_bundle": "AssetBundle"
-      "-_mapper": "LevelMapper"
-      "+bundled(GameKey game)": "Future<List<LevelDefinition>>"
-      "-_json(String path)": "Future<Map<String, Object?>>"
+      "+readBundledJson(String gameId)": "Future<List<Map<String, Object?>>>"
     }
     AssetShopCatalog: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
-    DriftLevelRepository: {
+    DriftDownloadedLevelStorage: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_db": "AppDatabase"
-      "-_assets": "AssetLevelReader"
-      "-_clock": "IClock"
-      "-_mapper": "LevelMapper"
-      "+bundled(GameKey game)": "Future<List<LevelDefinition>>"
-      "+downloaded(GameKey game)": "Future<List<LevelDefinition>>"
-      "+cursor(GameKey game)": "Future<String?>"
-      "-_toLevel(DownloadedLevelRow row)": "LevelDefinition?"
+      "+readDownloaded(gameId, topologies)": "Future<List<StoredDownloadedLevel>>"
+      "+readCursor(gameId, topology)": "Future<String?>"
+      "+storeLevelsAndCursor(...)": "Future<void>"
     }
-    DriftProfileRepository: {
+    DriftProfileStorage: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_db": "AppDatabase"
-      "+active()": "Future<Profile>"
-      "+activate(Profile profile)": "Future<void>"
-      "+guest()": "Future<Profile>"
-      "-_toDomain(ProfileRow row)$": "Profile"
+      "+readActive()": "Future<List<StoredProfile>>"
+      "+readById(String id)": "Future<StoredProfile?>"
+      "+activate(ActivateProfile profile)": "Future<void>"
+      "+updateAvatar(profileId, avatarId)": "Future<void>"
     }
-    DriftProgressRepository: {
+    DriftProgressStorage: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_db": "AppDatabase"
-      "+load(ProfileId profile, GameKey game)": "Future<VariantProgress?>"
-      "+all(ProfileId profile)": "Future<Map<GameKey, VariantProgress>>"
-      "+remove(ProfileId profile, GameKey game)": "Future<void>"
-      "+save(profile, game, progress)": "Future<void>"
-      "-_matchesRecord(row, profile, game)$": "Expression<bool>"
-      "-_matchesLevelGame(row, profile, game)$": "Expression<bool>"
-      "-_recordOf(RecordRow row)$": "HighScoreProgress"
-      "-_levelsOf(Iterable<LevelResultRow> rows)$": "LevelsProgress"
-      "-_sameAttempt(LevelResultRow row, LevelAttempt attempt)$": "bool"
+      "+readRecord(profileId, game)": "Future<StoredRecord?>"
+      "+readLevels(profileId, game)": "Future<List<StoredLevelResult>>"
+      "+readAllForProfile(profileId)": "Future<...>"
+      "+upsertRecord(StoredRecord record)": "Future<void>"
+      "+upsertLevel(StoredLevelResult level)": "Future<void>"
     }
-    DriftSavedGameRepository: "DriftSavedGameRepository<TState>" {
-      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "-_store": "SavedGameStore"
-      "-_codec": "IGameStateCodec<TState>"
-      "+scheduleSave(SavedGameKey key, SavedGame<TState> game)": "void"
-      "+delete(SavedGameKey key)": "void"
-      "+flush()": "Future<void>"
-      "+load(SavedGameKey key)": "Future<SavedGame<TState>?>"
-      "+contains(SavedGameKey key)": "Future<bool>"
-      "+exists(ProfileId profile)": "Future<bool>"
-      "+savedShapeOf(ProfileId profile)": "Future<String?>"
-      "-_encode(SavedGame<TState> game)": "String"
-      "-_decode(String stateJson)": "SavedGame<TState>"
-      "-_history(Object? json)": "UndoSnapshot<TState>?"
-      "-_states(List<Object?> states)": "List<TState>"
-    }
-    DriftSpendLedgerRepository: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
-    DriftSyncOutbox: {
-      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "-_db": "AppDatabase"
-      "+pending(ProfileId profile)": "Future<List<PendingProgress>>"
-      "+markSent(profile, sent, consolidated)": "Future<int>"
-      "+keepConfirmed(profile, game, results)": "Future<int>"
-      "-_keepRecord(profile, game, revision, record)": "Future<int>"
-      "-_keepLevel(profile, game, levelId, revision, attempt)": "Future<int>"
-      "-_attempt(LevelResultRow row)$": "LevelAttempt"
-      "-_instantOf(int millis)$": "DateTime"
-      "-_millisOf(DateTime instant)$": "int"
-    }
+    DriftSpendLedgerStorage: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     DriftUnitOfWork: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_db": "AppDatabase"
       "+run<T>(Future<T> Function() work)": "Future<T>"
     }
-    DriftWalletSnapshotRepository: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
-    MemoryLeaderboardCache: {
-      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "+maxPages$": "var"
-      "-_pages": "Map<LeaderboardQuery, LeaderboardPage>"
-      "-_generation": "var"
-      "+generation": "int"
-      "+read(LeaderboardQuery query)": "Future<LeaderboardPage?>"
-      "+write(query, page, generation)": "Future<void>"
-      "+clear()": "void"
-    }
+    DriftWalletSnapshotStorage: { shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" } }
     SavedGameStore: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_db": "AppDatabase"
@@ -362,7 +314,6 @@ capa4: "Capa 4 · Configuración y Frameworks (app/lib/config + frameworks)" {
     }
     TablasDrift: "Tablas Drift (8)\nProfiles, LevelResults, Records,\nSavedGames, DownloadedLevels,\nLevelSyncCursors, SpendEntries,\nWalletSnapshots" { shape: class; style: { fill: "#555555"; stroke: "#F4F4F4"; stroke-dash: 4 } }
     in_asocia_capa4_persistence_AppDatabase: "" { width: 1; height: 1; style.opacity: 0 }
-    out_asocia_DriftLevelRepository_to_capa4_persistence: "" { width: 1; height: 1; style.opacity: 0 }
   }
   platform_audio: "frameworks/platform, lifecycle y audio" {
     style: { fill: "#FBFBFB"; stroke: "#8A8A8A"; stroke-dash: 4; font-size: 20; bold: true }
@@ -475,27 +426,21 @@ capa4: "Capa 4 · Configuración y Frameworks (app/lib/config + frameworks)" {
       "-_debugPrint(String line)$": "void"
       "+log(LogEntry entry)": "void"
     }
-    PrefsSettingsRepository: {
+    PrefsKeyValueStore: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "+languageKey$": "var"
-      "+cellShapeKey$": "var"
-      "+soundEffectsKey$": "var"
-      "+musicKey$": "var"
       "-_preferences": "SharedPreferencesAsync"
-      "+read()": "Future<Settings>"
-      "+write(Settings settings)": "Future<void>"
-      "-_guard<T>(Future<T> Function() action)": "Future<T>"
+      "+getString(String key)": "Future<String?>"
+      "+setString(String key, String value)": "Future<void>"
+      "+getBool(String key)": "Future<bool?>"
+      "+setBool(String key, bool value)": "Future<void>"
+      "+remove(String key)": "Future<void>"
     }
-    SecureSessionStore: {
+    FlutterSecureKeyValueStore: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "+sessionKey$": "var"
       "-_storage": "FlutterSecureStorage"
-      "+read()": "Future<Session?>"
-      "+write(Session session)": "Future<void>"
-      "+clear()": "Future<void>"
-      "-_decode(String stored)$": "Session?"
-      "-_clearIfItCan()": "Future<void>"
-      "-_guard(Future<void> Function() action)$": "Future<void>"
+      "+read(String key)": "Future<String?>"
+      "+write(String key, String value)": "Future<void>"
+      "+delete(String key)": "Future<void>"
     }
     SortEventSounds: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
@@ -1253,7 +1198,6 @@ capa4.ui_variantes.in_depende_capa4_ui_variantes_LinesDragged -> capa4.ui_varian
 capa4.ui_variantes.in_depende_capa4_ui_variantes_SortDiscPainter -> capa4.ui_variantes.SortDiscPainter: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa4.config.GameWiring -> capa4.config.SyncAfterSave: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa4.config.GameWiring -> capa4.persistence.SavedGameStore: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
-capa4.config.GameWiring -> capa4.persistence.DriftSavedGameRepository: «crea» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa4.config.HexaFitModule -- capa4.config.out_asocia_HexaFitModule_to_capa4_config: { style.stroke: "#333333" }
 capa4.config.out_asocia_HexaFitModule_to_capa4_config -- capa4.config.in_asocia_capa4_config_GameWiring: { style.stroke: "#333333" }
 capa4.config.out_asocia_HexaFitModule_to_capa4_config -- capa4.config.in_asocia_capa4_config_TopologyRegistry: { style.stroke: "#333333" }
@@ -1280,16 +1224,12 @@ capa4.config.OpenGame -> capa4.config.TopologyEntryVisitor: { style: { stroke: "
 capa4.config.RememberSignedInAccount -> capa4.config.SignedInAccount: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa4.config.TopologyEntry -> capa4.config.TopologyEntryVisitor: «acepta» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa4.config.TopologyEntry -> capa4.ui_base.TopologyLayout: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
-capa4.persistence.DriftLevelRepository -- capa4.persistence.out_asocia_DriftLevelRepository_to_capa4_persistence: { style.stroke: "#333333" }
-capa4.persistence.out_asocia_DriftLevelRepository_to_capa4_persistence -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
-capa4.persistence.out_asocia_DriftLevelRepository_to_capa4_persistence -> capa4.persistence.AssetLevelReader: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
-capa4.persistence.DriftProfileRepository -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
-capa4.persistence.DriftProgressRepository -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
-capa4.persistence.DriftSavedGameRepository -> capa4.persistence.SavedGameStore: { style.stroke: "#333333"; target-arrowhead.shape: arrow }
-capa4.persistence.DriftSpendLedgerRepository -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
-capa4.persistence.DriftSyncOutbox -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftDownloadedLevelStorage -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftProfileStorage -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftProgressStorage -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftSpendLedgerStorage -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
 capa4.persistence.DriftUnitOfWork -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
-capa4.persistence.DriftWalletSnapshotRepository -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
+capa4.persistence.DriftWalletSnapshotStorage -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
 capa4.persistence.SavedGameStore -- capa4.persistence.in_asocia_capa4_persistence_AppDatabase: { style.stroke: "#333333" }
 capa4.platform_audio.AppSounds -- capa4.platform_audio.in_depende_capa4_platform_audio_SoundId: { style: { stroke: "#555555"; stroke-dash: 5 } }
 capa4.platform_audio.AudioFacade -> capa4.platform_audio.AudioDevice: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }

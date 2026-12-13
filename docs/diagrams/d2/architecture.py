@@ -61,18 +61,18 @@ SECTORS = [
      'StartGame ApplyMove CheckMove PauseGame ResumeGame LeaveGame ContinuePlaying UndoMove RedoMove UsePower FinishGame CheckGameOwner EndRescue CloseGame',
      'ISavedGameRepository'),
     ('Levels', 'Level assets',
-     'LevelSelectScreen DriftLevelRepository AssetLevelReader LevelValidatorRegistry',
-     'LevelSelectCubit HttpLevelGateway LevelMapper FitLevelMapper SortLevelMapper',
+     'LevelSelectScreen DriftDownloadedLevelStorage AssetLevelSource LevelValidatorRegistry',
+     'LevelSelectCubit LocalLevelRepository HttpLevelGateway LevelMapper FitLevelMapper SortLevelMapper',
      'LoadLevels DownloadLevels ResolveNextLevel',
      'ILevelRepository ILevelGateway ILevelValidator'),
     ('Sync', 'Connectivity Plus',
-     'ConnectivityAdapter DriftSyncOutbox DioApiClient OfflineApiClient',
-     'SyncCubit HttpProgressGateway ProgressMapper ApiClient',
+     'ConnectivityAdapter DriftProgressStorage DioApiClient OfflineApiClient',
+     'SyncCubit LocalSyncOutbox HttpProgressGateway ProgressMapper ApiClient',
      'PullProgress SyncProgress',
      'IProgressGateway IConnectivity ISyncOutbox'),
     ('Economy', 'Shop & economy JSON',
-     'ShopScreen AssetShopCatalog AssetEconomyConfig DriftSpendLedgerRepository DriftWalletSnapshotRepository',
-     'ShopCubit WalletCubit HttpWalletGateway WalletMapper EconomyConfigMapper ShopCatalogMapper',
+     'ShopScreen AssetShopCatalog AssetEconomyConfig DriftSpendLedgerStorage DriftWalletSnapshotStorage',
+     'ShopCubit WalletCubit LocalSpendLedgerRepository LocalWalletSnapshotRepository HttpWalletGateway WalletMapper EconomyConfigMapper ShopCatalogMapper',
      'GetWallet PurchaseItem',
      'IWalletGateway ISpendLedgerRepository IWalletSnapshotRepository IEconomyConfig IShopCatalog'),
     ('Leaderboard', 'HexaBlock API · Dio',
@@ -81,18 +81,18 @@ SECTORS = [
      'GetLeaderboard',
      'ILeaderboardGateway ILeaderboardCache'),
     ('Account', 'Secure storage',
-     'AccountScreen SecureSessionStore DriftProfileRepository',
-     'AccountCubit SignOutCubit HttpAuthGateway',
+     'AccountScreen FlutterSecureKeyValueStore DriftProfileStorage',
+     'AccountCubit SignOutCubit LocalSessionStore LocalProfileRepository HttpAuthGateway',
      'Login Register Logout GetSignedInAccount HasGuestProgress ImportGuestProgress GetAvatar SelectAvatar',
      'IAuthGateway ISessionStore IProfileRepository'),
     ('Settings', 'Shared preferences',
-     'SettingsScreen PrefsSettingsRepository SavedGameStore',
-     'SettingsCubit',
+     'SettingsScreen PrefsKeyValueStore SavedGameStore',
+     'SettingsCubit LocalSettingsRepository LocalThemeRepository',
      'GetSettings UpdateSettings GetCellShape GetTheme SelectTheme',
      'ISettingsRepository ISavedGameIndex'),
     ('Progress', 'SQLite · Drift',
-     'HomeScreen DriftProgressRepository DriftSavedGameRepository DriftUnitOfWork AppDatabase',
-     'HomeCubit',
+     'HomeScreen DriftProgressStorage SavedGameStorage DriftUnitOfWork AppDatabase',
+     'HomeCubit LocalProgressRepository LocalSavedGameRepository',
      'GetProgress SaveProgress HasSavedGame ReadDeviceData',
      'IProgressRepository ISavedGameRepository IUnitOfWork'),
 ]
@@ -179,7 +179,7 @@ def svg(graph):
 
     card(-1450, -1350, 4, 'Composition', ['registerDependencies', 'VariantRegistry · VariantModule', 'TopologyRegistry · GameWiring'], 390)
     card(1450, -1350, 2, 'Command pipeline', ['ICommandService · AspectChain', 'SessionAspect · RetryAspect', 'ExceptionAspect', 'MetricsAspect · LoggingAspect'], 390)
-    card(-1450, 1350, 4, 'Local storage', ['Application ports', '↑ implemented by Drift repositories', 'AppDatabase · SQLite'], 390)
+    card(-1450, 1350, 4, 'Local storage', ['Application ports', '↑ Local*Repository (Layer 3)', 'Drift*Storage · AppDatabase · SQLite'], 390)
     card(1450, 1350, 3, 'Remote access', ['HTTP gateways → ApiClient', 'DioApiClient → HexaBlock API', 'OfflineApiClient · local mode'], 390)
     text(0, -158, '01   DOMAIN', 24, '#88480a', 700)
     text(0, -88, 'GameSession', 38, weight=700)

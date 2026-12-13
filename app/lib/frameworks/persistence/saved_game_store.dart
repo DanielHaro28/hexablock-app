@@ -3,13 +3,11 @@ import 'dart:async';
 import 'package:drift/drift.dart';
 import 'package:hexa_application/hexa_application.dart';
 
+import '../../adapters/repositories/local_saved_game_repository.dart';
+import '../../adapters/repositories/stores/saved_game_storage.dart';
 import 'app_database.dart';
 import 'drift_error.dart';
-import 'drift_saved_game_repository.dart';
 import 'saved_game_storage.dart';
-
-/// A saved game as its row keeps it.
-typedef SavedGameRecord = ({String stateJson, int codecVersion, int savedAt});
 
 /// The queue of the saved games over `saved_games` (D-110, D-172).
 ///
@@ -18,14 +16,15 @@ typedef SavedGameRecord = ({String stateJson, int codecVersion, int savedAt});
 /// only the last operation of each key, writes it after the caller's turn
 /// and, if that fails, keeps it pending and logs a warning with the type of
 /// the error only.
-final class SavedGameStore implements SavedGameStorage {
+final class SavedGameStore
+    implements SavedGameStorage, SavedGameRepositoryFactory {
   /// The queue over [_db], logging to [_logger].
   SavedGameStore(this._db, this._clock, this._logger);
 
   @override
   ISavedGameRepository<TState> repositoryFor<TState>(
     IGameStateCodec<TState> codec,
-  ) => DriftSavedGameRepository<TState>(this, codec);
+  ) => LocalSavedGameRepository<TState>(this, codec);
 
   final AppDatabase _db;
   final IClock _clock;
@@ -46,6 +45,7 @@ final class SavedGameStore implements SavedGameStorage {
   /// Queues the game that [encode] writes as the saved game of [key].
   /// [encode] runs later, in the queue, so the state it reads must be
   /// immutable, as the states of the engine are.
+  @override
   void save(SavedGameKey key, String Function() encode, int codecVersion) {
     final savedAt = _clock.now().toUtc().millisecondsSinceEpoch;
     _schedule(
@@ -58,14 +58,17 @@ final class SavedGameStore implements SavedGameStorage {
   }
 
   /// Queues the removal of the saved game of [key].
+  @override
   void delete(SavedGameKey key) => _schedule(key, const _Write(null));
 
   /// Which operations [key] had so far, to give to [discard].
+  @override
   int revisionOf(SavedGameKey key) => _revisions[key] ?? 0;
 
   /// Removes the saved game of [key], which cannot be read any more because
   /// of [error] (ARQ-04 §8), unless [key] had another operation after
   /// [revision]: what was read is then not what is kept any more.
+  @override
   void discard(SavedGameKey key, Object error, {required int revision}) {
     _warn('Saved game discarded', error);
     if (revisionOf(key) == revision) delete(key);
@@ -73,6 +76,7 @@ final class SavedGameStore implements SavedGameStorage {
 
   /// Writes what is pending, the writes that failed before included, and
   /// throws a [PersistenceException] if any of them fails.
+  @override
   Future<void> flush({SavedGameKey? key}) {
     final flushed = _previous.then((_) async {
       var failed = false;
@@ -89,6 +93,7 @@ final class SavedGameStore implements SavedGameStorage {
   /// Keep the transaction itself on the queue. A flush followed by an
   /// independent transaction leaves a gap for a delayed save or another
   /// paid turn. Only retry the operation outstanding at reservation time.
+  @override
   Future<R> ordered<R>(SavedGameKey key, Future<R> Function() work) {
     final prior = _pending[key];
     final result = _previous.then((_) async {
@@ -103,6 +108,7 @@ final class SavedGameStore implements SavedGameStorage {
 
   /// Writes in the caller's transaction after earlier queued writes have
   /// been flushed. The paid move and its spend can then commit together.
+  @override
   Future<void> writeImmediately(
     SavedGameKey key,
     String Function()? encode,
@@ -125,6 +131,7 @@ final class SavedGameStore implements SavedGameStorage {
   }
 
   /// The saved game of [key]: the pending operation counts before the row.
+  @override
   Future<SavedGameRecord?> read(SavedGameKey key) => runDrift(() async {
     final pending = _pending[key];
     if (pending != null) return pending.record?.call();
@@ -157,6 +164,7 @@ final class SavedGameStore implements SavedGameStorage {
 
   /// Whether [profile] has a saved game, counting the pending operations
   /// before the rows.
+  @override
   Future<bool> exists(ProfileId profile) async =>
       await savedShapeOf(profile) != null;
 

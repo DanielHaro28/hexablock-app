@@ -7,7 +7,7 @@ import 'memory_unit_of_work.dart';
 
 /// The games in progress while the app does not save (RN-COM-114): they last
 /// as long as the app is open.
-final class MemorySavedGames implements SavedGameStorage {
+final class MemorySavedGames implements SavedGameRepositoryFactory {
   final _games = <SavedGameKey, Object>{};
 
   final _order = MemoryUnitOfWork();

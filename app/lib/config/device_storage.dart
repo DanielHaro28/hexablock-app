@@ -3,15 +3,22 @@ import 'package:hexa_application/hexa_application.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adapters/mappers/level_mapper.dart';
+import '../adapters/repositories/local_level_repository.dart';
+import '../adapters/repositories/local_profile_repository.dart';
+import '../adapters/repositories/local_progress_repository.dart';
+import '../adapters/repositories/local_settings_repository.dart';
+import '../adapters/repositories/local_spend_ledger_repository.dart';
+import '../adapters/repositories/local_sync_outbox.dart';
+import '../adapters/repositories/local_theme_repository.dart';
+import '../adapters/repositories/local_wallet_snapshot_repository.dart';
 import '../frameworks/persistence/app_database.dart';
-import '../frameworks/persistence/asset_level_reader.dart';
-import '../frameworks/persistence/drift_level_repository.dart';
-import '../frameworks/persistence/drift_profile_repository.dart';
-import '../frameworks/persistence/drift_progress_repository.dart';
-import '../frameworks/persistence/drift_spend_ledger_repository.dart';
-import '../frameworks/persistence/drift_sync_outbox.dart';
+import '../frameworks/persistence/asset_level_source.dart';
+import '../frameworks/persistence/drift_downloaded_level_storage.dart';
+import '../frameworks/persistence/drift_profile_storage.dart';
+import '../frameworks/persistence/drift_progress_storage.dart';
+import '../frameworks/persistence/drift_spend_ledger_storage.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
-import '../frameworks/persistence/drift_wallet_snapshot_repository.dart';
+import '../frameworks/persistence/drift_wallet_snapshot_storage.dart';
 import '../frameworks/persistence/memory/bundled_level_repository.dart';
 import '../frameworks/persistence/memory/memory_profile_repository.dart';
 import '../frameworks/persistence/memory/memory_progress_repository.dart';
@@ -25,8 +32,7 @@ import '../frameworks/persistence/memory/memory_unit_of_work.dart';
 import '../frameworks/persistence/memory/memory_wallet_snapshot_repository.dart';
 import '../frameworks/persistence/saved_game_storage.dart';
 import '../frameworks/persistence/saved_game_store.dart';
-import '../frameworks/platform/prefs_settings_repository.dart';
-import '../frameworks/platform/prefs_theme_repository.dart';
+import '../frameworks/platform/prefs_key_value_store.dart';
 
 /// Every port that keeps something of the player, so the app is built either
 /// over the device or over memory (PRG-05, RN-COM-114, D-145).
@@ -59,26 +65,32 @@ final class DeviceStorage {
     required LevelMapper levelMapper,
     required ILogger logger,
     ILevelRepository? levels,
-  }) => DeviceStorage._(
-    profiles: DriftProfileRepository(database),
-    progress: DriftProgressRepository(database),
-    unitOfWork: DriftUnitOfWork(database),
-    settings: PrefsSettingsRepository(preferences),
-    themes: PrefsThemeRepository(preferences),
-    sessions: sessions,
-    savedGames: SavedGameStore(database, clock, logger),
-    levels:
-        levels ??
-        DriftLevelRepository(
-          database,
-          AssetLevelReader(bundle, levelMapper),
-          clock,
-          levelMapper,
-        ),
-    spends: DriftSpendLedgerRepository(database),
-    walletSnapshots: DriftWalletSnapshotRepository(database),
-    outbox: DriftSyncOutbox(database),
-  );
+  }) {
+    final progressStorage = DriftProgressStorage(database);
+    final keyValues = PrefsKeyValueStore(preferences);
+    return DeviceStorage._(
+      profiles: LocalProfileRepository(DriftProfileStorage(database)),
+      progress: LocalProgressRepository(progressStorage),
+      unitOfWork: DriftUnitOfWork(database),
+      settings: LocalSettingsRepository(keyValues),
+      themes: LocalThemeRepository(keyValues),
+      sessions: sessions,
+      savedGames: SavedGameStore(database, clock, logger),
+      levels:
+          levels ??
+          LocalLevelRepository(
+            DriftDownloadedLevelStorage(database),
+            AssetLevelSource(bundle),
+            clock,
+            levelMapper,
+          ),
+      spends: LocalSpendLedgerRepository(DriftSpendLedgerStorage(database)),
+      walletSnapshots: LocalWalletSnapshotRepository(
+        DriftWalletSnapshotStorage(database),
+      ),
+      outbox: LocalSyncOutbox(progressStorage),
+    );
+  }
 
   /// Over memory only, for «Jugar sin guardar»: nothing is written on the
   /// device. It starts with [settings], what the device could still say.
@@ -97,7 +109,7 @@ final class DeviceStorage {
     sessions: MemorySessionStore(),
     savedGames: MemorySavedGames(),
     levels:
-        levels ?? BundledLevelRepository(AssetLevelReader(bundle, levelMapper)),
+        levels ?? BundledLevelRepository(AssetLevelSource(bundle), levelMapper),
     spends: MemorySpendLedgerRepository(),
     walletSnapshots: MemoryWalletSnapshotRepository(),
     outbox: MemorySyncOutbox(),
@@ -109,7 +121,7 @@ final class DeviceStorage {
   final ISettingsRepository settings;
   final IThemeRepository themes;
   final ISessionStore sessions;
-  final SavedGameStorage savedGames;
+  final SavedGameRepositoryFactory savedGames;
   final ILevelRepository levels;
   final ISpendLedgerRepository spends;
   final IWalletSnapshotRepository walletSnapshots;

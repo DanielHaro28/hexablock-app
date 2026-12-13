@@ -47,7 +47,7 @@ final class GameWiring {
   final IUnitOfWork unitOfWork;
   final AspectChain chain;
   final SeedSource newSeed;
-  final SavedGameStorage savedGames;
+  final SavedGameRepositoryFactory savedGames;
 
   /// Whether honey and powers can be spent: not while playing without
   /// saving (RN-ECO-37).

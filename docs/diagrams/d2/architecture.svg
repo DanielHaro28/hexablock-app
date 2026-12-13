@@ -52,16 +52,17 @@
 <rect x="714.0" y="-949.0" width="318" height="152" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
 <text x="873" y="-916.86" font-size="21" font-weight="700" fill="#125e59">LEVELS</text>
 <text x="873" y="-884.2" font-size="20" font-weight="400" fill="#172e49">LevelSelectScreen</text>
-<text x="873" y="-860.2" font-size="20" font-weight="400" fill="#172e49">DriftLevelRepository</text>
-<text x="873" y="-836.2" font-size="20" font-weight="400" fill="#172e49">AssetLevelReader</text>
+<text x="873" y="-861.22" font-size="17" font-weight="400" fill="#172e49">DriftDownloadedLevelStorage</text>
+<text x="873" y="-836.2" font-size="20" font-weight="400" fill="#172e49">AssetLevelSource</text>
 <text x="873" y="-812.2" font-size="20" font-weight="400" fill="#172e49">LevelValidatorRegistry</text>
-<rect x="456.0" y="-703.0" width="318" height="176" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="615" y="-670.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="615" y="-638.2" font-size="20" font-weight="400" fill="#172e49">LevelSelectCubit</text>
-<text x="615" y="-614.2" font-size="20" font-weight="400" fill="#172e49">HttpLevelGateway</text>
-<text x="615" y="-590.2" font-size="20" font-weight="400" fill="#172e49">LevelMapper</text>
-<text x="615" y="-566.2" font-size="20" font-weight="400" fill="#172e49">FitLevelMapper</text>
-<text x="615" y="-542.2" font-size="20" font-weight="400" fill="#172e49">SortLevelMapper</text>
+<rect x="456.0" y="-715.0" width="318" height="200" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
+<text x="615" y="-682.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
+<text x="615" y="-650.2" font-size="20" font-weight="400" fill="#172e49">LevelSelectCubit</text>
+<text x="615" y="-626.2" font-size="20" font-weight="400" fill="#172e49">LocalLevelRepository</text>
+<text x="615" y="-602.2" font-size="20" font-weight="400" fill="#172e49">HttpLevelGateway</text>
+<text x="615" y="-578.2" font-size="20" font-weight="400" fill="#172e49">LevelMapper</text>
+<text x="615" y="-554.2" font-size="20" font-weight="400" fill="#172e49">FitLevelMapper</text>
+<text x="615" y="-530.2" font-size="20" font-weight="400" fill="#172e49">SortLevelMapper</text>
 <rect x="196.0" y="-446.0" width="300" height="200" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
 <text x="346" y="-413.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
 <text x="346" y="-381.2" font-size="20" font-weight="400" fill="#172e49">LoadLevels</text>
@@ -70,23 +71,24 @@
 <text x="346" y="-309.2" font-size="20" font-weight="400" fill="#172e49">ILevelRepository</text>
 <text x="346" y="-285.2" font-size="20" font-weight="400" fill="#172e49">ILevelGateway</text>
 <text x="346" y="-261.2" font-size="20" font-weight="400" fill="#172e49">ILevelValidator</text>
-<path d="M797 -797 L706 -706" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M527 -527 L449 -449" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M797 -797 L718 -718" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M515 -515 L449 -449" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M949 -949 L1128 -1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="1417.5" y="-29.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="1580" y="7.48" font-size="22" font-weight="700" fill="white">Connectivity Plus</text>
 <rect x="1076.0" y="-76.0" width="318" height="152" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
 <text x="1235" y="-43.86" font-size="21" font-weight="700" fill="#125e59">SYNC</text>
 <text x="1235" y="-11.2" font-size="20" font-weight="400" fill="#172e49">ConnectivityAdapter</text>
-<text x="1235" y="12.8" font-size="20" font-weight="400" fill="#172e49">DriftSyncOutbox</text>
+<text x="1235" y="12.8" font-size="20" font-weight="400" fill="#172e49">DriftProgressStorage</text>
 <text x="1235" y="36.8" font-size="20" font-weight="400" fill="#172e49">DioApiClient</text>
 <text x="1235" y="60.8" font-size="20" font-weight="400" fill="#172e49">OfflineApiClient</text>
-<rect x="711.0" y="-76.0" width="318" height="152" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="870" y="-43.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="870" y="-11.2" font-size="20" font-weight="400" fill="#172e49">SyncCubit</text>
-<text x="870" y="12.8" font-size="20" font-weight="400" fill="#172e49">HttpProgressGateway</text>
-<text x="870" y="36.8" font-size="20" font-weight="400" fill="#172e49">ProgressMapper</text>
-<text x="870" y="60.8" font-size="20" font-weight="400" fill="#172e49">ApiClient</text>
+<rect x="711.0" y="-88.0" width="318" height="176" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
+<text x="870" y="-55.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
+<text x="870" y="-23.2" font-size="20" font-weight="400" fill="#172e49">SyncCubit</text>
+<text x="870" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">LocalSyncOutbox</text>
+<text x="870" y="24.8" font-size="20" font-weight="400" fill="#172e49">HttpProgressGateway</text>
+<text x="870" y="48.8" font-size="20" font-weight="400" fill="#172e49">ProgressMapper</text>
+<text x="870" y="72.8" font-size="20" font-weight="400" fill="#172e49">ApiClient</text>
 <rect x="340.0" y="-88.0" width="300" height="176" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
 <text x="490" y="-55.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
 <text x="490" y="-23.2" font-size="20" font-weight="400" fill="#172e49">PullProgress</text>
@@ -104,16 +106,18 @@
 <text x="873" y="849.8" font-size="20" font-weight="400" fill="#172e49">ShopScreen</text>
 <text x="873" y="873.8" font-size="20" font-weight="400" fill="#172e49">AssetShopCatalog</text>
 <text x="873" y="897.8" font-size="20" font-weight="400" fill="#172e49">AssetEconomyConfig</text>
-<text x="873" y="921.12" font-size="18" font-weight="400" fill="#172e49">DriftSpendLedgerRepository</text>
-<text x="873" y="944.44" font-size="16" font-weight="400" fill="#172e49">DriftWalletSnapshotRepository</text>
-<rect x="456.0" y="515.0" width="318" height="200" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="615" y="547.14" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="615" y="579.8" font-size="20" font-weight="400" fill="#172e49">ShopCubit</text>
-<text x="615" y="603.8" font-size="20" font-weight="400" fill="#172e49">WalletCubit</text>
-<text x="615" y="627.8" font-size="20" font-weight="400" fill="#172e49">HttpWalletGateway</text>
-<text x="615" y="651.8" font-size="20" font-weight="400" fill="#172e49">WalletMapper</text>
-<text x="615" y="675.8" font-size="20" font-weight="400" fill="#172e49">EconomyConfigMapper</text>
-<text x="615" y="699.8" font-size="20" font-weight="400" fill="#172e49">ShopCatalogMapper</text>
+<text x="873" y="921.8" font-size="20" font-weight="400" fill="#172e49">DriftSpendLedgerStorage</text>
+<text x="873" y="945.12" font-size="18" font-weight="400" fill="#172e49">DriftWalletSnapshotStorage</text>
+<rect x="456.0" y="491.0" width="318" height="248" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
+<text x="615" y="523.14" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
+<text x="615" y="555.8" font-size="20" font-weight="400" fill="#172e49">ShopCubit</text>
+<text x="615" y="579.8" font-size="20" font-weight="400" fill="#172e49">WalletCubit</text>
+<text x="615" y="603.12" font-size="18" font-weight="400" fill="#172e49">LocalSpendLedgerRepository</text>
+<text x="615" y="626.44" font-size="16" font-weight="400" fill="#172e49">LocalWalletSnapshotRepository</text>
+<text x="615" y="651.8" font-size="20" font-weight="400" fill="#172e49">HttpWalletGateway</text>
+<text x="615" y="675.8" font-size="20" font-weight="400" fill="#172e49">WalletMapper</text>
+<text x="615" y="699.8" font-size="20" font-weight="400" fill="#172e49">EconomyConfigMapper</text>
+<text x="615" y="723.8" font-size="20" font-weight="400" fill="#172e49">ShopCatalogMapper</text>
 <rect x="196.0" y="234.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
 <text x="346" y="266.14" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
 <text x="346" y="298.8" font-size="20" font-weight="400" fill="#172e49">GetWallet</text>
@@ -123,8 +127,8 @@
 <text x="346" y="394.46" font-size="19" font-weight="400" fill="#172e49">IWalletSnapshotRepository</text>
 <text x="346" y="418.8" font-size="20" font-weight="400" fill="#172e49">IEconomyConfig</text>
 <text x="346" y="442.8" font-size="20" font-weight="400" fill="#172e49">IShopCatalog</text>
-<path d="M785 785 L718 718" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M515 515 L461 461" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M785 785 L742 742" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M491 491 L461 461" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M961 961 L1128 1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="-162.5" y="1481.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="0" y="1517.48" font-size="22" font-weight="700" fill="white">HexaBlock API · Dio</text>
@@ -152,13 +156,15 @@
 <rect x="-1032.0" y="809.0" width="318" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
 <text x="-873" y="841.14" font-size="21" font-weight="700" fill="#125e59">ACCOUNT</text>
 <text x="-873" y="873.8" font-size="20" font-weight="400" fill="#172e49">AccountScreen</text>
-<text x="-873" y="897.8" font-size="20" font-weight="400" fill="#172e49">SecureSessionStore</text>
-<text x="-873" y="921.8" font-size="20" font-weight="400" fill="#172e49">DriftProfileRepository</text>
-<rect x="-774.0" y="551.0" width="318" height="128" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="-615" y="583.14" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="-615" y="615.8" font-size="20" font-weight="400" fill="#172e49">AccountCubit</text>
-<text x="-615" y="639.8" font-size="20" font-weight="400" fill="#172e49">SignOutCubit</text>
-<text x="-615" y="663.8" font-size="20" font-weight="400" fill="#172e49">HttpAuthGateway</text>
+<text x="-873" y="897.12" font-size="18" font-weight="400" fill="#172e49">FlutterSecureKeyValueStore</text>
+<text x="-873" y="921.8" font-size="20" font-weight="400" fill="#172e49">DriftProfileStorage</text>
+<rect x="-774.0" y="527.0" width="318" height="176" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
+<text x="-615" y="559.14" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
+<text x="-615" y="591.8" font-size="20" font-weight="400" fill="#172e49">AccountCubit</text>
+<text x="-615" y="615.8" font-size="20" font-weight="400" fill="#172e49">SignOutCubit</text>
+<text x="-615" y="639.8" font-size="20" font-weight="400" fill="#172e49">LocalSessionStore</text>
+<text x="-615" y="663.8" font-size="20" font-weight="400" fill="#172e49">LocalProfileRepository</text>
+<text x="-615" y="687.8" font-size="20" font-weight="400" fill="#172e49">HttpAuthGateway</text>
 <rect x="-496.0" y="186.0" width="300" height="320" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
 <text x="-346" y="218.14" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
 <text x="-346" y="250.8" font-size="20" font-weight="400" fill="#172e49">Login</text>
@@ -172,19 +178,21 @@
 <text x="-346" y="442.8" font-size="20" font-weight="400" fill="#172e49">IAuthGateway</text>
 <text x="-346" y="466.8" font-size="20" font-weight="400" fill="#172e49">ISessionStore</text>
 <text x="-346" y="490.8" font-size="20" font-weight="400" fill="#172e49">IProfileRepository</text>
-<path d="M-809 809 L-682 682" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-551 551 L-499 499" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M-809 809 L-706 706" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M-527 527 L-499 499" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M-937 937 L-1128 1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="-1742.5" y="-29.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
 <text x="-1580" y="7.48" font-size="22" font-weight="700" fill="white">Shared preferences</text>
 <rect x="-1394.0" y="-64.0" width="318" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
 <text x="-1235" y="-31.86" font-size="21" font-weight="700" fill="#125e59">SETTINGS</text>
 <text x="-1235" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">SettingsScreen</text>
-<text x="-1235" y="24.8" font-size="20" font-weight="400" fill="#172e49">PrefsSettingsRepository</text>
+<text x="-1235" y="24.8" font-size="20" font-weight="400" fill="#172e49">PrefsKeyValueStore</text>
 <text x="-1235" y="48.8" font-size="20" font-weight="400" fill="#172e49">SavedGameStore</text>
-<rect x="-1029.0" y="-40.0" width="318" height="80" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="-870" y="-7.859999999999999" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="-870" y="24.8" font-size="20" font-weight="400" fill="#172e49">SettingsCubit</text>
+<rect x="-1029.0" y="-64.0" width="318" height="128" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
+<text x="-870" y="-31.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
+<text x="-870" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">SettingsCubit</text>
+<text x="-870" y="24.8" font-size="20" font-weight="400" fill="#172e49">LocalSettingsRepository</text>
+<text x="-870" y="48.8" font-size="20" font-weight="400" fill="#172e49">LocalThemeRepository</text>
 <rect x="-640.0" y="-112.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
 <text x="-490" y="-79.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
 <text x="-490" y="-47.2" font-size="20" font-weight="400" fill="#172e49">GetSettings</text>
@@ -202,13 +210,15 @@
 <rect x="-1032.0" y="-961.0" width="318" height="176" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
 <text x="-873" y="-928.86" font-size="21" font-weight="700" fill="#125e59">PROGRESS</text>
 <text x="-873" y="-896.2" font-size="20" font-weight="400" fill="#172e49">HomeScreen</text>
-<text x="-873" y="-872.2" font-size="20" font-weight="400" fill="#172e49">DriftProgressRepository</text>
-<text x="-873" y="-848.54" font-size="19" font-weight="400" fill="#172e49">DriftSavedGameRepository</text>
+<text x="-873" y="-872.2" font-size="20" font-weight="400" fill="#172e49">DriftProgressStorage</text>
+<text x="-873" y="-848.2" font-size="20" font-weight="400" fill="#172e49">SavedGameStorage</text>
 <text x="-873" y="-824.2" font-size="20" font-weight="400" fill="#172e49">DriftUnitOfWork</text>
 <text x="-873" y="-800.2" font-size="20" font-weight="400" fill="#172e49">AppDatabase</text>
-<rect x="-774.0" y="-655.0" width="318" height="80" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="-615" y="-622.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="-615" y="-590.2" font-size="20" font-weight="400" fill="#172e49">HomeCubit</text>
+<rect x="-774.0" y="-679.0" width="318" height="128" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
+<text x="-615" y="-646.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
+<text x="-615" y="-614.2" font-size="20" font-weight="400" fill="#172e49">HomeCubit</text>
+<text x="-615" y="-590.2" font-size="20" font-weight="400" fill="#172e49">LocalProgressRepository</text>
+<text x="-615" y="-566.54" font-size="19" font-weight="400" fill="#172e49">LocalSavedGameRepository</text>
 <rect x="-496.0" y="-458.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
 <text x="-346" y="-425.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
 <text x="-346" y="-393.2" font-size="20" font-weight="400" fill="#172e49">GetProgress</text>
@@ -218,8 +228,8 @@
 <text x="-346" y="-297.2" font-size="20" font-weight="400" fill="#172e49">IProgressRepository</text>
 <text x="-346" y="-273.2" font-size="20" font-weight="400" fill="#172e49">ISavedGameRepository</text>
 <text x="-346" y="-249.2" font-size="20" font-weight="400" fill="#172e49">IUnitOfWork</text>
-<path d="M-785 -785 L-658 -658" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-575 -575 L-461 -461" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M-785 -785 L-682 -682" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
+<path d="M-551 -551 L-461 -461" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M-234 -234 L-171 -171" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <path d="M-961 -961 L-1128 -1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
 <rect x="-1645.0" y="-1414.0" width="390" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
@@ -236,8 +246,8 @@
 <rect x="-1645.0" y="1286.0" width="390" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
 <text x="-1450" y="1318.14" font-size="21" font-weight="700" fill="#125e59">Local storage</text>
 <text x="-1450" y="1350.8" font-size="20" font-weight="400" fill="#172e49">Application ports</text>
-<text x="-1450" y="1372.42" font-size="13" font-weight="400" fill="#172e49">↑ implemented by Drift repositories</text>
-<text x="-1450" y="1398.8" font-size="20" font-weight="400" fill="#172e49">AppDatabase · SQLite</text>
+<text x="-1450" y="1373.78" font-size="17" font-weight="400" fill="#172e49">↑ Local*Repository (Layer 3)</text>
+<text x="-1450" y="1396.42" font-size="13" font-weight="400" fill="#172e49">Drift*Storage · AppDatabase · SQLite</text>
 <rect x="1255.0" y="1286.0" width="390" height="128" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
 <text x="1450" y="1318.14" font-size="21" font-weight="700" fill="#214e92">Remote access</text>
 <text x="1450" y="1350.46" font-size="19" font-weight="400" fill="#172e49">HTTP gateways → ApiClient</text>

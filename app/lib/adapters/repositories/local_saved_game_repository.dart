@@ -3,22 +3,18 @@ import 'dart:convert';
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_engine/hexa_engine.dart';
 
-import '../../adapters/codecs/saved_json.dart';
-import 'saved_game_store.dart';
+import '../codecs/saved_json.dart';
+import 'stores/saved_game_storage.dart';
 
-/// The saved games of one variant on the device (D-37, D-156, ARQ-04 §8):
-/// [IGameStateCodec] writes each state, and the app's [SavedGameStore]
-/// queues the rows (D-110, D-172).
-///
-/// A saved game that cannot be read, because another version of its codec
-/// wrote it or its row is damaged, is discarded with a warning; the
-/// progress lives in other tables.
-final class DriftSavedGameRepository<TState>
+/// Saved games of one variant on the device (D-37, ARQ-04 §8):
+/// [IGameStateCodec] encodes/decodes each state and [SavedGameStorage] queues
+/// the writes (D-110, D-172).
+final class LocalSavedGameRepository<TState>
     implements ISavedGameRepository<TState> {
-  /// The repository over [_store], writing states with [_codec].
-  const DriftSavedGameRepository(this._store, this._codec);
+  /// Creates a saved game repository over [_store] using [_codec].
+  const LocalSavedGameRepository(this._store, this._codec);
 
-  final SavedGameStore _store;
+  final SavedGameStorage _store;
   final IGameStateCodec<TState> _codec;
 
   @override

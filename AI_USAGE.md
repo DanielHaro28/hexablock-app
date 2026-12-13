@@ -3174,6 +3174,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El usuario aprobó el plan (incluido el PR pareado en `hexablock-app` para `SECURITY-BASELINE.md`). @DanielHaro28 revisó las pruebas escritas por la IA (D-59). Queda verificar el preflight en vivo tras desplegar en EC2. |
 | Lecciones | Las pruebas unitarias detectaron que el mensaje de error de `CORS_ALLOWED_ORIGINS` contenía el ejemplo literal `http://localhost`, haciendo fallar la aserción de no reflejar el valor inválido (CWE-209); se reescribió en términos genéricos. La revisión de arquitectura señaló el alias duplicado `RuntimeEnv` / `NodeEnv`, que se unificó en `app-config.ts`. |
 
+### IA-323 · Pruebas del título de victoria de Hexa Fit (#359) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+| Prompt | «Arreglemos el issue 359», «El 399 ya se integro puedes revisar» y «Sí, abre el PR» |
+| Resultado | Issue #359, PR #415, rama `test/fit-collection-title-main`. La IA encontró que la corrección ya venía en el PR #399 junto con las pruebas del título ante error de catálogo, carga en curso e ID ausente, así que solo agregó las que faltaban en es y en: el título de colección completa con el último nivel confirmado y el título normal con un nivel siguiente (`level_exits_scope_test.dart` y `givenLevelOrder` en `level_exits_scope_driver.dart`). Sin cambios en código de producción. |
+| Modificaciones del equipo | @dicpc decidió abrir el PR contra `main` una vez integrado #399. ⚠️ completar la revisión de las pruebas escritas por la IA (D-59). |
+| Lecciones | Antes de la integración de #399, la IA vio que una prueba de Sort fallaba en ese PR porque provocaba el fallo en una segunda lectura del catálogo que ya no ocurría; no tocó la rama de otro integrante y avisó. La prueba pasaba al integrarse. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

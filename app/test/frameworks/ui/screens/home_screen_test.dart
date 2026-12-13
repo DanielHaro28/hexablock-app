@@ -836,4 +836,45 @@ void main() {
       home.thenTheShopSaysItCannotBuy();
     });
   });
+
+  group('WEB-01 · without-saving visible notice', () {
+    testWidgets('should_show_without_saving_notice_when_running_in_memory', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester).givenWithoutSaving();
+
+      // Act
+      await home.whenItIsShown();
+
+      // Assert
+      home.thenTheWithoutSavingNoticeIsShown();
+    });
+
+    testWidgets('should_hide_without_saving_notice_when_saving_is_active', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester);
+
+      // Act
+      await home.whenItIsShown();
+
+      // Assert
+      home.thenTheWithoutSavingNoticeIsHidden();
+    });
+
+    testWidgets('should_hide_without_saving_notice_when_saving_is_active', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester);
+
+      // Act
+      await home.whenItIsShown();
+
+      // Assert
+      home.thenTheWithoutSavingNoticeIsHidden();
+    });
+  });
 }

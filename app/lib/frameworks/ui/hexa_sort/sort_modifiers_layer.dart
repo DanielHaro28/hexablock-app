@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
@@ -10,9 +9,11 @@ import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
 import '../../theme/ink_mapper.dart';
 import '../board/board_geometry.dart';
+import '../board/board_surface.dart';
 
-/// Draws the level's modifiers and the notice of the current cascade step.
-final class SortModifiersLayer<C extends Coord> extends StatelessWidget {
+/// Draws the level's modifiers and the notice of the current cascade step
+/// (T-35).
+final class SortModifiersLayer extends StatelessWidget {
   const SortModifiersLayer({
     required this.geometry,
     required this.board,
@@ -28,20 +29,19 @@ final class SortModifiersLayer<C extends Coord> extends StatelessWidget {
   static const _coveredAsset = 'assets/modifiers/covered-comb.svg';
   static const _honeyAsset = 'assets/modifiers/flower.svg';
 
-  // Sizes and offsets as shares of the cell's height.
   static const _countdownSize = .9;
   static const _honeyCenterSize = .68;
   static const _honeyCornerSize = .4;
   static const _honeyCorner = Offset(-.33, .22);
   static const _waspCorner = Offset(.29, -.44);
 
-  final BoardGeometry<C> geometry;
+  final BoardGeometry<String> geometry;
   final Widget board;
-  final Board<C, ColorStack> stacks;
-  final Map<C, int> wasps;
-  final Map<C, int> covered;
-  final Set<C> honeyCells;
-  final SortCountdownChanged<C>? notice;
+  final BoardSurface<String, SortStackVisual> stacks;
+  final Map<String, int> wasps;
+  final Map<String, int> covered;
+  final Set<String> honeyCells;
+  final SortCountdownChangedVisual? notice;
 
   @override
   Widget build(BuildContext context) {
@@ -105,12 +105,13 @@ final class SortModifiersLayer<C extends Coord> extends StatelessWidget {
                             vertical: HexaSpacing.s4,
                           ),
                           child: Text(switch ((change.kind, change.remaining)) {
-                            (SortCountdownKind.wasp, 0) => texts.sortWaspLeft,
-                            (SortCountdownKind.wasp, final n) =>
+                            (SortCountdownKindVisual.wasp, 0) =>
+                              texts.sortWaspLeft,
+                            (SortCountdownKindVisual.wasp, final n) =>
                               texts.sortWaspRemaining(n),
-                            (SortCountdownKind.coveredComb, 0) =>
+                            (SortCountdownKindVisual.coveredComb, 0) =>
                               texts.sortCombOpened,
-                            (SortCountdownKind.coveredComb, final n) =>
+                            (SortCountdownKindVisual.coveredComb, final n) =>
                               texts.sortCoveredRemaining(n),
                           }, style: HexaTypography.bodyStrong),
                         ),
@@ -127,7 +128,7 @@ final class SortModifiersLayer<C extends Coord> extends StatelessWidget {
 
   Widget _marker(
     BuildContext context,
-    C cell,
+    String cell,
     String asset,
     String label, {
     Offset offset = Offset.zero,

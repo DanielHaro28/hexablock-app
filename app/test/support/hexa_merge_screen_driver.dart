@@ -4,7 +4,6 @@ import 'package:drift/native.dart';
 import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -14,7 +13,10 @@ import 'package:hexa_topologies/hexa_topologies.dart';
 import 'package:hexa_variants/hexa_variants.dart';
 import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
 import 'package:hexablock_app/adapters/mappers/merge_config_mapper.dart';
+import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
 import 'package:hexablock_app/adapters/presentation/game/game_cubit.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_merge/merge_game_presenter.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_merge/merge_presentation_models.dart';
 import 'package:hexablock_app/adapters/presentation/settings/settings_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/config/hexa_merge_module.dart';
@@ -31,6 +33,7 @@ import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_how_to_play.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/merge_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/keyed_topology_layout.dart';
 
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -42,7 +45,7 @@ import 'screen_over_menu.dart';
 
 typedef _Cubit =
     GameCubit<HexCoord, Tile, MergeMove<HexCoord>, MergeState<HexCoord>>;
-typedef _Board = BoardView<HexCoord, Tile>;
+typedef _Board = BoardView<String, MergeTileVisual>;
 
 /// The Hexa Merge screen as the player uses it (D-176, ESTRATEGIA-PRUEBAS
 /// §5.1).
@@ -83,7 +86,13 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   );
 
   /// The board as the player's first swipe left it, new tile included.
-  BoardSurface<HexCoord, Tile>? _afterTheFirstSwipe;
+  static final _codec = CoordKeyCodec<HexCoord>(
+    (cell) => HexCoord(cell[0], cell[1]),
+    (coord) => [coord.q, coord.r],
+  );
+  static final _keyedLayout = KeyedTopologyLayout<HexCoord>(_layout, _codec);
+
+  BoardSurface<String, MergeTileVisual>? _afterTheFirstSwipe;
   FakeProgressRepository _progress = FakeProgressRepository();
   bool _newGamesFail = false;
   bool _open = false;
@@ -324,12 +333,12 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   }
 
   void _thenTheMarksAre(
-    ValueKey<String> Function(Coord cell) keyOf,
+    ValueKey<String> Function(String cellKey) keyOf,
     Set<HexCoord> cells,
   ) {
     for (final cell in _game.board.cells) {
       expect(
-        find.byKey(keyOf(cell)),
+        find.byKey(keyOf(_codec.encode(cell))),
         cells.contains(cell) ? findsOneWidget : findsNothing,
         reason: '$cell',
       );
@@ -445,7 +454,7 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
 
   /// The board shows a tile of [value] on [cell].
   void thenTheCellShows(HexCoord cell, int value) {
-    expect(_boardView.board.cell(cell), Tile(value));
+    expect(_boardView.board.cell(_codec.encode(cell)), MergeTileVisual(value));
   }
 
   /// The board has [count] tiles.
@@ -474,7 +483,13 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
   void thenTheBoardIsUnchanged() {
     expect(
       _boardView.board,
-      BoardSurface.fromEntries(_game.board.cells, _game.board.cell),
+      BoardSurface<String, MergeTileVisual>.fromEntries(
+        [for (final cell in _game.board.cells) _codec.encode(cell)],
+        (key) {
+          final tile = _game.board.cell(_codec.decode(key));
+          return tile == null ? null : MergeTileVisual(tile.value);
+        },
+      ),
     );
   }
 
@@ -616,18 +631,17 @@ final class HexaMergeScreenDriver with DefeatSheetSteps {
     await cubit.start();
     final audio = AudioFacade(_device, FakeLogger());
     await audio.apply(soundEffectsOn: true, musicOn: false);
+    final presenter = MergeGamePresenter<HexCoord>(cubit: cubit, codec: _codec);
     await openOverTheMenu(
       _tester,
       audio: audio,
       settings: await _settingsCubit(),
-      BlocProvider.value(
-        value: cubit,
-        child: MergeGameScreen<HexCoord>(
-          layout: _layout,
-          sounds: const MergeEventSounds(),
-          howToPlay: mergeHowToPlay(target: 2048),
-          modifiers: _modifiers,
-        ),
+      MergeGameScreen(
+        presenter: presenter,
+        layout: _keyedLayout,
+        sounds: const MergeEventSounds(),
+        howToPlay: mergeHowToPlay(target: 2048),
+        flowerMultiplier: _modifiers?.flowerMultiplier,
       ),
     );
   }

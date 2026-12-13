@@ -1,23 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_topologies/hexa_topologies.dart';
-import 'package:hexa_variants/hexa_variants.dart';
-import 'package:hexa_variants_test_support/hexa_variants_test_support.dart';
+import 'package:hexablock_app/adapters/presentation/game/game_presentation_models.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_fit/fit_presentation_models.dart';
 import 'package:hexablock_app/frameworks/theme/app_motion.dart';
-import 'package:hexablock_app/frameworks/ui/game_cubit_bridge.dart';
+import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_fit/fit_move_timeline.dart';
 
 void main() {
+  BoardSurface<String, int> surface(Map<String, int?> entries) =>
+      BoardSurface.fromEntries(entries.keys, (k) => entries[k]);
+
   group('T-26 · FitMoveTimeline', () {
     test('should_return_null_when_no_fit_piece_was_placed', () {
       // Arrange
-      final state = FitStateMother.start();
+      final board = surface({'[0,0]': null});
 
       // Act
       final timeline = FitMoveTimeline.of(
-        boardSurfaceOfBoard(state.board),
-        state,
-        const <GameEvent<HexCoord>>[],
+        board,
+        const <GameEventViewModel<FitEventVisual>>[],
       );
 
       // Assert
@@ -26,51 +26,40 @@ void main() {
 
     test('should_snap_placed_piece_cells_when_piece_placed', () {
       // Arrange
-      final before = FitStateMother.start();
-      final after = FitStateMother.afterStep4();
-      final placed = FitPiecePlaced<HexCoord>(
-        FitStateMother.pieceA,
-        FitLevelMother.solutionOfA.toSet(),
+      const cells = {'[0,0]', '[1,0]'};
+      final after = surface({'[0,0]': 0, '[1,0]': 0});
+      final placed = VariantEventViewModel<FitEventVisual>(
+        FitPiecePlacedVisual(0, cells),
       );
 
       // Act
-      final timeline = FitMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [placed]);
+      final timeline = FitMoveTimeline.of(after, [placed]);
 
       // Assert
       expect(timeline, isNotNull);
       expect(timeline!.duration, AppMotion.place);
       expect(timeline.hasVictoryWave, isFalse);
       expect(timeline.cues.map((c) => c.event), [placed]);
-      expect(timeline.hiddenCellsAt(0.5), FitLevelMother.solutionOfA.toSet());
+      expect(timeline.hiddenCellsAt(0.5), cells);
       final snapping = timeline.snappingCellsAt(0.5);
-      expect(snapping, hasLength(FitLevelMother.solutionOfA.length));
+      expect(snapping, hasLength(cells.length));
       expect(snapping.first.scale, greaterThan(1));
     });
 
     test('should_append_victory_shimmer_wave_when_figure_is_completed', () {
       // Arrange
-      final before = FitStateMother.afterStep4();
-      final after = before.copyWith(
-        board: before.board.withCells({
-          for (final cell in before.board.cells)
-            if (before.board.cell(cell) == null) cell: FitStateMother.pieceB,
-        }),
+      const placedCells = {'[1,0]', '[2,0]'};
+      final after = surface({'[0,0]': 0, '[1,0]': 1, '[2,0]': 1});
+      final placed = VariantEventViewModel<FitEventVisual>(
+        FitPiecePlacedVisual(1, placedCells),
       );
-      final placedCells = {
-        for (final cell in before.board.cells)
-          if (before.board.cell(cell) == null) cell,
-      };
-      final placed = FitPiecePlaced<HexCoord>(
-        FitStateMother.pieceB,
-        placedCells,
-      );
-      const won = PhaseChanged<HexCoord>(
-        PlayingPhase(),
-        VictoryPhase(canContinue: false),
+      const won = PhaseChangedViewModel<FitEventVisual>(
+        PlayingViewModel(),
+        VictoryViewModel(canContinue: false),
       );
 
       // Act
-      final timeline = FitMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [placed, won]);
+      final timeline = FitMoveTimeline.of(after, [placed, won]);
 
       // Assert
       expect(timeline, isNotNull);
@@ -84,35 +73,25 @@ void main() {
 
     test('should_animate_snap_and_wave_when_piece_is_moved', () {
       // Arrange
-      final before = FitStateMother.afterStep4();
-      final after = before.copyWith(
-        board: before.board.withCells({
-          for (final cell in before.board.cells)
-            if (before.board.cell(cell) == null) cell: FitStateMother.pieceB,
-        }),
+      const movedCells = {'[1,0]'};
+      final after = surface({'[0,0]': 0, '[1,0]': 1});
+      final moved = VariantEventViewModel<FitEventVisual>(
+        FitPieceMovedVisual(1, const {}, movedCells),
       );
-      final movedCells = {
-        for (final cell in before.board.cells)
-          if (before.board.cell(cell) == null) cell,
-      };
-      final moved = FitPieceMoved<HexCoord>(
-        FitStateMother.pieceB,
-        const {},
-        movedCells,
-      );
-      const won = PhaseChanged<HexCoord>(
-        PlayingPhase(),
-        VictoryPhase(canContinue: false),
+      const won = PhaseChangedViewModel<FitEventVisual>(
+        PlayingViewModel(),
+        VictoryViewModel(canContinue: false),
       );
 
       // Act
-      final timeline = FitMoveTimeline.of(boardSurfaceOfBoard(before.board), after, [moved, won]);
+      final timeline = FitMoveTimeline.of(after, [moved, won]);
 
       // Assert
       expect(timeline, isNotNull);
-      expect(timeline!.hasVictoryWave, isTrue);
-      expect(timeline.snappingCellsAt(0.1), isNotEmpty);
-      expect(timeline.victoryWaveProgressAt(1), isNull);
+      expect(timeline!.duration, AppMotion.place + AppMotion.victoryWave);
+      expect(timeline.hasVictoryWave, isTrue);
+      expect(timeline.cues.map((c) => c.event), [moved, won]);
+      expect(timeline.hiddenCellsAt(0.2), movedCells);
     });
   });
 }

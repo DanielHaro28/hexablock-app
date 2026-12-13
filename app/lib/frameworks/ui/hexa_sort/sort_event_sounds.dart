@@ -1,26 +1,29 @@
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
-
+import '../../../adapters/presentation/game/game_presentation_models.dart';
+import '../../../adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import '../../audio/app_sounds.dart';
 import '../../audio/event_sounds.dart';
 import '../../audio/sound_id.dart';
 
 /// What sounds in Hexa Sort: placing a stack, each transfer of the cascade
-/// and each goal met (D-199).
-final class SortEventSounds implements EventSounds {
+/// and each goal met (D-199, T-35).
+final class SortEventSounds implements EventSounds<SortEventVisual> {
   /// The sounds of Hexa Sort.
   const SortEventSounds();
 
   @override
-  SoundId? soundOf(GameEvent<Coord> event) => event is! SortEvent<Coord>
-      ? null
-      : switch (event) {
-          StackPlaced() => AppSounds.place,
-          StackTransferred() ||
-          GoalCompleted() ||
-          StackRemoved() => AppSounds.pop,
-          StackOffered() || StacksSwapped() || SortCountdownChanged() => null,
-        };
+  SoundId? soundOf(GameEventViewModel<SortEventVisual> event) =>
+      switch (event) {
+        VariantEventViewModel(:final visual) => switch (visual) {
+          SortStackPlacedVisual() => AppSounds.place,
+          SortStackTransferredVisual() ||
+          SortGoalCompletedVisual() ||
+          SortStackRemovedVisual() => AppSounds.pop,
+          SortStackOfferedVisual() ||
+          SortStacksSwappedVisual() ||
+          SortCountdownChangedVisual() => null,
+        },
+        _ => null,
+      };
 
   @override
   Iterable<SoundId> get sounds => const [AppSounds.place, AppSounds.pop];

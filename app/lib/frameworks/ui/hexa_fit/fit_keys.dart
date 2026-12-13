@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_variants/hexa_variants.dart';
+
+import '../../../adapters/presentation/hexa_fit/fit_presentation_models.dart';
 
 /// The stable keys of the Hexa Fit screen (#174): a test finds what the
 /// player sees by them.
@@ -55,8 +56,8 @@ abstract final class FitKeys {
       ValueKey<String>('fit-no-rotate-$index');
 
   /// The line that explains [modifier] on a level that has it.
-  static ValueKey<String> notice(FitModifier modifier) =>
-      ValueKey<String>('fit-notice-${modifier.name}');
+  static ValueKey<String> notice(FitModifierVisual modifier) =>
+      ValueKey<String>('fit-notice-${modifier.keyName}');
 
   /// The stars of the victory sheet (HF-06).
   static const victoryStars = Key('fit-victory-stars');

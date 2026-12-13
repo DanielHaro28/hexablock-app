@@ -212,6 +212,14 @@ void main() {
       }
     }
   }
+  for (final variant in _variants) {
+    final folder = variant['folder']! as String;
+    final dir = 'app/lib/frameworks/ui/$folder';
+    if (!Directory(dir).existsSync()) continue;
+    for (final file in _dartFiles(dir)) {
+      _checkCommonUiDomainImports(file);
+    }
+  }
   for (final path in [
     'app/lib/config/registries.dart',
     'app/lib/config/variant_module.dart',

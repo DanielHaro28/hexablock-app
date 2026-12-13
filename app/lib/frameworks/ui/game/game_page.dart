@@ -57,11 +57,10 @@ typedef PreviewBuilder<
   TCellVisual extends Object,
   TPreviewVisual,
   TExtraVisual
-> =
-    BoardPreview<C, TCellVisual>? Function(
-      TExtraVisual extra,
-      MovePreviewViewModel<TPreviewVisual> preview,
-    );
+> = BoardPreview<C, TCellVisual>? Function(
+  TExtraVisual extra,
+  MovePreviewViewModel<TPreviewVisual> preview,
+);
 
 /// Wraps the drawn board of a game in [extra] (see `BoardDecorator`).
 typedef BoardDecoratorBuilder<C extends Object, TExtraVisual> = Widget Function(
@@ -119,12 +118,7 @@ final class GamePage<
   });
 
   /// The presenter driving this screen.
-  final IGamePresenter<
-    TCellVisual,
-    TPreviewVisual,
-    TEventVisual,
-    TExtraVisual
-  >
+  final IGamePresenter<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
   presenter;
 
   /// The game's name, in the player's language.
@@ -216,16 +210,15 @@ final class GamePage<
   final GameEndings<TExtraVisual>? endings;
 
   @override
-  State<
-    GamePage<C, TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
-  >
-  createState() => _GamePageState<
-    C,
-    TCellVisual,
-    TPreviewVisual,
-    TEventVisual,
-    TExtraVisual
-  >();
+  State<GamePage<C, TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>>
+  createState() =>
+      _GamePageState<
+        C,
+        TCellVisual,
+        TPreviewVisual,
+        TEventVisual,
+        TExtraVisual
+      >();
 }
 
 final class _GamePageState<
@@ -237,13 +230,7 @@ final class _GamePageState<
 >
     extends
         State<
-          GamePage<
-            C,
-            TCellVisual,
-            TPreviewVisual,
-            TEventVisual,
-            TExtraVisual
-          >
+          GamePage<C, TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
         > {
   bool _poppedUnreadable = false;
 
@@ -275,16 +262,17 @@ final class _GamePageState<
       child: GameAccountGate(
         pause: presenter.pause,
         canReturn: presenter.canReturnToGame,
-        child: _PresenterBuilder<
-          TCellVisual,
-          TPreviewVisual,
-          TEventVisual,
-          TExtraVisual
-        >(
-          presenter: presenter,
-          onState: _scheduleLeaveIfNothingToContinue,
-          builder: _screen,
-        ),
+        child:
+            _PresenterBuilder<
+              TCellVisual,
+              TPreviewVisual,
+              TEventVisual,
+              TExtraVisual
+            >(
+              presenter: presenter,
+              onState: _scheduleLeaveIfNothingToContinue,
+              builder: _screen,
+            ),
       ),
     );
   }
@@ -681,8 +669,7 @@ final class _GamePageState<
     );
     if (phase case VictoryViewModel(:final canContinue)) {
       final won = data(
-        newRecord:
-            newRecord || (shownRecord != null && score > shownRecord),
+        newRecord: newRecord || (shownRecord != null && score > shownRecord),
       );
       return _VictorySheet(
         presenter: presenter,
@@ -1030,8 +1017,7 @@ final class _TrackedMoveAnimationState<
   TEvent,
   TExtraVisual
 >
-    extends
-        State<_TrackedMoveAnimation<C, TCellVisual, TEvent, TExtraVisual>> {
+    extends State<_TrackedMoveAnimation<C, TCellVisual, TEvent, TExtraVisual>> {
   TExtraVisual? _previousExtra;
 
   @override
@@ -1239,12 +1225,13 @@ final class _PresenterBuilder<
   State<
     _PresenterBuilder<TCellVisual, TPreviewVisual, TEventVisual, TExtraVisual>
   >
-  createState() => _PresenterBuilderState<
-    TCellVisual,
-    TPreviewVisual,
-    TEventVisual,
-    TExtraVisual
-  >();
+  createState() =>
+      _PresenterBuilderState<
+        TCellVisual,
+        TPreviewVisual,
+        TEventVisual,
+        TExtraVisual
+      >();
 }
 
 final class _PresenterBuilderState<

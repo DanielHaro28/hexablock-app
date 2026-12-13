@@ -1,10 +1,10 @@
 import 'package:flutter/widgets.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
+import '../../../adapters/presentation/hexa_fit/fit_presentation_models.dart';
 import '../../l10n/app_localizations.dart';
 import '../board/board_drag_context.dart';
 import '../board/board_geometry.dart';
+import '../board/board_surface.dart';
 import '../components/hexa_stat_chip.dart';
 import 'fit_cell_painter.dart';
 import 'fit_drag.dart';
@@ -12,19 +12,12 @@ import 'fit_dragged_piece.dart';
 import 'fit_keys.dart';
 import 'fit_modifier_icon.dart';
 
-/// The pieces placed on the figure, which can be dragged (HF-04): taken off
-/// the figure it goes back to the tray (RN-HF-32, 34) and over another place
-/// of the figure it is moved (RN-HF-33). The drag is the one of the tray: the
-/// piece follows the finger as large as the cells of the figure (D-92).
-///
-/// A transparent layer over the [board] with one target per covered cell,
-/// cut to the shape of the cell so the neighbors are not covered; a drag
-/// that starts on a cell takes the piece that covers it. An anchored piece
-/// cannot be dragged and has an anchor on one of its cells (RN-HF-100).
-final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
-  /// The [board] of [state], laid out as [geometry] says.
+/// The pieces placed on the figure, which can be dragged (HF-04, T-35).
+final class FitPlacedPieces extends StatelessWidget {
+  /// The [board] with [boardSurface] and [extra], laid out as [geometry] says.
   const FitPlacedPieces({
-    required this.state,
+    required this.extra,
+    required this.boardSurface,
     required this.geometry,
     required this.drag,
     required this.painter,
@@ -33,65 +26,56 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
     super.key,
   });
 
-  /// The game, with the cells each piece covers and its orientation.
-  final FitState<C> state;
-
-  /// Where each cell of the figure is.
-  final BoardGeometry<C> geometry;
-
-  /// How a dragged piece is drawn.
-  final BoardDragContext<C> drag;
-
-  /// What the cells are painted with.
+  final FitExtraVisual extra;
+  final BoardSurface<String, int> boardSurface;
+  final BoardGeometry<String> geometry;
+  final BoardDragContext<String> drag;
   final FitCellPainter painter;
-
-  /// Called when a drag ends, wherever that is.
   final VoidCallback onDragEnd;
-
-  /// The drawn figure.
   final Widget board;
 
   @override
-  Widget build(BuildContext context) => Stack(
-    children: [
-      board,
-      // A covered figure is a won game: nothing is left to correct.
-      if (!state.board.isFull)
-        for (final MapEntry(:key, :value) in state.board.contents.entries)
-          if (!state.pieces[value.value].isAnchored)
-            Positioned.fill(
-              child: ClipPath(
-                clipper: _CellClipper(geometry.outlineOf(key)),
-                child: Draggable<FitDragged<C>>(
-                  data: FitDragged(
-                    value,
-                    state.shapes[value.value],
-                    placed: true,
+  Widget build(BuildContext context) {
+    final isFull = boardSurface.cells.every(
+      (c) => boardSurface.cell(c) != null,
+    );
+    return Stack(
+      children: [
+        board,
+        // A covered figure is a won game: nothing is left to correct.
+        if (!isFull)
+          for (final cell in boardSurface.cells)
+            if (boardSurface.cell(cell) case final pieceId?)
+              if (extra.pieceById(pieceId) case final piece?
+                  when !piece.isAnchored)
+                Positioned.fill(
+                  child: ClipPath(
+                    clipper: _CellClipper(geometry.outlineOf(cell)),
+                    child: Draggable<FitDragged>(
+                      data: FitDragged(pieceId, piece.cells, placed: true),
+                      hitTestBehavior: HitTestBehavior.opaque,
+                      onDragEnd: (_) => onDragEnd(),
+                      dragAnchorStrategy: (_, _, _) =>
+                          drag.dragOf(piece.cells).grip,
+                      feedback: FitDraggedPiece(
+                        cells: piece.cells,
+                        pieceId: pieceId,
+                        drag: drag,
+                        painter: painter,
+                      ),
+                      child: const SizedBox.expand(),
+                    ),
                   ),
-                  hitTestBehavior: HitTestBehavior.opaque,
-                  onDragEnd: (_) => onDragEnd(),
-                  dragAnchorStrategy: (_, _, _) =>
-                      drag.dragOf(state.shapes[value.value].cells).grip,
-                  feedback: FitDraggedPiece(
-                    shape: state.shapes[value.value],
-                    piece: value,
-                    drag: drag,
-                    painter: painter,
-                  ),
-                  child: const SizedBox.expand(),
                 ),
-              ),
-            ),
-      for (final (index, piece) in state.level.pieces.indexed)
-        if (piece.isAnchored) _anchor(context, index),
-    ],
-  );
+        for (final piece in extra.pieces)
+          if (piece.isAnchored && piece.anchorMarkerCellKey != null)
+            _anchor(context, piece.id, piece.anchorMarkerCellKey!),
+      ],
+    );
+  }
 
-  /// The anchor of the piece [index], on the first of its cells in the
-  /// reference solution, where it always is.
-  Widget _anchor(BuildContext context, int index) {
-    final piece = state.level.pieces[index];
-    final center = geometry.centerOf(state.level.solution[piece.name]!.first);
+  Widget _anchor(BuildContext context, int index, String cellKey) {
+    final center = geometry.centerOf(cellKey);
     const size = HexaStatChip.iconSize;
     return Positioned(
       left: center.dx - size / 2,
@@ -100,7 +84,7 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
         label: AppLocalizations.of(context).fitAnchoredPieceLabel,
         child: IgnorePointer(
           child: FitModifierIcon(
-            FitModifier.anchored,
+            FitModifierVisual.anchored,
             key: FitKeys.anchor(index),
             size: size,
           ),
@@ -110,7 +94,6 @@ final class FitPlacedPieces<C extends Coord> extends StatelessWidget {
   }
 }
 
-/// Cuts a widget to the outline of one cell, which a hit test respects.
 final class _CellClipper extends CustomClipper<Path> {
   _CellClipper(this.outline);
 

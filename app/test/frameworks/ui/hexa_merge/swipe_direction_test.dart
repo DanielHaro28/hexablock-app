@@ -1,20 +1,33 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hexa_engine/hexa_engine.dart';
 import 'package:hexa_topologies/hexa_topologies.dart';
+import 'package:hexablock_app/adapters/presentation/game/coord_key_codec.dart';
+import 'package:hexablock_app/adapters/presentation/hexa_merge/merge_presentation_models.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_merge/swipe_direction.dart';
 import 'package:hexablock_app/frameworks/ui/topologies/hex_layout.dart';
+import 'package:hexablock_app/frameworks/ui/topologies/keyed_topology_layout.dart';
 
 /// `SwipeDirection` turns a swipe into the nearest direction of the
 /// topology (HM-01). It is a pure function of the swipe, so it is built
 /// directly (ESTRATEGIA-PRUEBAS §5.1, exception).
 void main() {
-  final directions = SwipeDirection(
-    const HexTopology(),
-    const HexLayout(),
-    const HexTopology().cellsOf(ShapeSpec(HexTopology.hexagon, const [2])),
+  const topology = HexTopology();
+  final codec = CoordKeyCodec<HexCoord>(
+    (cell) => HexCoord(cell[0], cell[1]),
+    (coord) => [coord.q, coord.r],
   );
+  final keyedLayout = KeyedTopologyLayout<HexCoord>(const HexLayout(), codec);
+  const center = HexCoord(0, 0);
+  final samples = [
+    for (final direction in topology.directions)
+      MergeDirectionSample(
+        id: direction.id,
+        fromKey: codec.encode(center),
+        toKey: codec.encode(topology.step(center, direction)),
+      ),
+  ];
+  final directions = SwipeDirection(keyedLayout, samples);
 
   Offset at(double degrees) => Offset(
     math.cos(degrees * math.pi / 180),
@@ -38,7 +51,7 @@ void main() {
           final nearest = directions.of(at(degrees));
 
           // Assert
-          expect(nearest, direction);
+          expect(nearest, direction.id);
         },
       );
     }
@@ -48,7 +61,7 @@ void main() {
       final nearest = directions.of(at(25));
 
       // Assert
-      expect(nearest, HexTopology.east);
+      expect(nearest, HexTopology.east.id);
     });
 
     test('should_give_west_when_the_swipe_turns_past_minus_180_degrees', () {
@@ -56,13 +69,12 @@ void main() {
       final nearest = directions.of(at(190));
 
       // Assert
-      expect(nearest, HexTopology.west);
+      expect(nearest, HexTopology.west.id);
     });
 
-    test('should_throw_when_the_board_has_no_cells', () {
+    test('should_throw_when_the_board_has_no_directions', () {
       // Act
-      SwipeDirection<HexCoord> build() =>
-          SwipeDirection(const HexTopology(), const HexLayout(), const []);
+      SwipeDirection build() => SwipeDirection(keyedLayout, const []);
 
       // Assert
       expect(build, throwsStateError);

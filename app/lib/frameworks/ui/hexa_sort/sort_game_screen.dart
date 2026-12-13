@@ -1,10 +1,9 @@
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hexa_application/hexa_application.dart';
-import 'package:hexa_engine/hexa_engine.dart';
-import 'package:hexa_variants/hexa_variants.dart';
 
-import '../../../adapters/presentation/game/game_cubit.dart';
+import '../../../adapters/presentation/game/game_presentation_models.dart';
+import '../../../adapters/presentation/hexa_sort/sort_game_presenter.dart';
+import '../../../adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import '../../audio/event_sounds.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/app_sizes.dart';
@@ -12,6 +11,7 @@ import '../../theme/hexa_colors.dart';
 import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
+import '../board/board_surface.dart';
 import '../board/topology_layout.dart';
 import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
@@ -20,7 +20,6 @@ import '../game/game_page.dart';
 import '../game/game_page_keys.dart';
 import '../game/how_to_play.dart';
 import '../game/move_animation.dart';
-import '../game_cubit_bridge.dart';
 import 'sort_animation_painter.dart';
 import 'sort_cell_painter.dart';
 import 'sort_keys.dart';
@@ -28,109 +27,110 @@ import 'sort_modifiers_layer.dart';
 import 'sort_move_timeline.dart';
 import 'sort_tray.dart';
 
-/// The game screen of Hexa Sort: the common [GamePage] with the goals of
-/// the level, the board with its stacks and the stack of the tray (HS-01,
-/// page 34 of the design).
-///
-/// It reads the [GameCubit] of Hexa Sort above it: tapping a cell places
-/// the stack of the tray there (HS-02, RN-HS-30); on an occupied cell the
-/// move is rejected and nothing changes (RN-HS-31). The board then shows
-/// the cascade, one transfer after the other (HS-03, RN-HS-45). The
-/// markers are the moves and the score (RN-HS-60, 61, REVISION-DISENO
-/// DIS-09); the best attempt of the level comes with PRG-03 (RN-HS-71).
-/// When the level is lost, the defeat sheet says that the board is full,
-/// with the goals met, the moves and the score (PRG-02); when it is won, the
-/// victory sheet says that the level is cleared and shows the same figures
-/// (HS-05, D-194, PRG-01). Either way, tapping the board does nothing.
-final class SortGameScreen<C extends Coord> extends StatelessWidget {
-  /// The screen of a game drawn with [layout].
+/// The game screen of Hexa Sort (HS-01 to HS-05, T-35).
+final class SortGameScreen extends StatelessWidget {
+  /// The screen of a game drawn with [layout] and driven by [presenter].
   const SortGameScreen({
+    required this.presenter,
     required this.layout,
     required this.sounds,
     required this.howToPlay,
     super.key,
   });
 
+  /// Engine-independent presenter for Hexa Sort.
+  final ISortGamePresenter presenter;
+
   /// What each event of the game sounds like (D-166).
-  final EventSounds sounds;
+  final EventSounds<SortEventVisual> sounds;
 
   /// What "How to play" explains (NAV-05).
   final HowToPlay howToPlay;
 
-  /// Where the topology draws each cell.
-  final TopologyLayout<C> layout;
+  /// Where the topology draws each cell, keyed by opaque `coordKey`.
+  final TopologyLayout<String> layout;
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context
-        .read<GameCubit<C, ColorStack, SortMove<C>, SortState<C>>>();
     final colors = HexaColors.of(context);
     final cellPainter = SortCellPainter(colors);
-    return GameCubitPresenterScope<C, ColorStack, SortMove<C>, SortState<C>>(
-      builder: (context, presenter) =>
-          GamePage<C, ColorStack, SortMove<C>, GameEvent<C>, SortState<C>>(
-            presenter: presenter,
-            titleOf: (texts) => texts.gameTitleHexaSort,
-            accent: colors.gameSort,
-            layout: layout,
-            boardSurfaceOf: (_, state) => boardSurfaceOfBoard(state.board),
-            soundOf: eventSoundResolverOf(sounds),
-            howToPlay: howToPlay,
-            cellPainter: cellPainter,
-            verticalScale: AppSizes.sortVerticalScale,
-            onCellTap: (cell) => cubit.submit(PlaceStack(cell)),
-            boardDecoratorOf: (_, state, geometry, board) => SortModifiersLayer(
+    return GamePage<
+      String,
+      SortStackVisual,
+      SortPreviewVisual,
+      SortEventVisual,
+      SortExtraVisual
+    >(
+      presenter: presenter,
+      titleOf: (texts) => texts.gameTitleHexaSort,
+      accent: colors.gameSort,
+      layout: layout,
+      boardSurfaceOf: (board, _) => BoardSurface.fromViewModel(board),
+      soundOf: sounds.soundOf,
+      howToPlay: howToPlay,
+      cellPainter: cellPainter,
+      verticalScale: AppSizes.sortVerticalScale,
+      onCellTap: presenter.placeStack,
+      boardDecoratorOf: (_, extra, geometry, board) {
+        final stacks = switch (presenter.viewState) {
+          GameViewReady(:final board) => BoardSurface.fromViewModel(board),
+          _ => BoardSurface<String, SortStackVisual>.fromEntries(
+            const [],
+            (_) => null,
+          ),
+        };
+        return SortModifiersLayer(
+          geometry: geometry,
+          board: board,
+          stacks: stacks,
+          wasps: extra.wasps,
+          covered: extra.covered,
+          honeyCells: extra.honeyCells,
+        );
+      },
+      overlayOf: (previousBoard, _, extra, events) {
+        final currentBoard = switch (presenter.viewState) {
+          GameViewReady(:final board) => BoardSurface.fromViewModel(board),
+          _ => previousBoard,
+        };
+        final timeline = SortMoveTimeline.of(
+          previousBoard,
+          currentBoard,
+          events,
+          reduceMotion: MediaQuery.maybeDisableAnimationsOf(context) ?? false,
+        );
+        if (timeline == null) return null;
+        return MoveOverlay<
+          String,
+          SortStackVisual,
+          GameEventViewModel<SortEventVisual>
+        >(
+          timeline: timeline,
+          hasReducedMotionTiming: timeline.hasReducedMotionTiming,
+          decorateBoard: (_, geometry, board, progress) {
+            final (wasps, covered) = timeline.countdownsAt(extra, progress);
+            return SortModifiersLayer(
               geometry: geometry,
               board: board,
-              stacks: state.board,
-              wasps: state.wasps,
-              covered: state.covered,
-              honeyCells: state.level.honeyCells,
-            ),
-            overlayOf: (previousBoard, _, state, events) {
-              final timeline = SortMoveTimeline.of(
-                previousBoard,
-                state,
-                domainEventsOf(events),
-                reduceMotion:
-                    MediaQuery.maybeDisableAnimationsOf(context) ?? false,
-              );
-              if (timeline == null) return null;
-              return adaptMoveOverlay(
-                MoveOverlay<C, ColorStack, GameEvent<C>>(
-                  timeline: timeline,
-                  hasReducedMotionTiming: timeline.hasReducedMotionTiming,
-                  decorateBoard: (_, geometry, board, progress) {
-                    final (wasps, covered) = timeline.countdownsAt(
-                      state,
-                      progress,
-                    );
-                    return SortModifiersLayer(
-                      geometry: geometry,
-                      board: board,
-                      stacks: timeline.domainBoardAt(progress),
-                      wasps: wasps,
-                      covered: covered,
-                      honeyCells: state.level.honeyCells,
-                      notice: timeline.noticeAt(progress),
-                    );
-                  },
-                  buildPainter: (geometry, progress) => SortAnimationPainter(
-                    geometry: geometry,
-                    timeline: timeline,
-                    progress: progress,
-                    cellPainter: cellPainter,
-                    colors: colors,
-                  ),
-                ),
-              );
-            },
-      movesOf: (state) => state.moves,
+              stacks: timeline.boardAt(progress),
+              wasps: wasps,
+              covered: covered,
+              honeyCells: extra.honeyCells,
+              notice: timeline.noticeAt(progress),
+            );
+          },
+          buildPainter: (geometry, progress) => SortAnimationPainter(
+            geometry: geometry,
+            timeline: timeline,
+            progress: progress,
+            cellPainter: cellPainter,
+            colors: colors,
+          ),
+        );
+      },
+      movesOf: (extra) => extra.moves,
       endings: GameEndings(
         victoryTitleOf: (data) => data.texts.levelClearedTitle,
-        // The goals met, the moves and the score (RN-HS-61), and the best
-        // of the level once it is saved (DIS-09, RN-HS-71): the first time,
-        // the attempt just saved.
         victorySectionsOf: (data) {
           final SheetData(:texts, :state, :bestAttempt) = data;
           return [
@@ -150,8 +150,6 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
           ];
         },
         defeatTitleOf: (data) => data.texts.sortDefeatTitle,
-        // The goals met, the moves and the score; a level's best is only
-        // for its victory (DIS-09).
         defeatSectionsOf: (data) {
           final SheetData(:texts, :state) = data;
           return [
@@ -160,36 +158,29 @@ final class SortGameScreen<C extends Coord> extends StatelessWidget {
           ];
         },
       ),
-      statusOf: (context, state) =>
-          _Goals(met: state.goalsMet, goals: state.goals),
-      // Any cell gives the board's outline: a level has at least two
-      // (RN-HS-12). On a shape with two cell outlines (triangles, TEC-07)
-      // the tray shows the first one's.
-      trayOf: (context, state) => SortTray<C>(
-        stack: state.tray,
-        cell: state.board.cells.first,
+      statusOf: (context, extra) =>
+          _Goals(met: extra.goalsMet, goals: extra.goals),
+      trayOf: (context, extra) => SortTray(
+        stack: extra.tray,
+        cellKey: extra.sampleCellKey,
         layout: layout,
       ),
-    ),
     );
   }
 }
 
-/// The moves and the score of the sheets of Hexa Sort (DIS-09).
-SheetStats _movesAndScore<C extends Coord>(SheetData<SortState<C>> data) {
-  final SheetData(:texts, :state) = data;
+SheetStats _movesAndScore(SheetData<SortExtraVisual> data) {
+  final SheetData(:texts, :state, :score) = data;
   return SheetStats([
     SheetStat(label: texts.movesLabel, value: scoreText(texts, state.moves)),
     SheetStat(
       label: texts.scoreLabel,
-      value: scoreText(texts, state.score),
+      value: scoreText(texts, score),
       valueKey: GamePageKeys.sheetScore,
     ),
   ]);
 }
 
-/// How many goals of the level are met (RN-HS-52), in a chip with the
-/// game's color.
 final class _Goals extends StatelessWidget {
   const _Goals({required this.met, required this.goals});
 

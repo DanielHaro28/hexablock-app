@@ -28,6 +28,16 @@ import '../adapters/presentation/shop/shop_cubit.dart';
 import '../adapters/presentation/sync/sync_cubit.dart';
 import '../adapters/presentation/theme/theme_cubit.dart';
 import '../adapters/presentation/wallet/wallet_cubit.dart';
+import '../adapters/repositories/local_level_repository.dart';
+import '../adapters/repositories/local_profile_repository.dart';
+import '../adapters/repositories/local_progress_repository.dart';
+import '../adapters/repositories/local_session_store.dart';
+import '../adapters/repositories/local_settings_repository.dart';
+import '../adapters/repositories/local_spend_ledger_repository.dart';
+import '../adapters/repositories/local_sync_outbox.dart';
+import '../adapters/repositories/local_theme_repository.dart';
+import '../adapters/repositories/local_wallet_snapshot_repository.dart';
+import '../adapters/repositories/memory_leaderboard_cache.dart';
 import '../frameworks/audio/app_sounds.dart';
 import '../frameworks/audio/audio_device.dart';
 import '../frameworks/audio/audio_facade.dart';
@@ -38,23 +48,20 @@ import '../frameworks/network/dio_api_client.dart';
 import '../frameworks/network/offline_api_client.dart';
 import '../frameworks/persistence/app_database.dart';
 import '../frameworks/persistence/asset_economy_config.dart';
-import '../frameworks/persistence/asset_level_reader.dart';
+import '../frameworks/persistence/asset_level_source.dart';
 import '../frameworks/persistence/asset_shop_catalog.dart';
-import '../frameworks/persistence/drift_level_repository.dart';
-import '../frameworks/persistence/drift_profile_repository.dart';
-import '../frameworks/persistence/drift_progress_repository.dart';
-import '../frameworks/persistence/drift_spend_ledger_repository.dart';
-import '../frameworks/persistence/drift_sync_outbox.dart';
+import '../frameworks/persistence/drift_downloaded_level_storage.dart';
+import '../frameworks/persistence/drift_profile_storage.dart';
+import '../frameworks/persistence/drift_progress_storage.dart';
+import '../frameworks/persistence/drift_spend_ledger_storage.dart';
 import '../frameworks/persistence/drift_unit_of_work.dart';
-import '../frameworks/persistence/drift_wallet_snapshot_repository.dart';
+import '../frameworks/persistence/drift_wallet_snapshot_storage.dart';
 import '../frameworks/persistence/json_asset.dart';
-import '../frameworks/persistence/memory_leaderboard_cache.dart';
 import '../frameworks/persistence/saved_game_store.dart';
 import '../frameworks/platform/connectivity_adapter.dart';
+import '../frameworks/platform/flutter_secure_key_value_store.dart';
 import '../frameworks/platform/platform_logger.dart';
-import '../frameworks/platform/prefs_settings_repository.dart';
-import '../frameworks/platform/prefs_theme_repository.dart';
-import '../frameworks/platform/secure_session_store.dart';
+import '../frameworks/platform/prefs_key_value_store.dart';
 import '../frameworks/platform/system_clock.dart';
 import '../frameworks/platform/system_delay.dart';
 import '../frameworks/ui/navigation/app_navigator.dart';
@@ -153,7 +160,10 @@ Future<void> registerDependencies(
   final ILogger appLogger = logger ?? PlatformLogger(verbose: kDebugMode);
   final IMetrics metrics = LogMetrics(appLogger);
   final ISessionStore sessionStore =
-      sessions ?? SecureSessionStore(const FlutterSecureStorage());
+      sessions ??
+      const LocalSessionStore(
+        FlutterSecureKeyValueStore(FlutterSecureStorage()),
+      );
   final IDelay appDelay = delay ?? const SystemDelay();
   final chain = AspectChain(
     appLogger,
@@ -166,11 +176,16 @@ Future<void> registerDependencies(
   final database = databaseExecutor == null
       ? AppDatabase.open(clock: appClock)
       : AppDatabase(databaseExecutor, clock: appClock);
-  final IProfileRepository profiles = DriftProfileRepository(database);
-  final IProgressRepository progress = DriftProgressRepository(database);
+  final progressStorage = DriftProgressStorage(database);
+  final IProfileRepository profiles = LocalProfileRepository(
+    DriftProfileStorage(database),
+  );
+  final IProgressRepository progress = LocalProgressRepository(progressStorage);
   final IUnitOfWork unitOfWork = DriftUnitOfWork(database);
-  final devicePreferences = preferences ?? SharedPreferencesAsync();
-  final ISettingsRepository settings = PrefsSettingsRepository(
+  final devicePreferences = PrefsKeyValueStore(
+    preferences ?? SharedPreferencesAsync(),
+  );
+  final ISettingsRepository settings = LocalSettingsRepository(
     devicePreferences,
   );
   // What the contract says about the levels of each game played by levels:
@@ -179,12 +194,12 @@ Future<void> registerDependencies(
   // (D-282).
   final levelFamilies = LevelFamilyRegistry();
   final levelMapper = LevelMapper(levelFamilies.of);
-  final IThemeRepository themeChoices = PrefsThemeRepository(devicePreferences);
+  final IThemeRepository themeChoices = LocalThemeRepository(devicePreferences);
   final ILevelRepository appLevels =
       levels ??
-      DriftLevelRepository(
-        database,
-        AssetLevelReader(bundle, levelMapper),
+      LocalLevelRepository(
+        DriftDownloadedLevelStorage(database),
+        AssetLevelSource(bundle),
         appClock,
         levelMapper,
       );
@@ -193,9 +208,11 @@ Future<void> registerDependencies(
   // live in the database (D-263).
   final IEconomyConfig economy = AssetEconomyConfig(bundle);
   final IShopCatalog shop = AssetShopCatalog(bundle);
-  final ISpendLedgerRepository spends = DriftSpendLedgerRepository(database);
+  final ISpendLedgerRepository spends = LocalSpendLedgerRepository(
+    DriftSpendLedgerStorage(database),
+  );
   final IWalletSnapshotRepository walletSnapshots =
-      DriftWalletSnapshotRepository(database);
+      LocalWalletSnapshotRepository(DriftWalletSnapshotStorage(database));
   // One jar counter for the whole app (RN-ECO-40): the home reads it again
   // when the player comes back, and whatever changes the active profile or
   // its wallet reads it again when it ends (RN-ECO-34 to 36); the shop and
@@ -324,7 +341,7 @@ Future<void> registerDependencies(
   final IConnectivity network =
       connectivity ?? ConnectivityAdapter(Connectivity());
   final IProgressGateway progressGateway = HttpProgressGateway(api);
-  final ISyncOutbox outbox = DriftSyncOutbox(database);
+  final ISyncOutbox outbox = LocalSyncOutbox(progressStorage);
   // The honey of the account goes with the progress (ECO-02).
   final IWalletGateway walletGateway = HttpWalletGateway(api);
   // Only with a valid session (D-174), and safe to retry (RN-COM-84,

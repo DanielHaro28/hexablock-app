@@ -3262,6 +3262,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59) |
 | Lecciones | La app ya cumplía la matriz después del refactor de #363 y #364, así que no hizo falta una lista de excepciones. Se comprobó que el control no pasa en vacío: con la matriz ciega fallan los *fixtures*, con una importación real de `hexa_variants` en un *widget* falla con su archivo y su línea, y con la vista previa registrada falla la prueba de D-138. La UI todavía importa `hexa_application` en 16 archivos (tipos como `GameKey` o `LevelAttempt`): la matriz decide sobre el dominio y deja ver la capa 2, como permite la regla de dependencias |
 
+### IA-314 · Activación de cuenta compartida y rechazo tardío de una sesión (#371) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Agarra las issues [#368 a #376] que están libres. Actualiza a la última versión y empieza a trabajar en esos issues; recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad» |
+| Resultado | Issue #371. Capa 2: `AccountActivation`, que usan `LoginUseCase` y `RegisterUseCase` para el bloqueo de `SignInRule` y la secuencia borrar, activar y guardar (D-236, D-237); cada comando conserva su validación y su pedido. `GuardedSessionStore` envuelve el almacén de la sesión, hace una operación a la vez y `forgetRejected` borra la sesión solo si sigue siendo la rechazada; `DioApiClient` lo usa ante un 401 y el *composition root* registra uno solo. Pruebas: la misma secuencia para los dos comandos, con fallos al borrar, al activar y al guardar y un perfil ya existente (`account_activation_test`); el almacén con una lectura lenta (`GuardedSessionStoreTestApi`); y en el cliente, una respuesta retenida de la sesión A que llega después de que B inició sesión (`FakeServer.answersJsonLate`) |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59) |
+| Lecciones | El riesgo era real: la prueba del cliente falló antes de la corrección, porque la sesión de B quedaba en `null`. Unificar la secuencia mostró una diferencia: `RegisterUseCase` devolvía el perfil que armaba y no el que guarda el dispositivo, así que con un perfil ya existente devolvía otra fecha. Para no romper los PR abiertos que implementan `ISessionStore` (#396, #398), el puerto no cambió: la comparación vive en un decorador de capa 2. Se comprobó que la prueba de orden falla si se quita la serialización |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -26,6 +26,9 @@ import 'fake_server.dart';
 final class ApiClientTestApi {
   final _server = FakeServer();
   final _sessions = InMemorySessionStore();
+
+  /// The store the client and the other account share, as in the app.
+  late final _guarded = GuardedSessionStore(_sessions);
   var _deadline = DioApiClient.maxDuration;
 
   /// The time limit of a test where it runs out: a test never waits for it.
@@ -62,6 +65,11 @@ final class ApiClientTestApi {
     _sent = mebibytes;
     _server.answersMiB(mebibytes, declared: declared);
   });
+
+  /// The server holds its answer, [status] with [json], until the `when…`
+  /// lets it go.
+  ApiClientTestApi givenTheServerAnswersLate(int status, Object? json) =>
+      _given(() => _server.answersJsonLate(status, json));
 
   /// The player is signed in with [session] (SEC-MOB-01).
   ApiClientTestApi givenTheSession(Session session) =>
@@ -142,6 +150,22 @@ final class ApiClientTestApi {
     (client) => client.putJson(path, body, authenticated: authenticated),
   );
 
+  /// A request with the session kept is on its way to [path] when another
+  /// account signs in on the device with [other]; then the answer the
+  /// server held comes ([givenTheServerAnswersLate], #371).
+  Future<void> whenAnotherAccountSignsInWhileARequestWaits(
+    String path,
+    Session other,
+  ) => _when((client) async {
+    final request = client.getJson(path, authenticated: true);
+    // The request read the session it sends before this point.
+    await pumpEventQueue();
+    await _guarded.clear();
+    await _guarded.write(other);
+    _server.release();
+    return request;
+  });
+
   Future<void> _when(Future<Object?> Function(DioApiClient) request) async {
     _before();
     _acted = true;
@@ -150,7 +174,7 @@ final class ApiClientTestApi {
       final client = DioApiClient(
         _baseUrl,
         adapter: _server,
-        sessions: _sessions,
+        sessions: _guarded,
         deadline: _deadline,
       );
       addTearDown(client.close);

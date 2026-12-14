@@ -3306,6 +3306,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ pendiente: revisar que los diagramas y las filas nuevas de ARQ-01 y ARQ-03 describen bien el refactor de `@DanielHaro28` |
 | Lecciones | Los diagramas de clases se escriben a mano y nada en el CI los compara con el código, así que cada refactor los deja atrás; el chequeo de `dependencies.md` tampoco corre en el CI. Comparar los nombres declarados con los nodos encuentra lo que falta en segundos, pero los miembros solo se pueden revisar leyendo cada clase |
 
+### IA-322 · Nombre de la app: Honeycomb Buzzle — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Queremos buscar un nombre que tenga más identidad con nosotros… abejas, panales, hexágonos, pero no es solo hexágonos… dame opciones»; después, «Lo llamaremos Honeycomb Buzzle», «Se llamará así en español y en inglés» y «Sí, abre el PR» |
+| Resultado | La IA propuso nombres agrupados por concepto (apicultura, comportamiento de las abejas, panal y miel) y el equipo eligió «Honeycomb Buzzle» (D-293). Cambian `appTitle` en los ARB de español e inglés, la etiqueta de Android, el título y el manifiesto de la versión web (#411), el README, la descripción del `pubspec`, dos textos del sistema de diseño y la prueba de la pantalla de carga que buscaba el nombre; DIS-34 lo registra en la revisión del diseño |
+| Modificaciones del equipo | El nombre lo eligió el equipo, combinando dos de las opciones propuestas. ⚠️ completar: verlo en un teléfono angosto (la cabecera de Inicio y la pantalla de carga) |
+| Lecciones | Solo cambia el nombre visible: renombrar los paquetes, las clases o el id de Android no se ve en la app, obliga a reinstalarla y habría chocado con los PR abiertos justo antes de la entrega |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

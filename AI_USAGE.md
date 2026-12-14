@@ -3328,7 +3328,19 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | Revisado por @DanielHaro28. |
 | Lecciones | `docs-check` compara los documentos y esquemas compartidos contra la rama homónima de `hexablock-app`; sincronizar ambos repositorios en la misma rama evita el fallo de `check_shared.py`. |
 
+### IA-332 · Panel web de solo lectura para logs y datos del juego (#125) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con subagentes de pruebas, revisión de arquitectura y revisión de seguridad |
+| Prompt | «Implementar story #125, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» y «A,A,A, Ok» |
+| Resultado | Issue `hexablock-api#125` asignado, rama `feat/125-admin-panel` en ambos repos. En `hexablock-api`: 7 endpoints `/v1/admin/*` en `docs/contracts/openapi.yaml`, `InMemoryLogBuffer` conectado al pipeline de logs, CSP estricta para `/admin` y módulo `admin` de 4 capas con SPA vanilla. En `hexablock-app`: copia pareada de `docs/contracts/openapi.yaml`. |
+| Modificaciones del equipo | @DanielHaro28 eligió las opciones A, A, A (documentar `/v1/admin/*` en `openapi.yaml`, enmascarar correos en búsquedas y servir SPA vanilla + buffer en memoria), aprobó el plan y revisó las pruebas escritas por la IA (D-59). Queda verificar tras el despliegue en EC2. |
+| Lecciones | El subagente de arquitectura detectó que `admin-query.dto.ts` y `admin-panel.html.ts` usaban `hexa-match` y `triangle` en lugar de `hexa-merge`, `tri`, `cube` y `any` del contrato; se alinearon contra `common.schema.json`. El subagente de pruebas detectó nombres sin `_when_` y acceso directo al doble `logBuffer` desde la prueba, corregido con `givenLogs(...)` en `AdminTestApi`. |
+
 ## 4. Evaluación crítica
+
 
 ### 4.1 Porcentaje aproximado de asistencia
 
@@ -3539,6 +3551,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
 | La IA propuso dibujar los símbolos solo en Sort, porque RNF-51 solo lo nombra, aunque el sistema de diseño dice que cada color de ficha lleva uno (IA-325) | @dicpc preguntó si no eran en todos los juegos | Se extendió a Sort, Fit y Lines antes de escribir código. |
 | La IA anotó la decisión del avatar del inicio como D-295, un ID que `main` ya usaba para los símbolos de las fichas (IA-328) | La IA vio el ID en la entrada IA-326 al preparar el registro; `check_ids.py` no detecta definiciones repetidas | Se renumeró a D-296 con `next_id.py` antes del commit |
+
+| `admin-query.dto.ts` y `admin-panel.html.ts` listaban `hexa-match` y `triangle` en lugar de `hexa-merge`, `tri`, `cube` y `any` del contrato (IA-332) | Revisión de arquitectura contra `docs/contracts/schemas/common.schema.json` | Se alinearon `GAME_IDS`, `TOPOLOGIES`, `LEVEL_TOPOLOGIES` y los `<select>` del panel con el contrato |
 
 ### 4.3 Reflexión del equipo
 

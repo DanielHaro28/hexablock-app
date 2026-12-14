@@ -12,6 +12,7 @@ import '../ports/sync_outbox.dart';
 import '../ports/unit_of_work.dart';
 import '../ports/wallet_gateway.dart';
 import '../ports/wallet_snapshot_repository.dart';
+import '../progress.dart';
 import '../sync.dart';
 import '../wallet.dart';
 import '../wallet_sync.dart';
@@ -90,28 +91,30 @@ final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
     var sent = 0;
     var confirmed = 0;
     for (final entry in _byGame(pending).entries) {
-      // Each request is sent with the session of the moment: once another
-      // account is active, nothing more of this one is sent (D-237).
-      if (!await _stillActive(profile)) {
-        return Right(SyncReport(sent: sent, confirmed: confirmed));
-      }
-      final answer = await _progress.push(
-        GameProgress(entry.key, {
-          for (final results in entry.value)
-            results.game.topologyId: results.progress,
-        }),
-      );
-      // The answer may belong to the account that signed in meanwhile:
-      // its results stay pending, and sending them again is safe
-      // (RN-COM-84).
-      if (!await _stillActive(profile)) {
-        return Right(SyncReport(sent: sent, confirmed: confirmed));
-      }
-      for (final results in entry.value) {
-        sent += results.revisions.length;
-        final consolidated = answer.sections[results.game.topologyId];
-        if (consolidated == null) continue;
-        confirmed += await _outbox.markSent(profile, results, consolidated);
+      for (final batch in _batchesOf(entry.value)) {
+        // Each request is sent with the session of the moment: once another
+        // account is active, nothing more of this one is sent (D-237).
+        if (!await _stillActive(profile)) {
+          return Right(SyncReport(sent: sent, confirmed: confirmed));
+        }
+        final answer = await _progress.push(
+          GameProgress(entry.key, {
+            for (final results in batch)
+              results.game.topologyId: results.progress,
+          }),
+        );
+        // The answer may belong to the account that signed in meanwhile:
+        // its results stay pending, and sending them again is safe
+        // (RN-COM-84).
+        if (!await _stillActive(profile)) {
+          return Right(SyncReport(sent: sent, confirmed: confirmed));
+        }
+        for (final results in batch) {
+          sent += results.revisions.length;
+          final consolidated = answer.sections[results.game.topologyId];
+          if (consolidated == null) continue;
+          confirmed += await _outbox.markSent(profile, results, consolidated);
+        }
       }
     }
     await _sendSpends(profile);
@@ -179,5 +182,66 @@ final class SyncProgressUseCase implements ICommandService<(), SyncReport> {
       (byGame[results.game.gameId] ??= []).add(results);
     }
     return byGame;
+  }
+
+  /// Splits each section of [sections] into chunks of at most
+  /// [GameProgress.maxBatchLevels] levels, aligned across topologies by batch
+  /// index so each PUT respects `batchLevelsLimit`.
+  static List<List<PendingProgress>> _batchesOf(
+    List<PendingProgress> sections,
+  ) {
+    final bySection = [for (final section in sections) _chunkSection(section)];
+    final maxBatches = bySection.fold<int>(
+      0,
+      (best, chunks) => max(best, chunks.length),
+    );
+    return [
+      for (var index = 0; index < maxBatches; index++)
+        [
+          for (final chunks in bySection)
+            if (index < chunks.length) chunks[index],
+        ],
+    ];
+  }
+
+  static List<PendingProgress> _chunkSection(PendingProgress section) {
+    final progress = section.progress;
+    if (progress is! LevelsProgress ||
+        progress.levels.length <= GameProgress.maxBatchLevels) {
+      return [section];
+    }
+    final ids = progress.levels.keys.toList(growable: false);
+    final chunks = <PendingProgress>[];
+    for (
+      var start = 0;
+      start < ids.length;
+      start += GameProgress.maxBatchLevels
+    ) {
+      final slice = ids.sublist(
+        start,
+        min(start + GameProgress.maxBatchLevels, ids.length),
+      );
+      final batchLevels = <String, LevelAttempt>{};
+      final batchRanked = <String, LevelAttempt>{};
+      final batchRevisions = <ResultKey, int>{};
+      for (final id in slice) {
+        batchLevels[id] = progress.levels[id]!;
+        if (progress.ranked[id] case final ranked?) {
+          batchRanked[id] = ranked;
+        }
+        final key = ResultKey.level(id);
+        if (section.revisions[key] case final revision?) {
+          batchRevisions[key] = revision;
+        }
+      }
+      chunks.add(
+        PendingProgress(
+          section.game,
+          LevelsProgress(batchLevels, ranked: batchRanked),
+          batchRevisions,
+        ),
+      );
+    }
+    return chunks;
   }
 }

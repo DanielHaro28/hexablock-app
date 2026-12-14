@@ -105,6 +105,10 @@ final class PendingProgress {
 /// changed, and what the API answers: the consolidated value of each of
 /// them (RN-COM-86).
 final class GameProgress {
+  /// The most levels a single sync request (`PUT /v1/me/progress/{gameId}`)
+  /// may carry per section (`progress.schema.json#/$defs/batchLevelsLimit`).
+  static const maxBatchLevels = 1000;
+
   /// The progress of [gameId], by shape in [sections].
   GameProgress(this.gameId, Map<String, VariantProgress> sections)
     : sections = Map<String, VariantProgress>.unmodifiable(sections);

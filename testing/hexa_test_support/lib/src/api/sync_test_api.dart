@@ -115,6 +115,18 @@ final class SyncTestApi {
     return this;
   }
 
+  /// The [requestNumber]-th `push` request (1-based) throws [failure], while
+  /// earlier and later requests succeed.
+  SyncTestApi givenTheApiFailsOnRequest(
+    int requestNumber,
+    AppException failure,
+  ) {
+    _api
+      ..failure = failure
+      ..failOnPush = requestNumber;
+    return this;
+  }
+
   /// The server keeps [progress] in [game]: what a download gives
   /// (RN-COM-90).
   SyncTestApi givenTheServerHas(GameKey game, VariantProgress progress) {
@@ -190,6 +202,8 @@ final class SyncTestApi {
 
   /// The progress of the account is synced.
   Future<void> whenTheProgressIsSynced() async {
+    _error = null;
+    _result = null;
     final profiles = FakeProfileRepository(
       guestCreatedAt: ProfileMother.createdAt,
       active: _active,

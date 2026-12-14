@@ -305,6 +305,72 @@ void main() {
       ]);
     });
 
+    test('should_recover_1001_levels_and_keep_other_games_when_downloading_all_progress', () async {
+      // Arrange: 1001 levels in `levels` and `ranked.levels`, plus another game
+      final allLevelsJson = <String, Object?>{
+        for (var i = 1; i <= 1001; i++)
+          'fit-hex-${i.toString().padLeft(4, '0')}': {
+            'stars': 3,
+            'timeMs': 25000,
+            'moves': 3,
+            'achievedAt': '2026-11-10T14:12:00Z',
+          },
+      };
+      final allRankedJson = <String, Object?>{
+        for (var i = 1; i <= 1001; i++)
+          'fit-hex-${i.toString().padLeft(4, '0')}': {
+            'stars': 2,
+            'timeMs': 35000,
+            'moves': 5,
+            'achievedAt': '2026-11-10T14:00:00Z',
+          },
+      };
+      final expectedLevels = {
+        for (var i = 1; i <= 1001; i++)
+          'fit-hex-${i.toString().padLeft(4, '0')}': fit(
+            3,
+            25000,
+            3,
+            '2026-11-10T14:12:00Z',
+          ),
+      };
+      final expectedRanked = {
+        for (var i = 1; i <= 1001; i++)
+          'fit-hex-${i.toString().padLeft(4, '0')}': fit(
+            2,
+            35000,
+            5,
+            '2026-11-10T14:00:00Z',
+          ),
+      };
+      final api = ProgressGatewayTestApi().givenTheServerAnswers(
+        ProgressJsonMother.all([
+          {
+            'gameId': 'hexa-fit',
+            'sections': {
+              'hex': {
+                'kind': 'levels',
+                'levels': allLevelsJson,
+                'ranked': {'levels': allRankedJson},
+              },
+            },
+          },
+          ProgressJsonMother.linesProgress(),
+        ]),
+      );
+
+      // Act
+      await api.whenAllTheProgressIsRead();
+
+      // Assert
+      api.thenAllTheProgressIs([
+        GameProgress('hexa-fit', {
+          'hex': ProgressMother.levels(expectedLevels, ranked: expectedRanked),
+        }),
+        linesRecords,
+      ]);
+    });
+
     test('should_read_nothing_when_the_account_has_no_progress', () async {
       // Arrange
       final api = ProgressGatewayTestApi().givenTheServerAnswers(

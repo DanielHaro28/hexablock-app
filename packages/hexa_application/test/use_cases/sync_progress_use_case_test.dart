@@ -354,4 +354,83 @@ void main() {
         ..thenStillPendingIn(otherGame, {const ResultKey.record()});
     });
   });
+
+  group('RN-COM-86 · chunked batches over 1000 levels', () {
+    test('should_split_a_section_over_1000_levels_into_batches_keeping_ranked_and_revisions', () async {
+      // Arrange: 1001 pending levels; odd levels have a distinct ranked attempt,
+      // even levels are power-only (absent from ranked).
+      final levels = <String, LevelAttempt>{};
+      final ranked = <String, LevelAttempt>{};
+      for (var i = 1; i <= 1001; i++) {
+        final id = 'lvl-${i.toString().padLeft(4, '0')}';
+        levels[id] = ProgressMother.attempt(moves: 3);
+        if (i.isOdd) {
+          ranked[id] = ProgressMother.attempt(moves: 5);
+        }
+      }
+      final firstLevels = Map.fromEntries(levels.entries.take(1000));
+      final firstRanked = {
+        for (final id in firstLevels.keys)
+          if (ranked.containsKey(id)) id: ranked[id]!,
+      };
+      final lastEntry = levels.entries.last;
+      final lastRanked = {
+        if (ranked.containsKey(lastEntry.key))
+          lastEntry.key: ranked[lastEntry.key]!,
+      };
+      final sync = SyncTestApi().givenTheDeviceHas(
+        game,
+        ProgressMother.levels(levels, ranked: ranked),
+      );
+
+      // Act
+      await sync.whenTheProgressIsSynced();
+
+      // Assert
+      sync
+        ..thenTheApiReceived([
+          GameProgress(game.gameId, {
+            game.topologyId: ProgressMother.levels(
+              firstLevels,
+              ranked: firstRanked,
+            ),
+          }),
+          GameProgress(game.gameId, {
+            game.topologyId: ProgressMother.levels({
+              lastEntry.key: lastEntry.value,
+            }, ranked: lastRanked),
+          }),
+        ])
+        ..thenNothingIsPendingIn(game)
+        ..thenTheReportIs(const SyncReport(sent: 1001, confirmed: 1001));
+    });
+
+    test('should_keep_first_batch_confirmed_and_retry_only_remaining_levels_when_second_batch_fails', () async {
+      // Arrange
+      const failure = NetworkException(timeout: true);
+      final levels = {
+        for (var i = 1; i <= 1001; i++)
+          'lvl-${i.toString().padLeft(4, '0')}': ProgressMother.attempt(),
+      };
+      final sync = SyncTestApi()
+          .givenTheDeviceHas(game, ProgressMother.levels(levels))
+          .givenTheApiFailsOnRequest(2, failure);
+
+      // Act 1: second batch fails
+      await sync.whenTheProgressIsSynced();
+
+      // Assert 1: first 1000 are confirmed, only lvl-1001 remains pending
+      sync
+        ..thenTheFailureComesThrough(failure)
+        ..thenStillPendingIn(game, {const ResultKey.level('lvl-1001')});
+
+      // Act 2: retry sends only the remaining 1 level
+      await sync.whenTheProgressIsSynced();
+
+      // Assert 2
+      sync
+        ..thenNothingIsPendingIn(game)
+        ..thenTheReportIs(const SyncReport(sent: 1, confirmed: 1));
+    });
+  });
 }

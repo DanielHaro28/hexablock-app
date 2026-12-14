@@ -24,6 +24,11 @@ final class FakeProgressGateway implements IProgressGateway {
   /// The games whose request throws [failure]; every game when empty.
   final failingGames = <String>{};
 
+  /// If set, only the [failOnPush]-th `push` call (1-based) throws [failure].
+  int? failOnPush;
+
+  int _pushCount = 0;
+
   /// Runs while a request travels, before the API answers: what the player
   /// does on the device in that time.
   void Function()? whilePushing;
@@ -33,8 +38,11 @@ final class FakeProgressGateway implements IProgressGateway {
 
   @override
   Future<GameProgress> push(GameProgress update) async {
+    _pushCount++;
     if (failure case final failure?
-        when failingGames.isEmpty || failingGames.contains(update.gameId)) {
+        when failOnPush != null
+            ? _pushCount == failOnPush
+            : (failingGames.isEmpty || failingGames.contains(update.gameId))) {
       throw failure;
     }
     pushed.add(update);

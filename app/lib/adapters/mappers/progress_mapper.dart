@@ -22,8 +22,9 @@ final class ProgressMapper {
   /// The most games an `allProgress` holds (`progress.schema.json`).
   static const maxGames = 20;
 
-  /// The most levels a section holds (`progress.schema.json`).
-  static const maxLevels = 1000;
+  /// The most levels a single sync batch holds per section
+  /// (`progress.schema.json#/$defs/batchLevelsLimit`), not `allProgress` history.
+  static const maxBatchLevels = GameProgress.maxBatchLevels;
 
   /// The most shapes a game holds: the schema sets no limit, so the app
   /// takes as many as games (SEC-MOB-06).
@@ -47,7 +48,7 @@ final class ProgressMapper {
   /// The `gameProgress` in [json] that answers [sent], or `null` if [json]
   /// is not one or does not answer exactly what was sent.
   GameProgress? readAnswer(Object? json, GameProgress sent) {
-    final answer = _game(json);
+    final answer = _game(json, maxLevels: maxBatchLevels);
     if (answer == null ||
         answer.gameId != sent.gameId ||
         answer.sections.length != sent.sections.length) {
@@ -79,7 +80,7 @@ final class ProgressMapper {
 
   /// [json] as a `gameProgress`, or `null`: all its sections of the same
   /// kind, as a game keeps either records or levels (D-45).
-  static GameProgress? _game(Object? json) {
+  static GameProgress? _game(Object? json, {int? maxLevels}) {
     if (json is! Map<Object?, Object?> || json.length != 2) return null;
     final gameId = json['gameId'];
     final sections = json['sections'];
@@ -91,7 +92,7 @@ final class ProgressMapper {
     }
     final read = <String, VariantProgress>{};
     for (final MapEntry(:key, :value) in sections.entries) {
-      final section = _section(value);
+      final section = _section(value, maxLevels: maxLevels);
       if (key is! String || !_topology.hasMatch(key) || section == null) {
         return null;
       }
@@ -105,7 +106,7 @@ final class ProgressMapper {
   }
 
   /// [json] as a section, a record or levels, or `null`.
-  static VariantProgress? _section(Object? json) {
+  static VariantProgress? _section(Object? json, {int? maxLevels}) {
     if (json is! Map<Object?, Object?>) return null;
     final ranked = json['ranked'];
     if (json.containsKey('ranked') && ranked is! Map<Object?, Object?>) {
@@ -144,11 +145,11 @@ final class ProgressMapper {
         )) {
           return null;
         }
-        final levels = _levels(json['levels']);
+        final levels = _levels(json['levels'], maxLevels: maxLevels);
         if (levels == null) return null;
         if (ranked is! Map<Object?, Object?>) return LevelsProgress(levels);
         if (ranked.length != 1) return null;
-        final rankedLevels = _levels(ranked['levels']);
+        final rankedLevels = _levels(ranked['levels'], maxLevels: maxLevels);
         if (rankedLevels == null ||
             !rankedLevels.entries.every((entry) {
               final overall = levels[entry.key];
@@ -170,8 +171,11 @@ final class ProgressMapper {
     return (score: score, achievedAt: achievedAt);
   }
 
-  static Map<String, LevelAttempt>? _levels(Object? json) {
-    if (json is! Map<Object?, Object?> || json.length > maxLevels) return null;
+  static Map<String, LevelAttempt>? _levels(Object? json, {int? maxLevels}) {
+    if (json is! Map<Object?, Object?> ||
+        (maxLevels != null && json.length > maxLevels)) {
+      return null;
+    }
     final read = <String, LevelAttempt>{};
     for (final MapEntry(:key, :value) in json.entries) {
       final attempt = _attempt(value);

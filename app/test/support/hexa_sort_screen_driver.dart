@@ -18,9 +18,11 @@ import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
+import 'package:hexablock_app/frameworks/ui/board/tile_symbol_scope.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_level_bubble.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_pill_button.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_cell_painter.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_sort/sort_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
 import 'package:hexablock_app/frameworks/ui/navigation/app_navigator.dart';
@@ -49,6 +51,40 @@ typedef _Tray = ShapeView<String, SortStackVisual>;
 /// 251-252). The board and the tray are painted on a canvas, so what they
 /// show is what the screen asks them to paint.
 final class HexaSortScreenDriver with DefeatSheetSteps {
+  bool _symbolsHidden = false;
+
+  /// The player chose to hide the symbols on the tiles (RN-COM-117).
+  HexaSortScreenDriver givenTheSymbolsAreHidden() {
+    _symbolsHidden = true;
+    return this;
+  }
+
+  /// Every board and tray piece on screen is painted without symbols.
+  void thenNoTileShowsASymbol() {
+    final painters = [
+      for (final widget in _tester.widgetList(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BoardView<String, SortStackVisual> ||
+              widget is ShapeView<String, SortStackVisual>,
+        ),
+      ))
+        switch (widget) {
+          BoardView<String, SortStackVisual>(:final painter) => painter,
+          ShapeView<String, SortStackVisual>(:final painter) => painter,
+          _ => null,
+        },
+    ];
+    expect(painters, hasLength(greaterThan(1)));
+    for (final painter in painters) {
+      expect((painter! as SortCellPainter).symbols.visible, isFalse);
+    }
+  }
+
+  /// [app] under what the player chose about the symbols.
+  Widget _withSymbols(Widget app) =>
+      _symbolsHidden ? TileSymbolScope(visible: false, child: app) : app;
+
   /// A driver of the screen of [_tester].
   HexaSortScreenDriver(this._tester);
 
@@ -142,7 +178,7 @@ final class HexaSortScreenDriver with DefeatSheetSteps {
               data: const MediaQueryData(disableAnimations: true),
               child: route,
             )
-          : route,
+          : _withSymbols(route),
     );
     // The power bar reads the wallet from the database.
     await _settleWithTheDatabase();

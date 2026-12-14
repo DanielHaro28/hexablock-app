@@ -4,6 +4,9 @@ import 'package:flutter/widgets.dart';
 /// sees by them, not by the type or the position of a widget, so changing
 /// the layout of the screen breaks no test (Martin, cap. 28, p. 251).
 abstract final class HomeKeys {
+  /// The drawing of the avatar the player chose (RN-TND-21).
+  static const avatar = ValueKey<String>('home-avatar');
+
   /// The name of the suite.
   static const title = ValueKey<String>('home-title');
 

@@ -9,6 +9,7 @@ import '../../theme/hexa_colors.dart';
 import '../board/board_geometry.dart';
 import '../board/cell_painter.dart';
 import '../board/cells_painter.dart';
+import '../board/tile_symbol_painter.dart';
 import 'sort_cell_painter.dart';
 import 'sort_disc_painter.dart';
 import 'sort_move_timeline.dart';
@@ -24,6 +25,7 @@ final class SortAnimationPainter extends CustomPainter {
     required this.progress,
     required this.cellPainter,
     required this.colors,
+    required this.symbols,
   });
 
   /// Geometry of the inclined board.
@@ -40,6 +42,9 @@ final class SortAnimationPainter extends CustomPainter {
 
   /// Theme palette.
   final HexaColors colors;
+
+  /// The symbol of each tile color.
+  final TileSymbolPainter symbols;
 
   static const double _squashExpandFactor = 0.4;
   static const double _shadowArcFade = 0.35;
@@ -189,6 +194,7 @@ final class SortAnimationPainter extends CustomPainter {
         disc.cellHeight,
         disc.colorName,
         colors,
+        symbols,
         scale: disc.flipScale,
       );
     }
@@ -256,6 +262,7 @@ final class SortAnimationPainter extends CustomPainter {
           cellHeight,
           clearing.color.name,
           colors,
+          symbols,
         );
       }
       if (isTop && clearing.flashOpacity > 0) {
@@ -277,7 +284,8 @@ final class SortAnimationPainter extends CustomPainter {
       oldDelegate.timeline != timeline ||
       oldDelegate.geometry != geometry ||
       oldDelegate.cellPainter != cellPainter ||
-      oldDelegate.colors != colors;
+      oldDelegate.colors != colors ||
+      oldDelegate.symbols != symbols;
 }
 
 final class _PreparedFlyingTile {

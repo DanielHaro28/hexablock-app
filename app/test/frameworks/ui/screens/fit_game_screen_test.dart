@@ -916,4 +916,21 @@ void main() {
         );
     });
   });
+
+  group('RN-COM-117', () {
+    testWidgets('should_draw_no_symbol_when_the_player_hid_them', (
+      tester,
+    ) async {
+      // Arrange
+      final game = HexaFitScreenDriver(tester)
+        ..givenTheDeviceLanguageIs('en')
+        ..givenTheSymbolsAreHidden();
+
+      // Act
+      await game.whenThePlayerOpensTheFirstLevel();
+
+      // Assert
+      game.thenNoTileShowsASymbol();
+    });
+  });
 }

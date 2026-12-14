@@ -1063,6 +1063,21 @@ void main() {
       },
     );
   });
+
+  group('RN-COM-117', () {
+    testWidgets('should_draw_no_symbol_when_the_player_hid_them', (
+      tester,
+    ) async {
+      // Arrange
+      final game = HexaSortScreenDriver(tester)..givenTheSymbolsAreHidden();
+
+      // Act
+      await game.whenThePlayerOpensTheLevel('sort-hex-007');
+
+      // Assert
+      game.thenNoTileShowsASymbol();
+    });
+  });
 }
 
 ColorStack _of(String tiles) => ColorStackMother.of(tiles);

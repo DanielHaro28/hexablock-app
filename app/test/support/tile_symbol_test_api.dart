@@ -45,11 +45,18 @@ final class TileSymbolTestApi {
     (coord) => [coord.q, coord.r],
   );
 
+  TileSymbolPainter _symbolPainter = const TileSymbolPainter(visible: true);
   Uint32List? _picture;
   Offset _animatedCenter = Offset.zero;
   double _animatedCellHeight = 0;
   final Map<String, TileSymbol?> _symbols = {};
   final List<Uint32List> _pictures = [];
+
+  /// The player chose to hide the symbols.
+  TileSymbolTestApi givenTheSymbolsAreHidden() {
+    _symbolPainter = const TileSymbolPainter(visible: false);
+    return this;
+  }
 
   /// Asks which symbol each of [colorNames] has.
   void whenAskingTheSymbolsOf(List<String> colorNames) {
@@ -67,7 +74,7 @@ final class TileSymbolTestApi {
     for (final name in colorNames) {
       _pictures.add(
         await _render(
-          (canvas) => TileSymbolPainter.paint(
+          (canvas) => _symbolPainter.paint(
             canvas,
             center: _middle,
             size: _symbolSize,
@@ -82,12 +89,13 @@ final class TileSymbolTestApi {
   /// Draws a Hexa Lines cell of the color [colorName], or empty if `null`.
   Future<void> whenDrawingALinesCell(String? colorName) async {
     _picture = await _render(
-      (canvas) => const LinesCellPainter(HexaColors.crema).paintPolygon(
-        canvas,
-        _hexagon,
-        _outline(),
-        colorName == null ? null : LinesColorVisual(colorName),
-      ),
+      (canvas) =>
+          LinesCellPainter(HexaColors.crema, _symbolPainter).paintPolygon(
+            canvas,
+            _hexagon,
+            _outline(),
+            colorName == null ? null : LinesColorVisual(colorName),
+          ),
     );
   }
 
@@ -96,7 +104,11 @@ final class TileSymbolTestApi {
   Future<void> whenDrawingAFitCell(String? colorName) async {
     _picture = await _render(
       (canvas) =>
-          FitCellPainter([colorName ?? ''], HexaColors.crema).paintPolygon(
+          FitCellPainter(
+            [colorName ?? ''],
+            HexaColors.crema,
+            _symbolPainter,
+          ).paintPolygon(
             canvas,
             _hexagon,
             _outline(),
@@ -108,19 +120,20 @@ final class TileSymbolTestApi {
   /// Draws a Hexa Sort stack of one tile of [colorName], as on the board.
   Future<void> whenDrawingASortStack(String colorName) async {
     _picture = await _render(
-      (canvas) => const SortCellPainter(HexaColors.crema).paintPolygon(
-        canvas,
-        _hexagon,
-        _outline(),
-        SortStackVisual([SortTileColorVisual(colorName)]),
-      ),
+      (canvas) =>
+          SortCellPainter(HexaColors.crema, _symbolPainter).paintPolygon(
+            canvas,
+            _hexagon,
+            _outline(),
+            SortStackVisual([SortTileColorVisual(colorName)]),
+          ),
     );
   }
 
   /// Draws a Hexa Sort stack of one tile of [colorName], as in the tray.
   Future<void> whenDrawingAFlatSortStack(String colorName) async {
     _picture = await _render(
-      (canvas) => const SortCellPainter(HexaColors.crema).paintCell(
+      (canvas) => SortCellPainter(HexaColors.crema, _symbolPainter).paintCell(
         canvas,
         _outline(),
         SortStackVisual([SortTileColorVisual(colorName)]),
@@ -187,6 +200,12 @@ final class TileSymbolTestApi {
   }
 
   /// The upper middle of the hexagon, where the symbol of a stack goes, is
+  /// one plain color.
+  void thenTheStackShowsNoSymbol() {
+    expect(_colorsIn(const Rect.fromLTRB(48, 30, 72, 48)), 1);
+  }
+
+  /// The upper middle of the hexagon, where the symbol of a stack goes, is
   /// not one plain color.
   void thenTheStackShowsASymbol() {
     expect(_colorsIn(const Rect.fromLTRB(48, 30, 72, 48)), greaterThan(1));
@@ -239,8 +258,9 @@ final class TileSymbolTestApi {
         geometry: geometry,
         timeline: timeline!,
         progress: 0,
-        cellPainter: const SortCellPainter(HexaColors.crema),
+        cellPainter: SortCellPainter(HexaColors.crema, _symbolPainter),
         colors: HexaColors.crema,
+        symbols: _symbolPainter,
       ).paint(canvas, const Size.square(_side * 1.0)),
     );
   }

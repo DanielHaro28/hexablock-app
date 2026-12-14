@@ -109,11 +109,12 @@ final class SessionTestApi {
   SessionTestApi givenThePlayerPlayed(int cell) =>
       _step('givenThePlayerPlayed', () => _played(_on(cell)));
 
-  /// The player already used [power] on the first cell.
-  SessionTestApi givenThePlayerUsedPower(FakePower power) => _step(
-    'givenThePlayerUsedPower',
-    () => _played(FakeMove.usePower(power, const FakeCoord(0, 0))),
-  );
+  /// The player already used [power] on [cell] (defaults to the first cell).
+  SessionTestApi givenThePlayerUsedPower(FakePower power, {int cell = 0}) =>
+      _step(
+        'givenThePlayerUsedPower',
+        () => _played(FakeMove.usePower(power, FakeCoord(cell, 0))),
+      );
 
   /// The player paused the game.
   SessionTestApi givenThePlayerPaused() =>
@@ -156,6 +157,30 @@ final class SessionTestApi {
     'whenThePlayerObservesTheBoard',
     () => _played(const FakeMove.usePower(FakePower.observe, FakeCoord(0, 0))),
   );
+
+  /// The player uses [power] on the first cell.
+  Future<void> whenThePlayerUsesPower(FakePower power) => _when(
+    'whenThePlayerUsesPower',
+    () => _played(FakeMove.usePower(power, const FakeCoord(0, 0))),
+  );
+
+  /// The player prepares and commits [power] on the first cell, capturing
+  /// [GameSession.snapshotAfter] before the engine publishes the turn.
+  Future<void> whenThePlayerCommitsPreparedPower(FakePower power) =>
+      _when('whenThePlayerCommitsPreparedPower', () async {
+        await _theEngine.submitWith<void>(
+          FakeMove.usePower(power, const FakeCoord(0, 0)),
+          (play) async {
+            final result = await play();
+            if (result case final AcceptedMove<FakeCoord, FakeState> turn) {
+              _saveOfTheWhen = _theSession.snapshotAfter(
+                turn,
+                changesBoard: power.spec.changesBoard,
+              );
+            }
+          },
+        );
+      });
 
   /// The player resumes a session.
   Future<void> whenThePlayerResumes() =>

@@ -111,8 +111,13 @@ final class UndoHistory<TMove, TState> implements IUndoable {
   );
 
   /// The undo states a prepared turn will leave when it commits.
-  /// Every new turn clears redo, and only a board change appends a state.
-  UndoSnapshot<TState> snapshotAfterTurn({required bool changesBoard}) {
+  /// Every new turn clears redo; a rescue turn clears the whole history
+  /// (D-281, RN-POD-24), and otherwise only a board change appends a state.
+  UndoSnapshot<TState> snapshotAfterTurn({
+    required bool changesBoard,
+    bool fromRescue = false,
+  }) {
+    if (fromRescue) return const UndoSnapshot();
     final undoStates = [
       for (final command in _done) command.before,
       if (changesBoard) _engine.state,
@@ -145,6 +150,10 @@ final class UndoHistory<TMove, TState> implements IUndoable {
 
   void _record(MoveCommand<TMove, TState> command) {
     _undone.clear(); // a new move discards what could be redone (RN-COM-62)
+    if (command.fromRescue) {
+      _done.clear(); // rescue is a point of no return (D-281, RN-POD-24)
+      return;
+    }
     if (!command.changesBoard) {
       if (_done.isNotEmpty) {
         final last = _done.removeLast();

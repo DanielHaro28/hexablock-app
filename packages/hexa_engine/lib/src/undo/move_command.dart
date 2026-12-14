@@ -13,10 +13,15 @@ final class MoveCommand<TMove, TState> {
     this.before,
     this.after, {
     this.changesBoard = true,
+    this.fromRescue = false,
   });
 
   /// Whether the history keeps a step for this turn (RN-POD-03).
   final bool changesBoard;
+
+  /// Whether this turn started in rescue, making it a point of no return
+  /// for undo history (D-281, RN-POD-24).
+  final bool fromRescue;
 
   /// The move that was played, or `null` for a turn restored from a saved
   /// game: a saved history keeps only states (D-107). Undo and redo never

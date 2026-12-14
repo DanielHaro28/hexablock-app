@@ -231,6 +231,7 @@ final class GameEngine<
 
   void _commit(TMove move, AcceptedMove<C, TState> turn, PowerSpec? power) {
     final before = _state;
+    final fromRescue = _phase.acceptsOnlyRescuePowers;
     _state = turn.state;
     _phase = _phase.onTurnStarted().onTurnFinished(turn.outcome);
     _publish(
@@ -240,6 +241,7 @@ final class GameEngine<
         before,
         _state,
         changesBoard: power?.changesBoard ?? true,
+        fromRescue: fromRescue,
       ),
     );
   }

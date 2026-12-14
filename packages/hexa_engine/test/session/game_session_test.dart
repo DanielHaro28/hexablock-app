@@ -246,6 +246,64 @@ void main() {
         ..thenTheFirstCellIsOccupied()
         ..thenThePhaseIs(const RescuePhase());
     });
+
+    test('should_clear_undo_history_when_a_turn_rescues_the_game', () async {
+      // Arrange (D-281)
+      final session = SessionTestApi()
+          .givenAGameWithPowers(cells: 1)
+          .givenTheGameCanUndo()
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await session.whenThePlayerUsesPower(FakePower.clear);
+
+      // Assert
+      session
+        ..thenThePhaseIs(const PlayingPhase())
+        ..thenNoTurnCanBeUndone();
+    });
+
+    test('should_allow_undoing_only_turns_played_after_a_rescue', () async {
+      // Arrange (D-281): defeat on 2-cell board, rescue cell 0 (clears undo),
+      // clear cell 1 while playing, then play a normal move on cell 0
+      final session = SessionTestApi()
+          .givenAGameWithPowers(cells: 2)
+          .givenTheGameCanUndo()
+          .givenThePlayerPlayed(0)
+          .givenThePlayerPlayed(1)
+          .givenThePlayerUsedPower(FakePower.clear, cell: 0)
+          .givenThePlayerUsedPower(FakePower.clear, cell: 1)
+          .givenThePlayerPlayed(0);
+
+      // Act
+      await session.whenThePlayerUndoes();
+
+      // Assert: undoes back to move 4 and only move 4 remains (pre-rescue gone)
+      session
+        ..thenThePhaseIs(const PlayingPhase())
+        ..thenTheStateMatchesStepsAfterMove(4)
+        ..thenTheGameCanUndoTurns(1);
+    });
+
+    test(
+      'should_save_empty_undo_history_when_preparing_a_rescue_turn',
+      () async {
+        // Arrange (D-281)
+        final session = SessionTestApi()
+            .givenAGameWithPowers(cells: 1)
+            .givenTheGameCanUndo()
+            .givenThePlayerPlayed(0);
+
+        // Act
+        await session.whenThePlayerCommitsPreparedPower(FakePower.clear);
+
+        // Assert
+        session
+          ..thenThePhaseIs(const PlayingPhase())
+          ..thenTheSaveUndoesTo([])
+          ..thenTheSaveRecordsRescue(false);
+      },
+    );
   });
 
   group('RN-POD-12', () {

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:hexa_application/hexa_application.dart';
 import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:test/test.dart';
@@ -356,6 +358,60 @@ void main() {
   });
 
   group('RN-COM-86 · chunked batches over 1000 levels', () {
+    int jsonBytesOf(GameProgress update) {
+      String instantOf(DateTime instant) {
+        final text = instant.toUtc().toIso8601String();
+        return text.endsWith('.000Z')
+            ? '${text.substring(0, text.length - 5)}Z'
+            : text;
+      }
+
+      Map<String, Object?> attemptJson(LevelAttempt a) => {
+        if (a.stars case final s?) 'stars': s,
+        if (a.timeMs case final t?) 'timeMs': t,
+        'moves': a.moves,
+        if (a.score case final sc?) 'score': sc,
+        'achievedAt': instantOf(a.achievedAt),
+      };
+
+      final body = {
+        'sections': {
+          for (final entry in update.sections.entries)
+            entry.key: switch (entry.value) {
+              HighScoreProgress(:final best, :final ranked) => {
+                'kind': 'highScore',
+                'best': {
+                  'score': best.score,
+                  'achievedAt': instantOf(best.achievedAt),
+                },
+                if (ranked != best)
+                  'ranked': {
+                    if (ranked != null)
+                      'best': {
+                        'score': ranked.score,
+                        'achievedAt': instantOf(ranked.achievedAt),
+                      },
+                  },
+              },
+              LevelsProgress(:final levels, :final ranked) => {
+                'kind': 'levels',
+                'levels': {
+                  for (final e in levels.entries) e.key: attemptJson(e.value),
+                },
+                if (!LevelsProgress.sameAttempts(levels, ranked))
+                  'ranked': {
+                    'levels': {
+                      for (final e in ranked.entries)
+                        e.key: attemptJson(e.value),
+                    },
+                  },
+              },
+            },
+        },
+      };
+      return utf8.encode(jsonEncode(body)).length;
+    }
+
     test('should_split_a_section_over_1000_levels_into_batches_keeping_ranked_and_revisions', () async {
       // Arrange: 1001 pending levels; odd levels have a distinct ranked attempt,
       // even levels are power-only (absent from ranked).
@@ -368,16 +424,43 @@ void main() {
           ranked[id] = ProgressMother.attempt(moves: 5);
         }
       }
-      final firstLevels = Map.fromEntries(levels.entries.take(1000));
-      final firstRanked = {
-        for (final id in firstLevels.keys)
-          if (ranked.containsKey(id)) id: ranked[id]!,
-      };
-      final lastEntry = levels.entries.last;
-      final lastRanked = {
-        if (ranked.containsKey(lastEntry.key))
-          lastEntry.key: ranked[lastEntry.key]!,
-      };
+      final sync = SyncTestApi().givenTheDeviceHas(
+        game,
+        ProgressMother.levels(levels, ranked: ranked),
+      );
+
+      // Act
+      await sync.whenTheProgressIsSynced();
+
+      // Assert: every batch stays within 1000 levels and 102400 bytes, and all 1001 confirm
+      sync
+        ..thenEveryRequestSatisfies((request) {
+          expect(
+            jsonBytesOf(request),
+            lessThanOrEqualTo(GameProgress.maxBatchBytes),
+          );
+          final section = request.sections[game.topologyId]! as LevelsProgress;
+          expect(
+            section.levels.length,
+            lessThanOrEqualTo(GameProgress.maxBatchLevels),
+          );
+          for (final id in section.levels.keys) {
+            expect(section.ranked[id], ranked[id]);
+          }
+        })
+        ..thenNothingIsPendingIn(game)
+        ..thenTheReportIs(const SyncReport(sent: 1001, confirmed: 1001));
+    });
+
+    test('should_keep_every_batch_within_102400_bytes_when_1001_fit_levels_have_distinct_ranked', () async {
+      // Arrange: 1001 Hexa Fit levels with distinct ranked attempts (~176 KB if sent in 1000)
+      final levels = <String, LevelAttempt>{};
+      final ranked = <String, LevelAttempt>{};
+      for (var i = 1; i <= 1001; i++) {
+        final id = 'fit-hex-${i.toString().padLeft(4, '0')}';
+        levels[id] = ProgressMother.attempt(stars: 3, timeMs: 25000, moves: 3);
+        ranked[id] = ProgressMother.attempt(stars: 2, timeMs: 35000, moves: 5);
+      }
       final sync = SyncTestApi().givenTheDeviceHas(
         game,
         ProgressMother.levels(levels, ranked: ranked),
@@ -388,22 +471,62 @@ void main() {
 
       // Assert
       sync
-        ..thenTheApiReceived([
-          GameProgress(game.gameId, {
-            game.topologyId: ProgressMother.levels(
-              firstLevels,
-              ranked: firstRanked,
-            ),
-          }),
-          GameProgress(game.gameId, {
-            game.topologyId: ProgressMother.levels({
-              lastEntry.key: lastEntry.value,
-            }, ranked: lastRanked),
-          }),
-        ])
+        ..thenEveryRequestSatisfies((request) {
+          expect(
+            jsonBytesOf(request),
+            lessThanOrEqualTo(GameProgress.maxBatchBytes),
+          );
+          final section = request.sections[game.topologyId]! as LevelsProgress;
+          expect(
+            section.levels.length,
+            lessThanOrEqualTo(GameProgress.maxBatchLevels),
+          );
+          expect(section.ranked.length, section.levels.length);
+        })
         ..thenNothingIsPendingIn(game)
         ..thenTheReportIs(const SyncReport(sent: 1001, confirmed: 1001));
     });
+
+    test(
+      'should_split_across_multiple_topologies_to_stay_within_102400_bytes',
+      () async {
+        // Arrange: 700 Fit levels in `hex` and 700 in `square` (each <= 1000, but > 102400 bytes combined)
+        final hexLevels = {
+          for (var i = 1; i <= 700; i++)
+            'fit-hex-${i.toString().padLeft(4, '0')}': ProgressMother.attempt(
+              stars: 3,
+              timeMs: 25000,
+              moves: 3,
+            ),
+        };
+        final squareLevels = {
+          for (var i = 1; i <= 700; i++)
+            'fit-sq-${i.toString().padLeft(4, '0')}': ProgressMother.attempt(
+              stars: 3,
+              timeMs: 25000,
+              moves: 3,
+            ),
+        };
+        final sync = SyncTestApi()
+            .givenTheDeviceHas(game, ProgressMother.levels(hexLevels))
+            .givenTheDeviceHas(otherShape, ProgressMother.levels(squareLevels));
+
+        // Act
+        await sync.whenTheProgressIsSynced();
+
+        // Assert
+        sync
+          ..thenEveryRequestSatisfies((request) {
+            expect(
+              jsonBytesOf(request),
+              lessThanOrEqualTo(GameProgress.maxBatchBytes),
+            );
+          })
+          ..thenNothingIsPendingIn(game)
+          ..thenNothingIsPendingIn(otherShape)
+          ..thenTheReportIs(const SyncReport(sent: 1400, confirmed: 1400));
+      },
+    );
 
     test('should_keep_first_batch_confirmed_and_retry_only_remaining_levels_when_second_batch_fails', () async {
       // Arrange

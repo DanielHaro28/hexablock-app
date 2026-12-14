@@ -234,6 +234,14 @@ final class SyncTestApi {
     expect(_api.pushed, requests);
   }
 
+  /// Every request received by the API satisfies [check], and at least one was sent.
+  void thenEveryRequestSatisfies(void Function(GameProgress request) check) {
+    expect(_api.pushed, isNotEmpty);
+    for (final request in _api.pushed) {
+      check(request);
+    }
+  }
+
   /// Nothing reached the API.
   void thenNothingReachedTheApi() {
     expect(_api.pushed, isEmpty);

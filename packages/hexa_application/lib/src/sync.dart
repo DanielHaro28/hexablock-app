@@ -109,6 +109,10 @@ final class GameProgress {
   /// may carry per section (`progress.schema.json#/$defs/batchLevelsLimit`).
   static const maxBatchLevels = 1000;
 
+  /// The most UTF-8 bytes a single sync request body (`progressUpdate`) may
+  /// occupy (100 KiB API body limit, `hexablock-api/src/app.setup.ts`).
+  static const maxBatchBytes = 102400;
+
   /// The progress of [gameId], by shape in [sections].
   GameProgress(this.gameId, Map<String, VariantProgress> sections)
     : sections = Map<String, VariantProgress>.unmodifiable(sections);

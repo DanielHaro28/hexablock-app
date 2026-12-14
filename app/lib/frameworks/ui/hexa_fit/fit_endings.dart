@@ -39,11 +39,13 @@ List<SheetSection> _sections(SheetData<FitExtraVisual> data) {
         case final missing?)
       SheetNote(missing, key: FitKeys.victoryMissing),
     SheetStats([
-      SheetStat(
-        label: texts.fitTimeLabel,
-        value: resultTimeText(state.playedTime),
-        valueKey: FitKeys.victoryTime,
-      ),
+      // A time that was not measured is not shown (T-39).
+      if (state.playedTime case final time?)
+        SheetStat(
+          label: texts.fitTimeLabel,
+          value: resultTimeText(time),
+          valueKey: FitKeys.victoryTime,
+        ),
       SheetStat(
         label: texts.movesLabel,
         value: '${state.moves}',

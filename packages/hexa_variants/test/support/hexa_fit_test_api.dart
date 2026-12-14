@@ -382,13 +382,31 @@ final class HexaFitTestApi<C extends Coord> {
 
   /// The stars of the game as it is now are the ones of completing it, of
   /// the moves if [moves] and of the time if [time] (RN-HF-62).
-  void thenTheStarsAre({required bool moves, required bool time}) {
-    final stars = FitStars.of(
-      _state.level.thresholds,
-      moves: _state.moves,
-      time: _state.playedTime(_playedTimeNow),
-    );
-    expect(stars.earned, [true, moves, time]);
+  void thenTheStarsAre({required bool moves, required bool time}) => expect(
+    FitAttempt.of(_state, activeTime: _playedTimeNow).stars.earned,
+    [true, moves, time],
+  );
+
+  /// The attempt as the victory sheet shows it and the progress keeps it:
+  /// [moves] moves in [time], with [stars] stars (RN-HF-62, RN-HF-92).
+  void thenTheAttemptIs({
+    required int moves,
+    required Duration time,
+    required int stars,
+  }) {
+    final attempt = FitAttempt.of(_state, activeTime: _playedTimeNow);
+    expect(attempt.moves, moves);
+    expect(attempt.time, time);
+    expect(attempt.stars.count, stars);
+  }
+
+  /// Read without a measured active time, the attempt has no time and does
+  /// not earn the time star: it never counts a zero (T-39). It still earns
+  /// the one of the moves if [moves].
+  void thenTheAttemptWithoutATimeEarns({required bool moves}) {
+    final attempt = FitAttempt.of(_state, activeTime: null);
+    expect(attempt.time, isNull);
+    expect(attempt.stars.earned, [true, moves, false]);
   }
 
   /// The time the player is credited with, with the Hourglass taken off

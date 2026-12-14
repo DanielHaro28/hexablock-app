@@ -3273,6 +3273,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59) |
 | Lecciones | El riesgo era real: la prueba del cliente falló antes de la corrección, porque la sesión de B quedaba en `null`. Unificar la secuencia mostró una diferencia: `RegisterUseCase` devolvía el perfil que armaba y no el que guarda el dispositivo, así que con un perfil ya existente devolvía otra fecha. Para no romper los PR abiertos que implementan `ISessionStore` (#396, #398), el puerto no cambió: la comparación vive en un decorador de capa 2. Se comprobó que la prueba de orden falla si se quita la serialización |
 
+### IA-329 · Las estrellas de Fit se calculan una sola vez (#368) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Continuemos con los issues que estábamos tratando antes, ya Daniel terminó lo que nos bloqueaba, actualiza a la última versión» (#368, #369, #374 y #376, tomados el 13-12 con «recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad») |
+| Resultado | Issue #368, rama `fix/t-39-fit-stars-once`. En el dominio, `FitAttempt` (`hexa_variants/lib/src/hexa_fit/fit_attempt.dart`) calcula una vez los movimientos, el tiempo con el reloj de arena descontado (RN-HF-92) y las estrellas (RN-HF-62); `FitStars.of` recibe un tiempo opcional y sin tiempo medido no da la estrella de tiempo. La hoja de victoria (`FitProjectionMapper`) y el registro (`HexaFitModule.levelResultOf`) leen el mismo `FitAttempt`: antes la vista usaba cero sin reloj y el guardado lanzaba un `StateError`. La hoja no muestra un tiempo que no se midió. Pruebas: en el dominio, el reloj de arena en el límite y un milisegundo por encima y el intento sin tiempo; en la app, la hoja y el progreso guardado con 40 s y 40,001 s |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59) |
+| Lecciones | El refactor de #361 y #367 ya había dejado el permiso de deshacer y rehacer en la aplicación, calculado por `UndoHistory` con `allowsUndo` y con `null` para la capacidad ausente, así que esa parte del Issue no necesitó código: el PR cita las pruebas que la cubren. Las pruebas de la app en el límite pasaban también antes del cambio, porque con reloj las dos rutas daban lo mismo; la diferencia real estaba en la falta de reloj, que se prueba en el dominio |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

@@ -4,7 +4,7 @@ import '../errors.dart';
 import '../game_keys.dart';
 import '../level_catalog.dart';
 import '../ports/economy_config.dart';
-import '../ports/level_repository.dart';
+import '../ports/level_source.dart';
 import '../ports/profile_repository.dart';
 import '../ports/progress_repository.dart';
 import '../ports/shop_catalog.dart';
@@ -49,7 +49,7 @@ final class GetWalletUseCase
 
   final IProfileRepository _profiles;
   final IProgressRepository _progress;
-  final ILevelRepository _levels;
+  final ILevelSource _levels;
   final ISpendLedgerRepository _ledger;
   final IWalletSnapshotRepository _snapshots;
   final IEconomyConfig _economy;

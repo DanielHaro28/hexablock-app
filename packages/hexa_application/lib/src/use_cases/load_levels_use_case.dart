@@ -4,7 +4,7 @@ import '../errors.dart';
 import '../game_keys.dart';
 import '../level.dart';
 import '../level_catalog.dart';
-import '../ports/level_repository.dart';
+import '../ports/level_source.dart';
 import '../ports/profile_repository.dart';
 import '../ports/progress_repository.dart';
 import '../progress.dart';
@@ -27,7 +27,7 @@ final class LoadLevelsUseCase
   /// of [_profiles] from [_progress].
   LoadLevelsUseCase(this._levels, this._progress, this._profiles);
 
-  final ILevelRepository _levels;
+  final ILevelSource _levels;
   final IProgressRepository _progress;
   final IProfileRepository _profiles;
 

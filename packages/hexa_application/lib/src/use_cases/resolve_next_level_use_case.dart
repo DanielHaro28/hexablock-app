@@ -4,7 +4,7 @@ import '../errors.dart';
 import '../game_keys.dart';
 import '../level.dart';
 import '../level_catalog.dart';
-import '../ports/level_repository.dart';
+import '../ports/level_source.dart';
 
 /// Asks which level follows [currentLevelId] in [game] (D-228, RN-COM-72).
 final class NextLevelQuery {
@@ -58,7 +58,7 @@ final class ResolveNextLevelUseCase
   /// Resolves next levels using [_levels].
   const ResolveNextLevelUseCase(this._levels);
 
-  final ILevelRepository _levels;
+  final ILevelSource _levels;
 
   /// Resolves the level after [currentLevelId] from an already-loaded [catalog].
   static NextLevelResolution resolve(

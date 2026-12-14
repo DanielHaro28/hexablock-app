@@ -3284,6 +3284,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59) |
 | Lecciones | El refactor de #361 y #367 ya había dejado el permiso de deshacer y rehacer en la aplicación, calculado por `UndoHistory` con `allowsUndo` y con `null` para la capacidad ausente, así que esa parte del Issue no necesitó código: el PR cita las pruebas que la cubren. Las pruebas de la app en el límite pasaban también antes del cambio, porque con reloj las dos rutas daban lo mismo; la diferencia real estaba en la falta de reloj, que se prueba en el dominio |
 
+### IA-320 · Separar la lectura de niveles de la descarga (#369) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Continuemos con los issues que estábamos tratando antes, ya Daniel terminó lo que nos bloqueaba, actualiza a la última versión» (#368, #369, #374 y #376, tomados el 13-12 con «recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad») |
+| Resultado | Issue #369, rama `refactor/t-40-level-source`. En la capa 2, el puerto `ILevelSource` (`bundled`, `downloaded`) y `ILevelRepository implements ILevelSource`, que suma `cursor` y `store` solo para `DownloadLevelsUseCase`. `LevelCatalog`, `StartGameUseCase`, `LoadLevelsUseCase`, `ResolveNextLevelUseCase` y `GetWalletUseCase` dependen de `ILevelSource`; en la capa 4, los módulos de Fit y Sort lo reciben y el *composition root* registra la misma instancia como `ILevelSource`. Los dobles del inicio y del siguiente nivel ya no simulan `cursor` ni `store` y leen por clave como dice el puerto. Prueba nueva: el inicio con niveles de otra figura y de otro juego en el dispositivo arma la partida solo con los suyos y los de `any`. ARQ-01 y ARQ-03 al día |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59) |
+| Lecciones | El `_ReadLevels` que señalaba la auditoría ya lo había quitado #366; lo que quedaba era que todo el que leía niveles dependía también de los comandos de descarga, y por eso los dobles del inicio tenían que fingir `cursor` y `store` e ignoraban la clave. La prueba nueva falló con ese doble antes del cambio. Los diagramas D2 todavía nombran `ILevelRepository`; se alinean en #376 junto con el resto de los diagramas |
+
 ### IA-327 · Arquitectura y diagramas de clases al día con el código integrado (#376, parte 2) — solo app
 
 | Campo | Contenido |

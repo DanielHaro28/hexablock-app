@@ -54,10 +54,13 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
     ILevelGateway: "«interface»\nILevelGateway" { shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 } }
     ILevelRepository: "«interface»\nILevelRepository" {
       shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
-      "+bundled(GameKey game)": "Future<List<LevelDefinition>>"
-      "+downloaded(GameKey game)": "Future<List<LevelDefinition>>"
       "+cursor(GameKey game)": "Future<String?>"
       "+store(game, levels, cursor)": "Future<void>"
+    }
+    ILevelSource: "«interface»\nILevelSource" {
+      shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
+      "+bundled(GameKey game)": "Future<List<LevelDefinition>>"
+      "+downloaded(GameKey game)": "Future<List<LevelDefinition>>"
     }
     ILevelValidator: "«interface»\nILevelValidator" {
       shape: class; style: { fill: "#2E6F40"; stroke: "#EEF7F0"; stroke-dash: 4 }
@@ -392,7 +395,7 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_profiles": "IProfileRepository"
       "-_progress": "IProgressRepository"
-      "-_levels": "ILevelRepository"
+      "-_levels": "ILevelSource"
       "-_ledger": "ISpendLedgerRepository"
       "-_snapshots": "IWalletSnapshotRepository"
       "-_economy": "IEconomyConfig"
@@ -431,7 +434,7 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
     }
     LoadLevelsUseCase: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "-_levels": "ILevelRepository"
+      "-_levels": "ILevelSource"
       "-_progress": "IProgressRepository"
       "-_profiles": "IProfileRepository"
       "+execute(GameKey command,)": "Future<Either<AppFailure, List<LevelSummary>>>"
@@ -504,7 +507,7 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
     }
     ResolveNextLevelUseCase: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "-_levels": "ILevelRepository"
+      "-_levels": "ILevelSource"
       "+resolve(List<LevelDefinition> catalog, String currentLevelId)$": "NextLevelResolution"
       "+execute(NextLevelQuery command)": "Future<Either<AppFailure, NextLevelResolution>>"
     }
@@ -1093,7 +1096,7 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
     }
     LevelCatalog: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "-_levels": "ILevelRepository"
+      "-_levels": "ILevelSource"
       "+load(GameKey game)": "Future<List<LevelDefinition>>"
     }
     LevelDefinition: {
@@ -1464,7 +1467,7 @@ capa2.casos_de_uso.ImportGuestProgressUseCase -> capa2.puertos.IProgressModels: 
 capa2.casos_de_uso.LeaveGameUseCase -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISavedGameRepository: { style.stroke: "#333333" }
 capa2.casos_de_uso.LeaveGameUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
 capa2.casos_de_uso.LoadLevelsUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
-capa2.casos_de_uso.LoadLevelsUseCase -> capa2.puertos.ILevelRepository: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.LoadLevelsUseCase -> capa2.puertos.ILevelSource: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa2.casos_de_uso.LoginUseCase -- capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
 capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_IAuthGateway: { style.stroke: "#333333" }
 capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso -> capa2.casos_de_uso.AccountActivation: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
@@ -1564,6 +1567,8 @@ capa2.puertos.ICommandService -- capa2.puertos.out_depende_ICommandService_to_ca
 capa2.puertos.out_depende_ICommandService_to_capa2_modelo -> capa2.modelo.AppFailure: { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa2.puertos.out_depende_ICommandService_to_capa2_modelo -> capa2.modelo.Either: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa2.puertos.ILevelGateway -> capa2.modelo.LevelPage: «devuelve» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa2.puertos.ILevelRepository -> capa2.puertos.ILevelSource: { style.stroke: "#333333"; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.puertos.ILevelSource -> capa2.modelo.LevelDefinition: «lee» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa2.puertos.ILevelRepository -> capa2.modelo.LevelDefinition: «persiste» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa2.puertos.IProgressGateway -> capa2.modelo.GameProgress: «envía» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa2.puertos.IProgressRepository -> capa2.modelo.VariantProgress: «persiste» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
@@ -1704,6 +1709,6 @@ capa2.modelo.in_hereda_capa2_modelo_NextLevelResolution -> capa2.modelo.NextLeve
 capa2.modelo.NextLevelAvailable -- capa2.modelo.in_hereda_capa2_modelo_NextLevelResolution: { style.stroke: "#333333" }
 capa2.modelo.LastLevelReached -- capa2.modelo.in_hereda_capa2_modelo_NextLevelResolution: { style.stroke: "#333333" }
 capa2.modelo.CurrentLevelMissing -- capa2.modelo.in_hereda_capa2_modelo_NextLevelResolution: { style.stroke: "#333333" }
-capa2.modelo.LevelCatalog -> capa2.puertos.ILevelRepository: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.modelo.LevelCatalog -> capa2.puertos.ILevelSource: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa2.modelo.NextLevelQuery -- capa2.modelo.in_asocia_capa2_modelo_GameKey: { style.stroke: "#333333" }
 capa2.modelo.CosmeticChoice -> capa2.modelo.ShopItem: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "0..*" }

@@ -166,14 +166,14 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 
 | Caso de uso | Qué hace | Puertos que usa |
 |---|---|---|
-| `StartGameUseCase` | Crea una partida de cualquier variante a partir de su configuración (y nivel, si aplica) | Registro de variantes, `ILevelRepository`, semilla |
+| `StartGameUseCase` | Crea una partida de cualquier variante a partir de su configuración (y nivel, si aplica) | Registro de variantes, `ILevelSource`, semilla |
 | `ApplyMoveUseCase` | Aplica un movimiento con el motor | — |
 | `UndoMoveUseCase` / `RedoMoveUseCase` | Deshace o rehace, si la variante lo permite | — |
 | `PauseGameUseCase` / `ResumeGameUseCase` | Pausa y reanuda; al pausar, guarda la partida (RN-COM-33) | `ISavedGameRepository` |
 | `SaveProgressUseCase` | Guarda el resultado en el perfil activo y lo marca como pendiente de enviar | `IProgressRepository`, `ISyncOutbox` |
 | `SyncProgressUseCase` | Envía los resultados pendientes y consolida las respuestas (D-49) | `IProgressGateway`, `IProgressRepository`, `ISyncOutbox`, `ISessionStore` |
-| `LoadLevelsUseCase` | Junta los niveles incluidos y los descargados, los ordena y marca el estado de cada uno para el perfil activo (los valida el *mapper* al leerlos, SEC-MOB-06; D-185) | `ILevelRepository`, `IProgressRepository`, `IProfileRepository` |
-| `ResolveNextLevelUseCase` | Dice qué nivel sigue al actual en orden de selección, o que era el último o ya no está (D-228) | `ILevelRepository` (con `LevelCatalog`, que lee los incluidos y los descargados una vez) |
+| `LoadLevelsUseCase` | Junta los niveles incluidos y los descargados, los ordena y marca el estado de cada uno para el perfil activo (los valida el *mapper* al leerlos, SEC-MOB-06; D-185) | `ILevelSource`, `IProgressRepository`, `IProfileRepository` |
+| `ResolveNextLevelUseCase` | Dice qué nivel sigue al actual en orden de selección, o que era el último o ya no está (D-228) | `ILevelSource` (con `LevelCatalog`, que lee los incluidos y los descargados una vez) |
 | `RegisterUseCase` / `LoginUseCase` / `LogoutUseCase` | Cuenta y sesión | `IAuthGateway`, `ISessionStore`, `IProfileRepository` |
 | `ImportGuestProgressUseCase` | Consolida el progreso de invitado en la cuenta | `IProgressRepository`, `IProfileRepository` |
 | `GetLeaderboardUseCase` | Consulta el ranking | `ILeaderboardGateway` |
@@ -189,7 +189,7 @@ El paso a paso completo, con las clases y rutas previstas, está en `docs/EXTENS
 | `IProgressRepository` | Progreso por perfil, `gameId` y figura (D-27) | `LocalProgressRepository` (capa 3) → `DriftProgressStorage` (capa 4) |
 | `IProfileRepository` | Perfil activo (invitado o cuenta) | `LocalProfileRepository` (capa 3) → `DriftProfileStorage` (capa 4) |
 | `IUnitOfWork` | Leer, consolidar y escribir como una sola transacción (D-158) | `DriftUnitOfWork` (capa 4) |
-| `ILevelRepository` | Niveles incluidos y descargados | `LocalLevelRepository` (capa 3) → `AssetLevelSource` + `DriftDownloadedLevelStorage` (capa 4) |
+| `ILevelSource` / `ILevelRepository` | Leer los niveles incluidos y descargados / además, guardar una descarga con su cursor (#369) | `LocalLevelRepository` (capa 3) → `AssetLevelSource` + `DriftDownloadedLevelStorage` (capa 4) |
 | `ISyncOutbox` | Resultados pendientes de enviar (una marca en cada fila, D-49) | `LocalSyncOutbox` (capa 3) → `DriftProgressStorage` (capa 4) |
 | `ISavedGameRepository` | Partida en curso guardada por perfil, variante y figura (D-37) | `LocalSavedGameRepository` (capa 3) → `SavedGameStore` (capa 4) |
 | `IProgressGateway` | Enviar y recibir el progreso del servidor | `HttpProgressGateway` (capa 3) → `DioApiClient` (capa 4) |

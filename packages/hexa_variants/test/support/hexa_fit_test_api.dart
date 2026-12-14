@@ -298,6 +298,8 @@ final class HexaFitTestApi<C extends Coord> {
     _move = _game.engine.submit(MoveFitPiece(piece, anchor));
   }
 
+  int _acceptedTurns = 0;
+
   /// The player turns [piece] [times] times by [rotation], one move each.
   void whenThePlayerRotatesRepeatedly(
     PieceId piece,
@@ -306,6 +308,7 @@ final class HexaFitTestApi<C extends Coord> {
   ) {
     for (var turn = 0; turn < times; turn++) {
       whenThePlayerRotates(piece, rotation);
+      if (_move is AcceptedMove<C, FitState<C>>) _acceptedTurns++;
     }
   }
 
@@ -466,6 +469,9 @@ final class HexaFitTestApi<C extends Coord> {
         if (value == piece) key,
     }, cells);
   }
+
+  /// [times] of the repeated turns were accepted.
+  void thenTheTurnsAcceptedAre(int times) => expect(_acceptedTurns, times);
 
   /// The move was accepted and [piece] now has exactly the cells [cells].
   void thenThePieceIsTurnedTo(PieceId piece, Set<C> cells) {

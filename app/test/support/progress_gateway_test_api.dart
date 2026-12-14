@@ -68,7 +68,7 @@ final class ProgressGatewayTestApi {
     final client = DioApiClient(
       _baseUrl,
       adapter: _server,
-      sessions: _sessions,
+      sessions: GuardedSessionStore(_sessions),
     );
     addTearDown(client.close);
     try {

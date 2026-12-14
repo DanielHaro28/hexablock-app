@@ -31,6 +31,7 @@ export 'src/game_owner.dart';
 export 'src/game_progress_consolidator.dart';
 export 'src/game_projections.dart';
 export 'src/game_projector.dart';
+export 'src/guarded_session_store.dart';
 export 'src/guest_import.dart';
 export 'src/leaderboard.dart';
 export 'src/level.dart';

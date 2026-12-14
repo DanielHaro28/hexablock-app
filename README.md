@@ -116,11 +116,11 @@ The [composition root](https://github.com/DanielHaro28/hexablock-app/blob/main/a
 
 Read each sector from the outside in. The arrows connect groups of responsibilities. The four corner panels summarize shared components. Dark labels show example integrations, which several sectors can share. The diagram groups all use cases and omits the `UseCase` suffix. The linked index lists individual static references, including those in top-level functions.
 
-A move starts in a Flutter screen. `GameCubit` sends the command to `ApplyMoveUseCase`, which works with a typed `GameSession`. The engine asks the current rules to resolve the turn. The presenter receives the result and publishes a screen state. Storage goes through `ISavedGameRepository<TState>`, so the use case can save a turn without importing Drift.
+A move starts in a Flutter screen. `GameCubit` sends the command to `ApplyMoveUseCase`, which plays it on the typed `GameSession` held by `ActiveGameSession`. The engine asks the current rules to resolve the turn. `GameProjector` turns the result into engine-free projections, and the variant's presenter maps them to the view models the screen draws. Storage goes through `ISavedGameRepository<TState>`, so the use case can save a turn without importing Drift.
 
 ### Class diagrams by layer
 
-Each diagram groups classes by module and shows relationships within its layer. Open the SVG in a separate tab and zoom in to read members. Hollow triangles indicate inheritance or, with a dashed line, interface implementation. Diamonds mark aggregation (open) or composition (filled).
+Each diagram groups classes by module and shows relationships within its layer. Open the SVG in a separate tab and zoom in to read members. Hollow triangles indicate inheritance or, with a dashed line, interface implementation. A class that implements an interface from another layer names it in its header, as in `«implementa IProgressRepository»`. Diamonds mark aggregation (open) or composition (filled).
 
 #### 1 · Domain
 
@@ -132,7 +132,7 @@ Board geometry, turn rules, game phases, history and the four variant families.
 
 #### 2 · Application
 
-Commands, use cases, ports and aspects in `hexa_application`.
+Commands, use cases, ports and aspects in `hexa_application`, plus the active game session, its lifecycle and progress coordinators, and the presentation projections.
 
 [![2 · Application class diagram](docs/diagrams/d2/02-application.svg)](docs/diagrams/d2/02-application.svg)
 
@@ -140,7 +140,7 @@ Commands, use cases, ports and aspects in `hexa_application`.
 
 #### 3 · Interface adapters
 
-Cubit presenters, state codecs, level mappers and HTTP gateways.
+Cubit presenters, game presenters and view models per variant, local repositories over storage interfaces, state codecs, level mappers and HTTP gateways.
 
 [![3 · Interface adapters class diagram](docs/diagrams/d2/03-adapters.svg)](docs/diagrams/d2/03-adapters.svg)
 
@@ -148,7 +148,7 @@ Cubit presenters, state codecs, level mappers and HTTP gateways.
 
 #### 4 · Frameworks and infrastructure
 
-Flutter screens, variant registration, database, platform and network implementations.
+Flutter screens, variant registration, storage drivers (Drift, assets, preferences, secure storage and the in-memory set), platform and network implementations. Design-system widgets are left out.
 
 [![4 · Frameworks and infrastructure class diagram](docs/diagrams/d2/04-frameworks.svg)](docs/diagrams/d2/04-frameworks.svg)
 

@@ -3391,8 +3391,19 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Herramienta | Antigravity (Gemini 4 Neon Medium) |
 | Prompt | «Ve que todos los documentos en APP esten acutalizados.»; «corrigue todo, y monta PR» |
 | Resultado | Rama `docs/sync-delivery-docs`. Actualización de reglas por `D-281` (`RN-POD-24`, `RN-COM-63`, `RN-HM-94`), cierre de referencias a decisiones ya cerradas el 14-12 (`D-20`, `D-179`, `D-272`, `D-279`, `D-299`) en `docs/README.md`, `QUINTO-JUEGO.md`, `docs/plan/poderes-y-miel/README.md`, `02-RN-TOPOLOGIAS.md`, `EXTENSIBILITY.md`, `ARQ-02-MOTOR.md`, `PLAN-ENTREGA.md`, `ESTRATEGIA-PRUEBAS.md`, `05-TRAZABILIDAD.md`, `tool/examples_pending.txt` y `AI_USAGE.md`; corrección del nombre de tabla `wallet_snapshot` en `README.md`; y regeneración de los diagramas D2 (`docs/diagrams/d2/`) tras los cambios de `D-281` en `hexa_engine` |
-| Modificaciones del equipo | Solicitado y aprobado por @DanielHaro28. El cambio del documento compartido `02-RN-TIENDA.md` (`RN-TND-21` / `D-273`) se dejó fuera de este PR para no romper `check_shared.py` y hacerlo con `/paired-change` junto a `hexablock-api` |
-| Lecciones | Comparar los commits posteriores a la generación de diagramas (`#428`) detectó que `fromRescue` en `MoveCommand` y `UndoHistory` (`#431`) había dejado desfasados los diagramas D2; respetar el límite de documentos compartidos (`check_shared.py`) evita romper el CI al sincronizar la documentación de un solo repo |
+| Modificaciones del equipo | Solicitado y aprobado por @DanielHaro28. El cambio del documento compartido `02-RN-TIENDA.md` (`RN-TND-21` / `D-273`, `D-296`) se agregó en el mismo PR pareado (`IA-338`) junto a `hexablock-api` |
+| Lecciones | Comparar los commits posteriores a la generación de diagramas (`#428`) detectó que `fromRescue` en `MoveCommand` y `UndoHistory` (`#431`) había dejado desfasados los diagramas D2; sincronizar el documento compartido en una rama con el mismo nombre en ambos repos mantiene `check_shared.py` en verde |
+
+### IA-338 · Actualizar `RN-TND-21` (`D-273`, `D-296`) en `02-RN-TIENDA.md` — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 14-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium) |
+| Prompt | «abrelos en API tambien y los mergeas los 2» |
+| Resultado | Rama pareada `docs/sync-delivery-docs` en `hexablock-app` y `hexablock-api`: actualización idéntica de `docs/requirements/02-RN-TIENDA.md` (`RN-TND-21`) para reflejar el cierre de `D-273` (12-12, avatar local en Ajustes › Cuenta sin cambios al contrato) y `D-296` (13-12, visible en la cabecera de Inicio) |
+| Modificaciones del equipo | Solicitado y aprobado por @DanielHaro28 |
+| Lecciones | Mantener el mismo nombre de rama en ambos repos permite que `docs-check.yml` valide `check_shared.py` contra la rama pareada antes de integrar |
 
 ## 4. Evaluación crítica
 

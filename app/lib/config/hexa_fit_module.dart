@@ -124,20 +124,15 @@ final class HexaFitModule implements LevelVariantModule {
             activeTime: () => cubit.activeTime,
           ),
           offersPowerRescue: false,
+          // The attempt the victory sheet shows (T-39).
           levelResultOf: (won, activeTime) {
-            final time = won.playedTime(
-              activeTime ?? (throw StateError('Hexa Fit has no timer')),
-            );
+            final attempt = FitAttempt.of(won, activeTime: activeTime);
             return LevelCompletedResult(
               key,
               levelId: won.levelId,
-              moves: won.moves,
-              stars: FitStars.of(
-                won.level.thresholds,
-                moves: won.moves,
-                time: time,
-              ).count,
-              timeMs: time.inMilliseconds,
+              moves: attempt.moves,
+              stars: attempt.stars.count,
+              timeMs: attempt.time?.inMilliseconds,
               model: _bestAttempt,
             );
           },

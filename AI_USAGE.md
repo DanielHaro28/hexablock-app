@@ -3229,6 +3229,61 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El equipo pidió la disposición (avatar a la izquierda, nombre a la derecha). La IA interpretó «el nombre» como el de la app y dejó la barra superior como estaba. ⚠️ completar la revisión del resultado y de las pruebas escritas por la IA (D-59) |
 | Lecciones | Con el nombre nuevo, un teléfono de 360 de ancho partía «Honeycom / b»: se vio en una captura generada desde una prueba, no en las pruebas existentes. La IA tomó D-295, que ya existía, sin correr `next_id.py` antes; se corrigió a D-296 al preparar esta entrada |
 
+### IA-315 · Estado del catálogo de niveles según P-14 (#376, parte 1 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Agarra las issues [#368 a #376] que están libres. Actualiza a la última versión y empieza a trabajar en esos issues; recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad» |
+| Resultado | Issue #376, parte 1 de 2. La plantilla de `levelcheck.py` ya no dice que los niveles esperan la respuesta del profesor: cita la respuesta a P-14 y remite la revisión del equipo a R-05 (#78), sin afirmar que se jugaron. El catálogo se regeneró y una segunda corrida no lo cambia. El README ya incrusta la arquitectura, los cuatro paneles de clases y la extensibilidad (#355), así que no cambió |
+| Modificaciones del equipo | ⚠️ completar: el equipo tiene que dejar en #78 qué niveles jugó, ajustó y aprobó (R-05); la IA no encontró ese registro |
+| Lecciones | R-05 se cerró el 10-12 como completada, sin comentarios. El texto del catálogo no puede afirmar una revisión humana que no tiene evidencia, así que solo dice lo que el script comprueba y dónde se registra lo demás |
+
+### IA-313 · Pruebas de E-COM-3 y trazabilidad de los ejemplos (#375) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Agarra las issues [#368 a #376] que están libres. Actualiza a la última versión y empieza a trabajar en esos issues; recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad» |
+| Resultado | Issue #375. E-COM-3 con dos pruebas: en el dominio, `fitBestAttempt` y `sortBestAttempt` ordenan los intentos del ejemplo como el ranking; en el cliente, `HttpLeaderboardGateway` conserva el orden y las posiciones que da el servidor para los ejemplos publicados y para un empate que solo el servidor puede resolver (RN-COM-105, `LeaderboardJsonMother.sortLevelTiedByTime`, `thenTheRanksAre`). La matriz de trazabilidad (§3) ahora tiene la prueba de cada ejemplo, sacada de los `group` reales, y una tabla con las pruebas de las regresiones de #357, #358 y #360 (la de #359 entra con su corrección). D-294: E-CUB-1 queda fuera del alcance con TEC-08; E-SQR-1, E-TRI-1 y E-TRI-2 siguen pendientes de TEC-07 (#68) |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59) |
+| Lecciones | La auditoría pedía «identificar la prueba de dominio de E-CUB-1», pero TEC-08 se cerró como *not planned* y no hay topología de cubos: escribir solo las orientaciones habría sido una prueba sin código que probar, así que se propuso sacar el ejemplo del alcance (D-294). La columna de pruebas de la matriz tenía 22 ejemplos vacíos aunque 18 ya tenían prueba: se llenó desde los `group` reales para no depender de la memoria |
+
+### IA-321 · Matriz de roles en el control de arquitectura (#374) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Continuemos con los issues que estábamos tratando antes, ya Daniel terminó lo que nos bloqueaba, actualiza a la última versión» (#368, #369, #374 y #376, tomados el 13-12 con «recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad») |
+| Resultado | Issue #374, rama `test/t-45-role-matrix-check`. En `tool/check_architecture.dart`, `_appRoles` da un rol a cada carpeta de `app/lib/` y los paquetes de dominio que no puede importar; reemplaza el control de la UI común de #363 y lo extiende a toda la UI, los *drivers*, los repositorios, los *gateways* y los presentadores. Sigue alias, rutas relativas, URIs `package:hexablock_app` y reexportaciones, y da archivo, línea, rol y paquete. Un archivo sin rol falla. `_checkRoleFixtures` corre la matriz sobre un `app/lib/` de prueba antes de mirar la app. Prueba nueva `game_wiring_aspects_test.dart` con `GameWiringTestApi`: una jugada pasa una vez por la cadena de aspectos (D-40) y la vista previa se mide sin registrarse (D-138). ARQ-01 §8 al día |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59) |
+| Lecciones | La app ya cumplía la matriz después del refactor de #363 y #364, así que no hizo falta una lista de excepciones. Se comprobó que el control no pasa en vacío: con la matriz ciega fallan los *fixtures*, con una importación real de `hexa_variants` en un *widget* falla con su archivo y su línea, y con la vista previa registrada falla la prueba de D-138. La UI todavía importa `hexa_application` en 16 archivos (tipos como `GameKey` o `LevelAttempt`): la matriz decide sobre el dominio y deja ver la capa 2, como permite la regla de dependencias |
+
+### IA-314 · Activación de cuenta compartida y rechazo tardío de una sesión (#371) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Agarra las issues [#368 a #376] que están libres. Actualiza a la última versión y empieza a trabajar en esos issues; recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad» |
+| Resultado | Issue #371. Capa 2: `AccountActivation`, que usan `LoginUseCase` y `RegisterUseCase` para el bloqueo de `SignInRule` y la secuencia borrar, activar y guardar (D-236, D-237); cada comando conserva su validación y su pedido. `GuardedSessionStore` envuelve el almacén de la sesión, hace una operación a la vez y `forgetRejected` borra la sesión solo si sigue siendo la rechazada; `DioApiClient` lo usa ante un 401 y el *composition root* registra uno solo. Pruebas: la misma secuencia para los dos comandos, con fallos al borrar, al activar y al guardar y un perfil ya existente (`account_activation_test`); el almacén con una lectura lenta (`GuardedSessionStoreTestApi`); y en el cliente, una respuesta retenida de la sesión A que llega después de que B inició sesión (`FakeServer.answersJsonLate`) |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59) |
+| Lecciones | El riesgo era real: la prueba del cliente falló antes de la corrección, porque la sesión de B quedaba en `null`. Unificar la secuencia mostró una diferencia: `RegisterUseCase` devolvía el perfil que armaba y no el que guarda el dispositivo, así que con un perfil ya existente devolvía otra fecha. Para no romper los PR abiertos que implementan `ISessionStore` (#396, #398), el puerto no cambió: la comparación vive en un decorador de capa 2. Se comprobó que la prueba de orden falla si se quita la serialización |
+
+### IA-329 · Las estrellas de Fit se calculan una sola vez (#368) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Continuemos con los issues que estábamos tratando antes, ya Daniel terminó lo que nos bloqueaba, actualiza a la última versión» (#368, #369, #374 y #376, tomados el 13-12 con «recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad») |
+| Resultado | Issue #368, rama `fix/t-39-fit-stars-once`. En el dominio, `FitAttempt` (`hexa_variants/lib/src/hexa_fit/fit_attempt.dart`) calcula una vez los movimientos, el tiempo con el reloj de arena descontado (RN-HF-92) y las estrellas (RN-HF-62); `FitStars.of` recibe un tiempo opcional y sin tiempo medido no da la estrella de tiempo. La hoja de victoria (`FitProjectionMapper`) y el registro (`HexaFitModule.levelResultOf`) leen el mismo `FitAttempt`: antes la vista usaba cero sin reloj y el guardado lanzaba un `StateError`. La hoja no muestra un tiempo que no se midió. Pruebas: en el dominio, el reloj de arena en el límite y un milisegundo por encima y el intento sin tiempo; en la app, la hoja y el progreso guardado con 40 s y 40,001 s |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59) |
+| Lecciones | El refactor de #361 y #367 ya había dejado el permiso de deshacer y rehacer en la aplicación, calculado por `UndoHistory` con `allowsUndo` y con `null` para la capacidad ausente, así que esa parte del Issue no necesitó código: el PR cita las pruebas que la cubren. Las pruebas de la app en el límite pasaban también antes del cambio, porque con reloj las dos rutas daban lo mismo; la diferencia real estaba en la falta de reloj, que se prueba en el dominio |
+
 ### IA-327 · Arquitectura y diagramas de clases al día con el código integrado (#376, parte 2) — solo app
 
 | Campo | Contenido |

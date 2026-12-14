@@ -110,6 +110,13 @@ final class AccountTestApi {
     return this;
   }
 
+  /// The device forgets the session left, but cannot keep the new one: the
+  /// secure storage fails to write (D-174).
+  AccountTestApi givenTheSessionCannotBeKept() {
+    _sessions.writeFailure = const PersistenceException();
+    return this;
+  }
+
   /// The API refuses the account: the gateway throws [refusal].
   AccountTestApi givenTheApiRefuses(AppException refusal) {
     _auth.failure = refusal;

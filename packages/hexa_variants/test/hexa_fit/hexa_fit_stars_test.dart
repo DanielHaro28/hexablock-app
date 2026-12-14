@@ -83,6 +83,66 @@ void main() {
     });
   });
 
+  group('RN-HF-92', () {
+    // The Hourglass is used at 10 s and stops 20 s of the clock, so the
+    // played time is the active time minus 20 s.
+    HexaFitTestApi<HexCoord> hourglassAtTenSeconds() => oneStepFromVictory()
+        .givenTimePasses(const Duration(seconds: 10))
+        .givenThePlayerUsedTheHourglass();
+
+    test('should_earn_the_time_star_when_the_hourglass_leaves_the_limit', () {
+      // Arrange: 60 s of active time, 40 s played, t = 40 s
+      final fit = hourglassAtTenSeconds().givenTimePasses(
+        const Duration(seconds: 50),
+      );
+
+      // Act
+      fit.whenThePlayerPlaces(b, const HexCoord(0, 0));
+
+      // Assert
+      fit.thenTheAttemptIs(
+        moves: 3,
+        time: const Duration(seconds: 40),
+        stars: 3,
+      );
+    });
+
+    test(
+      'should_not_earn_the_time_star_when_the_hourglass_leaves_1_ms_more',
+      () {
+        // Arrange
+        final fit = hourglassAtTenSeconds().givenTimePasses(
+          const Duration(seconds: 50, milliseconds: 1),
+        );
+
+        // Act
+        fit.whenThePlayerPlaces(b, const HexCoord(0, 0));
+
+        // Assert
+        fit.thenTheAttemptIs(
+          moves: 3,
+          time: const Duration(seconds: 40, milliseconds: 1),
+          stars: 2,
+        );
+      },
+    );
+  });
+
+  group('RN-HF-62', () {
+    test('should_not_earn_the_time_star_when_the_time_was_not_measured', () {
+      // Arrange: won in 1 s, well under t
+      final fit = oneStepFromVictory().givenTimePasses(
+        const Duration(seconds: 1),
+      );
+
+      // Act
+      fit.whenThePlayerPlaces(b, const HexCoord(0, 0));
+
+      // Assert: no zero stands in for the missing clock
+      fit.thenTheAttemptWithoutATimeEarns(moves: true);
+    });
+  });
+
   group('RN-HF-52', () {
     test('should_count_the_time_when_the_level_is_open', () {
       // Arrange

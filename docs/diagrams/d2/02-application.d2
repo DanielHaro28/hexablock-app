@@ -177,6 +177,16 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
       "+execute(TCommand command)": "Future<Either<AppFailure, TResult>>"
       "-_failureOf(AppException error)$": "AppFailure"
     }
+    GuardedSessionStore: "«implementa ISessionStore»\nGuardedSessionStore" {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_store": "ISessionStore"
+      "-_last": "Future<void>"
+      "+read()": "Future<Session?>"
+      "+write(Session session)": "Future<void>"
+      "+clear()": "Future<void>"
+      "+forgetRejected(Session rejected)": "Future<void>"
+      "-_inTurn<T>(Future<T> Function() operation)": "Future<T>"
+    }
     LeaderboardCacheProxy: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_cache": "ILeaderboardCache"
@@ -426,12 +436,18 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
       "-_profiles": "IProfileRepository"
       "+execute(GameKey command,)": "Future<Either<AppFailure, List<LevelSummary>>>"
     }
-    LoginUseCase: {
+    AccountActivation: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-      "-_auth": "IAuthGateway"
       "-_sessions": "ISessionStore"
       "-_profiles": "IProfileRepository"
       "-_clock": "IClock"
+      "+blocked()": "Future<bool>"
+      "+activate(SignedIn signedIn)": "Future<Profile>"
+    }
+    LoginUseCase: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "-_auth": "IAuthGateway"
+      "-_account": "AccountActivation"
       "+execute(Credentials command)": "Future<Either<AppFailure, Profile>>"
     }
     LogoutUseCase: {
@@ -483,9 +499,7 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
     RegisterUseCase: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "-_auth": "IAuthGateway"
-      "-_sessions": "ISessionStore"
-      "-_profiles": "IProfileRepository"
-      "-_clock": "IClock"
+      "-_account": "AccountActivation"
       "+execute(NewAccount command)": "Future<Either<AppFailure, Profile>>"
     }
     ResolveNextLevelUseCase: {
@@ -1453,7 +1467,7 @@ capa2.casos_de_uso.LoadLevelsUseCase -- capa2.casos_de_uso.in_realiza_capa2_puer
 capa2.casos_de_uso.LoadLevelsUseCase -> capa2.puertos.ILevelRepository: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa2.casos_de_uso.LoginUseCase -- capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
 capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_IAuthGateway: { style.stroke: "#333333" }
-capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISessionStore: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_LoginUseCase_to_capa2_casos_de_uso -> capa2.casos_de_uso.AccountActivation: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa2.casos_de_uso.LoginUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
 capa2.casos_de_uso.LoginUseCase -- capa2.casos_de_uso.out_depende_LoginUseCase_to_capa2_modelo: { style: { stroke: "#555555"; stroke-dash: 5 } }
 capa2.casos_de_uso.out_depende_LoginUseCase_to_capa2_modelo -> capa2.modelo.Credentials: «recibe» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
@@ -1469,7 +1483,10 @@ capa2.casos_de_uso.PullProgressUseCase -- capa2.casos_de_uso.in_realiza_capa2_pu
 capa2.casos_de_uso.RedoMoveUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
 capa2.casos_de_uso.RegisterUseCase -- capa2.casos_de_uso.out_asocia_RegisterUseCase_to_capa2_casos_de_uso: { style.stroke: "#333333" }
 capa2.casos_de_uso.out_asocia_RegisterUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_IAuthGateway: { style.stroke: "#333333" }
-capa2.casos_de_uso.out_asocia_RegisterUseCase_to_capa2_casos_de_uso -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISessionStore: { style.stroke: "#333333" }
+capa2.casos_de_uso.out_asocia_RegisterUseCase_to_capa2_casos_de_uso -> capa2.casos_de_uso.AccountActivation: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa2.casos_de_uso.AccountActivation -- capa2.casos_de_uso.in_asocia_capa2_puertos_ISessionStore: { style.stroke: "#333333" }
+capa2.aspectos.GuardedSessionStore -> capa2.puertos.ISessionStore: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
+capa2.aspectos.GuardedSessionStore -> capa2.puertos.ISessionStore: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa2.casos_de_uso.RegisterUseCase -- capa2.casos_de_uso.in_realiza_capa2_puertos_ICommandService: { style: { stroke: "#333333"; stroke-dash: 5 } }
 capa2.casos_de_uso.RegisterUseCase -- capa2.casos_de_uso.out_depende_RegisterUseCase_to_capa2_modelo: { style: { stroke: "#555555"; stroke-dash: 5 } }
 capa2.casos_de_uso.out_depende_RegisterUseCase_to_capa2_modelo -> capa2.modelo.NewAccount: «recibe» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }

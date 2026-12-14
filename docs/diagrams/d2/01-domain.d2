@@ -553,6 +553,12 @@ capa1: "Capa 1 · Dominio (packages/hexa_engine, topologies, variants)" {
       "+melt$": "PowerSpec"
       "+all$": "List<PowerSpec>"
     }
+    FitAttempt: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+moves": "int"
+      "+time": "Duration?"
+      "+stars": "FitStars"
+    }
     FitStars: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+forMoves": "bool"
@@ -1171,7 +1177,8 @@ capa1.fit.FitPowerSpecs -> capa1.hexa_engine.PowerSpec: «define» { style: { st
 capa1.fit.HexaFitRules -> capa1.fit.FitPowerSpecs: «usa» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa1.fit.HexaFitRules -> capa1.hexa_engine.IPowerCapable: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
 capa1.fit.FitState -> capa1.fit.FitLevel: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
-capa1.fit.FitState -> capa1.fit.FitStars: «calcula» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
+capa1.fit.FitAttempt -> capa1.fit.FitStars: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
+capa1.fit.FitAttempt -> capa1.fit.FitState: «lee» { style: { stroke: "#555555"; stroke-dash: 5 }; target-arrowhead.shape: arrow }
 capa1.fit.FitState -- capa1.fit.out_realiza_FitState_to_capa1_hexa_engine: { style: { stroke: "#333333"; stroke-dash: 5 } }
 capa1.fit.out_realiza_FitState_to_capa1_hexa_engine -> capa1.hexa_engine.GameState: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }
 capa1.fit.out_realiza_FitState_to_capa1_hexa_engine -> capa1.hexa_engine.ILevelBased: { style: { stroke: "#333333"; stroke-dash: 5 }; target-arrowhead: { shape: triangle; style.filled: false } }

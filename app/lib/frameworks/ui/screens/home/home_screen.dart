@@ -1,11 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:hexa_application/hexa_application.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../adapters/presentation/avatar/avatar_cubit.dart';
+import '../../../../adapters/presentation/cosmetic/cosmetic_state.dart';
 import '../../../../adapters/presentation/home/home_cubit.dart';
 import '../../../../adapters/presentation/home/home_state.dart';
 import '../../../../adapters/presentation/wallet/wallet_cubit.dart';
 import '../../../../adapters/presentation/wallet/wallet_state.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../theme/avatar_drawings.dart';
 import '../../../theme/hexa_colors.dart';
 import '../../../theme/hexa_metrics.dart';
 import '../../../theme/hexa_typography.dart';
@@ -26,16 +31,16 @@ import '../../without_saving.dart';
 import 'home_game.dart';
 import 'home_keys.dart';
 
-/// The home screen (NAV-01): the suite's name, settings and one card per
-/// game of the catalog. A card with a saved game continues it, and offers a
+/// The home screen (NAV-01): the player's avatar beside the suite's name
+/// (D-296), settings and one card per game of the catalog. A card with a saved game continues it, and offers a
 /// new one in its menu (DIS-11). Otherwise a game without levels opens a
 /// new game and one with levels opens its level selection (RN-COM-02). Under
 /// the cards, a button opens the leaderboard (NAV-07); the account is reached
 /// from the settings (D-154). Under the top bar, the jar counter shows the
 /// honey of the active profile (RN-ECO-40).
 ///
-/// It reads the footers from the [HomeCubit] and the counter from the
-/// [WalletCubit] in its context, and reads both again when the player comes
+/// It reads the footers from the [HomeCubit], the avatar from the
+/// [AvatarCubit] and the counter from the [WalletCubit] in its context, and reads both again when the player comes
 /// back, since a game may leave a new record or
 /// be left unfinished. If the saved game it offered could not be opened, it
 /// says so until the player opens another screen (D-222).
@@ -86,30 +91,35 @@ final class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) => BlocBuilder<HomeCubit, HomeState>(
     builder: (context, state) => BlocBuilder<WalletCubit, WalletState>(
-      builder: (context, wallet) => _view(context, state, wallet),
+      builder: (context, wallet) => BlocBuilder<AvatarCubit, CosmeticState>(
+        builder: (context, avatar) =>
+            _view(context, state, wallet, avatar.choice.selected),
+      ),
     ),
   );
 
-  Widget _view(BuildContext context, HomeState state, WalletState wallet) =>
-      HomeView(
-        games: widget.games,
-        state: state,
-        wallet: wallet,
-        showsUnreadableSave: _unreadableSave,
-        onSettings: () => _open(context, const SettingsRoute()),
-        onLeaderboard: () => _open(context, const LeaderboardRoute()),
-        onShop: () => _open(context, const ShopRoute()),
-        onSignIn: () => _open(context, const AccountRoute()),
-        onPlay: (game) => _open(
-          context,
-          game.byLevels
-              ? LevelSelectRoute(game.gameId)
-              : GameRoute(game.gameId),
-        ),
-        // The saved game comes back paused (RN-COM-34).
-        onContinue: (game) =>
-            _open(context, GameRoute(game.gameId, resume: true)),
-      );
+  Widget _view(
+    BuildContext context,
+    HomeState state,
+    WalletState wallet,
+    ShopItem? avatar,
+  ) => HomeView(
+    games: widget.games,
+    state: state,
+    wallet: wallet,
+    avatar: avatar,
+    showsUnreadableSave: _unreadableSave,
+    onSettings: () => _open(context, const SettingsRoute()),
+    onLeaderboard: () => _open(context, const LeaderboardRoute()),
+    onShop: () => _open(context, const ShopRoute()),
+    onSignIn: () => _open(context, const AccountRoute()),
+    onPlay: (game) => _open(
+      context,
+      game.byLevels ? LevelSelectRoute(game.gameId) : GameRoute(game.gameId),
+    ),
+    // The saved game comes back paused (RN-COM-34).
+    onContinue: (game) => _open(context, GameRoute(game.gameId, resume: true)),
+  );
 }
 
 /// What the home screen draws for a [state]: separate from [HomeScreen] so
@@ -125,6 +135,7 @@ class HomeView extends StatelessWidget {
     required this.onPlay,
     required this.onContinue,
     this.wallet = const WalletLoading(),
+    this.avatar,
     this.onSignIn,
     this.showsUnreadableSave = false,
     super.key,
@@ -138,6 +149,9 @@ class HomeView extends StatelessWidget {
 
   /// What the jar counter shows: nothing until the wallet is read.
   final WalletState wallet;
+
+  /// The avatar the player chose (RN-TND-21), or `null` to show Abi.
+  final ShopItem? avatar;
 
   /// Opens the settings.
   final VoidCallback onSettings;
@@ -259,30 +273,7 @@ class HomeView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: HexaAbi(
-                        pose: AbiPose.wave,
-                        label: texts.homeAbiLabel,
-                      ),
-                    ),
-                    const SizedBox(height: HexaSpacing.s8),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        texts.appTitle,
-                        key: HomeKeys.title,
-                        textAlign: TextAlign.center,
-                        style: HexaTypography.display,
-                      ),
-                    ),
-                    const SizedBox(height: HexaSpacing.s8),
-                    Text(
-                      texts.homeTagline,
-                      textAlign: TextAlign.center,
-                      style: HexaTypography.body.copyWith(
-                        color: colors.inkSoft,
-                      ),
-                    ),
+                    _Header(avatar: avatar),
                     const SizedBox(height: HexaSpacing.s24),
                     Semantics(
                       header: true,
@@ -369,6 +360,93 @@ class HomeView extends StatelessWidget {
   /// Cards in the start column open their menu towards the end (Menu.md).
   bool _isStartColumn(HomeGame game) =>
       games.indexOf(game) % _Grid.columns == 0;
+}
+
+/// The avatar of the player, or Abi while none is chosen, beside the suite's
+/// name and tagline (D-296).
+final class _Header extends StatelessWidget {
+  const _Header({required this.avatar});
+
+  final ShopItem? avatar;
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final drawing = avatarAssets[avatar?.look];
+    return Row(
+      children: [
+        if (drawing == null)
+          HexaAbi(
+            pose: AbiPose.wave,
+            label: texts.homeAbiLabel,
+            size: HexaAbi.dialogSize,
+          )
+        else
+          SvgPicture.asset(
+            drawing,
+            key: HomeKeys.avatar,
+            width: HexaAbi.dialogSize,
+            height: HexaAbi.dialogSize,
+            semanticsLabel: avatar?.name[language] ?? avatar?.name['en'],
+          ),
+        const SizedBox(width: HexaSpacing.s16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(header: true, child: _Title(texts.appTitle)),
+              const SizedBox(height: HexaSpacing.s8),
+              Text(
+                texts.homeTagline,
+                style: HexaTypography.body.copyWith(
+                  color: HexaColors.of(context).inkSoft,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The suite's name. Beside the picture there may be no room for a long word
+/// at the size of the design, on a narrow phone or with large text: the name
+/// then gets smaller, so that no word is split.
+final class _Title extends StatelessWidget {
+  const _Title(this.name);
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final style = DefaultTextStyle.of(context).style
+          .merge(HexaTypography.display);
+      final painter = TextPainter(
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      );
+      var widest = 0.0;
+      for (final word in name.split(' ')) {
+        painter
+          ..text = TextSpan(text: word, style: style)
+          ..layout();
+        if (painter.width > widest) widest = painter.width;
+      }
+      painter.dispose();
+      // A hair under the exact ratio, for the rounding of the layout.
+      final fit = widest > constraints.maxWidth
+          ? constraints.maxWidth / widest * 0.98
+          : 1.0;
+      return Text(
+        name,
+        key: HomeKeys.title,
+        style: style.copyWith(fontSize: HexaTypography.display.fontSize! * fit),
+      );
+    },
+  );
 }
 
 /// Two columns of cards; the cards of a row share the tallest height, so a

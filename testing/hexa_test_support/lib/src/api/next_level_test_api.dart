@@ -11,7 +11,7 @@ import '../engine/fake_clock.dart';
 final class NextLevelTestApi {
   static const _game = GameKey('fake-game', 'fake-shape');
 
-  late final _CountingLevelRepository _levels = _CountingLevelRepository();
+  late final _CountingLevelSource _levels = _CountingLevelSource();
   final _logger = FakeLogger();
   final _metrics = FakeMetrics();
 
@@ -114,7 +114,9 @@ final class NextLevelTestApi {
   }
 }
 
-final class _CountingLevelRepository implements ILevelRepository {
+/// Reads the levels it was given the way [ILevelSource] says: only the
+/// ones of the key and of any shape (RN-COM-75).
+final class _CountingLevelSource implements ILevelSource {
   final List<LevelDefinition> bundledLevels = [];
   final List<LevelDefinition> downloadedLevels = [];
   bool fails = false;
@@ -125,23 +127,15 @@ final class _CountingLevelRepository implements ILevelRepository {
   Future<List<LevelDefinition>> bundled(GameKey game) async {
     bundledReads++;
     if (fails) throw const PersistenceException();
-    return List.unmodifiable(bundledLevels);
+    return List.unmodifiable(bundledLevels.where((level) => level.isFor(game)));
   }
 
   @override
   Future<List<LevelDefinition>> downloaded(GameKey game) async {
     downloadedReads++;
     if (fails) throw const PersistenceException();
-    return List.unmodifiable(downloadedLevels);
+    return List.unmodifiable(
+      downloadedLevels.where((level) => level.isFor(game)),
+    );
   }
-
-  @override
-  Future<String?> cursor(GameKey game) async => null;
-
-  @override
-  Future<void> store(
-    GameKey game,
-    List<LevelDefinition> levels, {
-    required String cursor,
-  }) async {}
 }

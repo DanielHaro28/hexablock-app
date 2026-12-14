@@ -12,6 +12,7 @@ import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../../theme/hexa_typography.dart';
 import '../board/board_surface.dart';
+import '../board/tile_symbol_scope.dart';
 import '../board/topology_layout.dart';
 import '../components/grouped_number.dart';
 import '../components/sheet_sections.dart';
@@ -54,7 +55,8 @@ final class SortGameScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = HexaColors.of(context);
-    final cellPainter = SortCellPainter(colors);
+    final symbols = TileSymbolScope.painterOf(context);
+    final cellPainter = SortCellPainter(colors, symbols);
     return GamePage<
       String,
       SortStackVisual,
@@ -123,6 +125,7 @@ final class SortGameScreen extends StatelessWidget {
             progress: progress,
             cellPainter: cellPainter,
             colors: colors,
+            symbols: symbols,
           ),
         );
       },

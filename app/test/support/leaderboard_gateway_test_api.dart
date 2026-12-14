@@ -104,6 +104,15 @@ final class LeaderboardGatewayTestApi {
     );
   }
 
+  /// The page lists the players in this order, each with the position the
+  /// server gave it, as [ranks] says (E-COM-3).
+  void thenTheRanksAre(List<(int rank, String displayName)> ranks) {
+    expect(_error, isNull, reason: 'the gateway threw $_error');
+    expect([
+      for (final entry in _page!.entries) (entry.rank, entry.displayName),
+    ], ranks);
+  }
+
   /// The page says the player's own position is [me] (RN-COM-106).
   void thenThePositionOfThePlayerIs(LeaderboardEntry me) {
     expect(_error, isNull, reason: 'the gateway threw $_error');

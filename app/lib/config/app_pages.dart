@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../adapters/presentation/account/account_cubit.dart';
 import '../adapters/presentation/account/account_state.dart';
 import '../adapters/presentation/account/sign_out_cubit.dart';
+import '../adapters/presentation/avatar/avatar_cubit.dart';
 import '../adapters/presentation/home/home_cubit.dart';
 import '../adapters/presentation/leaderboard/leaderboard_cubit.dart';
 import '../adapters/presentation/levels/level_select_cubit.dart';
@@ -72,6 +73,8 @@ Widget pageFor(GetIt getIt, AppRoute route) {
             ),
           )..load(),
         ),
+        // One presenter for the whole app: the home shows its choice.
+        BlocProvider.value(value: getIt<AvatarCubit>()),
       ],
       child: HomeScreen(games: gameCatalog, navigator: navigator),
     ),

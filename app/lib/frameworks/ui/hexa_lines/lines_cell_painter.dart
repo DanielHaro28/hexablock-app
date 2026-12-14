@@ -10,10 +10,13 @@ import '../board/tile_symbol_painter.dart';
 /// (RN-HL-01, D-131).
 final class LinesCellPainter extends CellPainter<LinesColorVisual> {
   /// The painter, with the [palette] of the theme.
-  const LinesCellPainter(this.palette);
+  const LinesCellPainter(this.palette, this.symbols);
 
   /// The colors of the theme.
   final HexaColors palette;
+
+  /// The symbol of each tile color.
+  final TileSymbolPainter symbols;
 
   @override
   void paintCell(Canvas canvas, Path outline, LinesColorVisual? content) =>
@@ -39,7 +42,7 @@ final class LinesCellPainter extends CellPainter<LinesColorVisual> {
         : AppColors.piece(palette, name);
     canvas.drawPath(outline, Paint()..color = color);
     if (name != null) {
-      TileSymbolPainter.paintOnCell(
+      symbols.paintOnCell(
         canvas,
         outline,
         center: center,

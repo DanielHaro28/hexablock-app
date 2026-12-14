@@ -1,8 +1,13 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hexa_application/hexa_application.dart';
+import 'package:hexa_test_support/hexa_test_support.dart';
 import 'package:hexablock_app/adapters/presentation/home/home_state.dart';
 import 'package:hexablock_app/adapters/presentation/wallet/wallet_state.dart';
 import 'package:hexablock_app/config/game_catalog.dart';
 import 'package:hexablock_app/frameworks/l10n/app_localizations.dart';
+import 'package:hexablock_app/frameworks/theme/avatar_drawings.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_theme.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -36,7 +41,23 @@ final class HomeViewDriver {
   WalletState _wallet = const WalletLoading();
   final _actions = <String>[];
   bool _withoutSaving = false;
+  ShopItem? _avatar;
+  double _width = 390;
   bool _shown = false;
+
+  /// The player chose the avatar [ShopMother.avatar] (RN-TND-21).
+  HomeViewDriver givenTheAvatarChosen() {
+    _avatar = ShopMother.catalog().items.singleWhere(
+      (item) => item.id == ShopMother.avatar,
+    );
+    return this;
+  }
+
+  /// The phone is [width] wide.
+  HomeViewDriver givenAPhoneWidth(double width) {
+    _width = width;
+    return this;
+  }
 
   /// The app opened in without-saving (in-memory) mode.
   HomeViewDriver givenWithoutSaving() {
@@ -187,6 +208,51 @@ final class HomeViewDriver {
     expect(find.bySemanticsLabel(written), findsNothing);
   }
 
+  /// The chosen avatar is drawn to the left of the suite's name, in the
+  /// place of Abi (D-296).
+  void thenTheChosenAvatarIsBesideTheName() {
+    final avatar = find.byKey(HomeKeys.avatar);
+    expect(
+      (_tester.widget<SvgPicture>(avatar).bytesLoader as SvgAssetLoader)
+          .assetName,
+      avatarAssets[_avatar!.look],
+    );
+    expect(find.byKey(ComponentKeys.abi), findsNothing);
+    _expectLeftOfTheName(avatar);
+  }
+
+  /// With no avatar chosen, Abi is beside the suite's name (D-296).
+  void thenAbiIsBesideTheName() {
+    expect(find.byKey(HomeKeys.avatar), findsNothing);
+    _expectLeftOfTheName(find.byKey(ComponentKeys.abi));
+  }
+
+  void _expectLeftOfTheName(Finder picture) {
+    final drawing = _tester.getRect(picture);
+    final name = _tester.getRect(find.byKey(HomeKeys.title));
+    expect(drawing.right, lessThanOrEqualTo(name.left));
+    expect(drawing.top < name.bottom && name.top < drawing.bottom, isTrue);
+  }
+
+  /// Each word of the suite's name is written on a single line.
+  void thenNoWordOfTheNameIsSplit() {
+    final paragraph = _tester.renderObject<RenderParagraph>(
+      find.descendant(
+        of: find.byKey(HomeKeys.title),
+        matching: find.byType(RichText),
+      ),
+    );
+    final name = paragraph.text.toPlainText();
+    var start = 0;
+    for (final word in name.split(' ')) {
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: start, extentOffset: start + word.length),
+      );
+      expect({for (final box in boxes) box.top}, hasLength(1), reason: word);
+      start += word.length + 1;
+    }
+  }
+
   /// There is no jar counter.
   void thenThereIsNoJarCounter() {
     expect(find.byKey(HomeKeys.jarCounter), findsNothing);
@@ -230,7 +296,7 @@ final class HomeViewDriver {
     if (_shown) return;
     _shown = true;
     _tester.view
-      ..physicalSize = const Size(390, 844)
+      ..physicalSize = Size(_width, 844)
       ..devicePixelRatio = 1;
     addTearDown(_tester.view.reset);
     await _tester.pumpWidget(
@@ -245,6 +311,7 @@ final class HomeViewDriver {
             games: _games,
             state: _state,
             wallet: _wallet,
+            avatar: _avatar,
             onSettings: () {},
             onLeaderboard: () {},
             onShop: () => _actions.add('shop'),

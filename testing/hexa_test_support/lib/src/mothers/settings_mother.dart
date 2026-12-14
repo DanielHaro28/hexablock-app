@@ -24,4 +24,8 @@ abstract final class SettingsMother {
     soundEffectsOn: soundEffectsOn,
     musicOn: musicOn,
   );
+
+  /// A player who hid the symbols on the tiles.
+  static Settings withHiddenTileSymbols() =>
+      const Settings(tileSymbolsOn: false);
 }

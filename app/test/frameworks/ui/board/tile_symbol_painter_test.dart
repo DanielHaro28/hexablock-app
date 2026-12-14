@@ -157,4 +157,39 @@ void main() {
       api.thenTheAnimatedTileShowsASymbol();
     });
   });
+
+  group('RN-COM-117', () {
+    test('should_leave_a_lines_cell_plain_when_symbols_are_hidden', () async {
+      // Arrange
+      final api = TileSymbolTestApi().givenTheSymbolsAreHidden();
+
+      // Act
+      await api.whenDrawingALinesCell('teal');
+
+      // Assert
+      api.thenTheCellIsPlain();
+    });
+
+    test('should_leave_a_fit_cell_plain_when_symbols_are_hidden', () async {
+      // Arrange
+      final api = TileSymbolTestApi().givenTheSymbolsAreHidden();
+
+      // Act
+      await api.whenDrawingAFitCell('purple');
+
+      // Assert
+      api.thenTheCellIsPlain();
+    });
+
+    test('should_leave_a_sort_stack_plain_when_symbols_are_hidden', () async {
+      // Arrange
+      final api = TileSymbolTestApi().givenTheSymbolsAreHidden();
+
+      // Act
+      await api.whenDrawingASortStack('yellow');
+
+      // Assert
+      api.thenTheStackShowsNoSymbol();
+    });
+  });
 }

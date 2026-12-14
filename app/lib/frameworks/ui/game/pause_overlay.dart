@@ -137,7 +137,10 @@ class _PauseOverlayState extends State<PauseOverlay> {
           ? texts.restartFailed
           : switch (settings?.state.failedChange) {
               SoundEffectsChange() || MusicChange() => texts.settingsSaveFailed,
-              LanguageChange() || CellShapeChange() || null => null,
+              LanguageChange() ||
+              TileSymbolsChange() ||
+              CellShapeChange() ||
+              null => null,
             },
       title: texts.pausedTitle,
       sections: [

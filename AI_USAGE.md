@@ -3229,6 +3229,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El equipo pidió la disposición (avatar a la izquierda, nombre a la derecha). La IA interpretó «el nombre» como el de la app y dejó la barra superior como estaba. ⚠️ completar la revisión del resultado y de las pruebas escritas por la IA (D-59) |
 | Lecciones | Con el nombre nuevo, un teléfono de 360 de ancho partía «Honeycom / b»: se vio en una captura generada desde una prueba, no en las pruebas existentes. La IA tomó D-295, que ya existía, sin correr `next_id.py` antes; se corrigió a D-296 al preparar esta entrada |
 
+### IA-315 · Estado del catálogo de niveles según P-14 (#376, parte 1 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Agarra las issues [#368 a #376] que están libres. Actualiza a la última versión y empieza a trabajar en esos issues; recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad» |
+| Resultado | Issue #376, parte 1 de 2. La plantilla de `levelcheck.py` ya no dice que los niveles esperan la respuesta del profesor: cita la respuesta a P-14 y remite la revisión del equipo a R-05 (#78), sin afirmar que se jugaron. El catálogo se regeneró y una segunda corrida no lo cambia. El README ya incrusta la arquitectura, los cuatro paneles de clases y la extensibilidad (#355), así que no cambió |
+| Modificaciones del equipo | ⚠️ completar: el equipo tiene que dejar en #78 qué niveles jugó, ajustó y aprobó (R-05); la IA no encontró ese registro |
+| Lecciones | R-05 se cerró el 10-12 como completada, sin comentarios. El texto del catálogo no puede afirmar una revisión humana que no tiene evidencia, así que solo dice lo que el script comprueba y dónde se registra lo demás |
+
 ### IA-322 · Nombre de la app: Honeycomb Buzzle — solo app
 
 | Campo | Contenido |

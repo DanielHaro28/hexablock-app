@@ -3361,6 +3361,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DavidCR20 pidió resolverlo dentro del equipo en vez de esperar al autor del script |
 | Lecciones | En Windows, la app a veces se queda en la pantalla de recuperación dentro de Chrome sin interfaz: con el script original, dos de tres corridas no llegaron a Inicio, aunque el error quedaba tapado por el `EPERM` del borrado. Esa comprobación solo es confiable en el CI de Linux. Un `finally` que falla puede tapar el resultado de lo que se comprobó: la limpieza también necesita sus reintentos y su tipo de error |
 
+### IA-336 · Vaciar historial de deshacer al iniciar un turno en rescate (D-281) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 14-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium) |
+| Prompt | Implementación de D-281 en `hexa_engine`; «Revisa mis PR abiertos, y corrigue si hay algo mal»; «agrega IA usage, las pruebas las revise yo 1 h» |
+| Resultado | Rama `fix/d-281-rescue-clears-undo` (sin Issue propio; implementa `D-281`, extendiendo `RN-POD-24` y `RN-COM-63`). Se añadió `fromRescue` a `MoveCommand`, se registró `_phase.acceptsOnlyRescuePowers` en `GameEngine._commit`, se vació el historial en `UndoHistory._record` y `UndoHistory.snapshotAfterTurn` cuando `fromRescue` es `true`, y se reenvió `engine.phase.acceptsOnlyRescuePowers` en `GameSession.snapshotAfter`. Se agregaron 3 pruebas unitarias bajo `RN-POD-24` en `packages/hexa_engine/test/session/game_session_test.dart` y helpers en `testing/hexa_test_support/lib/src/api/session_test_api.dart` |
+| Modificaciones del equipo | @DanielHaro28 eligió la opción A de `D-281` (rescate como punto sin vuelta en el motor) y revisó las pruebas escritas por la IA (D-59; 1 h) |
+| Lecciones | Reutilizar `_phase.acceptsOnlyRescuePowers` resuelve `D-281` de forma genérica en `hexa_engine` sin comprobar fases concretas ni conocer variantes; cubrir también `GameSession.snapshotAfter` asegura que una partida guardada al preparar un poder de rescate tampoco conserve pasos previos al tablero perdido |
+
 ## 4. Evaluación crítica
 
 

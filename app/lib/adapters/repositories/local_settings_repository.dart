@@ -3,7 +3,7 @@ import 'package:hexa_application/hexa_application.dart';
 import 'stores/key_value_store.dart';
 
 /// Player settings persisted over [KeyValueStore] (ARQ-03 §4, RN-COM-110,
-/// RN-COM-111).
+/// RN-COM-111, RN-COM-117).
 ///
 /// Never stores credentials or personal data (SEC-MOB-01).
 final class LocalSettingsRepository implements ISettingsRepository {
@@ -22,6 +22,9 @@ final class LocalSettingsRepository implements ISettingsRepository {
   /// Key for the music toggle.
   static const musicKey = 'settings.music';
 
+  /// Key for the tile symbols toggle.
+  static const tileSymbolsKey = 'settings.tileSymbols';
+
   final KeyValueStore _store;
 
   @override
@@ -32,6 +35,7 @@ final class LocalSettingsRepository implements ISettingsRepository {
       cellShape: await _store.getString(cellShapeKey),
       soundEffectsOn: await _store.getBool(soundEffectsKey) ?? true,
       musicOn: await _store.getBool(musicKey) ?? true,
+      tileSymbolsOn: await _store.getBool(tileSymbolsKey) ?? true,
     );
   }
 
@@ -41,6 +45,7 @@ final class LocalSettingsRepository implements ISettingsRepository {
     await _writeOptionalString(cellShapeKey, settings.cellShape);
     await _store.setBool(soundEffectsKey, settings.soundEffectsOn);
     await _store.setBool(musicKey, settings.musicOn);
+    await _store.setBool(tileSymbolsKey, settings.tileSymbolsOn);
   }
 
   Future<void> _writeOptionalString(String key, String? value) =>

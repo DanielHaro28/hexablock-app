@@ -8,6 +8,7 @@ import '../../theme/hexa_metrics.dart';
 import '../../theme/hexa_radii.dart';
 import '../board/board_drag_context.dart';
 import '../board/shape_view.dart';
+import '../board/tile_symbol_scope.dart';
 import '../board/topology_layout.dart';
 import '../components/hexa_stat_chip.dart';
 import 'fit_cell_painter.dart';
@@ -59,7 +60,11 @@ final class FitTray extends StatelessWidget {
       for (final piece in extra.pieces)
         if (!piece.isMelted) piece,
     ];
-    final painter = FitCellPainter(extra.pieceColors, colors);
+    final painter = FitCellPainter(
+      extra.pieceColors,
+      colors,
+      TileSymbolScope.painterOf(context),
+    );
     return SizedBox(
       height: AppSizes.fitSlot.height,
       child: SingleChildScrollView(

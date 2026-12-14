@@ -3317,6 +3317,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El nombre lo eligió el equipo, combinando dos de las opciones propuestas. ⚠️ completar: verlo en un teléfono angosto (la cabecera de Inicio y la pantalla de carga) |
 | Lecciones | Solo cambia el nombre visible: renombrar los paquetes, las clases o el id de Android no se ve en la app, obliga a reinstalarla y habría chocado con los PR abiertos justo antes de la entrega |
 
+### IA-331 · Sincronizar esquemas compartidos con hexablock-api (#120) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium) |
+| Prompt | «lanza el PR de app con el cambio» |
+| Resultado | Rama `fix/120-progress-ranking-wallet-limits` (PR pareado con `DanielHaro28/hexablock-api#124`): sincronización de `docs/contracts/schemas/level.schema.json` (cotas `int32` `2147483647` en `version` y `starThresholds`) y `docs/contracts/schemas/progress.schema.json` (cotas `int32` y separación de `batchLevelsLimit` de 1 000 niveles por sección respecto de `gameProgress`/`allProgress`). En el cliente: `ProgressMapper.readAll` acepta historiales con > 1 000 niveles por sección (manteniendo `maxBatchLevels = 1000` en `readAnswer`), `SyncProgressUseCase` divide secciones en lotes que respetan tanto `maxBatchLevels = 1000` como `maxBatchBytes = 102400` bytes UTF-8 (sumando topologías y `ranked`, manteniendo cada nivel con su resultado sin poderes y revisión), y pruebas de regresión en `http_progress_gateway_test.dart` y `sync_progress_use_case_test.dart`. |
+| Modificaciones del equipo | Revisado por @DanielHaro28. |
+| Lecciones | `docs-check` compara los documentos y esquemas compartidos contra la rama homónima de `hexablock-app`; sincronizar ambos repositorios en la misma rama evita el fallo de `check_shared.py`. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

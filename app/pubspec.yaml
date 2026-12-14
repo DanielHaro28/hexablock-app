@@ -1,7 +1,7 @@
 name: hexablock_app
 description: "Honeycomb Buzzle mobile app. Layers 3 (adapters) and 4 (frameworks)."
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 resolution: workspace
 
 environment:

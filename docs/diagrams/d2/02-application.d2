@@ -1270,6 +1270,7 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
       "+cellShape": "String?"
       "+soundEffectsOn": "bool"
       "+musicOn": "bool"
+      "+tileSymbolsOn": "bool"
       "+languageOn(String? systemLanguageCode)": "AppLanguage"
     }
     SettingsChange: "«sealed»\nSettingsChange" {
@@ -1291,6 +1292,11 @@ capa2: "Capa 2 · Aplicación (packages/hexa_application)" {
       "+session": "Session"
     }
     SoundEffectsChange: {
+      shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+      "+on": "bool"
+      "+applyTo(Settings settings)": "Settings"
+    }
+    TileSymbolsChange: {
       shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
       "+on": "bool"
       "+applyTo(Settings settings)": "Settings"
@@ -1531,6 +1537,7 @@ capa2.modelo.SessionFailure -- capa2.modelo.in_hereda_capa2_modelo_AppFailure: {
 capa2.modelo.Settings -> capa2.modelo.AppLanguage: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa2.modelo.ShopItem -> capa2.modelo.ShopItemKind: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa2.modelo.SoundEffectsChange -- capa2.modelo.in_hereda_capa2_modelo_SettingsChange: { style.stroke: "#333333" }
+capa2.modelo.TileSymbolsChange -- capa2.modelo.in_hereda_capa2_modelo_SettingsChange: { style.stroke: "#333333" }
 capa2.modelo.SpendEntry -> capa2.modelo.SpendKind: { style.stroke: "#333333"; target-arrowhead.shape: arrow; target-arrowhead.label: "1" }
 capa2.modelo.StartNew -- capa2.modelo.in_hereda_capa2_modelo_StartOptions: { style.stroke: "#333333" }
 capa2.modelo.UnexpectedFailure -- capa2.modelo.in_hereda_capa2_modelo_AppFailure: { style.stroke: "#333333" }

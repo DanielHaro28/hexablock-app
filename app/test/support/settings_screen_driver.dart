@@ -11,7 +11,9 @@ import 'package:hexablock_app/adapters/presentation/theme/theme_cubit.dart';
 import 'package:hexablock_app/config/forget_account_after_logout.dart';
 import 'package:hexablock_app/frameworks/theme/avatar_drawings.dart';
 import 'package:hexablock_app/frameworks/theme/hexa_colors.dart';
+import 'package:hexablock_app/frameworks/ui/board/tile_symbol_scope.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
+import 'package:hexablock_app/frameworks/ui/components/hexa_choice_chips.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_icon.dart';
 import 'package:hexablock_app/frameworks/ui/components/hexa_tappable.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -363,6 +365,37 @@ final class SettingsScreenDriver {
   /// The player taps the row of the music.
   Future<void> whenThePlayerTapsTheMusic() => _tap(SettingsKeys.music);
 
+  /// The player taps «Show» ([on]) or «Hide» for the symbols on the tiles.
+  Future<void> whenThePlayerTapsTheSymbols({required bool on}) async {
+    await _tester.ensureVisible(find.byKey(ComponentKeys.chip(on)));
+    await _tester.tap(find.byKey(ComponentKeys.chip(on)));
+    await _tester.pumpAndSettle();
+  }
+
+  /// The section headed [heading] offers [label] with [show] and [hide], and
+  /// [on] says which one is selected.
+  void thenTheSymbolsChoiceIs({
+    required bool on,
+    required String heading,
+    required String label,
+    required String show,
+    required String hide,
+  }) {
+    for (final text in [heading, label, show, hide]) {
+      expect(find.text(text), findsOneWidget, reason: text);
+    }
+    final chips = _tester.widget<HexaChoiceChips<bool>>(
+      find.byKey(SettingsKeys.tileSymbolChips),
+    );
+    expect(chips.value, on);
+  }
+
+  /// The tiles the app draws carry their symbol ([on]) or not.
+  void thenTheTilesShowSymbols({required bool on}) {
+    final context = _tester.element(find.byType(SettingsScreen));
+    expect(TileSymbolScope.painterOf(context).visible, on);
+  }
+
   /// The player taps the back button.
   Future<void> whenThePlayerTapsBack() async {
     await _tester.tap(find.byKey(ComponentKeys.topBarLeading));
@@ -491,8 +524,8 @@ final class SettingsScreenDriver {
     expect(find.byKey(ComponentKeys.chipsNote), findsNothing);
   }
 
-  /// The cell shape, «Reduce motion», the music volume and «Symbols on
-  /// tiles» are not on the screen (DIS-07, D-147).
+  /// The cell shape, «Reduce motion» and the music volume are not on the
+  /// screen (DIS-07, D-192).
   void thenOnlyWhatHasARuleIsShown(List<String> notShown) {
     for (final text in notShown) {
       expect(find.text(text), findsNothing, reason: text);

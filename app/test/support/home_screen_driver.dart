@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hexa_application/hexa_application.dart';
@@ -20,6 +21,7 @@ import 'package:hexablock_app/adapters/presentation/theme/theme_cubit.dart';
 import 'package:hexablock_app/config/dependencies.dart';
 import 'package:hexablock_app/frameworks/persistence/app_database.dart';
 import 'package:hexablock_app/frameworks/persistence/saved_game_store.dart';
+import 'package:hexablock_app/frameworks/theme/avatar_drawings.dart';
 import 'package:hexablock_app/frameworks/ui/components/component_keys.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
 import 'package:hexablock_app/frameworks/ui/hexablock_app.dart';
@@ -108,6 +110,21 @@ final class HomeScreenDriver {
       (getIt) => getIt<ISpendLedgerRepository>().append(ProfileId.guest, entry),
     );
     return this;
+  }
+
+  /// The player chose the avatar [id], already bought (RN-TND-21).
+  HomeScreenDriver givenThePlayerChoseTheAvatar(String id) {
+    _beforeOpening.add((getIt) => getIt<AvatarCubit>().choose(id));
+    return this;
+  }
+
+  /// The home draws the avatar with [look].
+  void thenTheAvatarDrawnIs(String look) {
+    final drawing = _tester.widget<SvgPicture>(find.byKey(HomeKeys.avatar));
+    expect(
+      (drawing.bytesLoader as SvgAssetLoader).assetName,
+      avatarAssets[look],
+    );
   }
 
   /// The player left a game of Hexa Merge unfinished with [score] points

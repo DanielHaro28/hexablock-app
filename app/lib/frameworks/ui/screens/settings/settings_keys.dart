@@ -53,4 +53,7 @@ abstract final class SettingsKeys {
 
   /// The version of the app.
   static const version = ValueKey<String>('settings-version');
+
+  /// The chips that show or hide the symbols on the tiles.
+  static const tileSymbolChips = ValueKey<String>('settings-tile-symbols');
 }

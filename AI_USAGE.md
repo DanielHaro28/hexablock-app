@@ -3295,6 +3295,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas escritas por la IA (D-59) |
 | Lecciones | El `_ReadLevels` que señalaba la auditoría ya lo había quitado #366; lo que quedaba era que todo el que leía niveles dependía también de los comandos de descarga, y por eso los dobles del inicio tenían que fingir `cursor` y `store` e ignoraban la clave. La prueba nueva falló con ese doble antes del cambio. Los diagramas D2 todavía nombran `ILevelRepository`; se alinean en #376 junto con el resto de los diagramas |
 
+### IA-331 · Sincronizar esquemas compartidos con hexablock-api (#120) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium) |
+| Prompt | «lanza el PR de app con el cambio» |
+| Resultado | Rama `fix/120-progress-ranking-wallet-limits` (PR pareado con `DanielHaro28/hexablock-api#124`): sincronización de `docs/contracts/schemas/level.schema.json` (cotas `int32` `2147483647` en `version` y `starThresholds`) y `docs/contracts/schemas/progress.schema.json` (cotas `int32` y separación de `batchLevelsLimit` de 1 000 niveles por sección respecto de `gameProgress`/`allProgress`). |
+| Modificaciones del equipo | Revisado por @DanielHaro28. |
+| Lecciones | `docs-check` compara los documentos y esquemas compartidos contra la rama homónima de `hexablock-app`; sincronizar ambos repositorios en la misma rama evita el fallo de `check_shared.py`. |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia

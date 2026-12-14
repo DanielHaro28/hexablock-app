@@ -1,10 +1,10 @@
-# El quinto juego: tres opciones (D-272, abierta)
+# El quinto juego: tres opciones (D-272, fuera de esta entrega)
 
 | Campo | Valor |
 |---|---|
-| Estado | **Sin decidir.** Para que @DanielHaro28, @dicpc y @DavidCR20 opinen: nos quedamos con una, con ninguna, o proponemos otra |
-| Fecha | 2026-12-10 |
-| Decisión | D-272 en `docs/PENDIENTES.md` |
+| Estado | **Fuera del alcance de esta entrega (D-272, 14-12).** Se reservan las tres opciones para una iteración posterior |
+| Fecha | 2026-12-10 (cerrada 2026-12-14) |
+| Decisión | D-272 en `docs/DECISIONES.md` |
 | Prototipo | [`poderes-y-miel.html`](poderes-y-miel.html), sección «Juegos nuevos»: un dibujo de antes y después de cada uno |
 
 Entra **uno solo**, y no antes del 14-12 (D-271). Cualquiera de los tres usa el mismo motor y entra como cualquier variante: clases nuevas y registro (`EXTENSIBILITY.md` §2, `/new-variant`). En la API: una línea en `GameId`, una estrategia por módulo, como las demás variantes y el contrato con `/paired-change`. Cambia RN-COM-01, que hoy dice que son 4 variantes.

@@ -100,8 +100,9 @@ parte: "1 · Dominio › hexa_engine › sesión, estrategias, deshacer y tiempo
   }
   c_MoveCommand: "MoveCommand<TMove, TState>" {
     shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
-    "+MoveCommand(move: TMove?, before: TState, after: TState, changesBoard?: bool)": ""
+    "+MoveCommand(move: TMove?, before: TState, after: TState, changesBoard?: bool, fromRescue?: bool)": ""
     "+changesBoard": "bool"
+    "+fromRescue": "bool"
     "+move": "TMove?"
     "+before": "TState"
     "+after": "TState"
@@ -168,7 +169,7 @@ parte: "1 · Dominio › hexa_engine › sesión, estrategias, deshacer y tiempo
     "+undo()": "void"
     "+redo()": "void"
     "+snapshot()": "UndoSnapshot<TState>"
-    "+snapshotAfterTurn(changesBoard: bool)": "UndoSnapshot<TState>"
+    "+snapshotAfterTurn(changesBoard: bool, fromRescue?: bool)": "UndoSnapshot<TState>"
     "-_load(saved: UndoSnapshot<TState>)": "void"
     "-_record(command: MoveCommand<TMove, TState>)": "void"
     "-_forget()": "void"
@@ -222,6 +223,7 @@ parte: "1 · Dominio › hexa_engine › sesión, estrategias, deshacer y tiempo
   ref_GameSession_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
   ref_GameSession_Defeat: "Defeat\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
   ref_GameSession_GameEngine: "GameEngine\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSession_GamePhase: "GamePhase\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
   ref_GameSession_GameState: "GameState\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
   ref_GameSession_PausedPhase: "PausedPhase\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
   ref_GameSession_RescuePhase: "RescuePhase\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
@@ -256,6 +258,7 @@ parte: "1 · Dominio › hexa_engine › sesión, estrategias, deshacer y tiempo
   c_GameSession -> ref_GameSession_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
   c_GameSession -> ref_GameSession_Defeat: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
   c_GameSession <-> ref_GameSession_GameEngine: { style.stroke: "#8995A5"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameSession -> ref_GameSession_GamePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
   c_GameSession -> ref_GameSession_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
   c_GameSession -> c_IPowerCapable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
   c_GameSession -> c_ITimed: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }

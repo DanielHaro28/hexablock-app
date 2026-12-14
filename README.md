@@ -167,7 +167,7 @@ Source dependencies point inward. For example, `HttpProgressGateway` implements 
 
 [![Local SQLite tables, keys and foreign keys](docs/diagrams/d2/datos.svg)](docs/diagrams/d2/datos.svg?raw=true)
 
-The app stores eight Drift tables in SQLite (schema version 5): `profiles`, `level_results`, `records`, `saved_games`, `downloaded_levels`, `level_sync_cursors`, `spend_entries` and `wallet_snapshots`. Every table that belongs to a profile references `profiles.id` and is deleted with it. The diagram is generated from [`app_database.dart`](app/lib/frameworks/persistence/app_database.dart). [Data architecture details](docs/architecture/ARQ-04-APP-DATOS.md)
+The app stores eight Drift tables in SQLite (schema version 5): `profiles`, `level_results`, `records`, `saved_games`, `downloaded_levels`, `level_sync_cursors`, `spend_entries` and `wallet_snapshot`. Every table that belongs to a profile references `profiles.id` and is deleted with it. The diagram is generated from [`app_database.dart`](app/lib/frameworks/persistence/app_database.dart). [Data architecture details](docs/architecture/ARQ-04-APP-DATOS.md)
 
 ## Generic engine
 

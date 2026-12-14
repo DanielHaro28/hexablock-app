@@ -234,5 +234,5 @@ Cada corrección de la auditoría trae la prueba que habría detectado el error.
 | Cada historia tiene un RF o un RNF | ✅ |
 | Cada variante tiene sus reglas con ejemplos | ✅ (Lines 8, Fit 8, Sort 13, Merge 10; poderes 4, economía 5, tienda 3) |
 | Cada topología tiene ejemplos | ✅ (hexágonos 1, triángulos 2, cuadrados 1, cubos 1) |
-| Cada ejemplo tiene una prueba | 🟡 54 de 58, comprobado por `tool/check_examples_covered.dart` (13-12). Faltan E-SQR-1, E-TRI-1 y E-TRI-2 (TEC-07, #68); E-CUB-1 queda fuera del alcance (D-294) |
-| Decisiones abiertas que afectan reglas | ⚠️ D-20 (catálogos de piezas de cuadrados, triángulos y cubos) |
+| Cada ejemplo tiene una prueba | 🟡 54 de 58, comprobado por `tool/check_examples_covered.dart` (13-12). Faltan E-SQR-1, E-TRI-1 y E-TRI-2 (TEC-07, #68, diferido en D-20); E-CUB-1 queda fuera del alcance (D-294) |
+| Decisiones abiertas que afectan reglas | ✅ Ninguna (D-20 cerrada el 14-12: catálogos de cuadrados, triángulos y cubos diferidos con TEC-07) |

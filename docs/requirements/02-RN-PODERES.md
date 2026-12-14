@@ -41,7 +41,7 @@ Este documento tiene las reglas **comunes** a todos los poderes. Lo que hace cad
 | RN-POD-21 | En rescate solo se aceptan poderes de rescate. Después de usar uno se evalúa otra vez el fin de partida: si ya no se cumple, la partida vuelve a **en juego**; si se sigue cumpliendo, se vuelve a ofrecer el rescate mientras se pueda, y si no se puede, la partida termina | Equipo | ✅ D-267 (10-12) |
 | RN-POD-22 | **Terminar** o **salir** en rescate termina la partida con su derrota o fin, con el puntaje que tenía. La partida en rescate **se guarda** (a diferencia del turno que termina la partida, RN-COM-33): al continuar vuelve a ofrecer el rescate | Equipo | ✅ D-267 (10-12) |
 | RN-POD-23 | Cada variante dice qué poderes son de rescate. **Hexa Fit no tiene rescate** porque no tiene derrota (RN-HF-51) | Equipo | ✅ D-267 (10-12) |
-| RN-POD-24 | **En rescate no se puede deshacer**, como después de la derrota (RN-COM-63): el rescate es la única salida, además de terminar | RN-COM-63 | ✅ D-267 (10-12) |
+| RN-POD-24 | **En rescate no se puede deshacer**, como después de la derrota (RN-COM-63): el rescate es la única salida, además de terminar. Un turno que empezó en rescate vacía el historial de deshacer y tampoco se puede revertir después (D-281) | RN-COM-63, D-281 | ✅ D-267 (10-12), D-281 (14-12) |
 
 ## 4. Progreso y ranking
 

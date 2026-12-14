@@ -185,7 +185,7 @@ Reglas comunes de los poderes (límite, pago, rescate, ranking): `02-RN-PODERES.
 | RN-HM-91 | **Martillo** (`merge-hammer`): elige una celda con ficha o con piedra (RN-HM-101) y la vacía. **Nunca empeora:** solo vacía una celda, y la derrota exige no tener celdas vacías (RN-HM-53) | Equipo | ✅ D-266 (10-12) |
 | RN-HM-92 | **Intercambio** (`merge-swap`): elige dos fichas de **valor distinto** (no dormidas, RN-HM-102) y cambian de lugar. **Nunca empeora:** el número de fichas y de celdas vacías no cambia, y puede dejar dos iguales vecinas | Equipo | ✅ D-266 (10-12) |
 | RN-HM-93 | **Escoba** (`merge-broom`): quita **todas las fichas de valor 2** del tablero. Válida si hay al menos una. **Nunca empeora:** solo vacía celdas | Equipo | ✅ D-266 (10-12) |
-| RN-HM-94 | Deshacer (RN-HM-80) después de un poder revierte el poder, como cualquier último movimiento válido; no devuelve el uso (RN-POD-12) | Equipo | ✅ D-266 (10-12) |
+| RN-HM-94 | Deshacer (RN-HM-80) después de un poder revierte el poder, como cualquier último movimiento válido; no devuelve el uso (RN-POD-12). **Excepción (D-281):** si el poder se usó para salir de rescate, vacía el historial de deshacer y no se puede revertir (RN-POD-24) | Equipo, D-281 | ✅ D-266 (10-12), D-281 (14-12) |
 
 **E-HM-8 — Escoba.** Tablero con fichas `2` en `(0,0)`, `(−1,0)` y `(1,−1)`, `8` en `(1,0)`, `16` en `(0,−1)` y `4` en `(0,1)`. Escoba → quedan `8`, `16` y `4`; tres celdas más vacías; puntaje igual; **no** aparece ficha nueva.
 

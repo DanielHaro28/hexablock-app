@@ -33,7 +33,7 @@ docs/
 │   ├── PLAN-ENTREGA.md                    equipo, milestones, tablero, Issues y hoja de ruta de la planificación (Paso 7)
 │   └── poderes-y-miel/                    plan de poderes, miel, tienda y modificadores (D-262 a D-271)
 │       ├── README.md                      qué se agrega, reglas para los agentes, capas, orden e Issues
-│       ├── QUINTO-JUEGO.md                opciones del quinto juego (D-272, abierta)
+│       ├── QUINTO-JUEGO.md                opciones del quinto juego (D-272, fuera de esta entrega)
 │       └── poderes-y-miel.html            prototipo: maquetas de poderes, modificadores, tienda y quinto juego
 ├── levels/                                CATALOGO.md e informe del generador de los niveles de app/assets/levels/ (Paso 6)
 ├── testing/
@@ -71,8 +71,6 @@ Fuera de `docs/`: `CLAUDE.md`, `.claude/` y `.mcp.json` (configuración de Claud
 - **Tareas:** son Issues de los dos repos, en el [tablero](https://github.com/users/DanielHaro28/projects/1) (D-69). `PENDIENTES.md` solo tiene decisiones abiertas y preguntas.
 - **Binarios:** ningún archivo de más de 1 MB, salvo el PDF del diseño; las versiones nuevas del diseño van como enlace o como PNG de las pantallas que cambian (D-73). Lo comprueba el CI.
 - **Seguridad:** nada que no pueda ser público. Ni secretos, ni correos, ni datos de cuentas (AWS, facturación), ni el keystore (SEC-MOB-07): los secretos van en los environments de GitHub.
-
-Se irá agregando con los siguientes pasos: `ops/`.
 
 ## Documentos compartidos con `hexablock-api`
 

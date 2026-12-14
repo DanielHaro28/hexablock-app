@@ -10,10 +10,13 @@ import '../board/tile_symbol_painter.dart';
 final class FitCellPainter extends CellPainter<int> {
   /// The painter of a level whose pieces have [colors], in their order,
   /// with the [palette] of the theme.
-  const FitCellPainter(this.colors, this.palette);
+  const FitCellPainter(this.colors, this.palette, this.symbols);
 
   /// The colors of the theme.
   final HexaColors palette;
+
+  /// The symbol of each tile color.
+  final TileSymbolPainter symbols;
 
   /// The color token name of each piece of the level.
   final List<String> colors;
@@ -41,7 +44,7 @@ final class FitCellPainter extends CellPainter<int> {
         : AppColors.piece(palette, name);
     canvas.drawPath(outline, Paint()..color = color);
     if (name != null) {
-      TileSymbolPainter.paintOnCell(
+      symbols.paintOnCell(
         canvas,
         outline,
         center: center,

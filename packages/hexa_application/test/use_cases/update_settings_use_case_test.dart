@@ -116,4 +116,32 @@ void main() {
       );
     });
   });
+
+  group('RN-COM-117', () {
+    test('should_save_the_symbols_hidden_when_the_player_hides_them', () async {
+      // Arrange
+      final settings = SettingsTestApi();
+
+      // Act
+      await settings.whenTheTileSymbolsAreTurned(on: false);
+
+      // Assert
+      settings.thenTheSavedSettingsAre(SettingsMother.withHiddenTileSymbols());
+    });
+
+    test('should_keep_the_language_when_the_symbols_are_hidden', () async {
+      // Arrange
+      final settings = SettingsTestApi().givenTheDeviceKeeps(
+        SettingsMother.inLanguage(),
+      );
+
+      // Act
+      await settings.whenTheTileSymbolsAreTurned(on: false);
+
+      // Assert
+      settings.thenTheSettingsAre(
+        SettingsMother.inLanguage().copyWith(tileSymbolsOn: false),
+      );
+    });
+  });
 }

@@ -3207,6 +3207,50 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc extendió el alcance de Sort a Sort, Fit y Lines, y dejó fuera el ajuste para ocultarlos (#158) y Merge, cuyas fichas muestran un número. ⚠️ completar la revisión de las pruebas escritas por la IA (D-59). |
 | Lecciones | Un documento puede afirmar que algo existe sin que exista: hay que comprobarlo en el código antes de construir encima. La revisión de arquitectura encontró que las animaciones de Lines y Fit centraban el símbolo distinto que la celda en reposo (solo se notaría con celdas que no sean hexágonos); se corrigió. |
 
+### IA-326 · Ajuste para ocultar los símbolos de las fichas (#158) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`), con los subagentes `architecture-reviewer` y `security-reviewer` |
+| Prompt | «#418 merged, continua con el issue 158» |
+| Resultado | Issue #158, rama `feat/158-hide-tile-symbols`. Ajuste «Símbolos en las fichas» (Mostrar u Ocultar) en Ajustes › Accesibilidad, visible por defecto y guardado en las preferencias; `TileSymbolScope` lo lleva desde la raíz de la app a los tableros y las bandejas. Regla RN-COM-117, requisito RF-113, historia NAV-09 y decisión D-295. Pruebas en el caso de uso, el Cubit, el repositorio, Ajustes, los pintores y las tres pantallas de juego, escritas antes que el código, salvo las de las pantallas de juego, que salieron de la revisión. |
+| Modificaciones del equipo | @dicpc pidió hacer la mejora que D-147 había dejado en el *backlog*. ⚠️ completar la revisión de las pruebas escritas por la IA (D-59). |
+| Lecciones | La revisión de arquitectura encontró que `EXTENSIBILITY.md` seguía indicando usar el pintor sin pasar por el ajuste, y que un pintor visible por defecto dejaba que una variante nueva lo ignorara sin ningún aviso: ahora hay que decir si los símbolos se ven. |
+
+### IA-328 · El avatar del jugador en la pantalla de inicio — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+| Prompt | «2 Mejoras: cambiar el nombre de la app a Honeycomb Buzzle; para la pantalla de inicio, mostrar el avatar elegido por el jugador. El avatar a la izquierda y el nombre a la derecha como aparece en la imagen» (con una captura del inicio), y después «Continua» |
+| Resultado | Rama `feat/home-player-avatar`, sin Issue. El inicio muestra el avatar elegido (o Abi si no hay ninguno) a la izquierda del nombre y el lema; el nombre se reduce si una palabra no cabe. Decisión D-296 y ajuste de diseño DIS-35. Cuatro pruebas nuevas de la pantalla de inicio, escritas después del código. El cambio de nombre no se repitió: ya estaba en un PR abierto de otro integrante |
+| Modificaciones del equipo | El equipo pidió la disposición (avatar a la izquierda, nombre a la derecha). La IA interpretó «el nombre» como el de la app y dejó la barra superior como estaba. ⚠️ completar la revisión del resultado y de las pruebas escritas por la IA (D-59) |
+| Lecciones | Con el nombre nuevo, un teléfono de 360 de ancho partía «Honeycom / b»: se vio en una captura generada desde una prueba, no en las pruebas existentes. La IA tomó D-295, que ya existía, sin correr `next_id.py` antes; se corrigió a D-296 al preparar esta entrada |
+
+### IA-315 · Estado del catálogo de niveles según P-14 (#376, parte 1 de 2) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Agarra las issues [#368 a #376] que están libres. Actualiza a la última versión y empieza a trabajar en esos issues; recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad» |
+| Resultado | Issue #376, parte 1 de 2. La plantilla de `levelcheck.py` ya no dice que los niveles esperan la respuesta del profesor: cita la respuesta a P-14 y remite la revisión del equipo a R-05 (#78), sin afirmar que se jugaron. El catálogo se regeneró y una segunda corrida no lo cambia. El README ya incrusta la arquitectura, los cuatro paneles de clases y la extensibilidad (#355), así que no cambió |
+| Modificaciones del equipo | ⚠️ completar: el equipo tiene que dejar en #78 qué niveles jugó, ajustó y aprobó (R-05); la IA no encontró ese registro |
+| Lecciones | R-05 se cerró el 10-12 como completada, sin comentarios. El texto del catálogo no puede afirmar una revisión humana que no tiene evidencia, así que solo dice lo que el script comprueba y dónde se registra lo demás |
+
+### IA-313 · Pruebas de E-COM-3 y trazabilidad de los ejemplos (#375) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Opus 5.5) |
+| Prompt | «Agarra las issues [#368 a #376] que están libres. Actualiza a la última versión y empieza a trabajar en esos issues; recuerda respetar las reglas del repo, no dejar deuda técnica y trabajar con calidad» |
+| Resultado | Issue #375. E-COM-3 con dos pruebas: en el dominio, `fitBestAttempt` y `sortBestAttempt` ordenan los intentos del ejemplo como el ranking; en el cliente, `HttpLeaderboardGateway` conserva el orden y las posiciones que da el servidor para los ejemplos publicados y para un empate que solo el servidor puede resolver (RN-COM-105, `LeaderboardJsonMother.sortLevelTiedByTime`, `thenTheRanksAre`). La matriz de trazabilidad (§3) ahora tiene la prueba de cada ejemplo, sacada de los `group` reales, y una tabla con las pruebas de las regresiones de #357, #358 y #360 (la de #359 entra con su corrección). D-294: E-CUB-1 queda fuera del alcance con TEC-08; E-SQR-1, E-TRI-1 y E-TRI-2 siguen pendientes de TEC-07 (#68) |
+| Modificaciones del equipo | ⚠️ completar: revisión humana de las pruebas aportadas por IA (D-59) |
+| Lecciones | La auditoría pedía «identificar la prueba de dominio de E-CUB-1», pero TEC-08 se cerró como *not planned* y no hay topología de cubos: escribir solo las orientaciones habría sido una prueba sin código que probar, así que se propuso sacar el ejemplo del alcance (D-294). La columna de pruebas de la matriz tenía 22 ejemplos vacíos aunque 18 ya tenían prueba: se llenó desde los `group` reales para no depender de la memoria |
+
 ### IA-321 · Matriz de roles en el control de arquitectura (#374) — solo app
 
 | Campo | Contenido |
@@ -3428,6 +3472,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La prueba de Fit esperaba «Nivel 18 de 18» al completar todos los niveles (IA-287) | La selección ya mostraba las 54 estrellas y el mensaje de finalización | Se verifican «¡Todo completado!» y «Estrellas 54/54». |
 | Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
 | La IA propuso dibujar los símbolos solo en Sort, porque RNF-51 solo lo nombra, aunque el sistema de diseño dice que cada color de ficha lleva uno (IA-325) | @dicpc preguntó si no eran en todos los juegos | Se extendió a Sort, Fit y Lines antes de escribir código. |
+| La IA anotó la decisión del avatar del inicio como D-295, un ID que `main` ya usaba para los símbolos de las fichas (IA-328) | La IA vio el ID en la entrada IA-326 al preparar el registro; `check_ids.py` no detecta definiciones repetidas | Se renumeró a D-296 con `next_id.py` antes del commit |
 
 ### 4.3 Reflexión del equipo
 

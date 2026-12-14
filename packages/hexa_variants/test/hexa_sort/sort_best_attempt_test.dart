@@ -12,6 +12,22 @@ void main() {
     score: (attempt) => attempt.score,
   );
 
+  group('E-COM-3', () {
+    test('should_order_the_attempts_as_the_ranking_of_the_level_when_the_app_compares_them', () {
+      // Arrange: Hexa Sort, level 2, as the example ranks it (Caro, Beto, Ana)
+      const ana = (moves: 12, score: 240);
+      const beto = (moves: 12, score: 265);
+      const caro = (moves: 10, score: 224);
+      final attempts = [ana, beto, caro];
+
+      // Act
+      attempts.sort(model.compare);
+
+      // Assert: fewer moves first, and the score only breaks the tie
+      expect(attempts, [caro, beto, ana]);
+    });
+  });
+
   group('RN-HS-71', () {
     test('should_prefer_fewer_moves_when_the_other_attempt_scored_more', () {
       // Arrange

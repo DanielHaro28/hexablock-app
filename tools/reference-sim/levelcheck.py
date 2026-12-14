@@ -182,7 +182,11 @@ for e in lb["entries"]:
 
 # ---------- catalog ----------
 out = ["# Catálogo de niveles", "",
-       "Generado por `tools/reference-sim/levelcheck.py`; no se edita a mano. **Estado: candidatos** propuestos por el generador (D-53) que el equipo debe jugar, ajustar y aprobar, y que esperan la respuesta del profesor (P-14).", "",
+       "Generado por `tools/reference-sim/levelcheck.py`; no se edita a mano.", "",
+       "**Origen y estado.** Los propuso el generador como herramienta de autor (D-53), y cada uno pasa las comprobaciones de este script. "
+       "Según la respuesta a P-14 (20-11), cuentan como diseñados manualmente cuando el equipo los elige, juega, ajusta y nombra. "
+       "Esa revisión en el APK es R-05 ([#78](https://github.com/DanielHaro28/hexablock-app/issues/78)): este catálogo solo afirma lo que el script comprueba, "
+       "y lo que el equipo jugó, ajustó y aprobó se registra en ese Issue.", "",
        f"## Hexa Fit ({len(fit_rows)}, hexágonos)", "",
        "| # | Id | Nombre | Piezas | Celdas | Soluciones | Esfuerzo (nodos) | `m` | `t` | Modificador |", "|---|---|---|---|---|---|---|---|---|---|"]
 

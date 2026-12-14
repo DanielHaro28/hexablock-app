@@ -112,6 +112,10 @@ final class SettingsCubitTestApi {
   Future<void> whenTheMusicIsToggledTwiceAtOnce() =>
       Future.wait([_cubit.toggleMusic(), _cubit.toggleMusic()]);
 
+  /// The player shows the symbols on the tiles ([on]) or hides them.
+  Future<void> whenTheTileSymbolsAreChosen({required bool on}) =>
+      _cubit.chooseTileSymbols(on: on);
+
   /// The screen shows [settings].
   void thenTheScreenShows(Settings settings) {
     expect(_cubit.state.settings, settings);

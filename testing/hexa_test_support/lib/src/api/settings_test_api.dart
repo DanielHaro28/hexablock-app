@@ -106,6 +106,10 @@ final class SettingsTestApi {
   Future<void> whenTheMusicIsTurned({required bool on}) =>
       _change(MusicChange(on: on));
 
+  /// The player shows the symbols on the tiles ([on]) or hides them.
+  Future<void> whenTheTileSymbolsAreTurned({required bool on}) =>
+      _change(TileSymbolsChange(on: on));
+
   /// The app shows its texts in [language].
   void thenTheAppIsIn(AppLanguage language) {
     _expectNoError();

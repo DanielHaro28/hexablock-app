@@ -16,6 +16,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/app_sizes.dart';
 import '../theme/hexa_colors.dart';
 import '../theme/hexa_theme.dart';
+import 'board/tile_symbol_scope.dart';
 import 'without_saving.dart';
 
 /// Root widget of the app.
@@ -114,8 +115,14 @@ class HexaBlockApp extends StatelessWidget {
       value: cubit,
       child: BlocBuilder<SettingsCubit, SettingsState>(
         buildWhen: (before, after) =>
-            before.settings.language != after.settings.language,
-        builder: (context, state) => _app(context, state.settings.language),
+            before.settings.language != after.settings.language ||
+            before.settings.tileSymbolsOn != after.settings.tileSymbolsOn,
+        // Above the Navigator, so every screen and whatever floats over it
+        // draws the tiles the same way (RN-COM-117).
+        builder: (context, state) => TileSymbolScope(
+          visible: state.settings.tileSymbolsOn,
+          child: _app(context, state.settings.language),
+        ),
       ),
     );
   }

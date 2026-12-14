@@ -10,6 +10,7 @@ import '../board/anchored_draggable.dart';
 import '../board/board_drag_context.dart';
 import '../board/cells_painter.dart';
 import '../board/shape_view.dart';
+import '../board/tile_symbol_scope.dart';
 import 'lines_cell_painter.dart';
 import 'lines_drag.dart';
 import 'lines_keys.dart';
@@ -120,7 +121,10 @@ final class _LinesTrayState extends State<LinesTray>
                     cells: piece.cells,
                     content: piece.color,
                     layout: widget.drag.layout,
-                    painter: LinesCellPainter(HexaColors.of(context)),
+                    painter: LinesCellPainter(
+                      HexaColors.of(context),
+                      TileSymbolScope.painterOf(context),
+                    ),
                   ),
                 ),
               ),
@@ -184,7 +188,10 @@ final class _Dragged extends StatelessWidget {
         cells: piece.cells,
         geometry: dragged.geometry,
         contentOf: (_) => piece.color,
-        painter: LinesCellPainter(HexaColors.of(context)),
+        painter: LinesCellPainter(
+          HexaColors.of(context),
+          TileSymbolScope.painterOf(context),
+        ),
       ),
     );
   }

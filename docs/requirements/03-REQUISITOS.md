@@ -33,6 +33,7 @@
 | RF-07 | Muestra una pantalla de derrota / fin de partida con la puntuación, el récord y la opción de reintentar | RN-COM-31 | §5.1 (7) | Must |
 | RF-09 | Permite elegir en Ajustes la **figura de las celdas** entre las disponibles; la figura queda fija durante cada partida (la opción se bloquea mientras haya una en curso o en pausa) | RN-COM-113, RN-TOP-30 a 34 | Decisión del equipo (D-25) | Should |
 | RF-08 | Muestra las reglas de cada variante ("Cómo jugar") en el idioma elegido | — | No exigido | Should (D-66) |
+| RF-113 | Permite mostrar u ocultar en Ajustes el **símbolo de cada color de ficha** (visible por defecto) y conserva la elección | RN-COM-117 | Decisión del equipo (D-295) | Could |
 
 ### 1.2 Motor común
 

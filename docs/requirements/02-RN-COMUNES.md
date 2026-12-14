@@ -148,3 +148,4 @@ Reglas RN-COM-100 a 108.
 | RN-COM-111 | Música y efectos se pueden silenciar **por separado**; la elección se conserva entre sesiones | Enunciado §5.1, HU NAV-02 | ✅ |
 | RN-COM-112 | Los nombres de los niveles y los textos de reglas existen en **ambos idiomas** | Enunciado §5.1 | ✅ |
 | RN-COM-113 | En Ajustes también se elige la **figura de las celdas**, que no puede cambiar durante una partida → `02-RN-TOPOLOGIAS.md`, RN-TOP-30 a 34 | Equipo | ✅ D-25 (11-11) |
+| RN-COM-117 | Cada color de ficha lleva un **símbolo**. Los símbolos **se ven por defecto**; el jugador puede ocultarlos en Ajustes › Accesibilidad, y la elección se conserva entre sesiones. Vale para todas las variantes con fichas de color | RNF-51, HU NAV-09 | ✅ D-295 (13-12) |

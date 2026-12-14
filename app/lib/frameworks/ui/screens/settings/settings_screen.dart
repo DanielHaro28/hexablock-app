@@ -32,7 +32,8 @@ import 'settings_keys.dart';
 /// effects and the music on or off separately (RN-COM-111). The chips show
 /// the language the app speaks and choosing one asks the [SettingsCubit],
 /// which the app root listens to, so every text changes at once
-/// (RN-COM-110). The account section invites the guest to sign in, and under
+/// (RN-COM-110). «Accesibilidad» shows or hides the symbols on the tiles
+/// (RN-COM-117). The account section invites the guest to sign in, and under
 /// it to create an account (NAV-06, D-284); with an account signed in, it
 /// shows «Sesión iniciada como» with its display name instead, and no longer offers to sign in, since another account signs in
 /// only after this one signs out (API-02, D-237). Next to it, «Cerrar
@@ -42,8 +43,8 @@ import 'settings_keys.dart';
 ///
 /// With more than one of [shapes], a section lets the player choose the cell
 /// shape, locked while a game is in progress (RN-TOP-30, 31); with only one
-/// it stays out (DIS-07). So do «Reduce motion», the music volume (no rule
-/// asks for them) and «Symbols on tiles» (D-147).
+/// it stays out (DIS-07). So do «Reduce motion» and the music volume: no rule
+/// asks for them.
 class SettingsScreen extends StatelessWidget {
   /// The settings screen; [onBack] leaves it and [version] is the version of
   /// the app that the footer shows. With [signedInAs], a [SignOutCubit] must
@@ -127,6 +128,11 @@ class SettingsScreen extends StatelessWidget {
                     _Section(
                       title: texts.settingsLanguageSection,
                       children: const [_LanguageChips()],
+                    ),
+                    const SizedBox(height: HexaSpacing.s16),
+                    _Section(
+                      title: texts.settingsAccessibilitySection,
+                      children: const [_TileSymbolChips()],
                     ),
                     if (themesOn) ...[
                       const SizedBox(height: HexaSpacing.s16),
@@ -264,6 +270,38 @@ class _LanguageChips extends StatelessWidget {
             onChange: context.read<SettingsCubit>().chooseLanguage,
           ),
           if (state.failedChange is LanguageChange) const _SaveFailure(),
+        ],
+      ),
+    );
+  }
+}
+
+/// «Símbolos en las fichas»: whether each tile color also shows its symbol
+/// (RN-COM-117, RNF-51).
+class _TileSymbolChips extends StatelessWidget {
+  const _TileSymbolChips();
+
+  @override
+  Widget build(BuildContext context) {
+    final texts = AppLocalizations.of(context);
+    return BlocBuilder<SettingsCubit, SettingsState>(
+      builder: (context, state) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(texts.settingsTileSymbols, style: HexaTypography.body),
+          const SizedBox(height: HexaSpacing.s8),
+          HexaChoiceChips<bool>(
+            key: SettingsKeys.tileSymbolChips,
+            label: texts.settingsTileSymbols,
+            options: [
+              HexaChoice(value: true, label: texts.settingsShow),
+              HexaChoice(value: false, label: texts.settingsHide),
+            ],
+            value: state.settings.tileSymbolsOn,
+            onChange: (on) =>
+                context.read<SettingsCubit>().chooseTileSymbols(on: on),
+          ),
+          if (state.failedChange is TileSymbolsChange) const _SaveFailure(),
         ],
       ),
     );
@@ -449,7 +487,7 @@ const _dividerHeight = 1.0;
 /// exhaustive, so a new change has to say where its failure shows.
 bool _isAboutSound(SettingsChange? change) => switch (change) {
   SoundEffectsChange() || MusicChange() => true,
-  LanguageChange() || CellShapeChange() || null => false,
+  LanguageChange() || TileSymbolsChange() || CellShapeChange() || null => false,
 };
 
 /// The note that a change could not be kept, under its control; a screen

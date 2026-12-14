@@ -79,6 +79,21 @@ abstract final class LeaderboardJsonMother {
     return json;
   }
 
+  /// [sortLevel] where Ana and Beto tie in moves and score, and the server
+  /// puts Ana first because she got there earlier (RN-COM-105), a time the
+  /// page does not carry.
+  static Map<String, Object?> sortLevelTiedByTime() {
+    final json = sortLevel();
+    final [caro, beto, ana] = (json['entries']! as List<Object?>)
+        .cast<Map<String, Object?>>();
+    json['entries'] = [
+      caro,
+      {...ana, 'rank': 2, 'score': beto['score']},
+      {...beto, 'rank': 3},
+    ];
+    return json;
+  }
+
   /// [sortLevel] with its first entry changed by [change].
   static Map<String, Object?> sortLevelWithFirstEntry(
     void Function(Map<String, Object?> entry) change,

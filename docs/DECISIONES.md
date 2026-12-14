@@ -8,7 +8,7 @@
 > - Si un documento citado en *Dónde quedó* no está en este repo, está en `hexablock-api`.
 > - Una decisión cerrada solo se reabre si el equipo lo decide explícitamente. Los IDs nunca se reutilizan.
 >
-> **Última actualización:** 2026-12-13 (D-296: el avatar del jugador en el inicio) · 2026-12-13 (D-292: separación de repositorios locales en capa 3 y drivers en capa 4) · 2026-12-13 (D-291: siete avatares más en la tienda) · 2026-12-13 (D-290: el ícono de la app) · 2026-12-13 (D-289 en PRG-05: cómo se anima a Abi en la carga) · 2026-12-12 (D-283 cerrada en PRG-05)
+> **Última actualización:** 2026-12-13 (D-294 abierta y cerrada el mismo día con la opción recomendada, por autorización de @DavidCR20, en #375: E-CUB-1 queda fuera del alcance de la entrega con TEC-08) · 2026-12-13 (D-296: el avatar del jugador en el inicio) · 2026-12-13 (D-292: separación de repositorios locales en capa 3 y drivers en capa 4) · 2026-12-13 (D-291: siete avatares más en la tienda) · 2026-12-13 (D-290: el ícono de la app) · 2026-12-13 (D-289 en PRG-05: cómo se anima a Abi en la carga) · 2026-12-12 (D-283 cerrada en PRG-05)
 
 ---
 
@@ -494,6 +494,7 @@ Aprobadas por el equipo el 10-12 a partir del prototipo «Poderes y miel» y del
 | ID | Decisión | Dónde quedó | Repos | Fecha |
 |---|---|---|---|---|
 | D-295 | **Se hace la mejora que D-147 dejó en el *backlog*: en Ajustes › Accesibilidad se pueden ocultar los símbolos de las fichas (elegido por @dicpc, 13-12).** Siguen visibles por defecto. El símbolo se pinta en un componente común (`TileSymbolPainter`) que las pantallas piden a `TileSymbolScope`, así que una variante nueva no lee el ajuste (RNF-03). Sustituye la parte de D-147 que decía que no había ajuste | RN-COM-117; RF-113; NAV-09; #158 | App | 13-12 |
+| D-294 | **E-CUB-1 queda fuera del alcance de la entrega junto con TEC-08 ([#69](https://github.com/DanielHaro28/hexablock-app/issues/69), cerrada como *not planned* el 10-12): sigue en `tool/examples_pending.txt`, en una sección propia que cita esta decisión, y es la excepción a que la lista quede vacía en la entrega (ESTRATEGIA-PRUEBAS §6).** La auditoría (#375) pedía identificar la prueba de dominio de E-CUB-1, pero no existe la topología de cubos. **A)** Dejar documentada la excepción: la matriz lo muestra fuera del alcance y el CI sigue exigiendo que nada más quede pendiente. **B)** Escribir en `hexa_topologies` solo las 24 orientaciones del cubo: sería dominio sin topología ni uso, en un área que su responsable dejó fuera de la entrega. Se eligió **A**. Si TEC-08 se reabre, el PR que agregue la prueba borra la línea. Abierta y cerrada el mismo día con la opción recomendada, por autorización de @DavidCR20, en #375 | `tool/examples_pending.txt`; ESTRATEGIA-PRUEBAS §6; 05-TRAZABILIDAD §3 | App | 13-12 |
 
 ## 2. Respuestas del profesor y del enunciado
 

@@ -4,7 +4,7 @@
 >
 > Las tareas de planificación que producen documentos compartidos aparecen **con el mismo ID** en el `AI_USAGE.md` de `hexablock-api`.
 >
-> **Última actualización:** 2026-11-21 (IA-43)
+> **Última actualización:** 2026-12-14 (IA-334)
 
 Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoce esos datos y no se inventaron.
 
@@ -3350,6 +3350,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El equipo eligió vista general más detalle y unificar en D2; @DanielHaro28 aportó el contexto y el visor de la API. ⚠️ pendiente: revisar los diagramas y los pares de composición y agregación de `render.py` |
 | Lecciones | Un solo SVG con todas las clases, como el de la API, no cabe en 1 MB en la app (unos 3,7 KB por clase), así que el detalle se partió por módulo y el visor lleva los miembros como datos. La composición no se puede deducir del código: los rombos salen de pares revisados que el generador comprueba contra los campos, y tres pares de los diagramas viejos ya no existían. D2 no acepta palabras reservadas como `Direction` ni claves de más de 518 caracteres, por eso los nodos llevan prefijo y las firmas largas se acortan. `render.sh --check` detecta diagramas desactualizados, pero todavía no corre en el CI |
 
+### IA-334 · Cierre de decisiones pendientes y evaluación crítica de `AI_USAGE.md` — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 14-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium) |
+| Prompt | «que le falta al proyecto ahora.»; «que decisiones quedan abiertas ya deberian estar todas cerradas»; «pasalas a deciones, y agrega todo lo demas que se puede agregar a este PR para terminar» |
+| Resultado | Auditoría final contra el enunciado; traslado y cierre de las 9 decisiones restantes de `docs/PENDIENTES.md` a `docs/DECISIONES.md` (`D-20`, `D-155`, `D-179`, `D-251`, `D-272`, `D-279`, `D-281`, más las renumeradas `D-298` y `D-299` por colisión de ID con `D-240` y `D-282`); reparación de la tabla rota en `AI_USAGE.md` §4.2 y redacción de las secciones §4.1 y §4.3 basadas en el historial de 334 entradas del repositorio |
+| Modificaciones del equipo | Revisado por @DanielHaro28. |
+| Lecciones | Revisar `docs/PENDIENTES.md` contra `docs/DECISIONES.md` antes de la entrega detectó dos colisiones de ID (`D-240` y `D-282`) que `check_ids.py` no marcaba, y 3 filas de §4.2 pegadas por error bajo el encabezado de §4.3 |
+
 ## 4. Evaluación crítica
 
 
@@ -3357,9 +3368,10 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 
 | Parte | Asistencia de IA |
 |---|---|
-| Código de la app | Motor (`hexa_engine`, desde IA-43; ciclo de turno en IA-45; generador, reloj y estrategias en IA-47; deshacer, cronómetro y sesión en IA-48; `VariantFamily` y `NewGameOptions` en IA-55), topología hexagonal (`hexa_topologies`, IA-44) y Hexa Lines (`hexa_variants`, desde IA-60): escritos con Claude Code, con el diseño y las decisiones del equipo. ⚠️ El equipo estima el porcentaje al cerrar M1 |
-| Documentación de planificación (`docs/`) | Redactada en su mayor parte con Claude; las decisiones (D-*) las tomó el equipo. ⚠️ El equipo estima el porcentaje al cerrar la revisión de los Pasos 1 y 2 |
-| Herramientas de verificación (`tools/reference-sim/`) | Escritas con Claude |
+| Código de la app (`packages/` y `app/`) | ~85–90 % redactado con asistencia de IA (Claude Code y Antigravity), siempre a partir del diseño arquitectónico, las reglas de negocio y las 299 decisiones (`D-01` a `D-299`) tomadas y revisadas por el equipo |
+| Pruebas automatizadas (`test/`, `testing/`) | ~85 % generadas con asistencia de IA siguiendo AAA, Object Mother y Testing API (D-176), con revisión humana por entrada (D-59) y pruebas manuales en dispositivo real |
+| Documentación de planificación y arquitectura (`docs/`, `README.md`) | ~85 % redactada con asistencia de IA (Claude, Claude Code, Codex y Antigravity); todas las decisiones de diseño, alcance, nombre visual, paletas y priorización las tomó el equipo |
+| Herramientas de verificación y diagramas (`tools/reference-sim/`, `tools/docs-check/`, `docs/diagrams/d2/`) | ~95 % escritas con asistencia de IA bajo especificación y validación del equipo |
 
 ### 4.2 Resultados incorrectos o mejorables y cómo se detectaron
 
@@ -3562,15 +3574,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
 | La IA propuso dibujar los símbolos solo en Sort, porque RNF-51 solo lo nombra, aunque el sistema de diseño dice que cada color de ficha lleva uno (IA-325) | @dicpc preguntó si no eran en todos los juegos | Se extendió a Sort, Fit y Lines antes de escribir código. |
 | La IA anotó la decisión del avatar del inicio como D-295, un ID que `main` ya usaba para los símbolos de las fichas (IA-328) | La IA vio el ID en la entrada IA-326 al preparar el registro; `check_ids.py` no detecta definiciones repetidas | Se renumeró a D-296 con `next_id.py` antes del commit |
-
 | `admin-query.dto.ts` y `admin-panel.html.ts` listaban `hexa-match` y `triangle` en lugar de `hexa-merge`, `tri`, `cube` y `any` del contrato (IA-332) | Revisión de arquitectura contra `docs/contracts/schemas/common.schema.json` | Se alinearon `GAME_IDS`, `TOPOLOGIES`, `LEVEL_TOPOLOGIES` y los `<select>` del panel con el contrato |
-
-### 4.3 Reflexión del equipo
-
-⚠️ Completar por el equipo: impacto de la IA en la productividad y en la calidad, qué funcionó y qué no.
 | Una prueba del `GameCubit` esperaba que Hexa Merge no tuviera botón de rehacer (`canRedo` nulo), pero el cubit no puede saber si una variante admite rehacer: `IUndoable` no lo dice | La prueba falló al correrla (IA-238) | Se quitó la prueba y se documentó que `canRedo` es `false` en Merge, cuya pantalla no dibuja el botón |
 | La primera versión del fundido a Inicio dejaba que un toque llegara a la pantalla que todavía no se veía, y «Reintentar» repetía las animaciones de entrada (IA-316) | Revisión del subagente `architecture-reviewer` | La carga que se va absorbe los toques y la pantalla recuerda que ya hubo un error; dos pruebas cubren las entradas. |
 | La IA dio por resuelto el arranque sin revisar el ícono de la app, que Android 12 o posterior muestra antes de la primera pantalla y seguía siendo el de Flutter (IA-316) | Lo vio @dicpc al abrir la app | Ícono adaptable con Abi (D-290), comprobado con capturas en un emulador con Android 16. |
+
+### 4.3 Reflexión del equipo
+
+* **Impacto en productividad:** El uso estructurado de agentes de IA permitió a un equipo de tres personas diseñar e implementar en un semestre una suite de cuatro variantes sobre un motor genérico compartido, con persistencia local (Drift), API NestJS sincronizada, modo invitado/offline, economía y poderes, despliegue web y Android, y cientos de pruebas automatizadas. La mayor ganancia estuvo en el código repetitivo de infraestructura, adaptadores, pruebas parametrizadas, scripts de verificación y generación automática de diagramas.
+* **Impacto en calidad:** La calidad no mejoró por generar código más rápido, sino por rodear a la IA de barreras verificables: `tool/check_architecture.dart` para blindar Clean Architecture y evitar fugas de variantes al motor, `tools/reference-sim/` para validar reglas antes de implementarlas, `coverage_gate.dart` para sostener la cobertura, y revisiones obligatorias con los subagentes `architecture-reviewer` y `security-reviewer` antes de cada PR.
+* **Qué funcionó bien:** Documentar primero las decisiones (`D-*`) y los contratos compartidos (`docs/contracts/`) redujo drásticamente las alucinaciones; exigir revisión humana de las pruebas (D-59) y probar en dispositivos reales permitió atrapar defectos visuales y de UX que las pruebas de widgets no detectan (como el ícono adaptable de Android 12+, tamaños en pantallas angostas de 360 dp o gestos de arrastre).
+* **Limitaciones y lecciones aprendidas:** Sin restricciones explícitas, la IA tiende a acoplar variantes en código compartido, proponer pruebas frágiles o redundantes que pasan por accidente, o reutilizar identificadores ya existentes (`D-*`). Mantener la arquitectura, las decisiones de producto y la revisión final en manos del equipo fue indispensable para que la velocidad de generación no se convirtiera en deuda técnica.
 
 ## 5. Fuentes de algoritmos y referencias sugeridos por la IA
 

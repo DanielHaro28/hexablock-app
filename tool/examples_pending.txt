@@ -1,7 +1,7 @@
 # Rule examples (E-*) whose test does not exist yet (ESTRATEGIA-PRUEBAS §6).
 # Remove an ID in the same PR that adds its test. Must be empty at delivery,
 # except the examples of a story closed as not planned, each under its decision.
-# Squares and triangles: TEC-07 (#68)
+# Squares and triangles: TEC-07 (#68, deferred out of delivery in D-20)
 E-SQR-1
 E-TRI-1
 E-TRI-2

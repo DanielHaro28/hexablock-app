@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aprobado** por el equipo el 10-12-2026 (D-262 a D-271). Solo el quinto juego sigue abierto (D-272) |
+| Estado | **Aprobado** por el equipo el 10-12-2026 (D-262 a D-271). El quinto juego quedó fuera del alcance de esta entrega (D-272, 14-12) |
 | Fecha | 2026-12-10 |
 | Para quién | El equipo y los agentes: es el punto de partida de cada Issue de estos módulos |
 | Prototipo | [`poderes-y-miel.html`](poderes-y-miel.html) (ábrelo en el navegador): maquetas de cada poder y modificador, la tienda, las capas y el quinto juego |
@@ -18,9 +18,9 @@ Cuatro módulos y una decisión pendiente. Las **reglas** están en los document
 | **Tienda** | Catálogo incluido en la app (copia idéntica en la API): poderes sueltos, paquetes, temas y avatares | [`02-RN-TIENDA.md`](../../requirements/02-RN-TIENDA.md) (compartido) | Ambos |
 | **Poderes** | 3 por variante, hasta 3 usos por partida, rescate antes de perder; no cuentan para el ranking | [`02-RN-PODERES.md`](../../requirements/02-RN-PODERES.md) + §14 de cada `02-RN-HEXA-*.md` | App (y el resultado sin poderes en la API) |
 | **Modificadores** | Huecos, avispas, cera, piedra, piezas ancladas…: los declara el nivel (Sort, Fit) o aparecen al subir el puntaje (Lines, Merge) | [`02-RN-MODIFICADORES.md`](../../requirements/02-RN-MODIFICADORES.md) + §15 de cada `02-RN-HEXA-*.md`; RN-HS-13 y RN-HF-14 en `02-RN-NIVELES.md` | Ambos (la validación de niveles) |
-| **Quinto juego** | **Sin decidir** (D-272): Enjambre, Polen o Néctar 2.0, o uno nuevo | [`QUINTO-JUEGO.md`](QUINTO-JUEGO.md) | — |
+| **Quinto juego** | **Fuera de esta entrega** (D-272, 14-12): Enjambre, Polen o Néctar 2.0 reservados para una iteración posterior | [`QUINTO-JUEGO.md`](QUINTO-JUEGO.md) | — |
 
-Decisiones: D-262 a D-271 en [`DECISIONES.md`](../../DECISIONES.md); D-272 abierta en [`PENDIENTES.md`](../../PENDIENTES.md); D-273 cerrada en TND-02.
+Decisiones: D-262 a D-271, D-272 (cerrada el 14-12) y D-273 (cerrada en TND-02) en [`DECISIONES.md`](../../DECISIONES.md).
 
 ## 2. Reglas que no se rompen (resumen para los agentes)
 

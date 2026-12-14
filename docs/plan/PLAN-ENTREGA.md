@@ -233,7 +233,7 @@ Los pasos de diseño antes de escribir código (antes en `PENDIENTES.md` §3, D-
 | 1 | Requisitos: glosario, reglas de negocio, RF y RNF, historias, trazabilidad (`docs/requirements/`) | Ambos | ✅ Hecho; cada integrante los revisa al tomar sus Issues |
 | 2 | Arquitectura general: ARQ-00 (compartido), ARQ-01-APP, ARQ-01-API | Ambos | ✅ D-21 a D-23 (17-11); ARQ-S-02 y ARQ-S-03 confirmadas (20-11) |
 | 3 | Motor genérico: `ARQ-02-MOTOR.md` | App | ✅ D-29 a D-36 |
-| 4 | Arquitectura detallada: ARQ-03, diagramas, `EXTENSIBILITY.md` | Ambos | ✅ D-38 a D-43 (19-11); faltan las imágenes de los diagramas de clases (R-04, D-76) |
+| 4 | Arquitectura detallada: ARQ-03, diagramas, `EXTENSIBILITY.md` | Ambos | ✅ D-38 a D-43 (19-11); diagramas generados en `docs/diagrams/d2/` (R-04, D-297) |
 | 5 | Contratos y modelos de datos: `docs/contracts/`, ARQ-04 | Ambos | ✅ D-44 a D-52 (19-11) |
 | 6 | Contenido y pruebas: 25 niveles, generador, estrategia de pruebas | App (+ API) | ✅ D-53 a D-61 (20-11); revisión de los niveles en el APK (R-05) |
 | 7 | Plan: Issues, milestones, Definition of Done, tablero | Ambos | ✅ D-62 a D-66 (20-11); tablero creado (T-02) |

@@ -181,7 +181,7 @@ En ningún caso se modifica `GameEngine`, `Board` ni un caso de uso.
 | `packages/hexa_topologies/test/support/<figura>_mother.dart` | `XMother`: los tableros y las formas válidas de la figura en un solo lugar, con parámetros por defecto, como `hex_mother.dart`. Si otro paquete lo necesita, pasa a `testing/` (D-177) |
 | `docs/requirements/02-RN-TOPOLOGIAS.md` (anexo nuevo) | Reglas y ejemplos verificados de la figura |
 | `app/lib/frameworks/ui/topologies/<figura>_layout.dart` | `XLayout implements TopologyLayout<XCoord>`: dónde se dibuja cada celda y qué celda se tocó, como `hex_layout.dart` |
-| Catálogos y niveles por figura | Una entrada `"<figura>"` en `topologies` de cada `app/assets/config/<gameId>.json` (catálogos de Lines según D-20, abierta); niveles según D-28: 3 de muestra de Fit por figura nueva; los de Sort con `any` ya sirven |
+| Catálogos y niveles por figura | Una entrada `"<figura>"` en `topologies` de cada `app/assets/config/<gameId>.json` (catálogos de Lines según D-20, diferido con TEC-07); niveles según D-28: 3 de muestra de Fit por figura nueva; los de Sort con `any` ya sirven |
 
 | Modificar | Cambio |
 |---|---|

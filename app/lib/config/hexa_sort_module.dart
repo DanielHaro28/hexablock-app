@@ -46,7 +46,7 @@ final class HexaSortModule implements LevelVariantModule {
   );
 
   final Map<String, Object?> _config;
-  final ILevelRepository _levels;
+  final ILevelSource _levels;
   final GameWiring _wiring;
   final TopologyRegistry _topologies;
   final int maxPowers;

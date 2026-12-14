@@ -5,7 +5,8 @@
 // what its pubspec declares). This script adds what pub cannot see:
 // identifiers in code, forbidden platform APIs, `playTurn` overrides, the
 // logger outside the aspects, imports from layer 3 into layer 4, the audio
-// library outside its adapter (D-150), tests that
+// library outside its adapter (D-150), what each role of the app may import
+// from the domain (#374), tests that
 // build what they test instead of using a Testing API (D-176) and test
 // helpers that could reach production (Martin, cap. 28, p. 253), and ARB
 // files that repeat a key (#284).
@@ -207,11 +208,14 @@ void main() {
     }
     for (final file in _dartFiles(dir)) {
       _checkIdentifiers(file, _variantIds, 'RNF-03');
-      if (dir != 'app/lib/adapters/presentation/game') {
-        _checkCommonUiDomainImports(file);
-      }
     }
   }
+  // What each role of the app may import from the domain (#374).
+  _checkRoleFixtures();
+  _failures.addAll([
+    for (final failure in _roleImportFailures(Directory('app/lib')))
+      'app/lib/$failure',
+  ]);
   for (final path in [
     'app/lib/config/registries.dart',
     'app/lib/config/variant_module.dart',
@@ -250,6 +254,72 @@ void main() {
   exitCode = 1;
 }
 
+/// The domain packages: what the role matrix below decides on.
+const _domainPackages = {'hexa_engine', 'hexa_topologies', 'hexa_variants'};
+
+/// What each role of the app may import from the domain (#374, ARQ-01-APP
+/// §8). The dependency rule says which layer a file may see; this matrix
+/// says which part of the domain its responsibility needs: widgets show the
+/// presentation models of layer 3, presenters run the commands of layer 2,
+/// mappers, codecs and repositories translate data, and the composition
+/// root assembles everything.
+///
+/// The first folder of `app/lib/` that holds a file gives its role, so a
+/// more specific folder goes first. A file in no folder of the matrix fails,
+/// so a new folder cannot skip the check.
+final _appRoles = <({String folder, String role, Set<String> forbidden})>[
+  // Cell shapes to pixels for the board, one per topology (D-92): geometry,
+  // never a variant.
+  (
+    folder: 'frameworks/ui/topologies/',
+    role: 'a topology layout',
+    forbidden: {'hexa_variants'},
+  ),
+  // Widgets only show presentation models (T-34, T-35).
+  (folder: 'frameworks/ui/', role: 'a widget', forbidden: _domainPackages),
+  // Drivers move data to a framework and never run a rule.
+  (
+    folder: 'frameworks/',
+    role: 'a driver',
+    forbidden: {'hexa_topologies', 'hexa_variants'},
+  ),
+  // The presenter and the projection of a variant build its moves and read
+  // its state (T-35); they stay generic in the cell shape.
+  for (final variant in _variants)
+    (
+      folder: 'adapters/presentation/${variant['folder']}/',
+      role: 'a variant presenter',
+      forbidden: {'hexa_topologies'},
+    ),
+  (
+    folder: 'adapters/presentation/',
+    role: 'a presenter',
+    forbidden: {'hexa_topologies', 'hexa_variants'},
+  ),
+  (
+    folder: 'adapters/repositories/',
+    role: 'a repository',
+    forbidden: {'hexa_topologies', 'hexa_variants'},
+  ),
+  (
+    folder: 'adapters/gateways/',
+    role: 'a gateway',
+    forbidden: {'hexa_topologies', 'hexa_variants'},
+  ),
+  (
+    folder: 'adapters/metrics/',
+    role: 'a metrics adapter',
+    forbidden: _domainPackages,
+  ),
+  // Translation between the domain and data (ARQ-03 §5).
+  (folder: 'adapters/mappers/', role: 'a mapper', forbidden: const {}),
+  (folder: 'adapters/codecs/', role: 'a codec', forbidden: const {}),
+  // The composition root assembles every layer (ARQ-01-APP §6). It is not
+  // skipped: the other checks of this script still read it.
+  (folder: 'config/', role: 'the composition root', forbidden: const {}),
+  (folder: 'main.dart', role: 'the composition root', forbidden: const {}),
+];
+
 /// Follow only public re-exports of an imported facade. An adapter may
 /// privately import the engine without exposing it to its consumers.
 final _libraryDirective = RegExp(
@@ -257,35 +327,36 @@ final _libraryDirective = RegExp(
   multiLine: true,
 );
 final _libraryUri = RegExp(r'''['"]([^'"]+)['"]''');
-final _appLibrary = Directory('app/lib').absolute.uri;
-final _publicDirectives = <Uri, List<String>>{};
 
 Iterable<String> _uris(String directive) =>
     _libraryUri.allMatches(directive).map((m) => m.group(1)!);
 
-String? _exposedDomain(Uri from, String name, Set<Uri> seen) {
+/// The domain packages that [name], imported from [from], brings into a file
+/// of the app in [appLibrary]: the package itself, or what the files of the
+/// app it names re-export, by a relative path or a `package:hexablock_app`
+/// URI, however many re-exports away.
+Set<String> _exposedDomains(
+  Uri appLibrary,
+  Map<Uri, List<String>> exportsOf,
+  Uri from,
+  String name,
+  Set<Uri> seen,
+) {
   final uri = Uri.parse(name);
   if (uri.scheme == 'package') {
     final package = uri.pathSegments.first;
-    if (const {
-      'hexa_engine',
-      'hexa_topologies',
-      'hexa_variants',
-    }.contains(package)) {
-      return package;
-    }
-    if (package != 'hexablock_app') return null;
+    if (_domainPackages.contains(package)) return {package};
+    if (package != 'hexablock_app') return const {};
   } else if (uri.hasScheme) {
-    return null;
+    return const {};
   }
   final local = uri.hasScheme
-      ? _appLibrary.resolve(uri.pathSegments.skip(1).join('/'))
+      ? appLibrary.resolve(uri.pathSegments.skip(1).join('/'))
       : from.resolveUri(uri);
-  if (!local.toString().startsWith(_appLibrary.toString()) ||
-      !seen.add(local)) {
-    return null;
+  if (!local.toString().startsWith(appLibrary.toString()) || !seen.add(local)) {
+    return const {};
   }
-  final exports = _publicDirectives.putIfAbsent(local, () {
+  final exports = exportsOf.putIfAbsent(local, () {
     final file = File.fromUri(local);
     if (!file.existsSync()) return const [];
     return [
@@ -295,26 +366,136 @@ String? _exposedDomain(Uri from, String name, Set<Uri> seen) {
         if (match.group(1) == 'export') ..._uris(match.group(2)!),
     ];
   });
-  for (final next in exports) {
-    final domain = _exposedDomain(local, next, seen);
-    if (domain != null) return domain;
-  }
-  return null;
+  return {
+    for (final next in exports)
+      ..._exposedDomains(appLibrary, exportsOf, local, next, seen),
+  };
 }
 
-void _checkCommonUiDomainImports(File file) {
-  final source = _codeLines(file).join('\n');
-  for (final directive in _libraryDirective.allMatches(source)) {
-    for (final name in _uris(directive.group(2)!)) {
-      final domain = _exposedDomain(file.absolute.uri, name, {});
-      if (domain == null) continue;
-      final line = '\n'.allMatches(source.substring(0, directive.start)).length;
-      _fail(
-        file,
-        line,
-        'UI cannot import or re-export package:$domain through $name (T-34, RNF-06)',
+/// The imports of the files of [appLibrary] that their role in [_appRoles]
+/// forbids, as `<path>:<line>: <message>` with the path from [appLibrary].
+List<String> _roleImportFailures(Directory appLibrary) {
+  final root = appLibrary.absolute.uri;
+  final exportsOf = <Uri, List<String>>{};
+  final failures = <String>[];
+  for (final file in _dartFiles(appLibrary.path)) {
+    final path = _slash(
+      file.absolute.uri.toString().substring(root.toString().length),
+    );
+    final role = _appRoles
+        .where((r) => path == r.folder || path.startsWith(r.folder))
+        .firstOrNull;
+    if (role == null) {
+      failures.add(
+        '$path:1: no role in the matrix of tool/check_architecture.dart '
+        '(#374, ARQ-01-APP §8)',
+      );
+      continue;
+    }
+    if (role.forbidden.isEmpty) continue;
+    final source = _codeLines(file).join('\n');
+    for (final directive in _libraryDirective.allMatches(source)) {
+      final line =
+          '\n'.allMatches(source.substring(0, directive.start)).length + 1;
+      for (final name in _uris(directive.group(2)!)) {
+        final exposed = _exposedDomains(
+          root,
+          exportsOf,
+          file.absolute.uri,
+          name,
+          {},
+        ).intersection(role.forbidden);
+        for (final domain in exposed) {
+          failures.add(
+            '$path:$line: ${role.role} cannot import or re-export '
+            'package:$domain through $name (#374, ARQ-01-APP §8)',
+          );
+        }
+      }
+    }
+  }
+  return failures;
+}
+
+/// A small `app/lib/` with the imports the role matrix must allow and the
+/// ones it must refuse, and the `<path>:<line>` of each refusal (#374). The
+/// check runs on it first, so a change that blinds the matrix fails the CI
+/// even while the app itself is clean.
+final _roleFixtures = <String, String>{
+  // Allowed: the composition root and a mapper see every layer, a variant
+  // presenter sees its variant, a widget sees layer 2 and a presentation
+  // model that exports no domain.
+  'config/wiring.dart': "import 'package:hexa_variants/hexa_variants.dart';",
+  'adapters/mappers/level_mapper.dart':
+      "import 'package:hexa_variants/hexa_variants.dart';",
+  'adapters/presentation/${_variants.first['folder']}/presenter.dart':
+      "import 'package:hexa_variants/hexa_variants.dart';\n"
+      "import 'package:hexa_engine/hexa_engine.dart';",
+  'adapters/presentation/game/models.dart':
+      "export 'package:hexa_application/hexa_application.dart' show GameKey;",
+  'frameworks/ui/clean_screen.dart':
+      "import 'package:hexa_application/hexa_application.dart';\n"
+      "import '../../adapters/presentation/game/models.dart';",
+  'frameworks/ui/topologies/layout.dart':
+      "import 'package:hexa_topologies/hexa_topologies.dart';",
+  // Refused: an alias, a relative path to a re-export, a package URI to
+  // the same re-export, a presenter, a driver and a repository that reach
+  // what their role does not need, and a file without a role.
+  'frameworks/ui/alias_screen.dart':
+      "import 'package:hexa_variants/hexa_variants.dart' as variants;",
+  'adapters/presentation/game/leak.dart':
+      "export 'package:hexa_topologies/hexa_topologies.dart';",
+  'frameworks/ui/relative_screen.dart':
+      '// A comment line keeps the line number honest.\n'
+      "import '../../adapters/presentation/game/leak.dart';",
+  'frameworks/ui/package_screen.dart':
+      "import 'package:hexablock_app/adapters/presentation/game/leak.dart';",
+  'adapters/presentation/home/home_cubit.dart':
+      "import 'package:hexa_variants/hexa_variants.dart' show FitStars;",
+  'frameworks/persistence/driver.dart':
+      "import 'package:hexa_topologies/hexa_topologies.dart';",
+  'adapters/repositories/repository.dart':
+      "import 'package:hexa_variants/hexa_variants.dart';",
+  'unknown/thing.dart': '',
+};
+
+/// The `<path>:<line>` the matrix must refuse in [_roleFixtures].
+const _roleFixtureRefusals = {
+  'frameworks/ui/alias_screen.dart:1',
+  'adapters/presentation/game/leak.dart:1',
+  'frameworks/ui/relative_screen.dart:2',
+  'frameworks/ui/package_screen.dart:1',
+  'adapters/presentation/home/home_cubit.dart:1',
+  'frameworks/persistence/driver.dart:1',
+  'adapters/repositories/repository.dart:1',
+  'unknown/thing.dart:1',
+};
+
+/// Runs the role matrix on [_roleFixtures] and fails if it allows or
+/// refuses anything else than [_roleFixtureRefusals] (#374).
+void _checkRoleFixtures() {
+  final temp = Directory.systemTemp.createTempSync('role_fixtures_');
+  try {
+    for (final MapEntry(:key, :value) in _roleFixtures.entries) {
+      File('${temp.path}/$key')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(value);
+    }
+    final refused = {
+      for (final failure in _roleImportFailures(temp))
+        failure.substring(0, failure.indexOf(': ')),
+    };
+    final wrong = refused
+        .difference(_roleFixtureRefusals)
+        .union(_roleFixtureRefusals.difference(refused));
+    for (final fixture in wrong) {
+      _failures.add(
+        'tool/check_architecture.dart: the role matrix misjudges its '
+        'fixture $fixture (#374)',
       );
     }
+  } finally {
+    temp.deleteSync(recursive: true);
   }
 }
 

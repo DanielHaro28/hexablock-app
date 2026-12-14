@@ -28,6 +28,23 @@ void main() {
     });
   });
 
+  group('E-COM-3', () {
+    test('should_order_the_attempts_as_the_ranking_of_the_level_when_the_app_compares_them', () {
+      // Arrange: Hexa Fit, level 3, as the example ranks it (Beto, Ana, Caro)
+      const ana = (stars: 3, timeMs: 50000, moves: 4);
+      const beto = (stars: 3, timeMs: 50000, moves: 3);
+      const caro = (stars: 2, timeMs: 30000, moves: 6);
+      final attempts = [ana, caro, beto];
+
+      // Act
+      attempts.sort(model.compare);
+
+      // Assert: the same order the API gives, which the app also uses to
+      // keep its own best attempt
+      expect(attempts, [beto, ana, caro]);
+    });
+  });
+
   group('RN-HF-71', () {
     test('should_prefer_more_stars_when_the_other_attempt_was_faster', () {
       // Arrange

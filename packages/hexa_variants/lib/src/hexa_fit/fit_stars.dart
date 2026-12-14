@@ -6,13 +6,14 @@ import 'fit_level.dart';
 final class FitStars {
   /// The stars of a level completed with [moves] moves in [time] of active
   /// time, with the [thresholds] of the level. Reaching a threshold exactly
-  /// still earns its star.
+  /// still earns its star. A `null` [time] was not measured, so it does not
+  /// earn the time star.
   FitStars.of(
     StarThresholds thresholds, {
     required int moves,
-    required Duration time,
+    required Duration? time,
   }) : forMoves = moves <= thresholds.moves,
-       forTime = time <= thresholds.time;
+       forTime = time != null && time <= thresholds.time;
 
   /// Whether the star of the moves was earned.
   final bool forMoves;

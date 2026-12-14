@@ -12,12 +12,16 @@ final class InMemorySessionStore implements ISessionStore {
   /// secure storage does when the platform fails (D-174).
   AppException? failure;
 
+  /// What only `write` throws, as when the session left was forgotten but
+  /// the new one cannot be kept (D-174).
+  AppException? writeFailure;
+
   @override
   Future<Session?> read() async => session;
 
   @override
   Future<void> write(Session session) async {
-    if (failure case final failure?) throw failure;
+    if (failure ?? writeFailure case final failure?) throw failure;
     this.session = session;
   }
 

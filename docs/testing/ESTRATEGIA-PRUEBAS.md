@@ -173,7 +173,7 @@ group('RN-HL-71', () {
 
 ## 6. Trazabilidad
 
-Cada ejemplo `E-*` de `docs/requirements/02-RN-*.md` tiene una prueba con su ID en el `group`. Un script de CI (`tool/check_examples_covered.dart`) lista los IDs de los documentos y falla si alguno no aparece en `app/test/`, `packages/*/test/` ni `testing/*/test/`. Mientras una historia no está construida, sus ejemplos van en `tool/examples_pending.txt`: el PR que agrega la prueba borra el ID de la lista, el script falla si un ID de la lista ya tiene prueba, y la lista tiene que quedar vacía en la entrega. Los ejemplos ya están verificados con el simulador de referencia (`tools/reference-sim/`), así que una prueba en rojo indica un error en el código, no en el ejemplo.
+Cada ejemplo `E-*` de `docs/requirements/02-RN-*.md` tiene una prueba con su ID en el `group`. Un script de CI (`tool/check_examples_covered.dart`) lista los IDs de los documentos y falla si alguno no aparece en `app/test/`, `packages/*/test/` ni `testing/*/test/`. Mientras una historia no está construida, sus ejemplos van en `tool/examples_pending.txt`: el PR que agrega la prueba borra el ID de la lista, el script falla si un ID de la lista ya tiene prueba, y la lista tiene que quedar vacía en la entrega. La única excepción son los ejemplos de una historia que el equipo cerró como *not planned*: quedan en una sección propia de la lista, bajo la decisión que los saca del alcance (E-CUB-1, D-294). Los ejemplos ya están verificados con el simulador de referencia (`tools/reference-sim/`), así que una prueba en rojo indica un error en el código, no en el ejemplo.
 
 ## 7. Cobertura (D-58)
 

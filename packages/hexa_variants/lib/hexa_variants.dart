@@ -4,6 +4,7 @@
 /// Variants implement the turn steps and never override `playTurn` (D-36).
 library;
 
+export 'src/hexa_fit/fit_attempt.dart';
 export 'src/hexa_fit/fit_best_attempt.dart';
 export 'src/hexa_fit/fit_level.dart';
 export 'src/hexa_fit/fit_piece.dart';

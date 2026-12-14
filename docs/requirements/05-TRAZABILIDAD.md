@@ -94,7 +94,7 @@
 | RF-31 | HF-02, HF-04 | RN-HF-30, 32 a 34 | E-HF-1, E-HF-2 | Colocar en el dominio (RN-HF-30, E-HF-2, RN-HF-61): `hexa_fit_place_test` (HF-01 2/5). Arrastrar una pieza de la bandeja a la figura, con vista previa, y devolverla a la bandeja si no cabe o si se suelta fuera (RN-HF-30, 34, 61, E-HF-2): `app/test/frameworks/ui/screens/fit_game_screen_test` (HF-02, D-249). Retirar y mover una pieza colocada en el dominio (RN-HF-32, 33, 61, §12): `hexa_fit_remove_test` y `hexa_fit_move_test` (HF-04). Arrastrar una pieza colocada fuera de la figura para retirarla o a otra posición para moverla, con vista previa y sin cambios si no cabe (RN-HF-32 a 34, 61, D-252): `app/test/frameworks/ui/screens/fit_game_screen_test` (HF-04) |
 | RF-32 | HF-03 | RN-COM-14, RN-HF-31 | E-HF-1 (paso 3), E-HEX-1 | Rotar en el dominio (RN-HF-31, 61, D-114): `hexa_variants/test/hexa_fit/hexa_fit_rotate_test`. Seleccionar la última pieza tocada, el botón «Rotar» y su animación, con «Reducir movimiento» (E-HF-1 paso 3, E-HEX-1, RN-HF-61, D-250): `app/test/frameworks/ui/screens/fit_game_screen_test` (HF-03). **E-HF-1 solo está cubierto en los pasos 1 a 3**: el paso 2 (deshacer) se prueba con HF-05 y el 5 (victoria y estrellas) con HF-06. El doble toque no está hecho |
 | RF-33 | HF-05 | RN-HF-80 a 82, RN-COM-60 a 63 | E-HF-1, E-HF-3 | RN-COM-60 a 63 (historial genérico, sin límite y con rehacer): `hexa_engine/test/undo/undo_history_test`, `game_engine_test`, `game_phase_test`; conservar la cuenta de movimientos al deshacer (D-109, para RN-HF-61): `hexa_engine/test/undo/undo_carry_over_test`. E-HF-3, RN-HF-61 y RN-HF-80 a 82 con la variante (E-HF-1 pasos 1 y 2, rehacer en orden, rotar entra al historial, sin deshacer tras la victoria, el historial al continuar una partida y la cuenta de pasos, D-253): `hexa_variants/test/hexa_fit/hexa_fit_undo_test`. En la app: `RedoMoveUseCase` (`hexa_application/test/use_cases/redo_move_use_case_test`), `canRedo` y `undoSteps` en `GameCubit` (`app/test/adapters/presentation/game_cubit_test`) y los botones Deshacer y Rehacer con la insignia de DIS-16, en es y en (`app/test/frameworks/ui/screens/fit_game_screen_test`) |
-| RF-34 | HF-06 | RN-HF-50 a 52, 60 a 64, 70, 71 | E-HF-1, E-HF-4 | Las estrellas y el tiempo activo en el dominio (E-HF-1 con 45 s y con 40 s, RN-HF-52, 62): `hexa_variants/test/hexa_fit/hexa_fit_stars_test`. El mejor intento (E-HF-4, RN-HF-71): `fit_best_attempt_test`. En la app, la victoria con la estrella que falta, el tiempo, los movimientos y el mejor intento, guardar el intento, el cronómetro con la pausa y el último nivel (RN-HF-64, 70, D-254, D-255): `app/test/frameworks/ui/screens/fit_game_screen_test` |
+| RF-34 | HF-06 | RN-HF-50 a 52, 60 a 64, 70, 71 | E-HF-1, E-HF-4 | Las estrellas y el tiempo activo en el dominio (E-HF-1 con 45 s y con 40 s, RN-HF-52, 62), calculados una sola vez por `FitAttempt` para la hoja y el registro, también con el reloj de arena en el límite y un milisegundo por encima y sin estrella de tiempo cuando el tiempo no se midió (RN-HF-62, 92, #368): `hexa_variants/test/hexa_fit/hexa_fit_stars_test`. El mejor intento (E-HF-4, RN-HF-71): `fit_best_attempt_test`. En la app, la victoria con la estrella que falta, el tiempo, los movimientos y el mejor intento, guardar el intento con las mismas estrellas que muestra la hoja en el límite y un milisegundo por encima (#368), el cronómetro con la pausa y el último nivel (RN-HF-64, 70, D-254, D-255): `app/test/frameworks/ui/screens/fit_game_screen_test` |
 | RF-40 | HS-01 | RN-COM-03, RN-HS-10 a 12 | — | RN-HS-01, 02 (pila y bloque de cima): `hexa_variants/test/hexa_sort/color_stack_test`; RN-HS-10 a 12 (tablero, pilas iniciales y validaciones del nivel, con `SortLevelBuilder`): `sort_level_test` (HS-01 1/6). RN-HS-72 (al abrir un nivel: metas, tablero y pila de la bandeja), D-125 (el nivel del catálogo), D-165 (continuar con el nivel guardado), RN-HS-80 y la misma partida en otra figura (RNF-04): `hexa_sort_factory_test`; el estado por valor: `sort_state_test` (HS-01 2/6). Niveles en archivos de configuración que cumplen el contrato y RN-HS-12: `app/test/adapters/mappers/level_mapper_test`, `sort_level_mapper_test` (con los ejemplos del contrato) y `app/test/frameworks/persistence/asset_level_reader_test` (todos los niveles incluidos) (HS-01 4/6). La partida en pantalla, abierta como la abre la app: metas, pilas iniciales y pila de la bandeja (RN-HS-72), el tablero por defecto de `hexa-sort.json` (RN-HS-10, RN-TOP-11), textos en es y en, el nivel que ya no está (D-167) y uno descargado después de abrir la app (D-188): `app/test/frameworks/ui/hexa_sort_game_test`; el tablero de la configuración: `app/test/adapters/mappers/board_config_mapper_test` (HS-01 6/6) |
 | RF-41 | HS-02 | RN-HS-20 a 22, 30, 31 | E-HS-6 | RN-HS-21, 22 y E-HS-GEN (generación de una pila, adelantada a HS-01 1/6 porque la bandeja se ve al abrir el nivel): `hexa_variants/test/hexa_sort/random_stack_source_test`; la primera pila sale de la semilla del nivel (RN-HS-21, D-187) y el contrato de las variantes (D-116, D-187), en hexágonos y en otra figura: `hexa_sort_factory_test`. RN-HS-30, 31, E-HS-6 (colocar en una celda vacía, rechazar fuera del tablero o en una ocupada), RN-HS-20 (la pila siguiente sale del generador del nivel, D-186), RN-HS-60 (colocar no suma puntos), el orden de los eventos (RN-COM-25) y otra figura (RNF-04): `hexa_variants/test/hexa_sort/hexa_sort_place_test`. Tocar una celda vacía coloca la pila y la bandeja ofrece otra; tocar una ocupada no cambia nada (E-HS-6): `app/test/frameworks/ui/hexa_sort_game_test` (HS-02) |
 | RF-42 | HS-03 | RN-HS-40 a 45, RN-COM-17 | E-HS-1, E-HS-2, E-HS-3, E-HS-8 | HS-03 1/2 (dominio): la cascada desde la celda colocada (D-189), el desempate (RN-HS-43), la cola de orígenes y del destino (RN-HS-42), sin vecinas del color de cima (RN-HS-41), la celda que queda vacía (RN-HS-40, §12), cada transferencia en orden (RN-HS-45) y otra figura (RNF-04): `hexa_variants/test/hexa_sort/hexa_sort_cascade_test`; mover el bloque de cima: `color_stack_test`; la última celda colocada en el estado: `sort_state_test`. HS-03 2/2 (pantalla): cada transferencia se anima en orden y ficha por ficha, y los toques se ignoran mientras dura (RN-HS-45, D-190): `app/test/frameworks/ui/hexa_sort_game_test` (grupo RN-HS-45) |
@@ -152,29 +152,29 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | Ejemplo | Documento | Qué prueba | Capa | Prueba |
 |---|---|---|---|---|
 | E-COM-1 | RN-COMUNES | Secuencia de xorshift32 con semilla 12345 | Dominio | `hexa_engine/test/random/xorshift32_test.dart` |
-| E-COM-2 | RN-CUENTA (compartido) | Consolidación de progreso (unión, máximo, mejor intento) y que repetirla no cambia nada. **Mismos datos que en el backend** | Dominio | |
-| E-COM-3 | RN-CUENTA (compartido) | Orden del ranking por nivel (lo calcula el backend; la app lo usa para su mejor intento local) | Dominio | |
+| E-COM-2 | RN-CUENTA (compartido) | Consolidación de progreso (unión, máximo, mejor intento) y que repetirla no cambia nada. **Mismos datos que en el backend** | Dominio | `app/test/config/import_guest_progress_wiring_test.dart`; `app/test/config/pull_progress_wiring_test.dart`; `hexa_application/test/progress_consolidation_test.dart`; `hexa_application/test/use_cases/import_guest_progress_use_case_test.dart`; `hexa_application/test/use_cases/pull_progress_use_case_test.dart` |
+| E-COM-3 | RN-CUENTA (compartido) | Orden del ranking por nivel (lo calcula el backend; la app lo usa para su mejor intento local) | Dominio y adaptadores | `app/test/adapters/gateways/http_leaderboard_gateway_test.dart`; `hexa_variants/test/hexa_fit/fit_best_attempt_test.dart`; `hexa_variants/test/hexa_sort/sort_best_attempt_test.dart` |
 | E-HEX-1 | RN-TOPOLOGIAS | Rotación de 60° y vuelta completa (hexágonos) | Dominio | `hexa_topologies/test/hex/hex_topology_test.dart` |
-| E-TRI-1 | RN-TOPOLOGIAS | Tablero de triángulos de lado 2 (24 celdas, líneas 5-7-7-5) | Dominio | |
-| E-TRI-2 | RN-TOPOLOGIAS | Giro de triángulos y conservación de vecindades | Dominio | |
-| E-SQR-1 | RN-TOPOLOGIAS | Giro de 90° de la L de 3 | Dominio | |
-| E-CUB-1 | RN-TOPOLOGIAS | 24 orientaciones del cubo | Dominio | |
-| E-HL-1 | RN-HEXA-LINES | Una línea, 27 puntos | Dominio | |
-| E-HL-2 | RN-HEXA-LINES | Dos líneas cruzadas, celda compartida, 101 / 151 puntos | Dominio | |
+| E-TRI-1 | RN-TOPOLOGIAS | Tablero de triángulos de lado 2 (24 celdas, líneas 5-7-7-5) | Dominio | ⏳ Pendiente: TEC-07 ([#68](https://github.com/DanielHaro28/hexablock-app/issues/68)) |
+| E-TRI-2 | RN-TOPOLOGIAS | Giro de triángulos y conservación de vecindades | Dominio | ⏳ Pendiente: TEC-07 ([#68](https://github.com/DanielHaro28/hexablock-app/issues/68)) |
+| E-SQR-1 | RN-TOPOLOGIAS | Giro de 90° de la L de 3 | Dominio | ⏳ Pendiente: TEC-07 ([#68](https://github.com/DanielHaro28/hexablock-app/issues/68)) |
+| E-CUB-1 | RN-TOPOLOGIAS | 24 orientaciones del cubo | Dominio | Fuera del alcance de la entrega: TEC-08 ([#69](https://github.com/DanielHaro28/hexablock-app/issues/69)) se cerró como *not planned* (D-294) |
+| E-HL-1 | RN-HEXA-LINES | Una línea, 27 puntos | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_clear_test.dart` |
+| E-HL-2 | RN-HEXA-LINES | Dos líneas cruzadas, celda compartida, 101 / 151 puntos | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_clear_test.dart` |
 | E-HL-3 | RN-HEXA-LINES | Colocaciones inválidas | Dominio y widget | `hexa_variants/test/hexa_lines/hexa_lines_rules_test.dart`; al soltar la pieza: `app/test/frameworks/ui/hexa_lines/lines_drag_test.dart` |
-| E-HL-4 | RN-HEXA-LINES | Fin de partida y continuación con un mono | Dominio | |
+| E-HL-4 | RN-HEXA-LINES | Fin de partida y continuación con un mono | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_game_over_test.dart` |
 | E-HL-5 | RN-HEXA-LINES | Bomba de rescate, 45 celdas ocupadas | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` |
 | E-HL-6 | RN-HEXA-LINES | Gota de rescate y bandeja de cuatro piezas | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_powers_test.dart` |
 | E-HL-7 | RN-HEXA-LINES | Hielo: la celda queda ocupada, 27 puntos | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_modifiers_test.dart` |
 | E-HL-8 | RN-HEXA-LINES | Sin umbral no se gasta el generador | Dominio | `hexa_variants/test/hexa_lines/hexa_lines_modifiers_test.dart` |
-| E-HF-NIVEL | RN-NIVELES (compartido) | Nivel válido y sus 3 variaciones inválidas, incluida la geométrica (f) | Dominio | |
-| E-HF-1 | RN-HEXA-FIT | Partida completa, conteo de movimientos, 2★ por estrellas independientes | Dominio | |
-| E-HF-2 | RN-HEXA-FIT | Colocaciones inválidas | Dominio | |
-| E-HF-3 | RN-HEXA-FIT | Rehacer descartado | Dominio | |
-| E-HF-4 | RN-HEXA-FIT | Mejor intento | Dominio | |
+| E-HF-NIVEL | RN-NIVELES (compartido) | Nivel válido y sus 3 variaciones inválidas, incluida la geométrica (f) | Dominio | `app/test/adapters/mappers/fit_level_mapper_test.dart`; `app/test/config/fit_level_validator_test.dart`; `hexa_variants/test/hexa_fit/fit_level_test.dart` |
+| E-HF-1 | RN-HEXA-FIT | Partida completa, conteo de movimientos, 2★ por estrellas independientes | Dominio | `app/test/frameworks/ui/screens/fit_game_screen_test.dart`; `hexa_variants/test/hexa_fit/hexa_fit_rotate_test.dart`; `hexa_variants/test/hexa_fit/hexa_fit_stars_test.dart`; `hexa_variants/test/hexa_fit/hexa_fit_undo_test.dart` |
+| E-HF-2 | RN-HEXA-FIT | Colocaciones inválidas | Dominio | `app/test/frameworks/ui/screens/fit_game_screen_test.dart`; `hexa_variants/test/hexa_fit/hexa_fit_place_test.dart` |
+| E-HF-3 | RN-HEXA-FIT | Rehacer descartado | Dominio | `hexa_variants/test/hexa_fit/hexa_fit_undo_test.dart` |
+| E-HF-4 | RN-HEXA-FIT | Mejor intento | Dominio | `hexa_variants/test/hexa_fit/fit_best_attempt_test.dart` |
 | E-HF-5 | RN-HEXA-FIT | Ojo de abeja marca la pieza que no va en ninguna solución | Dominio | `hexa_variants/test/hexa_fit/hexa_fit_powers_test.dart` |
 | E-HF-6 | RN-HEXA-FIT | Derretir: victoria con 4 movimientos y 2★ | Dominio | `hexa_variants/test/hexa_fit/hexa_fit_powers_test.dart` |
-| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | |
+| E-HF-7 | RN-HEXA-FIT | Pieza sin giro: rotar inválido y nivel sin solución rechazado | Dominio | `hexa_variants/test/hexa_fit/hexa_fit_modifiers_test.dart` |
 | E-HS-1 | RN-HEXA-SORT | Transferencia simple | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-2 | RN-HEXA-SORT | Empate → pila colocada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
 | E-HS-3 | RN-HEXA-SORT | Cascada | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_cascade_test.dart` |
@@ -188,13 +188,13 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-HS-12 | RN-HEXA-SORT | La avispa no da ni recibe | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_modifiers_test.dart` |
 | E-HS-13 | RN-HEXA-SORT | Panal tapado que se abre | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_modifiers_test.dart` |
 | E-HS-14 | RN-HEXA-SORT | Celda de miel, 204 puntos | Dominio | `hexa_variants/test/hexa_sort/hexa_sort_modifiers_test.dart` |
-| E-HM-1 | RN-HEXA-MERGE | Fusión hacia el E, 12 puntos | Dominio | |
-| E-HM-2 | RN-HEXA-MERGE | Una fusión por ficha | Dominio | |
-| E-HM-3 | RN-HEXA-MERGE | Diagonal NE | Dominio | |
-| E-HM-4 | RN-HEXA-MERGE | Movimiento inválido | Dominio | |
-| E-HM-5 | RN-HEXA-MERGE | Derrota | Dominio | |
-| E-HM-6 | RN-HEXA-MERGE | Inicio determinista con semilla | Dominio | |
-| E-HM-7 | RN-HEXA-MERGE | Deshacer restaura el generador | Dominio | |
+| E-HM-1 | RN-HEXA-MERGE | Fusión hacia el E, 12 puntos | Dominio | `app/test/frameworks/ui/hexa_merge/merge_game_screen_test.dart`; `hexa_variants/test/hexa_merge/hexa_merge_score_test.dart`; `hexa_variants/test/hexa_merge/hexa_merge_slide_test.dart` |
+| E-HM-2 | RN-HEXA-MERGE | Una fusión por ficha | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_score_test.dart` |
+| E-HM-3 | RN-HEXA-MERGE | Diagonal NE | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_score_test.dart`; `hexa_variants/test/hexa_merge/hexa_merge_slide_test.dart` |
+| E-HM-4 | RN-HEXA-MERGE | Movimiento inválido | Dominio | `app/test/frameworks/ui/hexa_merge/merge_game_screen_test.dart`; `hexa_variants/test/hexa_merge/hexa_merge_slide_test.dart` |
+| E-HM-5 | RN-HEXA-MERGE | Derrota | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_end_test.dart` |
+| E-HM-6 | RN-HEXA-MERGE | Inicio determinista con semilla | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_new_tile_test.dart` |
+| E-HM-7 | RN-HEXA-MERGE | Deshacer restaura el generador | Dominio | `app/test/frameworks/ui/hexa_merge/merge_game_screen_test.dart`; `hexa_variants/test/hexa_merge/hexa_merge_undo_test.dart` |
 | E-HM-8 | RN-HEXA-MERGE | Escoba: sin fichas de 2 y sin ficha nueva | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_powers_test.dart` |
 | E-HM-9 | RN-HEXA-MERGE | La piedra parte la línea | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_modifiers_test.dart`; en pantalla: `app/test/frameworks/ui/hexa_merge/merge_modifiers_screen_test.dart` |
 | E-HM-10 | RN-HEXA-MERGE | Flor ×2, 16 puntos | Dominio | `hexa_variants/test/hexa_merge/hexa_merge_modifiers_test.dart`; en pantalla: `app/test/frameworks/ui/hexa_merge/merge_modifiers_screen_test.dart` |
@@ -205,11 +205,23 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | E-ECO-5 | RN-ECONOMIA (compartido) | Logro: un uso gratis una sola vez | Aplicación | `hexa_application/test/reward_policy_test` |
 | E-TND-1 | RN-TIENDA (compartido) | Un tema se compra una sola vez | Aplicación | `hexa_application/test/use_cases/purchase_item_use_case_test.dart` |
 | E-TND-2 | RN-TIENDA (compartido) | Paquete repetible | Aplicación | `hexa_application/test/use_cases/purchase_item_use_case_test.dart` |
-| E-TND-3 | RN-TIENDA (compartido) | Precio que no coincide: el servidor rechaza esa entrada y la app la quita | Adaptadores | ⏳ Pendiente (ECO-02; el servidor, ECO-03) |
+| E-TND-3 | RN-TIENDA (compartido) | Precio que no coincide: el servidor rechaza esa entrada y la app la quita | Adaptadores | `app/test/adapters/gateways/http_wallet_gateway_test.dart`; `hexa_application/test/use_cases/wallet_sync_test.dart` |
 | E-POD-1 | RN-PODERES | Inventario antes que miel | Aplicación | ✅ `use_power_use_case_test.dart` |
 | E-POD-2 | RN-PODERES | Límite de 3 poderes por partida | Dominio | `packages/hexa_engine/test/game/game_powers_test.dart` |
 | E-POD-3 | RN-PODERES | Rescate con la Gota, o fin directo sin poderes | Dominio y aplicación | ✅ `use_power_use_case_test.dart` (movimiento de rescate genérico) |
 | E-POD-4 | RN-PODERES | Récord con poderes y récord sin poderes para el ranking | Aplicación | `hexa_application/test/use_cases/save_progress_use_case_test` |
+
+
+### Regresiones de la auditoría del 12-12 (#375)
+
+Cada corrección de la auditoría trae la prueba que habría detectado el error. La suite completa no los detectaba porque ninguna prueba cubría esa secuencia.
+
+| Error | Corrección | Prueba que lo cubre |
+|---|---|---|
+| El progreso de una partida podía acreditarse a otra cuenta (#357) | #377 | `app/test/frameworks/persistence/game_end_test.dart` (`should_preserve_the_attempt_when_another_profile_chooses_to_…`); `app/test/adapters/presentation/game_cubit_test.dart` (`should_allow_the_owner_back_when_the_same_account_signs_in`); `app/test/frameworks/ui/game/game_account_gate_test.dart` |
+| Continuar Fit o Sort desde Inicio dejaba la victoria sin acciones (#358) | #378 | `app/test/frameworks/ui/resumed_level_test.dart` (`RN-COM-34 · PRG-01`) |
+| Si fallaba el guardado del resultado al ganar, el intento se perdía al reabrir (#360) | #386 | `app/test/frameworks/persistence/game_end_test.dart` (`should_recover_the_attempt_when_…_victory_fails`, `should_commit_once_when_the_screen_closes_during_a_paid_win`) |
+| Fit anuncia todos los niveles superados cuando falla la lectura del catálogo (#359) | Abierto | Su prueba entra con su corrección |
 
 ---
 
@@ -222,5 +234,5 @@ Cada ejemplo de las reglas de negocio debe tener al menos una prueba automatizad
 | Cada historia tiene un RF o un RNF | ✅ |
 | Cada variante tiene sus reglas con ejemplos | ✅ (Lines 8, Fit 8, Sort 13, Merge 10; poderes 4, economía 5, tienda 3) |
 | Cada topología tiene ejemplos | ✅ (hexágonos 1, triángulos 2, cuadrados 1, cubos 1) |
-| Cada ejemplo tiene una prueba | ⏳ Pendiente (se completa durante la implementación) |
+| Cada ejemplo tiene una prueba | 🟡 54 de 58, comprobado por `tool/check_examples_covered.dart` (13-12). Faltan E-SQR-1, E-TRI-1 y E-TRI-2 (TEC-07, #68); E-CUB-1 queda fuera del alcance (D-294) |
 | Decisiones abiertas que afectan reglas | ⚠️ D-20 (catálogos de piezas de cuadrados, triángulos y cubos) |

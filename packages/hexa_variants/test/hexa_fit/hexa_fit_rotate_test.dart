@@ -42,7 +42,9 @@ void main() {
       fit.whenThePlayerRotatesRepeatedly(a, turn, 6);
 
       // Assert
-      fit.thenThePieceHasTheOrientation(a, FitLevelMother.arc.toSet());
+      fit
+        ..thenTheTurnsAcceptedAre(6)
+        ..thenThePieceHasTheOrientation(a, FitLevelMother.arc.toSet());
     });
   });
 

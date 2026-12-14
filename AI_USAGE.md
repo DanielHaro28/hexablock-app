@@ -3218,6 +3218,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @dicpc pidió hacer la mejora que D-147 había dejado en el *backlog*. ⚠️ completar la revisión de las pruebas escritas por la IA (D-59). |
 | Lecciones | La revisión de arquitectura encontró que `EXTENSIBILITY.md` seguía indicando usar el pintor sin pasar por el ajuste, y que un pintor visible por defecto dejaba que una variante nueva lo ignorara sin ningún aviso: ahora hay que decir si los símbolos se ven. |
 
+### IA-328 · El avatar del jugador en la pantalla de inicio — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Claude Code (Claude Sonnet 5.5, `claude-sonnet-5-5`) |
+| Prompt | «2 Mejoras: cambiar el nombre de la app a Honeycomb Buzzle; para la pantalla de inicio, mostrar el avatar elegido por el jugador. El avatar a la izquierda y el nombre a la derecha como aparece en la imagen» (con una captura del inicio), y después «Continua» |
+| Resultado | Rama `feat/home-player-avatar`, sin Issue. El inicio muestra el avatar elegido (o Abi si no hay ninguno) a la izquierda del nombre y el lema; el nombre se reduce si una palabra no cabe. Decisión D-296 y ajuste de diseño DIS-35. Cuatro pruebas nuevas de la pantalla de inicio, escritas después del código. El cambio de nombre no se repitió: ya estaba en un PR abierto de otro integrante |
+| Modificaciones del equipo | El equipo pidió la disposición (avatar a la izquierda, nombre a la derecha). La IA interpretó «el nombre» como el de la app y dejó la barra superior como estaba. ⚠️ completar la revisión del resultado y de las pruebas escritas por la IA (D-59) |
+| Lecciones | Con el nombre nuevo, un teléfono de 360 de ancho partía «Honeycom / b»: se vio en una captura generada desde una prueba, no en las pruebas existentes. La IA tomó D-295, que ya existía, sin correr `next_id.py` antes; se corrigió a D-296 al preparar esta entrada |
+
 ## 4. Evaluación crítica
 
 ### 4.1 Porcentaje aproximado de asistencia
@@ -3428,6 +3439,7 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | La prueba de Fit esperaba «Nivel 18 de 18» al completar todos los niveles (IA-287) | La selección ya mostraba las 54 estrellas y el mensaje de finalización | Se verifican «¡Todo completado!» y «Estrellas 54/54». |
 | Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
 | La IA propuso dibujar los símbolos solo en Sort, porque RNF-51 solo lo nombra, aunque el sistema de diseño dice que cada color de ficha lleva uno (IA-325) | @dicpc preguntó si no eran en todos los juegos | Se extendió a Sort, Fit y Lines antes de escribir código. |
+| La IA anotó la decisión del avatar del inicio como D-295, un ID que `main` ya usaba para los símbolos de las fichas (IA-328) | La IA vio el ID en la entrada IA-326 al preparar el registro; `check_ids.py` no detecta definiciones repetidas | Se renumeró a D-296 con `next_id.py` antes del commit |
 
 ### 4.3 Reflexión del equipo
 

@@ -8,7 +8,7 @@
 > - Si un documento citado en *Dónde quedó* no está en este repo, está en `hexablock-api`.
 > - Una decisión cerrada solo se reabre si el equipo lo decide explícitamente. Los IDs nunca se reutilizan.
 >
-> **Última actualización:** 2026-12-13 (D-292: separación de repositorios locales en capa 3 y drivers en capa 4) · 2026-12-13 (D-291: siete avatares más en la tienda) · 2026-12-13 (D-290: el ícono de la app) · 2026-12-13 (D-289 en PRG-05: cómo se anima a Abi en la carga) · 2026-12-12 (D-283 cerrada en PRG-05)
+> **Última actualización:** 2026-12-13 (D-296: el avatar del jugador en el inicio) · 2026-12-13 (D-292: separación de repositorios locales en capa 3 y drivers en capa 4) · 2026-12-13 (D-291: siete avatares más en la tienda) · 2026-12-13 (D-290: el ícono de la app) · 2026-12-13 (D-289 en PRG-05: cómo se anima a Abi en la carga) · 2026-12-12 (D-283 cerrada en PRG-05)
 
 ---
 
@@ -471,6 +471,7 @@ Aprobadas por el equipo el 10-12 a partir del prototipo «Poderes y miel» y del
 | D-289 | **PRG-05: el sorbo de Abi se hace separando su dibujo en capas y moviéndolas con Flutter (opción A, elegida por @dicpc, 13-12).** Las capas salen del SVG del componente `Splash`, sin redibujarla, y los cuadros clave son los de su CSS. Sin dependencias nuevas. Se descartaron B (seis SVG, uno por cuadro: copias casi iguales) y C (`CustomPainter`: redibuja a Abi, que el sistema no permite) | `docs/design/sistema/pantalla-carga.md`, `componentes/Splash.md` | App | 13-12 |
 | D-291 | **La tienda vende siete avatares más y los diez se ven en miniatura (elegido por @dicpc, 13-12).** Nuevos: `avatar-flor`, `avatar-tarro` y `avatar-panal` a 40 tarros, y `avatar-mariquita`, `avatar-caracol`, `avatar-oruga` y `avatar-mariposa` a 60: los personajes cuestan como la avispa. Los diez usan el dibujo de avatar del sistema de diseño, sobre su mancha hexagonal, sin recolorear. En la tienda, cada avatar, poder y paquete muestra su dibujo a la izquierda. El catálogo cambia igual en los dos repos; la API se integra primero | RN-TND-02; TND-01; TND-02 | Ambos | 13-12 |
 | D-290 | **El ícono de la app es Abi con su taza sobre `bg` (opción A, elegida por @dicpc, 13-12).** Es un ícono adaptable de Android hecho con las capas de Abi (`drawable/ic_launcher_foreground.xml`), sin imágenes ni dependencias nuevas; Android 12 o posterior lo muestra al abrir, sobre el mismo fondo. Reemplaza al ícono de Flutter. Se descartó B (ocultar el ícono solo en el arranque: la lista de apps seguiría mostrando el de Flutter) | `app/android/app/src/main/res/` | App | 13-12 |
+| D-296 | **El inicio muestra el avatar del jugador a la izquierda del nombre de la app (pedido del equipo, 13-12).** Se dibuja el avatar elegido (D-273), de 112 px, sin recolorear; sin avatar elegido se ve Abi saludando, al mismo tamaño. El nombre y el lema van a la derecha, alineados al inicio. Si una palabra del nombre no cabe (teléfono angosto o texto grande), el nombre se reduce en vez de partirla | NAV-01; RN-TND-21; TND-02; DIS-35 | App | 13-12 |
 
 ### Cuenta en Ajustes (12-12)
 

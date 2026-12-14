@@ -24,7 +24,10 @@ import 'package:hexablock_app/frameworks/ui/board/board_geometry.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_surface.dart';
 import 'package:hexablock_app/frameworks/ui/board/board_view.dart';
 import 'package:hexablock_app/frameworks/ui/board/piece_drag.dart';
+import 'package:hexablock_app/frameworks/ui/board/shape_view.dart';
+import 'package:hexablock_app/frameworks/ui/board/tile_symbol_scope.dart';
 import 'package:hexablock_app/frameworks/ui/game/game_page_keys.dart';
+import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_cell_painter.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_event_sounds.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_game_screen.dart';
 import 'package:hexablock_app/frameworks/ui/hexa_lines/lines_how_to_play.dart';
@@ -61,6 +64,40 @@ enum _Mode { game, app }
 /// with the rules of the configuration (D-132) and the doubles of
 /// `hexa_test_support` (D-56), or the app itself, wired as `main` does.
 final class HexaLinesScreenDriver with DefeatSheetSteps {
+  bool _symbolsHidden = false;
+
+  /// The player chose to hide the symbols on the tiles (RN-COM-117).
+  HexaLinesScreenDriver givenTheSymbolsAreHidden() {
+    _symbolsHidden = true;
+    return this;
+  }
+
+  /// Every board and tray piece on screen is painted without symbols.
+  void thenNoTileShowsASymbol() {
+    final painters = [
+      for (final widget in _tester.widgetList(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is BoardView<String, LinesColorVisual> ||
+              widget is ShapeView<String, LinesColorVisual>,
+        ),
+      ))
+        switch (widget) {
+          BoardView<String, LinesColorVisual>(:final painter) => painter,
+          ShapeView<String, LinesColorVisual>(:final painter) => painter,
+          _ => null,
+        },
+    ];
+    expect(painters, hasLength(greaterThan(1)));
+    for (final painter in painters) {
+      expect((painter! as LinesCellPainter).symbols.visible, isFalse);
+    }
+  }
+
+  /// [app] under what the player chose about the symbols.
+  Widget _withSymbols(Widget app) =>
+      _symbolsHidden ? TileSymbolScope(visible: false, child: app) : app;
+
   /// A driver of the screen of [_tester].
   HexaLinesScreenDriver(this._tester);
 
@@ -495,12 +532,14 @@ final class HexaLinesScreenDriver with DefeatSheetSteps {
     await cubit.start();
     final presenter = LinesGamePresenter<HexCoord>(cubit: cubit, codec: _codec);
     await _tester.pumpWidget(
-      HexaBlockApp(
-        home: LinesGameScreen(
-          presenter: presenter,
-          layout: _keyedLayout,
-          sounds: const LinesEventSounds(),
-          howToPlay: linesHowToPlay,
+      _withSymbols(
+        HexaBlockApp(
+          home: LinesGameScreen(
+            presenter: presenter,
+            layout: _keyedLayout,
+            sounds: const LinesEventSounds(),
+            howToPlay: linesHowToPlay,
+          ),
         ),
       ),
     );

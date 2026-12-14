@@ -16,7 +16,7 @@
 | Perfiles, resultados, récords, partidas guardadas, niveles descargados y cursores | **Drift** (SQLite) | Consultas por clave, transacciones y migraciones probadas (ADR-001 §2.1) |
 | Historial de gastos y último saldo del servidor | **Drift** (SQLite) | El gasto y el movimiento del poder van en una transacción (RN-POD-13, RN-TND-10) |
 | Catálogo de la tienda y configuración de economía | `assets/shop/catalog.json` y `assets/economy/economy.json` | Viajan dentro del APK, con copia idéntica en la API (RN-TND-02, D-269) |
-| Ajustes (figura, idioma, sonido) | `shared_preferences` | Pocos valores sueltos |
+| Ajustes (figura, idioma, sonido, símbolos de las fichas) | `shared_preferences` | Pocos valores sueltos |
 | JWT | `flutter_secure_storage` (Keystore de Android) | Es una credencial (SEC-MOB-01); nunca va a SQLite ni a los registros |
 | Niveles incluidos | `assets/levels/<gameId>/<id>.json` | Viajan dentro del APK; el CI los valida con `level.schema.json` y el validador del dominio |
 

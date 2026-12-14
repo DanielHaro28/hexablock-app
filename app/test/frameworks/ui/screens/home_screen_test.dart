@@ -877,4 +877,60 @@ void main() {
       home.thenTheWithoutSavingNoticeIsHidden();
     });
   });
+
+  group('RN-TND-21', () {
+    testWidgets('should_show_abi_beside_the_name_when_no_avatar_is_chosen', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester);
+
+      // Act
+      await home.whenItIsShown();
+
+      // Assert
+      home.thenAbiIsBesideTheName();
+    });
+
+    testWidgets('should_show_the_avatar_beside_the_name_when_one_is_chosen', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester)..givenTheAvatarChosen();
+
+      // Act
+      await home.whenItIsShown();
+
+      // Assert
+      home.thenTheChosenAvatarIsBesideTheName();
+    });
+
+    testWidgets('should_not_split_the_name_when_the_phone_is_narrow', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeViewDriver(tester)..givenAPhoneWidth(360);
+
+      // Act
+      await home.whenItIsShown();
+
+      // Assert
+      home.thenNoWordOfTheNameIsSplit();
+    });
+
+    testWidgets('should_draw_the_kept_avatar_when_the_app_opens', (
+      tester,
+    ) async {
+      // Arrange
+      final home = HomeScreenDriver(tester)
+        ..givenTheGuestSpent(SpendEntryMother.purchase('avatar-flor', jars: 40))
+        ..givenThePlayerChoseTheAvatar('avatar-flor');
+
+      // Act
+      await home.whenTheAppOpens();
+
+      // Assert
+      home.thenTheAvatarDrawnIs('flor');
+    });
+  });
 }

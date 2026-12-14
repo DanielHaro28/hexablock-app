@@ -4,6 +4,7 @@ import '../../../adapters/presentation/hexa_sort/sort_presentation_models.dart';
 import '../../theme/app_sizes.dart';
 import '../../theme/hexa_colors.dart';
 import '../board/shape_view.dart';
+import '../board/tile_symbol_scope.dart';
 import '../board/topology_layout.dart';
 import 'sort_cell_painter.dart';
 import 'sort_keys.dart';
@@ -46,7 +47,10 @@ final class SortTray extends StatelessWidget {
           content: stack,
           layout: layout,
           verticalScale: AppSizes.sortVerticalScale,
-          painter: SortCellPainter(HexaColors.of(context)),
+          painter: SortCellPainter(
+            HexaColors.of(context),
+            TileSymbolScope.painterOf(context),
+          ),
         ),
       ),
     ),

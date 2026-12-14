@@ -50,6 +50,10 @@ final class SettingsCubit extends Cubit<SettingsState> {
   Future<void> toggleMusic() =>
       _inOrder(() => _make(MusicChange(on: !state.settings.musicOn)));
 
+  /// The player shows the symbols on the tiles or hides them (RN-COM-117).
+  Future<void> chooseTileSymbols({required bool on}) =>
+      _inOrder(() => _make(TileSymbolsChange(on: on)));
+
   /// Reads the cell shape and whether it can change, which depends on the
   /// games of the active profile, so the settings ask each time they open
   /// (RN-TOP-31).

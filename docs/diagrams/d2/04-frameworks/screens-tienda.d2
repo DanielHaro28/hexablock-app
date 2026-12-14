@@ -1,0 +1,470 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › pantallas › ranking y tienda" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_LeaderboardKeys: "«abstract» LeaderboardKeys" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static game(gameId: String)": "ValueKey<String>"
+    "+static const levels": "ValueKey<String>"
+    "+static position(rank: int)": "ValueKey<String>"
+    "+static const me": "ValueKey<String>"
+    "+static const loading": "ValueKey<String>"
+    "+static const saved": "ValueKey<String>"
+    "+static const retry": "ValueKey<String>"
+    "+static const invitation": "ValueKey<String>"
+    "+static const signIn": "ValueKey<String>"
+  }
+  c_LeaderboardPodium: "LeaderboardPodium\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+LeaderboardPodium(kind: LeaderboardKind, entries: List<LeaderboardEntry>, key?: Key?)": ""
+    "+kind": "LeaderboardKind"
+    "+entries": "List<LeaderboardEntry>"
+    "+static const places": "int"
+    "-static const _step": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_LeaderboardScreen: "LeaderboardScreen\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+LeaderboardScreen(games, shapeName, signedIn, onBack, onSignIn, key?)": ""
+    "+games": "List<HomeGame>"
+    "+shapeName": "String Function(AppLocalizations)"
+    "+signedIn": "bool"
+    "+onBack": "void Function()"
+    "+onSignIn": "Future<void> Function()"
+    "-_signIn(cubit: LeaderboardCubit)": "Future<void>"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_ShopCategory: "«enum» ShopCategory" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+powers": ""
+    "+themes": ""
+    "+avatars": ""
+    "+static of(kind: ShopItemKind)": "ShopCategory"
+  }
+  c_ShopKeys: "«abstract» ShopKeys" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const jarCounter": "ValueKey<String>"
+    "+static const notice": "ValueKey<String>"
+    "+static const retry": "ValueKey<String>"
+    "+static const categories": "ValueKey<String>"
+    "+static item(id: String)": "ValueKey<String>"
+    "+static thumbnail(id: String)": "ValueKey<String>"
+    "+static action(id: String)": "ValueKey<String>"
+  }
+  c_ShopScreen: "ShopScreen\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+ShopScreen(onBack: void Function(), canSpend?: bool, cosmeticsOn?: bool, key?: Key?)": ""
+    "+onBack": "void Function()"
+    "+canSpend": "bool"
+    "+cosmeticsOn": "bool"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_ShopView: "ShopView\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+ShopView(state, canSpend, onBuy, onBack, onRetry, inUse?, onUse?, useFailed?, key?)": ""
+    "+inUse": "Set<String>"
+    "+onUse": "void Function(ShopItem)?"
+    "+useFailed": "bool"
+    "+state": "ShopState"
+    "+canSpend": "bool"
+    "+onBuy": "void Function(String)"
+    "+onBack": "void Function()"
+    "+onRetry": "void Function()"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Card__leaderboard_screen: "_Card\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Card(children: List<Widget>)": ""
+    "+children": "List<Widget>"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__GameTabs: "_GameTabs\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_GameTabs(games: List<HomeGame>, selected: String, onSelect: void Function(String))": ""
+    "+games": "List<HomeGame>"
+    "+selected": "String"
+    "+onSelect": "void Function(String)"
+    "-static const _dot": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Hexagon: "_Hexagon\nCustomPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Hexagon(color: Color)": ""
+    "+color": "Color"
+    "-static const _corners": "int"
+    "+paint(canvas: Canvas, size: Size)": "void"
+    "+shouldRepaint(old: _Hexagon)": "bool"
+  }
+  c__Invitation: "_Invitation\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Invitation(onSignIn: void Function())": ""
+    "+onSignIn": "void Function()"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Items: "_Items\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Items(ready: ShopReady, canSpend: bool, onBuy: void Function(String), inUse: Set<String>, onUse: void Function(ShopItem)?, useFailed: bool)": ""
+    "+ready": "ShopReady"
+    "+canSpend": "bool"
+    "+onBuy": "void Function(String)"
+    "+inUse": "Set<String>"
+    "+onUse": "void Function(ShopItem)?"
+    "+useFailed": "bool"
+    "+createState()": "State<_Items>"
+  }
+  c__ItemsState: "_ItemsState\nState<_Items>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_category": "ShopCategory"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__LevelSelector: "_LevelSelector\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_LevelSelector(state: LeaderboardState, cubit: LeaderboardCubit)": ""
+    "+state": "LeaderboardState"
+    "+cubit": "LeaderboardCubit"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Loading__leaderboard_screen: "_Loading\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Loading()": ""
+    "-static const _rows": "int"
+    "-static const _barHeight": "double"
+    "-static const _rowHeight": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__NotShown: "_NotShown\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_NotShown(failure: AppFailure, onRetry: void Function())": ""
+    "+failure": "AppFailure"
+    "+onRetry": "void Function()"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Place: "_Place\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Place(kind: LeaderboardKind, entry: LeaderboardEntry, color: Color)": ""
+    "+kind": "LeaderboardKind"
+    "+entry": "LeaderboardEntry"
+    "+color": "Color"
+    "-static const _size": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Ranking: "_Ranking\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Ranking(page: LeaderboardPage, signedIn: bool, onSignIn: void Function())": ""
+    "+page": "LeaderboardPage"
+    "+signedIn": "bool"
+    "+onSignIn": "void Function()"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Row: "_Row\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Row(entry: ShopEntry, enabled: bool, onBuy: void Function(String), inUse: bool, onUse: void Function(ShopItem)?)": ""
+    "+entry": "ShopEntry"
+    "+enabled": "bool"
+    "+onBuy": "void Function(String)"
+    "+inUse": "bool"
+    "+onUse": "void Function(ShopItem)?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__SavedNotice: "_SavedNotice\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_SavedNotice()": ""
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Thumbnail: "_Thumbnail\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Thumbnail(asset: String, inked: bool, key?: Key?)": ""
+    "-static const _size": "double"
+    "+asset": "String"
+    "+inked": "bool"
+    "+static assetOf(item: ShopItem)": "String?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Unavailable: "_Unavailable\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Unavailable(onRetry: void Function())": ""
+    "+onRetry": "void Function()"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_leaderboardResultText: "«function» leaderboardResultText" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+leaderboardResultText(texts: AppLocalizations, kind: LeaderboardKind, entry: LeaderboardEntry)": "String"
+  }
+  ref_LeaderboardPodium_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardPodium_LeaderboardEntry: "LeaderboardEntry\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardPodium_LeaderboardKind: "LeaderboardKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_HexaTopBar: "HexaTopBar\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_HexaTopBarAction: "HexaTopBarAction\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_HomeGame: "HomeGame\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_LeaderboardCubit: "LeaderboardCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_LeaderboardLoading: "LeaderboardLoading\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_LeaderboardNotShown: "LeaderboardNotShown\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_LeaderboardShown: "LeaderboardShown\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardScreen_LeaderboardState: "LeaderboardState\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCategory_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopScreen_AvatarCubit: "AvatarCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopScreen_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopScreen_CosmeticCubit: "CosmeticCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopScreen_CosmeticState: "CosmeticState\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopScreen_ShopCubit: "ShopCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopScreen_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopScreen_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopScreen_ShopState: "ShopState\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopScreen_ThemeCubit: "ThemeCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopView_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopView_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopView_HexaTopBar: "HexaTopBar\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopView_HexaTopBarAction: "HexaTopBarAction\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopView_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopView_ShopLoading: "ShopLoading\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopView_ShopReady: "ShopReady\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopView_ShopState: "ShopState\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopView_ShopUnavailable: "ShopUnavailable\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Card__leaderboard_screen_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Card__leaderboard_screen_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Card__leaderboard_screen_HexaShadows: "HexaShadows\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameTabs_HexaBorders: "HexaBorders\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameTabs_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameTabs_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameTabs_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameTabs_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameTabs_HexaTappable: "HexaTappable\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameTabs_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameTabs_HomeGame: "HomeGame\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Invitation_HexaPillButton: "HexaPillButton\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Invitation_HexaPillVariant: "HexaPillVariant\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Invitation_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Invitation_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_HexaChoice: "HexaChoice\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_HexaChoiceChips: "HexaChoiceChips\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_HexaJarCounter: "HexaJarCounter\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_HexaNoticeBanner: "HexaNoticeBanner\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_ShopEntry: "ShopEntry\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_ShopReady: "ShopReady\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ItemsState_ShopRejection: "ShopRejection\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Items_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Items_ShopReady: "ShopReady\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelSelector_HexaChoice: "HexaChoice\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelSelector_HexaChoiceChips: "HexaChoiceChips\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelSelector_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelSelector_LeaderboardCubit: "LeaderboardCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelSelector_LeaderboardState: "LeaderboardState\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__LevelSelector_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Loading__leaderboard_screen_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Loading__leaderboard_screen_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Loading__leaderboard_screen_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__NotShown_AbiPose: "AbiPose\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__NotShown_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__NotShown_HexaAbi: "HexaAbi\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__NotShown_HexaPillButton: "HexaPillButton\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__NotShown_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__NotShown_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__NotShown_NetworkFailure: "NetworkFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__NotShown_failureText: "failureText\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Place_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Place_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Place_LeaderboardEntry: "LeaderboardEntry\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Place_LeaderboardKind: "LeaderboardKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Ranking_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Ranking_HexaLeaderboardRow: "HexaLeaderboardRow\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Ranking_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Ranking_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Ranking_LeaderboardEntry: "LeaderboardEntry\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Ranking_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_HexaIcon: "HexaIcon\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_HexaPillButton: "HexaPillButton\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_HexaPillVariant: "HexaPillVariant\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_ShopEntry: "ShopEntry\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Row_groupedNumber: "groupedNumber\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SavedNotice_HexaIcon: "HexaIcon\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SavedNotice_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SavedNotice_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SavedNotice_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__SavedNotice_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Thumbnail_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Thumbnail_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Thumbnail_inkMapperOf: "inkMapperOf\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Unavailable_HexaPillButton: "HexaPillButton\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Unavailable_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Unavailable_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_leaderboardResultText_LeaderboardEntry: "LeaderboardEntry\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_leaderboardResultText_LeaderboardKind: "LeaderboardKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_leaderboardResultText_groupedNumber: "groupedNumber\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_leaderboardResultText_resultTimeText: "resultTimeText\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_LeaderboardPodium -> ref_LeaderboardPodium_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardPodium -> ref_LeaderboardPodium_LeaderboardEntry: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LeaderboardPodium -> ref_LeaderboardPodium_LeaderboardKind: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardPodium -> c__Place: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_HexaIconName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_HexaTopBar: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_HexaTopBarAction: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_HomeGame: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_LeaderboardCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_LeaderboardLoading: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_LeaderboardNotShown: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_LeaderboardShown: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> ref_LeaderboardScreen_LeaderboardState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> c__GameTabs: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> c__LevelSelector: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> c__Loading__leaderboard_screen: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> c__NotShown: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardScreen -> c__Ranking: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCategory -> ref_ShopCategory_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> ref_ShopScreen_AvatarCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> ref_ShopScreen_CosmeticChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> ref_ShopScreen_CosmeticCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> ref_ShopScreen_CosmeticState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> ref_ShopScreen_ShopCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> ref_ShopScreen_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> ref_ShopScreen_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> ref_ShopScreen_ShopState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> c_ShopView: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopScreen -> ref_ShopScreen_ThemeCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> ref_ShopView_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> ref_ShopView_HexaIconName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> ref_ShopView_HexaTopBar: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> ref_ShopView_HexaTopBarAction: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> ref_ShopView_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> ref_ShopView_ShopLoading: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> ref_ShopView_ShopReady: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> ref_ShopView_ShopState: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ShopView -> ref_ShopView_ShopUnavailable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> c__Items: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopView -> c__Unavailable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Card__leaderboard_screen -> ref__Card__leaderboard_screen_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Card__leaderboard_screen -> ref__Card__leaderboard_screen_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Card__leaderboard_screen -> ref__Card__leaderboard_screen_HexaShadows: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameTabs -> ref__GameTabs_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameTabs -> ref__GameTabs_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameTabs -> ref__GameTabs_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameTabs -> ref__GameTabs_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameTabs -> ref__GameTabs_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameTabs -> ref__GameTabs_HexaTappable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameTabs -> ref__GameTabs_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameTabs -> ref__GameTabs_HomeGame: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c__GameTabs -> c_LeaderboardKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Invitation -> ref__Invitation_HexaPillButton: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Invitation -> ref__Invitation_HexaPillVariant: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Invitation -> ref__Invitation_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Invitation -> ref__Invitation_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Invitation -> c_LeaderboardKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Invitation -> c__Card__leaderboard_screen: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Items -> ref__Items_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Items -> ref__Items_ShopReady: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__Items -> c__ItemsState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> ref__ItemsState_HexaChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> ref__ItemsState_HexaChoiceChips: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> ref__ItemsState_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> ref__ItemsState_HexaJarCounter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> ref__ItemsState_HexaNoticeBanner: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> ref__ItemsState_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> c_ShopCategory: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__ItemsState -> ref__ItemsState_ShopEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> ref__ItemsState_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> c_ShopKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> ref__ItemsState_ShopReady: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> ref__ItemsState_ShopRejection: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ItemsState -> c__Items: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__ItemsState -> c__Row: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelSelector -> ref__LevelSelector_HexaChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelSelector -> ref__LevelSelector_HexaChoiceChips: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelSelector -> ref__LevelSelector_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelSelector -> ref__LevelSelector_LeaderboardCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__LevelSelector -> c_LeaderboardKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__LevelSelector -> ref__LevelSelector_LeaderboardState: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__LevelSelector -> ref__LevelSelector_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Loading__leaderboard_screen -> ref__Loading__leaderboard_screen_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Loading__leaderboard_screen -> ref__Loading__leaderboard_screen_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Loading__leaderboard_screen -> ref__Loading__leaderboard_screen_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Loading__leaderboard_screen -> c_LeaderboardKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Loading__leaderboard_screen -> c__Card__leaderboard_screen: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__NotShown -> ref__NotShown_AbiPose: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__NotShown -> ref__NotShown_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__NotShown -> ref__NotShown_HexaAbi: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__NotShown -> ref__NotShown_HexaPillButton: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__NotShown -> ref__NotShown_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__NotShown -> ref__NotShown_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__NotShown -> c_LeaderboardKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__NotShown -> ref__NotShown_NetworkFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__NotShown -> ref__NotShown_failureText: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Place -> ref__Place_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Place -> ref__Place_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Place -> ref__Place_LeaderboardEntry: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__Place -> c_LeaderboardKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Place -> ref__Place_LeaderboardKind: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__Place -> c__Hexagon: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Place -> c_leaderboardResultText: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> ref__Ranking_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> ref__Ranking_HexaLeaderboardRow: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> ref__Ranking_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> ref__Ranking_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> ref__Ranking_LeaderboardEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> c_LeaderboardKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> ref__Ranking_LeaderboardPage: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__Ranking -> c_LeaderboardPodium: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> c__Card__leaderboard_screen: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> c__Invitation: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> c__SavedNotice: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Ranking -> c_leaderboardResultText: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_HexaIcon: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_HexaIconName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_HexaPillButton: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_HexaPillVariant: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_ShopEntry: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__Row -> ref__Row_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> c_ShopKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> c__Thumbnail: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Row -> ref__Row_groupedNumber: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SavedNotice -> ref__SavedNotice_HexaIcon: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SavedNotice -> ref__SavedNotice_HexaIconName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SavedNotice -> ref__SavedNotice_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SavedNotice -> ref__SavedNotice_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SavedNotice -> ref__SavedNotice_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__SavedNotice -> c_LeaderboardKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Thumbnail -> ref__Thumbnail_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Thumbnail -> ref__Thumbnail_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Thumbnail -> ref__Thumbnail_inkMapperOf: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Unavailable -> ref__Unavailable_HexaPillButton: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Unavailable -> ref__Unavailable_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Unavailable -> ref__Unavailable_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Unavailable -> c_ShopKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_leaderboardResultText -> ref_leaderboardResultText_LeaderboardEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_leaderboardResultText -> ref_leaderboardResultText_LeaderboardKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_leaderboardResultText -> ref_leaderboardResultText_groupedNumber: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_leaderboardResultText -> ref_leaderboardResultText_resultTimeText: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

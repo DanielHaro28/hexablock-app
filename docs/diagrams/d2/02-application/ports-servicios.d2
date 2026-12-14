@@ -1,0 +1,181 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "2 · Aplicación › puertos › red, reloj, registro y configuración" {
+  style: { fill: "#ECF9F5"; stroke: "#00675F"; font-color: "#00675F"; font-size: 28; bold: true }
+  c_IAuthGateway: "«interface» IAuthGateway" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract register(account: NewAccount)": "Future<SignedIn>"
+    "+abstract login(credentials: Credentials)": "Future<SignedIn>"
+  }
+  c_IClock: "«interface» IClock\nIMonotonicClock" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract now()": "DateTime"
+  }
+  c_IConnectivity: "«interface» IConnectivity" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract isOnline()": "Future<bool>"
+    "+abstract get changes": "Stream<bool>"
+  }
+  c_IDelay: "«interface» IDelay" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract wait(duration: Duration)": "Future<void>"
+  }
+  c_IEconomyConfig: "«interface» IEconomyConfig" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract read()": "Future<EconomyConfig>"
+  }
+  c_ILeaderboardCache: "«interface» ILeaderboardCache" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract get generation": "int"
+    "+abstract read(query: LeaderboardQuery)": "Future<LeaderboardPage?>"
+    "+abstract write(query: LeaderboardQuery, page: LeaderboardPage, generation: int)": "Future<void>"
+  }
+  c_ILeaderboardGateway: "«interface» ILeaderboardGateway" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract fetch(query: LeaderboardQuery)": "Future<LeaderboardPage>"
+  }
+  c_ILevelGateway: "«interface» ILevelGateway" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract fetchPublished(game: GameKey, since?: String?)": "Future<LevelPage>"
+  }
+  c_ILevelValidator: "«interface» ILevelValidator" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract accepts(level: LevelDefinition, game: GameKey)": "bool"
+  }
+  c_ILogger: "«interface» ILogger" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract log(entry: LogEntry)": "void"
+  }
+  c_IMetrics: "«interface» IMetrics" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract record(name: String, elapsed: Duration)": "void"
+  }
+  c_IProgressGateway: "«interface» IProgressGateway" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract push(update: GameProgress)": "Future<GameProgress>"
+    "+abstract pullAll()": "Future<List<GameProgress>>"
+  }
+  c_IShopCatalog: "«interface» IShopCatalog" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract read()": "Future<ShopCatalog>"
+  }
+  c_IWalletGateway: "«interface» IWalletGateway" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract pushSpends(entries: List<SpendEntry>)": "Future<SpendsResult>"
+    "+abstract fetch()": "Future<RemoteWallet>"
+  }
+  c_LevelPage: "LevelPage" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelPage(levels: List<LevelDefinition>, nextCursor: String, rejected?: int)": ""
+    "+static const maxLevels": "int"
+    "+static const maxCursorLength": "int"
+    "+levels": "List<LevelDefinition>"
+    "+rejected": "int"
+    "+nextCursor": "String"
+    "+get received": "int"
+    "+get isLast": "bool"
+    "+toString()": "String"
+  }
+  c_LogEntry: "LogEntry" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LogEntry(level: LogLevel, message: String, data?: Map<String, Object?>, error?: Object?, stackTrace?: StackTrace?)": ""
+    "+LogEntry.debug(message: String, data?: Map<String, Object?>)": ""
+    "+LogEntry.info(message: String, data?: Map<String, Object?>)": ""
+    "+LogEntry.warning(message: String, data?: Map<String, Object?>)": ""
+    "+LogEntry.error(message: String, data: Map<String, Object?>, error: Object?, stackTrace: StackTrace?)": ""
+    "+level": "LogLevel"
+    "+message": "String"
+    "+data": "Map<String, Object?>"
+    "+error": "Object?"
+    "+stackTrace": "StackTrace?"
+  }
+  c_LogLevel: "«enum» LogLevel" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+debug": ""
+    "+info": ""
+    "+warning": ""
+    "+error": ""
+  }
+  ref_IAuthGateway_Credentials: "Credentials\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IAuthGateway_NewAccount: "NewAccount\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IAuthGateway_SignedIn: "SignedIn\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IClock_IMonotonicClock: "IMonotonicClock\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IConnectivity_AccountCubit: "AccountCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IConnectivity_ConnectivityAdapter: "ConnectivityAdapter\nInfraestructura · plataforma" { link: "../04-frameworks/platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IConnectivity_OfflineConnectivity: "OfflineConnectivity\nInfraestructura · plataforma" { link: "../04-frameworks/platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IConnectivity_SyncCubit: "SyncCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IConnectivity_pageFor: "pageFor\nInfraestructura · configuración" { link: "../04-frameworks/config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IConnectivity_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IDelay_AspectChain: "AspectChain\nAplicación · aspectos" { link: "aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IDelay_RetryAspect: "RetryAspect\nAplicación · aspectos" { link: "aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IDelay_SystemDelay: "SystemDelay\nInfraestructura · plataforma" { link: "../04-frameworks/platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IDelay_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IEconomyConfig_EconomyConfig: "EconomyConfig\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILeaderboardCache_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILeaderboardCache_LeaderboardQuery: "LeaderboardQuery\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILeaderboardGateway_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILeaderboardGateway_LeaderboardQuery: "LeaderboardQuery\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILevelGateway_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILevelValidator_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ILevelValidator_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IMetrics_AspectChain: "AspectChain\nAplicación · aspectos" { link: "aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IMetrics_LogMetrics: "LogMetrics\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IMetrics_MetricsAspect: "MetricsAspect\nAplicación · aspectos" { link: "aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IMetrics_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IProgressGateway_GameProgress: "GameProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IShopCatalog_ShopCatalog: "ShopCatalog\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IWalletGateway_RemoteWallet: "RemoteWallet\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IWalletGateway_SpendEntry: "SpendEntry\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_IWalletGateway_SpendsResult: "SpendsResult\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelPage_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_IAuthGateway -> ref_IAuthGateway_Credentials: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IAuthGateway -> ref_IAuthGateway_NewAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IAuthGateway -> ref_IAuthGateway_SignedIn: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IClock -> ref_IClock_IMonotonicClock: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_IEconomyConfig -> ref_IEconomyConfig_EconomyConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ILeaderboardCache -> ref_ILeaderboardCache_LeaderboardPage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ILeaderboardCache -> ref_ILeaderboardCache_LeaderboardQuery: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ILeaderboardGateway -> ref_ILeaderboardGateway_LeaderboardPage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ILeaderboardGateway -> ref_ILeaderboardGateway_LeaderboardQuery: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ILevelGateway -> ref_ILevelGateway_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ILevelGateway -> c_LevelPage: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ILevelValidator -> ref_ILevelValidator_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ILevelValidator -> ref_ILevelValidator_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ILogger -> c_LogEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IProgressGateway -> ref_IProgressGateway_GameProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IShopCatalog -> ref_IShopCatalog_ShopCatalog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IWalletGateway -> ref_IWalletGateway_RemoteWallet: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IWalletGateway -> ref_IWalletGateway_SpendEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IWalletGateway -> ref_IWalletGateway_SpendsResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelPage <-> ref_LevelPage_LevelDefinition: { style.stroke: "#8995A5"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LogEntry -> c_LogLevel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_IConnectivity_AccountCubit -> c_IConnectivity: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_IConnectivity_ConnectivityAdapter -> c_IConnectivity: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_IConnectivity_OfflineConnectivity -> c_IConnectivity: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_IConnectivity_SyncCubit -> c_IConnectivity: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_IConnectivity_pageFor -> c_IConnectivity: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_IConnectivity_registerDependencies -> c_IConnectivity: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_IDelay_AspectChain -> c_IDelay: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_IDelay_RetryAspect -> c_IDelay: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_IDelay_SystemDelay -> c_IDelay: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_IDelay_registerDependencies -> c_IDelay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_IMetrics_AspectChain -> c_IMetrics: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_IMetrics_LogMetrics -> c_IMetrics: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_IMetrics_MetricsAspect -> c_IMetrics: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_IMetrics_registerDependencies -> c_IMetrics: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

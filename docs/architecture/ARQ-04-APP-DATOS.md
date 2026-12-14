@@ -7,7 +7,7 @@
 | Repositorio | `hexablock-app` (`docs/architecture/ARQ-04-APP-DATOS.md`) |
 | Parte de | `ARQ-01-APP-GENERAL.md` §4 (persistencia) y `ARQ-03-APP-DETALLE.md` (puertos) |
 | Contrato | `docs/contracts/` (copia idéntica de la del repo de la API, D-23) |
-| Diagrama | `docs/diagrams/datos.mmd` → `datos.png` |
+| Diagrama | `docs/diagrams/d2/datos.svg`, generado desde `app_database.dart` (D-297) |
 
 ## 1. Dónde se guarda cada cosa
 
@@ -22,7 +22,7 @@
 
 ## 2. Tablas
 
-![Modelo de datos de la app](../diagrams/datos.png)
+![Modelo de datos de la app](../diagrams/d2/datos.svg)
 
 | Tabla | Clave | Contenido |
 |---|---|---|

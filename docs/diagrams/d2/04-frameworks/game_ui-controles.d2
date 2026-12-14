@@ -1,0 +1,412 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › pantalla de partida › pausa, poderes y animaciones" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_BoardFrame: "BoardFrame<C extends Object, TCell extends Object, TEvent>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+BoardFrame(board: BoardSurface<C, TCell>, duration: Duration, event?: TEvent?)": ""
+    "+board": "BoardSurface<C, TCell>"
+    "+duration": "Duration"
+    "+event": "TEvent?"
+  }
+  c_GameAccountGate: "GameAccountGate\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+GameAccountGate(pause: Future<void> Function(), canReturn: Future<bool> Function(), child: Widget, key?: Key?)": ""
+    "+pause": "Future<void> Function()"
+    "+canReturn": "Future<bool> Function()"
+    "+child": "Widget"
+    "+static open(context: BuildContext)": "Future<void>"
+    "+createState()": "State<GameAccountGate>"
+  }
+  c_GamePowersHost: "GamePowersHost<C>\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+GamePowersHost(phase, powers, failure, texts, powerPresenter, onShop, builder, key?)": ""
+    "+phase": "GamePhaseViewModel"
+    "+powers": "GamePowersViewModel?"
+    "+failure": "AppFailure?"
+    "+texts": "({String instruction, String name}) Function(AppLocalizations, String)?"
+    "+powerPresenter": "IPowerGamePresenter<C>?"
+    "+onShop": "void Function()?"
+    "+builder": "Widget Function(BuildContext, PowerUi<C>)"
+    "+createState()": "State<GamePowersHost<C>>"
+  }
+  c_HowToPlay: "HowToPlay" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HowToPlay(rules: String Function(AppLocalizations), win: String Function(AppLocalizations), lose: String Function(AppLocalizations))": ""
+    "+rules": "String Function(AppLocalizations)"
+    "+win": "String Function(AppLocalizations)"
+    "+lose": "String Function(AppLocalizations)"
+  }
+  c_HowToPlayScreen: "HowToPlayScreen\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HowToPlayScreen(gameTitle: String Function(AppLocalizations), howToPlay: HowToPlay, onBack: void Function(), key?: Key?)": ""
+    "+gameTitle": "String Function(AppLocalizations)"
+    "+howToPlay": "HowToPlay"
+    "+onBack": "void Function()"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_MoveAnimation: "MoveAnimation<C extends Object, TCell extends Object, TEvent>\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+MoveAnimation(events, board, builder, eventBatchId?, frames?, overlayOf?, onShown?, key?)": ""
+    "+events": "List<TEvent>"
+    "+eventBatchId": "int?"
+    "+frames": "List<BoardFrame<C, TCell, TEvent>>"
+    "+overlayOf": "MoveOverlay<C, TCell, TEvent>? Function(BoardSurface<C, TCell>, BoardSurface<…"
+    "+board": "BoardSurface<C, TCell>"
+    "+builder": "Widget Function(BuildContext, BoardSurface<C, TCell>, {MoveOverlay<C, TCell, …"
+    "+onShown": "void Function(List<TEvent>)?"
+    "+createState()": "State<MoveAnimation<C, TCell, TEvent>>"
+  }
+  c_MoveOverlay: "MoveOverlay<C extends Object, TCell extends Object, TEvent>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+MoveOverlay(timeline, buildPainter, decorateBoard?, hasReducedMotionTiming?)": ""
+    "+hasReducedMotionTiming": "bool"
+    "+decorateBoard": "Widget Function(BuildContext, BoardGeometry<C>, Widget, double)?"
+    "+timeline": "MoveTimeline<C, TCell, TEvent>"
+    "+buildPainter": "CustomPainter? Function(BoardGeometry<C>, double)"
+  }
+  c_MoveTimeline: "«interface» MoveTimeline<C extends Object, TCell extends Object, TEvent>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+abstract get duration": "Duration"
+    "+abstract get cues": "List<TimelineCue<TEvent>>"
+    "+abstract boardAt(t: double)": "BoardSurface<C, TCell>"
+    "+abstract hiddenCellsAt(t: double)": "Set<C>"
+  }
+  c_PauseHelpButton: "PauseHelpButton\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PauseHelpButton(onPressed: void Function(), key?: Key?)": ""
+    "+onPressed": "void Function()"
+    "-static const _width": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_PauseOverlay: "PauseOverlay\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PauseOverlay(restartText, leaveScores, onResume, onRestart, onLeave, onHelp, key?)": ""
+    "+restartText": "String"
+    "+leaveScores": "({int? record, int score})?"
+    "+onResume": "void Function()"
+    "+onRestart": "Future<bool> Function()"
+    "+onLeave": "Future<bool> Function()"
+    "+onHelp": "void Function()"
+    "+createState()": "State<PauseOverlay>"
+  }
+  c_PauseSoundSwitches: "PauseSoundSwitches\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PauseSoundSwitches(settings: SettingsCubit, key?: Key?)": ""
+    "+settings": "SettingsCubit"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_PowerPulse: "PowerPulse\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PowerPulse(uses: int, child: Widget, key?: Key?)": ""
+    "+uses": "int"
+    "+child": "Widget"
+    "+createState()": "State<PowerPulse>"
+  }
+  c_PowerTargeting: "PowerTargeting\nInheritedWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PowerTargeting(onTrayPiece: void Function(int)?, child: Widget, key?: Key?)": ""
+    "+onTrayPiece": "void Function(int)?"
+    "+static maybeOf(context: BuildContext)": "PowerTargeting?"
+    "+updateShouldNotify(oldWidget: PowerTargeting)": "bool"
+  }
+  c_PowerUi: "PowerUi<C>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PowerUi(bar?: Widget?, rescueSheet?: Widget?, cellTap?: void Function(C)?, trayPiece?: void Function(int)?)": ""
+    "+bar": "Widget?"
+    "+rescueSheet": "Widget?"
+    "+cellTap": "void Function(C)?"
+    "+trayPiece": "void Function(int)?"
+  }
+  c_TimelineCue: "TimelineCue<TEvent>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+TimelineCue(at: double, event: TEvent)": ""
+    "+at": "double"
+    "+event": "TEvent"
+  }
+  c__GameAccountGateState: "_GameAccountGateState\nState<GameAccountGate>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_hidden": "bool"
+    "-_open()": "Future<void>"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__GamePowersHostState: "_GamePowersHostState<C>\nState<GamePowersHost<C>>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_marked": "String?"
+    "-_markedAt": "int"
+    "-_first": "C?"
+    "-_wallet": "WalletCubit?"
+    "+initState()": "void"
+    "+build(context: BuildContext)": "Widget"
+    "-_ui(context: BuildContext, state: WalletState)": "PowerUi<C>"
+    "-_sheet(context: BuildContext, choices: List<PowerChoice>, powers: GamePowersViewModel, powerPresenter: IPowerGamePresenter<C>, balance: int?)": "Widget"
+    "-_choose(specs: List<PowerSpecViewModel>, id: String, used: int, powerPresenter: IPowerGamePresenter<C>)": "void"
+    "-_pick(id: String, cell: C, powerPresenter: IPowerGamePresenter<C>)": "void"
+  }
+  c__MoveAnimationState: "_MoveAnimationState<C extends Object, TCell extends Object, TEvent>\nState<MoveAnimation<C, TCell, TEvent>>, SingleTickerProviderStateMixin<MoveAnimation<C, TCell, TEvent>>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_clock": "AnimationController"
+    "-_frames": "List<BoardFrame<C, TCell, TEvent>>"
+    "-_overlay": "MoveOverlay<C, TCell, TEvent>?"
+    "-_cues": "List<TimelineCue<TEvent>>"
+    "-_length": "Duration"
+    "-_shown": "int?"
+    "-_pending": "List<TEvent>"
+    "-_reported": "int"
+    "-get _playing": "bool"
+    "+initState()": "void"
+    "+didUpdateWidget(oldWidget: MoveAnimation<C, TCell, TEvent>)": "void"
+    "+dispose()": "void"
+    "-_flushPending()": "void"
+    "-_playOverlay(overlay: MoveOverlay<C, TCell, TEvent>, events: List<TEvent>)": "void"
+    "-_playFrames(frames: List<BoardFrame<C, TCell, TEvent>>, events: List<TEvent>, flushPending?: bool)": "void"
+    "-_onTick()": "void"
+    "-_showFrameOfNow()": "void"
+    "-_endWhenCompleted(status: AnimationStatus)": "void"
+    "-_reportCuesUpTo(progress: double)": "void"
+    "-_reportFrames(index: int)": "void"
+    "-_report(events: List<TEvent>)": "void"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__PauseOverlayState: "_PauseOverlayState\nState<PauseOverlay>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_confirming": "bool"
+    "-_notSaved": "bool"
+    "-_restartFailed": "bool"
+    "-_busy": "bool"
+    "-_leave()": "Future<void>"
+    "-_restart()": "Future<void>"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__PowerPulseState: "_PowerPulseState\nState<PowerPulse>, SingleTickerProviderStateMixin<PowerPulse>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_controller": "AnimationController"
+    "+didUpdateWidget(oldWidget: PowerPulse)": "void"
+    "+dispose()": "void"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__RoundSwitch: "_RoundSwitch\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_RoundSwitch(semanticsKey: Key, label: String, on: bool, onIcon: HexaIconName, offIcon: HexaIconName, onTap: void Function())": ""
+    "+semanticsKey": "Key"
+    "+label": "String"
+    "+on": "bool"
+    "+onIcon": "HexaIconName"
+    "+offIcon": "HexaIconName"
+    "+onTap": "void Function()"
+    "-static const _width": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__TextAction: "_TextAction\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_TextAction(text: String, onPressed: void Function(), key?: Key?)": ""
+    "+text": "String"
+    "+onPressed": "void Function()"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_powersRankingNotice: "«function» powersRankingNotice" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+powersRankingNotice(texts: AppLocalizations)": "SheetSection"
+  }
+  ref_BoardFrame_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GamePowersHost_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GamePowersHost_GamePhaseViewModel: "GamePhaseViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GamePowersHost_GamePowersViewModel: "GamePowersViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GamePowersHost_IPowerGamePresenter: "IPowerGamePresenter\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HowToPlayScreen_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HowToPlayScreen_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HowToPlayScreen_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HowToPlayScreen_HexaTopBar: "HexaTopBar\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HowToPlayScreen_HexaTopBarAction: "HexaTopBarAction\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HowToPlayScreen_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveAnimation_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveOverlay_BoardGeometry: "BoardGeometry\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveTimeline_BoardSurface: "BoardSurface\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseHelpButton_GamePageKeys: "GamePageKeys\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseHelpButton_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseHelpButton_HexaRoundIconButton: "HexaRoundIconButton\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseHelpButton_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseHelpButton_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseSoundSwitches_GamePageKeys: "GamePageKeys\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseSoundSwitches_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseSoundSwitches_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseSoundSwitches_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseSoundSwitches_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PauseSoundSwitches_SettingsState: "SettingsState\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PowerTargeting__FitGameScreenState: "_FitGameScreenState\nInfraestructura · vistas de los juegos" { link: "variants_ui-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PowerTargeting__GamePageState: "_GamePageState\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameAccountGateState_GameExits: "GameExits\nInfraestructura · pantalla de partida" { link: "game_ui-salidas.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GameAccountGateState_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_CellPowerTarget: "CellPowerTarget\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_GamePowersViewModel: "GamePowersViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_HexaPowerBar: "HexaPowerBar\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_IPowerGamePresenter: "IPowerGamePresenter\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_PlayingViewModel: "PlayingViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_PowerChoice: "PowerChoice\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_PowerSpecViewModel: "PowerSpecViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_PowerTargetViewModel: "PowerTargetViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_RescueSheet: "RescueSheet\nInfraestructura · pantalla de partida" { link: "game_ui-salidas.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_RescueViewModel: "RescueViewModel\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_TrayPiecePowerTarget: "TrayPiecePowerTarget\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_TwoCellsPowerTarget: "TwoCellsPowerTarget\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_Wallet: "Wallet\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_WalletCubit: "WalletCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_WalletReady: "WalletReady\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_WalletState: "WalletState\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_WithoutSaving: "WithoutSaving\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__GamePowersHostState_failureText: "failureText\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__MoveAnimationState_AppMotion: "AppMotion\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_AbiPose: "AbiPose\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_CellShapeChange: "CellShapeChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_GamePageKeys: "GamePageKeys\nInfraestructura · pantalla de partida" { link: "game_ui-pagina.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_HexaPillButton: "HexaPillButton\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_HexaPillVariant: "HexaPillVariant\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_HexaSheetDialog: "HexaSheetDialog\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_LanguageChange: "LanguageChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_MusicChange: "MusicChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_SettingsState: "SettingsState\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_SheetBody: "SheetBody\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_SheetControls: "SheetControls\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_SoundEffectsChange: "SoundEffectsChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_TileSymbolsChange: "TileSymbolsChange\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PauseOverlayState_scoreText: "scoreText\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PowerPulseState_AppMotion: "AppMotion\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__PowerPulseState_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RoundSwitch_HexaBorders: "HexaBorders\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RoundSwitch_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RoundSwitch_HexaIcon: "HexaIcon\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RoundSwitch_HexaIconName: "HexaIconName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RoundSwitch_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RoundSwitch_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RoundSwitch_HexaTappable: "HexaTappable\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__RoundSwitch_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TextAction_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TextAction_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TextAction_HexaTappable: "HexaTappable\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__TextAction_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_powersRankingNotice_SheetNote: "SheetNote\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_powersRankingNotice_SheetSection: "SheetSection\nInfraestructura · componentes" { link: "components-abi.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_BoardFrame -> ref_BoardFrame_BoardSurface: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameAccountGate -> c__GameAccountGateState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GamePowersHost -> ref_GamePowersHost_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GamePowersHost -> ref_GamePowersHost_GamePhaseViewModel: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GamePowersHost -> ref_GamePowersHost_GamePowersViewModel: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GamePowersHost -> ref_GamePowersHost_IPowerGamePresenter: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GamePowersHost -> c_PowerUi: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GamePowersHost -> c__GamePowersHostState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HowToPlayScreen -> ref_HowToPlayScreen_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HowToPlayScreen -> ref_HowToPlayScreen_HexaIconName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HowToPlayScreen -> ref_HowToPlayScreen_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HowToPlayScreen -> ref_HowToPlayScreen_HexaTopBar: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HowToPlayScreen -> ref_HowToPlayScreen_HexaTopBarAction: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HowToPlayScreen -> ref_HowToPlayScreen_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HowToPlayScreen -> c_HowToPlay: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MoveAnimation -> c_BoardFrame: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_MoveAnimation -> ref_MoveAnimation_BoardSurface: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MoveAnimation -> c__MoveAnimationState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveOverlay -> ref_MoveOverlay_BoardGeometry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveOverlay -> c_MoveTimeline: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MoveTimeline -> ref_MoveTimeline_BoardSurface: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveTimeline -> c_TimelineCue: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseHelpButton -> ref_PauseHelpButton_GamePageKeys: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseHelpButton -> ref_PauseHelpButton_HexaIconName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseHelpButton -> ref_PauseHelpButton_HexaRoundIconButton: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseHelpButton -> ref_PauseHelpButton_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseHelpButton -> ref_PauseHelpButton_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseOverlay -> c__PauseOverlayState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseSoundSwitches -> ref_PauseSoundSwitches_GamePageKeys: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseSoundSwitches -> ref_PauseSoundSwitches_HexaIconName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseSoundSwitches -> ref_PauseSoundSwitches_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseSoundSwitches -> ref_PauseSoundSwitches_Settings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseSoundSwitches -> ref_PauseSoundSwitches_SettingsCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PauseSoundSwitches -> ref_PauseSoundSwitches_SettingsState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PauseSoundSwitches -> c__RoundSwitch: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PowerPulse -> c__PowerPulseState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameAccountGateState -> c_GameAccountGate: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__GameAccountGateState -> ref__GameAccountGateState_GameExits: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GameAccountGateState -> ref__GameAccountGateState_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_CellPowerTarget: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> c_GamePowersHost: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__GamePowersHostState -> ref__GamePowersHostState_GamePowersViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_HexaPowerBar: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_IPowerGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_PlayingViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_PowerChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_PowerSpecViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_PowerTargetViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> c_PowerUi: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_RescueSheet: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_RescueViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_TrayPiecePowerTarget: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_TwoCellsPowerTarget: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_Wallet: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_WalletCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c__GamePowersHostState -> ref__GamePowersHostState_WalletReady: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_WalletState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_WithoutSaving: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__GamePowersHostState -> ref__GamePowersHostState_failureText: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__MoveAnimationState -> ref__MoveAnimationState_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__MoveAnimationState -> c_BoardFrame: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c__MoveAnimationState -> c_MoveAnimation: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__MoveAnimationState -> c_MoveOverlay: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c__MoveAnimationState -> c_MoveTimeline: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__MoveAnimationState -> c_TimelineCue: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c__PauseOverlayState -> ref__PauseOverlayState_AbiPose: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_CellShapeChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_GamePageKeys: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_HexaPillButton: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_HexaPillVariant: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_HexaSheetDialog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_LanguageChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_MusicChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> c_PauseHelpButton: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> c_PauseOverlay: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__PauseOverlayState -> c_PauseSoundSwitches: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_SettingsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_SettingsState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_SheetBody: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_SheetControls: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_SoundEffectsChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_TileSymbolsChange: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> c__TextAction: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PauseOverlayState -> ref__PauseOverlayState_scoreText: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PowerPulseState -> ref__PowerPulseState_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PowerPulseState -> ref__PowerPulseState_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__PowerPulseState -> c_PowerPulse: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__RoundSwitch -> ref__RoundSwitch_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RoundSwitch -> ref__RoundSwitch_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RoundSwitch -> ref__RoundSwitch_HexaIcon: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RoundSwitch -> ref__RoundSwitch_HexaIconName: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__RoundSwitch -> ref__RoundSwitch_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RoundSwitch -> ref__RoundSwitch_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RoundSwitch -> ref__RoundSwitch_HexaTappable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__RoundSwitch -> ref__RoundSwitch_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TextAction -> ref__TextAction_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TextAction -> ref__TextAction_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TextAction -> ref__TextAction_HexaTappable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__TextAction -> ref__TextAction_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_powersRankingNotice -> ref_powersRankingNotice_SheetNote: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_powersRankingNotice -> ref_powersRankingNotice_SheetSection: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_PowerTargeting__FitGameScreenState -> c_PowerTargeting: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_PowerTargeting__GamePageState -> c_PowerTargeting: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

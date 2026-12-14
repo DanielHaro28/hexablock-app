@@ -1,0 +1,671 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › configuración › composición y arranque" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_DeviceStorage: "DeviceStorage" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-DeviceStorage._(profiles, progress, unitOfWork, settings, themes, sessions, savedGames, levels, spends, walletSnapshots, outbox)": ""
+    "+factory DeviceStorage.onDevice(database, preferences, sessions, bundle, clock, levelMapper, logger, levels?)": ""
+    "+factory DeviceStorage.inMemory(settings: Settings, bundle: AssetBundle, clock: IClock, levelMapper: LevelMapper, levels?: ILevelRepository?)": ""
+    "+profiles": "IProfileRepository"
+    "+progress": "IProgressRepository"
+    "+unitOfWork": "IUnitOfWork"
+    "+settings": "ISettingsRepository"
+    "+themes": "IThemeRepository"
+    "+sessions": "ISessionStore"
+    "+savedGames": "SavedGameRepositoryFactory"
+    "+levels": "ILevelRepository"
+    "+spends": "ISpendLedgerRepository"
+    "+walletSnapshots": "IWalletSnapshotRepository"
+    "+outbox": "ISyncOutbox"
+  }
+  c_ForgetAccountAfterLogout: "ForgetAccountAfterLogout<TCommand, TResult>\nICommandService<TCommand, TResult>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+ForgetAccountAfterLogout(_logout: ICommandService<TCommand, TResult>, _afterSigningOut: void Function())": ""
+    "-_logout": "ICommandService<TCommand, TResult>"
+    "-_afterSigningOut": "void Function()"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+  }
+  c_ForgetRankingAfterProfileChange: "ForgetRankingAfterProfileChange<TCommand, TResult>\nICommandService<TCommand, TResult>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+ForgetRankingAfterProfileChange(_change: ICommandService<TCommand, TResult>, _forget: void Function())": ""
+    "-_change": "ICommandService<TCommand, TResult>"
+    "-_forget": "void Function()"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+  }
+  c_GameWiring: "GameWiring" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+GameWiring(progress, profiles, clock, unitOfWork, chain, newSeed, savedGames, wallet, spends, newSpendId, afterSpending, afterSavingProgress?, … +1)": ""
+    "+progress": "IProgressRepository"
+    "+profiles": "IProfileRepository"
+    "+clock": "IClock"
+    "+unitOfWork": "IUnitOfWork"
+    "+chain": "AspectChain"
+    "+newSeed": "int Function()"
+    "+savedGames": "SavedGameRepositoryFactory"
+    "+canSpend": "bool"
+    "+wallet": "IWalletReader"
+    "+spends": "ISpendLedgerRepository"
+    "+newSpendId": "String Function()"
+    "+afterSpending": "void Function()"
+    "+afterSavingProgress": "void Function()"
+    "-static _nothing()": "void"
+    "+cubitFor<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>(startGameFor, game, options, codec, keepsRecord, … +5)": "GameCubit<C, TCell, TMove, TState>"
+  }
+  c_OwnedPresenterScope: "OwnedPresenterScope<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>, TPresenter>\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+OwnedPresenterScope(createCubit, createPresenter, builder, key?)": ""
+    "+createCubit": "GameCubit<C, TCell, TMove, TState> Function()"
+    "+createPresenter": "TPresenter Function(GameCubit<C, TCell, TMove, TState>)"
+    "+builder": "Widget Function(BuildContext, TPresenter)"
+    "+createState()": "State<OwnedPresenterScope<C, TCell, TMove, TState, TPresenter>>"
+  }
+  c_PullAfterLogin: "PullAfterLogin<TCommand, TResult>\nICommandService<TCommand, TResult>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+PullAfterLogin(_login: ICommandService<TCommand, TResult>, _afterSigningIn: void Function())": ""
+    "-_login": "ICommandService<TCommand, TResult>"
+    "-_afterSigningIn": "void Function()"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+  }
+  c_ReloadWalletAfterChange: "ReloadWalletAfterChange<TCommand, TResult>\nICommandService<TCommand, TResult>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+ReloadWalletAfterChange(_change: ICommandService<TCommand, TResult>, _reload: void Function())": ""
+    "-_change": "ICommandService<TCommand, TResult>"
+    "-_reload": "void Function()"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+  }
+  c_RememberSignedInAccount: "RememberSignedInAccount<TCommand>\nICommandService<TCommand, Profile>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+RememberSignedInAccount(_signIn: ICommandService<TCommand, Profile>, _account: SignedInAccount)": ""
+    "-_signIn": "ICommandService<TCommand, Profile>"
+    "-_account": "SignedInAccount"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, Profile>>"
+  }
+  c_SaveMode: "«enum» SaveMode" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+saving": ""
+    "+withoutSaving": ""
+  }
+  c_SignedInAccount: "SignedInAccount\nValueNotifier<Profile?>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SignedInAccount(_read: ICommandService<(), Profile?>)": ""
+    "-_read": "ICommandService<(), Profile?>"
+    "-_changes": "int"
+    "+set value(account: Profile?)": ""
+    "+load()": "Future<void>"
+  }
+  c_SyncAfterImport: "SyncAfterImport\nICommandService<ImportGuestProgress, GuestImport>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SyncAfterImport(_import: ICommandService<ImportGuestProgress, GuestImport>, _afterImporting: void Function())": ""
+    "-_import": "ICommandService<ImportGuestProgress, GuestImport>"
+    "-_afterImporting": "void Function()"
+    "+execute(command: ImportGuestProgress)": "Future<Either<AppFailure, GuestImport>>"
+  }
+  c_SyncAfterSave: "SyncAfterSave<TCommand, TResult>\nICommandService<TCommand, TResult>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SyncAfterSave(_save: ICommandService<TCommand, TResult>, _afterSaving: void Function(), saved?: bool Function(TResult)?)": ""
+    "-_saved": "bool Function(TResult)?"
+    "-_save": "ICommandService<TCommand, TResult>"
+    "-_afterSaving": "void Function()"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+  }
+  c__OwnedPresenterScopeState: "_OwnedPresenterScopeState<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>, TPresenter>\nState<OwnedPresenterScope<C, TCell, TMove, TState, TPresenter>>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_cubit": "GameCubit<C, TCell, TMove, TState>"
+    "-_presenter": "TPresenter"
+    "+initState()": "void"
+    "+dispose()": "void"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_gameWithExits: "«function» gameWithExits" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+gameWithExits(getIt: GetIt, route: GameRoute, game: Widget, topologyId?: String?)": "Widget"
+  }
+  c_loadLevelsOf: "«function» loadLevelsOf" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+loadLevelsOf(getIt: GetIt)": "ICommandService<GameKey, List<LevelSummary>>"
+  }
+  c_main: "«function» main" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+main()": "Future<void>"
+  }
+  c_openApp: "«function» openApp" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+openApp(bundle, logger, report, register?, withoutSaving?)": "Future<GetIt>"
+  }
+  c_openGame: "«function» openGame" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+openGame(getIt: GetIt, gameId: String, levelId?: String?, resume?: bool, topologyId?: String?)": "Widget"
+  }
+  c_pageFor: "«function» pageFor" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+pageFor(getIt: GetIt, route: AppRoute)": "Widget"
+  }
+  ref_DeviceStorage_AppDatabase: "AppDatabase\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_AssetLevelSource: "AssetLevelSource\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_BundledLevelRepository: "BundledLevelRepository\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_DriftDownloadedLevelStorage: "DriftDownloadedLevelStorage\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_DriftProfileStorage: "DriftProfileStorage\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_DriftProgressStorage: "DriftProgressStorage\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_DriftSpendLedgerStorage: "DriftSpendLedgerStorage\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_DriftUnitOfWork: "DriftUnitOfWork\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_DriftWalletSnapshotStorage: "DriftWalletSnapshotStorage\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_IClock: "IClock\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_ILevelRepository: "ILevelRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_ILogger: "ILogger\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_IProgressRepository: "IProgressRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_ISettingsRepository: "ISettingsRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_ISpendLedgerRepository: "ISpendLedgerRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_ISyncOutbox: "ISyncOutbox\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_IThemeRepository: "IThemeRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_IUnitOfWork: "IUnitOfWork\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_IWalletSnapshotRepository: "IWalletSnapshotRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_LevelMapper: "LevelMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_LocalLevelRepository: "LocalLevelRepository\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_LocalProfileRepository: "LocalProfileRepository\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_LocalProgressRepository: "LocalProgressRepository\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_LocalSettingsRepository: "LocalSettingsRepository\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_LocalSpendLedgerRepository: "LocalSpendLedgerRepository\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_LocalSyncOutbox: "LocalSyncOutbox\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_LocalThemeRepository: "LocalThemeRepository\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_LocalWalletSnapshotRepository: "LocalWalletSnapshotRepository\nAdaptadores · repositorios" { link: "../03-adapters/repositories-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemoryProfileRepository: "MemoryProfileRepository\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemoryProgressRepository: "MemoryProgressRepository\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemorySavedGames: "MemorySavedGames\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemorySessionStore: "MemorySessionStore\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemorySettingsRepository: "MemorySettingsRepository\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemorySpendLedgerRepository: "MemorySpendLedgerRepository\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemorySyncOutbox: "MemorySyncOutbox\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemoryThemeRepository: "MemoryThemeRepository\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemoryUnitOfWork: "MemoryUnitOfWork\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_MemoryWalletSnapshotRepository: "MemoryWalletSnapshotRepository\nInfraestructura · persistencia" { link: "persistence-memoria.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_PrefsKeyValueStore: "PrefsKeyValueStore\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_SavedGameRepositoryFactory: "SavedGameRepositoryFactory\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_SavedGameStore: "SavedGameStore\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_DeviceStorage_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ForgetAccountAfterLogout_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ForgetAccountAfterLogout_Either: "Either\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ForgetAccountAfterLogout_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ForgetAccountAfterLogout_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ForgetRankingAfterProfileChange_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ForgetRankingAfterProfileChange_Either: "Either\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ForgetRankingAfterProfileChange_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_AcceptedMove: "AcceptedMove\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_ActiveGameSession: "ActiveGameSession\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_ApplyMoveUseCase: "ApplyMoveUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-turnos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_AspectChain: "AspectChain\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_CheckGameOwnerUseCase: "CheckGameOwnerUseCase\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_CheckMoveUseCase: "CheckMoveUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-turnos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_CloseGameUseCase: "CloseGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_ContinuePlayingUseCase: "ContinuePlayingUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_EndRescueUseCase: "EndRescueUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-turnos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_FinishGameUseCase: "FinishGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_GameCompletion: "GameCompletion\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_GameOwner: "GameOwner\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_GameResult: "GameResult\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_GameSession: "GameSession\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_GameTurnOutcome: "GameTurnOutcome\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_GetProgressUseCase: "GetProgressUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_HighScoreResult: "HighScoreResult\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_IClock: "IClock\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_IGameStateCodec: "IGameStateCodec\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_IPowerCapable: "IPowerCapable\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_IProgressRepository: "IProgressRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_ISpendLedgerRepository: "ISpendLedgerRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_IUnitOfWork: "IUnitOfWork\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_IWalletReader: "IWalletReader\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_LeaveGameUseCase: "LeaveGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_LevelCompletedResult: "LevelCompletedResult\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_LevelProgressUseCases: "LevelProgressUseCases\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_MoveDescriber: "MoveDescriber\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_NewGameOptions: "NewGameOptions\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_PauseGameUseCase: "PauseGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_PowerMoveDescriber: "PowerMoveDescriber\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_RecordUseCases: "RecordUseCases\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_RedoMoveUseCase: "RedoMoveUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-turnos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_RejectedMove: "RejectedMove\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_ResumeGameUseCase: "ResumeGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_SaveProgressUseCase: "SaveProgressUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_SavedGameRepositoryFactory: "SavedGameRepositoryFactory\nInfraestructura · persistencia" { link: "persistence-drift.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_StartNew: "StartNew\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_StartOptions: "StartOptions\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_UndoMoveUseCase: "UndoMoveUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-turnos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_UsePowerUseCase: "UsePowerUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-turnos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameWiring_Victory: "Victory\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_OwnedPresenterScope_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_OwnedPresenterScope_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_OwnedPresenterScope_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PullAfterLogin_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PullAfterLogin_Either: "Either\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PullAfterLogin_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PullAfterLogin_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ReloadWalletAfterChange_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ReloadWalletAfterChange_Either: "Either\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ReloadWalletAfterChange_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RememberSignedInAccount_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RememberSignedInAccount_Either: "Either\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RememberSignedInAccount_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RememberSignedInAccount_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RememberSignedInAccount_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignedInAccount_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignedInAccount_Left: "Left\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignedInAccount_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignedInAccount_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterImport_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterImport_Either: "Either\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterImport_GuestImport: "GuestImport\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterImport_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterImport_ImportGuestProgress: "ImportGuestProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterImport_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterSave_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterSave_Either: "Either\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterSave_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncAfterSave_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__OwnedPresenterScopeState_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__OwnedPresenterScopeState_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__OwnedPresenterScopeState_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_AccountRoute: "AccountRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_ActiveCellShape: "ActiveCellShape\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_AppNavigator: "AppNavigator\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_GameExits: "GameExits\nInfraestructura · pantalla de partida" { link: "game_ui-salidas.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_GameRoute: "GameRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_LevelCatalogHandoff: "LevelCatalogHandoff\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_LevelExitsCubit: "LevelExitsCubit\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_LevelExitsScope: "LevelExitsScope\nInfraestructura · pantalla de partida" { link: "game_ui-salidas.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_NextLevelQuery: "NextLevelQuery\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_NextLevelResolution: "NextLevelResolution\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_gameWithExits_ShopRoute: "ShopRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_loadLevelsOf_AspectChain: "AspectChain\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_loadLevelsOf_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_loadLevelsOf_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_loadLevelsOf_ILevelSource: "ILevelSource\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_loadLevelsOf_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_loadLevelsOf_IProgressRepository: "IProgressRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_loadLevelsOf_LevelSummary: "LevelSummary\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_loadLevelsOf_LoadLevelsUseCase: "LoadLevelsUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_AppNavigator: "AppNavigator\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_AudioFacade: "AudioFacade\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_AvatarCubit: "AvatarCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_BootApp: "BootApp\nInfraestructura · pantallas" { link: "screens-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_BootCubit: "BootCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_HexaBlockApp: "HexaBlockApp\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_LogEntry: "LogEntry\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_PlatformLogger: "PlatformLogger\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_SyncCubit: "SyncCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_ThemeCubit: "ThemeCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_effectsOf: "effectsOf\nInfraestructura · configuración" { link: "config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_main_installErrorHandlers: "installErrorHandlers\nInfraestructura · plataforma" { link: "platform-red.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_AspectChain: "AspectChain\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_AvatarCubit: "AvatarCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_CosmeticCubit: "CosmeticCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_ILogger: "ILogger\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_IProgressRepository: "IProgressRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_ISavedGameIndex: "ISavedGameIndex\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_ISettingsRepository: "ISettingsRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_IThemeRepository: "IThemeRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_Left: "Left\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_LogEntry: "LogEntry\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_LogLevel: "LogLevel\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_PersistenceException: "PersistenceException\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_ReadDeviceDataUseCase: "ReadDeviceDataUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_ThemeCubit: "ThemeCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openApp_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openGame_ActiveCellShape: "ActiveCellShape\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openGame_ContinueSaved: "ContinueSaved\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openGame_NewGameOptions: "NewGameOptions\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openGame_OpenGame: "OpenGame\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openGame_StartNew: "StartNew\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openGame_TopologyEntry: "TopologyEntry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openGame_TopologyRegistry: "TopologyRegistry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openGame_VariantRegistry: "VariantRegistry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_openGame_WalletCubit: "WalletCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_AccountCubit: "AccountCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_AccountMode: "AccountMode\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_AccountRoute: "AccountRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_AccountScreen: "AccountScreen\nInfraestructura · pantallas" { link: "screens-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_ActiveCellShape: "ActiveCellShape\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_AppNavigator: "AppNavigator\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_AppRoute: "AppRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_AspectChain: "AspectChain\nAplicación · aspectos" { link: "../02-application/aspects-aspectos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_AvatarCubit: "AvatarCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_CheckGuestProgress: "CheckGuestProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_Credentials: "Credentials\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_GameRoute: "GameRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_GetProgressUseCase: "GetProgressUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_GuestImport: "GuestImport\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HasSavedGameUseCase: "HasSavedGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HexaFitModule: "HexaFitModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HexaLinesModule: "HexaLinesModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HexaMergeModule: "HexaMergeModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HexaSortModule: "HexaSortModule\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HomeCubit: "HomeCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HomeGame: "HomeGame\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HomeRoute: "HomeRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_HomeScreen: "HomeScreen\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_IConnectivity: "IConnectivity\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_IProgressRepository: "IProgressRepository\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_ISavedGameIndex: "ISavedGameIndex\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_ImportGuestProgress: "ImportGuestProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LeaderboardCubit: "LeaderboardCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LeaderboardQuery: "LeaderboardQuery\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LeaderboardRoute: "LeaderboardRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LeaderboardScreen: "LeaderboardScreen\nInfraestructura · pantallas" { link: "screens-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LevelDownload: "LevelDownload\nAplicación · casos de uso" { link: "../02-application/use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LevelSelectCubit: "LevelSelectCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LevelSelectRoute: "LevelSelectRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LevelSelectScreen: "LevelSelectScreen\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LevelSummary: "LevelSummary\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_LevelsShown: "LevelsShown\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_NewAccount: "NewAccount\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_SettingsRoute: "SettingsRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_SettingsScreen: "SettingsScreen\nInfraestructura · pantallas" { link: "screens-ajustes.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_ShopCubit: "ShopCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_ShopRoute: "ShopRoute\nInfraestructura · tablero y navegación" { link: "board_ui-navegacion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_ShopScreen: "ShopScreen\nInfraestructura · pantallas" { link: "screens-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_SignOutCubit: "SignOutCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_TopologyRegistry: "TopologyRegistry\nInfraestructura · configuración" { link: "config-juegos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_WalletCubit: "WalletCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-tienda.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_pageFor_cellShapeName: "cellShapeName\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_DeviceStorage -> ref_DeviceStorage_AppDatabase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_AssetLevelSource: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_BundledLevelRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_DriftDownloadedLevelStorage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_DriftProfileStorage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_DriftProgressStorage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_DriftSpendLedgerStorage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_DriftUnitOfWork: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_DriftWalletSnapshotStorage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_IClock: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_ILevelRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_ILogger: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_IProgressRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_ISessionStore: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_ISettingsRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_ISpendLedgerRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_ISyncOutbox: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_IThemeRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_IUnitOfWork: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_IWalletSnapshotRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_LevelMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_LocalLevelRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_LocalProfileRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_LocalProgressRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_LocalSettingsRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_LocalSpendLedgerRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_LocalSyncOutbox: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_LocalThemeRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_LocalWalletSnapshotRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemoryProfileRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemoryProgressRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemorySavedGames: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemorySessionStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemorySettingsRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemorySpendLedgerRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemorySyncOutbox: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemoryThemeRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemoryUnitOfWork: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_MemoryWalletSnapshotRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_PrefsKeyValueStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_SavedGameRepositoryFactory: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_DeviceStorage -> ref_DeviceStorage_SavedGameStore: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_DeviceStorage -> ref_DeviceStorage_Settings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ForgetAccountAfterLogout -> ref_ForgetAccountAfterLogout_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ForgetAccountAfterLogout -> ref_ForgetAccountAfterLogout_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ForgetAccountAfterLogout -> ref_ForgetAccountAfterLogout_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ForgetAccountAfterLogout -> ref_ForgetAccountAfterLogout_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ForgetRankingAfterProfileChange -> ref_ForgetRankingAfterProfileChange_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ForgetRankingAfterProfileChange -> ref_ForgetRankingAfterProfileChange_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ForgetRankingAfterProfileChange -> ref_ForgetRankingAfterProfileChange_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameWiring -> ref_GameWiring_AcceptedMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_ActiveGameSession: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_ApplyMoveUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_AspectChain: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameWiring -> ref_GameWiring_CheckGameOwnerUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_CheckMoveUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_CloseGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_ContinuePlayingUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_EndRescueUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_FinishGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_GameCompletion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_GameCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_GameOwner: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_GameResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_GameSession: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_GameTurnOutcome: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_GetProgressUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_HighScoreResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_IClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameWiring -> ref_GameWiring_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_IGameStateCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_IPowerCapable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameWiring -> ref_GameWiring_IProgressRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameWiring -> ref_GameWiring_ISpendLedgerRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameWiring -> ref_GameWiring_IUnitOfWork: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameWiring -> ref_GameWiring_IWalletReader: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameWiring -> ref_GameWiring_LeaveGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_LevelCompletedResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_LevelProgressUseCases: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_MoveDescriber: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_NewGameOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_PauseGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_PowerMoveDescriber: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_RecordUseCases: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_RedoMoveUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_RejectedMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_ResumeGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_SaveProgressUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_SavedGameRepositoryFactory: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameWiring -> ref_GameWiring_StartNew: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_StartOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> c_SyncAfterSave: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_UndoMoveUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_UsePowerUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_VariantProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameWiring -> ref_GameWiring_Victory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_OwnedPresenterScope -> ref_OwnedPresenterScope_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_OwnedPresenterScope -> ref_OwnedPresenterScope_GameCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow } }
+  c_OwnedPresenterScope -> ref_OwnedPresenterScope_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_OwnedPresenterScope -> c__OwnedPresenterScopeState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PullAfterLogin -> ref_PullAfterLogin_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PullAfterLogin -> ref_PullAfterLogin_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PullAfterLogin -> ref_PullAfterLogin_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PullAfterLogin -> ref_PullAfterLogin_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ReloadWalletAfterChange -> ref_ReloadWalletAfterChange_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ReloadWalletAfterChange -> ref_ReloadWalletAfterChange_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ReloadWalletAfterChange -> ref_ReloadWalletAfterChange_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RememberSignedInAccount -> ref_RememberSignedInAccount_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RememberSignedInAccount -> ref_RememberSignedInAccount_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RememberSignedInAccount -> ref_RememberSignedInAccount_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RememberSignedInAccount -> ref_RememberSignedInAccount_Profile: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RememberSignedInAccount -> ref_RememberSignedInAccount_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RememberSignedInAccount -> c_SignedInAccount: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SignedInAccount -> ref_SignedInAccount_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SignedInAccount -> ref_SignedInAccount_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SignedInAccount -> ref_SignedInAccount_Profile: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SignedInAccount -> ref_SignedInAccount_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncAfterImport -> ref_SyncAfterImport_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncAfterImport -> ref_SyncAfterImport_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncAfterImport -> ref_SyncAfterImport_GuestImport: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SyncAfterImport -> ref_SyncAfterImport_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SyncAfterImport -> ref_SyncAfterImport_ImportGuestProgress: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SyncAfterImport -> ref_SyncAfterImport_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncAfterSave -> ref_SyncAfterSave_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncAfterSave -> ref_SyncAfterSave_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncAfterSave -> ref_SyncAfterSave_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SyncAfterSave -> ref_SyncAfterSave_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__OwnedPresenterScopeState -> ref__OwnedPresenterScopeState_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__OwnedPresenterScopeState -> ref__OwnedPresenterScopeState_GameCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__OwnedPresenterScopeState -> ref__OwnedPresenterScopeState_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__OwnedPresenterScopeState -> c_OwnedPresenterScope: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_gameWithExits -> ref_gameWithExits_AccountRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_ActiveCellShape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_AppNavigator: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_GameExits: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_GameRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_LevelCatalogHandoff: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_LevelExitsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_LevelExitsScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_NextLevelQuery: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_NextLevelResolution: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_gameWithExits -> ref_gameWithExits_ShopRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_loadLevelsOf -> ref_loadLevelsOf_AspectChain: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_loadLevelsOf -> ref_loadLevelsOf_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_loadLevelsOf -> ref_loadLevelsOf_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_loadLevelsOf -> ref_loadLevelsOf_ILevelSource: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_loadLevelsOf -> ref_loadLevelsOf_IProfileRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_loadLevelsOf -> ref_loadLevelsOf_IProgressRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_loadLevelsOf -> ref_loadLevelsOf_LevelSummary: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_loadLevelsOf -> ref_loadLevelsOf_LoadLevelsUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_AppNavigator: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_AudioFacade: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_AvatarCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_BootApp: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_BootCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_HexaBlockApp: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_PlatformLogger: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> c_SaveMode: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_SettingsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_SyncCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_ThemeCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_effectsOf: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> ref_main_installErrorHandlers: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_main -> c_openApp: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_AspectChain: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_AvatarCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_CosmeticCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_ILogger: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_IProfileRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_IProgressRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_ISavedGameIndex: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_ISettingsRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_IThemeRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_LogLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_PersistenceException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_ReadDeviceDataUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_Settings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_SettingsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> c_SignedInAccount: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_ThemeCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openApp -> ref_openApp_registerDependencies: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openGame -> ref_openGame_ActiveCellShape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openGame -> ref_openGame_ContinueSaved: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openGame -> ref_openGame_NewGameOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openGame -> ref_openGame_OpenGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openGame -> ref_openGame_StartNew: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openGame -> ref_openGame_TopologyEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openGame -> ref_openGame_TopologyRegistry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openGame -> ref_openGame_VariantRegistry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_openGame -> ref_openGame_WalletCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_AccountCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_AccountMode: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _openAccount"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_AccountRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía _openAccount"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_AccountScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_ActiveCellShape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_AppNavigator: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_AppRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_AspectChain: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_AvatarCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_CheckGuestProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_Credentials: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_GameRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_GetProgressUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_GuestImport: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HasSavedGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HexaFitModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HexaLinesModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HexaMergeModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HexaSortModule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HomeCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HomeGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HomeRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_HomeScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_IConnectivity: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_IProfileRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_IProgressRepository: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_ISavedGameIndex: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_ImportGuestProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LeaderboardCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LeaderboardPage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LeaderboardQuery: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LeaderboardRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LeaderboardScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LevelDownload: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LevelSelectCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LevelSelectRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LevelSelectScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LevelSummary: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_LevelsShown: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; label: "vía gameCatalog"; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_NewAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> c_SaveMode: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_SettingsCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_SettingsRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_SettingsScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_ShopCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_ShopRoute: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_ShopScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_SignOutCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> c_SignedInAccount: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_TopologyRegistry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_WalletCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> ref_pageFor_cellShapeName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> c_gameWithExits: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> c_loadLevelsOf: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_pageFor -> c_openGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

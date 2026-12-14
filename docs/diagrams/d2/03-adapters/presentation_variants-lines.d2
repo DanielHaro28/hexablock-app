@@ -1,0 +1,268 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › presentación de los juegos › Hexa Lines" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_ILinesGamePresenter: "«interface» ILinesGamePresenter\nIGamePresenter<LinesColorVisual, LinesPreviewVisual, LinesEventVisual, LinesExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+abstract previewPiece(trayIndex: int, anchorKey: String)": "Future<void>"
+    "+abstract clearPreview()": "void"
+    "+abstract placePiece(trayIndex: int, anchorKey: String)": "Future<void>"
+  }
+  c_LinesColorVisual: "LinesColorVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesColorVisual(name: String)": ""
+    "+name": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LinesEventVisual: "«sealed» LinesEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesEventVisual()": ""
+  }
+  c_LinesExtraVisual: "LinesExtraVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesExtraVisual(tray: Iterable<LinesPieceVisual?>, flowers: Iterable<String>, wax: Iterable<String>, ice: Iterable<String>)": ""
+    "+tray": "List<LinesPieceVisual?>"
+    "+flowers": "Set<String>"
+    "+wax": "Set<String>"
+    "+ice": "Set<String>"
+    "+operator ==(other: Object)": "bool"
+    "-_sameTray(others: List<LinesPieceVisual?>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LinesGamePresenter: "LinesGamePresenter<C extends Coord>\nProjectedGamePresenter<C, PieceColor, LinesMove<C>, LinesState<C>, LinesColorVisual, LinesEventVisual, LinesPreviewVisual, LinesExtraVisual, LinesColorVisual, LinesEventVisual, LinesPreviewVisual, LinesExtraVisual>, ILinesGamePresenter" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesGamePresenter(cubit: GameCubit<C, PieceColor, LinesMove<C>, LinesState<C>>, codec: CoordKeyCodec<C>)": ""
+    "-_codec": "CoordKeyCodec<C>"
+    "+previewPiece(trayIndex: int, anchorKey: String)": "Future<void>"
+    "+clearPreview()": "void"
+    "+placePiece(trayIndex: int, anchorKey: String)": "Future<void>"
+    "-static _resolvePreview<C extends Coord>(codec: CoordKeyCodec<C>, state: LinesState<C>, move: LinesMove<C>, rejection: RejectionReason?)": "MovePreviewViewModel<LinesPreviewVisual>?"
+  }
+  c_LinesLinesClearedVisual: "LinesLinesClearedVisual\nLinesEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesLinesClearedVisual(lines: Iterable<Iterable<String>>, clearedCells: Iterable<String>, streak: int)": ""
+    "+lines": "List<List<String>>"
+    "+clearedCells": "Set<String>"
+    "+streak": "int"
+    "+operator ==(other: Object)": "bool"
+    "-_sameLines(others: List<List<String>>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LinesModifierChangeVisual: "LinesModifierChangeVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesModifierChangeVisual(modifier: LinesModifierVisual, appeared: bool)": ""
+    "+modifier": "LinesModifierVisual"
+    "+appeared": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LinesModifierChangedVisual: "LinesModifierChangedVisual\nLinesEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesModifierChangedVisual(modifier: LinesModifierVisual, cellKey: String, appeared: bool)": ""
+    "+modifier": "LinesModifierVisual"
+    "+cellKey": "String"
+    "+appeared": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LinesModifierVisual: "«enum» LinesModifierVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+flower": ""
+    "+wax": ""
+    "+ice": ""
+  }
+  c_LinesPiecePlacedVisual: "LinesPiecePlacedVisual\nLinesEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesPiecePlacedVisual(trayIndex: int, cells: Iterable<String>)": ""
+    "+trayIndex": "int"
+    "+cells": "Set<String>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LinesPieceVisual: "LinesPieceVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesPieceVisual(cells: Iterable<String>, color: LinesColorVisual)": ""
+    "+cells": "List<String>"
+    "+color": "LinesColorVisual"
+    "+operator ==(other: Object)": "bool"
+    "-_sameCells(others: List<String>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LinesPowerAppliedVisual: "LinesPowerAppliedVisual\nLinesEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesPowerAppliedVisual(powerId: String, clearedCells: Iterable<String>)": ""
+    "+powerId": "String"
+    "+clearedCells": "Set<String>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LinesPresentationMapper: "LinesPresentationMapper\nIVariantPresentationMapper<LinesColorVisual, LinesEventVisual, LinesPreviewVisual, LinesExtraVisual, LinesColorVisual, LinesEventVisual, LinesPreviewVisual, LinesExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesPresentationMapper()": ""
+    "+cellVisual(data: LinesColorVisual)": "LinesColorVisual"
+    "+eventVisual(data: LinesEventVisual)": "LinesEventVisual"
+    "+previewVisual(data: LinesPreviewVisual)": "LinesPreviewVisual"
+    "+extraVisual(extra: LinesExtraVisual)": "LinesExtraVisual"
+  }
+  c_LinesPreviewVisual: "LinesPreviewVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesPreviewVisual(cells: Iterable<String>, color: LinesColorVisual)": ""
+    "+cells": "List<String>"
+    "+color": "LinesColorVisual"
+    "+operator ==(other: Object)": "bool"
+    "-_sameCells(others: List<String>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LinesProjectionMapper: "LinesProjectionMapper<C extends Coord>\nIVariantProjectionMapper<C, PieceColor, LinesMove<C>, LinesState<C>, LinesColorVisual, LinesEventVisual, LinesPreviewVisual, LinesExtraVisual>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesProjectionMapper(_codec: CoordKeyCodec<C>)": ""
+    "-_codec": "CoordKeyCodec<C>"
+    "-_topology": "GridTopology<C>?"
+    "+coordKey(coord: C)": "String"
+    "+cellData(cell: PieceColor)": "LinesColorVisual"
+    "+extraOf(state: LinesState<C>)": "LinesExtraVisual"
+    "+variantEventOf(event: GameEvent<C>)": "LinesEventVisual?"
+    "+rejectionOf(reason: RejectionReason)": "RejectionProjection"
+    "+previewOf(move: LinesMove<C>)": "LinesPreviewVisual"
+    "-_pieceVisual(piece: LinesPiece<C>, topology: GridTopology<C>?)": "LinesPieceVisual"
+    "-_modifierVisual(modifier: LinesModifier)": "LinesModifierVisual"
+  }
+  c_LinesTrayRefilledVisual: "LinesTrayRefilledVisual\nLinesEventVisual" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesTrayRefilledVisual(pieces: Iterable<LinesPieceVisual>)": ""
+    "+pieces": "List<LinesPieceVisual>"
+    "+operator ==(other: Object)": "bool"
+    "-_samePieces(others: List<LinesPieceVisual>)": "bool"
+    "+get hashCode": "int"
+  }
+  ref_ILinesGamePresenter_IGamePresenter: "IGamePresenter\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_LinesMove: "LinesMove\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_LinesPiece: "LinesPiece\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_LinesState: "LinesState\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_MovePreviewViewModel: "MovePreviewViewModel\nAdaptadores · presentación de la partida" { link: "presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_PieceColor: "PieceColor\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_PlacePiece: "PlacePiece\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_ProjectedGamePresenter: "ProjectedGamePresenter\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesGamePresenter_RejectionViewModel: "RejectionViewModel\nAdaptadores · presentación de la partida" { link: "presentation_game-modelos.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesPresentationMapper_IVariantPresentationMapper: "IVariantPresentationMapper\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_IVariantProjectionMapper: "IVariantProjectionMapper\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesBomb: "LinesBomb\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesCleared: "LinesCleared\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesDrop: "LinesDrop\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesModifier: "LinesModifier\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesModifierChanged: "LinesModifierChanged\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesMove: "LinesMove\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesNewTray: "LinesNewTray\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesPiece: "LinesPiece\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesPowerApplied: "LinesPowerApplied\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_LinesState: "LinesState\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_PieceColor: "PieceColor\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_PiecePlaced: "PiecePlaced\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_PlacePiece: "PlacePiece\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_RejectionProjection: "RejectionProjection\nAplicación · modelo de la aplicación" { link: "../02-application/model-proyecciones.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_Shape: "Shape\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesProjectionMapper_TrayRefilled: "TrayRefilled\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_ILinesGamePresenter -> ref_ILinesGamePresenter_IGamePresenter: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ILinesGamePresenter -> c_LinesColorVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ILinesGamePresenter -> c_LinesEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ILinesGamePresenter -> c_LinesExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ILinesGamePresenter -> c_LinesPreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesExtraVisual -> c_LinesPieceVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_CoordKeyCodec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesGamePresenter -> c_ILinesGamePresenter: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesGamePresenter -> c_LinesColorVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesGamePresenter -> c_LinesEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesGamePresenter -> c_LinesExtraVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_LinesMove: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_LinesPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesGamePresenter -> c_LinesPresentationMapper: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesGamePresenter -> c_LinesPreviewVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesGamePresenter -> c_LinesProjectionMapper: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_LinesState: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_MovePreviewViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_PieceColor: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_PlacePiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_ProjectedGamePresenter: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesGamePresenter -> ref_LinesGamePresenter_RejectionViewModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesLinesClearedVisual -> c_LinesEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesModifierChangeVisual -> c_LinesModifierVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesModifierChangedVisual -> c_LinesEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesModifierChangedVisual -> c_LinesModifierVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesPiecePlacedVisual -> c_LinesEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPieceVisual -> c_LinesColorVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesPowerAppliedVisual -> c_LinesEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPresentationMapper -> ref_LinesPresentationMapper_IVariantPresentationMapper: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPresentationMapper -> c_LinesColorVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPresentationMapper -> c_LinesEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPresentationMapper -> c_LinesExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPresentationMapper -> c_LinesPreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesPreviewVisual -> c_LinesColorVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_CoordKeyCodec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_GameEvent: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_GridTopology: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_IVariantProjectionMapper: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesBomb: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesCleared: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> c_LinesColorVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesDrop: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> c_LinesEventVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesProjectionMapper -> c_LinesExtraVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesProjectionMapper -> c_LinesLinesClearedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesModifier: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesModifierChanged: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> c_LinesModifierChangedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> c_LinesModifierVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesMove: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesNewTray: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> c_LinesPiecePlacedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> c_LinesPieceVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesPowerApplied: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> c_LinesPowerAppliedVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> c_LinesPreviewVisual: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_LinesState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesProjectionMapper -> c_LinesTrayRefilledVisual: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_PieceColor: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_PiecePlaced: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_PlacePiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_RejectionProjection: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_Shape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesProjectionMapper -> ref_LinesProjectionMapper_TrayRefilled: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesTrayRefilledVisual -> c_LinesEventVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesTrayRefilledVisual -> c_LinesPieceVisual: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+}

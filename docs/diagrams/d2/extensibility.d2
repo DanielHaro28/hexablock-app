@@ -1,28 +1,39 @@
+# Extensibilidad (enunciado §4.3): acompaña a docs/EXTENSIBILITY.md. Se edita a
+# mano; render.sh lo exporta a extensibility.svg con D2 0.11.0.
 vars: {d2-config: {pad: 20}}
 grid-columns: 1
 grid-gap: 18
 classes: {
   row: {grid-rows: 1; grid-gap: 14; style: {stroke-width: 0; fill: "#FFFFFF"}}
-  box: {width: 474; style: {border-radius: 14; stroke-width: 2; bold: true; font-size: 20; fill: "#FFF6EA"; font-color: "#68300B"; stroke: "#854414"}}
+  box: {width: 380; style: {border-radius: 14; stroke-width: 2; bold: true; font-size: 19; fill: "#FFF6EA"; font-color: "#68300B"; stroke: "#854414"}}
+  next: {width: 380; style: {border-radius: 14; stroke-width: 2; stroke-dash: 5; bold: true; font-size: 19; fill: "#FFFFFF"; font-color: "#9B1C1C"; stroke: "#C62828"}}
+  topology: {width: 380; style: {border-radius: 14; stroke-width: 2; bold: true; font-size: 19; fill: "#ECF9F5"; font-color: "#00675F"; stroke: "#00675F"}}
 }
-first: "" {
+config: "Configuración, no código: assets/config/<gameId>.json y los niveles\ntamaño del tablero · piezas · pesos · fórmulas de puntaje · poderes, modificadores y tienda\n↓ parametriza cada variante" {
+  style: {fill: "#F4F1FA"; stroke: "#5E35B1"; font-color: "#3B2477"; border-radius: 14; bold: true; font-size: 20}
+}
+variants: "" {
   class: row
-  lines: "Hexa Lines\nHexaLinesFactory<C>\nPieceColor   ·   LinesMove<C>   ·   LinesState<C>\n↓" {class: box}
-  fit: "Hexa Fit\nHexaFitFactory<C>\nPieceId   ·   FitMove<C>   ·   FitState<C>\n↓" {class: box}
+  lines: "Hexa Lines\nHexaLinesFactory<C>\nPieceColor · LinesMove<C> · LinesState<C>\n↓ implementa" {class: box}
+  fit: "Hexa Fit\nHexaFitFactory<C>\nPieceId · FitMove<C> · FitState<C>\n↓ implementa" {class: box}
+  sort: "Hexa Sort\nHexaSortFactory<C>\nColorStack · SortMove<C> · SortState<C>\n↓ implementa" {class: box}
+  merge: "Hexa Merge\nHexaMergeFactory<C>\nTile · Slide · MergeState<C>\n↓ implementa" {class: box}
+  fifth: "5ª variante\ncarpeta nueva en hexa_variants\nsin tocar el motor ni los casos de uso\n↓ implementa" {class: next}
 }
-core: "GameEngine<C, TCell, TMove, TState>\n\nVariantFamily creates the session   ·   IGameRules resolves turns\nGameState exposes the board and score   ·   GridTopology defines geometry\nIScoringPolicy   ·   IPieceSource   ·   IProgressModel" {
-  style: {fill: "#163654"; font-color: "#FFFFFF"; stroke-width: 0; border-radius: 16; bold: true; font-size: 22}
+core: "Motor genérico · hexa_engine · no se modifica\n\nGameEngine<C, TCell, TMove, TState>: ciclo del turno, fases, eventos, deshacer y capacidades\n\nPuntos de extensión: VariantFamily (Abstract Factory) · IGameRules / GameRules (Strategy y Template Method)\nGameState · GameEvent · IScoringPolicy · IPieceSource · IProgressModel" {
+  style: {fill: "#163654"; font-color: "#FFFFFF"; stroke-width: 0; border-radius: 16; bold: true; font-size: 21}
 }
-second: "" {
+board: "" {
   class: row
-  sort: "↑\nHexa Sort\nHexaSortFactory<C>\nColorStack   ·   SortMove<C>   ·   SortState<C>" {class: box}
-  merge: "↑\nHexa Merge\nHexaMergeFactory<C>\nTile   ·   Slide   ·   MergeState<C>" {class: box}
+  tablero: "Board<C, TCell> sobre GridTopology<C>\npunto de extensión de la figura de celda\n→ la implementan" {class: box; width: 584}
+  hex: "HexTopology · HexCoord\nhexa_topologies, la figura que usan\nlos cuatro juegos" {class: topology; width: 584}
+  nueva: "Figura nueva\nGridTopology, su layout\ny una TopologyEntry" {class: next; width: 584}
 }
-next: "Adding a fifth variant" {
+pasos: "Agregar una 5ª variante (EXTENSIBILITY.md §0 a §4)" {
   grid-rows: 1
   grid-gap: 16
   style: {border-radius: 15; stroke: "#A5B4C5"; fill: "#F7F9FC"; font-color: "#163654"; bold: true; font-size: 22}
-  rules: "01   Domain\nFactory, rules, state, moves\nand variant events" {class: box; width: 309}
-  codec: "03   Adapters\nState codec and\nconfiguration mapper" {class: box; width: 309; style: {fill: "#EAF8F8"; stroke: "#116267"; font-color: "#116267"}}
-  module: "04   Frameworks\nVariantModule, screen,\nassets and registration" {class: box; width: 309; style: {fill: "#F4F1FF"; stroke: "#58419A"; font-color: "#58419A"}}
+  domain: "1 · Dominio\nfábrica, reglas, estado,\nmovimientos y eventos" {class: box; width: 470}
+  adapters: "3 · Adaptadores\ncódec del estado y\nmapper de la configuración" {class: box; width: 470; style: {fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"}}
+  frameworks: "4 · Infraestructura\nVariantModule, pantalla, assets,\nregistro y tools/variants.json" {class: box; width: 470; style: {fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"}}
 }

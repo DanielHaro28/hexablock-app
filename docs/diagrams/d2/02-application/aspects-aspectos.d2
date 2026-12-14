@@ -1,0 +1,362 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "2 · Aplicación › aspectos › aspectos" {
+  style: { fill: "#ECF9F5"; stroke: "#00675F"; font-color: "#00675F"; font-size: 28; bold: true }
+  c_Aspect: "«abstract» Aspect<TCommand, TResult>\nICommandService<TCommand, TResult>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Aspect(inner: ICommandService<TCommand, TResult>)": ""
+    "+inner": "ICommandService<TCommand, TResult>"
+    "+abstract get kind": "Type"
+  }
+  c_AspectChain: "AspectChain" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+AspectChain(_logger: ILogger, _metrics: IMetrics, _clock: IClock, verbose: bool, delay: IDelay, sessions?: ISessionStore?)": ""
+    "+static const frameBudget": "Duration"
+    "+verbose": "bool"
+    "-_logger": "ILogger"
+    "-_metrics": "IMetrics"
+    "-_clock": "IClock"
+    "-_delay": "IDelay"
+    "-_sessions": "ISessionStore?"
+    "+wrap<TCommand, TResult>(service, name, logged?, measured?, budget?, requiresSession?, retry?, describe?)": "ICommandService<TCommand, TResult>"
+  }
+  c_CommandDescriber: "«interface» CommandDescriber<TCommand, TResult>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract command(command: TCommand)": "Map<String, Object?>"
+    "+abstract result(result: TResult)": "Map<String, Object?>"
+  }
+  c_ExceptionAspect: "ExceptionAspect<TCommand, TResult>\nAspect<TCommand, TResult>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ExceptionAspect(inner: ICommandService<TCommand, TResult>, _logger: ILogger, name: String)": ""
+    "+name": "String"
+    "-_logger": "ILogger"
+    "+get kind": "Type"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+    "-static _failureOf(error: AppException)": "AppFailure"
+  }
+  c_LeaderboardCacheProxy: "LeaderboardCacheProxy\nAspect<LeaderboardQuery, LeaderboardPage>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LeaderboardCacheProxy(inner: ICommandService<LeaderboardQuery, LeaderboardPage>, _cache: ILeaderboardCache)": ""
+    "-_cache": "ILeaderboardCache"
+    "+get kind": "Type"
+    "+execute(command: LeaderboardQuery)": "Future<Either<AppFailure, LeaderboardPage>>"
+  }
+  c_LevelDownloadDescriber: "LevelDownloadDescriber\nCommandDescriber<GameKey, LevelDownload>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelDownloadDescriber()": ""
+    "+command(command: GameKey)": "Map<String, Object?>"
+    "+result(result: LevelDownload)": "Map<String, Object?>"
+  }
+  c_LoggingAspect: "LoggingAspect<TCommand, TResult>\nAspect<TCommand, TResult>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LoggingAspect(inner, _logger, _clock, name, describe?, verbose?)": ""
+    "+name": "String"
+    "+verbose": "bool"
+    "-_logger": "ILogger"
+    "-_clock": "IMonotonicClock"
+    "-_describe": "CommandDescriber<TCommand, TResult>"
+    "-static const _redactor": "Redactor"
+    "+get kind": "Type"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+    "-_details(describe: Map<String, Object?> Function())": "Map<String, Object?>"
+    "-static _failure(failure: AppFailure)": "Map<String, Object?>"
+    "-static _failureDetails(failure: AppFailure)": "Map<String, Object?>"
+  }
+  c_MetricsAspect: "MetricsAspect<TCommand, TResult>\nAspect<TCommand, TResult>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+MetricsAspect(inner, _metrics, _clock, _logger, name, budget?)": ""
+    "+name": "String"
+    "+budget": "Duration?"
+    "-_metrics": "IMetrics"
+    "-_clock": "IMonotonicClock"
+    "-_logger": "ILogger"
+    "+get kind": "Type"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+  }
+  c_MoveDescriber: "MoveDescriber<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>\nCommandDescriber<TMove, GameTurnOutcome<C, TState>>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+MoveDescriber(_activeSession: ActiveGameSession<C, TCell, TMove, TState>)": ""
+    "-_activeSession": "ActiveGameSession<C, TCell, TMove, TState>"
+    "+command(command: TMove)": "Map<String, Object?>"
+    "+result(result: GameTurnOutcome<C, TState>)": "Map<String, Object?>"
+  }
+  c_NetworkRetryPolicy: "NetworkRetryPolicy\nRetryPolicy" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+NetworkRetryPolicy(waits?: List<Duration>, maxRetryAfter?: Duration, retriesTimeouts?: bool)": ""
+    "+static const connectionOnly": "NetworkRetryPolicy"
+    "+waits": "List<Duration>"
+    "+maxRetryAfter": "Duration"
+    "+retriesTimeouts": "bool"
+    "+waitAfter(attempt: int, failure: AppFailure)": "Duration?"
+  }
+  c_PowerMoveDescriber: "PowerMoveDescriber<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>\nCommandDescriber<({TMove move, String powerId}), GameTurnOutcome<C, TState>>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PowerMoveDescriber(activeSession: ActiveGameSession<C, TCell, TMove, TState>)": ""
+    "-_move": "MoveDescriber<C, TCell, TMove, TState>"
+    "+command(command: ({TMove move, String powerId}))": "Map<String, Object?>"
+    "+result(result: GameTurnOutcome<C, TState>)": "Map<String, Object?>"
+  }
+  c_Redactor: "Redactor" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Redactor()": ""
+    "+static const mask": "String"
+    "-static const _secretKeys": "List<String>"
+    "-static _keySeparators": "RegExp"
+    "-static _jwt": "RegExp"
+    "-static _bearer": "RegExp"
+    "-static _email": "RegExp"
+    "-static _secretField": "RegExp"
+    "+redact(data: Map<String, Object?>)": "Map<String, Object?>"
+    "+redactText(text: String)": "String"
+    "-_value(value: Object?)": "Object?"
+    "-static _isSecret(key: String)": "bool"
+  }
+  c_RetryAspect: "RetryAspect<TCommand, TResult>\nAspect<TCommand, TResult>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+RetryAspect(inner: ICommandService<TCommand, TResult>, _policy: RetryPolicy, _delay: IDelay, _logger: ILogger, name: String)": ""
+    "+name": "String"
+    "-_policy": "RetryPolicy"
+    "-_delay": "IDelay"
+    "-_logger": "ILogger"
+    "+get kind": "Type"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+  }
+  c_RetryPolicy: "«interface» RetryPolicy" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract waitAfter(attempt: int, failure: AppFailure)": "Duration?"
+  }
+  c_SessionAspect: "SessionAspect<TCommand, TResult>\nAspect<TCommand, TResult>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SessionAspect(inner: ICommandService<TCommand, TResult>, _sessions: ISessionStore, _clock: IClock, _logger: ILogger, name: String)": ""
+    "+name": "String"
+    "-_sessions": "ISessionStore"
+    "-_clock": "IClock"
+    "-_logger": "ILogger"
+    "+get kind": "Type"
+    "+execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+  }
+  c_SilentDescriber: "SilentDescriber<TCommand, TResult>\nCommandDescriber<TCommand, TResult>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SilentDescriber()": ""
+    "+command(command: TCommand)": "Map<String, Object?>"
+    "+result(result: TResult)": "Map<String, Object?>"
+  }
+  ref_AspectChain_IClock: "IClock\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AspectChain_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AspectChain_IDelay: "IDelay\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AspectChain_ILogger: "ILogger\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AspectChain_IMetrics: "IMetrics\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AspectChain_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Aspect_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_AppException: "AppException\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_ConflictException: "ConflictException\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_ConflictFailure: "ConflictFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_ILogger: "ILogger\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_LogEntry: "LogEntry\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_NetworkException: "NetworkException\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_NetworkFailure: "NetworkFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_PersistenceException: "PersistenceException\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_PersistenceFailure: "PersistenceFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_SessionExpiredException: "SessionExpiredException\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_SessionFailure: "SessionFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_UnexpectedFailure: "UnexpectedFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_ValidationException: "ValidationException\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ExceptionAspect_ValidationFailure: "ValidationFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCacheProxy_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCacheProxy_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCacheProxy_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCacheProxy_ILeaderboardCache: "ILeaderboardCache\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCacheProxy_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCacheProxy_LeaderboardQuery: "LeaderboardQuery\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCacheProxy_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCacheProxy_NetworkFailure: "NetworkFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardCacheProxy_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelDownloadDescriber_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelDownloadDescriber_LevelDownload: "LevelDownload\nAplicación · casos de uso" { link: "use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_ConflictFailure: "ConflictFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_ILogger: "ILogger\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_IMonotonicClock: "IMonotonicClock\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_LogEntry: "LogEntry\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_NetworkFailure: "NetworkFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_PersistenceFailure: "PersistenceFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_SessionFailure: "SessionFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_UnexpectedFailure: "UnexpectedFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LoggingAspect_ValidationFailure: "ValidationFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MetricsAspect_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MetricsAspect_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MetricsAspect_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MetricsAspect_ILogger: "ILogger\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MetricsAspect_IMetrics: "IMetrics\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MetricsAspect_IMonotonicClock: "IMonotonicClock\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MetricsAspect_LogEntry: "LogEntry\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDescriber_AcceptedMove: "AcceptedMove\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDescriber_ActiveGameSession: "ActiveGameSession\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDescriber_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDescriber_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDescriber_GameSnapshot: "GameSnapshot\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDescriber_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDescriber_GameTurnOutcome: "GameTurnOutcome\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveDescriber_RejectedMove: "RejectedMove\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_NetworkRetryPolicy_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_NetworkRetryPolicy_NetworkFailure: "NetworkFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PowerMoveDescriber_ActiveGameSession: "ActiveGameSession\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PowerMoveDescriber_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PowerMoveDescriber_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PowerMoveDescriber_GameTurnOutcome: "GameTurnOutcome\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RetryAspect_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RetryAspect_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RetryAspect_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RetryAspect_IDelay: "IDelay\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RetryAspect_ILogger: "ILogger\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RetryAspect_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RetryAspect_LogEntry: "LogEntry\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RetryPolicy_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_IClock: "IClock\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_ILogger: "ILogger\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_LogEntry: "LogEntry\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_Session: "Session\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionAspect_SessionFailure: "SessionFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_Aspect -> ref_Aspect_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_AspectChain -> c_CommandDescriber: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AspectChain -> c_ExceptionAspect: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AspectChain -> ref_AspectChain_IClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AspectChain -> ref_AspectChain_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AspectChain -> ref_AspectChain_IDelay: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AspectChain -> ref_AspectChain_ILogger: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AspectChain -> ref_AspectChain_IMetrics: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AspectChain -> ref_AspectChain_ISessionStore: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_AspectChain -> c_LoggingAspect: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AspectChain -> c_MetricsAspect: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AspectChain -> c_RetryAspect: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AspectChain -> c_RetryPolicy: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AspectChain -> c_SessionAspect: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_AppException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> c_Aspect: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ExceptionAspect -> ref_ExceptionAspect_ConflictException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_ConflictFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_ILogger: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ExceptionAspect -> ref_ExceptionAspect_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_NetworkException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_NetworkFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_PersistenceException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_PersistenceFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_SessionExpiredException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_SessionFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_UnexpectedFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_ValidationException: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ExceptionAspect -> ref_ExceptionAspect_ValidationFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCacheProxy -> ref_LeaderboardCacheProxy_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCacheProxy -> c_Aspect: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LeaderboardCacheProxy -> ref_LeaderboardCacheProxy_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCacheProxy -> ref_LeaderboardCacheProxy_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCacheProxy -> ref_LeaderboardCacheProxy_ILeaderboardCache: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardCacheProxy -> ref_LeaderboardCacheProxy_LeaderboardPage: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LeaderboardCacheProxy -> ref_LeaderboardCacheProxy_LeaderboardQuery: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LeaderboardCacheProxy -> ref_LeaderboardCacheProxy_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCacheProxy -> ref_LeaderboardCacheProxy_NetworkFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardCacheProxy -> ref_LeaderboardCacheProxy_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelDownloadDescriber -> c_CommandDescriber: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LevelDownloadDescriber -> ref_LevelDownloadDescriber_GameKey: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LevelDownloadDescriber -> ref_LevelDownloadDescriber_LevelDownload: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LoggingAspect -> ref_LoggingAspect_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> c_Aspect: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LoggingAspect -> c_CommandDescriber: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LoggingAspect -> ref_LoggingAspect_ConflictFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_ILogger: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LoggingAspect -> ref_LoggingAspect_IMonotonicClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LoggingAspect -> ref_LoggingAspect_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_NetworkFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_PersistenceFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> c_Redactor: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_SessionFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> c_SilentDescriber: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_UnexpectedFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LoggingAspect -> ref_LoggingAspect_ValidationFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MetricsAspect -> ref_MetricsAspect_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MetricsAspect -> c_Aspect: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MetricsAspect -> ref_MetricsAspect_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MetricsAspect -> ref_MetricsAspect_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MetricsAspect -> ref_MetricsAspect_ILogger: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MetricsAspect -> ref_MetricsAspect_IMetrics: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MetricsAspect -> ref_MetricsAspect_IMonotonicClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MetricsAspect -> ref_MetricsAspect_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveDescriber -> ref_MoveDescriber_AcceptedMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveDescriber -> ref_MoveDescriber_ActiveGameSession: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MoveDescriber -> ref_MoveDescriber_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveDescriber -> c_CommandDescriber: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MoveDescriber -> ref_MoveDescriber_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveDescriber -> ref_MoveDescriber_GameSnapshot: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveDescriber -> ref_MoveDescriber_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveDescriber -> ref_MoveDescriber_GameTurnOutcome: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MoveDescriber -> ref_MoveDescriber_RejectedMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_NetworkRetryPolicy -> ref_NetworkRetryPolicy_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_NetworkRetryPolicy -> ref_NetworkRetryPolicy_NetworkFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_NetworkRetryPolicy -> c_RetryPolicy: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PowerMoveDescriber -> ref_PowerMoveDescriber_ActiveGameSession: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PowerMoveDescriber -> c_CommandDescriber: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PowerMoveDescriber -> ref_PowerMoveDescriber_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PowerMoveDescriber -> ref_PowerMoveDescriber_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PowerMoveDescriber -> ref_PowerMoveDescriber_GameTurnOutcome: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PowerMoveDescriber -> c_MoveDescriber: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RetryAspect -> ref_RetryAspect_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RetryAspect -> c_Aspect: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RetryAspect -> ref_RetryAspect_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RetryAspect -> ref_RetryAspect_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RetryAspect -> ref_RetryAspect_IDelay: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RetryAspect -> ref_RetryAspect_ILogger: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RetryAspect -> ref_RetryAspect_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RetryAspect -> ref_RetryAspect_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RetryAspect -> c_RetryPolicy: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RetryPolicy -> ref_RetryPolicy_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionAspect -> ref_SessionAspect_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionAspect -> c_Aspect: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SessionAspect -> ref_SessionAspect_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionAspect -> ref_SessionAspect_IClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SessionAspect -> ref_SessionAspect_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionAspect -> ref_SessionAspect_ILogger: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SessionAspect -> ref_SessionAspect_ISessionStore: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SessionAspect -> ref_SessionAspect_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionAspect -> ref_SessionAspect_LogEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionAspect -> ref_SessionAspect_Session: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionAspect -> ref_SessionAspect_SessionFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SilentDescriber -> c_CommandDescriber: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+}

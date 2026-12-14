@@ -1,0 +1,523 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › componentes › controles" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_ComponentKeys: "«abstract» ComponentKeys" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const surface": "ValueKey<String>"
+    "+static const icon": "ValueKey<String>"
+    "+static const abi": "ValueKey<String>"
+    "+static const hexagon": "ValueKey<String>"
+    "+static powerButton(id: String)": "ValueKey<String>"
+    "+static const powerShop": "ValueKey<String>"
+    "+static const badge": "ValueKey<String>"
+    "+static const menuButton": "ValueKey<String>"
+    "+static menuItem(index: int)": "ValueKey<String>"
+    "+static const topBarLeading": "ValueKey<String>"
+    "+static const topBarHelp": "ValueKey<String>"
+    "+static const topBarTrailing": "ValueKey<String>"
+    "+static const topBarTitle": "ValueKey<String>"
+    "+static const cardTitle": "ValueKey<String>"
+    "+static const cardDescription": "ValueKey<String>"
+    "+static const cardFooter": "ValueKey<String>"
+    "+static chip(value: Object?)": "ValueKey<String>"
+    "+static const chipsNote": "ValueKey<String>"
+    "+static star(index: int)": "ValueKey<String>"
+    "+static const fieldInput": "ValueKey<String>"
+    "+static const fieldHint": "ValueKey<String>"
+    "+static const fieldError": "ValueKey<String>"
+    "+static const fieldReveal": "ValueKey<String>"
+    "+static const sessionExpiredNotice": "ValueKey<String>"
+  }
+  c_HexaChoice: "HexaChoice<T>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaChoice(value: T, label: String)": ""
+    "+value": "T"
+    "+label": "String"
+  }
+  c_HexaChoiceChips: "HexaChoiceChips<T>\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaChoiceChips(options, value, onChange, label?, locked?, lockedNote?, wrap?, key?)": ""
+    "+options": "List<HexaChoice<T>>"
+    "+value": "T"
+    "+onChange": "void Function(T)"
+    "+label": "String?"
+    "+locked": "bool"
+    "+lockedNote": "String?"
+    "+wrap": "bool"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_HexaEntrance: "HexaEntrance\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaEntrance(child: Widget, duration: Duration, delay?: Duration, curve?: Curve, rise?: double, scaleFrom?: double, arrives?: bool, key?: Key?)": ""
+    "+arrives": "bool"
+    "+child": "Widget"
+    "+delay": "Duration"
+    "+duration": "Duration"
+    "+curve": "Curve"
+    "+rise": "double"
+    "+scaleFrom": "double"
+    "+createState()": "State<HexaEntrance>"
+  }
+  c_HexaFadeSwap: "HexaFadeSwap\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaFadeSwap(child: Widget, duration: Duration, curve?: Curve, fadesIn?: bool, key?: Key?)": ""
+    "+child": "Widget"
+    "+duration": "Duration"
+    "+curve": "Curve"
+    "+fadesIn": "bool"
+    "+createState()": "State<HexaFadeSwap>"
+  }
+  c_HexaIcon: "HexaIcon\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaIcon(name: HexaIconName, size?: double, color?: Color?, label?: String?, key?: Key?)": ""
+    "+name": "HexaIconName"
+    "+size": "double"
+    "+color": "Color?"
+    "+label": "String?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_HexaIconName: "«enum» HexaIconName" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+play": ""
+    "+retry": ""
+    "+undo": ""
+    "+redo": ""
+    "+rotate": ""
+    "+sound": ""
+    "+soundOff": ""
+    "+hint": ""
+    "+shuffle": ""
+    "+music": ""
+    "+musicOff": ""
+    "+stats": ""
+    "+pause": ""
+    "+home": ""
+    "+back": ""
+    "+settings": ""
+    "+goal": ""
+    "+check": ""
+    "+moves": ""
+    "+time": ""
+    "+star": ""
+    "+lock": ""
+    "+help": ""
+    "+more": ""
+    "+alert": ""
+    "+starFilled": ""
+    "+close": ""
+    "+eye": ""
+    "+eyeOff": ""
+    "+offline": ""
+    "+trophy": ""
+    "+jar": ""
+    "+bag": ""
+    "+get asset": "String"
+  }
+  c_HexaMenu: "HexaMenu\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaMenu(label: String, items: List<HexaMenuItem>, align?: HexaMenuAlign, elevated?: bool, key?: Key?)": ""
+    "+label": "String"
+    "+items": "List<HexaMenuItem>"
+    "+align": "HexaMenuAlign"
+    "+elevated": "bool"
+    "+build(context: BuildContext)": "Widget"
+    "-_item(index: int, item: HexaMenuItem, colors: HexaColors)": "Widget"
+  }
+  c_HexaMenuAlign: "«enum» HexaMenuAlign" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+start": ""
+    "+end": ""
+  }
+  c_HexaMenuItem: "HexaMenuItem" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaMenuItem(label: String, onSelected: void Function()?, icon?: HexaIconName?)": ""
+    "+label": "String"
+    "+onSelected": "void Function()?"
+    "+icon": "HexaIconName?"
+  }
+  c_HexaNoticeBanner: "HexaNoticeBanner\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaNoticeBanner(text: String, onTap?: void Function()?, borderColor?: Color?, key?: Key?)": ""
+    "+text": "String"
+    "+onTap": "void Function()?"
+    "+borderColor": "Color?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_HexaPillButton: "HexaPillButton\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaPillButton(text: String, onPressed: void Function()?, variant?: HexaPillVariant, icon?: HexaIconName?, key?: Key?)": ""
+    "+text": "String"
+    "+onPressed": "void Function()?"
+    "+variant": "HexaPillVariant"
+    "+icon": "HexaIconName?"
+    "+static const minWidth": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_HexaPillVariant: "«enum» HexaPillVariant" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+primary": ""
+    "+secondary": ""
+  }
+  c_HexaQuietLink: "HexaQuietLink\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaQuietLink(text: String, onTap: void Function()?, key?: Key?)": ""
+    "+text": "String"
+    "+onTap": "void Function()?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_HexaRoundIconButton: "HexaRoundIconButton\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaRoundIconButton(icon, label, onPressed, badge?, badgeLabel?, size?, elevated?, expanded?, key?)": ""
+    "+static const compactSize": "double"
+    "+icon": "HexaIconName"
+    "+label": "String"
+    "+onPressed": "void Function()?"
+    "+badge": "int?"
+    "+badgeLabel": "String?"
+    "+size": "double"
+    "+elevated": "bool"
+    "+expanded": "bool?"
+    "-static const _badgeOffset": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_HexaTappable: "HexaTappable\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaTappable(child, onTap, borderRadius, color?, elevated?, label?, value?, expanded?, selected?, key?)": ""
+    "+child": "Widget"
+    "+onTap": "void Function()?"
+    "+borderRadius": "BorderRadius"
+    "+color": "Color?"
+    "+elevated": "bool"
+    "+label": "String?"
+    "+value": "String?"
+    "+expanded": "bool?"
+    "+selected": "bool?"
+    "+createState()": "State<HexaTappable>"
+  }
+  c_HexaTextField: "HexaTextField\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaTextField(label, controller, type?, hint?, error?, enabled?, revealLabel?, hideLabel?, autofillHints?, key?)": ""
+    "+label": "String"
+    "+controller": "TextEditingController"
+    "+type": "HexaTextFieldType"
+    "+hint": "String?"
+    "+error": "String?"
+    "+enabled": "bool"
+    "+revealLabel": "String?"
+    "+hideLabel": "String?"
+    "+autofillHints": "Iterable<String>?"
+    "+createState()": "State<HexaTextField>"
+  }
+  c_HexaTextFieldType: "«enum» HexaTextFieldType" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+text": ""
+    "+email": ""
+    "+password": ""
+  }
+  c_HexaTopBar: "HexaTopBar\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaTopBar(title?: String?, leading?: HexaTopBarAction?, help?: HexaTopBarAction?, trailing?: HexaTopBarAction?, key?: Key?)": ""
+    "+title": "String?"
+    "+leading": "HexaTopBarAction?"
+    "+help": "HexaTopBarAction?"
+    "+trailing": "HexaTopBarAction?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_HexaTopBarAction: "HexaTopBarAction" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaTopBarAction(icon: HexaIconName, label: String, onPressed: void Function())": ""
+    "+icon": "HexaIconName"
+    "+label": "String"
+    "+onPressed": "void Function()"
+  }
+  c__Badge: "_Badge\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Badge(count: int, key?: Key?)": ""
+    "+count": "int"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__Chip: "_Chip\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Chip(label: String, selected: bool, locked: bool, onTap: void Function(), key?: Key?)": ""
+    "+label": "String"
+    "+selected": "bool"
+    "+locked": "bool"
+    "+onTap": "void Function()"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__DashedBorder: "_DashedBorder\nCustomPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_DashedBorder(color: Color, borderRadius: BorderRadius)": ""
+    "+color": "Color"
+    "+borderRadius": "BorderRadius"
+    "-static const _dash": "double"
+    "-static const _gap": "double"
+    "+paint(canvas: Canvas, size: Size)": "void"
+    "+shouldRepaint(oldDelegate: _DashedBorder)": "bool"
+  }
+  c__FocusRing: "_FocusRing\nCustomPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_FocusRing(color: Color, borderRadius: BorderRadius)": ""
+    "+color": "Color"
+    "+borderRadius": "BorderRadius"
+    "-static const _width": "double"
+    "+paint(canvas: Canvas, size: Size)": "void"
+    "+shouldRepaint(oldDelegate: _FocusRing)": "bool"
+  }
+  c__HexaEntranceState: "_HexaEntranceState\nState<HexaEntrance>, SingleTickerProviderStateMixin<HexaEntrance>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_controller": "AnimationController"
+    "-_reduced": "bool"
+    "+didChangeDependencies()": "void"
+    "+dispose()": "void"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__HexaFadeSwapState: "_HexaFadeSwapState\nState<HexaFadeSwap>, SingleTickerProviderStateMixin<HexaFadeSwap>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_controller": "AnimationController"
+    "-_old": "Widget?"
+    "-_dropTheOld(status: AnimationStatus)": "void"
+    "+didUpdateWidget(oldWidget: HexaFadeSwap)": "void"
+    "+dispose()": "void"
+    "+build(context: BuildContext)": "Widget"
+    "-_slot(child: Widget, opacity: Animation<double>, isLeaving: bool)": "Widget"
+  }
+  c__HexaTappableState: "_HexaTappableState\nState<HexaTappable>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_pressed": "bool"
+    "-_focused": "bool"
+    "-static const _pressDepth": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__HexaTextFieldState: "_HexaTextFieldState\nState<HexaTextField>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_revealed": "bool"
+    "-get _isPassword": "bool"
+    "+build(context: BuildContext)": "Widget"
+    "-_revealButton()": "Widget"
+  }
+  c__InsetShadow: "_InsetShadow\nCustomPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_InsetShadow(shadow: BoxShadow, borderRadius: BorderRadius)": ""
+    "+shadow": "BoxShadow"
+    "+borderRadius": "BorderRadius"
+    "+paint(canvas: Canvas, size: Size)": "void"
+    "+shouldRepaint(oldDelegate: _InsetShadow)": "bool"
+  }
+  c_cellShapeName: "«function» cellShapeName" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+cellShapeName(texts: AppLocalizations, id: String)": "String"
+  }
+  c_failureText: "«function» failureText" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+failureText(texts: AppLocalizations, failure: AppFailure)": "String"
+  }
+  c_resultTimeText: "«function» resultTimeText" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+resultTimeText(time: Duration)": "String"
+  }
+  c_timeText: "«function» timeText" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+timeText(time: Duration)": "String"
+  }
+  ref_HexaChoiceChips_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaChoiceChips_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaChoiceChips_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaIcon_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaIcon_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaIcon_inkMapperOf: "inkMapperOf\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMenu_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMenu_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMenu_HexaShadows: "HexaShadows\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMenu_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMenu_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMenu_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaNoticeBanner_HexaBorders: "HexaBorders\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaNoticeBanner_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaNoticeBanner_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaNoticeBanner_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaNoticeBanner_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaNoticeBanner_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaPillButton_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaPillButton_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaPillButton_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaPillButton_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaPillButton_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaQuietLink_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaQuietLink_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaQuietLink_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaQuietLink_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaRoundIconButton_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaRoundIconButton_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaTopBar_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaTopBar_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaTopBar_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Badge_HexaBorders: "HexaBorders\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Badge_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Badge_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Badge_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Badge_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Chip_HexaBorders: "HexaBorders\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Chip_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Chip_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Chip_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Chip_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Chip_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__DashedBorder_HexaBorders: "HexaBorders\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaEntranceState_AppMotion: "AppMotion\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTappableState_AppSounds: "AppSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTappableState_AudioFacade: "AudioFacade\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTappableState_AudioScope: "AudioScope\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTappableState_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTappableState_HexaShadows: "HexaShadows\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTextFieldState_HexaBorders: "HexaBorders\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTextFieldState_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTextFieldState_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTextFieldState_HexaSizes: "HexaSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTextFieldState_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__HexaTextFieldState_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_cellShapeName__CellShapeChips: "_CellShapeChips\nInfraestructura · pantallas" { link: "screens-ajustes.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_cellShapeName_pageFor: "pageFor\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_failureText_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_failureText_ConflictFailure: "ConflictFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_failureText_NetworkFailure: "NetworkFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_failureText_PersistenceFailure: "PersistenceFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_failureText_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_failureText_SessionFailure: "SessionFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_failureText_UnexpectedFailure: "UnexpectedFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_failureText_ValidationFailure: "ValidationFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_HexaChoiceChips -> c_ComponentKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaChoiceChips -> c_HexaChoice: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_HexaChoiceChips -> ref_HexaChoiceChips_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaChoiceChips -> c_HexaIcon: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaChoiceChips -> c_HexaIconName: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaChoiceChips -> ref_HexaChoiceChips_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaChoiceChips -> ref_HexaChoiceChips_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaChoiceChips -> c__Chip: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaEntrance -> c__HexaEntranceState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFadeSwap -> c__HexaFadeSwapState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaIcon -> c_ComponentKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaIcon -> ref_HexaIcon_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaIcon -> c_HexaIconName: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaIcon -> ref_HexaIcon_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaIcon -> ref_HexaIcon_inkMapperOf: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> c_ComponentKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> ref_HexaMenu_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> c_HexaIcon: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> c_HexaIconName: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> c_HexaMenuAlign: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaMenu -> c_HexaMenuItem: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_HexaMenu -> ref_HexaMenu_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> c_HexaRoundIconButton: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> ref_HexaMenu_HexaShadows: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> ref_HexaMenu_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> ref_HexaMenu_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenu -> ref_HexaMenu_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMenuItem -> c_HexaIconName: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaNoticeBanner -> c_ComponentKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaNoticeBanner -> ref_HexaNoticeBanner_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaNoticeBanner -> ref_HexaNoticeBanner_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaNoticeBanner -> ref_HexaNoticeBanner_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaNoticeBanner -> ref_HexaNoticeBanner_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaNoticeBanner -> ref_HexaNoticeBanner_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaNoticeBanner -> c_HexaTappable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaNoticeBanner -> ref_HexaNoticeBanner_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaPillButton -> ref_HexaPillButton_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaPillButton -> c_HexaIcon: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaPillButton -> c_HexaIconName: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaPillButton -> c_HexaPillVariant: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaPillButton -> ref_HexaPillButton_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaPillButton -> ref_HexaPillButton_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaPillButton -> ref_HexaPillButton_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaPillButton -> c_HexaTappable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaPillButton -> ref_HexaPillButton_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaQuietLink -> ref_HexaQuietLink_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaQuietLink -> ref_HexaQuietLink_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaQuietLink -> ref_HexaQuietLink_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaQuietLink -> c_HexaTappable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaQuietLink -> ref_HexaQuietLink_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaRoundIconButton -> c_ComponentKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaRoundIconButton -> ref_HexaRoundIconButton_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaRoundIconButton -> c_HexaIcon: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaRoundIconButton -> c_HexaIconName: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaRoundIconButton -> ref_HexaRoundIconButton_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaRoundIconButton -> c_HexaTappable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaRoundIconButton -> c__Badge: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTappable -> c__HexaTappableState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTextField -> c_HexaTextFieldType: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaTextField -> c__HexaTextFieldState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTopBar -> c_ComponentKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTopBar -> c_HexaRoundIconButton: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTopBar -> ref_HexaTopBar_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTopBar -> ref_HexaTopBar_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTopBar -> c_HexaTopBarAction: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaTopBar -> ref_HexaTopBar_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaTopBarAction -> c_HexaIconName: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__Badge -> ref__Badge_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Badge -> ref__Badge_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Badge -> ref__Badge_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Badge -> ref__Badge_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Badge -> ref__Badge_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Chip -> ref__Chip_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Chip -> ref__Chip_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Chip -> c_HexaIcon: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Chip -> c_HexaIconName: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Chip -> ref__Chip_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Chip -> ref__Chip_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Chip -> ref__Chip_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Chip -> c_HexaTappable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Chip -> ref__Chip_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__DashedBorder -> ref__DashedBorder_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaEntranceState -> ref__HexaEntranceState_AppMotion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaEntranceState -> c_HexaEntrance: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__HexaFadeSwapState -> c_HexaFadeSwap: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__HexaTappableState -> ref__HexaTappableState_AppSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTappableState -> ref__HexaTappableState_AudioFacade: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTappableState -> ref__HexaTappableState_AudioScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTappableState -> c_ComponentKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTappableState -> ref__HexaTappableState_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTappableState -> ref__HexaTappableState_HexaShadows: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTappableState -> c_HexaTappable: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__HexaTappableState -> c__DashedBorder: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTappableState -> c__FocusRing: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTappableState -> c__InsetShadow: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> c_ComponentKeys: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> ref__HexaTextFieldState_HexaBorders: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> ref__HexaTextFieldState_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> c_HexaIcon: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> c_HexaIconName: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> ref__HexaTextFieldState_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> ref__HexaTextFieldState_HexaSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> ref__HexaTextFieldState_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> c_HexaTappable: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> c_HexaTextField: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__HexaTextFieldState -> c_HexaTextFieldType: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaTextFieldState -> ref__HexaTextFieldState_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_failureText -> ref_failureText_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_failureText -> ref_failureText_ConflictFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_failureText -> ref_failureText_NetworkFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_failureText -> ref_failureText_PersistenceFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_failureText -> ref_failureText_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_failureText -> ref_failureText_SessionFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_failureText -> ref_failureText_UnexpectedFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_failureText -> ref_failureText_ValidationFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_resultTimeText -> c_timeText: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_cellShapeName__CellShapeChips -> c_cellShapeName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_cellShapeName_pageFor -> c_cellShapeName: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

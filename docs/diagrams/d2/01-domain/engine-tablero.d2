@@ -1,0 +1,171 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "1 · Dominio › hexa_engine › tablero y coordenadas" {
+  style: { fill: "#EFF5FC"; stroke: "#1E3A5F"; font-color: "#1E3A5F"; font-size: 28; bold: true }
+  c_Axis: "Axis" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Axis(id: String)": ""
+    "+id": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_Board: "Board<C extends Coord, TCell extends Object>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Board(topology: GridTopology<C>, cells: Iterable<C>)": ""
+    "+Board.of(topology: GridTopology<C>, spec: ShapeSpec)": ""
+    "-Board._(topology: GridTopology<C>, cells: Set<C>, _contents: Map<C, TCell>)": ""
+    "+topology": "GridTopology<C>"
+    "+cells": "Set<C>"
+    "-_contents": "Map<C, TCell>"
+    "+contains(coord: C)": "bool"
+    "+cell(coord: C)": "TCell?"
+    "+withCells(changes: Map<C, TCell?>)": "Board<C, TCell>"
+    "+get contents": "Map<C, TCell>"
+    "+get emptyCells": "Iterable<C>"
+    "+get isFull": "bool"
+    "+neighbors(coord: C)": "List<C>"
+    "+lines()": "Iterable<List<C>>"
+    "+linesAlong(axis: Axis)": "Iterable<List<C>>"
+    "+ray(from: C, direction: Direction)": "Iterable<C>"
+    "-_checkOnBoard(coord: C)": "void"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_CellShape: "CellShape<C extends Coord>\nShape<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+CellShape(cell: C)": ""
+    "+cell": "C"
+    "+get cells": "Set<C>"
+    "+map(transform: C Function(C))": "Shape<C>"
+  }
+  c_CompositeShape: "CompositeShape<C extends Coord>\nShape<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+factory CompositeShape(parts: Iterable<Shape<C>>)": ""
+    "-CompositeShape._(parts: List<Shape<C>>, cells: Set<C>)": ""
+    "+parts": "List<Shape<C>>"
+    "+cells": "Set<C>"
+    "+map(transform: C Function(C))": "Shape<C>"
+  }
+  c_Coord: "«abstract» Coord" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Coord()": ""
+  }
+  c_Direction: "Direction" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Direction(id: String, axis: Axis, forward: bool)": ""
+    "+id": "String"
+    "+axis": "Axis"
+    "+forward": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_GridTopology: "«abstract» GridTopology<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+GridTopology()": ""
+    "+abstract get id": "String"
+    "+abstract get axes": "List<Axis>"
+    "+abstract get directions": "List<Direction>"
+    "+abstract get basicRotations": "List<Rotation>"
+    "+abstract cellsOf(spec: ShapeSpec)": "Set<C>"
+    "+abstract neighbors(cell: C)": "List<C>"
+    "+abstract step(cell: C, direction: Direction)": "C"
+    "+abstract lines(cells: Set<C>, axis: Axis)": "Iterable<List<C>>"
+    "+abstract compareReadingOrder(a: C, b: C)": "int"
+    "+abstract rotateCell(cell: C, rotation: Rotation)": "C"
+    "+abstract normalizationOrigin(first: C)": "C"
+    "+abstract translate(cell: C, from: C, to: C)": "C"
+    "+inReadingOrder(cells: Iterable<C>)": "List<C>"
+    "+normalize(shape: Shape<C>)": "Shape<C>"
+    "+place(shape: Shape<C>, anchor: C)": "Set<C>?"
+    "+rotate(shape: Shape<C>, rotation: Rotation)": "Shape<C>"
+    "+orientations(shape: Shape<C>)": "List<Shape<C>>"
+    "+ray(cells: Set<C>, from: C, direction: Direction)": "Iterable<C>"
+    "+accept<R>(visitor: TopologyVisitor<R>)": "R"
+    "-_firstInReadingOrder(shape: Shape<C>)": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_Mergeable: "«interface» Mergeable<T extends Mergeable<T>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract canMergeWith(other: T)": "bool"
+    "+abstract mergedWith(other: T)": "T"
+    "+abstract get mergePoints": "int"
+  }
+  c_Rotation: "Rotation" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Rotation(id: String)": ""
+    "+id": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_Shape: "«sealed» Shape<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Shape()": ""
+    "+factory Shape.fromCells(cells: Iterable<C>)": ""
+    "+abstract get cells": "Set<C>"
+    "+abstract map(transform: C Function(C))": "Shape<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_ShapeSpec: "ShapeSpec" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+ShapeSpec(kind: String, size: List<int>)": ""
+    "+kind": "String"
+    "+size": "List<int>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_TopologyVisitor: "«interface» TopologyVisitor<R>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+abstract visit<C extends Coord>(topology: GridTopology<C>)": "R"
+  }
+  ref_Mergeable_SlideMergeResolver: "SlideMergeResolver\nDominio · hexa_variants" { link: "variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Mergeable_SlideOutcome: "SlideOutcome\nDominio · hexa_variants" { link: "variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Mergeable_Tile: "Tile\nDominio · hexa_variants" { link: "variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_Board -> c_Axis: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Board -> c_Coord: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Board -> c_Direction: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Board -> c_GridTopology: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_Board -> c_ShapeSpec: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CellShape -> c_Coord: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CellShape -> c_Shape: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_CompositeShape -> c_Coord: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CompositeShape -> c_Shape: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_Direction -> c_Axis: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GridTopology -> c_Axis: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GridTopology -> c_Coord: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GridTopology -> c_Direction: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GridTopology -> c_Rotation: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GridTopology -> c_Shape: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GridTopology -> c_ShapeSpec: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GridTopology -> c_TopologyVisitor: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Shape -> c_CellShape: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Shape -> c_CompositeShape: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Shape -> c_Coord: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TopologyVisitor -> c_Coord: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TopologyVisitor -> c_GridTopology: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_Mergeable_SlideMergeResolver -> c_Mergeable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_Mergeable_SlideOutcome -> c_Mergeable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_Mergeable_Tile -> c_Mergeable: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+}

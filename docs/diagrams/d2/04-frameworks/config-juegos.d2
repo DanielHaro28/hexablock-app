@@ -1,0 +1,551 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › configuración › registro de los juegos" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_FitLevelValidator: "FitLevelValidator\nILevelValidator" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+FitLevelValidator(_topologies: TopologyRegistry)": ""
+    "-_topologies": "TopologyRegistry"
+    "+accepts(level: LevelDefinition, game: GameKey)": "bool"
+  }
+  c_HexaFitModule: "HexaFitModule\nLevelVariantModule" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaFitModule(_levels, _wiring, _topologies, maxPowers, hourglassDuration, onCatalogLoaded?)": ""
+    "+static const id": "String"
+    "+static const configAsset": "String"
+    "+maxPowers": "int"
+    "+hourglassDuration": "Duration"
+    "-static const _noTime": "int"
+    "-static _bestAttempt": "IProgressModel<LevelAttempt>"
+    "-_levels": "ILevelSource"
+    "-_wiring": "GameWiring"
+    "-_topologies": "TopologyRegistry"
+    "-_onCatalogLoaded": "void Function(GameKey, List<LevelDefinition>?)?"
+    "+static const family": "LevelFamily"
+    "+get levelFamily": "LevelFamily"
+    "+get bestAttempt": "IProgressModel<LevelAttempt>"
+    "+get levelValidator": "ILevelValidator"
+    "+get gameId": "String"
+    "+get sounds": "EventSounds<FitEventVisual>"
+    "+get howToPlay": "HowToPlay"
+    "+open<C extends Coord>(entry: TopologyEntry<C>, options: StartOptions)": "Widget"
+  }
+  c_HexaLinesModule: "HexaLinesModule\nVariantModule" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaLinesModule(_config: Map<String, Object?>, _wiring: GameWiring, maxPowers: int)": ""
+    "+static const id": "String"
+    "+static const configAsset": "String"
+    "-_config": "Map<String, Object?>"
+    "-_wiring": "GameWiring"
+    "+maxPowers": "int"
+    "+get gameId": "String"
+    "+get sounds": "EventSounds<LinesEventVisual>"
+    "+get howToPlay": "HowToPlay"
+    "+open<C extends Coord>(entry: TopologyEntry<C>, options: StartOptions)": "Widget"
+  }
+  c_HexaMergeModule: "HexaMergeModule\nVariantModule" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaMergeModule(_config: Map<String, Object?>, _wiring: GameWiring, maxPowers: int)": ""
+    "+static const id": "String"
+    "+static const configAsset": "String"
+    "-_config": "Map<String, Object?>"
+    "-_wiring": "GameWiring"
+    "+maxPowers": "int"
+    "+get gameId": "String"
+    "+get sounds": "EventSounds<MergeEventVisual>"
+    "+get howToPlay": "HowToPlay"
+    "+open<C extends Coord>(entry: TopologyEntry<C>, options: StartOptions)": "Widget"
+  }
+  c_HexaSortModule: "HexaSortModule\nLevelVariantModule" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaSortModule(_config, _levels, _wiring, _topologies, maxPowers, onCatalogLoaded?)": ""
+    "+static const id": "String"
+    "+static const configAsset": "String"
+    "-static _bestAttempt": "IProgressModel<LevelAttempt>"
+    "-_config": "Map<String, Object?>"
+    "-_levels": "ILevelSource"
+    "-_wiring": "GameWiring"
+    "-_topologies": "TopologyRegistry"
+    "+maxPowers": "int"
+    "-_onCatalogLoaded": "void Function(GameKey, List<LevelDefinition>?)?"
+    "+static const family": "LevelFamily"
+    "+get levelFamily": "LevelFamily"
+    "+get bestAttempt": "IProgressModel<LevelAttempt>"
+    "+get levelValidator": "ILevelValidator"
+    "+get gameId": "String"
+    "+get sounds": "EventSounds<SortEventVisual>"
+    "+get howToPlay": "HowToPlay"
+    "+open<C extends Coord>(entry: TopologyEntry<C>, options: StartOptions)": "Widget"
+  }
+  c_LevelFamilyRegistry: "LevelFamilyRegistry" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_families": "Map<String, LevelFamily>"
+    "-_sealed": "bool"
+    "-static _prefix": "RegExp"
+    "+add(gameId: String, family: LevelFamily)": "void"
+    "+seal()": "void"
+    "+of(gameId: String)": "LevelFamily?"
+  }
+  c_LevelValidatorRegistry: "LevelValidatorRegistry\nILevelValidator" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_validators": "Map<String, ILevelValidator>"
+    "+add(gameId: String, validator: ILevelValidator)": "void"
+    "+accepts(level: LevelDefinition, game: GameKey)": "bool"
+    "+contains(gameId: String)": "bool"
+  }
+  c_LevelVariantModule: "«interface» LevelVariantModule\nVariantModule" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+abstract get levelFamily": "LevelFamily"
+    "+abstract get bestAttempt": "IProgressModel<LevelAttempt>"
+    "+abstract get levelValidator": "ILevelValidator"
+  }
+  c_OpenGame: "OpenGame\nTopologyEntryVisitor<Widget>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+OpenGame(module: VariantModule, options: StartOptions)": ""
+    "+module": "VariantModule"
+    "+options": "StartOptions"
+    "+visit<C extends Coord>(entry: TopologyEntry<C>)": "Widget"
+  }
+  c_ProgressModelRegistry: "ProgressModelRegistry\nIProgressModels" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_models": "Map<String, IProgressModel<LevelAttempt>>"
+    "+add(gameId: String, model: IProgressModel<LevelAttempt>)": "void"
+    "+of(gameId: String)": "IProgressModel<LevelAttempt>?"
+  }
+  c_SortLevelValidator: "SortLevelValidator\nILevelValidator" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SortLevelValidator(_config: Map<String, Object?>, _topologies: TopologyRegistry)": ""
+    "-_config": "Map<String, Object?>"
+    "-_topologies": "TopologyRegistry"
+    "+accepts(level: LevelDefinition, game: GameKey)": "bool"
+  }
+  c_TopologyEntry: "TopologyEntry<C extends Coord>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+TopologyEntry(topology: GridTopology<C>, layout: TopologyLayout<C>, coordOf: C Function(List<int>), cellOf: List<int> Function(C))": ""
+    "+topology": "GridTopology<C>"
+    "+layout": "TopologyLayout<C>"
+    "+coordOf": "C Function(List<int>)"
+    "+cellOf": "List<int> Function(C)"
+    "+accept<R>(visitor: TopologyEntryVisitor<R>)": "R"
+  }
+  c_TopologyEntryVisitor: "«interface» TopologyEntryVisitor<R>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+abstract visit<C extends Coord>(entry: TopologyEntry<C>)": "R"
+  }
+  c_TopologyRegistry: "TopologyRegistry" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_entries": "Map<String, TopologyEntry<Coord>>"
+    "+add<C extends Coord>(entry: TopologyEntry<C>)": "void"
+    "+operator [](id: String)": "TopologyEntry<Coord>"
+    "+get ids": "Iterable<String>"
+    "+contains(id: String)": "bool"
+  }
+  c_VariantModule: "«interface» VariantModule" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+abstract get gameId": "String"
+    "+abstract get sounds": "SoundBundle"
+    "+abstract get howToPlay": "HowToPlay"
+    "+abstract open<C extends Coord>(entry: TopologyEntry<C>, options: StartOptions)": "Widget"
+  }
+  c_VariantRegistry: "VariantRegistry" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_modules": "Map<String, VariantModule>"
+    "+add(module: VariantModule)": "void"
+    "+operator [](gameId: String)": "VariantModule"
+    "+get modules": "Iterable<VariantModule>"
+    "+contains(gameId: String)": "bool"
+  }
+  c__Builds__fit_level_validator: "_Builds\nTopologyEntryVisitor<bool>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Builds(_level: LevelDefinition)": ""
+    "-_level": "LevelDefinition"
+    "+visit<C extends Coord>(entry: TopologyEntry<C>)": "bool"
+  }
+  c__Builds__sort_level_validator: "_Builds\nTopologyEntryVisitor<bool>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_Builds(_level: LevelDefinition, _config: Map<String, Object?>)": ""
+    "-_level": "LevelDefinition"
+    "-_config": "Map<String, Object?>"
+    "+visit<C extends Coord>(entry: TopologyEntry<C>)": "bool"
+  }
+  c_checkGameCatalog: "«function» checkGameCatalog" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+checkGameCatalog(games, variants, families, validators, bestAttempts)": "void"
+  }
+  ref_FitLevelValidator_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelValidator_ILevelValidator: "ILevelValidator\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelValidator_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_CellJson: "CellJson\nAdaptadores · códecs" { link: "../03-adapters/codecs-codecs.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_EventSounds: "EventSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitAttempt: "FitAttempt\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitEventSounds: "FitEventSounds\nInfraestructura · vistas de los juegos" { link: "variants_ui-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitEventVisual: "FitEventVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitGamePresenter: "FitGamePresenter\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitGameScreen: "FitGameScreen\nInfraestructura · vistas de los juegos" { link: "variants_ui-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitLevelMapper: "FitLevelMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitMove: "FitMove\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitStars: "FitStars\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitState: "FitState\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_FitStateCodec: "FitStateCodec\nAdaptadores · códecs" { link: "../03-adapters/codecs-codecs.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_GameWiring: "GameWiring\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_HexaFitFactory: "HexaFitFactory\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_HowToPlay: "HowToPlay\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_IFitGamePresenter: "IFitGamePresenter\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_ILevelSource: "ILevelSource\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_ILevelValidator: "ILevelValidator\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_IProgressModel: "IProgressModel\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_KeyedTopologyLayout: "KeyedTopologyLayout\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_LevelAttempt: "LevelAttempt\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_LevelCompletedResult: "LevelCompletedResult\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_LevelFamily: "LevelFamily\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_OwnedPresenterScope: "OwnedPresenterScope\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_PieceId: "PieceId\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_StartGameUseCase: "StartGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_StartOptions: "StartOptions\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_fitBestAttempt: "fitBestAttempt\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitModule_fitPowerMoveOf: "fitPowerMoveOf\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_CellJson: "CellJson\nAdaptadores · códecs" { link: "../03-adapters/codecs-codecs.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_EventSounds: "EventSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_GameWiring: "GameWiring\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_HexaLinesFactory: "HexaLinesFactory\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_HowToPlay: "HowToPlay\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_ILinesGamePresenter: "ILinesGamePresenter\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_KeyedTopologyLayout: "KeyedTopologyLayout\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_LinesConfigMapper: "LinesConfigMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_LinesEventSounds: "LinesEventSounds\nInfraestructura · vistas de los juegos" { link: "variants_ui-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_LinesEventVisual: "LinesEventVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_LinesGamePresenter: "LinesGamePresenter\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_LinesGameScreen: "LinesGameScreen\nInfraestructura · vistas de los juegos" { link: "variants_ui-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_LinesMove: "LinesMove\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_LinesState: "LinesState\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_LinesStateCodec: "LinesStateCodec\nAdaptadores · códecs" { link: "../03-adapters/codecs-codecs.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_OwnedPresenterScope: "OwnedPresenterScope\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_PieceColor: "PieceColor\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_StartGameUseCase: "StartGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_StartOptions: "StartOptions\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaLinesModule_linesPowerMoveOf: "linesPowerMoveOf\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_CellJson: "CellJson\nAdaptadores · códecs" { link: "../03-adapters/codecs-codecs.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_EventSounds: "EventSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_GameWiring: "GameWiring\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_HexaMergeFactory: "HexaMergeFactory\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_HowToPlay: "HowToPlay\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_IMergeGamePresenter: "IMergeGamePresenter\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_KeyedTopologyLayout: "KeyedTopologyLayout\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeConfig: "MergeConfig\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeConfigMapper: "MergeConfigMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeEventSounds: "MergeEventSounds\nInfraestructura · vistas de los juegos" { link: "variants_ui-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeEventVisual: "MergeEventVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeGamePresenter: "MergeGamePresenter\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeGameScreen: "MergeGameScreen\nInfraestructura · vistas de los juegos" { link: "variants_ui-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeModifiers: "MergeModifiers\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeMove: "MergeMove\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergePowers: "MergePowers\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeState: "MergeState\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_MergeStateCodec: "MergeStateCodec\nAdaptadores · códecs" { link: "../03-adapters/codecs-codecs.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_OwnedPresenterScope: "OwnedPresenterScope\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_StartGameUseCase: "StartGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_StartOptions: "StartOptions\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_Tile: "Tile\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeModule_mergeHowToPlay: "mergeHowToPlay\nInfraestructura · vistas de los juegos" { link: "variants_ui-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_BoardConfigMapper: "BoardConfigMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_CellJson: "CellJson\nAdaptadores · códecs" { link: "../03-adapters/codecs-codecs.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_ColorStack: "ColorStack\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_CoordKeyCodec: "CoordKeyCodec\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_EventSounds: "EventSounds\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_GameCubit: "GameCubit\nAdaptadores · presentación de la partida" { link: "../03-adapters/presentation_game-presentadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_GameWiring: "GameWiring\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_HexaSortFactory: "HexaSortFactory\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_HowToPlay: "HowToPlay\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_ILevelSource: "ILevelSource\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_ILevelValidator: "ILevelValidator\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_IProgressModel: "IProgressModel\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_ISortGamePresenter: "ISortGamePresenter\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_KeyedTopologyLayout: "KeyedTopologyLayout\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_LevelAttempt: "LevelAttempt\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_LevelCompletedResult: "LevelCompletedResult\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_LevelFamily: "LevelFamily\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_OwnedPresenterScope: "OwnedPresenterScope\nInfraestructura · configuración" { link: "config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_SortEventSounds: "SortEventSounds\nInfraestructura · vistas de los juegos" { link: "variants_ui-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_SortEventVisual: "SortEventVisual\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_SortGamePresenter: "SortGamePresenter\nAdaptadores · presentación de los juegos" { link: "../03-adapters/presentation_variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_SortGameScreen: "SortGameScreen\nInfraestructura · vistas de los juegos" { link: "variants_ui-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_SortLevelMapper: "SortLevelMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_SortMove: "SortMove\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_SortScoringMapper: "SortScoringMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_SortState: "SortState\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_SortStateCodec: "SortStateCodec\nAdaptadores · códecs" { link: "../03-adapters/codecs-codecs.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_StartGameUseCase: "StartGameUseCase\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_StartOptions: "StartOptions\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_sortBestAttempt: "sortBestAttempt\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortModule_sortPowerMoveOf: "sortPowerMoveOf\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelFamilyRegistry_LevelFamily: "LevelFamily\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelValidatorRegistry_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelValidatorRegistry_ILevelValidator: "ILevelValidator\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelValidatorRegistry_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelVariantModule_ILevelValidator: "ILevelValidator\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelVariantModule_IProgressModel: "IProgressModel\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelVariantModule_LevelAttempt: "LevelAttempt\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelVariantModule_LevelFamily: "LevelFamily\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_OpenGame_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_OpenGame_StartOptions: "StartOptions\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ProgressModelRegistry_IProgressModel: "IProgressModel\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ProgressModelRegistry_IProgressModels: "IProgressModels\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ProgressModelRegistry_LevelAttempt: "LevelAttempt\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelValidator_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelValidator_ILevelValidator: "ILevelValidator\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelValidator_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TopologyEntryVisitor_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TopologyEntry_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TopologyEntry_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TopologyEntry_TopologyLayout: "TopologyLayout\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TopologyRegistry_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TopologyRegistry_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_VariantModule_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_VariantModule_HowToPlay: "HowToPlay\nInfraestructura · pantalla de partida" { link: "game_ui-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_VariantModule_SoundBundle: "SoundBundle\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_VariantModule_StartOptions: "StartOptions\nAplicación · casos de uso" { link: "../02-application/use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Builds__fit_level_validator_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Builds__fit_level_validator_FitLevelMapper: "FitLevelMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Builds__fit_level_validator_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Builds__sort_level_validator_BoardConfigMapper: "BoardConfigMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Builds__sort_level_validator_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Builds__sort_level_validator_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Builds__sort_level_validator_InvalidSortLevel: "InvalidSortLevel\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Builds__sort_level_validator_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Builds__sort_level_validator_SortLevelMapper: "SortLevelMapper\nAdaptadores · mappers" { link: "../03-adapters/mappers-mappers.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_checkGameCatalog_HomeGame: "HomeGame\nInfraestructura · pantallas" { link: "screens-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_FitLevelValidator -> ref_FitLevelValidator_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelValidator -> ref_FitLevelValidator_ILevelValidator: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitLevelValidator -> ref_FitLevelValidator_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelValidator -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelValidator -> c_TopologyRegistry: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitLevelValidator -> c__Builds__fit_level_validator: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_CellJson: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_CoordKeyCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_EventSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitEventSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitEventVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitGameScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitLevelMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> c_FitLevelValidator: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitStars: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_FitStateCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_GameCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_GameWiring: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaFitModule -> ref_HexaFitModule_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_HexaFitFactory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_HowToPlay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_IFitGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_ILevelSource: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaFitModule -> ref_HexaFitModule_ILevelValidator: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_IProgressModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_KeyedTopologyLayout: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_LevelAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_LevelCompletedResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_LevelFamily: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> c_LevelVariantModule: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitModule -> ref_HexaFitModule_OwnedPresenterScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_PieceId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_StartGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_StartOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> c_TopologyRegistry: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaFitModule -> ref_HexaFitModule_fitBestAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitModule -> ref_HexaFitModule_fitPowerMoveOf: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_CellJson: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_CoordKeyCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_EventSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_GameCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_GameWiring: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaLinesModule -> ref_HexaLinesModule_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_HexaLinesFactory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_HowToPlay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_ILinesGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_KeyedTopologyLayout: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_LinesConfigMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_LinesEventSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_LinesEventVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_LinesGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_LinesGameScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_LinesMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_LinesState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_LinesStateCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_OwnedPresenterScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_PieceColor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_StartGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> ref_HexaLinesModule_StartOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaLinesModule -> c_VariantModule: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaLinesModule -> ref_HexaLinesModule_linesPowerMoveOf: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_CellJson: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_CoordKeyCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_EventSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_GameCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_GameWiring: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaMergeModule -> ref_HexaMergeModule_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_HexaMergeFactory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_HowToPlay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_IMergeGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_KeyedTopologyLayout: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeConfigMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeEventSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeEventVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeGameScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeModifiers: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergePowers: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_MergeStateCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_OwnedPresenterScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_StartGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_StartOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> ref_HexaMergeModule_Tile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeModule -> c_VariantModule: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeModule -> ref_HexaMergeModule_mergeHowToPlay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_BoardConfigMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_CellJson: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_ColorStack: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_CoordKeyCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_EventSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_GameCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_GameWiring: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaSortModule -> ref_HexaSortModule_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_HexaSortFactory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_HowToPlay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_ILevelSource: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaSortModule -> ref_HexaSortModule_ILevelValidator: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_IProgressModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_ISortGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_KeyedTopologyLayout: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_LevelAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_LevelCompletedResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_LevelFamily: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> c_LevelVariantModule: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortModule -> ref_HexaSortModule_OwnedPresenterScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_SortEventSounds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_SortEventVisual: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_SortGamePresenter: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_SortGameScreen: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_SortLevelMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> c_SortLevelValidator: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_SortMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_SortScoringMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_SortState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_SortStateCodec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_StartGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_StartOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> c_TopologyRegistry: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaSortModule -> ref_HexaSortModule_sortBestAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortModule -> ref_HexaSortModule_sortPowerMoveOf: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelFamilyRegistry -> ref_LevelFamilyRegistry_LevelFamily: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LevelValidatorRegistry -> ref_LevelValidatorRegistry_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelValidatorRegistry -> ref_LevelValidatorRegistry_ILevelValidator: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LevelValidatorRegistry -> ref_LevelValidatorRegistry_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelVariantModule -> ref_LevelVariantModule_ILevelValidator: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelVariantModule -> ref_LevelVariantModule_IProgressModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelVariantModule -> ref_LevelVariantModule_LevelAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelVariantModule -> ref_LevelVariantModule_LevelFamily: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelVariantModule -> c_VariantModule: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_OpenGame -> ref_OpenGame_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_OpenGame -> ref_OpenGame_StartOptions: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_OpenGame -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_OpenGame -> c_TopologyEntryVisitor: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_OpenGame -> c_VariantModule: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_ProgressModelRegistry -> ref_ProgressModelRegistry_IProgressModel: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_ProgressModelRegistry -> ref_ProgressModelRegistry_IProgressModels: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ProgressModelRegistry -> ref_ProgressModelRegistry_LevelAttempt: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SortLevelValidator -> ref_SortLevelValidator_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelValidator -> ref_SortLevelValidator_ILevelValidator: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortLevelValidator -> ref_SortLevelValidator_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelValidator -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelValidator -> c_TopologyRegistry: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortLevelValidator -> c__Builds__sort_level_validator: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TopologyEntry -> ref_TopologyEntry_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TopologyEntry -> ref_TopologyEntry_GridTopology: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_TopologyEntry -> c_TopologyEntryVisitor: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TopologyEntry -> ref_TopologyEntry_TopologyLayout: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_TopologyEntryVisitor -> ref_TopologyEntryVisitor_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TopologyEntryVisitor -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TopologyRegistry -> ref_TopologyRegistry_Coord: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_TopologyRegistry -> ref_TopologyRegistry_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TopologyRegistry <-> c_TopologyEntry: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_VariantModule -> ref_VariantModule_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantModule -> ref_VariantModule_HowToPlay: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantModule -> ref_VariantModule_SoundBundle: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantModule -> ref_VariantModule_StartOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantModule -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_VariantRegistry -> c_VariantModule: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c__Builds__fit_level_validator -> ref__Builds__fit_level_validator_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Builds__fit_level_validator -> ref__Builds__fit_level_validator_FitLevelMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Builds__fit_level_validator -> ref__Builds__fit_level_validator_LevelDefinition: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__Builds__fit_level_validator -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Builds__fit_level_validator -> c_TopologyEntryVisitor: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__Builds__sort_level_validator -> ref__Builds__sort_level_validator_BoardConfigMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Builds__sort_level_validator -> ref__Builds__sort_level_validator_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Builds__sort_level_validator -> ref__Builds__sort_level_validator_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Builds__sort_level_validator -> ref__Builds__sort_level_validator_InvalidSortLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Builds__sort_level_validator -> ref__Builds__sort_level_validator_LevelDefinition: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__Builds__sort_level_validator -> ref__Builds__sort_level_validator_SortLevelMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Builds__sort_level_validator -> c_TopologyEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Builds__sort_level_validator -> c_TopologyEntryVisitor: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_checkGameCatalog -> ref_checkGameCatalog_HomeGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_checkGameCatalog -> c_LevelFamilyRegistry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_checkGameCatalog -> c_LevelValidatorRegistry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_checkGameCatalog -> c_LevelVariantModule: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_checkGameCatalog -> c_ProgressModelRegistry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_checkGameCatalog -> c_VariantModule: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_checkGameCatalog -> c_VariantRegistry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

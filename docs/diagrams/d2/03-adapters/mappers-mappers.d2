@@ -1,0 +1,348 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › mappers › mappers JSON" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_BoardConfigMapper: "BoardConfigMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+BoardConfigMapper()": ""
+    "+boardOf(json: Map<String, Object?>, topologyId: String)": "ShapeSpec"
+    "-static _ints(json: List<Object?>)": "List<int>"
+  }
+  c_EconomyConfigMapper: "EconomyConfigMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+EconomyConfigMapper()": ""
+    "+fromJson(json: Map<String, Object?>)": "EconomyConfig"
+    "-_reward(gameId: String, json: Object?)": "GameReward"
+    "-_achievement(json: Object?)": "Achievement"
+    "-_optionalInt(json: Map<String, Object?>, key: String)": "int"
+  }
+  c_FitConfigMapper: "FitConfigMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitConfigMapper()": ""
+    "+hourglassDurationOf(json: Map<String, Object?>)": "Duration"
+  }
+  c_FitLevelMapper: "FitLevelMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitLevelMapper()": ""
+    "-static const _fields": "Set<String>"
+    "-static const _maxFigure": "int"
+    "-static const _maxPieces": "int"
+    "-static const _maxPieceCells": "int"
+    "-static _pieceId": "RegExp"
+    "-static const _pieceFields": "Set<String>"
+    "-static const _modifiers": "Map<String, FitModifier>"
+    "+fromDefinition<C extends Coord>(level: LevelDefinition, topology: GridTopology<C>, coordOf: C Function(List<int>))": "FitLevel<C>"
+    "-static _thresholds(json: Object?)": "StarThresholds"
+    "-static _pieces(json: Object?)": "List<(String, String, Object?, Set<FitModifier>)>"
+    "-static _piece(json: Object?)": "(String, String, Object?, Set<FitModifier>)"
+    "-static _modifiersOf(piece: Map<Object?, Object?>)": "Set<FitModifier>"
+    "-static _id(id: String)": "String"
+  }
+  c_LeaderboardMapper: "LeaderboardMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LeaderboardMapper()": ""
+    "-static const _pageKeys": "Set<String>"
+    "-static const _ofALevel": "Set<LeaderboardKind>"
+    "-static const _metrics": "Map<LeaderboardKind, (Set<String>, Set<String>)>"
+    "+read(json: Object?, query: LeaderboardQuery)": "LeaderboardPage?"
+    "-static _kind(json: Object?)": "LeaderboardKind?"
+    "-static _entries(json: Object?, kind: LeaderboardKind, limit: int)": "List<LeaderboardEntry>?"
+    "-static _entry(json: Object?, kind: LeaderboardKind)": "LeaderboardEntry?"
+    "-static _count(json: Object?)": "int?"
+  }
+  c_LevelFamily: "LevelFamily" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LevelFamily(idPrefix: String, anyTopology: bool)": ""
+    "+idPrefix": "String"
+    "+anyTopology": "bool"
+  }
+  c_LevelMapper: "LevelMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LevelMapper(_familyOf: LevelFamily? Function(String))": ""
+    "-_familyOf": "LevelFamily? Function(String)"
+    "-static const _topologies": "Set<String>"
+    "-static _idAfterPrefix": "RegExp"
+    "-static const _fields": "Set<String>"
+    "-static const _maxOrder": "int"
+    "-static const _maxName": "int"
+    "+fromJson(json: Map<String, Object?>)": "LevelDefinition"
+    "+toJson(level: LevelDefinition)": "Map<String, Object?>"
+    "-static _checkedId(id: String, family: LevelFamily)": "String"
+    "-static _checkedTopology(topology: String, family: LevelFamily)": "String"
+    "-static _name(json: Map<String, Object?>)": "Map<String, String>"
+    "-static _fits(text: String)": "bool"
+  }
+  c_LinesConfigMapper: "LinesConfigMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesConfigMapper()": ""
+    "+fromJson<C extends Coord>(json: Map<String, Object?>, topologyId: String, coordOf: C Function(List<int>))": "LinesConfig<C>"
+    "-_modifiers(json: Object?)": "LinesModifiers?"
+    "-_spawn(json: Object?)": "LinesModifierSpawn"
+    "-_scoring(json: Object?)": "LinesScoringConfig"
+    "-_family<C extends Coord>(json: Object?, coordOf: C Function(List<int>))": "LinesFamily<C>"
+    "-_ints(json: Object?)": "List<int>"
+  }
+  c_MergeConfigMapper: "MergeConfigMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeConfigMapper()": ""
+    "+fromJson(json: Map<String, Object?>, topologyId: String)": "MergeConfig"
+    "+modifiersOf(json: Map<String, Object?>)": "MergeModifiers?"
+    "-static _checked<T>(build: T Function())": "T"
+    "+targetOf(json: Map<String, Object?>)": "int"
+    "-_ints(json: List<Object?>)": "List<int>"
+  }
+  c_ProgressMapper: "ProgressMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ProgressMapper()": ""
+    "+static const maxGames": "int"
+    "+static const maxBatchLevels": "int"
+    "+static const maxSections": "int"
+    "-static const _attemptKeys": "Set<String>"
+    "-static _gameId": "RegExp"
+    "-static _topology": "RegExp"
+    "-static _levelId": "RegExp"
+    "+updateOf(update: GameProgress)": "Map<String, Object?>"
+    "+readAnswer(json: Object?, sent: GameProgress)": "GameProgress?"
+    "+readAll(json: Object?)": "List<GameProgress>?"
+    "-static _game(json: Object?, maxLevels?: int?)": "GameProgress?"
+    "-static _section(json: Object?, maxLevels?: int?)": "VariantProgress?"
+    "-static _record(json: Object?)": "({DateTime achievedAt, int score})?"
+    "-static _levels(json: Object?, maxLevels?: int?)": "Map<String, LevelAttempt>?"
+    "-static _attempt(json: Object?)": "LevelAttempt?"
+    "-static _answers(answer: VariantProgress, sent: VariantProgress)": "bool"
+    "-static _sameFields(a: LevelAttempt, b: LevelAttempt)": "bool"
+    "-static _sectionOf(progress: VariantProgress)": "Map<String, Object?>"
+    "-static _recordOf(record: ({DateTime achievedAt, int score}))": "Map<String, Object?>"
+    "-static _levelsOf(levels: Map<String, LevelAttempt>)": "Map<String, Object?>"
+    "-static _attemptOf(attempt: LevelAttempt)": "Map<String, Object?>"
+    "-static _count(json: Object?)": "int?"
+  }
+  c_ShopCatalogMapper: "ShopCatalogMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+ShopCatalogMapper(themes?: Set<String>?, avatars?: Set<String>?)": ""
+    "+static const minPackUnits": "int"
+    "+static const maxPackUnits": "int"
+    "+themes": "Set<String>?"
+    "+avatars": "Set<String>?"
+    "+fromJson(json: Map<String, Object?>)": "ShopCatalog"
+    "-_checked(items: List<ShopItem>)": "ShopCatalog"
+    "-_known(known: Set<String>?, item: ShopItem)": "void"
+    "-_item(json: Object?)": "ShopItem"
+    "-_kind(name: String)": "ShopItemKind"
+    "-_optional<T extends Object>(json: Map<String, Object?>, key: String)": "T?"
+  }
+  c_SortLevelMapper: "SortLevelMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortLevelMapper()": ""
+    "-static const _fields": "Set<String>"
+    "-static const _maxGoals": "int"
+    "-static const _minHeight": "int"
+    "-static const _maxHeight": "int"
+    "-static const _maxBlocks": "int"
+    "-static const _maxStacks": "int"
+    "-static const _maxTiles": "int"
+    "-static const _minBoard": "int"
+    "-static const _maxBoard": "int"
+    "+fromDefinition<C extends Coord>(level: LevelDefinition, topology: GridTopology<C>, defaultBoard: ShapeSpec, coordOf: C Function(List<int>))": "SortLevel<C>"
+    "-static _readCountdowns(json: Map<String, Object?>, field: String)": "List<(List<int>, int)>"
+    "-static _int(json: Object?, min: int, max: int, field: String)": "int"
+    "-static _palette(json: Object?)": "List<TileColor>"
+    "-static _color(json: Object?)": "TileColor"
+    "-static _generation(json: Object?)": "SortGeneration"
+    "-static _stacks(json: Object?)": "List<(List<int>, ColorStack)>"
+    "-static _stack(json: Object?)": "(List<int>, ColorStack)"
+  }
+  c_SortScoringMapper: "SortScoringMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortScoringMapper()": ""
+    "+scoringOf(json: Map<String, Object?>)": "SortScoringConfig"
+  }
+  c_WalletMapper: "WalletMapper" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+WalletMapper()": ""
+    "+static const maxInventory": "int"
+    "+static const maxJars": "int"
+    "+static const maxUnits": "int"
+    "-static const _walletKeys": "Set<String>"
+    "-static const _entryKeys": "Set<String>"
+    "-static const _kinds": "Map<String, SpendKind>"
+    "-static const _reasons": "Set<String>"
+    "-static _spendId": "RegExp"
+    "-static _itemId": "RegExp"
+    "-static const _maxItemId": "int"
+    "+batchOf(entries: List<SpendEntry>)": "Map<String, Object?>"
+    "+readResult(json: Object?, sent: List<SpendEntry>)": "SpendsResult?"
+    "+readWallet(json: Object?)": "RemoteWallet?"
+    "-static _inventory(json: Object?)": "Map<String, int>?"
+    "-static _history(json: Object?)": "List<SpendEntry>?"
+    "-static _entry(json: Object?)": "SpendEntry?"
+    "-static _outcome(json: Object?)": "SpendOutcome?"
+    "-static _entryOf(entry: SpendEntry)": "Map<String, Object?>"
+    "-static _isSpendId(json: Object?)": "bool"
+    "-static _isItemId(json: Object?)": "bool"
+    "-static _count(json: Object?)": "int?"
+  }
+  c_contractInstantOf: "«function» contractInstantOf" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+contractInstantOf(instant: DateTime)": "String"
+  }
+  c_isDisplayName: "«function» isDisplayName" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+isDisplayName(name: String)": "bool"
+  }
+  c_readContractCell: "«function» readContractCell" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+readContractCell(json: Object?)": "List<int>"
+  }
+  c_readContractCells: "«function» readContractCells" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+readContractCells(json: Object?, min: int, max: int)": "List<List<int>>"
+  }
+  c_readContractInstant: "«function» readContractInstant" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+readContractInstant(json: Object?)": "DateTime?"
+  }
+  ref_BoardConfigMapper_ShapeSpec: "ShapeSpec\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EconomyConfigMapper_Achievement: "Achievement\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EconomyConfigMapper_EconomyConfig: "EconomyConfig\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EconomyConfigMapper_GameReward: "GameReward\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EconomyConfigMapper_LevelAchievement: "LevelAchievement\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EconomyConfigMapper_LevelReward: "LevelReward\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EconomyConfigMapper_RecordAchievement: "RecordAchievement\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EconomyConfigMapper_RecordReward: "RecordReward\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitConfigMapper_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelMapper_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelMapper_FitColor: "FitColor\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelMapper_FitLevel: "FitLevel\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelMapper_FitLevelBuilder: "FitLevelBuilder\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelMapper_FitModifier: "FitModifier\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelMapper_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelMapper_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelMapper_StarThresholds: "StarThresholds\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardMapper_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "../02-application/model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardMapper_LeaderboardEntry: "LeaderboardEntry\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardMapper_LeaderboardKind: "LeaderboardKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardMapper_LeaderboardPage: "LeaderboardPage\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardMapper_LeaderboardQuery: "LeaderboardQuery\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LevelMapper_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfigMapper_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfigMapper_LinesConfig: "LinesConfig\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfigMapper_LinesFamily: "LinesFamily\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfigMapper_LinesModifierSpawn: "LinesModifierSpawn\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfigMapper_LinesModifiers: "LinesModifiers\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfigMapper_LinesScoringConfig: "LinesScoringConfig\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfigMapper_PieceColor: "PieceColor\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfigMapper_Shape: "Shape\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesConfigMapper_ShapeSpec: "ShapeSpec\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeConfigMapper_MergeConfig: "MergeConfig\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeConfigMapper_MergeModifiers: "MergeModifiers\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeConfigMapper_ShapeSpec: "ShapeSpec\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ProgressMapper_GameProgress: "GameProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ProgressMapper_HighScoreProgress: "HighScoreProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ProgressMapper_LevelAttempt: "LevelAttempt\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ProgressMapper_LevelsProgress: "LevelsProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ProgressMapper_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCatalogMapper_ShopCatalog: "ShopCatalog\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCatalogMapper_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ShopCatalogMapper_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_ColorStack: "ColorStack\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_ShapeSpec: "ShapeSpec\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_SortGeneration: "SortGeneration\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_SortLevel: "SortLevel\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_SortLevelBuilder: "SortLevelBuilder\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_TileColor: "TileColor\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelMapper_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortScoringMapper_SortScoringConfig: "SortScoringConfig\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletMapper_RemoteWallet: "RemoteWallet\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletMapper_SpendEntry: "SpendEntry\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletMapper_SpendKind: "SpendKind\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletMapper_SpendOutcome: "SpendOutcome\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_WalletMapper_SpendsResult: "SpendsResult\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_BoardConfigMapper -> ref_BoardConfigMapper_ShapeSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EconomyConfigMapper -> ref_EconomyConfigMapper_Achievement: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EconomyConfigMapper -> ref_EconomyConfigMapper_EconomyConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EconomyConfigMapper -> ref_EconomyConfigMapper_GameReward: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EconomyConfigMapper -> ref_EconomyConfigMapper_LevelAchievement: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EconomyConfigMapper -> ref_EconomyConfigMapper_LevelReward: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EconomyConfigMapper -> ref_EconomyConfigMapper_RecordAchievement: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EconomyConfigMapper -> ref_EconomyConfigMapper_RecordReward: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelMapper -> ref_FitLevelMapper_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelMapper -> ref_FitLevelMapper_FitColor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelMapper -> ref_FitLevelMapper_FitLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelMapper -> ref_FitLevelMapper_FitLevelBuilder: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelMapper -> ref_FitLevelMapper_FitModifier: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelMapper -> ref_FitLevelMapper_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelMapper -> ref_FitLevelMapper_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelMapper -> ref_FitLevelMapper_StarThresholds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelMapper -> c_readContractCells: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardMapper -> ref_LeaderboardMapper_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardMapper -> ref_LeaderboardMapper_LeaderboardEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardMapper -> ref_LeaderboardMapper_LeaderboardKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardMapper -> ref_LeaderboardMapper_LeaderboardPage: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardMapper -> ref_LeaderboardMapper_LeaderboardQuery: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardMapper -> c_isDisplayName: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelMapper -> ref_LevelMapper_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LevelMapper -> c_LevelFamily: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfigMapper -> ref_LinesConfigMapper_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfigMapper -> ref_LinesConfigMapper_LinesConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfigMapper -> ref_LinesConfigMapper_LinesFamily: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfigMapper -> ref_LinesConfigMapper_LinesModifierSpawn: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfigMapper -> ref_LinesConfigMapper_LinesModifiers: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfigMapper -> ref_LinesConfigMapper_LinesScoringConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfigMapper -> ref_LinesConfigMapper_PieceColor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfigMapper -> ref_LinesConfigMapper_Shape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesConfigMapper -> ref_LinesConfigMapper_ShapeSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeConfigMapper -> ref_MergeConfigMapper_MergeConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeConfigMapper -> ref_MergeConfigMapper_MergeModifiers: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeConfigMapper -> ref_MergeConfigMapper_ShapeSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressMapper -> ref_ProgressMapper_GameProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressMapper -> ref_ProgressMapper_HighScoreProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressMapper -> ref_ProgressMapper_LevelAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressMapper -> ref_ProgressMapper_LevelsProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressMapper -> ref_ProgressMapper_VariantProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressMapper -> c_contractInstantOf: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ProgressMapper -> c_readContractInstant: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCatalogMapper -> ref_ShopCatalogMapper_ShopCatalog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCatalogMapper -> ref_ShopCatalogMapper_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCatalogMapper -> ref_ShopCatalogMapper_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_ColorStack: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_ShapeSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_SortGeneration: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_SortLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_SortLevelBuilder: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_TileColor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> ref_SortLevelMapper_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> c_readContractCell: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelMapper -> c_readContractCells: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoringMapper -> ref_SortScoringMapper_SortScoringConfig: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletMapper -> ref_WalletMapper_RemoteWallet: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletMapper -> ref_WalletMapper_SpendEntry: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletMapper -> ref_WalletMapper_SpendKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletMapper -> ref_WalletMapper_SpendOutcome: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletMapper -> ref_WalletMapper_SpendsResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletMapper -> c_contractInstantOf: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_WalletMapper -> c_readContractInstant: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readContractCells -> c_readContractCell: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_FitConfigMapper_registerDependencies -> c_FitConfigMapper: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

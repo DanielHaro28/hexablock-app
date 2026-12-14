@@ -3339,6 +3339,17 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | @DanielHaro28 eligió las opciones A, A, A (documentar `/v1/admin/*` en `openapi.yaml`, enmascarar correos en búsquedas y servir SPA vanilla + buffer en memoria), aprobó el plan y revisó las pruebas escritas por la IA (D-59). En revisión de los PR `#127` y `#423`, se alineó `kind` (`purchase`/`power`) y los mínimos de `jars`/`units` en `docs/contracts/openapi.yaml` de ambos repositorios. Queda verificar tras el despliegue en EC2. |
 | Lecciones | El subagente de arquitectura detectó que `admin-query.dto.ts` y `admin-panel.html.ts` usaban `hexa-match` y `triangle` en lugar de `hexa-merge`, `tri`, `cube` y `any` del contrato; se alinearon contra `common.schema.json`. El subagente de pruebas detectó nombres sin `_when_` y acceso directo al doble `logBuffer` desde la prueba, corregido con `givenLogs(...)` en `AdminTestApi`. |
 
+### IA-333 · Diagramas de la app en D2, generados desde el código (#425) — solo app
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 14-12-2026 |
+| Herramienta | Claude Code (Claude Opus 5.5) |
+| Prompt | «Vamos a afinar los diagramas de la app… los diagramas completos con todo lo que está hecho… que estén ordenados, bien organizados»; ante las preguntas, «Vista + detalle (Recomendado)» y «Unificar en D2 (Recomendado)»; después, «Daniel está tratando todos los diagramas con respecto a la API… quiero que te adaptes a lo que él hizo», con su contexto para los diagramas de la app y el visor de hexablock-api#128 |
+| Resultado | `model.dart` extrae con el analizador de Dart 1114 declaraciones de las cuatro capas, con sus miembros y 5371 relaciones clasificadas (asociación con multiplicidad, dependencia, herencia, implementación); `render.py` escribe la arquitectura en anillos (`rings.py`, con la paleta y las integraciones externas del visor de la API), una vista general por capa, 58 detalles UML por parte con recuadros grises enlazados para las clases de otras partes, el modelo de datos desde las tablas de Drift, `dependencies.md` y un visor `index.html` sin red adaptado del de la API. Reemplazan a `boundaries.dart`, `architecture.py`, los cuatro diagramas escritos a mano y los `.puml` y `.mmd` con sus `.png` (D-297). `extensibility.d2` suma la configuración, la 5ª variante y las figuras de celda que tenía `extensibilidad.mmd`. Se actualizaron el README, ARQ-03 §9, ARQ-04, EXTENSIBILITY, la trazabilidad, el índice de `docs/` y el skill `new-variant` |
+| Modificaciones del equipo | El equipo eligió vista general más detalle y unificar en D2; @DanielHaro28 aportó el contexto y el visor de la API. ⚠️ pendiente: revisar los diagramas y los pares de composición y agregación de `render.py` |
+| Lecciones | Un solo SVG con todas las clases, como el de la API, no cabe en 1 MB en la app (unos 3,7 KB por clase), así que el detalle se partió por módulo y el visor lleva los miembros como datos. La composición no se puede deducir del código: los rombos salen de pares revisados que el generador comprueba contra los campos, y tres pares de los diagramas viejos ya no existían. D2 no acepta palabras reservadas como `Direction` ni claves de más de 518 caracteres, por eso los nodos llevan prefijo y las firmas largas se acortan. `render.sh --check` detecta diagramas desactualizados, pero todavía no corre en el CI |
+
 ## 4. Evaluación crítica
 
 

@@ -1,0 +1,150 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "2 · Aplicación › modelo de la aplicación › errores, Either y comandos" {
+  style: { fill: "#ECF9F5"; stroke: "#00675F"; font-color: "#00675F"; font-size: 28; bold: true }
+  c_AppException: "«sealed» AppException\nException" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+AppException()": ""
+  }
+  c_AppFailure: "«sealed» AppFailure" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+AppFailure()": ""
+  }
+  c_ConflictException: "ConflictException\nAppException" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ConflictException(code: String)": ""
+    "+code": "String"
+  }
+  c_ConflictFailure: "ConflictFailure\nAppFailure" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ConflictFailure(code: String)": ""
+    "+code": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_Either: "«sealed» Either<L, R>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Either()": ""
+  }
+  c_EitherOperations: "«extension» EitherOperations<L, R>\non Either<L, R>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+fold<T>(onLeft: T Function(L), onRight: T Function(R))": "T"
+    "+map<T>(transform: T Function(R))": "Either<L, T>"
+    "+flatMap<T>(next: Either<L, T> Function(R))": "Either<L, T>"
+  }
+  c_ICommandService: "«interface» ICommandService<TCommand, TResult>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract execute(command: TCommand)": "Future<Either<AppFailure, TResult>>"
+  }
+  c_Left: "Left<L, R>\nEither<L, R>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Left(value: L)": ""
+    "+value": "L"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_NetworkException: "NetworkException\nAppException" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+NetworkException(timeout?: bool, retryAfter?: Duration?)": ""
+    "+timeout": "bool"
+    "+retryAfter": "Duration?"
+  }
+  c_NetworkFailure: "NetworkFailure\nAppFailure" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+NetworkFailure(timeout?: bool, retryAfter?: Duration?)": ""
+    "+timeout": "bool"
+    "+retryAfter": "Duration?"
+    "+get tooManyRequests": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_PersistenceException: "PersistenceException\nAppException" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PersistenceException()": ""
+  }
+  c_PersistenceFailure: "PersistenceFailure\nAppFailure" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+PersistenceFailure()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_Right: "Right<L, R>\nEither<L, R>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Right(value: R)": ""
+    "+value": "R"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RuleFailure: "RuleFailure\nAppFailure" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+RuleFailure(code: String)": ""
+    "+code": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SessionExpiredException: "SessionExpiredException\nAppException" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SessionExpiredException()": ""
+  }
+  c_SessionFailure: "SessionFailure\nAppFailure" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SessionFailure(expired: bool)": ""
+    "+expired": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_UnexpectedFailure: "UnexpectedFailure\nAppFailure" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+UnexpectedFailure()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_ValidationException: "ValidationException\nAppException" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ValidationException(fields: Map<String, String>)": ""
+    "+fields": "Map<String, String>"
+  }
+  c_ValidationFailure: "ValidationFailure\nAppFailure" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ValidationFailure(fields: Map<String, String>)": ""
+    "+fields": "Map<String, String>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_ConflictException -> c_AppException: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ConflictFailure -> c_AppFailure: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_EitherOperations -> c_Either: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EitherOperations -> c_Left: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EitherOperations -> c_Right: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ICommandService -> c_AppFailure: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ICommandService -> c_Either: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Left -> c_Either: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_NetworkException -> c_AppException: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_NetworkFailure -> c_AppFailure: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PersistenceException -> c_AppException: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PersistenceFailure -> c_AppFailure: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_Right -> c_Either: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RuleFailure -> c_AppFailure: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SessionExpiredException -> c_AppException: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SessionFailure -> c_AppFailure: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_UnexpectedFailure -> c_AppFailure: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ValidationException -> c_AppException: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ValidationFailure -> c_AppFailure: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+}

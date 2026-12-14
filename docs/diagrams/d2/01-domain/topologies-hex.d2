@@ -1,0 +1,71 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "1 · Dominio › hexa_topologies › topología hexagonal" {
+  style: { fill: "#EFF5FC"; stroke: "#1E3A5F"; font-color: "#1E3A5F"; font-size: 28; bold: true }
+  c_HexCoord: "HexCoord\nCoord" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexCoord(q: int, r: int)": ""
+    "+q": "int"
+    "+r": "int"
+    "+get s": "int"
+    "+distanceTo(other: HexCoord)": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_HexTopology: "HexTopology\nGridTopology<HexCoord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexTopology()": ""
+    "+static const axisR": "Axis"
+    "+static const axisQ": "Axis"
+    "+static const axisS": "Axis"
+    "+static const northEast": "Direction"
+    "+static const east": "Direction"
+    "+static const southEast": "Direction"
+    "+static const southWest": "Direction"
+    "+static const west": "Direction"
+    "+static const northWest": "Direction"
+    "+static const clockwise": "Rotation"
+    "+static const hexagon": "String"
+    "+get id": "String"
+    "+get axes": "List<Axis>"
+    "+get directions": "List<Direction>"
+    "+get basicRotations": "List<Rotation>"
+    "+cellsOf(spec: ShapeSpec)": "Set<HexCoord>"
+    "+neighbors(cell: HexCoord)": "List<HexCoord>"
+    "+step(cell: HexCoord, direction: Direction)": "HexCoord"
+    "+lines(cells: Set<HexCoord>, axis: Axis)": "Iterable<List<HexCoord>>"
+    "+compareReadingOrder(a: HexCoord, b: HexCoord)": "int"
+    "+rotateCell(cell: HexCoord, rotation: Rotation)": "HexCoord"
+    "+normalizationOrigin(first: HexCoord)": "HexCoord"
+    "+translate(cell: HexCoord, from: HexCoord, to: HexCoord)": "HexCoord"
+  }
+  ref_HexCoord_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexTopology_Axis: "Axis\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexTopology_Direction: "Direction\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexTopology_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexTopology_Rotation: "Rotation\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexTopology_ShapeSpec: "ShapeSpec\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_HexCoord -> ref_HexCoord_Coord: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexTopology -> ref_HexTopology_Axis: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexTopology -> ref_HexTopology_Direction: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexTopology -> ref_HexTopology_GridTopology: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexTopology -> c_HexCoord: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexTopology -> ref_HexTopology_Rotation: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexTopology -> ref_HexTopology_ShapeSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

@@ -1,0 +1,87 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: { d2-config: { layout-engine: elk; pad: 24 } }
+direction: right
+
+downloaded_levels: { shape: sql_table; style.fill: "#1E3A5F"
+  id: "text" { constraint: [primary_key] }
+  game_id: "text" { constraint: [primary_key] }
+  topology: "text"
+  order: "integer"
+  version: "integer"
+  json: "text"
+  downloaded_at: "integer"
+}
+level_results: { shape: sql_table; style.fill: "#1E3A5F"
+  profile_id: "text" { constraint: [primary_key; foreign_key] }
+  game_id: "text" { constraint: [primary_key] }
+  topology: "text" { constraint: [primary_key] }
+  level_id: "text" { constraint: [primary_key] }
+  stars: "integer · null"
+  time_ms: "integer · null"
+  moves: "integer"
+  score: "integer · null"
+  achieved_at: "integer"
+  ranked_moves: "integer · null"
+  ranked_stars: "integer · null"
+  ranked_time_ms: "integer · null"
+  ranked_score: "integer · null"
+  ranked_achieved_at: "integer · null"
+  pending: "boolean"
+  revision: "integer"
+}
+level_sync_cursors: { shape: sql_table; style.fill: "#1E3A5F"
+  game_id: "text" { constraint: [primary_key] }
+  topology: "text" { constraint: [primary_key] }
+  cursor: "text"
+}
+profiles: { shape: sql_table; style.fill: "#1E3A5F"
+  id: "text" { constraint: [primary_key] }
+  kind: "text"
+  display_name: "text · null"
+  avatar_id: "text · null"
+  is_active: "boolean"
+  created_at: "integer"
+}
+records: { shape: sql_table; style.fill: "#1E3A5F"
+  profile_id: "text" { constraint: [primary_key; foreign_key] }
+  game_id: "text" { constraint: [primary_key] }
+  topology: "text" { constraint: [primary_key] }
+  score: "integer"
+  achieved_at: "integer"
+  ranked_score: "integer · null"
+  ranked_achieved_at: "integer · null"
+  pending: "boolean"
+  revision: "integer"
+}
+saved_games: { shape: sql_table; style.fill: "#1E3A5F"
+  profile_id: "text" { constraint: [primary_key; foreign_key] }
+  game_id: "text" { constraint: [primary_key] }
+  topology: "text" { constraint: [primary_key] }
+  state_json: "text"
+  codec_version: "integer"
+  saved_at: "integer"
+}
+spend_entries: { shape: sql_table; style.fill: "#1E3A5F"
+  profile_id: "text" { constraint: [primary_key; foreign_key] }
+  id: "text" { constraint: [primary_key] }
+  kind: "text"
+  item_id: "text"
+  jars: "integer"
+  units: "integer"
+  created_at: "integer"
+  pending: "boolean"
+}
+wallet_snapshots: { shape: sql_table; style.fill: "#1E3A5F"
+  profile_id: "text" { constraint: [primary_key; foreign_key] }
+  earned: "integer"
+  spent: "integer"
+  inventory_json: "text"
+  updated_at: "integer"
+}
+
+level_results.profile_id -> profiles.id: "FK · on delete cascade" { style.stroke: "#4A5B70" }
+records.profile_id -> profiles.id: "FK · on delete cascade" { style.stroke: "#4A5B70" }
+saved_games.profile_id -> profiles.id: "FK · on delete cascade" { style.stroke: "#4A5B70" }
+spend_entries.profile_id -> profiles.id: "FK · on delete cascade" { style.stroke: "#4A5B70" }
+wallet_snapshots.profile_id -> profiles.id: "FK · on delete cascade" { style.stroke: "#4A5B70" }

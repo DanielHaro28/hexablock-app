@@ -1,0 +1,517 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "1 · Dominio › hexa_variants › Hexa Merge" {
+  style: { fill: "#EFF5FC"; stroke: "#1E3A5F"; font-color: "#1E3A5F"; font-size: 28; bold: true }
+  c_CellHammered: "CellHammered<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+CellHammered(cell: C)": ""
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FlowerPlaced: "FlowerPlaced<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FlowerPlaced(cell: C)": ""
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FlowerUsed: "FlowerUsed<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FlowerUsed(cell: C)": ""
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_HexaMergeFactory: "HexaMergeFactory<C extends Coord>\nVariantFamily<C, Tile, MergeMove<C>, MergeState<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexaMergeFactory(topology: GridTopology<C>, config: MergeConfig, maxPowers?: int)": ""
+    "-_emptyBoard": "Board<C, Tile>"
+    "-_source": "IPieceSource<Tile>"
+    "-_target": "int"
+    "-_modifiers": "MergeModifiers?"
+    "-_maxPowers": "int"
+    "-static _checkedTarget(target: int)": "int"
+    "-static _checkedBoard<C extends Coord>(board: Board<C, Tile>)": "Board<C, Tile>"
+    "-_createScoring()": "IScoringPolicy<MergeState<C>, MergeEvent<C>>"
+    "+createRules()": "HexaMergeRules<C>"
+    "+createSession(options: NewGameOptions)": "GameSession<C, Tile, MergeMove<C>, MergeState<C>>"
+    "+continueSession(saved: SavedGame<MergeState<C>>)": "GameSession<C, Tile, MergeMove<C>, MergeState<C>>"
+    "-_withUndo(engine: GameEngine<C, Tile, MergeMove<C>, MergeState<C>>, from?: UndoSnapshot<MergeState<C>>?)": "GameSession<C, Tile, MergeMove<C>, MergeState<C>>"
+    "+static const undoLimit": "int"
+    "+static const initialTiles": "int"
+  }
+  c_HexaMergeRules: "HexaMergeRules<C extends Coord>\nGameRules<C, Tile, MergeMove<C>, MergeState<C>>, IPowerCapable<MergeState<C>, MergeMove<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexaMergeRules(_scoring, _source, target, modifiers?, maxPowers?)": ""
+    "+target": "int"
+    "+modifiers": "MergeModifiers?"
+    "-_maxPowers": "int"
+    "-_scoring": "IScoringPolicy<MergeState<C>, MergeEvent<C>>"
+    "-_source": "IPieceSource<Tile>"
+    "-_resolver": "SlideMergeResolver<C, Tile>"
+    "+validMoves(state: MergeState<C>)": "Iterable<MergeMove<C>>"
+    "+rejectionOf(state: MergeState<C>, move: MergeMove<C>)": "RejectionReason?"
+    "+apply(state: MergeState<C>, move: MergeMove<C>)": "Step<C, MergeState<C>>"
+    "-_applySlide(state: MergeState<C>, direction: Direction)": "Step<C, MergeState<C>>"
+    "-_usedAPower(state: MergeState<C>)": "MergeState<C>"
+    "-_hammer(state: MergeState<C>, cell: C)": "Step<C, MergeState<C>>"
+    "-_swap(state: MergeState<C>, first: C, second: C)": "Step<C, MergeState<C>>"
+    "-_sweep(state: MergeState<C>)": "Step<C, MergeState<C>>"
+    "-_hasPowersLeft(state: MergeState<C>)": "bool"
+    "-_canHammer(state: MergeState<C>, cell: C)": "bool"
+    "-_canSwap(state: MergeState<C>, first: C, second: C)": "bool"
+    "-_twos(state: MergeState<C>)": "List<C>"
+    "+availablePowers(state: MergeState<C>)": "List<PowerSpec>"
+    "+maxPowers(state: MergeState<C>)": "int"
+    "+powersUsed(state: MergeState<C>)": "int"
+    "+rescuePowers(state: MergeState<C>)": "List<PowerSpec>"
+    "+powerOf(move: MergeMove<C>)": "PowerSpec?"
+    "+afterResolve(due: MergeState<C>)": "Step<C, MergeState<C>>"
+    "-_maybeAsleep(state: MergeState<C>, cell: C, modifiers: MergeModifiers, events: List<MergeEvent<C>>)": "MergeState<C>"
+    "-_maybeStone(state: MergeState<C>, modifiers: MergeModifiers, events: List<MergeEvent<C>>)": "MergeState<C>"
+    "-_maybeFlower(state: MergeState<C>, modifiers: MergeModifiers, events: List<MergeEvent<C>>)": "MergeState<C>"
+    "-_freeCells(state: MergeState<C>)": "List<C>"
+    "-_slide(state: MergeState<C>, direction: Direction)": "SlideOutcome<C, Tile>"
+    "+evaluate(state: MergeState<C>)": "GameOutcome"
+    "-_hasTheTarget(board: Board<C, Tile>)": "bool"
+  }
+  c_MergeBroomMove: "MergeBroomMove\nMergeMove<Never>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MergeBroomMove()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_MergeConfig: "MergeConfig" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MergeConfig(board: ShapeSpec, percentOfFours?: int, target?: int, modifiers?: MergeModifiers?)": ""
+    "+board": "ShapeSpec"
+    "+percentOfFours": "int"
+    "+target": "int"
+    "+modifiers": "MergeModifiers?"
+  }
+  c_MergeEvent: "«sealed» MergeEvent<C extends Coord>\nGameEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MergeEvent()": ""
+  }
+  c_MergeHammerMove: "MergeHammerMove<C extends Coord>\nMergeMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MergeHammerMove(cell: C)": ""
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_MergeModifiers: "MergeModifiers" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MergeModifiers(stoneFromTile, maxStones, stoneChance, sleepFromTile, sleepChance, sleepSlides, flowerFromScore, flowerMultiplier)": ""
+    "+stoneFromTile": "int"
+    "+maxStones": "int"
+    "+stoneChance": "int"
+    "+sleepFromTile": "int"
+    "+sleepChance": "int"
+    "+sleepSlides": "int"
+    "+flowerFromScore": "int"
+    "+flowerMultiplier": "int"
+  }
+  c_MergeMove: "«sealed» MergeMove<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MergeMove()": ""
+  }
+  c_MergePowers: "«abstract» MergePowers" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+static const hammer": "PowerSpec"
+    "+static const swap": "PowerSpec"
+    "+static const broom": "PowerSpec"
+    "+static const broomTileValue": "int"
+    "+static const all": "List<PowerSpec>"
+    "+static moveOf<C extends Coord>(powerId: String, target: Object?)": "MergeMove<C>?"
+  }
+  c_MergeScoring: "MergeScoring<C extends Coord>\nIScoringPolicy<MergeState<C>, MergeEvent<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MergeScoring(flowerMultiplier?: int)": ""
+    "+flowerMultiplier": "int"
+    "+pointsFor(state: MergeState<C>, events: Iterable<MergeEvent<C>>)": "int"
+  }
+  c_MergeState: "MergeState<C extends Coord>\nGameState<C, Tile>, IRandomSeeded" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MergeState(board, random, seed, score?, targetAlreadyReached?, reachedTile?, stones?, asleep?, flower?, powersUsed?, newTileDue?)": ""
+    "+board": "Board<C, Tile>"
+    "+random": "Xorshift32"
+    "+seed": "int"
+    "+score": "int"
+    "+targetAlreadyReached": "bool"
+    "+stones": "Set<C>"
+    "+asleep": "Map<C, int>"
+    "+flower": "C?"
+    "+powersUsed": "int"
+    "+newTileDue": "bool"
+    "+get fixedCells": "Set<C>"
+    "+get highestTile": "int"
+    "+reachedTile": "int"
+    "-static _highestOf<C extends Coord>(board: Board<C, Tile>)": "int"
+    "-static _max(a: int, b: int)": "int"
+    "+copyWith(board?, random?, score?, targetAlreadyReached?, stones?, asleep?, flower?, withoutFlower?, powersUsed?, newTileDue?)": "MergeState<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_MergeSwapMove: "MergeSwapMove<C extends Coord>\nMergeMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MergeSwapMove(first: C, second: C)": ""
+    "+first": "C"
+    "+second": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RandomTileSource: "RandomTileSource\nIPieceSource<Tile>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+RandomTileSource(percentOfFours: int)": ""
+    "+percentOfFours": "int"
+    "+next(random: Xorshift32)": "(Tile, Xorshift32)"
+  }
+  c_Slide: "Slide\nMergeMove<Never>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Slide(direction: Direction)": ""
+    "+direction": "Direction"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SlideMergeResolver: "SlideMergeResolver<C extends Coord, T extends Mergeable<T>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SlideMergeResolver()": ""
+    "+slide(board: Board<C, T>, direction: Direction, fixed?: Set<C>)": "SlideOutcome<C, T>"
+    "-_slideStretch(board: Board<C, T>, frontFirst: List<C>, changes: Map<C, T?>, moves: Map<C, C>, merges: List<(C, T)>)": "void"
+  }
+  c_SlideOutcome: "SlideOutcome<C extends Coord, T extends Mergeable<T>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "-SlideOutcome._(board: Board<C, T>, moves: Map<C, C>, merges: List<(C, T)>)": ""
+    "+board": "Board<C, T>"
+    "+moves": "Map<C, C>"
+    "+merges": "List<(C, T)>"
+    "+get changedTheBoard": "bool"
+  }
+  c_StonePlaced: "StonePlaced<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StonePlaced(cell: C)": ""
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_Tile: "Tile\nMergeable<Tile>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+Tile(value: int)": ""
+    "+value": "int"
+    "+canMergeWith(other: Tile)": "bool"
+    "+mergedWith(other: Tile)": "Tile"
+    "+get mergePoints": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_TileFellAsleep: "TileFellAsleep<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TileFellAsleep(cell: C, slides: int)": ""
+    "+cell": "C"
+    "+slides": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_TileSpawned: "TileSpawned<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TileSpawned(cell: C, tile: Tile)": ""
+    "+cell": "C"
+    "+tile": "Tile"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_TileWokeUp: "TileWokeUp<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TileWokeUp(cell: C)": ""
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_TilesMerged: "TilesMerged<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TilesMerged(cell: C, tile: Tile)": ""
+    "+cell": "C"
+    "+tile": "Tile"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_TilesSlid: "TilesSlid<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TilesSlid(direction: Direction, moves: Map<C, C>)": ""
+    "+direction": "Direction"
+    "+moves": "Map<C, C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_TilesSwapped: "TilesSwapped<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TilesSwapped(first: C, second: C)": ""
+    "+first": "C"
+    "+second": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_TilesSwept: "TilesSwept<C extends Coord>\nMergeEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TilesSwept(cells: Iterable<C>)": ""
+    "+cells": "List<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_spawnTile: "«function» spawnTile" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+spawnTile<C extends Coord>(source: IPieceSource<Tile>, state: MergeState<C>)": "(MergeState<C>, TileSpawned<C>)?"
+  }
+  ref_CellHammered_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FlowerPlaced_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FlowerUsed_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_GameEngine: "GameEngine\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_GameSession: "GameSession\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_NewGameOptions: "NewGameOptions\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_SavedGame: "SavedGame\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_UndoHistory: "UndoHistory\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_UndoSnapshot: "UndoSnapshot\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_VariantFamily: "VariantFamily\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeFactory_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_Direction: "Direction\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_GameOutcome: "GameOutcome\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_GameRules: "GameRules\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_IPowerCapable: "IPowerCapable\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_InvalidMove: "InvalidMove\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_Step: "Step\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_Victory: "Victory\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaMergeRules_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeConfig_ShapeSpec: "ShapeSpec\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeEvent_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeEvent_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeHammerMove_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeMove_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergePowers_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergePowers_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergePowers_PowerTarget: "PowerTarget\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeScoring_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeScoring_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeState_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeState_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeState_GameState: "GameState\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeState_IRandomSeeded: "IRandomSeeded\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeState_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeSwapMove_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RandomTileSource_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RandomTileSource_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SlideMergeResolver_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SlideMergeResolver_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SlideMergeResolver_Direction: "Direction\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SlideMergeResolver_Mergeable: "Mergeable\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SlideOutcome_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SlideOutcome_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SlideOutcome_Mergeable: "Mergeable\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Slide_Direction: "Direction\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StonePlaced_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TileFellAsleep_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TileSpawned_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TileWokeUp_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Tile_Mergeable: "Mergeable\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TilesMerged_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TilesSlid_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TilesSlid_Direction: "Direction\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TilesSwapped_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_TilesSwept_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_spawnTile_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_spawnTile_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_spawnTile_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_spawnTile_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_CellHammered -> ref_CellHammered_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CellHammered -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FlowerPlaced -> ref_FlowerPlaced_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FlowerPlaced -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FlowerUsed -> ref_FlowerUsed_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FlowerUsed -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_Board: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_GameEngine: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_GameSession: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> c_HexaMergeRules: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_IPieceSource: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_IScoringPolicy: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> c_MergeConfig: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> c_MergeEvent: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> c_MergeModifiers: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaMergeFactory -> c_MergeMove: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeFactory -> c_MergeScoring: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> c_MergeState: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_NewGameOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> c_RandomTileSource: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_SavedGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> c_Tile: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_UndoHistory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_UndoSnapshot: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_VariantFamily: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeFactory -> ref_HexaMergeFactory_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeFactory -> c_spawnTile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_CellHammered: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_Direction: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_FlowerPlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_FlowerUsed: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_GameOutcome: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_GameRules: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeRules -> ref_HexaMergeRules_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_IPieceSource: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaMergeRules -> ref_HexaMergeRules_IPowerCapable: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeRules -> ref_HexaMergeRules_IScoringPolicy: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaMergeRules -> ref_HexaMergeRules_InvalidMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_MergeBroomMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaMergeRules -> c_MergeHammerMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_MergeModifiers: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaMergeRules -> c_MergeMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeRules -> c_MergePowers: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_MergeState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeRules -> c_MergeSwapMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_Slide: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules <-> c_SlideMergeResolver: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaMergeRules -> c_SlideOutcome: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_Step: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_StonePlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_Tile: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaMergeRules -> c_TileFellAsleep: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_TileSpawned: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_TileWokeUp: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_TilesMerged: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_TilesSlid: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_TilesSwapped: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_TilesSwept: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_Victory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> ref_HexaMergeRules_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaMergeRules -> c_spawnTile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeBroomMove -> c_MergeMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeConfig -> c_MergeModifiers: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_MergeConfig -> ref_MergeConfig_ShapeSpec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MergeEvent -> ref_MergeEvent_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeEvent -> ref_MergeEvent_GameEvent: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeHammerMove -> ref_MergeHammerMove_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeHammerMove -> c_MergeMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeMove -> ref_MergeMove_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergePowers -> ref_MergePowers_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergePowers -> c_MergeBroomMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergePowers -> c_MergeHammerMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergePowers -> c_MergeMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergePowers -> c_MergeSwapMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergePowers -> ref_MergePowers_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergePowers -> ref_MergePowers_PowerTarget: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_CellHammered: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> ref_MergeScoring_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_FlowerPlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_FlowerUsed: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> ref_MergeScoring_IScoringPolicy: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeScoring -> c_MergeEvent: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeScoring -> c_MergeState: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeScoring -> c_StonePlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_Tile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_TileFellAsleep: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_TileSpawned: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_TileWokeUp: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_TilesMerged: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_TilesSlid: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_TilesSwapped: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeScoring -> c_TilesSwept: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeState -> ref_MergeState_Board: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MergeState -> ref_MergeState_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeState -> ref_MergeState_GameState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeState -> ref_MergeState_IRandomSeeded: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeState -> c_Tile: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeState -> ref_MergeState_Xorshift32: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MergeSwapMove -> ref_MergeSwapMove_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeSwapMove -> c_MergeMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RandomTileSource -> ref_RandomTileSource_IPieceSource: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RandomTileSource -> c_Tile: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RandomTileSource -> ref_RandomTileSource_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Slide -> ref_Slide_Direction: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_Slide -> c_MergeMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SlideMergeResolver -> ref_SlideMergeResolver_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SlideMergeResolver -> ref_SlideMergeResolver_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SlideMergeResolver -> ref_SlideMergeResolver_Direction: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SlideMergeResolver -> ref_SlideMergeResolver_Mergeable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SlideMergeResolver -> c_SlideOutcome: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SlideOutcome -> ref_SlideOutcome_Board: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SlideOutcome -> ref_SlideOutcome_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SlideOutcome -> ref_SlideOutcome_Mergeable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StonePlaced -> ref_StonePlaced_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StonePlaced -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_Tile -> ref_Tile_Mergeable: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TileFellAsleep -> ref_TileFellAsleep_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TileFellAsleep -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TileSpawned -> ref_TileSpawned_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TileSpawned -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TileSpawned -> c_Tile: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_TileWokeUp -> ref_TileWokeUp_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TileWokeUp -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TilesMerged -> ref_TilesMerged_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TilesMerged -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TilesMerged -> c_Tile: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_TilesSlid -> ref_TilesSlid_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TilesSlid -> ref_TilesSlid_Direction: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_TilesSlid -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TilesSwapped -> ref_TilesSwapped_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TilesSwapped -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TilesSwept -> ref_TilesSwept_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TilesSwept -> c_MergeEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_spawnTile -> ref_spawnTile_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_spawnTile -> ref_spawnTile_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_spawnTile -> ref_spawnTile_IPieceSource: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_spawnTile -> c_MergeState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_spawnTile -> c_Tile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_spawnTile -> c_TileSpawned: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_spawnTile -> ref_spawnTile_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

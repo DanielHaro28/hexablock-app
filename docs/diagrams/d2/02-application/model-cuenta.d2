@@ -1,0 +1,272 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "2 · Aplicación › modelo de la aplicación › cuenta, perfil y ajustes" {
+  style: { fill: "#ECF9F5"; stroke: "#00675F"; font-color: "#00675F"; font-size: 28; bold: true }
+  c_AccountActivation: "AccountActivation" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+AccountActivation(_sessions: ISessionStore, _profiles: IProfileRepository, _clock: IClock)": ""
+    "-_sessions": "ISessionStore"
+    "-_profiles": "IProfileRepository"
+    "-_clock": "IClock"
+    "+blocked()": "Future<bool>"
+    "+activate(signedIn: SignedIn)": "Future<Profile>"
+  }
+  c_AppLanguage: "«enum» AppLanguage" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+es": ""
+    "+en": ""
+    "+static ofSystem(code: String?)": "AppLanguage"
+    "+static fromCode(code: String?)": "AppLanguage?"
+  }
+  c_CellShapeChange: "CellShapeChange\nSettingsChange" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+CellShapeChange(shape: String)": ""
+    "+shape": "String"
+    "+applyTo(settings: Settings)": "Settings"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_CellShapeChoice: "CellShapeChoice" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+CellShapeChoice(id: String?, locked: bool)": ""
+    "+id": "String?"
+    "+locked": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_CosmeticChoice: "CosmeticChoice" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+CosmeticChoice(selected?: ShopItem?, owned?: List<ShopItem>)": ""
+    "+static ownedIn(catalog: ShopCatalog, wallet: Wallet, kind: ShopItemKind)": "List<ShopItem>"
+    "+selected": "ShopItem?"
+    "+owned": "List<ShopItem>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_Credentials: "Credentials" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Credentials(email: String, password: String)": ""
+    "+email": "String"
+    "+password": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_GuardedSessionStore: "GuardedSessionStore\nISessionStore" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GuardedSessionStore(_store: ISessionStore)": ""
+    "-_store": "ISessionStore"
+    "-_last": "Future<void>"
+    "+read()": "Future<Session?>"
+    "+write(session: Session)": "Future<void>"
+    "+clear()": "Future<void>"
+    "+forgetRejected(rejected: Session)": "Future<void>"
+    "-_inTurn<T>(operation: Future<T> Function())": "Future<T>"
+  }
+  c_LanguageChange: "LanguageChange\nSettingsChange" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LanguageChange(language: AppLanguage)": ""
+    "+language": "AppLanguage"
+    "+applyTo(settings: Settings)": "Settings"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_MusicChange: "MusicChange\nSettingsChange" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+MusicChange(on: bool)": ""
+    "+on": "bool"
+    "+applyTo(settings: Settings)": "Settings"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_NewAccount: "NewAccount" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+NewAccount(email: String, password: String, displayName: String)": ""
+    "+email": "String"
+    "+password": "String"
+    "+displayName": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PasswordRule: "«abstract» PasswordRule" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+static const minLength": "int"
+    "+static const maxLength": "int"
+    "+static violation(password: String)": "String?"
+  }
+  c_Profile: "Profile" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Profile(id: ProfileId, kind: ProfileKind, createdAt: DateTime, displayName?: String?, avatarId?: String?)": ""
+    "+id": "ProfileId"
+    "+kind": "ProfileKind"
+    "+displayName": "String?"
+    "+avatarId": "String?"
+    "+createdAt": "DateTime"
+    "+get isGuest": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_ProfileKind: "«enum» ProfileKind" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+guest": ""
+    "+account": ""
+  }
+  c_Session: "Session" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Session(accessToken: String, expiresAt: DateTime)": ""
+    "+accessToken": "String"
+    "+expiresAt": "DateTime"
+    "+isValidAt(now: DateTime)": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_Settings: "Settings" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Settings(language?: AppLanguage?, cellShape?: String?, soundEffectsOn?: bool, musicOn?: bool, tileSymbolsOn?: bool)": ""
+    "+language": "AppLanguage?"
+    "+cellShape": "String?"
+    "+soundEffectsOn": "bool"
+    "+musicOn": "bool"
+    "+tileSymbolsOn": "bool"
+    "+copyWith(language?: AppLanguage?, cellShape?: String?, soundEffectsOn?: bool?, musicOn?: bool?, tileSymbolsOn?: bool?)": "Settings"
+    "+languageOn(systemLanguageCode: String?)": "AppLanguage"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SettingsChange: "«sealed» SettingsChange" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SettingsChange()": ""
+    "+abstract applyTo(settings: Settings)": "Settings"
+  }
+  c_SignInRule: "«abstract» SignInRule" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+static const signedIn": "String"
+    "+static blocks(active: Profile, session: Session?, now: DateTime)": "bool"
+  }
+  c_SignedIn: "SignedIn" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SignedIn(account: ProfileId, displayName: String, session: Session)": ""
+    "+account": "ProfileId"
+    "+displayName": "String"
+    "+session": "Session"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SoundEffectsChange: "SoundEffectsChange\nSettingsChange" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SoundEffectsChange(on: bool)": ""
+    "+on": "bool"
+    "+applyTo(settings: Settings)": "Settings"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_TileSymbolsChange: "TileSymbolsChange\nSettingsChange" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+TileSymbolsChange(on: bool)": ""
+    "+on": "bool"
+    "+applyTo(settings: Settings)": "Settings"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  ref_AccountActivation_IClock: "IClock\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountActivation_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountActivation_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CellShapeChoice_ActiveCellShape: "ActiveCellShape\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CellShapeChoice_GetCellShapeUseCase: "GetCellShapeUseCase\nAplicación · casos de uso" { link: "use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CellShapeChoice_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CellShapeChoice_SettingsState: "SettingsState\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CellShapeChoice__CellShapeChips: "_CellShapeChips\nInfraestructura · pantallas" { link: "../04-frameworks/screens-ajustes.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CosmeticChoice_ShopCatalog: "ShopCatalog\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CosmeticChoice_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CosmeticChoice_ShopItemKind: "ShopItemKind\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CosmeticChoice_Wallet: "Wallet\nAplicación · modelo de la aplicación" { link: "model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Credentials_AccountCubit: "AccountCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Credentials_HttpAuthGateway: "HttpAuthGateway\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Credentials_IAuthGateway: "IAuthGateway\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Credentials_LoginUseCase: "LoginUseCase\nAplicación · casos de uso" { link: "use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Credentials_pageFor: "pageFor\nInfraestructura · configuración" { link: "../04-frameworks/config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Credentials_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GuardedSessionStore_ISessionStore: "ISessionStore\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_NewAccount_AccountCubit: "AccountCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_NewAccount_HttpAuthGateway: "HttpAuthGateway\nAdaptadores · gateways y métricas" { link: "../03-adapters/gateways-gateways.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_NewAccount_IAuthGateway: "IAuthGateway\nAplicación · puertos" { link: "ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_NewAccount_RegisterUseCase: "RegisterUseCase\nAplicación · casos de uso" { link: "use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_NewAccount_pageFor: "pageFor\nInfraestructura · configuración" { link: "../04-frameworks/config-composicion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_NewAccount_registerDependencies: "registerDependencies\nInfraestructura · configuración" { link: "../04-frameworks/config-dependencias.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PasswordRule_RegisterUseCase: "RegisterUseCase\nAplicación · casos de uso" { link: "use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_Profile_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignedIn_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_AccountActivation -> ref_AccountActivation_IClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountActivation -> ref_AccountActivation_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountActivation -> ref_AccountActivation_ISessionStore: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountActivation -> c_Profile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountActivation -> c_ProfileKind: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountActivation -> c_SignInRule: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountActivation -> c_SignedIn: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CellShapeChange -> c_Settings: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CellShapeChange -> c_SettingsChange: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_CosmeticChoice -> ref_CosmeticChoice_ShopCatalog: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CosmeticChoice -> ref_CosmeticChoice_ShopItem: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_CosmeticChoice -> ref_CosmeticChoice_ShopItemKind: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CosmeticChoice -> ref_CosmeticChoice_Wallet: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GuardedSessionStore -> ref_GuardedSessionStore_ISessionStore: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GuardedSessionStore -> c_Session: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LanguageChange -> c_AppLanguage: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LanguageChange -> c_Settings: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LanguageChange -> c_SettingsChange: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MusicChange -> c_Settings: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MusicChange -> c_SettingsChange: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_Profile <-> ref_Profile_ProfileId: { style.stroke: "#8995A5"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_Profile -> c_ProfileKind: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_Settings -> c_AppLanguage: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_SettingsChange -> c_Settings: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SignInRule -> c_Profile: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SignInRule -> c_ProfileKind: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SignInRule -> c_Session: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SignedIn -> ref_SignedIn_ProfileId: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SignedIn <-> c_Session: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SoundEffectsChange -> c_Settings: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SoundEffectsChange -> c_SettingsChange: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_TileSymbolsChange -> c_Settings: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_TileSymbolsChange -> c_SettingsChange: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_CellShapeChoice_ActiveCellShape -> c_CellShapeChoice: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_CellShapeChoice_GetCellShapeUseCase -> c_CellShapeChoice: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_CellShapeChoice_SettingsCubit -> c_CellShapeChoice: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_CellShapeChoice_SettingsState -> c_CellShapeChoice: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  ref_CellShapeChoice__CellShapeChips -> c_CellShapeChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_Credentials_AccountCubit -> c_Credentials: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_Credentials_HttpAuthGateway -> c_Credentials: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_Credentials_IAuthGateway -> c_Credentials: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_Credentials_LoginUseCase -> c_Credentials: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_Credentials_pageFor -> c_Credentials: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_Credentials_registerDependencies -> c_Credentials: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_NewAccount_AccountCubit -> c_NewAccount: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  ref_NewAccount_HttpAuthGateway -> c_NewAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_NewAccount_IAuthGateway -> c_NewAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_NewAccount_RegisterUseCase -> c_NewAccount: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  ref_NewAccount_pageFor -> c_NewAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_NewAccount_registerDependencies -> c_NewAccount: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  ref_PasswordRule_RegisterUseCase -> c_PasswordRule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

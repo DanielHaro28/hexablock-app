@@ -1,0 +1,302 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "2 · Aplicación › modelo de la aplicación › economía, tienda y ranking" {
+  style: { fill: "#ECF9F5"; stroke: "#00675F"; font-color: "#00675F"; font-size: 28; bold: true }
+  c_Achievement: "«sealed» Achievement" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Achievement(gameId: String, item: String)": ""
+    "+gameId": "String"
+    "+item": "String"
+  }
+  c_Earnings: "Earnings" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+Earnings(earned: int, gifts: Map<String, int>)": ""
+    "+earned": "int"
+    "+gifts": "Map<String, int>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_EconomyConfig: "EconomyConfig" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+EconomyConfig(startingGift: int, rewards: Map<String, GameReward>, achievements: List<Achievement>, powersPerGame: int)": ""
+    "+startingGift": "int"
+    "+rewards": "Map<String, GameReward>"
+    "+achievements": "List<Achievement>"
+    "+powersPerGame": "int"
+  }
+  c_GameReward: "«sealed» GameReward" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameReward()": ""
+  }
+  c_IWalletReader: "«interface» IWalletReader" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+abstract forProfile(profile: ProfileId)": "Future<Wallet>"
+  }
+  c_LeaderboardEntry: "LeaderboardEntry" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LeaderboardEntry(rank, displayName, score?, stars?, time?, moves?, completedLevels?, totalStars?)": ""
+    "+rank": "int"
+    "+displayName": "String"
+    "+score": "int?"
+    "+stars": "int?"
+    "+time": "Duration?"
+    "+moves": "int?"
+    "+completedLevels": "int?"
+    "+totalStars": "int?"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LeaderboardKind: "«enum» LeaderboardKind" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+highScore": ""
+    "+levelByStars": ""
+    "+levelByMoves": ""
+    "+completedLevels": ""
+  }
+  c_LeaderboardPage: "LeaderboardPage" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LeaderboardPage(query: LeaderboardQuery, kind: LeaderboardKind, total: int, entries: List<LeaderboardEntry>, me?: LeaderboardEntry?, cached?: bool)": ""
+    "+query": "LeaderboardQuery"
+    "+kind": "LeaderboardKind"
+    "+total": "int"
+    "+entries": "List<LeaderboardEntry>"
+    "+me": "LeaderboardEntry?"
+    "+cached": "bool"
+    "+asCached()": "LeaderboardPage"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+    "-static _sameEntries(a: List<LeaderboardEntry>, b: List<LeaderboardEntry>)": "bool"
+  }
+  c_LeaderboardQuery: "LeaderboardQuery" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LeaderboardQuery(game: GameKey, levelId?: String?, limit?: int, offset?: int)": ""
+    "+static const defaultLimit": "int"
+    "+static const maxLimit": "int"
+    "+static const maxOffset": "int"
+    "+game": "GameKey"
+    "+levelId": "String?"
+    "+limit": "int"
+    "+offset": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LevelAchievement: "LevelAchievement\nAchievement" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelAchievement(gameId: String, order: int, item: String)": ""
+    "+order": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_LevelReward: "LevelReward\nGameReward" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+LevelReward(perLevel?: int, perStar?: int, levelField?: String?, perFieldUnit?: int)": ""
+    "+perLevel": "int"
+    "+perStar": "int"
+    "+levelField": "String?"
+    "+perFieldUnit": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RecordAchievement: "RecordAchievement\nAchievement" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+RecordAchievement(gameId: String, score: int, item: String)": ""
+    "+score": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RecordReward: "RecordReward\nGameReward" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+RecordReward(divisor: int, cap: int)": ""
+    "+divisor": "int"
+    "+cap": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RemoteWallet: "RemoteWallet" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+RemoteWallet(earned: int, spent: int, inventory: Map<String, int>, history: List<SpendEntry>)": ""
+    "+earned": "int"
+    "+spent": "int"
+    "+inventory": "Map<String, int>"
+    "+history": "List<SpendEntry>"
+    "+get balance": "int"
+    "+snapshotAt(receivedAt: DateTime)": "WalletSnapshot"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RewardPolicy: "«abstract» RewardPolicy" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+static of(progress: Map<GameKey, VariantProgress>, levels: Iterable<LevelDefinition>, config: EconomyConfig)": "Earnings"
+    "-static _levelsHoney(reward: LevelReward, played: LevelsProgress, gameId: String, definitions: Map<(String, String), LevelDefinition>)": "int"
+    "-static _recordHoney(reward: RecordReward, record: HighScoreProgress)": "int"
+    "-static _reached(achievement: Achievement, progress: Map<GameKey, VariantProgress>, definitions: Map<(String, String), LevelDefinition>)": "bool"
+  }
+  c_ShopCatalog: "ShopCatalog" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ShopCatalog(items: Iterable<ShopItem>)": ""
+    "-_byId": "Map<String, ShopItem>"
+    "+get items": "List<ShopItem>"
+    "+ofKind(kind: ShopItemKind)": "List<ShopItem>"
+    "+byId(id: String)": "ShopItem?"
+    "+priceOfPower(power: String)": "int?"
+    "+inventoryKeyOf(id: String)": "String"
+  }
+  c_ShopItem: "ShopItem" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ShopItem(id, kind, price, order, name, power?, units?, look?, retired?)": ""
+    "+id": "String"
+    "+kind": "ShopItemKind"
+    "+price": "int"
+    "+order": "int"
+    "+name": "Map<String, String>"
+    "+power": "String?"
+    "+units": "int"
+    "+look": "String?"
+    "+retired": "bool"
+    "+get isUnique": "bool"
+    "+get inventoryKey": "String"
+    "+toString()": "String"
+  }
+  c_ShopItemKind: "«enum» ShopItemKind" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+power": ""
+    "+pack": ""
+    "+theme": ""
+    "+avatar": ""
+  }
+  c_SpendEntry: "SpendEntry" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SpendEntry(id: String, kind: SpendKind, item: String, jars: int, units: int, createdAt: DateTime)": ""
+    "+id": "String"
+    "+kind": "SpendKind"
+    "+item": "String"
+    "+jars": "int"
+    "+units": "int"
+    "+createdAt": "DateTime"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SpendKind: "«enum» SpendKind" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+purchase": ""
+    "+power": ""
+  }
+  c_SpendOutcome: "SpendOutcome" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SpendOutcome.accepted(id: String)": ""
+    "+SpendOutcome.rejected(id: String, reason: String)": ""
+    "+id": "String"
+    "+reason": "String?"
+    "+get accepted": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SpendsResult: "SpendsResult" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SpendsResult(outcomes: List<SpendOutcome>, wallet: RemoteWallet)": ""
+    "+static const maxEntries": "int"
+    "+outcomes": "List<SpendOutcome>"
+    "+wallet": "RemoteWallet"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_Wallet: "Wallet" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "-Wallet._(earned: int, spent: int, inventory: Map<String, int>, _catalog: ShopCatalog)": ""
+    "+factory Wallet.of(earnings: Earnings, entries: Iterable<SpendEntry>, catalog: ShopCatalog)": ""
+    "+earned": "int"
+    "+spent": "int"
+    "+inventory": "Map<String, int>"
+    "+get balance": "int"
+    "+canPay(price: int)": "bool"
+    "+units(key: String)": "int"
+    "+canUse(key: String)": "bool"
+    "-_catalog": "ShopCatalog"
+    "+priceOfPower(power: String)": "int?"
+    "+powerCost(power: String, after?: SpendEntry?)": "({int jars, int units})?"
+    "+toString()": "String"
+  }
+  c_WalletSnapshot: "WalletSnapshot" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+WalletSnapshot(earned: int, spent: int, inventory: Map<String, int>, updatedAt: DateTime)": ""
+    "+earned": "int"
+    "+spent": "int"
+    "+inventory": "Map<String, int>"
+    "+updatedAt": "DateTime"
+    "+get balance": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  ref_IWalletReader_ProfileId: "ProfileId\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LeaderboardQuery_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RewardPolicy_GameKey: "GameKey\nAplicación · modelo de la aplicación" { link: "model-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RewardPolicy_HighScoreProgress: "HighScoreProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RewardPolicy_LevelAttempt: "LevelAttempt\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RewardPolicy_LevelDefinition: "LevelDefinition\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RewardPolicy_LevelsProgress: "LevelsProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RewardPolicy_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_EconomyConfig <-> c_Achievement: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_EconomyConfig <-> c_GameReward: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_IWalletReader -> ref_IWalletReader_ProfileId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_IWalletReader -> c_Wallet: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LeaderboardPage <-> c_LeaderboardEntry: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_LeaderboardPage -> c_LeaderboardKind: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardPage -> c_LeaderboardQuery: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LeaderboardQuery -> ref_LeaderboardQuery_GameKey: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LevelAchievement -> c_Achievement: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LevelReward -> c_GameReward: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RecordAchievement -> c_Achievement: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RecordReward -> c_GameReward: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RemoteWallet -> c_SpendEntry: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_RemoteWallet -> c_WalletSnapshot: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> c_Achievement: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> c_Earnings: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> c_EconomyConfig: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> ref_RewardPolicy_GameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> ref_RewardPolicy_HighScoreProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> c_LevelAchievement: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> ref_RewardPolicy_LevelAttempt: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> ref_RewardPolicy_LevelDefinition: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> c_LevelReward: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> ref_RewardPolicy_LevelsProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> c_RecordAchievement: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> c_RecordReward: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RewardPolicy -> ref_RewardPolicy_VariantProgress: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopCatalog <-> c_ShopItem: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_ShopCatalog -> c_ShopItemKind: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ShopItem -> c_ShopItemKind: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SpendEntry -> c_SpendKind: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SpendsResult -> c_RemoteWallet: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SpendsResult <-> c_SpendOutcome: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_Wallet -> c_Earnings: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_Wallet -> c_ShopCatalog: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_Wallet -> c_SpendEntry: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

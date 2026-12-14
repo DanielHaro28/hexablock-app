@@ -1,263 +1,265 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3500" height="3410" viewBox="-1750 -1680 3500 3410">
-<title>HexaBlock · Responsibilities by layer</title>
-<rect x="-1750" y="-1680" width="3500" height="3410" fill="white"/>
-<defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-<path d="M0 0 L8 4 L0 8 Z" fill="#425672"/></marker></defs>
-<g text-anchor="middle" font-family="DejaVu Sans, sans-serif">
-<circle r="1425" fill="#ddf5ef" stroke="#125e59" stroke-width="2"/>
-<circle r="1045" fill="#d8e6ff" stroke="#214e92" stroke-width="2"/>
-<circle r="690" fill="#ebdffa" stroke="#623c97" stroke-width="2"/>
-<circle r="238" fill="#ffe9b8" stroke="#88480a" stroke-width="2"/>
-<text x="0" y="-1593.68" font-size="48" font-weight="700" fill="#172e49">HexaBlock   /   Architecture</text>
-<rect x="-1167.5" y="1555.0" width="535" height="70" rx="16" fill="#ffe9b8" stroke="#88480a" stroke-width="2"/>
-<text x="-900" y="1598.84" font-size="26" font-weight="700" fill="#88480a">01   Domain</text>
-<rect x="-612.5" y="1555.0" width="535" height="70" rx="16" fill="#ebdffa" stroke="#623c97" stroke-width="2"/>
-<text x="-345" y="1598.84" font-size="26" font-weight="700" fill="#623c97">02   Application</text>
-<rect x="-37.5" y="1555.0" width="535" height="70" rx="16" fill="#d8e6ff" stroke="#214e92" stroke-width="2"/>
-<text x="230" y="1598.84" font-size="26" font-weight="700" fill="#214e92">03   Interface adapters</text>
-<rect x="587.5" y="1555.0" width="535" height="70" rx="16" fill="#ddf5ef" stroke="#125e59" stroke-width="2"/>
-<text x="855" y="1598.84" font-size="26" font-weight="700" fill="#125e59">04   Frameworks &amp; infrastructure</text>
-<text x="0" y="1678.16" font-size="24" font-weight="400" fill="#172e49">Arrows show dependencies between groups.  ·  Dark labels show external integrations.  ·  Application actions omit the UseCase suffix.</text>
-<rect x="-162.5" y="-1539.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
-<text x="0" y="-1502.52" font-size="22" font-weight="700" fill="white">Flutter · AudioPlayers</text>
-<rect x="-159.0" y="-1311.0" width="318" height="152" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="0" y="-1278.86" font-size="21" font-weight="700" fill="#125e59">GAMEPLAY</text>
-<text x="0" y="-1246.2" font-size="20" font-weight="400" fill="#172e49">GamePage</text>
-<text x="0" y="-1222.2" font-size="20" font-weight="400" fill="#172e49">GameWiring</text>
-<text x="0" y="-1198.2" font-size="20" font-weight="400" fill="#172e49">AudioFacade</text>
-<text x="0" y="-1174.2" font-size="20" font-weight="400" fill="#172e49">AudioplayersDevice</text>
-<rect x="-159.0" y="-958.0" width="318" height="176" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="0" y="-925.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="0" y="-893.2" font-size="20" font-weight="400" fill="#172e49">GameCubit</text>
-<text x="0" y="-869.2" font-size="20" font-weight="400" fill="#172e49">LinesStateCodec</text>
-<text x="0" y="-845.2" font-size="20" font-weight="400" fill="#172e49">FitStateCodec</text>
-<text x="0" y="-821.2" font-size="20" font-weight="400" fill="#172e49">SortStateCodec</text>
-<text x="0" y="-797.2" font-size="20" font-weight="400" fill="#172e49">MergeStateCodec</text>
-<rect x="-150.0" y="-614.0" width="300" height="248" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="0" y="-581.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="0" y="-549.2" font-size="20" font-weight="400" fill="#172e49">StartGame · ApplyMove</text>
-<text x="0" y="-525.2" font-size="20" font-weight="400" fill="#172e49">CheckMove · PauseGame</text>
-<text x="0" y="-501.2" font-size="20" font-weight="400" fill="#172e49">ResumeGame · LeaveGame</text>
-<text x="0" y="-477.88" font-size="18" font-weight="400" fill="#172e49">ContinuePlaying · UndoMove</text>
-<text x="0" y="-453.2" font-size="20" font-weight="400" fill="#172e49">RedoMove · UsePower</text>
-<text x="0" y="-430.22" font-size="17" font-weight="400" fill="#172e49">FinishGame · CheckGameOwner</text>
-<text x="0" y="-405.2" font-size="20" font-weight="400" fill="#172e49">EndRescue · CloseGame</text>
-<text x="0" y="-381.2" font-size="20" font-weight="400" fill="#172e49">ISavedGameRepository</text>
-<path d="M0 -1159 L0 -962" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M0 -782 L0 -618" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M0 -366 L0 -242" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M0 -1311 L0 -1477" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<rect x="997.5" y="-1189.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
-<text x="1160" y="-1152.52" font-size="22" font-weight="700" fill="white">Level assets</text>
-<rect x="714.0" y="-949.0" width="318" height="152" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="873" y="-916.86" font-size="21" font-weight="700" fill="#125e59">LEVELS</text>
-<text x="873" y="-884.2" font-size="20" font-weight="400" fill="#172e49">LevelSelectScreen</text>
-<text x="873" y="-861.22" font-size="17" font-weight="400" fill="#172e49">DriftDownloadedLevelStorage</text>
-<text x="873" y="-836.2" font-size="20" font-weight="400" fill="#172e49">AssetLevelSource</text>
-<text x="873" y="-812.2" font-size="20" font-weight="400" fill="#172e49">LevelValidatorRegistry</text>
-<rect x="456.0" y="-715.0" width="318" height="200" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="615" y="-682.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="615" y="-650.2" font-size="20" font-weight="400" fill="#172e49">LevelSelectCubit</text>
-<text x="615" y="-626.2" font-size="20" font-weight="400" fill="#172e49">LocalLevelRepository</text>
-<text x="615" y="-602.2" font-size="20" font-weight="400" fill="#172e49">HttpLevelGateway</text>
-<text x="615" y="-578.2" font-size="20" font-weight="400" fill="#172e49">LevelMapper</text>
-<text x="615" y="-554.2" font-size="20" font-weight="400" fill="#172e49">FitLevelMapper</text>
-<text x="615" y="-530.2" font-size="20" font-weight="400" fill="#172e49">SortLevelMapper</text>
-<rect x="196.0" y="-446.0" width="300" height="200" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="346" y="-413.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="346" y="-381.2" font-size="20" font-weight="400" fill="#172e49">LoadLevels</text>
-<text x="346" y="-357.2" font-size="20" font-weight="400" fill="#172e49">DownloadLevels</text>
-<text x="346" y="-333.2" font-size="20" font-weight="400" fill="#172e49">ResolveNextLevel</text>
-<text x="346" y="-309.2" font-size="20" font-weight="400" fill="#172e49">ILevelRepository</text>
-<text x="346" y="-285.2" font-size="20" font-weight="400" fill="#172e49">ILevelGateway</text>
-<text x="346" y="-261.2" font-size="20" font-weight="400" fill="#172e49">ILevelValidator</text>
-<path d="M797 -797 L718 -718" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M515 -515 L449 -449" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M949 -949 L1128 -1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<rect x="1417.5" y="-29.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
-<text x="1580" y="7.48" font-size="22" font-weight="700" fill="white">Connectivity Plus</text>
-<rect x="1076.0" y="-76.0" width="318" height="152" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="1235" y="-43.86" font-size="21" font-weight="700" fill="#125e59">SYNC</text>
-<text x="1235" y="-11.2" font-size="20" font-weight="400" fill="#172e49">ConnectivityAdapter</text>
-<text x="1235" y="12.8" font-size="20" font-weight="400" fill="#172e49">DriftProgressStorage</text>
-<text x="1235" y="36.8" font-size="20" font-weight="400" fill="#172e49">DioApiClient</text>
-<text x="1235" y="60.8" font-size="20" font-weight="400" fill="#172e49">OfflineApiClient</text>
-<rect x="711.0" y="-88.0" width="318" height="176" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="870" y="-55.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="870" y="-23.2" font-size="20" font-weight="400" fill="#172e49">SyncCubit</text>
-<text x="870" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">LocalSyncOutbox</text>
-<text x="870" y="24.8" font-size="20" font-weight="400" fill="#172e49">HttpProgressGateway</text>
-<text x="870" y="48.8" font-size="20" font-weight="400" fill="#172e49">ProgressMapper</text>
-<text x="870" y="72.8" font-size="20" font-weight="400" fill="#172e49">ApiClient</text>
-<rect x="340.0" y="-88.0" width="300" height="176" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="490" y="-55.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="490" y="-23.2" font-size="20" font-weight="400" fill="#172e49">PullProgress</text>
-<text x="490" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">SyncProgress</text>
-<text x="490" y="24.8" font-size="20" font-weight="400" fill="#172e49">IProgressGateway</text>
-<text x="490" y="48.8" font-size="20" font-weight="400" fill="#172e49">IConnectivity</text>
-<text x="490" y="72.8" font-size="20" font-weight="400" fill="#172e49">ISyncOutbox</text>
-<path d="M1076 0 L1033 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M711 0 L644 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M1394 0 L1414 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<rect x="997.5" y="1131.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
-<text x="1160" y="1167.48" font-size="22" font-weight="700" fill="white">Shop &amp; economy JSON</text>
-<rect x="714.0" y="785.0" width="318" height="176" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="873" y="817.14" font-size="21" font-weight="700" fill="#125e59">ECONOMY</text>
-<text x="873" y="849.8" font-size="20" font-weight="400" fill="#172e49">ShopScreen</text>
-<text x="873" y="873.8" font-size="20" font-weight="400" fill="#172e49">AssetShopCatalog</text>
-<text x="873" y="897.8" font-size="20" font-weight="400" fill="#172e49">AssetEconomyConfig</text>
-<text x="873" y="921.8" font-size="20" font-weight="400" fill="#172e49">DriftSpendLedgerStorage</text>
-<text x="873" y="945.12" font-size="18" font-weight="400" fill="#172e49">DriftWalletSnapshotStorage</text>
-<rect x="456.0" y="491.0" width="318" height="248" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="615" y="523.14" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="615" y="555.8" font-size="20" font-weight="400" fill="#172e49">ShopCubit</text>
-<text x="615" y="579.8" font-size="20" font-weight="400" fill="#172e49">WalletCubit</text>
-<text x="615" y="603.12" font-size="18" font-weight="400" fill="#172e49">LocalSpendLedgerRepository</text>
-<text x="615" y="626.44" font-size="16" font-weight="400" fill="#172e49">LocalWalletSnapshotRepository</text>
-<text x="615" y="651.8" font-size="20" font-weight="400" fill="#172e49">HttpWalletGateway</text>
-<text x="615" y="675.8" font-size="20" font-weight="400" fill="#172e49">WalletMapper</text>
-<text x="615" y="699.8" font-size="20" font-weight="400" fill="#172e49">EconomyConfigMapper</text>
-<text x="615" y="723.8" font-size="20" font-weight="400" fill="#172e49">ShopCatalogMapper</text>
-<rect x="196.0" y="234.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="346" y="266.14" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="346" y="298.8" font-size="20" font-weight="400" fill="#172e49">GetWallet</text>
-<text x="346" y="322.8" font-size="20" font-weight="400" fill="#172e49">PurchaseItem</text>
-<text x="346" y="346.8" font-size="20" font-weight="400" fill="#172e49">IWalletGateway</text>
-<text x="346" y="370.8" font-size="20" font-weight="400" fill="#172e49">ISpendLedgerRepository</text>
-<text x="346" y="394.46" font-size="19" font-weight="400" fill="#172e49">IWalletSnapshotRepository</text>
-<text x="346" y="418.8" font-size="20" font-weight="400" fill="#172e49">IEconomyConfig</text>
-<text x="346" y="442.8" font-size="20" font-weight="400" fill="#172e49">IShopCatalog</text>
-<path d="M785 785 L742 742" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M491 491 L461 461" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M961 961 L1128 1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<rect x="-162.5" y="1481.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
-<text x="0" y="1517.48" font-size="22" font-weight="700" fill="white">HexaBlock API · Dio</text>
-<rect x="-159.0" y="1171.0" width="318" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="0" y="1203.14" font-size="21" font-weight="700" fill="#125e59">LEADERBOARD</text>
-<text x="0" y="1235.8" font-size="20" font-weight="400" fill="#172e49">LeaderboardScreen</text>
-<text x="0" y="1259.8" font-size="20" font-weight="400" fill="#172e49">MemoryLeaderboardCache</text>
-<text x="0" y="1283.8" font-size="20" font-weight="400" fill="#172e49">DioApiClient</text>
-<rect x="-159.0" y="794.0" width="318" height="152" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="0" y="826.14" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="0" y="858.8" font-size="20" font-weight="400" fill="#172e49">LeaderboardCubit</text>
-<text x="0" y="882.8" font-size="20" font-weight="400" fill="#172e49">HttpLeaderboardGateway</text>
-<text x="0" y="906.8" font-size="20" font-weight="400" fill="#172e49">LeaderboardMapper</text>
-<text x="0" y="930.8" font-size="20" font-weight="400" fill="#172e49">ApiClient</text>
-<rect x="-150.0" y="426.0" width="300" height="128" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="0" y="458.14" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="0" y="490.8" font-size="20" font-weight="400" fill="#172e49">GetLeaderboard</text>
-<text x="0" y="514.8" font-size="20" font-weight="400" fill="#172e49">ILeaderboardGateway</text>
-<text x="0" y="538.8" font-size="20" font-weight="400" fill="#172e49">ILeaderboardCache</text>
-<path d="M0 1171 L0 950" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M0 794 L0 558" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M0 1299 L0 1477" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<rect x="-1322.5" y="1131.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
-<text x="-1160" y="1167.48" font-size="22" font-weight="700" fill="white">Secure storage</text>
-<rect x="-1032.0" y="809.0" width="318" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="-873" y="841.14" font-size="21" font-weight="700" fill="#125e59">ACCOUNT</text>
-<text x="-873" y="873.8" font-size="20" font-weight="400" fill="#172e49">AccountScreen</text>
-<text x="-873" y="897.12" font-size="18" font-weight="400" fill="#172e49">FlutterSecureKeyValueStore</text>
-<text x="-873" y="921.8" font-size="20" font-weight="400" fill="#172e49">DriftProfileStorage</text>
-<rect x="-774.0" y="527.0" width="318" height="176" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="-615" y="559.14" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="-615" y="591.8" font-size="20" font-weight="400" fill="#172e49">AccountCubit</text>
-<text x="-615" y="615.8" font-size="20" font-weight="400" fill="#172e49">SignOutCubit</text>
-<text x="-615" y="639.8" font-size="20" font-weight="400" fill="#172e49">LocalSessionStore</text>
-<text x="-615" y="663.8" font-size="20" font-weight="400" fill="#172e49">LocalProfileRepository</text>
-<text x="-615" y="687.8" font-size="20" font-weight="400" fill="#172e49">HttpAuthGateway</text>
-<rect x="-496.0" y="186.0" width="300" height="320" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="-346" y="218.14" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="-346" y="250.8" font-size="20" font-weight="400" fill="#172e49">Login</text>
-<text x="-346" y="274.8" font-size="20" font-weight="400" fill="#172e49">Register</text>
-<text x="-346" y="298.8" font-size="20" font-weight="400" fill="#172e49">Logout</text>
-<text x="-346" y="322.8" font-size="20" font-weight="400" fill="#172e49">GetSignedInAccount</text>
-<text x="-346" y="346.8" font-size="20" font-weight="400" fill="#172e49">HasGuestProgress</text>
-<text x="-346" y="370.8" font-size="20" font-weight="400" fill="#172e49">ImportGuestProgress</text>
-<text x="-346" y="394.8" font-size="20" font-weight="400" fill="#172e49">GetAvatar</text>
-<text x="-346" y="418.8" font-size="20" font-weight="400" fill="#172e49">SelectAvatar</text>
-<text x="-346" y="442.8" font-size="20" font-weight="400" fill="#172e49">IAuthGateway</text>
-<text x="-346" y="466.8" font-size="20" font-weight="400" fill="#172e49">ISessionStore</text>
-<text x="-346" y="490.8" font-size="20" font-weight="400" fill="#172e49">IProfileRepository</text>
-<path d="M-809 809 L-706 706" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-527 527 L-499 499" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-937 937 L-1128 1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<rect x="-1742.5" y="-29.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
-<text x="-1580" y="7.48" font-size="22" font-weight="700" fill="white">Shared preferences</text>
-<rect x="-1394.0" y="-64.0" width="318" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="-1235" y="-31.86" font-size="21" font-weight="700" fill="#125e59">SETTINGS</text>
-<text x="-1235" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">SettingsScreen</text>
-<text x="-1235" y="24.8" font-size="20" font-weight="400" fill="#172e49">PrefsKeyValueStore</text>
-<text x="-1235" y="48.8" font-size="20" font-weight="400" fill="#172e49">SavedGameStore</text>
-<rect x="-1029.0" y="-64.0" width="318" height="128" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="-870" y="-31.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="-870" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">SettingsCubit</text>
-<text x="-870" y="24.8" font-size="20" font-weight="400" fill="#172e49">LocalSettingsRepository</text>
-<text x="-870" y="48.8" font-size="20" font-weight="400" fill="#172e49">LocalThemeRepository</text>
-<rect x="-640.0" y="-112.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="-490" y="-79.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="-490" y="-47.2" font-size="20" font-weight="400" fill="#172e49">GetSettings</text>
-<text x="-490" y="-23.2" font-size="20" font-weight="400" fill="#172e49">UpdateSettings</text>
-<text x="-490" y="0.8000000000000007" font-size="20" font-weight="400" fill="#172e49">GetCellShape</text>
-<text x="-490" y="24.8" font-size="20" font-weight="400" fill="#172e49">GetTheme</text>
-<text x="-490" y="48.8" font-size="20" font-weight="400" fill="#172e49">SelectTheme</text>
-<text x="-490" y="72.8" font-size="20" font-weight="400" fill="#172e49">ISettingsRepository</text>
-<text x="-490" y="96.8" font-size="20" font-weight="400" fill="#172e49">ISavedGameIndex</text>
-<path d="M-1076 0 L-1033 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-711 0 L-644 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-1394 0 L-1414 0" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<rect x="-1322.5" y="-1189.0" width="325" height="58" rx="16" fill="#203858" stroke="#203858" stroke-width="2"/>
-<text x="-1160" y="-1152.52" font-size="22" font-weight="700" fill="white">SQLite · Drift</text>
-<rect x="-1032.0" y="-961.0" width="318" height="176" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="-873" y="-928.86" font-size="21" font-weight="700" fill="#125e59">PROGRESS</text>
-<text x="-873" y="-896.2" font-size="20" font-weight="400" fill="#172e49">HomeScreen</text>
-<text x="-873" y="-872.2" font-size="20" font-weight="400" fill="#172e49">DriftProgressStorage</text>
-<text x="-873" y="-848.2" font-size="20" font-weight="400" fill="#172e49">SavedGameStorage</text>
-<text x="-873" y="-824.2" font-size="20" font-weight="400" fill="#172e49">DriftUnitOfWork</text>
-<text x="-873" y="-800.2" font-size="20" font-weight="400" fill="#172e49">AppDatabase</text>
-<rect x="-774.0" y="-679.0" width="318" height="128" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="-615" y="-646.86" font-size="21" font-weight="700" fill="#214e92">Adapters</text>
-<text x="-615" y="-614.2" font-size="20" font-weight="400" fill="#172e49">HomeCubit</text>
-<text x="-615" y="-590.2" font-size="20" font-weight="400" fill="#172e49">LocalProgressRepository</text>
-<text x="-615" y="-566.54" font-size="19" font-weight="400" fill="#172e49">LocalSavedGameRepository</text>
-<rect x="-496.0" y="-458.0" width="300" height="224" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="-346" y="-425.86" font-size="21" font-weight="700" fill="#623c97">Use cases &amp; ports</text>
-<text x="-346" y="-393.2" font-size="20" font-weight="400" fill="#172e49">GetProgress</text>
-<text x="-346" y="-369.2" font-size="20" font-weight="400" fill="#172e49">SaveProgress</text>
-<text x="-346" y="-345.2" font-size="20" font-weight="400" fill="#172e49">HasSavedGame</text>
-<text x="-346" y="-321.2" font-size="20" font-weight="400" fill="#172e49">ReadDeviceData</text>
-<text x="-346" y="-297.2" font-size="20" font-weight="400" fill="#172e49">IProgressRepository</text>
-<text x="-346" y="-273.2" font-size="20" font-weight="400" fill="#172e49">ISavedGameRepository</text>
-<text x="-346" y="-249.2" font-size="20" font-weight="400" fill="#172e49">IUnitOfWork</text>
-<path d="M-785 -785 L-682 -682" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-551 -551 L-461 -461" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-234 -234 L-171 -171" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<path d="M-961 -961 L-1128 -1128" stroke="#425672" stroke-width="3" marker-end="url(#tip)"/>
-<rect x="-1645.0" y="-1414.0" width="390" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="-1450" y="-1381.86" font-size="21" font-weight="700" fill="#125e59">Composition</text>
-<text x="-1450" y="-1349.2" font-size="20" font-weight="400" fill="#172e49">registerDependencies</text>
-<text x="-1450" y="-1326.9" font-size="15" font-weight="400" fill="#172e49">VariantRegistry · VariantModule</text>
-<text x="-1450" y="-1302.56" font-size="16" font-weight="400" fill="#172e49">TopologyRegistry · GameWiring</text>
-<rect x="1255.0" y="-1426.0" width="390" height="152" rx="16" fill="white" stroke="#623c97" stroke-width="2"/>
-<text x="1450" y="-1393.86" font-size="21" font-weight="700" fill="#623c97">Command pipeline</text>
-<text x="1450" y="-1362.56" font-size="16" font-weight="400" fill="#172e49">ICommandService · AspectChain</text>
-<text x="1450" y="-1338.22" font-size="17" font-weight="400" fill="#172e49">SessionAspect · RetryAspect</text>
-<text x="1450" y="-1313.2" font-size="20" font-weight="400" fill="#172e49">ExceptionAspect</text>
-<text x="1450" y="-1290.56" font-size="16" font-weight="400" fill="#172e49">MetricsAspect · LoggingAspect</text>
-<rect x="-1645.0" y="1286.0" width="390" height="128" rx="16" fill="white" stroke="#125e59" stroke-width="2"/>
-<text x="-1450" y="1318.14" font-size="21" font-weight="700" fill="#125e59">Local storage</text>
-<text x="-1450" y="1350.8" font-size="20" font-weight="400" fill="#172e49">Application ports</text>
-<text x="-1450" y="1373.78" font-size="17" font-weight="400" fill="#172e49">↑ Local*Repository (Layer 3)</text>
-<text x="-1450" y="1396.42" font-size="13" font-weight="400" fill="#172e49">Drift*Storage · AppDatabase · SQLite</text>
-<rect x="1255.0" y="1286.0" width="390" height="128" rx="16" fill="white" stroke="#214e92" stroke-width="2"/>
-<text x="1450" y="1318.14" font-size="21" font-weight="700" fill="#214e92">Remote access</text>
-<text x="1450" y="1350.46" font-size="19" font-weight="400" fill="#172e49">HTTP gateways → ApiClient</text>
-<text x="1450" y="1373.78" font-size="17" font-weight="400" fill="#172e49">DioApiClient → HexaBlock API</text>
-<text x="1450" y="1397.44" font-size="16" font-weight="400" fill="#172e49">OfflineApiClient · local mode</text>
-<text x="0" y="-149.84" font-size="24" font-weight="700" fill="#88480a">01   DOMAIN</text>
-<text x="0" y="-75.08" font-size="38" font-weight="700" fill="#172e49">GameSession</text>
-<text x="0" y="-22.08" font-size="38" font-weight="700" fill="#172e49">GameEngine</text>
-<text x="0" y="37.14" font-size="21" font-weight="400" fill="#172e49">VariantFamily · GridTopology</text>
-<text x="0" y="71.14" font-size="21" font-weight="400" fill="#172e49">IUndoable · IPowerCapable</text>
-<text x="0" y="105.14" font-size="21" font-weight="400" fill="#172e49">IProgressModel</text>
-<text x="0" y="139.14" font-size="21" font-weight="400" fill="#172e49">IMonotonicClock</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="5859" height="5859" viewBox="-2929 -2929 5859 5859" font-family="Arial, Helvetica, sans-serif">
+<title>Honeycomb Buzzle · Arquitectura</title>
+<rect x="-2929" y="-2929" width="5859" height="5859" fill="#FFFFFF"/>
+<defs><marker id="tip" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#526986"/></marker></defs>
+<circle r="2519" fill="#FFF6EB" stroke="#944813" stroke-width="4"/>
+<circle r="1981" fill="#F8F2FC" stroke="#754091" stroke-width="4"/>
+<circle r="1261" fill="#ECF9F5" stroke="#00675F" stroke-width="4"/>
+<circle r="372" fill="#EFF5FC" stroke="#1E3A5F" stroke-width="4"/>
+<path d="M823 -333 L183 -333 L183 -177 L173 -177" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 -330 L192 -330 L192 -122 L173 -122" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 -327 L201 -327 L201 37 L173 37" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M1428 1494 L1329 1494 L1329 917 L1319 917" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M1411 -1649 L1306 -1649 L1306 -988 L1296 -988" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M1428 1549 L1338 1549 L1338 1128 L1319 1128" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 -220 L210 -220 L210 -168 L173 -168" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 -217 L219 -217 L219 -113 L173 -113" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 -125 L228 -125 L228 -177 L173 -177" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 -122 L237 -122 L237 -122 L173 -122" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1428 1546 L-1410 1546 L-1410 1046 L-1240 1046" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1400 -1560 L-1382 -1560 L-1382 -975 L-1257 -975" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M1411 -1594 L1315 -1594 L1315 -933 L1296 -933" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-2032 5 L-2014 5 L-2014 109 L-1650 109" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1428 1601 L-1401 1601 L-1401 1153 L-1240 1153" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M1428 1604 L1347 1604 L1347 1339 L1319 1339" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M1428 1659 L1356 1659 L1356 1394 L1319 1394" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 -67 L246 -67 L246 -171 L173 -171" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 -64 L255 -64 L255 -116 L173 -116" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-2032 60 L-2005 60 L-2005 164 L-1650 164" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M2032 31 L1660 31 L1660 135 L1650 135" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M2032 86 L1669 86 L1669 -70 L1650 -70" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1312 -99 L-1294 -99 L-1294 161 L-921 161" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M165 -1502 L181 -1502 L181 -459 L173 -459" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M958 -1248 L808 -1248 L808 -620 L798 -620" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-919 -1183 L-901 -1183 L-901 -444 L-674 -444" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M981 969 L797 969 L797 723 L787 723" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-583 -99 L-565 -99 L-565 83 L-173 83" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M165 -2069 L190 -2069 L190 -1447 L173 -1447" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 43 L264 43 L264 -165 L173 -165" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 31 L273 31 L273 -125 L173 -125" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M1411 -1539 L1324 -1539 L1324 -1138 L1296 -1138" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M958 -1089 L817 -1089 L817 -565 L798 -565" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1312 -44 L-1285 -44 L-1285 216 L-921 216" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-902 1046 L-884 1046 L-884 603 L-719 603" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-902 1101 L-875 1101 L-875 658 L-719 658" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1312 11 L-1276 11 L-1276 271 L-921 271" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M165 1368 L199 1368 L199 785 L173 785" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M981 1024 L806 1024 L806 674 L787 674" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-919 -1128 L-892 -1128 L-892 -389 L-674 -389" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M165 1423 L208 1423 L208 840 L173 840" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M981 1079 L815 1079 L815 781 L787 781" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M165 -1334 L217 -1334 L217 -499 L173 -499" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1400 -1505 L-1373 -1505 L-1373 -972 L-1257 -972" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 86 L282 86 L282 -174 L173 -174" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 89 L291 89 L291 -119 L173 -119" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M165 2078 L226 2078 L226 1518 L173 1518" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-336 -600 L-318 -600 L-318 83 L-173 83" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 144 L300 144 L300 -116 L173 -116" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 147 L309 147 L309 147 L173 147" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 187 L318 187 L318 -177 L173 -177" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 190 L327 190 L327 -122 L173 -122" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M165 2133 L235 2133 L235 1573 L173 1573" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M981 1186 L824 1186 L824 628 L787 628" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M981 1189 L833 1189 L833 527 L787 527" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M1428 1714 L1365 1714 L1365 1189 L1319 1189" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 245 L336 245 L336 -171 L173 -171" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 248 L345 248 L345 -116 L173 -116" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 251 L354 251 L354 199 L173 199" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-919 -1021 L-883 -1021 L-883 -490 L-674 -490" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 291 L363 291 L363 -125 L173 -125" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 294 L372 294 L372 138 L173 138" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 349 L381 349 L381 -171 L173 -171" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 352 L390 352 L390 -116 L173 -116" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M823 355 L399 355 L399 43 L173 43" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1758 1500 L-1823 1500 L-1823 1888 L-1758 1888" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M2362 -15 L2516 -15 L2516 -0 L2539 -0" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1730 -1606 L-1881 -1606 L-1881 -1731 L-1902 -1731" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1730 -1554 L-1730 -1554 L-1730 -2032 L-1601 -2032" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1758 1604 L-1823 1604 L-1823 1888 L-1758 1888" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-1758 1656 L-1823 1656 L-1823 1888 L-1758 1888" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M-2362 63 L-2516 63 L-2516 0 L-2539 0" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<path d="M165 2084 L83 2084 L83 2669 L130 2669" fill="none" stroke="#526986" stroke-width="2.5" marker-end="url(#tip)"/>
+<text x="-897" y="-2165" text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="bold" fill="#944813">4 · Infraestructura</text>
+<text x="-705" y="-1702" text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="bold" fill="#754091">3 · Adaptadores</text>
+<text x="-449" y="-1083" text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="bold" fill="#00675F">2 · Aplicación</text>
+<text x="-132" y="-280" text-anchor="middle" dominant-baseline="central" font-size="34" font-weight="bold" fill="#1E3A5F">1 · Dominio</text>
+<text x="0" y="-597" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#00675F">RANKING</text>
+<text x="625" y="-810" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#00675F">NIVELES</text>
+<text x="988" y="-367" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#00675F">PARTIDA</text>
+<text x="614" y="429" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#00675F">ECONOMÍA</text>
+<text x="0" y="433" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#00675F">AJUSTES</text>
+<text x="-546" y="361" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#00675F">PROGRESO</text>
+<text x="-748" y="-289" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#00675F">CUENTA</text>
+<text x="-501" y="-634" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#00675F">SINCRONIZACIÓN</text>
+<text x="0" y="-1536" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#754091">RANKING</text>
+<text x="1123" y="-1334" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#754091">NIVELES</text>
+<text x="1477" y="-159" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#754091">PARTIDA</text>
+<text x="1146" y="883" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#754091">ECONOMÍA</text>
+<text x="0" y="1328" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#754091">AJUSTES</text>
+<text x="-1067" y="960" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#754091">PROGRESO</text>
+<text x="-1477" y="-185" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#754091">CUENTA</text>
+<text x="-1084" y="-1217" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#754091">SINCRONIZACIÓN</text>
+<text x="0" y="-2106" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#944813">RANKING</text>
+<text x="1576" y="-1683" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#944813">NIVELES</text>
+<text x="2197" y="-107" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#944813">PARTIDA</text>
+<text x="1593" y="1460" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#944813">ECONOMÍA</text>
+<text x="0" y="2044" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#944813">AJUSTES</text>
+<text x="-1593" y="1460" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#944813">PROGRESO</text>
+<text x="-2197" y="-81" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#944813">CUENTA</text>
+<text x="-1565" y="-1646" text-anchor="middle" dominant-baseline="central" font-size="20" font-weight="bold" fill="#944813">SINCRONIZACIÓN</text>
+<g data-name="LeaderboardScreen"><rect x="-165" y="-2086" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="0" y="-2066" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">LeaderboardScreen</text></g>
+<g data-name="HttpLeaderboardGateway"><rect x="-165" y="-1516" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="0" y="-1496" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">HttpLeaderboardGateway</text></g>
+<g data-name="LeaderboardCubit"><rect x="-165" y="-1464" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="0" y="-1444" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LeaderboardCubit</text></g>
+<g data-name="LeaderboardMapper"><rect x="-165" y="-1412" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="0" y="-1392" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LeaderboardMapper</text></g>
+<g data-name="MemoryLeaderboardCache"><rect x="-165" y="-1360" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="0" y="-1340" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">MemoryLeaderboardCache</text></g>
+<g data-name="GetLeaderboardUseCase"><rect x="-165" y="-577" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="0" y="-557" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">GetLeaderboardUseCase</text></g>
+<g data-name="ILeaderboardCache"><rect x="-165" y="-525" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="0" y="-505" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ILeaderboardCache</text></g>
+<g data-name="ILeaderboardGateway"><rect x="-165" y="-473" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="0" y="-453" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ILeaderboardGateway</text></g>
+<g data-name="AssetLevelSource"><rect x="1411" y="-1663" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="1576" y="-1643" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">AssetLevelSource</text></g>
+<g data-name="DriftDownloadedLevelStorage"><rect x="1411" y="-1611" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="1576" y="-1591" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">DriftDownloadedLevelStorage</text></g>
+<g data-name="LevelSelectScreen"><rect x="1411" y="-1559" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="1576" y="-1539" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">LevelSelectScreen</text></g>
+<g data-name="LevelValidatorRegistry"><rect x="1411" y="-1507" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="1576" y="-1487" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">LevelValidatorRegistry</text></g>
+<g data-name="FitLevelMapper"><rect x="958" y="-1314" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1123" y="-1294" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">FitLevelMapper</text></g>
+<g data-name="HttpLevelGateway"><rect x="958" y="-1262" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1123" y="-1242" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">HttpLevelGateway</text></g>
+<g data-name="LevelMapper"><rect x="958" y="-1210" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1123" y="-1190" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LevelMapper</text></g>
+<g data-name="LevelSelectCubit"><rect x="958" y="-1158" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1123" y="-1138" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LevelSelectCubit</text></g>
+<g data-name="LocalLevelRepository"><rect x="958" y="-1106" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1123" y="-1086" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalLevelRepository</text></g>
+<g data-name="SortLevelMapper"><rect x="958" y="-1054" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1123" y="-1034" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">SortLevelMapper</text></g>
+<g data-name="BundledLevelSource"><rect x="958" y="-1002" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="1123" y="-982" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">BundledLevelSource</text></g>
+<g data-name="DownloadedLevelStorage"><rect x="958" y="-950" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="1123" y="-930" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">DownloadedLevelStorage</text></g>
+<g data-name="DownloadLevelsUseCase"><rect x="460" y="-790" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="625" y="-770" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">DownloadLevelsUseCase</text></g>
+<g data-name="LoadLevelsUseCase"><rect x="460" y="-738" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="625" y="-718" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">LoadLevelsUseCase</text></g>
+<g data-name="ResolveNextLevelUseCase"><rect x="460" y="-686" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="625" y="-666" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ResolveNextLevelUseCase</text></g>
+<g data-name="ILevelGateway"><rect x="460" y="-634" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="625" y="-614" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ILevelGateway</text></g>
+<g data-name="ILevelRepository"><rect x="460" y="-582" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="625" y="-562" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ILevelRepository</text></g>
+<g data-name="ILevelSource"><rect x="460" y="-530" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="625" y="-510" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ILevelSource</text></g>
+<g data-name="ILevelValidator"><rect x="460" y="-478" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="625" y="-458" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ILevelValidator</text></g>
+<g data-name="AudioFacade"><rect x="2032" y="-87" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="2197" y="-67" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">AudioFacade</text></g>
+<g data-name="AudioplayersDevice"><rect x="2032" y="-35" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="2197" y="-15" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">AudioplayersDevice</text></g>
+<g data-name="GamePage"><rect x="2032" y="17" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="2197" y="37" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">GamePage</text></g>
+<g data-name="GameWiring"><rect x="2032" y="69" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="2197" y="89" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">GameWiring</text></g>
+<g data-name="FitStateCodec"><rect x="1312" y="-139" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1477" y="-119" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">FitStateCodec</text></g>
+<g data-name="GameCubit"><rect x="1312" y="-87" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1477" y="-67" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">GameCubit</text></g>
+<g data-name="LinesStateCodec"><rect x="1312" y="-35" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1477" y="-15" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LinesStateCodec</text></g>
+<g data-name="MergeStateCodec"><rect x="1312" y="17" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1477" y="37" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">MergeStateCodec</text></g>
+<g data-name="SortStateCodec"><rect x="1312" y="69" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1477" y="89" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">SortStateCodec</text></g>
+<g data-name="IGamePresenter"><rect x="1312" y="121" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="1477" y="141" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">IGamePresenter</text></g>
+<g data-name="ApplyMoveUseCase"><rect x="823" y="-347" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="-327" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ApplyMoveUseCase</text></g>
+<g data-name="CheckGameOwnerUseCase"><rect x="823" y="-295" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="-275" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">CheckGameOwnerUseCase</text></g>
+<g data-name="CheckMoveUseCase"><rect x="823" y="-243" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="-223" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">CheckMoveUseCase</text></g>
+<g data-name="CloseGameUseCase"><rect x="823" y="-191" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="-171" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">CloseGameUseCase</text></g>
+<g data-name="ContinuePlayingUseCase"><rect x="823" y="-139" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="-119" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ContinuePlayingUseCase</text></g>
+<g data-name="EndRescueUseCase"><rect x="823" y="-87" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="-67" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">EndRescueUseCase</text></g>
+<g data-name="FinishGameUseCase"><rect x="823" y="-35" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="-15" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">FinishGameUseCase</text></g>
+<g data-name="LeaveGameUseCase"><rect x="823" y="17" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="37" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">LeaveGameUseCase</text></g>
+<g data-name="PauseGameUseCase"><rect x="823" y="69" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="89" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">PauseGameUseCase</text></g>
+<g data-name="RedoMoveUseCase"><rect x="823" y="121" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="141" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">RedoMoveUseCase</text></g>
+<g data-name="ResumeGameUseCase"><rect x="823" y="173" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="193" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ResumeGameUseCase</text></g>
+<g data-name="StartGameUseCase"><rect x="823" y="225" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="245" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">StartGameUseCase</text></g>
+<g data-name="UndoMoveUseCase"><rect x="823" y="277" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="297" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">UndoMoveUseCase</text></g>
+<g data-name="UsePowerUseCase"><rect x="823" y="329" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="988" y="349" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">UsePowerUseCase</text></g>
+<g data-name="AssetEconomyConfig"><rect x="1428" y="1480" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="1593" y="1500" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">AssetEconomyConfig</text></g>
+<g data-name="AssetShopCatalog"><rect x="1428" y="1532" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="1593" y="1552" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">AssetShopCatalog</text></g>
+<g data-name="DriftSpendLedgerStorage"><rect x="1428" y="1584" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="1593" y="1604" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">DriftSpendLedgerStorage</text></g>
+<g data-name="DriftWalletSnapshotStorage"><rect x="1428" y="1636" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="1593" y="1656" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">DriftWalletSnapshotStorage</text></g>
+<g data-name="ShopScreen"><rect x="1428" y="1688" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="1593" y="1708" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">ShopScreen</text></g>
+<g data-name="EconomyConfigMapper"><rect x="981" y="903" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1146" y="923" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">EconomyConfigMapper</text></g>
+<g data-name="HttpWalletGateway"><rect x="981" y="955" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1146" y="975" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">HttpWalletGateway</text></g>
+<g data-name="LocalSpendLedgerRepository"><rect x="981" y="1007" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1146" y="1027" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalSpendLedgerRepository</text></g>
+<g data-name="LocalWalletSnapshotRepository"><rect x="981" y="1059" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1146" y="1079" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalWalletSnapshotRepository</text></g>
+<g data-name="ShopCatalogMapper"><rect x="981" y="1111" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1146" y="1131" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">ShopCatalogMapper</text></g>
+<g data-name="ShopCubit"><rect x="981" y="1163" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1146" y="1183" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">ShopCubit</text></g>
+<g data-name="WalletCubit"><rect x="981" y="1215" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1146" y="1235" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">WalletCubit</text></g>
+<g data-name="WalletMapper"><rect x="981" y="1267" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="1146" y="1287" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">WalletMapper</text></g>
+<g data-name="SpendLedgerStorage"><rect x="981" y="1319" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="1146" y="1339" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">SpendLedgerStorage</text></g>
+<g data-name="WalletSnapshotStorage"><rect x="981" y="1371" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="1146" y="1391" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">WalletSnapshotStorage</text></g>
+<g data-name="GetWalletUseCase"><rect x="449" y="449" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="614" y="469" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">GetWalletUseCase</text></g>
+<g data-name="PurchaseItemUseCase"><rect x="449" y="501" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="614" y="521" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">PurchaseItemUseCase</text></g>
+<g data-name="IEconomyConfig"><rect x="449" y="553" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="614" y="573" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IEconomyConfig</text></g>
+<g data-name="IShopCatalog"><rect x="449" y="605" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="614" y="625" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IShopCatalog</text></g>
+<g data-name="ISpendLedgerRepository"><rect x="449" y="657" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="614" y="677" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ISpendLedgerRepository</text></g>
+<g data-name="IWalletGateway"><rect x="449" y="709" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="614" y="729" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IWalletGateway</text></g>
+<g data-name="IWalletSnapshotRepository"><rect x="449" y="761" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="614" y="781" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IWalletSnapshotRepository</text></g>
+<g data-name="PrefsKeyValueStore"><rect x="-165" y="2064" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="0" y="2084" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">PrefsKeyValueStore</text></g>
+<g data-name="SavedGameStore"><rect x="-165" y="2116" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="0" y="2136" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">SavedGameStore</text></g>
+<g data-name="SettingsScreen"><rect x="-165" y="2168" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="0" y="2188" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">SettingsScreen</text></g>
+<g data-name="LocalSettingsRepository"><rect x="-165" y="1348" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="0" y="1368" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalSettingsRepository</text></g>
+<g data-name="LocalThemeRepository"><rect x="-165" y="1400" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="0" y="1420" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalThemeRepository</text></g>
+<g data-name="SettingsCubit"><rect x="-165" y="1452" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="0" y="1472" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">SettingsCubit</text></g>
+<g data-name="KeyValueStore"><rect x="-165" y="1504" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="0" y="1524" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">KeyValueStore</text></g>
+<g data-name="SavedGameStorage"><rect x="-165" y="1556" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="0" y="1576" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">SavedGameStorage</text></g>
+<g data-name="GetCellShapeUseCase"><rect x="-165" y="453" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="0" y="473" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">GetCellShapeUseCase</text></g>
+<g data-name="GetSettingsUseCase"><rect x="-165" y="505" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="0" y="525" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">GetSettingsUseCase</text></g>
+<g data-name="GetThemeUseCase"><rect x="-165" y="557" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="0" y="577" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">GetThemeUseCase</text></g>
+<g data-name="SelectThemeUseCase"><rect x="-165" y="609" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="0" y="629" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">SelectThemeUseCase</text></g>
+<g data-name="UpdateSettingsUseCase"><rect x="-165" y="661" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="0" y="681" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">UpdateSettingsUseCase</text></g>
+<g data-name="ISavedGameIndex"><rect x="-165" y="713" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="0" y="733" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ISavedGameIndex</text></g>
+<g data-name="ISettingsRepository"><rect x="-165" y="765" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="0" y="785" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ISettingsRepository</text></g>
+<g data-name="IThemeRepository"><rect x="-165" y="817" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="0" y="837" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IThemeRepository</text></g>
+<g data-name="AppDatabase"><rect x="-1758" y="1480" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-1593" y="1500" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">AppDatabase</text></g>
+<g data-name="DeviceStorage"><rect x="-1758" y="1532" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-1593" y="1552" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">DeviceStorage</text></g>
+<g data-name="DriftProgressStorage"><rect x="-1758" y="1584" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-1593" y="1604" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">DriftProgressStorage</text></g>
+<g data-name="DriftUnitOfWork"><rect x="-1758" y="1636" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-1593" y="1656" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">DriftUnitOfWork</text></g>
+<g data-name="HomeScreen"><rect x="-1758" y="1688" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-1593" y="1708" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">HomeScreen</text></g>
+<g data-name="HomeCubit"><rect x="-1232" y="980" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1067" y="1000" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">HomeCubit</text></g>
+<g data-name="LocalProgressRepository"><rect x="-1232" y="1032" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1067" y="1052" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalProgressRepository</text></g>
+<g data-name="LocalSavedGameRepository"><rect x="-1232" y="1084" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1067" y="1104" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalSavedGameRepository</text></g>
+<g data-name="ProgressStorage"><rect x="-1232" y="1136" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="-1067" y="1156" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">ProgressStorage</text></g>
+<g data-name="GetProgressUseCase"><rect x="-711" y="381" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-546" y="401" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">GetProgressUseCase</text></g>
+<g data-name="HasSavedGameUseCase"><rect x="-711" y="433" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-546" y="453" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">HasSavedGameUseCase</text></g>
+<g data-name="ReadDeviceDataUseCase"><rect x="-711" y="485" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-546" y="505" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ReadDeviceDataUseCase</text></g>
+<g data-name="SaveProgressUseCase"><rect x="-711" y="537" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-546" y="557" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">SaveProgressUseCase</text></g>
+<g data-name="IProgressRepository"><rect x="-711" y="589" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="-546" y="609" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IProgressRepository</text></g>
+<g data-name="ISavedGameRepository"><rect x="-711" y="641" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="-546" y="661" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ISavedGameRepository</text></g>
+<g data-name="IUnitOfWork"><rect x="-711" y="693" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="-546" y="713" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IUnitOfWork</text></g>
+<g data-name="AccountScreen"><rect x="-2362" y="-61" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-2197" y="-41" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">AccountScreen</text></g>
+<g data-name="DriftProfileStorage"><rect x="-2362" y="-9" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-2197" y="11" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">DriftProfileStorage</text></g>
+<g data-name="FlutterSecureKeyValueStore"><rect x="-2362" y="43" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-2197" y="63" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">FlutterSecureKeyValueStore</text></g>
+<g data-name="AccountCubit"><rect x="-1642" y="-165" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1477" y="-145" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">AccountCubit</text></g>
+<g data-name="HttpAuthGateway"><rect x="-1642" y="-113" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1477" y="-93" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">HttpAuthGateway</text></g>
+<g data-name="LocalProfileRepository"><rect x="-1642" y="-61" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1477" y="-41" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalProfileRepository</text></g>
+<g data-name="LocalSessionStore"><rect x="-1642" y="-9" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1477" y="11" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalSessionStore</text></g>
+<g data-name="SignOutCubit"><rect x="-1642" y="43" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1477" y="63" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">SignOutCubit</text></g>
+<g data-name="ProfileStorage"><rect x="-1642" y="95" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="-1477" y="115" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">ProfileStorage</text></g>
+<g data-name="SecureKeyValueStore"><rect x="-1642" y="147" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="-1477" y="167" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">SecureKeyValueStore</text></g>
+<g data-name="GetAvatarUseCase"><rect x="-913" y="-269" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-748" y="-249" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">GetAvatarUseCase</text></g>
+<g data-name="GetSignedInAccountUseCase"><rect x="-913" y="-217" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-748" y="-197" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">GetSignedInAccountUseCase</text></g>
+<g data-name="HasGuestProgressUseCase"><rect x="-913" y="-165" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-748" y="-145" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">HasGuestProgressUseCase</text></g>
+<g data-name="ImportGuestProgressUseCase"><rect x="-913" y="-113" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-748" y="-93" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ImportGuestProgressUseCase</text></g>
+<g data-name="LoginUseCase"><rect x="-913" y="-61" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-748" y="-41" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">LoginUseCase</text></g>
+<g data-name="LogoutUseCase"><rect x="-913" y="-9" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-748" y="11" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">LogoutUseCase</text></g>
+<g data-name="RegisterUseCase"><rect x="-913" y="43" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-748" y="63" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">RegisterUseCase</text></g>
+<g data-name="SelectAvatarUseCase"><rect x="-913" y="95" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-748" y="115" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">SelectAvatarUseCase</text></g>
+<g data-name="IAuthGateway"><rect x="-913" y="147" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="-748" y="167" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IAuthGateway</text></g>
+<g data-name="IProfileRepository"><rect x="-913" y="199" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="-748" y="219" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IProfileRepository</text></g>
+<g data-name="ISessionStore"><rect x="-913" y="251" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="-748" y="271" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ISessionStore</text></g>
+<g data-name="ConnectivityAdapter"><rect x="-1730" y="-1626" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-1565" y="-1606" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">ConnectivityAdapter</text></g>
+<g data-name="DioApiClient"><rect x="-1730" y="-1574" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-1565" y="-1554" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">DioApiClient</text></g>
+<g data-name="OfflineApiClient"><rect x="-1730" y="-1522" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#944813" stroke-width="2"/><text x="-1565" y="-1502" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#944813">OfflineApiClient</text></g>
+<g data-name="HttpProgressGateway"><rect x="-1249" y="-1197" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1084" y="-1177" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">HttpProgressGateway</text></g>
+<g data-name="LocalSyncOutbox"><rect x="-1249" y="-1145" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1084" y="-1125" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">LocalSyncOutbox</text></g>
+<g data-name="ProgressMapper"><rect x="-1249" y="-1093" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1084" y="-1073" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">ProgressMapper</text></g>
+<g data-name="SyncCubit"><rect x="-1249" y="-1041" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#754091" stroke-width="2"/><text x="-1084" y="-1021" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">SyncCubit</text></g>
+<g data-name="ApiClient"><rect x="-1249" y="-989" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#754091" stroke-width="2"/><text x="-1084" y="-969" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#754091">ApiClient</text></g>
+<g data-name="PullProgressUseCase"><rect x="-666" y="-614" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-501" y="-594" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">PullProgressUseCase</text></g>
+<g data-name="SyncProgressUseCase"><rect x="-666" y="-562" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#00675F" stroke-width="2"/><text x="-501" y="-542" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">SyncProgressUseCase</text></g>
+<g data-name="IConnectivity"><rect x="-666" y="-510" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="-501" y="-490" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IConnectivity</text></g>
+<g data-name="IProgressGateway"><rect x="-666" y="-458" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="-501" y="-438" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">IProgressGateway</text></g>
+<g data-name="ISyncOutbox"><rect x="-666" y="-406" width="330" height="40" rx="8" fill="#C9F2E7" stroke="#00675F" stroke-width="2"/><text x="-501" y="-386" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#00675F">ISyncOutbox</text></g>
+<g data-name="GameEngine"><rect x="-165" y="-191" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/><text x="0" y="-171" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#1E3A5F">GameEngine</text></g>
+<g data-name="GameSession"><rect x="-165" y="-139" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/><text x="0" y="-119" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#1E3A5F">GameSession</text></g>
+<g data-name="GridTopology"><rect x="-165" y="-87" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/><text x="0" y="-67" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#1E3A5F">GridTopology</text></g>
+<g data-name="IMonotonicClock"><rect x="-165" y="-35" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/><text x="0" y="-15" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#1E3A5F">IMonotonicClock</text></g>
+<g data-name="IPowerCapable"><rect x="-165" y="17" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/><text x="0" y="37" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#1E3A5F">IPowerCapable</text></g>
+<g data-name="IProgressModel"><rect x="-165" y="69" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/><text x="0" y="89" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#1E3A5F">IProgressModel</text></g>
+<g data-name="IUndoable"><rect x="-165" y="121" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/><text x="0" y="141" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#1E3A5F">IUndoable</text></g>
+<g data-name="VariantFamily"><rect x="-165" y="173" width="330" height="40" rx="8" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2"/><text x="0" y="193" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="bold" fill="#1E3A5F">VariantFamily</text></g>
+<g data-name="Audio · audioplayers"><rect x="2539" y="-26" width="260" height="52" rx="10" fill="#152C47"/><text x="2669" y="-0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="bold" fill="#FFFFFF">Audio · audioplayers</text></g>
+<g data-name="Preferencias compartidas"><rect x="-130" y="2643" width="260" height="52" rx="10" fill="#152C47"/><text x="0" y="2669" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="bold" fill="#FFFFFF">Preferencias compartidas</text></g>
+<g data-name="SQLite · Drift"><rect x="-2018" y="1862" width="260" height="52" rx="10" fill="#152C47"/><text x="-1888" y="1888" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="bold" fill="#FFFFFF">SQLite · Drift</text></g>
+<g data-name="Almacenamiento seguro"><rect x="-2799" y="-26" width="260" height="52" rx="10" fill="#152C47"/><text x="-2669" y="0" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="bold" fill="#FFFFFF">Almacenamiento seguro</text></g>
+<g data-name="Conectividad"><rect x="-2162" y="-1757" width="260" height="52" rx="10" fill="#152C47"/><text x="-2032" y="-1731" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="bold" fill="#FFFFFF">Conectividad</text></g>
+<g data-name="hexablock-api · Dio"><rect x="-1861" y="-2058" width="260" height="52" rx="10" fill="#152C47"/><text x="-1731" y="-2032" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="bold" fill="#FFFFFF">hexablock-api · Dio</text></g>
+<text x="0" y="-2859" text-anchor="middle" dominant-baseline="central" font-size="52" font-weight="bold" fill="#152C47">Honeycomb Buzzle · Arquitectura</text>
+<text x="0" y="2859" text-anchor="middle" dominant-baseline="central" font-size="24" font-weight="normal" fill="#152C47">→ usa  ·  verde claro: puerto  ·  cada sector agrupa una funcionalidad; el visor lista todas las relaciones</text>
+</svg>

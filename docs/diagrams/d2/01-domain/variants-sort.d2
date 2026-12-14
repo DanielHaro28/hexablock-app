@@ -1,0 +1,550 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "1 · Dominio › hexa_variants › Hexa Sort" {
+  style: { fill: "#EFF5FC"; stroke: "#1E3A5F"; font-color: "#1E3A5F"; font-size: 28; bold: true }
+  c_ColorStack: "ColorStack" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+ColorStack(tiles: Iterable<TileColor>)": ""
+    "+static const goalBlockSize": "int"
+    "+tiles": "List<TileColor>"
+    "+get height": "int"
+    "+get topColor": "TileColor"
+    "+get topBlockSize": "int"
+    "+get withoutTopBlock": "ColorStack?"
+    "+withBlockOnTop(color: TileColor, count: int)": "ColorStack"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_GoalCompleted: "GoalCompleted<C extends Coord>\nSortEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+GoalCompleted(cell: C, color: TileColor, count: int)": ""
+    "+cell": "C"
+    "+color": "TileColor"
+    "+count": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_HexaSortFactory: "HexaSortFactory<C extends Coord>\nVariantFamily<C, ColorStack, SortMove<C>, SortState<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexaSortFactory(catalog: Map<String, SortLevel<C>>, scoring: SortScoringConfig, maxPowers: int)": ""
+    "-_catalog": "Map<String, SortLevel<C>>"
+    "-_scoring": "IScoringPolicy<SortState<C>, SortEvent<C>>"
+    "-_maxPowers": "int"
+    "-static _createScoring<C extends Coord>(values: SortScoringConfig)": "IScoringPolicy<SortState<C>, SortEvent<C>>"
+    "+createRules()": "HexaSortRules<C>"
+    "-_stacksOf(level: SortLevel<C>)": "IPieceSource<ColorStack>"
+    "+createSession(options: NewGameOptions)": "GameSession<C, ColorStack, SortMove<C>, SortState<C>>"
+    "+continueSession(saved: SavedGame<SortState<C>>)": "GameSession<C, ColorStack, SortMove<C>, SortState<C>>"
+  }
+  c_HexaSortRules: "HexaSortRules<C extends Coord>\nGameRules<C, ColorStack, SortMove<C>, SortState<C>>, IPowerCapable<SortState<C>, SortMove<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexaSortRules(_stacksOf: IPieceSource<ColorStack> Function(SortLevel<C>), _scoring: IScoringPolicy<SortState<C>, SortEvent<C>>, _maxPowers: int)": ""
+    "-_stacksOf": "IPieceSource<ColorStack> Function(SortLevel<C>)"
+    "-_scoring": "IScoringPolicy<SortState<C>, SortEvent<C>>"
+    "-_maxPowers": "int"
+    "+availablePowers(state: SortState<C>)": "List<PowerSpec>"
+    "+maxPowers(state: SortState<C>)": "int"
+    "+powersUsed(state: SortState<C>)": "int"
+    "+rescuePowers(state: SortState<C>)": "List<PowerSpec>"
+    "+powerOf(move: SortMove<C>)": "PowerSpec?"
+    "+validMoves(state: SortState<C>)": "Iterable<PlaceStack<C>>"
+    "+rejectionOf(state: SortState<C>, move: SortMove<C>)": "RejectionReason?"
+    "-_targetableStackAt(state: SortState<C>, cell: C)": "ColorStack?"
+    "+apply(state: SortState<C>, move: SortMove<C>)": "Step<C, SortState<C>>"
+    "-_place(state: SortState<C>, move: PlaceStack<C>)": "Step<C, SortState<C>>"
+    "-_swap(state: SortState<C>, move: SortSwap<C>)": "Step<C, SortState<C>>"
+    "+resolve(state: SortState<C>)": "Step<C, SortState<C>>"
+    "-_destinationOf(group: List<(C, ColorStack)>)": "(C, ColorStack)"
+    "+afterResolve(state: SortState<C>)": "Step<C, SortState<C>>"
+    "-_offerStack(state: SortState<C>, after?: List<SortEvent<C>>)": "Step<C, SortState<C>>"
+    "+evaluate(state: SortState<C>)": "GameOutcome"
+    "-_scored(state: SortState<C>, events: List<SortEvent<C>>)": "Step<C, SortState<C>>"
+  }
+  c_InvalidSortLevel: "InvalidSortLevel\nException" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+InvalidSortLevel(levelId: String?, problem: SortLevelProblem)": ""
+    "+levelId": "String?"
+    "+problem": "SortLevelProblem"
+    "+toString()": "String"
+  }
+  c_PlaceStack: "PlaceStack<C extends Coord>\nSortMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PlaceStack(cell: C)": ""
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RandomStackSource: "RandomStackSource\nIPieceSource<ColorStack>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+RandomStackSource(palette: List<TileColor>, generation: SortGeneration)": ""
+    "+palette": "List<TileColor>"
+    "+generation": "SortGeneration"
+    "+next(random: Xorshift32)": "(ColorStack, Xorshift32)"
+  }
+  c_SortCountdownChanged: "SortCountdownChanged<C extends Coord>\nSortEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortCountdownChanged(cell: C, kind: SortCountdownKind, remaining: int)": ""
+    "+cell": "C"
+    "+kind": "SortCountdownKind"
+    "+remaining": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SortCountdownKind: "«enum» SortCountdownKind" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+wasp": ""
+    "+coveredComb": ""
+  }
+  c_SortEvent: "«sealed» SortEvent<C extends Coord>\nGameEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortEvent()": ""
+  }
+  c_SortGeneration: "SortGeneration" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortGeneration(minHeight: int, maxHeight: int, maxBlocks: int)": ""
+    "+minHeight": "int"
+    "+maxHeight": "int"
+    "+maxBlocks": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SortHammer: "SortHammer<C extends Coord>\nSortMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortHammer(cell: C)": ""
+    "+static const id": "String"
+    "+static const spec": "PowerSpec"
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SortLevel: "SortLevel<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "-SortLevel._(id, goals, palette, seed, generation, board, wasps, honeyCells, covered)": ""
+    "+id": "String"
+    "+goals": "int"
+    "+palette": "List<TileColor>"
+    "+seed": "int"
+    "+generation": "SortGeneration"
+    "+board": "Board<C, ColorStack>"
+    "+wasps": "Map<C, int>"
+    "+honeyCells": "Set<C>"
+    "+covered": "Map<C, int>"
+    "+operator ==(other: Object)": "bool"
+    "-_samePalette(others: List<TileColor>)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SortLevelBuilder: "SortLevelBuilder<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortLevelBuilder(_topology: GridTopology<C>)": ""
+    "+static const minPalette": "int"
+    "+static const maxPalette": "int"
+    "+static const minModifierGoals": "int"
+    "+static const maxModifierGoals": "int"
+    "-_topology": "GridTopology<C>"
+    "-_id": "String?"
+    "-_goals": "int?"
+    "-_palette": "List<TileColor>?"
+    "-_seed": "int?"
+    "-_generation": "SortGeneration?"
+    "-_boardCells": "List<C>?"
+    "-_stacks": "List<(C, ColorStack)>"
+    "-_wasps": "List<(C, int)>"
+    "-_honeyCells": "List<C>"
+    "-_covered": "List<(C, int)>"
+    "+withId(id: String)": "SortLevelBuilder<C>"
+    "+withGoals(goals: int)": "SortLevelBuilder<C>"
+    "+withPalette(palette: List<TileColor>)": "SortLevelBuilder<C>"
+    "+withSeed(seed: int)": "SortLevelBuilder<C>"
+    "+withGeneration(generation: SortGeneration)": "SortLevelBuilder<C>"
+    "+withBoardShape(spec: ShapeSpec)": "SortLevelBuilder<C>"
+    "+withBoardCells(cells: Iterable<C>)": "SortLevelBuilder<C>"
+    "+withInitialStack(cell: C, stack: ColorStack)": "SortLevelBuilder<C>"
+    "+withWasp(cell: C, goals: int)": "SortLevelBuilder<C>"
+    "+withHoneyCell(cell: C)": "SortLevelBuilder<C>"
+    "+withCoveredComb(cell: C, goals: int)": "SortLevelBuilder<C>"
+    "+build()": "SortLevel<C>"
+    "-static _coherent(generation: SortGeneration)": "bool"
+    "-_initialStacks(id: String, board: Board<C, ColorStack>, palette: List<TileColor>)": "Map<C, ColorStack>"
+    "-static _check(id: String, holds: bool, problem: SortLevelProblem)": "void"
+  }
+  c_SortLevelProblem: "«enum» SortLevelProblem" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+incomplete": ""
+    "+goals": ""
+    "+palette": ""
+    "+seed": ""
+    "+generation": ""
+    "+board": ""
+    "+stackOutsideBoard": ""
+    "+repeatedStackCell": ""
+    "+stackColor": ""
+    "+stackTopBlock": ""
+    "+modifier": ""
+    "+noEmptyCell": ""
+  }
+  c_SortMove: "«sealed» SortMove<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortMove()": ""
+  }
+  c_SortReroll: "SortReroll<C extends Coord>\nSortMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortReroll()": ""
+    "+static const id": "String"
+    "+static const spec": "PowerSpec"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SortScoring: "SortScoring<C extends Coord>\nIScoringPolicy<SortState<C>, SortEvent<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortScoring(_values: SortScoringConfig)": ""
+    "-_values": "SortScoringConfig"
+    "+pointsFor(state: SortState<C>, events: Iterable<SortEvent<C>>)": "int"
+  }
+  c_SortScoringConfig: "SortScoringConfig" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortScoringConfig(pointsPerTile: int, pointsPerGoal: int, pointsPerHoneyGoal?: int)": ""
+    "+pointsPerTile": "int"
+    "+pointsPerGoal": "int"
+    "+static const defaultPointsPerHoneyGoal": "int"
+    "+pointsPerHoneyGoal": "int"
+  }
+  c_SortState: "SortState<C extends Coord>\nGameState<C, ColorStack>, IRandomSeeded, ILevelBased" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortState(level, board, tray, random, goalsMet?, score?, moves?, lastPlaced?, powersUsed?, turnMove?, wasps?, covered?)": ""
+    "-_checkCountdowns(countdowns: Map<C, int>, initial: Map<C, int>, occupied: bool)": "void"
+    "+level": "SortLevel<C>"
+    "+board": "Board<C, ColorStack>"
+    "+tray": "ColorStack"
+    "+random": "Xorshift32"
+    "+goalsMet": "int"
+    "+score": "int"
+    "+moves": "int"
+    "+lastPlaced": "C?"
+    "+powersUsed": "int"
+    "+turnMove": "SortMove<C>?"
+    "+wasps": "Map<C, int>"
+    "+covered": "Map<C, int>"
+    "+get goals": "int"
+    "+get seed": "int"
+    "+get levelId": "String"
+    "+copyWith(board?, tray?, random?, goalsMet?, score?, moves?, lastPlaced?, powersUsed?, turnMove?, wasps?, covered?)": "SortState<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SortSwap: "SortSwap<C extends Coord>\nSortMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+SortSwap(first: C, second: C)": ""
+    "+static const id": "String"
+    "+static const spec": "PowerSpec"
+    "+first": "C"
+    "+second": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_StackDiscarded: "StackDiscarded<C extends Coord>\nSortEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StackDiscarded()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_StackOffered: "StackOffered<C extends Coord>\nSortEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StackOffered(stack: ColorStack)": ""
+    "+stack": "ColorStack"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_StackPlaced: "StackPlaced<C extends Coord>\nSortEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StackPlaced(cell: C, stack: ColorStack)": ""
+    "+cell": "C"
+    "+stack": "ColorStack"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_StackRemoved: "StackRemoved<C extends Coord>\nSortEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StackRemoved(cell: C)": ""
+    "+cell": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_StackTransferred: "StackTransferred<C extends Coord>\nSortEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StackTransferred(origin: C, destination: C, color: TileColor, count: int)": ""
+    "+origin": "C"
+    "+destination": "C"
+    "+color": "TileColor"
+    "+count": "int"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_StacksSwapped: "StacksSwapped<C extends Coord>\nSortEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StacksSwapped(first: C, second: C)": ""
+    "+first": "C"
+    "+second": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_TileColor: "TileColor" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+TileColor(name: String)": ""
+    "+name": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_sameSortCountdowns: "«function» sameSortCountdowns" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+sameSortCountdowns<C extends Coord>(a: Map<C, int>, b: Map<C, int>)": "bool"
+  }
+  c_sortBestAttempt: "«function» sortBestAttempt" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+sortBestAttempt<TAttempt>(moves: int Function(TAttempt), score: int Function(TAttempt))": "IProgressModel<TAttempt>"
+  }
+  c_sortCountdownHash: "«function» sortCountdownHash" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+sortCountdownHash<C extends Coord>(map: Map<C, int>)": "int"
+  }
+  c_sortPowerMoveOf: "«function» sortPowerMoveOf" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+sortPowerMoveOf<C extends Coord>(powerId: String, target: Object?)": "SortMove<C>?"
+  }
+  ref_GoalCompleted_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortFactory_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortFactory_GameEngine: "GameEngine\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortFactory_GameSession: "GameSession\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortFactory_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortFactory_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortFactory_NewGameOptions: "NewGameOptions\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortFactory_SavedGame: "SavedGame\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortFactory_VariantFamily: "VariantFamily\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortFactory_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_GameOutcome: "GameOutcome\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_GameRules: "GameRules\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_IPowerCapable: "IPowerCapable\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_InvalidMove: "InvalidMove\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_Step: "Step\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSortRules_Victory: "Victory\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PlaceStack_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RandomStackSource_IPieceSource: "IPieceSource\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RandomStackSource_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortCountdownChanged_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEvent_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortEvent_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortHammer_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortHammer_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortHammer_PowerTarget: "PowerTarget\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelBuilder_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelBuilder_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelBuilder_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelBuilder_ShapeSpec: "ShapeSpec\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevelBuilder_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevel_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortLevel_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortMove_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortReroll_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortReroll_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortScoring_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortScoring_IScoringPolicy: "IScoringPolicy\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortState_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortState_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortState_GameState: "GameState\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortState_ILevelBased: "ILevelBased\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortState_IRandomSeeded: "IRandomSeeded\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortState_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortSwap_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortSwap_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortSwap_PowerTarget: "PowerTarget\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StackDiscarded_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StackOffered_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StackPlaced_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StackRemoved_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StackTransferred_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_StacksSwapped_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_sameSortCountdowns_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_sortBestAttempt_CriteriaProgressModel: "CriteriaProgressModel\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_sortBestAttempt_Criterion: "Criterion\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_sortBestAttempt_IProgressModel: "IProgressModel\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_sortCountdownHash_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_sortPowerMoveOf_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_ColorStack <-> c_TileColor: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_GoalCompleted -> ref_GoalCompleted_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GoalCompleted -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GoalCompleted -> c_TileColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaSortFactory -> c_ColorStack: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortFactory -> ref_HexaSortFactory_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> ref_HexaSortFactory_GameEngine: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> ref_HexaSortFactory_GameSession: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> c_HexaSortRules: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> ref_HexaSortFactory_IPieceSource: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> ref_HexaSortFactory_IScoringPolicy: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaSortFactory -> ref_HexaSortFactory_NewGameOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> c_RandomStackSource: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> ref_HexaSortFactory_SavedGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaSortFactory -> c_SortLevel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_HexaSortFactory -> c_SortMove: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortFactory -> c_SortScoring: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> c_SortScoringConfig: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortFactory -> c_SortState: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortFactory -> ref_HexaSortFactory_VariantFamily: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortFactory -> ref_HexaSortFactory_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> ref_HexaSortRules_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_ColorStack: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortRules -> ref_HexaSortRules_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> ref_HexaSortRules_GameOutcome: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> ref_HexaSortRules_GameRules: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortRules -> c_GoalCompleted: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> ref_HexaSortRules_IPieceSource: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> ref_HexaSortRules_IPowerCapable: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortRules -> ref_HexaSortRules_IScoringPolicy: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaSortRules -> ref_HexaSortRules_InvalidMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_PlaceStack: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> ref_HexaSortRules_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> ref_HexaSortRules_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_SortCountdownChanged: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_SortCountdownKind: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaSortRules -> c_SortHammer: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_SortMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortRules -> c_SortReroll: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_SortState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaSortRules -> c_SortSwap: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_StackDiscarded: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_StackOffered: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_StackPlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_StackRemoved: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_StackTransferred: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> c_StacksSwapped: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> ref_HexaSortRules_Step: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSortRules -> ref_HexaSortRules_Victory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_InvalidSortLevel -> c_SortLevelProblem: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PlaceStack -> ref_PlaceStack_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PlaceStack -> c_SortMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RandomStackSource -> c_ColorStack: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RandomStackSource -> ref_RandomStackSource_IPieceSource: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RandomStackSource -> c_SortGeneration: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RandomStackSource -> c_TileColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_RandomStackSource -> ref_RandomStackSource_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortCountdownChanged -> ref_SortCountdownChanged_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortCountdownChanged -> c_SortCountdownKind: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortCountdownChanged -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortEvent -> ref_SortEvent_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortEvent -> ref_SortEvent_GameEvent: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortHammer -> ref_SortHammer_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortHammer -> ref_SortHammer_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortHammer -> ref_SortHammer_PowerTarget: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortHammer -> c_SortMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortLevel -> ref_SortLevel_Board: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortLevel -> c_ColorStack: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortLevel -> ref_SortLevel_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevel <-> c_SortGeneration: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortLevel -> c_TileColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SortLevel -> c_sameSortCountdowns: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevel -> c_sortCountdownHash: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelBuilder -> ref_SortLevelBuilder_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelBuilder -> c_ColorStack: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow } }
+  c_SortLevelBuilder -> ref_SortLevelBuilder_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelBuilder -> ref_SortLevelBuilder_GridTopology: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortLevelBuilder -> c_InvalidSortLevel: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelBuilder -> ref_SortLevelBuilder_ShapeSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelBuilder -> c_SortGeneration: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_SortLevelBuilder -> c_SortLevel: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelBuilder -> c_SortLevelProblem: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortLevelBuilder -> c_TileColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SortLevelBuilder -> ref_SortLevelBuilder_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortMove -> ref_SortMove_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortReroll -> ref_SortReroll_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortReroll -> ref_SortReroll_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortReroll -> c_SortMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortScoring -> ref_SortScoring_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoring -> c_GoalCompleted: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoring -> ref_SortScoring_IScoringPolicy: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortScoring -> c_SortCountdownChanged: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoring -> c_SortEvent: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortScoring -> c_SortLevel: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoring -> c_SortScoringConfig: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortScoring -> c_SortState: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortScoring -> c_StackDiscarded: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoring -> c_StackOffered: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoring -> c_StackPlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoring -> c_StackRemoved: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoring -> c_StackTransferred: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortScoring -> c_StacksSwapped: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortState -> ref_SortState_Board: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortState -> c_ColorStack: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortState -> ref_SortState_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortState -> ref_SortState_GameState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortState -> ref_SortState_ILevelBased: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortState -> ref_SortState_IRandomSeeded: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortState -> c_SortLevel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortState -> c_SortMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_SortState -> ref_SortState_Xorshift32: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortState -> c_sameSortCountdowns: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortState -> c_sortCountdownHash: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortSwap -> ref_SortSwap_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortSwap -> ref_SortSwap_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortSwap -> ref_SortSwap_PowerTarget: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortSwap -> c_SortMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StackDiscarded -> ref_StackDiscarded_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StackDiscarded -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StackOffered -> c_ColorStack: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_StackOffered -> ref_StackOffered_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StackOffered -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StackPlaced -> c_ColorStack: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_StackPlaced -> ref_StackPlaced_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StackPlaced -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StackRemoved -> ref_StackRemoved_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StackRemoved -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StackTransferred -> ref_StackTransferred_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StackTransferred -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_StackTransferred -> c_TileColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_StacksSwapped -> ref_StacksSwapped_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_StacksSwapped -> c_SortEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_sameSortCountdowns -> ref_sameSortCountdowns_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_sortBestAttempt -> ref_sortBestAttempt_CriteriaProgressModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_sortBestAttempt -> ref_sortBestAttempt_Criterion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_sortBestAttempt -> ref_sortBestAttempt_IProgressModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_sortCountdownHash -> ref_sortCountdownHash_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_sortPowerMoveOf -> ref_sortPowerMoveOf_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_sortPowerMoveOf -> c_SortHammer: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_sortPowerMoveOf -> c_SortMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_sortPowerMoveOf -> c_SortReroll: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_sortPowerMoveOf -> c_SortSwap: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

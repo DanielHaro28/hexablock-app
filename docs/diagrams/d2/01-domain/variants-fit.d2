@@ -1,0 +1,601 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "1 · Dominio › hexa_variants › Hexa Fit" {
+  style: { fill: "#EFF5FC"; stroke: "#1E3A5F"; font-color: "#1E3A5F"; font-size: 28; bold: true }
+  c_FitAttempt: "FitAttempt" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitAttempt.of(state: FitState<Coord>, activeTime: Duration?)": ""
+    "-FitAttempt._(state: FitState<Coord>, time: Duration?)": ""
+    "+moves": "int"
+    "+time": "Duration?"
+    "+stars": "FitStars"
+    "+toString()": "String"
+  }
+  c_FitColor: "FitColor" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitColor(name: String)": ""
+    "+name": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitEvent: "«sealed» FitEvent<C extends Coord>\nGameEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitEvent()": ""
+  }
+  c_FitEye: "FitEye<C extends Coord>\nFitMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitEye()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitEyeReading: "FitEyeReading" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitEyeReading(verdict: FitEyeVerdict, marked: Set<PieceId>)": ""
+    "+verdict": "FitEyeVerdict"
+    "+marked": "Set<PieceId>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitEyeVerdict: "«enum» FitEyeVerdict" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+marks": ""
+    "+onTrack": ""
+    "+stuck": ""
+  }
+  c_FitFreeze: "FitFreeze" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitFreeze()": ""
+    "-FitFreeze._(_closed: Duration, _startedAt: Duration?, _length: Duration)": ""
+    "+FitFreeze.of(closed: Duration, startedAt: Duration, length: Duration)": ""
+    "-_closed": "Duration"
+    "-_startedAt": "Duration?"
+    "-_length": "Duration"
+    "+get startedAt": "Duration?"
+    "+get length": "Duration"
+    "+get closed": "Duration"
+    "+isRunningAt(activeTime: Duration)": "bool"
+    "+startedAtTime(activeTime: Duration, length: Duration)": "FitFreeze"
+    "+taken(activeTime: Duration)": "Duration"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitHourglass: "FitHourglass<C extends Coord>\nFitMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitHourglass(at: Duration)": ""
+    "+at": "Duration"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitLevel: "FitLevel<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "-FitLevel._(id: String, order: int, figure: Board<C, PieceId>, pieces: List<FitPiece<C>>, thresholds: StarThresholds, solution: Map<String, Set<C>>)": ""
+    "+id": "String"
+    "+order": "int"
+    "+figure": "Board<C, PieceId>"
+    "+pieces": "List<FitPiece<C>>"
+    "+thresholds": "StarThresholds"
+    "+solution": "Map<String, Set<C>>"
+    "+operator ==(other: Object)": "bool"
+    "-_sameSolution(others: Map<String, Set<C>>)": "bool"
+    "-_samePieces(others: List<FitPiece<C>>)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitLevelBuilder: "FitLevelBuilder<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitLevelBuilder(_topology: GridTopology<C>)": ""
+    "+static const maxPieceCells": "int"
+    "-_topology": "GridTopology<C>"
+    "-_id": "String?"
+    "-_order": "int?"
+    "-_figure": "Set<C>?"
+    "-_thresholds": "StarThresholds?"
+    "-_pieces": "List<(String, Set<C>, FitColor, Set<FitModifier>)>"
+    "-_solution": "Map<String, Set<C>>"
+    "+withId(id: String)": "FitLevelBuilder<C>"
+    "+withOrder(order: int)": "FitLevelBuilder<C>"
+    "+withFigure(cells: Iterable<C>)": "FitLevelBuilder<C>"
+    "+withPiece(name: String, cells: Iterable<C>, color: FitColor, modifiers?: Set<FitModifier>)": "FitLevelBuilder<C>"
+    "+withSolution(name: String, cells: Iterable<C>)": "FitLevelBuilder<C>"
+    "+withStarThresholds(thresholds: StarThresholds)": "FitLevelBuilder<C>"
+    "+build()": "FitLevel<C>"
+    "-get _inTheFigure": "Iterable<(String, Set<C>, FitColor, Set<FitModifier>)>"
+    "-_normalized(cells: Set<C>)": "Shape<C>"
+    "-_checkSolution(id: String, figure: Set<C>)": "void"
+    "-_connected(cells: Set<C>)": "bool"
+    "-static _check(id: String, holds: bool, problem: FitLevelProblem)": "void"
+  }
+  c_FitLevelProblem: "«enum» FitLevelProblem" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+incomplete": ""
+    "+figure": ""
+    "+area": ""
+    "+pieceSize": ""
+    "+pieceNotConnected": ""
+    "+repeatedPiece": ""
+    "+solutionPieces": ""
+    "+solutionOutsideFigure": ""
+    "+solutionOverlap": ""
+    "+solutionSize": ""
+    "+solutionShape": ""
+    "+starThresholds": ""
+    "+anchoredSpare": ""
+    "+solutionRotated": ""
+    "+nothingToPlace": ""
+  }
+  c_FitMelt: "FitMelt<C extends Coord>\nFitMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitMelt(piece: PieceId)": ""
+    "+piece": "PieceId"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitModifier: "«enum» FitModifier" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+anchored": ""
+    "+spare": ""
+    "+noRotate": ""
+  }
+  c_FitMove: "«sealed» FitMove<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitMove()": ""
+  }
+  c_FitPiece: "FitPiece<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitPiece(name: String, shape: Shape<C>, color: FitColor, modifiers?: Set<FitModifier>)": ""
+    "+name": "String"
+    "+shape": "Shape<C>"
+    "+color": "FitColor"
+    "+modifiers": "Set<FitModifier>"
+    "+get isAnchored": "bool"
+    "+get isSpare": "bool"
+    "+get canRotate": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitPieceMoved: "FitPieceMoved<C extends Coord>\nFitEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitPieceMoved(piece: PieceId, from: Set<C>, to: Set<C>)": ""
+    "+piece": "PieceId"
+    "+from": "Set<C>"
+    "+to": "Set<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitPiecePlaced: "FitPiecePlaced<C extends Coord>\nFitEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitPiecePlaced(piece: PieceId, cells: Set<C>)": ""
+    "+piece": "PieceId"
+    "+cells": "Set<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitPieceRemoved: "FitPieceRemoved<C extends Coord>\nFitEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitPieceRemoved(piece: PieceId, cells: Set<C>)": ""
+    "+piece": "PieceId"
+    "+cells": "Set<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitPieceRotated: "FitPieceRotated<C extends Coord>\nFitEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitPieceRotated(piece: PieceId, shape: Shape<C>)": ""
+    "+piece": "PieceId"
+    "+shape": "Shape<C>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitPowerApplied: "FitPowerApplied<C extends Coord>\nFitEvent<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitPowerApplied(power: PowerSpec, eye?: FitEyeReading?, singles?: List<PieceId>)": ""
+    "+power": "PowerSpec"
+    "+eye": "FitEyeReading?"
+    "+singles": "List<PieceId>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_FitPowerSpecs: "«abstract» FitPowerSpecs" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+static const eye": "PowerSpec"
+    "+static const hourglass": "PowerSpec"
+    "+static const melt": "PowerSpec"
+    "+static const all": "List<PowerSpec>"
+  }
+  c_FitStars: "FitStars" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitStars.of(thresholds: StarThresholds, moves: int, time: Duration?)": ""
+    "+forMoves": "bool"
+    "+forTime": "bool"
+    "+get earned": "List<bool>"
+    "+get count": "int"
+    "+toString()": "String"
+  }
+  c_FitState: "FitState<C extends Coord>\nGameState<C, PieceId>, ILevelBased" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+FitState(level, board, shapes, moves?, powersUsed?, eye?, freeze?, singles?, melted?)": ""
+    "+FitState.start(level: FitLevel<C>)": ""
+    "+level": "FitLevel<C>"
+    "+board": "Board<C, PieceId>"
+    "+shapes": "List<Shape<C>>"
+    "+moves": "int"
+    "+powersUsed": "int"
+    "+eye": "FitEyeReading?"
+    "+freeze": "FitFreeze"
+    "+singles": "List<FitPiece<C>>"
+    "+melted": "Set<PieceId>"
+    "+pieces": "List<FitPiece<C>>"
+    "+playedTime(activeTime: Duration)": "Duration"
+    "+get score": "int"
+    "+get levelId": "String"
+    "+get tray": "List<PieceId>"
+    "+copyWith(board?, shapes?, moves?, powersUsed?, eye?, clearEye?, freeze?, singles?, melted?)": "FitState<C>"
+    "+operator ==(other: Object)": "bool"
+    "-_sameSingles(others: List<FitPiece<C>>)": "bool"
+    "-_sameShapes(others: List<Shape<C>>)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_HexaFitFactory: "HexaFitFactory<C extends Coord>\nVariantFamily<C, PieceId, FitMove<C>, FitState<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexaFitFactory(catalog: Map<String, FitLevel<C>>, _clock: IMonotonicClock, maxPowers?: int, hourglassDuration?: Duration)": ""
+    "-_catalog": "Map<String, FitLevel<C>>"
+    "-_clock": "IMonotonicClock"
+    "+maxPowers": "int"
+    "+hourglassDuration": "Duration"
+    "+createRules()": "HexaFitRules<C>"
+    "+createSession(options: NewGameOptions)": "GameSession<C, PieceId, FitMove<C>, FitState<C>>"
+    "+continueSession(saved: SavedGame<FitState<C>>)": "GameSession<C, PieceId, FitMove<C>, FitState<C>>"
+    "-_sessionOf(engine: GameEngine<C, PieceId, FitMove<C>, FitState<C>>, from?: UndoSnapshot<FitState<C>>?, elapsed?: Duration)": "GameSession<C, PieceId, FitMove<C>, FitState<C>>"
+  }
+  c_HexaFitRules: "HexaFitRules<C extends Coord>\nGameRules<C, PieceId, FitMove<C>, FitState<C>>, IPowerCapable<FitState<C>, FitMove<C>>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+HexaFitRules(maxPowers?: int, hourglassDuration?: Duration)": ""
+    "-_maxPowers": "int"
+    "-_hourglassDuration": "Duration"
+    "+availablePowers(state: FitState<C>)": "List<PowerSpec>"
+    "+maxPowers(state: FitState<C>)": "int"
+    "+powersUsed(state: FitState<C>)": "int"
+    "+rescuePowers(state: FitState<C>)": "List<PowerSpec>"
+    "+powerOf(move: FitMove<C>)": "PowerSpec?"
+    "+validMoves(state: FitState<C>)": "Iterable<FitMove<C>>"
+    "+rejectionOf(state: FitState<C>, move: FitMove<C>)": "RejectionReason?"
+    "-_hasFreePlacedPiece(state: FitState<C>)": "bool"
+    "-_canMelt(state: FitState<C>, piece: PieceId)": "bool"
+    "+apply(state: FitState<C>, move: FitMove<C>)": "Step<C, FitState<C>>"
+    "-_melt(state: FitState<C>, piece: PieceId)": "Step<C, FitState<C>>"
+    "-_applyBoardMove(state: FitState<C>, move: FitMove<C>)": "Step<C, FitState<C>>"
+    "+evaluate(state: FitState<C>)": "GameOutcome"
+    "-_turnedOf(state: FitState<C>, piece: PieceId, rotation: Rotation)": "Shape<C>?"
+    "-_isAnchored(state: FitState<C>, piece: PieceId)": "bool"
+    "-_placedCellsOf(state: FitState<C>, piece: PieceId)": "Set<C>"
+    "-_movedCellsOf(state: FitState<C>, piece: PieceId, anchor: C)": "Set<C>?"
+    "-_cellsOf(state: FitState<C>, piece: PieceId, anchor: C)": "Set<C>?"
+  }
+  c_InvalidFitLevel: "InvalidFitLevel\nException" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+InvalidFitLevel(levelId: String?, problem: FitLevelProblem)": ""
+    "+levelId": "String?"
+    "+problem": "FitLevelProblem"
+    "+toString()": "String"
+  }
+  c_MoveFitPiece: "MoveFitPiece<C extends Coord>\nFitMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+MoveFitPiece(piece: PieceId, anchor: C)": ""
+    "+piece": "PieceId"
+    "+anchor": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_PieceId: "«extension type» PieceId\nObject" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+value": "int"
+  }
+  c_PlaceFitPiece: "PlaceFitPiece<C extends Coord>\nFitMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+PlaceFitPiece(piece: PieceId, anchor: C)": ""
+    "+piece": "PieceId"
+    "+anchor": "C"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RemoveFitPiece: "RemoveFitPiece<C extends Coord>\nFitMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+RemoveFitPiece(piece: PieceId)": ""
+    "+piece": "PieceId"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_RotateFitPiece: "RotateFitPiece<C extends Coord>\nFitMove<C>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+RotateFitPiece(piece: PieceId, rotation: Rotation)": ""
+    "+piece": "PieceId"
+    "+rotation": "Rotation"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_StarThresholds: "StarThresholds" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+StarThresholds(moves: int, time: Duration)": ""
+    "+moves": "int"
+    "+time": "Duration"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c__Solver: "_Solver<C extends Coord>" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+_Solver(topology: GridTopology<C>, figure: Iterable<C>, pieces: List<(Shape<C>, bool)>)": ""
+    "-_index": "Map<C, int>"
+    "-_placements": "List<List<List<int>>>"
+    "-_byCell": "List<List<(int, List<int>)>>"
+    "-_indicesOf(cells: Set<C>?)": "List<int>?"
+    "+covers(pinned: Map<int, Set<C>>)": "bool"
+    "-_isPlacement(piece: int, target: List<int>)": "bool"
+    "-_fill(covered: List<bool>, used: List<bool>)": "bool"
+  }
+  c_fitBestAttempt: "«function» fitBestAttempt" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+fitBestAttempt<TAttempt>(stars: int Function(TAttempt), timeMs: int Function(TAttempt), moves: int Function(TAttempt))": "IProgressModel<TAttempt>"
+  }
+  c_fitPowerMoveOf: "«function» fitPowerMoveOf" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+fitPowerMoveOf<C extends Coord>(id: String, target: Object?, activeTime: Duration? Function())": "FitMove<C>?"
+  }
+  c_readTheEye: "«function» readTheEye" {
+    shape: class; style: { fill: "#1E3A5F"; stroke: "#FFFFFF" }
+    "+readTheEye<C extends Coord>(state: FitState<C>)": "FitEyeReading"
+  }
+  ref_FitAttempt_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitEvent_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitEvent_GameEvent: "GameEvent\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitEye_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitHourglass_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelBuilder_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelBuilder_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelBuilder_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevelBuilder_Shape: "Shape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevel_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitLevel_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitMelt_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitMove_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPieceMoved_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPiecePlaced_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPieceRemoved_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPieceRotated_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPieceRotated_Shape: "Shape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPiece_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPiece_Shape: "Shape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPowerApplied_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPowerApplied_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPowerSpecs_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitPowerSpecs_PowerTarget: "PowerTarget\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitState_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitState_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitState_GameState: "GameState\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitState_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitState_ILevelBased: "ILevelBased\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitState_Shape: "Shape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_ActiveTimer: "ActiveTimer\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_GameEngine: "GameEngine\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_GameSession: "GameSession\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_IMonotonicClock: "IMonotonicClock\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_NewGameOptions: "NewGameOptions\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_SavedGame: "SavedGame\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_UndoHistory: "UndoHistory\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_UndoSnapshot: "UndoSnapshot\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitFactory_VariantFamily: "VariantFamily\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_GameOutcome: "GameOutcome\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_GameRules: "GameRules\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_IPowerCapable: "IPowerCapable\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_InvalidMove: "InvalidMove\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_Ongoing: "Ongoing\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_RejectionReason: "RejectionReason\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_Rotation: "Rotation\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_Shape: "Shape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_Step: "Step\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaFitRules_Victory: "Victory\nDominio · hexa_engine" { link: "engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MoveFitPiece_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_PlaceFitPiece_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RemoveFitPiece_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RotateFitPiece_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_RotateFitPiece_Rotation: "Rotation\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Solver_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Solver_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__Solver_Shape: "Shape\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_fitBestAttempt_CriteriaProgressModel: "CriteriaProgressModel\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_fitBestAttempt_Criterion: "Criterion\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_fitBestAttempt_IProgressModel: "IProgressModel\nDominio · hexa_engine" { link: "engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_fitPowerMoveOf_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_readTheEye_Board: "Board\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_readTheEye_Coord: "Coord\nDominio · hexa_engine" { link: "engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_FitAttempt -> ref_FitAttempt_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitAttempt -> c_FitLevel: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitAttempt -> c_FitStars: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitAttempt -> c_FitState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitEvent -> ref_FitEvent_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitEvent -> ref_FitEvent_GameEvent: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitEye -> ref_FitEye_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitEye -> c_FitMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitEyeReading -> c_FitEyeVerdict: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitEyeReading -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_FitHourglass -> ref_FitHourglass_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitHourglass -> c_FitMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitLevel -> ref_FitLevel_Board: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitLevel -> ref_FitLevel_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevel <-> c_FitPiece: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_FitLevel -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitLevel <-> c_StarThresholds: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitLevelBuilder -> ref_FitLevelBuilder_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelBuilder -> ref_FitLevelBuilder_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelBuilder -> c_FitColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow } }
+  c_FitLevelBuilder -> c_FitLevel: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelBuilder -> c_FitLevelProblem: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelBuilder -> c_FitModifier: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow } }
+  c_FitLevelBuilder -> c_FitPiece: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelBuilder -> ref_FitLevelBuilder_GridTopology: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitLevelBuilder -> c_InvalidFitLevel: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelBuilder -> c_PieceId: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelBuilder -> ref_FitLevelBuilder_Shape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitLevelBuilder -> c_StarThresholds: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_FitMelt -> ref_FitMelt_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitMelt -> c_FitMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitMelt -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitMove -> ref_FitMove_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitPiece -> ref_FitPiece_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitPiece -> c_FitColor: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitPiece -> c_FitModifier: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_FitPiece -> ref_FitPiece_Shape: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitPieceMoved -> ref_FitPieceMoved_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitPieceMoved -> c_FitEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPieceMoved -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitPiecePlaced -> ref_FitPiecePlaced_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitPiecePlaced -> c_FitEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPiecePlaced -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitPieceRemoved -> ref_FitPieceRemoved_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitPieceRemoved -> c_FitEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPieceRemoved -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitPieceRotated -> ref_FitPieceRotated_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitPieceRotated -> c_FitEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPieceRotated -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitPieceRotated -> ref_FitPieceRotated_Shape: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitPowerApplied -> ref_FitPowerApplied_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitPowerApplied -> c_FitEvent: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitPowerApplied -> c_FitEyeReading: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_FitPowerApplied -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_FitPowerApplied -> ref_FitPowerApplied_PowerSpec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitPowerSpecs -> ref_FitPowerSpecs_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitPowerSpecs -> ref_FitPowerSpecs_PowerTarget: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStars -> c_StarThresholds: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitState -> ref_FitState_Board: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitState -> ref_FitState_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitState -> c_FitEyeReading: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_FitState -> c_FitFreeze: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitState -> c_FitLevel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitState -> c_FitPiece: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_FitState -> ref_FitState_GameState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitState -> ref_FitState_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitState -> ref_FitState_ILevelBased: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitState -> c_PieceId: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitState -> ref_FitState_Shape: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_HexaFitFactory -> ref_HexaFitFactory_ActiveTimer: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitFactory -> ref_HexaFitFactory_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitFactory -> c_FitLevel: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_HexaFitFactory -> c_FitMove: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitFactory -> c_FitState: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitFactory -> ref_HexaFitFactory_GameEngine: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitFactory -> ref_HexaFitFactory_GameSession: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitFactory -> c_HexaFitRules: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitFactory -> ref_HexaFitFactory_IMonotonicClock: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaFitFactory -> ref_HexaFitFactory_NewGameOptions: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitFactory -> c_PieceId: { style.stroke: "#4A5B70"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitFactory -> ref_HexaFitFactory_SavedGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitFactory -> ref_HexaFitFactory_UndoHistory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitFactory -> ref_HexaFitFactory_UndoSnapshot: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitFactory -> ref_HexaFitFactory_VariantFamily: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitRules -> ref_HexaFitRules_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitEye: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitFreeze: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitHourglass: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitMelt: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitModifier: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitRules -> c_FitPiece: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitPieceMoved: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitPiecePlaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitPieceRemoved: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitPieceRotated: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitPowerApplied: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitPowerSpecs: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_FitState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitRules -> ref_HexaFitRules_GameOutcome: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_GameRules: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitRules -> ref_HexaFitRules_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_IPowerCapable: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitRules -> ref_HexaFitRules_InvalidMove: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_MoveFitPiece: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_Ongoing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaFitRules -> c_PlaceFitPiece: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_PowerSpec: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_RejectionReason: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_RemoveFitPiece: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_RotateFitPiece: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_Rotation: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_Shape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_Step: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> ref_HexaFitRules_Victory: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaFitRules -> c_readTheEye: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_InvalidFitLevel -> c_FitLevelProblem: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MoveFitPiece -> ref_MoveFitPiece_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MoveFitPiece -> c_FitMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MoveFitPiece -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_PlaceFitPiece -> ref_PlaceFitPiece_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_PlaceFitPiece -> c_FitMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_PlaceFitPiece -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RemoveFitPiece -> ref_RemoveFitPiece_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RemoveFitPiece -> c_FitMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RemoveFitPiece -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RotateFitPiece -> ref_RotateFitPiece_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_RotateFitPiece -> c_FitMove: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_RotateFitPiece -> c_PieceId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_RotateFitPiece -> ref_RotateFitPiece_Rotation: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__Solver -> ref__Solver_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Solver -> ref__Solver_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__Solver -> ref__Solver_Shape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_fitBestAttempt -> ref_fitBestAttempt_CriteriaProgressModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_fitBestAttempt -> ref_fitBestAttempt_Criterion: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_fitBestAttempt -> ref_fitBestAttempt_IProgressModel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_fitPowerMoveOf -> ref_fitPowerMoveOf_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_fitPowerMoveOf -> c_FitEye: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_fitPowerMoveOf -> c_FitHourglass: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_fitPowerMoveOf -> c_FitMelt: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_fitPowerMoveOf -> c_FitMove: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_fitPowerMoveOf -> c_PieceId: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readTheEye -> ref_readTheEye_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readTheEye -> ref_readTheEye_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readTheEye -> c_FitEyeReading: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readTheEye -> c_FitEyeVerdict: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readTheEye -> c_FitLevel: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readTheEye -> c_FitPiece: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readTheEye -> c_FitState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readTheEye -> c_PieceId: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readTheEye -> c__Solver: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

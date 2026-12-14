@@ -63,7 +63,7 @@ Las pruebas del paso 8 de la guía: las reglas con un `group` por cada ejemplo `
 
 ## 6. Diagramas y documentos
 
-- **Diagrama:** agrega las clases nuevas a `docs/diagrams/clases-variantes.puml` y exporta su imagen (no más de 1 MB ni de 4096 px, D-73). Si pasa de unas 40 clases, la imagen deja de leerse (D-76): propón al usuario partirlo y espera la respuesta.
+- **Diagramas:** agrega la variante a `VARIANTS` en `docs/diagrams/d2/render.py` y corre `docs/diagrams/d2/render.sh` (D-297). Sus clases, miembros y relaciones salen del código, con una parte para la variante en las capas 1, 3 y 4. El generador falla si una clase queda sin parte o si un archivo pasa de 1 MB (D-73); si una parte deja de leerse, propón al usuario partirla y espera la respuesta.
 - **Trazabilidad:** las reglas y pruebas nuevas en `docs/requirements/05-TRAZABILIDAD.md`. Si hay historias nuevas, van en `04-HISTORIAS.md` con el equipo.
 - **La guía:** si encontraste diferencias entre `EXTENSIBILITY.md` y el código, o la variante necesitó tocar algo que la guía no lista, díselo al usuario: la guía es lo que se presenta en la defensa.
 

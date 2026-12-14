@@ -1,0 +1,190 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › tablero y navegación › navegación" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_AccountRoute: "AccountRoute\nAppRoute" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AccountRoute(mode?: AccountMode)": ""
+    "+mode": "AccountMode"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_AppNavigator: "AppNavigator" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AppNavigator(_pageFor: Widget Function(AppRoute))": ""
+    "-_pageFor": "Widget Function(AppRoute)"
+    "+get home": "Widget"
+    "+push(context: BuildContext, route: AppRoute)": "Future<RouteResult?>"
+    "+pushIfCurrent(context: BuildContext, route: AppRoute)": "Future<RouteResult?>"
+    "+replace(context: BuildContext, route: AppRoute)": "void"
+    "-_pageOf(route: AppRoute)": "MaterialPageRoute<Object?>"
+    "+back(context: BuildContext)": "Future<bool>"
+    "+backToHome(context: BuildContext)": "void"
+  }
+  c_AppRoute: "«sealed» AppRoute" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AppRoute()": ""
+  }
+  c_GameRoute: "GameRoute\nAppRoute" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+GameRoute(gameId: String, levelId?: String?, resume?: bool, hasLevelSelection?: bool)": ""
+    "+gameId": "String"
+    "+levelId": "String?"
+    "+hasLevelSelection": "bool"
+    "+resume": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_HexaBlockApp: "HexaBlockApp\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaBlockApp(home, settings?, audio?, sync?, themes?, avatars?, language?, withoutSaving?, key?)": ""
+    "+home": "Widget"
+    "+language": "AppLanguage?"
+    "+withoutSaving": "bool"
+    "+settings": "SettingsCubit?"
+    "+audio": "AudioFacade?"
+    "+sync": "SyncCubit?"
+    "+themes": "ThemeCubit?"
+    "+avatars": "AvatarCubit?"
+    "+static const localizationsDelegates": "List<LocalizationsDelegate<dynamic>>"
+    "+build(context: BuildContext)": "Widget"
+    "-_root(context: BuildContext)": "Widget"
+    "-_localized(context: BuildContext)": "Widget"
+    "-_app(context: BuildContext, chosen: AppLanguage?)": "Widget"
+    "-_material(chosen: AppLanguage?, look: String?)": "Widget"
+  }
+  c_HomeRoute: "HomeRoute\nAppRoute" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HomeRoute()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LeaderboardRoute: "LeaderboardRoute\nAppRoute" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+LeaderboardRoute()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_LevelSelectRoute: "LevelSelectRoute\nAppRoute" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+LevelSelectRoute(gameId: String)": ""
+    "+gameId": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_RouteResult: "«enum» RouteResult" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+savedGameUnreadable": ""
+  }
+  c_SessionExpiredNotice: "SessionExpiredNotice\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SessionExpiredNotice(onSignIn: void Function()?, padding?: EdgeInsetsGeometry, key?: Key?)": ""
+    "+onSignIn": "void Function()?"
+    "+padding": "EdgeInsetsGeometry"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_SettingsRoute: "SettingsRoute\nAppRoute" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SettingsRoute()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_ShopRoute: "ShopRoute\nAppRoute" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+ShopRoute(canSpend?: bool)": ""
+    "+canSpend": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_WithoutSaving: "WithoutSaving\nInheritedWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+WithoutSaving(active: bool, child: Widget, key?: Key?)": ""
+    "+active": "bool"
+    "+static of(context: BuildContext)": "bool"
+    "+updateShouldNotify(oldWidget: WithoutSaving)": "bool"
+  }
+  c__HexaScrollBehavior: "_HexaScrollBehavior\nMaterialScrollBehavior" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_HexaScrollBehavior()": ""
+    "+get dragDevices": "Set<PointerDeviceKind>"
+  }
+  ref_AccountRoute_AccountMode: "AccountMode\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_AppLanguage: "AppLanguage\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_AudioFacade: "AudioFacade\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_AudioScope: "AudioScope\nInfraestructura · plataforma" { link: "platform-audio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_AvatarCubit: "AvatarCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_CosmeticState: "CosmeticState\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_HexaTheme: "HexaTheme\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_Settings: "Settings\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_SettingsCubit: "SettingsCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_SettingsState: "SettingsState\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_ShopItem: "ShopItem\nAplicación · modelo de la aplicación" { link: "../02-application/model-economia.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_SyncCubit: "SyncCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_ThemeCubit: "ThemeCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-inicio.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlockApp_TileSymbolScope: "TileSymbolScope\nInfraestructura · tablero y navegación" { link: "board_ui-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionExpiredNotice_ComponentKeys: "ComponentKeys\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionExpiredNotice_HexaNoticeBanner: "HexaNoticeBanner\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionExpiredNotice_SyncCubit: "SyncCubit\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionExpiredNotice_SyncFailed: "SyncFailed\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionExpiredNotice_SyncFinished: "SyncFinished\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionExpiredNotice_SyncIdle: "SyncIdle\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionExpiredNotice_SyncNeedsSignIn: "SyncNeedsSignIn\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionExpiredNotice_SyncRunning: "SyncRunning\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SessionExpiredNotice_SyncState: "SyncState\nAdaptadores · presentación" { link: "../03-adapters/presentation-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_AccountRoute -> ref_AccountRoute_AccountMode: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountRoute -> c_AppRoute: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_AppNavigator -> c_AppRoute: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppNavigator -> c_HomeRoute: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AppNavigator -> c_RouteResult: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameRoute -> c_AppRoute: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_HexaBlockApp -> ref_HexaBlockApp_AppLanguage: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaBlockApp -> ref_HexaBlockApp_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> ref_HexaBlockApp_AudioFacade: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaBlockApp -> ref_HexaBlockApp_AudioScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> ref_HexaBlockApp_AvatarCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaBlockApp -> ref_HexaBlockApp_CosmeticChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> ref_HexaBlockApp_CosmeticState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> ref_HexaBlockApp_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> ref_HexaBlockApp_HexaTheme: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> ref_HexaBlockApp_Settings: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> ref_HexaBlockApp_SettingsCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaBlockApp -> ref_HexaBlockApp_SettingsState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> ref_HexaBlockApp_ShopItem: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> ref_HexaBlockApp_SyncCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaBlockApp -> ref_HexaBlockApp_ThemeCubit: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_HexaBlockApp -> ref_HexaBlockApp_TileSymbolScope: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> c_WithoutSaving: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlockApp -> c__HexaScrollBehavior: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HomeRoute -> c_AppRoute: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LeaderboardRoute -> c_AppRoute: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LevelSelectRoute -> c_AppRoute: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SessionExpiredNotice -> ref_SessionExpiredNotice_ComponentKeys: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionExpiredNotice -> ref_SessionExpiredNotice_HexaNoticeBanner: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionExpiredNotice -> ref_SessionExpiredNotice_SyncCubit: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionExpiredNotice -> ref_SessionExpiredNotice_SyncFailed: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionExpiredNotice -> ref_SessionExpiredNotice_SyncFinished: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionExpiredNotice -> ref_SessionExpiredNotice_SyncIdle: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionExpiredNotice -> ref_SessionExpiredNotice_SyncNeedsSignIn: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionExpiredNotice -> ref_SessionExpiredNotice_SyncRunning: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SessionExpiredNotice -> ref_SessionExpiredNotice_SyncState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SettingsRoute -> c_AppRoute: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_ShopRoute -> c_AppRoute: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+}

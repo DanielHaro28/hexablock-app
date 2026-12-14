@@ -1,0 +1,228 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › códecs › códecs de la partida guardada" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_CellJson: "CellJson<C extends Coord>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+CellJson(topology: GridTopology<C>, _read: C Function(List<int>), _write: List<int> Function(C))": ""
+    "+topology": "GridTopology<C>"
+    "-_read": "C Function(List<int>)"
+    "-_write": "List<int> Function(C)"
+    "+write(cell: C)": "List<int>"
+    "+read(json: Object?)": "C"
+    "+writeCells(cells: Iterable<C>)": "List<List<int>>"
+    "+readCells(json: Object?)": "List<C>"
+    "+writeBoard<TCell extends Object>(board: Board<C, TCell>, content: Object Function(TCell))": "Map<String, Object?>"
+    "+readBoard<TCell extends Object>(json: Object?, content: TCell Function(Object?))": "Board<C, TCell>"
+  }
+  c_FitStateCodec: "FitStateCodec<C extends Coord>\nLegacyGameStateCodec<FitState<C>>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+FitStateCodec(_cells: CellJson<C>)": ""
+    "-_cells": "CellJson<C>"
+    "+get version": "int"
+    "+encode(state: FitState<C>)": "Map<String, Object?>"
+    "+decode(json: Map<String, Object?>)": "FitState<C>"
+    "+decodeLegacy(version: int, json: Map<String, Object?>)": "FitState<C>"
+    "-_decode(json: Map<String, Object?>, powersUsed: int)": "FitState<C>"
+    "-static _readPiece<C extends Coord>(json: Object?, pieces: int)": "PieceId"
+    "-_readMelted(json: Object?, level: FitLevel<C>, board: Board<C, PieceId>)": "PieceId"
+    "-_readSingle(json: Object?)": "FitPiece<C>"
+    "-static _readFreeze(json: Object?)": "FitFreeze"
+    "-static _readModifiers(piece: Object?)": "Set<FitModifier>"
+    "-_writeLevel(level: FitLevel<C>)": "Map<String, Object?>"
+    "-_readLevel(json: Object?)": "FitLevel<C>"
+  }
+  c_LinesStateCodec: "LinesStateCodec<C extends Coord>\nLegacyGameStateCodec<LinesState<C>>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+LinesStateCodec(_cells: CellJson<C>)": ""
+    "-_cells": "CellJson<C>"
+    "+get version": "int"
+    "+encode(state: LinesState<C>)": "Map<String, Object?>"
+    "+decode(json: Map<String, Object?>)": "LinesState<C>"
+    "+decodeLegacy(version: int, json: Map<String, Object?>)": "LinesState<C>"
+    "-_decode(json: Map<String, Object?>, powersUsed: int, modifiers?: Map<String, Object?>?)": "LinesState<C>"
+    "-_modifierCells(modifiers: Map<String, Object?>?, key: String)": "Set<C>"
+    "-_piece(json: Object?)": "LinesPiece<C>?"
+  }
+  c_MergeStateCodec: "MergeStateCodec<C extends Coord>\nIGameStateCodec<MergeState<C>>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+MergeStateCodec(_cells: CellJson<C>)": ""
+    "-_cells": "CellJson<C>"
+    "+get version": "int"
+    "+encode(state: MergeState<C>)": "Map<String, Object?>"
+    "+decode(json: Map<String, Object?>)": "MergeState<C>"
+    "-_asleepOf(json: Object?)": "MapEntry<C, int>"
+  }
+  c_SortStateCodec: "SortStateCodec<C extends Coord>\nLegacyGameStateCodec<SortState<C>>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SortStateCodec(_cells: CellJson<C>)": ""
+    "-_cells": "CellJson<C>"
+    "+get version": "int"
+    "+encode(state: SortState<C>)": "Map<String, Object?>"
+    "+decode(json: Map<String, Object?>)": "SortState<C>"
+    "+decodeLegacy(version: int, json: Map<String, Object?>)": "SortState<C>"
+    "-_decode(json: Map<String, Object?>, savedVersion: int)": "SortState<C>"
+    "-_writeLevel(level: SortLevel<C>)": "Map<String, Object?>"
+    "-_readLevel(json: Object?, hasModifiers: bool)": "SortLevel<C>"
+    "-_writeCountdowns(countdowns: Map<C, int>)": "List<Object?>"
+    "-_readCountdowns(json: Object?)": "Map<C, int>"
+    "-static _writeStack(stack: ColorStack)": "List<String>"
+    "-static _readStack(json: Object?)": "ColorStack"
+    "-static _readColors(json: Object?)": "List<TileColor>"
+  }
+  c_invalidSavedGame: "«function» invalidSavedGame" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+invalidSavedGame()": "Never"
+  }
+  c_readInt: "«function» readInt" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+readInt(json: Object?)": "int"
+  }
+  c_readList: "«function» readList" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+readList(json: Object?)": "List<Object?>"
+  }
+  c_readRandom: "«function» readRandom" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+readRandom(json: Object?)": "Xorshift32"
+  }
+  c_readSaved: "«function» readSaved" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+readSaved<T>(read: T Function())": "T"
+  }
+  c_readText: "«function» readText" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+readText(json: Object?)": "String"
+  }
+  ref_CellJson_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CellJson_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CellJson_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_FitColor: "FitColor\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_FitFreeze: "FitFreeze\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_FitLevel: "FitLevel\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_FitLevelBuilder: "FitLevelBuilder\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_FitModifier: "FitModifier\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_FitPiece: "FitPiece\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_FitState: "FitState\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_GridTopology: "GridTopology\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_LegacyGameStateCodec: "LegacyGameStateCodec\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_PieceId: "PieceId\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_Shape: "Shape\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_FitStateCodec_StarThresholds: "StarThresholds\nDominio · hexa_variants" { link: "../01-domain/variants-fit.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesStateCodec_CellShape: "CellShape\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesStateCodec_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesStateCodec_LegacyGameStateCodec: "LegacyGameStateCodec\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesStateCodec_LinesPiece: "LinesPiece\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesStateCodec_LinesState: "LinesState\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesStateCodec_PieceColor: "PieceColor\nDominio · hexa_variants" { link: "../01-domain/variants-lines.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesStateCodec_Shape: "Shape\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_LinesStateCodec_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeStateCodec_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeStateCodec_IGameStateCodec: "IGameStateCodec\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeStateCodec_MergeState: "MergeState\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeStateCodec_Tile: "Tile\nDominio · hexa_variants" { link: "../01-domain/variants-merge.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_MergeStateCodec_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_Board: "Board\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_ColorStack: "ColorStack\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_LegacyGameStateCodec: "LegacyGameStateCodec\nAplicación · puertos" { link: "../02-application/ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_SortGeneration: "SortGeneration\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_SortLevel: "SortLevel\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_SortLevelBuilder: "SortLevelBuilder\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_SortState: "SortState\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_TileColor: "TileColor\nDominio · hexa_variants" { link: "../01-domain/variants-sort.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SortStateCodec_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_readRandom_Xorshift32: "Xorshift32\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_CellJson -> ref_CellJson_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CellJson -> ref_CellJson_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CellJson -> ref_CellJson_GridTopology: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_CellJson -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CellJson -> c_readInt: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CellJson -> c_readList: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> c_CellJson: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_FitStateCodec -> ref_FitStateCodec_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_FitColor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_FitFreeze: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_FitLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_FitLevelBuilder: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_FitModifier: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_FitPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_FitState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitStateCodec -> ref_FitStateCodec_GridTopology: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_LegacyGameStateCodec: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_FitStateCodec -> ref_FitStateCodec_PieceId: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_Shape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> ref_FitStateCodec_StarThresholds: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> c_readInt: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> c_readList: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> c_readSaved: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_FitStateCodec -> c_readText: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> c_CellJson: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_LinesStateCodec -> ref_LinesStateCodec_CellShape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> ref_LinesStateCodec_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> ref_LinesStateCodec_LegacyGameStateCodec: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesStateCodec -> ref_LinesStateCodec_LinesPiece: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> ref_LinesStateCodec_LinesState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_LinesStateCodec -> ref_LinesStateCodec_PieceColor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> ref_LinesStateCodec_Shape: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> ref_LinesStateCodec_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> c_readInt: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> c_readList: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> c_readRandom: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> c_readSaved: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_LinesStateCodec -> c_readText: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeStateCodec -> c_CellJson: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_MergeStateCodec -> ref_MergeStateCodec_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeStateCodec -> ref_MergeStateCodec_IGameStateCodec: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeStateCodec -> ref_MergeStateCodec_MergeState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_MergeStateCodec -> ref_MergeStateCodec_Tile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeStateCodec -> ref_MergeStateCodec_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeStateCodec -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeStateCodec -> c_readInt: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeStateCodec -> c_readList: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeStateCodec -> c_readRandom: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_MergeStateCodec -> c_readSaved: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> ref_SortStateCodec_Board: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> c_CellJson: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SortStateCodec -> ref_SortStateCodec_ColorStack: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> ref_SortStateCodec_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> ref_SortStateCodec_LegacyGameStateCodec: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortStateCodec -> ref_SortStateCodec_SortGeneration: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> ref_SortStateCodec_SortLevel: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> ref_SortStateCodec_SortLevelBuilder: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> ref_SortStateCodec_SortState: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SortStateCodec -> ref_SortStateCodec_TileColor: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> ref_SortStateCodec_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> c_readInt: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> c_readList: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> c_readRandom: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> c_readSaved: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SortStateCodec -> c_readText: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readInt -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readList -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readRandom -> ref_readRandom_Xorshift32: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readRandom -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readSaved -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_readText -> c_invalidSavedGame: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

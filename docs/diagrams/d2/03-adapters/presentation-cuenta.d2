@@ -1,0 +1,297 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "3 · Adaptadores › presentación › cuenta y sincronización" {
+  style: { fill: "#F8F2FC"; stroke: "#754091"; font-color: "#754091"; font-size: 28; bold: true }
+  c_AccountCubit: "AccountCubit\nCubit<AccountState>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+AccountCubit(register, login, hasGuestProgress, importGuestProgress, connectivity, mode?)": ""
+    "-static const _fields": "Map<String, AccountField>"
+    "-static const _taken": "Map<String, AccountField>"
+    "-_register": "ICommandService<NewAccount, Profile>"
+    "-_login": "ICommandService<Credentials, Profile>"
+    "-_hasGuestProgress": "ICommandService<CheckGuestProgress, bool>"
+    "-_importGuestProgress": "ICommandService<ImportGuestProgress, GuestImport>"
+    "-_connectivity": "IConnectivity"
+    "-_changes": "StreamSubscription<bool>?"
+    "+load()": "Future<void>"
+    "+choose(mode: AccountMode)": "void"
+    "+send(displayName: String, email: String, password: String)": "Future<void>"
+    "+signIn(email: String, password: String)": "Future<void>"
+    "+importGuestProgress()": "Future<void>"
+    "+skipGuestImport()": "void"
+    "-_run(execute: Future<Either<AppFailure, Profile>> Function())": "Future<void>"
+    "-_afterFailure(failure: AppFailure)": "AccountState"
+    "-_with(fieldErrors?, failure?, account?, guestImport?, guestImportFailure?)": "AccountState"
+    "+close()": "Future<void>"
+  }
+  c_AccountField: "«enum» AccountField" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+displayName": ""
+    "+email": ""
+    "+password": ""
+  }
+  c_AccountMode: "«enum» AccountMode" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+signIn": ""
+    "+create": ""
+  }
+  c_AccountState: "AccountState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+AccountState(mode?, online?, sending?, fieldErrors?, failure?, account?, guestImport?, guestImportFailure?)": ""
+    "+mode": "AccountMode"
+    "+online": "bool"
+    "+sending": "bool"
+    "+fieldErrors": "Map<AccountField, String>"
+    "+failure": "AppFailure?"
+    "+account": "Profile?"
+    "+guestImport": "GuestImportStep"
+    "+guestImportFailure": "AppFailure?"
+    "+static const credentialsRefusedFailure": "ValidationFailure"
+    "+get credentialsRefused": "bool"
+    "+get signedInAlready": "bool"
+    "+get canSend": "bool"
+    "+get askingGuestImport": "bool"
+    "+get importingGuestProgress": "bool"
+    "+get done": "bool"
+    "+copyWith(online?: bool?)": "AccountState"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_AvatarCubit: "AvatarCubit\nCosmeticCubit<SelectAvatar>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+AvatarCubit(getAvatar: ICommandService<(), CosmeticChoice>, selectAvatar: ICommandService<SelectAvatar, CosmeticChoice>)": ""
+  }
+  c_CosmeticCubit: "«abstract» CosmeticCubit<TSelect>\nCubit<CosmeticState>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+CosmeticCubit(_read: ICommandService<(), CosmeticChoice>, _keep: ICommandService<TSelect, CosmeticChoice>, _command: TSelect Function(String?))": ""
+    "-_read": "ICommandService<(), CosmeticChoice>"
+    "-_keep": "ICommandService<TSelect, CosmeticChoice>"
+    "-_command": "TSelect Function(String?)"
+    "-_profile": "int"
+    "-_queue": "Future<void>?"
+    "+load()": "Future<void>"
+    "+profileChanged()": "Future<void>"
+    "+choose(itemId: String?)": "Future<void>"
+    "-_inOrder(task: Future<void> Function())": "Future<void>"
+  }
+  c_CosmeticState: "CosmeticState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+CosmeticState(choice?: CosmeticChoice, failed?: bool)": ""
+    "+choice": "CosmeticChoice"
+    "+failed": "bool"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GuestImportStep: "«enum» GuestImportStep" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+none": ""
+    "+asking": ""
+    "+importing": ""
+  }
+  c_SignOutCubit: "SignOutCubit\nCubit<SignOutState>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SignOutCubit(logout: ICommandService<(), Profile>)": ""
+    "-_logout": "ICommandService<(), Profile>"
+    "+signOut()": "Future<void>"
+  }
+  c_SignOutState: "SignOutState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SignOutState(signingOut?: bool, failure?: AppFailure?, guest?: Profile?)": ""
+    "+signingOut": "bool"
+    "+failure": "AppFailure?"
+    "+guest": "Profile?"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+  }
+  c_SyncCubit: "SyncCubit\nCubit<SyncState>" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SyncCubit(sync: ICommandService<(), SyncReport>, pull: ICommandService<(), int>, connectivity: IConnectivity)": ""
+    "-_sync": "ICommandService<(), SyncReport>"
+    "-_pull": "ICommandService<(), int>"
+    "-_connectivity": "IConnectivity"
+    "-_pullsAsked": "int"
+    "-_pullsDone": "int"
+    "-_pulling": "Future<void>"
+    "-_pullLooping": "bool"
+    "-_cameBackWhilePulling": "bool"
+    "-_started": "bool"
+    "-_changes": "StreamSubscription<bool>?"
+    "-_online": "bool"
+    "-_running": "Future<void>"
+    "-_looping": "bool"
+    "-_again": "bool"
+    "+start()": "Future<void>"
+    "+sync()": "Future<void>"
+    "+pullAfterSignIn()": "Future<void>"
+    "+close()": "Future<void>"
+    "-_networkChanged(online: bool)": "void"
+    "-_pullIfPending()": "Future<void>"
+    "-_pullLoop()": "Future<void>"
+    "-_loop()": "Future<void>"
+    "-_runOnce()": "Future<void>"
+    "-static _stateOf(result: Either<AppFailure, SyncReport>, wasNeedsSignIn: bool)": "SyncState"
+  }
+  c_SyncFailed: "SyncFailed\nSyncState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SyncFailed(failure: AppFailure)": ""
+    "+failure": "AppFailure"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SyncFinished: "SyncFinished\nSyncState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SyncFinished(report: SyncReport)": ""
+    "+report": "SyncReport"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SyncIdle: "SyncIdle\nSyncState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SyncIdle()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SyncNeedsSignIn: "SyncNeedsSignIn\nSyncState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SyncNeedsSignIn()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SyncRunning: "SyncRunning\nSyncState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SyncRunning()": ""
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SyncState: "«sealed» SyncState" {
+    shape: class; style: { fill: "#754091"; stroke: "#FFFFFF" }
+    "+SyncState()": ""
+  }
+  ref_AccountCubit_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_CheckGuestProgress: "CheckGuestProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_ConflictFailure: "ConflictFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_Credentials: "Credentials\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_Either: "Either\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_GuestImport: "GuestImport\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_IConnectivity: "IConnectivity\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_ImportGuestProgress: "ImportGuestProgress\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_Left: "Left\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_NewAccount: "NewAccount\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountCubit_ValidationFailure: "ValidationFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountState_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountState_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountState_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountState_SignInRule: "SignInRule\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AccountState_ValidationFailure: "ValidationFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AvatarCubit_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AvatarCubit_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_AvatarCubit_SelectAvatar: "SelectAvatar\nAplicación · casos de uso" { link: "../02-application/use_cases-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CosmeticCubit_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CosmeticCubit_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CosmeticCubit_Left: "Left\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CosmeticCubit_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CosmeticState_CosmeticChoice: "CosmeticChoice\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignOutCubit_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignOutCubit_Left: "Left\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignOutCubit_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignOutCubit_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignOutState_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SignOutState_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "../02-application/model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncCubit_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncCubit_Either: "Either\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncCubit_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncCubit_IConnectivity: "IConnectivity\nAplicación · puertos" { link: "../02-application/ports-servicios.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncCubit_Left: "Left\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncCubit_Right: "Right\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncCubit_SessionFailure: "SessionFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncCubit_SyncReport: "SyncReport\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncFailed_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "../02-application/model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SyncFinished_SyncReport: "SyncReport\nAplicación · modelo de la aplicación" { link: "../02-application/model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_AccountCubit -> c_AccountField: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountCubit -> c_AccountMode: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountCubit -> c_AccountState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_AccountCubit -> ref_AccountCubit_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountCubit -> ref_AccountCubit_CheckGuestProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountCubit -> ref_AccountCubit_ConflictFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountCubit -> ref_AccountCubit_Credentials: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountCubit -> ref_AccountCubit_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountCubit -> ref_AccountCubit_GuestImport: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountCubit -> c_GuestImportStep: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountCubit -> ref_AccountCubit_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountCubit -> ref_AccountCubit_IConnectivity: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountCubit -> ref_AccountCubit_ImportGuestProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountCubit -> ref_AccountCubit_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountCubit -> ref_AccountCubit_NewAccount: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountCubit -> ref_AccountCubit_Profile: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountCubit -> ref_AccountCubit_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountCubit -> ref_AccountCubit_ValidationFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountState -> c_AccountField: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_AccountState -> c_AccountMode: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountState -> ref_AccountState_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_AccountState -> c_GuestImportStep: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AccountState -> ref_AccountState_Profile: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_AccountState -> ref_AccountState_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountState -> ref_AccountState_SignInRule: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AccountState -> ref_AccountState_ValidationFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AvatarCubit -> ref_AvatarCubit_CosmeticChoice: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AvatarCubit -> c_CosmeticCubit: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_AvatarCubit -> ref_AvatarCubit_ICommandService: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AvatarCubit -> ref_AvatarCubit_SelectAvatar: { style.stroke: "#8995A5"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_CosmeticCubit -> ref_CosmeticCubit_CosmeticChoice: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_CosmeticCubit -> c_CosmeticState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_CosmeticCubit -> ref_CosmeticCubit_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_CosmeticCubit -> ref_CosmeticCubit_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CosmeticCubit -> ref_CosmeticCubit_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CosmeticState -> ref_CosmeticState_CosmeticChoice: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SignOutCubit -> ref_SignOutCubit_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SignOutCubit -> ref_SignOutCubit_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SignOutCubit -> ref_SignOutCubit_Profile: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SignOutCubit -> ref_SignOutCubit_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SignOutCubit -> c_SignOutState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SignOutState -> ref_SignOutState_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_SignOutState -> ref_SignOutState_Profile: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_SyncCubit -> ref_SyncCubit_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> ref_SyncCubit_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> ref_SyncCubit_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SyncCubit -> ref_SyncCubit_IConnectivity: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SyncCubit -> ref_SyncCubit_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> ref_SyncCubit_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> ref_SyncCubit_SessionFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> c_SyncFailed: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> c_SyncFinished: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> c_SyncIdle: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> c_SyncNeedsSignIn: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> ref_SyncCubit_SyncReport: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SyncCubit -> c_SyncRunning: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SyncCubit -> c_SyncState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SyncFailed -> ref_SyncFailed_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SyncFailed -> c_SyncState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SyncFinished -> ref_SyncFinished_SyncReport: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SyncFinished -> c_SyncState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SyncIdle -> c_SyncState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SyncNeedsSignIn -> c_SyncState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SyncRunning -> c_SyncState: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+}

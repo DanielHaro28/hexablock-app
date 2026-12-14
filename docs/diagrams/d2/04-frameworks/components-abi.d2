@@ -1,0 +1,272 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "4 · Infraestructura › componentes › Abi y hojas" {
+  style: { fill: "#FFF6EB"; stroke: "#944813"; font-color: "#944813"; font-size: 28; bold: true }
+  c_AbiPose: "«enum» AbiPose" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+wave": ""
+    "+celebrate": ""
+    "+cup": ""
+    "+AbiPose(asset: String)": ""
+    "+asset": "String"
+  }
+  c_AbiSipLayer: "AbiSipLayer\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AbiSipLayer(part: AbiSipPart, pose: AbiSipPose, bob: double, size: double, child: Widget, key?: Key?)": ""
+    "+static keyOf(part: AbiSipPart)": "Key"
+    "+static const units": "double"
+    "+part": "AbiSipPart"
+    "+pose": "AbiSipPose"
+    "+bob": "double"
+    "+size": "double"
+    "+child": "Widget"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_AbiSipMotion: "«enum» AbiSipMotion" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+sipping": ""
+    "+still": ""
+    "+calm": ""
+  }
+  c_AbiSipPart: "«enum» AbiSipPart" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+wingLeft": ""
+    "+wingRight": ""
+    "+antennaLeft": ""
+    "+antennaRight": ""
+    "+marks": ""
+    "+body": ""
+    "+eyesClosed": ""
+    "+eyesHappy": ""
+    "+face": ""
+    "+cup": ""
+    "+steamLeft": ""
+    "+steamRight": ""
+    "+petal": ""
+    "+spark": ""
+    "+AbiSipPart(file: String, pivot?: Offset, isLoose?: bool)": ""
+    "+file": "String"
+    "+pivot": "Offset"
+    "+isLoose": "bool"
+    "+get asset": "String"
+  }
+  c_AbiSipPose: "AbiSipPose" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+AbiSipPose(dy?: double, degrees?: double, scale?: double, opacity?: double)": ""
+    "+dy": "double"
+    "+degrees": "double"
+    "+scale": "double"
+    "+opacity": "double"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_AbiSipTimeline: "«abstract» AbiSipTimeline" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+static const delay": "Duration"
+    "+static const period": "Duration"
+    "+static const steamLag": "Duration"
+    "-static const _hidden": "AbiSipPose"
+    "-static const _rest": "AbiSipPose"
+    "+static poseOf(part: AbiSipPart, elapsed: Duration)": "AbiSipPose"
+    "+static bobAt(elapsed: Duration)": "double"
+    "+static stillPoseOf(part: AbiSipPart)": "AbiSipPose"
+    "+static calmPoseOf(part: AbiSipPart)": "AbiSipPose"
+    "-static _fraction(since: Duration)": "double"
+    "-static _antenna(at: double)": "double"
+    "-static _wing(at: double)": "double"
+    "-static _sip(at: double, peak: double)": "double"
+    "-static _ease(at: double, keys: List<(double, double)>, curve?: Curve)": "double"
+  }
+  c_HexaAbi: "HexaAbi\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaAbi(pose: AbiPose, label: String, size?: double, key?: Key?)": ""
+    "+static const dialogSize": "double"
+    "+static const defaultSize": "double"
+    "+pose": "AbiPose"
+    "+label": "String"
+    "+size": "double"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_HexaAbiSip: "HexaAbiSip\nStatefulWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaAbiSip(motion: AbiSipMotion, label: String, size: double, key?: Key?)": ""
+    "+motion": "AbiSipMotion"
+    "+label": "String"
+    "+size": "double"
+    "+createState()": "State<HexaAbiSip>"
+  }
+  c_HexaBlob: "HexaBlob\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaBlob(radius: double, size: Size, child: Widget, key?: Key?)": ""
+    "+radius": "double"
+    "+size": "Size"
+    "+child": "Widget"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_HexaSheetDialog: "HexaSheetDialog\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+HexaSheetDialog(title, mascot, mascotLabel, actions, sections?, notice?, onDismiss?, key?)": ""
+    "+title": "String"
+    "+mascot": "AbiPose"
+    "+mascotLabel": "String"
+    "+sections": "List<SheetSection>"
+    "+notice": "String?"
+    "+actions": "List<Widget>"
+    "+onDismiss": "void Function()?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_SheetBody: "SheetBody\nSheetSection" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SheetBody(text: String, key?: Key?)": ""
+    "+text": "String"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_SheetChip: "SheetChip\nSheetSection" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SheetChip(text: String, color: Color, key?: Key?)": ""
+    "+text": "String"
+    "+color": "Color"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_SheetControls: "SheetControls\nSheetSection" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SheetControls(child: Widget, key?: Key?)": ""
+    "+child": "Widget"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_SheetNote: "SheetNote\nSheetSection" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SheetNote(text: String, key?: Key?)": ""
+    "+text": "String"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_SheetSection: "«abstract» SheetSection\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SheetSection(key?: Key?)": ""
+  }
+  c_SheetStars: "SheetStars\nSheetSection" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SheetStars(earned: List<bool>, labels: List<String>, spoken: String, key?: Key?)": ""
+    "+earned": "List<bool>"
+    "+labels": "List<String>"
+    "+spoken": "String"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c_SheetStat: "SheetStat" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SheetStat(label: String, value: String, valueKey?: Key?)": ""
+    "+label": "String"
+    "+value": "String"
+    "+valueKey": "Key?"
+  }
+  c_SheetStats: "SheetStats\nSheetSection" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+SheetStats(stats: List<SheetStat>, chip?: SheetChip?, key?: Key?)": ""
+    "+stats": "List<SheetStat>"
+    "+chip": "SheetChip?"
+    "+build(context: BuildContext)": "Widget"
+  }
+  c__BlobPainter: "_BlobPainter\nCustomPainter" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_BlobPainter(radius: double, color: Color)": ""
+    "+radius": "double"
+    "+color": "Color"
+    "+paint(canvas: Canvas, size: Size)": "void"
+    "+shouldRepaint(old: _BlobPainter)": "bool"
+  }
+  c__HexaAbiSipState: "_HexaAbiSipState\nState<HexaAbiSip>, SingleTickerProviderStateMixin<HexaAbiSip>" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "-_elapsed": "ValueNotifier<Duration>"
+    "-_ticker": "Ticker"
+    "+initState()": "void"
+    "+didUpdateWidget(oldWidget: HexaAbiSip)": "void"
+    "-_followTheMotion()": "void"
+    "+dispose()": "void"
+    "+build(context: BuildContext)": "Widget"
+    "-_layer(part: AbiSipPart)": "Widget"
+  }
+  c__StatCard: "_StatCard\nStatelessWidget" {
+    shape: class; style: { fill: "#944813"; stroke: "#FFFFFF" }
+    "+_StatCard(stat: SheetStat)": ""
+    "+stat": "SheetStat"
+    "+build(context: BuildContext)": "Widget"
+  }
+  ref_HexaAbi_ComponentKeys: "ComponentKeys\nInfraestructura · componentes" { link: "components-controles.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaBlob_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSheetDialog_AppSizes: "AppSizes\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSheetDialog_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSheetDialog_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSheetDialog_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_HexaSheetDialog_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SheetBody_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SheetBody_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SheetChip_HexaStatChip: "HexaStatChip\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SheetNote_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SheetNote_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SheetStars_HexaStarRow: "HexaStarRow\nInfraestructura · componentes" { link: "components-indicadores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_SheetStats_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__StatCard_HexaColors: "HexaColors\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__StatCard_HexaRadii: "HexaRadii\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__StatCard_HexaSpacing: "HexaSpacing\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__StatCard_HexaTypography: "HexaTypography\nInfraestructura · tema" { link: "theme-tema.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_AbiSipLayer -> c_AbiSipPart: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AbiSipLayer -> c_AbiSipPose: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_AbiSipTimeline -> c_AbiSipPart: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_AbiSipTimeline -> c_AbiSipPose: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaAbi -> c_AbiPose: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaAbi -> ref_HexaAbi_ComponentKeys: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaAbiSip -> c_AbiSipMotion: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaAbiSip -> c__HexaAbiSipState: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlob -> ref_HexaBlob_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaBlob -> c__BlobPainter: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSheetDialog -> c_AbiPose: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_HexaSheetDialog -> ref_HexaSheetDialog_AppSizes: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSheetDialog -> c_HexaAbi: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSheetDialog -> ref_HexaSheetDialog_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSheetDialog -> ref_HexaSheetDialog_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSheetDialog -> ref_HexaSheetDialog_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSheetDialog -> ref_HexaSheetDialog_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_HexaSheetDialog -> c_SheetSection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SheetBody -> ref_SheetBody_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SheetBody -> ref_SheetBody_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SheetBody -> c_SheetSection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SheetChip -> ref_SheetChip_HexaStatChip: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SheetChip -> c_SheetSection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SheetControls -> c_SheetSection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SheetNote -> ref_SheetNote_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SheetNote -> ref_SheetNote_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SheetNote -> c_SheetSection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SheetStars -> ref_SheetStars_HexaStarRow: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SheetStars -> c_SheetSection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SheetStats -> ref_SheetStats_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_SheetStats -> c_SheetChip: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_SheetStats -> c_SheetSection: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_SheetStats -> c_SheetStat: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_SheetStats -> c__StatCard: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaAbiSipState -> c_AbiSipLayer: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaAbiSipState -> c_AbiSipMotion: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaAbiSipState -> c_AbiSipPart: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaAbiSipState -> c_AbiSipTimeline: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__HexaAbiSipState -> c_HexaAbiSip: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c__StatCard -> ref__StatCard_HexaColors: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__StatCard -> ref__StatCard_HexaRadii: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__StatCard -> ref__StatCard_HexaSpacing: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__StatCard -> ref__StatCard_HexaTypography: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__StatCard -> c_SheetStat: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+}

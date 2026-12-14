@@ -1,0 +1,436 @@
+# Generado por render.py desde model.dart: no se edita a mano.
+
+vars: {
+  d2-config: { layout-engine: elk; pad: 24 }
+  d2-legend: {
+    a: "Clase" { shape: class; style.fill: "#FFFFFF"; style.font-color: "#182D49" }
+    b: "Otra parte o capa" { style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254" } }
+    a -> b: "asociación" { target-arrowhead.shape: arrow }
+    a -> b: "dependencia «usa»" { style.stroke-dash: 3; target-arrowhead.shape: arrow }
+    a -> b: "herencia" { target-arrowhead: { shape: triangle; style.filled: false } }
+    a -> b: "implementación" { style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+    a <-> b: "composición" { source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead.shape: arrow }
+    a <-> b: "agregación" { source-arrowhead: { shape: diamond; style.filled: false }; target-arrowhead.shape: arrow }
+  }
+}
+direction: right
+
+parte: "2 · Aplicación › modelo de la aplicación › sesión y ciclo de la partida" {
+  style: { fill: "#ECF9F5"; stroke: "#00675F"; font-color: "#00675F"; font-size: 28; bold: true }
+  c_ActiveGameSession: "ActiveGameSession<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ActiveGameSession(completionFor?: GameCompletion<TState> Function(GameSession<C, TCell, TMove, TState>)?)": ""
+    "+static const noActiveSession": "String"
+    "+completionFor": "GameCompletion<TState> Function(GameSession<C, TCell, TMove, TState>)?"
+    "-_closeMemo": "Expando<Future<void>>"
+    "-_current": "_ManagedSession<C, TCell, TMove, TState>?"
+    "-_pendingTurn": "Future<void>?"
+    "-_disposed": "bool"
+    "-_nextToken": "int"
+    "+get hasSession": "bool"
+    "+get isDisposed": "bool"
+    "+get currentSession": "GameSession<C, TCell, TMove, TState>?"
+    "+get currentCompletion": "GameCompletion<TState>?"
+    "+get pendingTurn": "Future<void>?"
+    "+get snapshot": "GameSnapshot<C, TState>?"
+    "+get activeTime": "Duration?"
+    "+runTurn<T>(work: Future<T> Function())": "Future<T>"
+    "+install(session: GameSession<C, TCell, TMove, TState>, onAccepted?: void Function()?)": "Future<GameSnapshot<C, TState>?>"
+    "+closeCurrent()": "Future<void>"
+    "+dispose()": "Future<void>"
+    "+closeDetached(session: GameSession<C, TCell, TMove, TState>)": "Future<void>"
+    "-_closeOnce(session: GameSession<C, TCell, TMove, TState>)": "Future<void>"
+    "-_snapshotOf(session: GameSession<C, TCell, TMove, TState>, completion: GameCompletion<TState>?, token: int)": "GameSnapshot<C, TState>"
+  }
+  c_CheckGameOwnerUseCase: "CheckGameOwnerUseCase\nICommandService<(), bool>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+CheckGameOwnerUseCase(_owner: GameOwner)": ""
+    "-_owner": "GameOwner"
+    "+execute(command: ())": "Future<Either<AppFailure, bool>>"
+  }
+  c_EndRescueOutcome: "EndRescueOutcome<C extends Coord, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+EndRescueOutcome(snapshot: GameSnapshot<C, TState>, progress?: VariantProgress?, completedLevelId?: String?)": ""
+    "+snapshot": "GameSnapshot<C, TState>"
+    "+progress": "VariantProgress?"
+    "+completedLevelId": "String?"
+  }
+  c_GameCompletion: "GameCompletion<TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameCompletion(_games, _key, _unit, _save, _resultOf, _afterSave, _afterSpending, _finish)": ""
+    "-_games": "ISavedGameRepository<TState>"
+    "-_key": "SavedGameKey"
+    "-_unit": "IUnitOfWork"
+    "-_save": "SaveProgressUseCase"
+    "-_resultOf": "GameResult? Function(TState, GameOutcome, Duration?)"
+    "-_afterSave": "void Function()"
+    "-_afterSpending": "void Function()"
+    "-_finish": "ICommandService<GameResult?, VariantProgress?>"
+    "-_failure": "AppFailure?"
+    "+get failure": "AppFailure?"
+    "-_payment": "Future<RuleFailure?> Function()?"
+    "+get awaitingPayment": "bool"
+    "+deferPayment(payment: Future<RuleFailure?> Function())": "void"
+    "+choose(state: TState, continuing?: SavedGame<TState>?)": "Future<Either<AppFailure, ()>>"
+    "-_activeTime": "Duration?"
+    "+get activeTime": "Duration?"
+    "-_levelId": "String?"
+    "+get levelId": "String?"
+    "+prepare(state: TState, outcome: GameOutcome, activeTime?: Duration?)": "GameResult?"
+    "-_progress": "VariantProgress?"
+    "+get progress": "VariantProgress?"
+    "+finish(state: TState, outcome: GameOutcome, activeTime: Duration?)": "Future<void>"
+    "+consolidate(result: GameResult?)": "Future<VariantProgress?>"
+    "+publish(kept: VariantProgress?)": "void"
+  }
+  c_GameKey: "GameKey" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameKey(gameId: String, topologyId: String)": ""
+    "+gameId": "String"
+    "+topologyId": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_GameLeaveBlocked: "GameLeaveBlocked\nGameLeaveOutcome" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameLeaveBlocked(failure: AppFailure)": ""
+    "+failure": "AppFailure"
+  }
+  c_GameLeaveCancelled: "GameLeaveCancelled\nGameLeaveOutcome" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameLeaveCancelled()": ""
+  }
+  c_GameLeaveOutcome: "«sealed» GameLeaveOutcome" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameLeaveOutcome()": ""
+  }
+  c_GameLeft: "GameLeft\nGameLeaveOutcome" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameLeft()": ""
+  }
+  c_GameLifecycleCoordinator: "GameLifecycleCoordinator<C extends Coord, TState extends GameState<C, Object>>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameLifecycleCoordinator(startGame, progress, handlesCompletion)": ""
+    "-_startGame": "ICommandService<StartOptions, GameSnapshot<C, TState>>"
+    "-_progress": "GameProgressConsolidator<C, TState>"
+    "-_handlesCompletion": "bool"
+    "-_leaveWarned": "bool"
+    "+resetLeaveWarning()": "void"
+    "+start(options: StartOptions, isCancelled?: bool Function()?)": "Future<GameStartOutcome<C, TState>>"
+    "-_keepSavedRecord(options: StartOptions, isCancelled?: bool Function()?)": "Future<AppFailure?>"
+    "+replace(nextOptions: StartOptions, current: GameSnapshot<C, TState>?, onAccepted: void Function(), isCancelled?: bool Function()?)": "Future<GameReplaceOutcome<C, TState>>"
+    "+leave(active, leaveGame, discardGame?, isStillActive?)": "Future<GameLeaveOutcome>"
+  }
+  c_GameOwner: "GameOwner" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+static const changed": "String"
+    "+GameOwner(_profiles: IProfileRepository, game: GameKey)": ""
+    "-_profiles": "IProfileRepository"
+    "+game": "GameKey"
+    "-_key": "SavedGameKey?"
+    "+resolve()": "Future<SavedGameKey?>"
+    "+isActive()": "Future<bool>"
+    "+get key": "SavedGameKey"
+  }
+  c_GamePowersSnapshot: "GamePowersSnapshot" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GamePowersSnapshot(available: List<PowerSpec>, rescue: List<PowerSpec>, used: int, max: int)": ""
+    "+available": "List<PowerSpec>"
+    "+rescue": "List<PowerSpec>"
+    "+used": "int"
+    "+max": "int"
+    "+operator ==(other: Object)": "bool"
+    "-static _sameSpecs(a: List<PowerSpec>, b: List<PowerSpec>)": "bool"
+    "+get hashCode": "int"
+  }
+  c_GameReplaceCancelled: "GameReplaceCancelled<C extends Coord, TState>\nGameReplaceOutcome<C, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameReplaceCancelled()": ""
+  }
+  c_GameReplaceFailed: "GameReplaceFailed<C extends Coord, TState>\nGameReplaceOutcome<C, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameReplaceFailed(failure: AppFailure)": ""
+    "+failure": "AppFailure"
+  }
+  c_GameReplaceOutcome: "«sealed» GameReplaceOutcome<C extends Coord, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameReplaceOutcome()": ""
+  }
+  c_GameReplaced: "GameReplaced<C extends Coord, TState>\nGameReplaceOutcome<C, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameReplaced(snapshot: GameSnapshot<C, TState>, warningFailure?: AppFailure?)": ""
+    "+snapshot": "GameSnapshot<C, TState>"
+    "+warningFailure": "AppFailure?"
+  }
+  c_GameSnapshot: "GameSnapshot<C extends Coord, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameSnapshot(state, phase, canPause, canResume, canContinue, canEndRescue, isEnded, canUndo, canRedo, undoSteps, powersUsed, supportsPowers, levelId, … +4)": ""
+    "+state": "TState"
+    "+phase": "GamePhase"
+    "+canPause": "bool"
+    "+canResume": "bool"
+    "+canContinue": "bool"
+    "+canEndRescue": "bool"
+    "+isEnded": "bool"
+    "+canUndo": "bool?"
+    "+canRedo": "bool?"
+    "+undoSteps": "int"
+    "+powersUsed": "int"
+    "+supportsPowers": "bool"
+    "+levelId": "String?"
+    "+awaitingPayment": "bool"
+    "+activeTime": "Duration?"
+    "+token": "int"
+    "+powers": "GamePowersSnapshot?"
+    "+asPaused()": "GameSnapshot<C, TState>"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_GameStartCancelled: "GameStartCancelled<C extends Coord, TState>\nGameStartOutcome<C, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameStartCancelled()": ""
+  }
+  c_GameStartFailed: "GameStartFailed<C extends Coord, TState>\nGameStartOutcome<C, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameStartFailed(failure: AppFailure)": ""
+    "+failure": "AppFailure"
+  }
+  c_GameStartOutcome: "«sealed» GameStartOutcome<C extends Coord, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameStartOutcome()": ""
+  }
+  c_GameStarted: "GameStarted<C extends Coord, TState>\nGameStartOutcome<C, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameStarted(snapshot: GameSnapshot<C, TState>, warningFailure?: AppFailure?)": ""
+    "+snapshot": "GameSnapshot<C, TState>"
+    "+warningFailure": "AppFailure?"
+  }
+  c_GameTurnOutcome: "GameTurnOutcome<C extends Coord, TState>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+GameTurnOutcome(move, snapshot, progress?, completedLevelId?, completionFailure?)": ""
+    "+move": "MoveResult<C, TState>"
+    "+snapshot": "GameSnapshot<C, TState>"
+    "+progress": "VariantProgress?"
+    "+completedLevelId": "String?"
+    "+completionFailure": "AppFailure?"
+  }
+  c_ProfileId: "ProfileId" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+ProfileId(value: String)": ""
+    "+static const guest": "ProfileId"
+    "+value": "String"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c_SavedGameKey: "SavedGameKey" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+SavedGameKey(profile: ProfileId, game: GameKey)": ""
+    "+profile": "ProfileId"
+    "+game": "GameKey"
+    "+operator ==(other: Object)": "bool"
+    "+get hashCode": "int"
+    "+toString()": "String"
+  }
+  c__ManagedSession: "_ManagedSession<C extends Coord, TCell extends Object, TMove, TState extends GameState<C, TCell>>" {
+    shape: class; style: { fill: "#00675F"; stroke: "#FFFFFF" }
+    "+_ManagedSession(session: GameSession<C, TCell, TMove, TState>, completion: GameCompletion<TState>?, token: int)": ""
+    "+session": "GameSession<C, TCell, TMove, TState>"
+    "+completion": "GameCompletion<TState>?"
+    "+token": "int"
+  }
+  ref_ActiveGameSession_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_GameEngine: "GameEngine\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_GameOverPhase: "GameOverPhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_GamePhase: "GamePhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_GameSession: "GameSession\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_ILevelBased: "ILevelBased\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_IPowerCapable: "IPowerCapable\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_ITimed: "ITimed\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_IUndoable: "IUndoable\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_PausedPhase: "PausedPhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_RescuePhase: "RescuePhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_ActiveGameSession_VictoryPhase: "VictoryPhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CheckGameOwnerUseCase_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CheckGameOwnerUseCase_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CheckGameOwnerUseCase_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_CheckGameOwnerUseCase_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EndRescueOutcome_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_EndRescueOutcome_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_Defeat: "Defeat\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_EitherOperations: "EitherOperations\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_EitherUnitOfWork: "EitherUnitOfWork\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_GameOutcome: "GameOutcome\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_GameResult: "GameResult\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_ISavedGameRepository: "ISavedGameRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_IUnitOfWork: "IUnitOfWork\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_LevelCompletedResult: "LevelCompletedResult\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_SaveProgressUseCase: "SaveProgressUseCase\nAplicación · casos de uso" { link: "use_cases-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_SavedGame: "SavedGame\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameCompletion_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLeaveBlocked_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_ContinueSaved: "ContinueSaved\nAplicación · casos de uso" { link: "use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_Either: "Either\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_GameProgressConsolidator: "GameProgressConsolidator\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_ICommandService: "ICommandService\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_Left: "Left\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_PersistenceFailure: "PersistenceFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_Right: "Right\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_RuleFailure: "RuleFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_StartGameUseCase: "StartGameUseCase\nAplicación · casos de uso" { link: "use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_StartNew: "StartNew\nAplicación · casos de uso" { link: "use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameLifecycleCoordinator_StartOptions: "StartOptions\nAplicación · casos de uso" { link: "use_cases-ciclo.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameOwner_ActiveSavedGameKey: "ActiveSavedGameKey\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameOwner_IProfileRepository: "IProfileRepository\nAplicación · puertos" { link: "ports-locales.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameOwner_Profile: "Profile\nAplicación · modelo de la aplicación" { link: "model-cuenta.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GamePowersSnapshot_PowerSpec: "PowerSpec\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameReplaceCancelled_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameReplaceFailed_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameReplaceFailed_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameReplaceOutcome_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameReplaced_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameReplaced_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSnapshot_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSnapshot_GamePhase: "GamePhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameSnapshot_PausedPhase: "PausedPhase\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameStartCancelled_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameStartFailed_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameStartFailed_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameStartOutcome_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameStarted_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameStarted_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameTurnOutcome_AppFailure: "AppFailure\nAplicación · modelo de la aplicación" { link: "model-errores.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameTurnOutcome_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameTurnOutcome_MoveResult: "MoveResult\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref_GameTurnOutcome_VariantProgress: "VariantProgress\nAplicación · modelo de la aplicación" { link: "model-progreso.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ManagedSession_Coord: "Coord\nDominio · hexa_engine" { link: "../01-domain/engine-tablero.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ManagedSession_GameSession: "GameSession\nDominio · hexa_engine" { link: "../01-domain/engine-sesion.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  ref__ManagedSession_GameState: "GameState\nDominio · hexa_engine" { link: "../01-domain/engine-partida.svg"; style: { fill: "#E7EBF0"; stroke: "#8995A5"; font-color: "#354254"; font-size: 18; border-radius: 6 } }
+  c_ActiveGameSession -> ref_ActiveGameSession_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> c_GameCompletion: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow } }
+  c_ActiveGameSession -> ref_ActiveGameSession_GameEngine: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_GameOverPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_GamePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> c_GamePowersSnapshot: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_GameSession: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> c_GameSnapshot: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_ILevelBased: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_IPowerCapable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_ITimed: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_IUndoable: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_PausedPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_RescuePhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> ref_ActiveGameSession_VictoryPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_ActiveGameSession -> c__ManagedSession: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_CheckGameOwnerUseCase -> ref_CheckGameOwnerUseCase_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CheckGameOwnerUseCase -> ref_CheckGameOwnerUseCase_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_CheckGameOwnerUseCase -> c_GameOwner: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_CheckGameOwnerUseCase -> ref_CheckGameOwnerUseCase_ICommandService: { style.stroke: "#8995A5"; style.stroke-dash: 4; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_CheckGameOwnerUseCase -> ref_CheckGameOwnerUseCase_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EndRescueOutcome -> ref_EndRescueOutcome_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_EndRescueOutcome -> c_GameSnapshot: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_EndRescueOutcome -> ref_EndRescueOutcome_VariantProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameCompletion -> ref_GameCompletion_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameCompletion -> ref_GameCompletion_Defeat: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameCompletion -> ref_GameCompletion_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameCompletion -> ref_GameCompletion_EitherOperations: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameCompletion -> ref_GameCompletion_EitherUnitOfWork: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameCompletion -> ref_GameCompletion_GameOutcome: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameCompletion -> ref_GameCompletion_GameResult: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameCompletion -> ref_GameCompletion_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameCompletion -> ref_GameCompletion_ISavedGameRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameCompletion -> ref_GameCompletion_IUnitOfWork: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameCompletion -> ref_GameCompletion_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameCompletion -> ref_GameCompletion_LevelCompletedResult: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameCompletion -> ref_GameCompletion_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameCompletion -> ref_GameCompletion_RuleFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow } }
+  c_GameCompletion -> ref_GameCompletion_SaveProgressUseCase: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameCompletion -> ref_GameCompletion_SavedGame: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameCompletion -> c_SavedGameKey: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameCompletion -> ref_GameCompletion_VariantProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameLeaveBlocked -> ref_GameLeaveBlocked_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameLeaveBlocked -> c_GameLeaveOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameLeaveCancelled -> c_GameLeaveOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameLeft -> c_GameLeaveOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_AppFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_ContinueSaved: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_Either: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameLeaveBlocked: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameLeaveCancelled: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameLeaveOutcome: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameLeft: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_GameProgressConsolidator: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameLifecycleCoordinator -> c_GameReplaceCancelled: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameReplaceFailed: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameReplaceOutcome: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameReplaced: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameSnapshot: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameLifecycleCoordinator -> c_GameStartCancelled: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameStartFailed: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameStartOutcome: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> c_GameStarted: { style.stroke: "#7D8BA0"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_ICommandService: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_Left: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_PersistenceFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_Right: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_RuleFailure: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_StartGameUseCase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_StartNew: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameLifecycleCoordinator -> ref_GameLifecycleCoordinator_StartOptions: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameOwner -> ref_GameOwner_ActiveSavedGameKey: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameOwner -> c_GameKey: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameOwner -> ref_GameOwner_IProfileRepository: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameOwner -> ref_GameOwner_Profile: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameOwner -> c_SavedGameKey: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GamePowersSnapshot -> ref_GamePowersSnapshot_PowerSpec: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..*" } }
+  c_GameReplaceCancelled -> ref_GameReplaceCancelled_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameReplaceCancelled -> c_GameReplaceOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameReplaceFailed -> ref_GameReplaceFailed_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameReplaceFailed -> ref_GameReplaceFailed_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameReplaceFailed -> c_GameReplaceOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameReplaceOutcome -> ref_GameReplaceOutcome_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameReplaced -> ref_GameReplaced_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameReplaced -> ref_GameReplaced_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameReplaced -> c_GameReplaceOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameReplaced -> c_GameSnapshot: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameSnapshot -> ref_GameSnapshot_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameSnapshot -> ref_GameSnapshot_GamePhase: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameSnapshot <-> c_GamePowersSnapshot: { style.stroke: "#4A5B70"; source-arrowhead: { shape: diamond; style.filled: true }; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameSnapshot -> ref_GameSnapshot_PausedPhase: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameStartCancelled -> ref_GameStartCancelled_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameStartCancelled -> c_GameStartOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameStartFailed -> ref_GameStartFailed_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameStartFailed -> ref_GameStartFailed_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameStartFailed -> c_GameStartOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameStartOutcome -> ref_GameStartOutcome_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameStarted -> ref_GameStarted_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameStarted -> ref_GameStarted_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameStarted -> c_GameSnapshot: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameStarted -> c_GameStartOutcome: { style.stroke: "#4A5B70"; target-arrowhead: { shape: triangle; style.filled: false } }
+  c_GameTurnOutcome -> ref_GameTurnOutcome_AppFailure: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_GameTurnOutcome -> ref_GameTurnOutcome_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c_GameTurnOutcome -> c_GameSnapshot: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameTurnOutcome -> ref_GameTurnOutcome_MoveResult: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_GameTurnOutcome -> ref_GameTurnOutcome_VariantProgress: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c_SavedGameKey -> c_GameKey: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c_SavedGameKey -> c_ProfileId: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__ManagedSession -> ref__ManagedSession_Coord: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+  c__ManagedSession -> c_GameCompletion: { style.stroke: "#4A5B70"; target-arrowhead: { shape: arrow; label: "0..1" } }
+  c__ManagedSession -> ref__ManagedSession_GameSession: { style.stroke: "#8995A5"; target-arrowhead: { shape: arrow; label: "1" } }
+  c__ManagedSession -> ref__ManagedSession_GameState: { style.stroke: "#A3AEBC"; style.stroke-dash: 3; target-arrowhead.shape: arrow }
+}

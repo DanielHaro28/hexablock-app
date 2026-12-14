@@ -3317,7 +3317,30 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Modificaciones del equipo | El nombre lo eligió el equipo, combinando dos de las opciones propuestas. ⚠️ completar: verlo en un teléfono angosto (la cabecera de Inicio y la pantalla de carga) |
 | Lecciones | Solo cambia el nombre visible: renombrar los paquetes, las clases o el id de Android no se ve en la app, obliga a reinstalarla y habría chocado con los PR abiertos justo antes de la entrega |
 
+### IA-331 · Sincronizar esquemas compartidos con hexablock-api (#120) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium) |
+| Prompt | «lanza el PR de app con el cambio» |
+| Resultado | Rama `fix/120-progress-ranking-wallet-limits` (PR pareado con `DanielHaro28/hexablock-api#124`): sincronización de `docs/contracts/schemas/level.schema.json` (cotas `int32` `2147483647` en `version` y `starThresholds`) y `docs/contracts/schemas/progress.schema.json` (cotas `int32` y separación de `batchLevelsLimit` de 1 000 niveles por sección respecto de `gameProgress`/`allProgress`). En el cliente: `ProgressMapper.readAll` acepta historiales con > 1 000 niveles por sección (manteniendo `maxBatchLevels = 1000` en `readAnswer`), `SyncProgressUseCase` divide secciones en lotes que respetan tanto `maxBatchLevels = 1000` como `maxBatchBytes = 102400` bytes UTF-8 (sumando topologías y `ranked`, manteniendo cada nivel con su resultado sin poderes y revisión), y pruebas de regresión en `http_progress_gateway_test.dart` y `sync_progress_use_case_test.dart`. |
+| Modificaciones del equipo | Revisado por @DanielHaro28. |
+| Lecciones | `docs-check` compara los documentos y esquemas compartidos contra la rama homónima de `hexablock-app`; sincronizar ambos repositorios en la misma rama evita el fallo de `check_shared.py`. |
+
+### IA-332 · Panel web de solo lectura para logs y datos del juego (#125) — compartido
+
+| Campo | Contenido |
+|---|---|
+| Fecha | 13-12-2026 |
+| Herramienta | Antigravity (Gemini 4 Neon Medium), con subagentes de pruebas, revisión de arquitectura y revisión de seguridad |
+| Prompt | «Implementar story #125, como el skill, los sub agentes de seguridad y arquitectura de modelo hydrogen medium, tambien el de las pruebas hydrogen, me asignas el issue. recuerda DRY, SOLID.» y «A,A,A, Ok» |
+| Resultado | Issue `hexablock-api#125` asignado, rama `feat/125-admin-panel` en ambos repos. En `hexablock-api`: 7 endpoints `/v1/admin/*` en `docs/contracts/openapi.yaml`, `InMemoryLogBuffer` conectado al pipeline de logs, CSP estricta para `/admin` y módulo `admin` de 4 capas con SPA vanilla. En `hexablock-app`: copia pareada de `docs/contracts/openapi.yaml`. |
+| Modificaciones del equipo | @DanielHaro28 eligió las opciones A, A, A (documentar `/v1/admin/*` en `openapi.yaml`, enmascarar correos en búsquedas y servir SPA vanilla + buffer en memoria), aprobó el plan y revisó las pruebas escritas por la IA (D-59). En revisión de los PR `#127` y `#423`, se alineó `kind` (`purchase`/`power`) y los mínimos de `jars`/`units` en `docs/contracts/openapi.yaml` de ambos repositorios. Queda verificar tras el despliegue en EC2. |
+| Lecciones | El subagente de arquitectura detectó que `admin-query.dto.ts` y `admin-panel.html.ts` usaban `hexa-match` y `triangle` en lugar de `hexa-merge`, `tri`, `cube` y `any` del contrato; se alinearon contra `common.schema.json`. El subagente de pruebas detectó nombres sin `_when_` y acceso directo al doble `logBuffer` desde la prueba, corregido con `givenLogs(...)` en `AdminTestApi`. |
+
 ## 4. Evaluación crítica
+
 
 ### 4.1 Porcentaje aproximado de asistencia
 
@@ -3528,6 +3551,8 @@ Los campos marcados con ⚠️ los tiene que completar el equipo: la IA no conoc
 | Al volver de Cuenta se podía ver y reanudar la partida durante la consulta del perfil (IA-286) | Revisiones de arquitectura y seguridad | Se oculta el tablero y se bloquea Atrás hasta validar el perfil. Dos pruebas de widget demoran la respuesta. |
 | La IA propuso dibujar los símbolos solo en Sort, porque RNF-51 solo lo nombra, aunque el sistema de diseño dice que cada color de ficha lleva uno (IA-325) | @dicpc preguntó si no eran en todos los juegos | Se extendió a Sort, Fit y Lines antes de escribir código. |
 | La IA anotó la decisión del avatar del inicio como D-295, un ID que `main` ya usaba para los símbolos de las fichas (IA-328) | La IA vio el ID en la entrada IA-326 al preparar el registro; `check_ids.py` no detecta definiciones repetidas | Se renumeró a D-296 con `next_id.py` antes del commit |
+
+| `admin-query.dto.ts` y `admin-panel.html.ts` listaban `hexa-match` y `triangle` en lugar de `hexa-merge`, `tri`, `cube` y `any` del contrato (IA-332) | Revisión de arquitectura contra `docs/contracts/schemas/common.schema.json` | Se alinearon `GAME_IDS`, `TOPOLOGIES`, `LEVEL_TOPOLOGIES` y los `<select>` del panel con el contrato |
 
 ### 4.3 Reflexión del equipo
 
